@@ -189,3 +189,55 @@ async fn a_very_large_chain_limit_gives_no_panic() {
         Ok(b"ok".to_vec())
     );
 }
+
+/// A `Location` with another form of a reserved address is refused. The
+/// `url` crate changes each form to the usual form before the check.
+#[tokio::test]
+async fn redirect_to_another_form_of_a_reserved_address_is_blocked() {
+    for (location, refused) in [
+        ("http://2130706433:9999/secret", "127.0.0.1"),
+        ("http://0x7f.1:9999/secret", "127.0.0.1"),
+        ("HTTP://10.0.0.1./internal", "10.0.0.1"),
+        (
+            "http://[::ffff:169.254.169.254]/latest/",
+            "::ffff:169.254.169.254",
+        ),
+        ("http://[64:ff9b::a00:1]/internal", "64:ff9b::a00:1"),
+    ] {
+        assert_eq!(
+            fetch_redirect(location).await,
+            Err(GuardError::Address(refused.parse().expect("addr"))),
+            "{location}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn redirect_to_another_scheme_is_blocked() {
+    for (location, scheme) in [
+        ("gopher://example.com/", "gopher"),
+        ("data:text/xml,<rss/>", "data"),
+    ] {
+        assert_eq!(
+            fetch_redirect(location).await,
+            Err(GuardError::Scheme(scheme.to_owned())),
+            "{location}"
+        );
+    }
+}
+
+/// A failed DNS lookup fails closed, for the first hop and for a redirect.
+#[tokio::test]
+async fn a_host_with_no_dns_answer_is_refused() {
+    let url = Url::parse("https://nonexistent.invalid/events").expect("URL");
+    assert!(matches!(
+        GuardedFetch::new("musicindex-fetch-guard-test")
+            .fetch(&url)
+            .await,
+        Err(GuardError::Dns(_) | GuardError::NoAddress(_))
+    ));
+    assert!(matches!(
+        fetch_redirect("https://nonexistent.invalid/events").await,
+        Err(GuardError::Dns(_) | GuardError::NoAddress(_))
+    ));
+}
