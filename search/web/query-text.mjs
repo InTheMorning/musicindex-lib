@@ -79,8 +79,9 @@ const FIELDS = Object.fromEntries(fieldTable.map((row) => [row.token.slice(0, -1
 
 const wordsOf = (name) => FIELDS[name].fixed_values.map((value) => value.word);
 
-// The fields whose value rows are names, which the app gives.
-const NAME_FIELDS = ['artist', 'release', 'playlist'];
+// The fields whose value rows are names, which the app gives. The app gives the
+// host values of `host:` (musicindex ADR 0112 R-QUERY-20).
+const NAME_FIELDS = ['artist', 'release', 'playlist', 'host'];
 
 // `true` when the field list of an app shows the rows of the field `name`
 // (musicindex ADR 0052 R-QUERY-7 item 3). `library` is `present` or `absent`.

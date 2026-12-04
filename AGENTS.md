@@ -33,7 +33,8 @@ The plan of the crate and of the module takes the option of musicindex ADR 0112 
 The option is `PlanOptions::send_exclusions_only` in the crate and `sendExclusionsOnly` in the
 module. With the option, a text with only exclusions gives a request with only the `not_`
 parameters. With no option, the plan gives the skip `exclusions_only`. No app gives the option
-at this time.
+at this time. After `host:`, the field list gives the field and the typed prefix, and the app
+gives the host values (musicindex ADR 0112 R-QUERY-20).
 
 The module `name_order` of the crate is the client side of the name sort of Stophammer
 ADR 0090. Stophammer keeps its own copy of the two functions. Its file

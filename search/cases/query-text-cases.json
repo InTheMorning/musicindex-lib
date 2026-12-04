@@ -15043,7 +15043,10 @@
       },
       "error": null,
       "library": "present",
-      "names": null,
+      "names": {
+        "field": "host:",
+        "prefix": ""
+      },
       "rows": [],
       "text": "host:"
     },
@@ -15055,7 +15058,10 @@
       },
       "error": null,
       "library": "absent",
-      "names": null,
+      "names": {
+        "field": "host:",
+        "prefix": "wav"
+      },
       "rows": [],
       "text": "host:wav"
     },
@@ -15067,7 +15073,10 @@
       },
       "error": "host: takes one host only. Use -host: to exclude a host",
       "library": "absent",
-      "names": null,
+      "names": {
+        "field": "host:",
+        "prefix": "b.com"
+      },
       "rows": [],
       "text": "host:a.com host:b.com"
     },
@@ -15079,7 +15088,10 @@
       },
       "error": null,
       "library": "absent",
-      "names": null,
+      "names": {
+        "field": "host:",
+        "prefix": "a.com"
+      },
       "rows": [],
       "text": "host:a.com host:b.com"
     },
@@ -15091,9 +15103,132 @@
       },
       "error": "host: needs a host name with no scheme, path, port or user",
       "library": "present",
-      "names": null,
+      "names": {
+        "field": "host:",
+        "prefix": "wavlake.com/feed"
+      },
       "rows": [],
       "text": "host:wavlake.com/feed"
+    },
+    {
+      "before": "host:wav",
+      "edit": {
+        "before": "host:",
+        "text": "wav"
+      },
+      "error": null,
+      "library": "present",
+      "names": {
+        "field": "host:",
+        "prefix": "wav"
+      },
+      "rows": [],
+      "text": "host:wav"
+    },
+    {
+      "before": "-host:wav",
+      "edit": {
+        "before": "-host:",
+        "text": "wav"
+      },
+      "error": null,
+      "library": "present",
+      "names": {
+        "field": "host:",
+        "prefix": "wav"
+      },
+      "rows": [],
+      "text": "-host:wav"
+    },
+    {
+      "before": "-host:wav",
+      "edit": {
+        "before": "-host:",
+        "text": "wav"
+      },
+      "error": null,
+      "library": "absent",
+      "names": {
+        "field": "host:",
+        "prefix": "wav"
+      },
+      "rows": [],
+      "text": "-host:wav"
+    },
+    {
+      "before": "host:\"wav",
+      "edit": {
+        "before": "host:",
+        "text": "\"wav"
+      },
+      "error": null,
+      "library": "present",
+      "names": {
+        "field": "host:",
+        "prefix": "wav"
+      },
+      "rows": [],
+      "text": "host:\"wav"
+    },
+    {
+      "before": "host:\"wav",
+      "edit": {
+        "before": "host:",
+        "text": "\"wav"
+      },
+      "error": null,
+      "library": "absent",
+      "names": {
+        "field": "host:",
+        "prefix": "wav"
+      },
+      "rows": [],
+      "text": "host:\"wav"
+    },
+    {
+      "before": "host:",
+      "edit": {
+        "before": "host:",
+        "text": ""
+      },
+      "error": null,
+      "library": "absent",
+      "names": {
+        "field": "host:",
+        "prefix": ""
+      },
+      "rows": [],
+      "text": "host:"
+    },
+    {
+      "before": "host:wav",
+      "edit": {
+        "before": "host:",
+        "text": "wav"
+      },
+      "error": null,
+      "library": "present",
+      "names": {
+        "field": "host:",
+        "prefix": "wav"
+      },
+      "rows": [],
+      "text": "host:wav night"
+    },
+    {
+      "before": "host:wav",
+      "edit": {
+        "before": "host:",
+        "text": "wav"
+      },
+      "error": null,
+      "library": "absent",
+      "names": {
+        "field": "host:",
+        "prefix": "wav"
+      },
+      "rows": [],
+      "text": "host:wav night"
     }
   ],
   "field_table": [

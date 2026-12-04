@@ -75,11 +75,13 @@ pub struct FieldListRows {
     pub error: Option<String>,
 }
 
-/// The fields whose value rows are names.
-const NAME_FIELDS: [QueryFieldName; 3] = [
+/// The fields whose value rows are names. The app gives the host values of
+/// `host:` (musicindex ADR 0112 R-QUERY-20).
+const NAME_FIELDS: [QueryFieldName; 4] = [
     QueryFieldName::Artist,
     QueryFieldName::Release,
     QueryFieldName::Playlist,
+    QueryFieldName::Host,
 ];
 
 /// The rows of the field list for `text` and the byte offset `cursor`
