@@ -9,8 +9,10 @@ use std::path::Path;
 use musicindex_search::field_list::{FieldListRow, Library, field_list_rows};
 use musicindex_search::host::{host_keeps_row, host_matches};
 use musicindex_search::kind::ReleaseKind;
-use musicindex_search::note::{scope_note, search_note};
-use musicindex_search::plan::{IndexEntity, IndexSearchPlan, IndexSearchRequest, IndexSkip};
+use musicindex_search::note::{scope_note, search_note_with};
+use musicindex_search::plan::{
+    IndexEntity, IndexSearchPlan, IndexSearchRequest, IndexSkip, PlanOptions,
+};
 use musicindex_search::query::{
     ContentValue, FieldValue, FieldValueError, FieldValueKind, FieldValueState, LibraryStateValue,
     QUERY_FIELDS, QueryScope, QueryTerm, ScopeValue, SearchQuery, TermKind, quote_field_value,
@@ -118,8 +120,30 @@ fn entity_json(request: &IndexSearchRequest, entity: IndexEntity) -> Value {
     json!({ "q": request.q, "params": params })
 }
 
-fn plan_json(query: &SearchQuery) -> Value {
-    match IndexSearchPlan::for_query(query) {
+/// The plan options of a case. A case with no `options` has the default options
+/// (musicindex ADR 0112 R-QUERY-18 item 4).
+fn options_of(case: &Value) -> PlanOptions {
+    let Some(options) = case.get("options") else {
+        return PlanOptions::default();
+    };
+    let options = options
+        .as_object()
+        .expect("the options of a case are an object");
+    for key in options.keys() {
+        assert_eq!(
+            key, "send_exclusions_only",
+            "musicindex ADR 0112 R-QUERY-18: the case file has an unknown option. Add it to PlanOptions."
+        );
+    }
+    PlanOptions {
+        send_exclusions_only: options["send_exclusions_only"]
+            .as_bool()
+            .expect("send_exclusions_only is a bool"),
+    }
+}
+
+fn plan_json(query: &SearchQuery, options: PlanOptions) -> Value {
+    match IndexSearchPlan::for_query_with(query, options) {
         IndexSearchPlan::Send(request) => json!({
             "feed": entity_json(&request, IndexEntity::Feed),
             "track": entity_json(&request, IndexEntity::Track),
@@ -135,16 +159,22 @@ fn plan_json(query: &SearchQuery) -> Value {
     }
 }
 
-fn case_json(text: &str) -> Value {
+fn case_json(case: &Value) -> Value {
+    let text = case["text"].as_str().expect("a case has a text");
+    let options = options_of(case);
     let query = SearchQuery::parse(text);
-    json!({
+    let mut actual = json!({
         "text": text,
         "terms": query.terms().iter().map(|term| term_json(text, term)).collect::<Vec<_>>(),
         "scope": scope_word(query.scope()),
         "index_q": query.index_q(),
-        "runnable": query.has_runnable_content(),
-        "plan": plan_json(&query),
-    })
+        "runnable": query.has_runnable_content_with(options),
+        "plan": plan_json(&query, options),
+    });
+    if let Some(given) = case.get("options") {
+        actual["options"] = given.clone();
+    }
+    actual
 }
 
 #[test]
@@ -155,7 +185,7 @@ fn adr_0049_r_query_3_the_crate_gives_each_result_of_the_case_file() {
     let mut differences = Vec::new();
     for case in cases {
         let text = case["text"].as_str().expect("a case has a text");
-        let actual = case_json(text);
+        let actual = case_json(case);
         if &actual != case {
             differences.push(format!("{text:?}\n  case:  {case}\n  crate: {actual}"));
         }
@@ -362,8 +392,9 @@ fn adr_0052_r_query_8_the_crate_gives_each_note_case() {
     for case in cases {
         let text = case["text"].as_str().expect("a case has a text");
         let query = SearchQuery::parse(text);
-        let plan = IndexSearchPlan::for_query(&query);
-        let note = search_note(&query, &plan, library_of(case))
+        let options = options_of(case);
+        let plan = IndexSearchPlan::for_query_with(&query, options);
+        let note = search_note_with(&query, &plan, library_of(case), options)
             .map(|note| json!({ "title": note.title, "text": note.text }));
         assert_eq!(
             note.as_ref().unwrap_or(&Value::Null),
@@ -390,7 +421,7 @@ fn adr_0052_r_query_8_the_crate_gives_each_scope_note_case() {
             other => panic!("a case has no entity: {other:?}"),
         };
         let query = SearchQuery::parse(text);
-        let plan = IndexSearchPlan::for_query(&query);
+        let plan = IndexSearchPlan::for_query_with(&query, options_of(case));
         let note = scope_note(&query, &plan, entity)
             .map(|note| json!({ "title": note.title, "text": note.text }));
         assert_eq!(

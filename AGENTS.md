@@ -29,6 +29,12 @@ The crate and the module also read the field `host:` of musicindex ADR 0062. The
 host match function of its rule R-QUERY-16. HitIt pins a commit with this change, and the
 copy of the website has it. Studio pins a commit from before this change.
 
+The plan of the crate and of the module takes the option of musicindex ADR 0112 R-QUERY-18.
+The option is `PlanOptions::send_exclusions_only` in the crate and `sendExclusionsOnly` in the
+module. With the option, a text with only exclusions gives a request with only the `not_`
+parameters. With no option, the plan gives the skip `exclusions_only`. No app gives the option
+at this time.
+
 The module `name_order` of the crate is the client side of the name sort of Stophammer
 ADR 0090. Stophammer keeps its own copy of the two functions. Its file
 `tests/fixtures/order-key-vectors.json` is the contract, and

@@ -12545,6 +12545,1435 @@
         }
       ],
       "text": "night -host:a.com host:b.com host:c.com"
+    },
+    {
+      "index_q": null,
+      "plan": {
+        "skip": "exclusions_only"
+      },
+      "runnable": false,
+      "scope": "everything",
+      "terms": [
+        {
+          "error": null,
+          "excluded": true,
+          "field": "host:",
+          "kind": "field",
+          "raw": "-host:\"wavlake.com\"",
+          "state": "valid",
+          "value": {
+            "text": "wavlake.com"
+          }
+        }
+      ],
+      "text": "-host:\"wavlake.com\""
+    },
+    {
+      "index_q": null,
+      "plan": {
+        "skip": "exclusions_only"
+      },
+      "runnable": false,
+      "scope": "everything",
+      "terms": [
+        {
+          "excluded": true,
+          "kind": "phrase",
+          "raw": "-\"live set\"",
+          "text": "live set"
+        }
+      ],
+      "text": "-\"live set\""
+    },
+    {
+      "index_q": null,
+      "plan": {
+        "skip": "exclusions_only"
+      },
+      "runnable": false,
+      "scope": "everything",
+      "terms": [
+        {
+          "error": null,
+          "excluded": true,
+          "field": "artist:",
+          "kind": "field",
+          "raw": "-artist:x",
+          "state": "valid",
+          "value": {
+            "text": "x"
+          }
+        },
+        {
+          "error": null,
+          "excluded": true,
+          "field": "host:",
+          "kind": "field",
+          "raw": "-host:a.com",
+          "state": "valid",
+          "value": {
+            "text": "a.com"
+          }
+        }
+      ],
+      "text": "-artist:x -host:a.com"
+    },
+    {
+      "index_q": null,
+      "plan": {
+        "skip": "exclusions_only"
+      },
+      "runnable": false,
+      "scope": "everything",
+      "terms": [
+        {
+          "error": null,
+          "excluded": true,
+          "field": "release:",
+          "kind": "field",
+          "raw": "-release:x",
+          "state": "valid",
+          "value": {
+            "text": "x"
+          }
+        },
+        {
+          "error": null,
+          "excluded": true,
+          "field": "host:",
+          "kind": "field",
+          "raw": "-host:a.com",
+          "state": "valid",
+          "value": {
+            "text": "a.com"
+          }
+        }
+      ],
+      "text": "-release:x -host:a.com"
+    },
+    {
+      "index_q": null,
+      "plan": {
+        "skip": "exclusions_only"
+      },
+      "runnable": false,
+      "scope": "everything",
+      "terms": [
+        {
+          "error": null,
+          "excluded": true,
+          "field": "title:",
+          "kind": "field",
+          "raw": "-title:x",
+          "state": "valid",
+          "value": {
+            "text": "x"
+          }
+        }
+      ],
+      "text": "-title:x"
+    },
+    {
+      "index_q": null,
+      "options": {
+        "send_exclusions_only": true
+      },
+      "plan": {
+        "feed": {
+          "params": [
+            [
+              "not_host",
+              "wavlake.com"
+            ]
+          ],
+          "q": null
+        },
+        "publisher": {
+          "params": [
+            [
+              "not_host",
+              "wavlake.com"
+            ]
+          ],
+          "q": null
+        },
+        "track": {
+          "params": [
+            [
+              "not_host",
+              "wavlake.com"
+            ]
+          ],
+          "q": null
+        }
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "error": null,
+          "excluded": true,
+          "field": "host:",
+          "kind": "field",
+          "raw": "-host:wavlake.com",
+          "state": "valid",
+          "value": {
+            "text": "wavlake.com"
+          }
+        }
+      ],
+      "text": "-host:wavlake.com"
+    },
+    {
+      "index_q": null,
+      "options": {
+        "send_exclusions_only": true
+      },
+      "plan": {
+        "feed": {
+          "params": [
+            [
+              "not_host",
+              "wavlake.com"
+            ]
+          ],
+          "q": null
+        },
+        "publisher": {
+          "params": [
+            [
+              "not_host",
+              "wavlake.com"
+            ]
+          ],
+          "q": null
+        },
+        "track": {
+          "params": [
+            [
+              "not_host",
+              "wavlake.com"
+            ]
+          ],
+          "q": null
+        }
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "error": null,
+          "excluded": true,
+          "field": "host:",
+          "kind": "field",
+          "raw": "-host:\"wavlake.com\"",
+          "state": "valid",
+          "value": {
+            "text": "wavlake.com"
+          }
+        }
+      ],
+      "text": "-host:\"wavlake.com\""
+    },
+    {
+      "index_q": null,
+      "options": {
+        "send_exclusions_only": true
+      },
+      "plan": {
+        "feed": {
+          "params": [
+            [
+              "not_q",
+              "remix"
+            ]
+          ],
+          "q": null
+        },
+        "publisher": {
+          "params": [
+            [
+              "not_q",
+              "remix"
+            ]
+          ],
+          "q": null
+        },
+        "track": {
+          "params": [
+            [
+              "not_q",
+              "remix"
+            ]
+          ],
+          "q": null
+        }
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-remix",
+          "text": "remix"
+        }
+      ],
+      "text": "-remix"
+    },
+    {
+      "index_q": null,
+      "options": {
+        "send_exclusions_only": true
+      },
+      "plan": {
+        "feed": {
+          "params": [
+            [
+              "not_q",
+              "\"live set\""
+            ]
+          ],
+          "q": null
+        },
+        "publisher": {
+          "params": [
+            [
+              "not_q",
+              "\"live set\""
+            ]
+          ],
+          "q": null
+        },
+        "track": {
+          "params": [
+            [
+              "not_q",
+              "\"live set\""
+            ]
+          ],
+          "q": null
+        }
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "excluded": true,
+          "kind": "phrase",
+          "raw": "-\"live set\"",
+          "text": "live set"
+        }
+      ],
+      "text": "-\"live set\""
+    },
+    {
+      "index_q": null,
+      "options": {
+        "send_exclusions_only": true
+      },
+      "plan": {
+        "feed": {
+          "params": [
+            [
+              "not_artist",
+              "x"
+            ],
+            [
+              "not_host",
+              "a.com"
+            ]
+          ],
+          "q": null
+        },
+        "publisher": {
+          "params": [
+            [
+              "not_artist",
+              "x"
+            ],
+            [
+              "not_host",
+              "a.com"
+            ]
+          ],
+          "q": null
+        },
+        "track": {
+          "params": [
+            [
+              "not_artist",
+              "x"
+            ],
+            [
+              "not_host",
+              "a.com"
+            ]
+          ],
+          "q": null
+        }
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "error": null,
+          "excluded": true,
+          "field": "artist:",
+          "kind": "field",
+          "raw": "-artist:x",
+          "state": "valid",
+          "value": {
+            "text": "x"
+          }
+        },
+        {
+          "error": null,
+          "excluded": true,
+          "field": "host:",
+          "kind": "field",
+          "raw": "-host:a.com",
+          "state": "valid",
+          "value": {
+            "text": "a.com"
+          }
+        }
+      ],
+      "text": "-artist:x -host:a.com"
+    },
+    {
+      "index_q": null,
+      "options": {
+        "send_exclusions_only": true
+      },
+      "plan": {
+        "feed": {
+          "params": [
+            [
+              "not_release",
+              "x"
+            ]
+          ],
+          "q": null
+        },
+        "publisher": null,
+        "track": {
+          "params": [
+            [
+              "not_release",
+              "x"
+            ]
+          ],
+          "q": null
+        }
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "error": null,
+          "excluded": true,
+          "field": "release:",
+          "kind": "field",
+          "raw": "-release:x",
+          "state": "valid",
+          "value": {
+            "text": "x"
+          }
+        }
+      ],
+      "text": "-release:x"
+    },
+    {
+      "index_q": null,
+      "options": {
+        "send_exclusions_only": true
+      },
+      "plan": {
+        "feed": {
+          "params": [
+            [
+              "not_release",
+              "x"
+            ],
+            [
+              "not_host",
+              "a.com"
+            ]
+          ],
+          "q": null
+        },
+        "publisher": {
+          "params": [
+            [
+              "not_host",
+              "a.com"
+            ]
+          ],
+          "q": null
+        },
+        "track": {
+          "params": [
+            [
+              "not_release",
+              "x"
+            ],
+            [
+              "not_host",
+              "a.com"
+            ]
+          ],
+          "q": null
+        }
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "error": null,
+          "excluded": true,
+          "field": "release:",
+          "kind": "field",
+          "raw": "-release:x",
+          "state": "valid",
+          "value": {
+            "text": "x"
+          }
+        },
+        {
+          "error": null,
+          "excluded": true,
+          "field": "host:",
+          "kind": "field",
+          "raw": "-host:a.com",
+          "state": "valid",
+          "value": {
+            "text": "a.com"
+          }
+        }
+      ],
+      "text": "-release:x -host:a.com"
+    },
+    {
+      "index_q": null,
+      "options": {
+        "send_exclusions_only": true
+      },
+      "plan": {
+        "feed": {
+          "params": [
+            [
+              "not_title",
+              "x"
+            ]
+          ],
+          "q": null
+        },
+        "publisher": {
+          "params": [
+            [
+              "not_title",
+              "x"
+            ]
+          ],
+          "q": null
+        },
+        "track": {
+          "params": [
+            [
+              "not_title",
+              "x"
+            ]
+          ],
+          "q": null
+        }
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "error": null,
+          "excluded": true,
+          "field": "title:",
+          "kind": "field",
+          "raw": "-title:x",
+          "state": "valid",
+          "value": {
+            "text": "x"
+          }
+        }
+      ],
+      "text": "-title:x"
+    },
+    {
+      "index_q": null,
+      "options": {
+        "send_exclusions_only": true
+      },
+      "plan": {
+        "skip": "unsupported",
+        "tokens": [
+          "kind:"
+        ]
+      },
+      "runnable": false,
+      "scope": "everything",
+      "terms": [
+        {
+          "error": null,
+          "excluded": true,
+          "field": "kind:",
+          "kind": "field",
+          "raw": "-kind:single",
+          "state": "valid",
+          "value": {
+            "kinds": [
+              "single"
+            ]
+          }
+        }
+      ],
+      "text": "-kind:single"
+    },
+    {
+      "index_q": null,
+      "options": {
+        "send_exclusions_only": true
+      },
+      "plan": {
+        "skip": "library_only"
+      },
+      "runnable": true,
+      "scope": "library_only",
+      "terms": [
+        {
+          "error": null,
+          "excluded": true,
+          "field": "host:",
+          "kind": "field",
+          "raw": "-host:a.com",
+          "state": "valid",
+          "value": {
+            "text": "a.com"
+          }
+        },
+        {
+          "error": null,
+          "excluded": false,
+          "field": "in:",
+          "kind": "field",
+          "raw": "in:library",
+          "state": "valid",
+          "value": {
+            "scope": "library"
+          }
+        }
+      ],
+      "text": "-host:a.com in:library"
+    },
+    {
+      "index_q": null,
+      "options": {
+        "send_exclusions_only": true
+      },
+      "plan": {
+        "skip": "library_only"
+      },
+      "runnable": true,
+      "scope": "library_only",
+      "terms": [
+        {
+          "error": null,
+          "excluded": true,
+          "field": "host:",
+          "kind": "field",
+          "raw": "-host:a.com",
+          "state": "valid",
+          "value": {
+            "text": "a.com"
+          }
+        },
+        {
+          "error": null,
+          "excluded": false,
+          "field": "is:",
+          "kind": "field",
+          "raw": "is:ready",
+          "state": "valid",
+          "value": {
+            "state": "ready"
+          }
+        }
+      ],
+      "text": "-host:a.com is:ready"
+    },
+    {
+      "index_q": null,
+      "options": {
+        "send_exclusions_only": true
+      },
+      "plan": {
+        "skip": "no_index_part"
+      },
+      "runnable": false,
+      "scope": "everything",
+      "terms": [],
+      "text": ""
+    },
+    {
+      "index_q": null,
+      "options": {
+        "send_exclusions_only": true
+      },
+      "plan": {
+        "feed": {
+          "params": [
+            [
+              "not_q",
+              "!!!"
+            ]
+          ],
+          "q": null
+        },
+        "publisher": {
+          "params": [
+            [
+              "not_q",
+              "!!!"
+            ]
+          ],
+          "q": null
+        },
+        "track": {
+          "params": [
+            [
+              "not_q",
+              "!!!"
+            ]
+          ],
+          "q": null
+        }
+      },
+      "runnable": false,
+      "scope": "everything",
+      "terms": [
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-!!!",
+          "text": "!!!"
+        }
+      ],
+      "text": "-!!!"
+    },
+    {
+      "index_q": "haleen",
+      "options": {
+        "send_exclusions_only": true
+      },
+      "plan": {
+        "feed": {
+          "params": [
+            [
+              "not_q",
+              "remix"
+            ]
+          ],
+          "q": "haleen"
+        },
+        "publisher": {
+          "params": [
+            [
+              "not_q",
+              "remix"
+            ]
+          ],
+          "q": "haleen"
+        },
+        "track": {
+          "params": [
+            [
+              "not_q",
+              "remix"
+            ]
+          ],
+          "q": "haleen"
+        }
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "excluded": false,
+          "kind": "word",
+          "raw": "haleen",
+          "text": "haleen"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-remix",
+          "text": "remix"
+        }
+      ],
+      "text": "haleen -remix"
+    },
+    {
+      "index_q": null,
+      "options": {
+        "send_exclusions_only": true
+      },
+      "plan": {
+        "feed": {
+          "params": [
+            [
+              "not_title",
+              "remix"
+            ]
+          ],
+          "q": null
+        },
+        "publisher": {
+          "params": [
+            [
+              "not_title",
+              "remix"
+            ]
+          ],
+          "q": null
+        },
+        "track": {
+          "params": [
+            [
+              "not_title",
+              "remix"
+            ]
+          ],
+          "q": null
+        }
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "error": null,
+          "excluded": true,
+          "field": "title:",
+          "kind": "field",
+          "raw": "-title:remix",
+          "state": "valid",
+          "value": {
+            "text": "remix"
+          }
+        }
+      ],
+      "text": "-title:remix"
+    },
+    {
+      "index_q": null,
+      "options": {
+        "send_exclusions_only": true
+      },
+      "plan": {
+        "feed": {
+          "params": [
+            [
+              "not_q",
+              "-"
+            ]
+          ],
+          "q": null
+        },
+        "publisher": {
+          "params": [
+            [
+              "not_q",
+              "-"
+            ]
+          ],
+          "q": null
+        },
+        "track": {
+          "params": [
+            [
+              "not_q",
+              "-"
+            ]
+          ],
+          "q": null
+        }
+      },
+      "runnable": false,
+      "scope": "everything",
+      "terms": [
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "--",
+          "text": "-"
+        }
+      ],
+      "text": "--"
+    },
+    {
+      "index_q": null,
+      "options": {
+        "send_exclusions_only": true
+      },
+      "plan": {
+        "feed": {
+          "params": [
+            [
+              "not_q",
+              "a"
+            ],
+            [
+              "not_q",
+              "b"
+            ]
+          ],
+          "q": null
+        },
+        "publisher": {
+          "params": [
+            [
+              "not_q",
+              "a"
+            ],
+            [
+              "not_q",
+              "b"
+            ]
+          ],
+          "q": null
+        },
+        "track": {
+          "params": [
+            [
+              "not_q",
+              "a"
+            ],
+            [
+              "not_q",
+              "b"
+            ]
+          ],
+          "q": null
+        }
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-a",
+          "text": "a"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-b",
+          "text": "b"
+        }
+      ],
+      "text": "-a -b"
+    },
+    {
+      "index_q": null,
+      "options": {
+        "send_exclusions_only": true
+      },
+      "plan": {
+        "feed": {
+          "params": [
+            [
+              "not_q",
+              "--a"
+            ]
+          ],
+          "q": null
+        },
+        "publisher": {
+          "params": [
+            [
+              "not_q",
+              "--a"
+            ]
+          ],
+          "q": null
+        },
+        "track": {
+          "params": [
+            [
+              "not_q",
+              "--a"
+            ]
+          ],
+          "q": null
+        }
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "---a",
+          "text": "--a"
+        }
+      ],
+      "text": "---a"
+    },
+    {
+      "index_q": null,
+      "options": {
+        "send_exclusions_only": true
+      },
+      "plan": {
+        "feed": {
+          "params": [
+            [
+              "not_artist",
+              "\"a b\""
+            ]
+          ],
+          "q": null
+        },
+        "publisher": {
+          "params": [
+            [
+              "not_artist",
+              "\"a b\""
+            ]
+          ],
+          "q": null
+        },
+        "track": {
+          "params": [
+            [
+              "not_artist",
+              "\"a b\""
+            ]
+          ],
+          "q": null
+        }
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "error": null,
+          "excluded": true,
+          "field": "artist:",
+          "kind": "field",
+          "raw": "-artist:\"a b\"",
+          "state": "valid",
+          "value": {
+            "text": "a b"
+          }
+        }
+      ],
+      "text": "-artist:\"a b\""
+    },
+    {
+      "index_q": null,
+      "options": {
+        "send_exclusions_only": true
+      },
+      "plan": {
+        "feed": {
+          "params": [
+            [
+              "not_artist",
+              "a"
+            ],
+            [
+              "not_artist",
+              "b"
+            ]
+          ],
+          "q": null
+        },
+        "publisher": {
+          "params": [
+            [
+              "not_artist",
+              "a"
+            ],
+            [
+              "not_artist",
+              "b"
+            ]
+          ],
+          "q": null
+        },
+        "track": {
+          "params": [
+            [
+              "not_artist",
+              "a"
+            ],
+            [
+              "not_artist",
+              "b"
+            ]
+          ],
+          "q": null
+        }
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "error": null,
+          "excluded": true,
+          "field": "artist:",
+          "kind": "field",
+          "raw": "-artist:a",
+          "state": "valid",
+          "value": {
+            "text": "a"
+          }
+        },
+        {
+          "error": null,
+          "excluded": true,
+          "field": "artist:",
+          "kind": "field",
+          "raw": "-artist:b",
+          "state": "valid",
+          "value": {
+            "text": "b"
+          }
+        }
+      ],
+      "text": "-artist:a -artist:b"
+    },
+    {
+      "index_q": null,
+      "options": {
+        "send_exclusions_only": true
+      },
+      "plan": {
+        "feed": {
+          "params": [
+            [
+              "not_title",
+              "a"
+            ],
+            [
+              "not_release",
+              "b"
+            ]
+          ],
+          "q": null
+        },
+        "publisher": {
+          "params": [
+            [
+              "not_title",
+              "a"
+            ]
+          ],
+          "q": null
+        },
+        "track": {
+          "params": [
+            [
+              "not_title",
+              "a"
+            ],
+            [
+              "not_release",
+              "b"
+            ]
+          ],
+          "q": null
+        }
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "error": null,
+          "excluded": true,
+          "field": "title:",
+          "kind": "field",
+          "raw": "-title:a",
+          "state": "valid",
+          "value": {
+            "text": "a"
+          }
+        },
+        {
+          "error": null,
+          "excluded": true,
+          "field": "release:",
+          "kind": "field",
+          "raw": "-release:b",
+          "state": "valid",
+          "value": {
+            "text": "b"
+          }
+        }
+      ],
+      "text": "-title:a -release:b"
+    },
+    {
+      "index_q": null,
+      "options": {
+        "send_exclusions_only": true
+      },
+      "plan": {
+        "feed": {
+          "params": [
+            [
+              "not_q",
+              "a"
+            ]
+          ],
+          "q": null
+        },
+        "publisher": {
+          "params": [
+            [
+              "not_q",
+              "a"
+            ]
+          ],
+          "q": null
+        },
+        "track": {
+          "params": [
+            [
+              "not_q",
+              "a"
+            ]
+          ],
+          "q": null
+        }
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-a",
+          "text": "a"
+        }
+      ],
+      "text": "-a"
+    },
+    {
+      "index_q": null,
+      "options": {
+        "send_exclusions_only": true
+      },
+      "plan": {
+        "feed": {
+          "params": [
+            [
+              "not_q",
+              "\"a b\""
+            ]
+          ],
+          "q": null
+        },
+        "publisher": {
+          "params": [
+            [
+              "not_q",
+              "\"a b\""
+            ]
+          ],
+          "q": null
+        },
+        "track": {
+          "params": [
+            [
+              "not_q",
+              "\"a b\""
+            ]
+          ],
+          "q": null
+        }
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "excluded": true,
+          "kind": "phrase",
+          "raw": "-\"a b\"",
+          "text": "a b"
+        }
+      ],
+      "text": "-\"a b\""
+    },
+    {
+      "index_q": null,
+      "options": {
+        "send_exclusions_only": true
+      },
+      "plan": {
+        "feed": {
+          "params": [
+            [
+              "not_q",
+              "remix"
+            ]
+          ],
+          "q": null
+        },
+        "publisher": {
+          "params": [
+            [
+              "not_q",
+              "remix"
+            ]
+          ],
+          "q": null
+        },
+        "track": {
+          "params": [
+            [
+              "not_q",
+              "remix"
+            ]
+          ],
+          "q": null
+        }
+      },
+      "runnable": true,
+      "scope": "index_only",
+      "terms": [
+        {
+          "error": null,
+          "excluded": false,
+          "field": "in:",
+          "kind": "field",
+          "raw": "in:index",
+          "state": "valid",
+          "value": {
+            "scope": "index"
+          }
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-remix",
+          "text": "remix"
+        }
+      ],
+      "text": "in:index -remix"
+    },
+    {
+      "index_q": null,
+      "options": {
+        "send_exclusions_only": true
+      },
+      "plan": {
+        "feed": {
+          "params": [
+            [
+              "not_title",
+              "remix"
+            ]
+          ],
+          "q": null
+        },
+        "publisher": {
+          "params": [
+            [
+              "not_title",
+              "remix"
+            ]
+          ],
+          "q": null
+        },
+        "track": {
+          "params": [
+            [
+              "not_title",
+              "remix"
+            ]
+          ],
+          "q": null
+        }
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "error": null,
+          "excluded": true,
+          "field": "title:",
+          "kind": "field",
+          "raw": "-title:remix",
+          "state": "valid",
+          "value": {
+            "text": "remix"
+          }
+        },
+        {
+          "error": null,
+          "excluded": false,
+          "field": "artist:",
+          "kind": "field",
+          "raw": "artist:",
+          "state": "incomplete",
+          "value": null
+        }
+      ],
+      "text": "-title:remix artist:"
+    },
+    {
+      "index_q": null,
+      "options": {
+        "send_exclusions_only": true
+      },
+      "plan": {
+        "feed": {
+          "params": [
+            [
+              "not_q",
+              "a b"
+            ]
+          ],
+          "q": null
+        },
+        "publisher": {
+          "params": [
+            [
+              "not_q",
+              "a b"
+            ]
+          ],
+          "q": null
+        },
+        "track": {
+          "params": [
+            [
+              "not_q",
+              "a b"
+            ]
+          ],
+          "q": null
+        }
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-a\"b",
+          "text": "a\"b"
+        }
+      ],
+      "text": "-a\"b"
     }
   ],
   "cursor_cases": [
@@ -14501,6 +15930,117 @@
       "library": "absent",
       "note": null,
       "text": "host:a.com host:"
+    },
+    {
+      "library": "present",
+      "note": null,
+      "options": {
+        "send_exclusions_only": true
+      },
+      "text": "-remix"
+    },
+    {
+      "library": "absent",
+      "note": null,
+      "options": {
+        "send_exclusions_only": true
+      },
+      "text": "-remix"
+    },
+    {
+      "library": "present",
+      "note": null,
+      "options": {
+        "send_exclusions_only": true
+      },
+      "text": "-host:wavlake.com"
+    },
+    {
+      "library": "absent",
+      "note": null,
+      "options": {
+        "send_exclusions_only": true
+      },
+      "text": "-host:wavlake.com"
+    },
+    {
+      "library": "present",
+      "note": {
+        "text": "Add a word, a phrase or a field.",
+        "title": "Music Index needs a word or a field to search for"
+      },
+      "options": {
+        "send_exclusions_only": true
+      },
+      "text": "-!!!"
+    },
+    {
+      "library": "absent",
+      "note": {
+        "text": "Add a word, a phrase or a field.",
+        "title": "Music Index needs a word or a field to search for"
+      },
+      "options": {
+        "send_exclusions_only": true
+      },
+      "text": "-!!!"
+    },
+    {
+      "library": "present",
+      "note": null,
+      "options": {
+        "send_exclusions_only": true
+      },
+      "text": "in:index -remix"
+    },
+    {
+      "library": "absent",
+      "note": null,
+      "options": {
+        "send_exclusions_only": true
+      },
+      "text": "in:index -remix"
+    },
+    {
+      "library": "present",
+      "note": {
+        "text": "Remove the - from the field.",
+        "title": "Music Index cannot exclude kind: yet"
+      },
+      "options": {
+        "send_exclusions_only": true
+      },
+      "text": "-kind:single"
+    },
+    {
+      "library": "absent",
+      "note": {
+        "text": "Remove the - from the field.",
+        "title": "Music Index cannot exclude kind: yet"
+      },
+      "options": {
+        "send_exclusions_only": true
+      },
+      "text": "-kind:single"
+    },
+    {
+      "library": "present",
+      "note": null,
+      "options": {
+        "send_exclusions_only": true
+      },
+      "text": "-host:a.com is:ready"
+    },
+    {
+      "library": "absent",
+      "note": {
+        "text": "Remove is:, playlist:, has: or in:library to search Music Index.",
+        "title": "This search uses a Library field"
+      },
+      "options": {
+        "send_exclusions_only": true
+      },
+      "text": "-host:a.com is:ready"
     }
   ],
   "order_cases": [
@@ -15141,6 +16681,49 @@
       "entity": "publisher",
       "note": null,
       "text": "host:wavlake.com"
+    },
+    {
+      "entity": "publisher",
+      "note": {
+        "text": "Remove the field to search artists and labels.",
+        "title": "release: does not apply to artists and labels"
+      },
+      "options": {
+        "send_exclusions_only": true
+      },
+      "text": "-release:x"
+    },
+    {
+      "entity": "feed",
+      "note": null,
+      "options": {
+        "send_exclusions_only": true
+      },
+      "text": "-release:x"
+    },
+    {
+      "entity": "publisher",
+      "note": null,
+      "options": {
+        "send_exclusions_only": true
+      },
+      "text": "-release:x -host:a.com"
+    },
+    {
+      "entity": "publisher",
+      "note": null,
+      "options": {
+        "send_exclusions_only": true
+      },
+      "text": "-remix"
+    },
+    {
+      "entity": "publisher",
+      "note": null,
+      "options": {
+        "send_exclusions_only": true
+      },
+      "text": "haleen -release:x"
     }
   ]
 }

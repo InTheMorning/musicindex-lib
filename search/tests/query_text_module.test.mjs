@@ -42,21 +42,28 @@ const canonical = (value) => {
 };
 const same = (a, b) => JSON.stringify(canonical(a)) === JSON.stringify(canonical(b));
 
-const resultOf = (queryText, text) => {
+// The plan options of a case. A case with no `options` has the default options
+// (musicindex ADR 0112 R-QUERY-18 item 4).
+const optionsOf = (expected) => ({ sendExclusionsOnly: expected.options?.send_exclusions_only === true });
+
+const resultOf = (queryText, expected) => {
+  const { text } = expected;
+  const options = optionsOf(expected);
   const terms = queryText.parse(text);
   return {
     text,
+    ...(expected.options === undefined ? {} : { options: expected.options }),
     terms,
     scope: queryText.scope(terms),
     index_q: queryText.indexQ(terms),
-    runnable: queryText.runnable(terms),
-    plan: queryText.plan(terms),
+    runnable: queryText.runnable(terms, options),
+    plan: queryText.plan(terms, options),
   };
 };
 
 const failures = (queryText) => cases.filter((expected) => {
   try {
-    return !same(resultOf(queryText, expected.text), expected);
+    return !same(resultOf(queryText, expected), expected);
   } catch {
     return true;
   }
@@ -68,7 +75,7 @@ test('musicindex ADR 0049 R-QUERY-3: the module gives each result of the case fi
   const differences = failures(queryText).map((expected) => [
     JSON.stringify(expected.text),
     `  case:   ${JSON.stringify(canonical(expected))}`,
-    `  module: ${JSON.stringify(canonical(resultOf(queryText, expected.text)))}`,
+    `  module: ${JSON.stringify(canonical(resultOf(queryText, expected)))}`,
   ].join('\n'));
   assert.equal(
     differences.length,
@@ -159,12 +166,14 @@ test('musicindex ADR 0052 R-QUERY-7: the module gives each cursor case', () => {
 test('musicindex ADR 0052 R-QUERY-8: the module gives each note case', () => {
   assert.ok(noteCases.length > 0);
   const queryText = createQueryText();
-  for (const { text, library, note } of noteCases) {
+  for (const expected of noteCases) {
+    const { text, library, note } = expected;
+    const options = optionsOf(expected);
     const terms = queryText.parse(text);
     assert.deepEqual(
-      queryText.searchNote(terms, queryText.plan(terms), library),
+      queryText.searchNote(terms, queryText.plan(terms, options), library, options),
       note,
-      `musicindex ADR 0052 R-QUERY-8: ${JSON.stringify({ text, library })}. Correct searchNote.`,
+      `musicindex ADR 0052 R-QUERY-8: ${JSON.stringify({ text, library, options })}. Correct searchNote.`,
     );
   }
 });
@@ -172,12 +181,14 @@ test('musicindex ADR 0052 R-QUERY-8: the module gives each note case', () => {
 test('musicindex ADR 0052 R-QUERY-8: the module gives each scope note case', () => {
   assert.ok(scopeNoteCases.length > 0);
   const queryText = createQueryText();
-  for (const { text, entity, note } of scopeNoteCases) {
+  for (const expected of scopeNoteCases) {
+    const { text, entity, note } = expected;
+    const options = optionsOf(expected);
     const terms = queryText.parse(text);
     assert.deepEqual(
-      queryText.scopeNote(terms, queryText.plan(terms), entity),
+      queryText.scopeNote(terms, queryText.plan(terms, options), entity),
       note,
-      `musicindex ADR 0052 R-QUERY-8: ${JSON.stringify({ text, entity })}. Correct scopeNote.`,
+      `musicindex ADR 0052 R-QUERY-8: ${JSON.stringify({ text, entity, options })}. Correct scopeNote.`,
     );
   }
 });

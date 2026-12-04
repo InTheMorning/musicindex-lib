@@ -7,7 +7,10 @@
 //! The module has no I/O.
 
 use crate::field_list::Library;
-use crate::plan::{IndexEntity, IndexSearchPlan, IndexSkip, refused_tokens, token_list};
+use crate::plan::{
+    IndexEntity, IndexSearchPlan, IndexSkip, PlanOptions, dropped_tokens, refused_tokens,
+    token_list,
+};
 use crate::query::SearchQuery;
 
 /// The title and the text of one note.
@@ -36,24 +39,37 @@ impl SearchNote {
     }
 }
 
-/// The note of `query` and its `plan`, or `None` when the Index part has no note
-/// (musicindex ADR 0052 R-QUERY-8).
-///
-/// The first field error in text order comes first. With [`Library::Present`], a
-/// query for the Library only has no note, because the Library rows show. A plan
-/// that sends a request has a note only when no term of the query can run.
+/// The note of `query` and its `plan` with the default [`PlanOptions`], or `None`
+/// when the Index part has no note (musicindex ADR 0052 R-QUERY-8).
 #[must_use]
 pub fn search_note(
     query: &SearchQuery,
     plan: &IndexSearchPlan,
     library: Library,
 ) -> Option<SearchNote> {
+    search_note_with(query, plan, library, PlanOptions::default())
+}
+
+/// The note of `query` and its `plan`, or `None` when the Index part has no note
+/// (musicindex ADR 0052 R-QUERY-8). `options` are the options of the plan.
+///
+/// The first field error in text order comes first. With [`Library::Present`], a
+/// query for the Library only has no note, because the Library rows show. A plan
+/// that sends a request has a note only when no term of the query can run with
+/// `options` (musicindex ADR 0112 R-QUERY-18).
+#[must_use]
+pub fn search_note_with(
+    query: &SearchQuery,
+    plan: &IndexSearchPlan,
+    library: Library,
+    options: PlanOptions,
+) -> Option<SearchNote> {
     if let Some((_, error)) = query.field_errors().first() {
         return Some(SearchNote::new("This search cannot run", error.message()));
     }
     let skip = match plan {
         IndexSearchPlan::Send(_) => {
-            return (!query.has_runnable_content()).then(SearchNote::needs_a_word);
+            return (!query.has_runnable_content_with(options)).then(SearchNote::needs_a_word);
         }
         IndexSearchPlan::Skip(skip) => skip,
     };
@@ -74,10 +90,9 @@ pub fn search_note(
             "Remove the - from the field.",
         )),
         // A term that can run, with no request: the `kind:` values send none.
-        IndexSkip::NoIndexPart if query.has_runnable_content() => Some(SearchNote::new(
-            "No results",
-            "Music Index has no rows for these fields.",
-        )),
+        IndexSkip::NoIndexPart if query.has_runnable_content_with(options) => Some(
+            SearchNote::new("No results", "Music Index has no rows for these fields."),
+        ),
         IndexSkip::ExclusionsOnly | IndexSkip::NoIndexPart => Some(SearchNote::needs_a_word()),
     }
 }
@@ -87,7 +102,9 @@ pub fn search_note(
 ///
 /// The note names each field that `entity` does not take. It shows only when the
 /// plan sends a request and `entity` gets none, so an app gives [`search_note`]
-/// first. A track takes each filter, so it never gets this note.
+/// first. A track takes each filter, so it never gets this note. When no positive
+/// field is the cause, the note names each excluded field that `entity` drops
+/// (musicindex ADR 0112 R-QUERY-18 item 5).
 #[must_use]
 pub fn scope_note(
     query: &SearchQuery,
@@ -100,7 +117,10 @@ pub fn scope_note(
     if request.for_entity(entity).is_some() {
         return None;
     }
-    let tokens = refused_tokens(query, entity);
+    let mut tokens = refused_tokens(query, entity);
+    if tokens.is_empty() {
+        tokens = dropped_tokens(query, entity);
+    }
     let (verb, field) = if tokens.len() == 1 {
         ("does", "field")
     } else {

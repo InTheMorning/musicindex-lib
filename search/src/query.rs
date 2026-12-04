@@ -16,6 +16,8 @@ use std::ops::Range;
 
 use chrono::{Months, NaiveDate, NaiveTime};
 
+use crate::plan::PlanOptions;
+
 /// The double quote character that opens and closes a phrase.
 const QUOTE: char = '\u{22}';
 
@@ -591,6 +593,22 @@ pub struct QueryTerm {
 }
 
 impl QueryTerm {
+    /// `true` when the Index can apply this term with `-`: a word, a phrase,
+    /// `artist:`, `title:`, `release:` or `host:` (musicindex ADR 0112
+    /// R-QUERY-18 item 1).
+    fn index_can_exclude(&self) -> bool {
+        match &self.kind {
+            TermKind::Word(_) | TermKind::Phrase(_) => true,
+            TermKind::Field(field) => matches!(
+                field.name,
+                QueryFieldName::Artist
+                    | QueryFieldName::Title
+                    | QueryFieldName::Release
+                    | QueryFieldName::Host
+            ),
+        }
+    }
+
     /// `true` when this term can run: a word or a phrase with an alphanumeric
     /// character, or a correct field other than `in:`. The `-` of the term has
     /// no effect here. An app decides if a term with `-` starts a run.
@@ -698,9 +716,20 @@ impl SearchQuery {
     /// than `in:` (HitIt ADR 0087 Decision 4).
     #[must_use]
     pub fn has_runnable_content(&self) -> bool {
+        self.has_runnable_content_with(PlanOptions::default())
+    }
+
+    /// `true` when the query holds one term that can run with `options`. With
+    /// [`PlanOptions::send_exclusions_only`], an excluded word, phrase,
+    /// `artist:`, `title:`, `release:` or `host:` also counts (musicindex ADR
+    /// 0112 R-QUERY-18 item 1).
+    #[must_use]
+    pub fn has_runnable_content_with(&self, options: PlanOptions) -> bool {
         self.terms
             .iter()
-            .filter(|term| !term.excluded)
+            .filter(|term| {
+                !term.excluded || (options.send_exclusions_only && term.index_can_exclude())
+            })
             .any(QueryTerm::can_run)
     }
 

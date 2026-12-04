@@ -574,8 +574,17 @@ export function createQueryText(overrides = {}) {
     return ['single', 'ep', 'album'].find((kind) => inCounts(TRACK_COUNTS[kind], trackCount)) ?? 'album';
   };
 
-  const runnable = (terms) => terms
-    .filter((term) => !term.excluded)
+  // The fields that the Index can apply with `-` (musicindex ADR 0112 R-QUERY-18 item 1).
+  const INDEX_EXCLUSIONS = ['artist:', 'title:', 'release:', 'host:'];
+
+  // `options.sendExclusionsOnly` is `true` when the node runs a request with only
+  // `not_` parameters (musicindex ADR 0112 R-QUERY-18). Then an excluded word,
+  // phrase or field that the Index can apply also counts.
+  const sendsExclusionsOnly = (options) => options?.sendExclusionsOnly === true;
+
+  const runnable = (terms, options = {}) => terms
+    .filter((term) => !term.excluded
+      || (sendsExclusionsOnly(options) && (term.kind !== 'field' || INDEX_EXCLUSIONS.includes(term.field))))
     .some((term) => (term.kind === 'field'
       ? term.state === 'valid' && term.field !== 'in:'
       : rules.isAlphanumeric(term.text)));
@@ -673,8 +682,10 @@ export function createQueryText(overrides = {}) {
     return pairs;
   };
 
+  // When the request of a type has no parameter, the type sends no request
+  // (musicindex ADR 0112 R-QUERY-18 item 5).
   const requestOf = (q, filters) => {
-    if (q === null && !hasPositive(filters)) return null;
+    if (q === null && !hasPositive(filters) && !hasExclusion(filters)) return null;
     return { q, params: pairsOf(filters) };
   };
 
@@ -691,7 +702,10 @@ export function createQueryText(overrides = {}) {
     return false;
   };
 
-  const plan = (terms) => {
+  // The plan of the terms. With `options.sendExclusionsOnly`, a text with only
+  // exclusions sends its `not_` parameters and no `q` (musicindex ADR 0112
+  // R-QUERY-18). With no option, it gives the skip `exclusions_only`.
+  const plan = (terms, options = {}) => {
     const queryScope = scope(terms);
     if (queryScope === 'conflict' || queryScope === 'library_only') return { skip: queryScope };
     const tokens = [];
@@ -704,7 +718,7 @@ export function createQueryText(overrides = {}) {
     const filters = filtersOf(terms);
     if (filters === null) return { skip: 'no_index_part' };
     const q = indexQ(terms);
-    if (q === null && !hasPositive(filters)) {
+    if (q === null && !hasPositive(filters) && !(sendsExclusionsOnly(options) && hasExclusion(filters))) {
       return { skip: hasExclusion(filters) ? 'exclusions_only' : 'no_index_part' };
     }
     return {
@@ -868,14 +882,15 @@ export function createQueryText(overrides = {}) {
   // The note of the terms and their plan, or null when the Index part has no note
   // (musicindex ADR 0052 R-QUERY-8). `library` is `present` or `absent`. The first
   // field error comes first. An app with a Library gets no note for a query of
-  // the Library only, because its Library rows show.
-  const searchNote = (terms, queryPlan, library) => {
+  // the Library only, because its Library rows show. `options` are the options of
+  // the plan.
+  const searchNote = (terms, queryPlan, library, options = {}) => {
     showsField(library, 'artist');
     const failed = terms.find((term) => term.kind === 'field' && term.state === 'invalid');
     if (failed) return note('This search cannot run', failed.error.message);
     switch (queryPlan.skip) {
       case undefined:
-        return runnable(terms) ? null : NEEDS_A_WORD;
+        return runnable(terms, options) ? null : NEEDS_A_WORD;
       case 'library_only':
         return library === 'present'
           ? null
@@ -891,7 +906,7 @@ export function createQueryText(overrides = {}) {
         );
       case 'no_index_part':
         // A term that can run, with no request: the `kind:` values send none.
-        return runnable(terms) ? note('No results', 'Music Index has no rows for these fields.') : NEEDS_A_WORD;
+        return runnable(terms, options) ? note('No results', 'Music Index has no rows for these fields.') : NEEDS_A_WORD;
       default:
         return NEEDS_A_WORD;
     }
@@ -910,6 +925,13 @@ export function createQueryText(overrides = {}) {
       // A `kind:` term with no Index request has kinds, so Publisher refuses it.
       const refused = alone === null ? entity === 'publisher' : refusedBy(entity, alone);
       if (refused && !tokens.includes(term.field)) tokens.push(term.field);
+    }
+    // With no positive field as the cause, name each excluded field that the
+    // entity drops. A publisher drops `not_release` (musicindex ADR 0112
+    // R-QUERY-18 item 5).
+    if (tokens.length === 0 && entity === 'publisher'
+      && terms.some((term) => term.kind === 'field' && term.excluded && term.state === 'valid' && term.field === 'release:')) {
+      tokens.push('release:');
     }
     const [verb, field] = tokens.length === 1 ? ['does', 'field'] : ['do', 'fields'];
     const scopeName = entity === 'publisher' ? 'artists and labels' : 'releases';

@@ -27,11 +27,32 @@ pub enum IndexSearchPlan {
     Skip(IndexSkip),
 }
 
+/// The options that an app gives to a plan. The crate does not read the node, so
+/// the app gives each capability of the node here. The default is the plan for a
+/// node with no such capability.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub struct PlanOptions {
+    /// `true` when the node runs a request with only `not_` parameters and no
+    /// positive term (musicindex ADR 0112 R-QUERY-18). The default `false`
+    /// gives [`IndexSkip::ExclusionsOnly`] for such a query.
+    pub send_exclusions_only: bool,
+}
+
 impl IndexSearchPlan {
-    /// The plan of `query` (HitIt ADR 0087 Decision 5). Each correct field gives
-    /// one filter. Each word and phrase stays in `q`.
+    /// The plan of `query` with the default [`PlanOptions`] (HitIt ADR 0087
+    /// Decision 5). Each correct field gives one filter. Each word and phrase
+    /// stays in `q`.
     #[must_use]
     pub fn for_query(query: &SearchQuery) -> IndexSearchPlan {
+        IndexSearchPlan::for_query_with(query, PlanOptions::default())
+    }
+
+    /// The plan of `query` with `options`. With
+    /// [`PlanOptions::send_exclusions_only`], a query with only exclusions
+    /// sends a request with its `not_` parameters and no `q` (musicindex ADR
+    /// 0112 R-QUERY-18).
+    #[must_use]
+    pub fn for_query_with(query: &SearchQuery, options: PlanOptions) -> IndexSearchPlan {
         match query.scope() {
             QueryScope::Conflict => return IndexSearchPlan::Skip(IndexSkip::Conflict),
             QueryScope::LibraryOnly => return IndexSearchPlan::Skip(IndexSkip::LibraryOnly),
@@ -47,7 +68,9 @@ impl IndexSearchPlan {
             q: query.index_q(),
             filters: Box::new(filters),
         };
-        if request.has_positive_term() {
+        if request.has_positive_term()
+            || (options.send_exclusions_only && request.filters.has_exclusion())
+        {
             IndexSearchPlan::Send(request)
         } else if request.filters.has_exclusion() {
             IndexSearchPlan::Skip(IndexSkip::ExclusionsOnly)
@@ -79,7 +102,8 @@ impl IndexSearchRequest {
     }
 
     /// `true` when the request has a word, a phrase or a positive filter.
-    /// Stophammer gives `400` for a request that has exclusions only.
+    /// Stophammer gives `400` for a request that has exclusions only, unless
+    /// the node gives the capability of musicindex ADR 0112 R-QUERY-18.
     #[must_use]
     pub fn has_positive_term(&self) -> bool {
         self.q.is_some() || self.filters.has_positive_field()
@@ -88,7 +112,9 @@ impl IndexSearchRequest {
     /// The request for one entity type, or `None` when that type cannot
     /// match the request. Stophammer gives `400` for a filter that the type
     /// does not take. A publisher row has no release, kind, date or
-    /// duration. A feed row has no duration. A track takes each filter.
+    /// duration. A feed row has no duration. A track takes each filter. A
+    /// request with no parameter for the type is `None` (musicindex ADR 0112
+    /// R-QUERY-18 item 5).
     #[must_use]
     pub fn for_entity(&self, entity: IndexEntity) -> Option<IndexSearchRequest> {
         if self.filters.refused_by(entity) {
@@ -102,7 +128,7 @@ impl IndexSearchRequest {
             q: self.q.clone(),
             filters,
         };
-        request.has_positive_term().then_some(request)
+        (request.has_positive_term() || request.filters.has_exclusion()).then_some(request)
     }
 }
 
@@ -329,8 +355,8 @@ pub enum IndexSkip {
     /// The Index has nothing to search. The query has no word, no phrase, no
     /// positive field and no exclusion, or its `kind:` terms give no request.
     NoIndexPart,
-    /// The query has exclusions and no positive term. Stophammer needs a
-    /// positive term. An app can show a note for this cause.
+    /// The query has exclusions and no positive term, and the options do not
+    /// send such a request. An app can show a note for this cause.
     ExclusionsOnly,
     /// The query asks for the Library only.
     LibraryOnly,
@@ -405,6 +431,29 @@ pub(crate) fn refused_tokens(query: &SearchQuery, entity: IndexEntity) -> Vec<&'
         alone.add_field(field.name, value, false, term.quoted);
         let token = field.name.info().token;
         if alone.refused_by(entity) && !tokens.contains(&token) {
+            tokens.push(token);
+        }
+    }
+    tokens
+}
+
+/// The token of each excluded field term of `query` that `entity` drops, in
+/// text order, each token one time. A publisher drops `not_release` (musicindex
+/// ADR 0112 R-QUERY-18 item 5).
+pub(crate) fn dropped_tokens(query: &SearchQuery, entity: IndexEntity) -> Vec<&'static str> {
+    let mut tokens: Vec<&'static str> = Vec::new();
+    if entity != IndexEntity::Publisher {
+        return tokens;
+    }
+    for term in query.terms().iter().filter(|term| term.excluded) {
+        let TermKind::Field(field) = &term.kind else {
+            continue;
+        };
+        let token = field.name.info().token;
+        if field.name == QueryFieldName::Release
+            && matches!(field.value, FieldValueState::Valid(_))
+            && !tokens.contains(&token)
+        {
             tokens.push(token);
         }
     }
@@ -742,14 +791,42 @@ mod tests {
             vec![KindValue::Single]
         );
 
-        let exclusions_only = IndexSearchRequest {
+        let release_only = IndexSearchRequest {
             q: None,
             filters: Box::new(IndexFilters {
-                not_title: vec!["x".to_owned()],
+                not_release: vec!["x".to_owned()],
                 ..IndexFilters::default()
             }),
         };
-        assert_eq!(exclusions_only.for_entity(IndexEntity::Track), None);
+        assert_eq!(release_only.for_entity(IndexEntity::Publisher), None);
+        assert_eq!(
+            release_only.for_entity(IndexEntity::Track),
+            Some(release_only.clone())
+        );
+    }
+
+    /// musicindex ADR 0112 R-QUERY-18 item 4: `for_query` gives the plan of the
+    /// default options, so an app that did not change keeps its result.
+    #[test]
+    fn adr_0112_r_query_18_item_4_the_default_options_give_the_skip() {
+        let query = SearchQuery::parse("-host:wavlake.com");
+        assert_eq!(
+            IndexSearchPlan::for_query(&query),
+            IndexSearchPlan::Skip(IndexSkip::ExclusionsOnly)
+        );
+        assert_eq!(
+            IndexSearchPlan::for_query_with(&query, PlanOptions::default()),
+            IndexSearchPlan::Skip(IndexSkip::ExclusionsOnly)
+        );
+        let options = PlanOptions {
+            send_exclusions_only: true,
+        };
+        let IndexSearchPlan::Send(request) = IndexSearchPlan::for_query_with(&query, options)
+        else {
+            panic!("the option sends a query with only exclusions");
+        };
+        assert_eq!(request.q, None);
+        assert_eq!(request.filters.not_host, vec!["wavlake.com".to_owned()]);
     }
 
     /// R87-11-09: an excluded `kind:`, `after:`, `before:` or `duration:`
