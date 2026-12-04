@@ -62,6 +62,13 @@ Nostr public key (musicindex ADR 0076 R-ADDRESS-2). The file
 `value/tests/short_address.json` holds its vectors. Each JavaScript copy of the function in an
 app tests against a copy of that file.
 
+The function `amount::split_amount` gives the part of each recipient entry of one payment in
+millisats (musicindex ADR 0114 R-AMOUNT-1 to R-AMOUNT-5). It uses the same shares function as
+`percentages`. The case file `value/cases/amounts.json` holds each example of ADR 0114, and
+`value/tests/amounts.rs` runs each case. Rainbrook keeps a copy of that file with the same
+bytes (musicindex ADR 0114 R-VALUE-4 item 9). No app pins a commit with this function at this
+time.
+
 `build-info/` holds the crate `musicindex-build-info` of musicindex ADR 0083 R-VERSION-8. It gives the version, the git revision and
 the build time of a Rust app. The build script of the app calls `build::emit`, and the app
 code calls the macro `build_info!`. `BuildInfo::version_line` gives the line for

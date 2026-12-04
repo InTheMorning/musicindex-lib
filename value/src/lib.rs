@@ -5,11 +5,16 @@
 //!   has the same arithmetic as each other recipient, so the crate does not
 //!   read the fee flag.
 //! - `parse_share` reads the text of a split.
+//! - `amount::split_amount` gives the part of each recipient entry of one
+//!   payment in millisats (musicindex ADR 0114). It uses the shares rule of
+//!   `percentages`.
 //! - `short_address` gives the short form of a long address (musicindex ADR
 //!   0076 R-ADDRESS-2).
 //!
 //! The crate has no I/O and no type of an app (musicindex ADR 0075 R-VALUE-4
 //! item 3).
+
+pub mod amount;
 
 /// The share in the text of a `split` attribute.
 ///
@@ -46,15 +51,35 @@ pub fn percentages(shares: &[Option<f64>]) -> Vec<Option<f64>> {
     if shares.len() == 1 {
         return vec![Some(100.0)];
     }
-    let valid = |share: Option<f64>| share.filter(|n| n.is_finite() && *n >= 0.0);
-    let total: f64 = shares.iter().filter_map(|s| valid(*s)).sum();
+    fractions(shares)
+        .into_iter()
+        .map(|fraction| fraction.map(|(n, total)| n / total * 100.0))
+        .collect()
+}
+
+/// The fraction n / S of each share, as the pair (n, S), with the rules of
+/// musicindex ADR 0075 R-VALUE-5 items 2 to 5. [`percentages`] and
+/// [`amount::split_amount`] use this one function for the shares method.
+///
+/// A block with one recipient gives (1, 1), whatever its share. A share that is
+/// not valid gives `None`, and each item is `None` when S is 0.
+pub(crate) fn fractions(shares: &[Option<f64>]) -> Vec<Option<(f64, f64)>> {
+    if shares.len() == 1 {
+        return vec![Some((1.0, 1.0))];
+    }
+    let total: f64 = shares.iter().filter_map(|share| valid(*share)).sum();
     shares
         .iter()
-        .map(|s| {
-            let n = valid(*s)?;
-            (total > 0.0).then(|| n / total * 100.0)
+        .map(|share| {
+            let n = valid(*share)?;
+            (total > 0.0).then_some((n, total))
         })
         .collect()
+}
+
+/// A valid share is finite and 0 or more (musicindex ADR 0075 R-VALUE-5 item 3).
+fn valid(share: Option<f64>) -> Option<f64> {
+    share.filter(|n| n.is_finite() && *n >= 0.0)
 }
 
 /// The number of characters of a text that shows in full.
