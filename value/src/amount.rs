@@ -107,6 +107,10 @@ impl std::error::Error for AmountError {}
 /// The arithmetic is exact while the amount in millisats times a share is below
 /// 2^53.
 ///
+/// The routing fee is not an input, and the parts do not change for it. The
+/// caller pays each routing fee on top of the boost (R-AMOUNT-6, R-VALUE-4
+/// item 11).
+///
 /// # Errors
 ///
 /// [`AmountError`] when an app percent or a `remotePercentage` is not valid.
