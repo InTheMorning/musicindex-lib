@@ -622,6 +622,9 @@ export function createQueryText(overrides = {}) {
   // `role` and `not_role`. With no option, a plan with `role:` gives the skip
   // `role_unavailable`.
   const searchesRoleFilter = (options) => options?.searchRoleFilter === true;
+  // The most `not_` parameters that the node takes in one request (Stophammer
+  // ADR 0100 section "The Filters"). The crate holds the same value.
+  const INDEX_EXCLUSION_MAX = 10;
 
   const runnable = (terms, options = {}) => terms
     .filter((term) => !term.excluded
@@ -830,6 +833,12 @@ export function createQueryText(overrides = {}) {
     // A request that no entity takes sends nothing, for example
     // `kind:playlist duration:>5m`.
     if (Object.values(requests).every((request) => request === null)) return { skip: 'no_index_part' };
+    // The node gives 400 for the 11th exclusion of one request (Stophammer ADR
+    // 0100 section "The Filters" and ADR 0124 section 3).
+    const exclusionCount = (request) => request.params.filter(([name]) => name.startsWith('not_')).length;
+    if (Object.values(requests).some((request) => request !== null && exclusionCount(request) > INDEX_EXCLUSION_MAX)) {
+      return { skip: 'too_many_exclusions' };
+    }
     return requests;
   };
 
@@ -1010,6 +1019,8 @@ export function createQueryText(overrides = {}) {
             : `Music Index cannot exclude ${tokenList(queryPlan.tokens)} yet`,
           'Remove the - from the field.',
         );
+      case 'too_many_exclusions':
+        return note('Music Index takes up to 10 exclusions', 'Remove a - term to search Music Index.');
       case 'role_unavailable':
         // The words of musicindex ADR 0118 R-QUERY-23 item 5.
         return note('Music Index cannot search role: yet', 'Remove the field to search Music Index.');

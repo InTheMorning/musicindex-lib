@@ -175,6 +175,9 @@ fn plan_json(query: &SearchQuery, options: PlanOptions) -> Value {
             json!({ "skip": "unsupported", "tokens": terms.field_tokens })
         }
         IndexSearchPlan::Skip(IndexSkip::RoleUnavailable) => json!({ "skip": "role_unavailable" }),
+        IndexSearchPlan::Skip(IndexSkip::TooManyExclusions) => {
+            json!({ "skip": "too_many_exclusions" })
+        }
     }
 }
 
@@ -555,11 +558,11 @@ fn adr_0118_r_query_21_the_crate_gives_the_examples_of_the_case_file() {
     }
 }
 
-/// The rule of Stophammer ADR 0124 §3 and ADR 0100 item 19 that `request` of
+/// The rule of Stophammer ADR 0124 §3 and ADR 0100 §The Filters that `request` of
 /// `entity` breaks, or `None`. Only a publisher request takes `role` and
 /// `not_role`. `role` comes one time at most. Each value is one role token of
 /// musicindex ADR 0118 R-QUERY-23. A request has 10 exclusions at most.
-fn role_rule_break(entity: &str, request: &Value) -> Option<&'static str> {
+fn filter_rule_break(entity: &str, request: &Value) -> Option<&'static str> {
     let pairs = request["params"].as_array().expect("a request has params");
     let values = |wanted: &str| -> Vec<&str> {
         pairs
@@ -601,7 +604,8 @@ fn role_rule_break(entity: &str, request: &Value) -> Option<&'static str> {
 /// Stophammer ADR 0123 §1: the node runs a request only with a word, a positive
 /// filter, or an exclusion. `medium` is none of them. A request with only
 /// exclusions is in the file only for a case with `send_exclusions_only`. Each
-/// request also keeps the role rules of Stophammer ADR 0124 §3. The crate and
+/// request also keeps the role rules of Stophammer ADR 0124 §3 and has 10
+/// exclusions at most. The crate and
 /// the module give each plan of the file, so this check covers both.
 #[test]
 fn stophammer_adr_0123_and_0124_each_request_of_the_case_file_keeps_the_node_rules() {
@@ -641,7 +645,7 @@ fn stophammer_adr_0123_and_0124_each_request_of_the_case_file_keeps_the_node_rul
             if !takes {
                 differences.push(format!("{entity} request of {}", case["text"]));
             }
-            if let Some(rule) = role_rule_break(entity, request) {
+            if let Some(rule) = filter_rule_break(entity, request) {
                 differences.push(format!("{entity} request of {}: {rule}", case["text"]));
             }
         }
@@ -649,7 +653,8 @@ fn stophammer_adr_0123_and_0124_each_request_of_the_case_file_keeps_the_node_rul
     assert!(
         differences.is_empty(),
         "Stophammer ADR 0123 §1: these requests have no word, no positive filter and no \
-         exclusion, or they break a role rule of Stophammer ADR 0124 §3, so the node gives 400. \
+         exclusion, or they break a role rule of Stophammer ADR 0124 §3 or the limit of 10 \
+         exclusions, so the node gives 400. \
          Correct the plan so that it gives a skip or drops the parameter, and change the case: \
          {differences:#?}"
     );

@@ -26,13 +26,19 @@ the case file, when the node states the capability `search_role_filter`.
   rows on a node with the capability. The live node does not have the capability at this time, so no live check ran.
 - Operator choice (a field of another entity): `role:` with `kind:`, `after:`, `before:`, `release:` or `duration:`
   gives no request, because no entity takes both. The plan gives `no_index_part` and the note "No results".
+- Operator choice (the orchestrator selected it for the operator on 2026-12-05, a routine defect): the node gives
+  `400 invalid_filter` for the 11th `not_` parameter of one request. It counts each `not_` parameter (Stophammer
+  ADR 0100 §The Filters). When a request of the plan has more than 10, the plan gives the skip
+  `too_many_exclusions`. The note is "Music Index takes up to 10 exclusions" and "Remove a - term to search Music
+  Index.". The count is for each request, because a publisher drops `not_release` and a feed or a track drops
+  `not_role`.
 
 ## Files
 
 - Read: `../stophammer/docs/adr/0124-a-search-filters-publisher-feeds-by-role.md`,
   `../musicindex/docs/adr/0118-the-field-list-the-notes-the-scope-counts-and-the-examples-of-a-search.md`.
-- Change: `search/src/query.rs`, `search/src/plan.rs`, `search/src/request.rs`, `search/src/field_list.rs`,
-  `search/src/examples.rs`, `search/web/query-text.mjs`, `search/cases/query-text-cases.json`,
+- Change: `search/src/query.rs`, `search/src/plan.rs`, `search/src/request.rs`, `search/src/note.rs`,
+  `search/src/field_list.rs`, `search/src/examples.rs`, `search/web/query-text.mjs`, `search/cases/query-text-cases.json`,
   `search/tests/query_text_cases.rs`, `search/tests/query_text_module.test.mjs`, `ffi/src/search.rs`,
   `ffi/tests/swift/search/main.swift`, `wasm/src/lib.rs`, `wasm/tests/search_cases.test.mjs`, `AGENTS.md`.
 
@@ -58,10 +64,12 @@ Mechanical, proved by `cargo test -p musicindex-search`, `deno test -A search/te
 3. Each request of the case file has a word, a positive filter, or an exclusion with `send_exclusions_only`
    (Stophammer ADR 0123 §1). `role` is a positive filter.
 4. With `search_role_filter`, `example_queries` gives `role:label`, and its request has a positive term.
+5. A plan with a request of 11 `not_` parameters gives the skip `too_many_exclusions`, and a plan with 10 sends.
+   The node rule test fails on a request of the case file with more than 10 `not_` parameters.
 
 Mechanical, proved only in CI by the job `wasm-js`:
 
-5. The WebAssembly binding gives the `example_cases` of the case file with the option `searchRoleFilter`.
+6. The WebAssembly binding gives the `example_cases` of the case file with the option `searchRoleFilter`.
 
 Open: no check ran against a node with the capability. The live node gets it with Stophammer v0.26.0-rc.5.
 

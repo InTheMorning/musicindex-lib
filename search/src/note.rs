@@ -94,6 +94,10 @@ pub fn search_note_with(
             "Music Index cannot search role: yet",
             "Remove the field to search Music Index.",
         )),
+        IndexSkip::TooManyExclusions => Some(SearchNote::new(
+            "Music Index takes up to 10 exclusions",
+            "Remove a - term to search Music Index.",
+        )),
         // A term that can run, with no request: the `kind:` values send none.
         // `kind:playlist` alone has a request form with no positive term, so it
         // needs a word (Stophammer ADR 0123 §1).

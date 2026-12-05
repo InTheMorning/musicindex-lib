@@ -104,6 +104,15 @@ impl IndexSearchPlan {
             {
                 return IndexSearchPlan::Skip(IndexSkip::NoIndexPart);
             }
+            // The node gives `400` for the 11th exclusion of one request
+            // (Stophammer ADR 0100 §The Filters and ADR 0124 §3).
+            if entities.into_iter().any(|entity| {
+                request
+                    .for_entity(entity)
+                    .is_some_and(|sent| sent.filters.exclusion_count() > INDEX_EXCLUSION_MAX)
+            }) {
+                return IndexSearchPlan::Skip(IndexSkip::TooManyExclusions);
+            }
             IndexSearchPlan::Send(request)
         } else if request.filters.has_exclusion() {
             IndexSearchPlan::Skip(IndexSkip::ExclusionsOnly)
@@ -425,6 +434,18 @@ impl IndexFilters {
             || self.role.is_some()
     }
 
+    /// The number of `not_` parameters. The node counts each of them as one
+    /// exclusion.
+    #[must_use]
+    pub fn exclusion_count(&self) -> usize {
+        self.not_artist.len()
+            + self.not_title.len()
+            + self.not_release.len()
+            + self.not_host.len()
+            + self.not_q.len()
+            + self.not_role.len()
+    }
+
     /// `true` when a `not_` filter has a value.
     fn has_exclusion(&self) -> bool {
         !self.not_artist.is_empty()
@@ -513,7 +534,14 @@ pub enum IndexSkip {
     /// The query has `role:`, and the node does not state the capability
     /// `search_role_filter` (musicindex ADR 0118 R-QUERY-23 item 5).
     RoleUnavailable,
+    /// A request of the plan has more than [`INDEX_EXCLUSION_MAX`] `not_`
+    /// parameters. The node gives `400` for such a request.
+    TooManyExclusions,
 }
+
+/// The most `not_` parameters that the node takes in one request
+/// (Stophammer ADR 0100 §The Filters, `SEARCH_EXCLUSION_MAX`).
+pub const INDEX_EXCLUSION_MAX: usize = 10;
 
 /// The excluded fields that the Index cannot apply (HitIt ADR 0087 Decision 5).
 /// The contract has no `not_` form for `kind`, `after`, `before` or

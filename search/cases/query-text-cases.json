@@ -15268,6 +15268,1083 @@
         }
       ],
       "text": "-role:label"
+    },
+    {
+      "index_q": "love",
+      "plan": {
+        "feed": {
+          "params": [
+            [
+              "not_q",
+              "a"
+            ],
+            [
+              "not_q",
+              "b"
+            ],
+            [
+              "not_q",
+              "c"
+            ],
+            [
+              "not_q",
+              "d"
+            ],
+            [
+              "not_q",
+              "e"
+            ],
+            [
+              "not_q",
+              "f"
+            ],
+            [
+              "not_q",
+              "g"
+            ],
+            [
+              "not_q",
+              "h"
+            ],
+            [
+              "not_q",
+              "i"
+            ],
+            [
+              "not_q",
+              "j"
+            ]
+          ],
+          "q": "love"
+        },
+        "publisher": {
+          "params": [
+            [
+              "not_q",
+              "a"
+            ],
+            [
+              "not_q",
+              "b"
+            ],
+            [
+              "not_q",
+              "c"
+            ],
+            [
+              "not_q",
+              "d"
+            ],
+            [
+              "not_q",
+              "e"
+            ],
+            [
+              "not_q",
+              "f"
+            ],
+            [
+              "not_q",
+              "g"
+            ],
+            [
+              "not_q",
+              "h"
+            ],
+            [
+              "not_q",
+              "i"
+            ],
+            [
+              "not_q",
+              "j"
+            ]
+          ],
+          "q": "love"
+        },
+        "track": {
+          "params": [
+            [
+              "not_q",
+              "a"
+            ],
+            [
+              "not_q",
+              "b"
+            ],
+            [
+              "not_q",
+              "c"
+            ],
+            [
+              "not_q",
+              "d"
+            ],
+            [
+              "not_q",
+              "e"
+            ],
+            [
+              "not_q",
+              "f"
+            ],
+            [
+              "not_q",
+              "g"
+            ],
+            [
+              "not_q",
+              "h"
+            ],
+            [
+              "not_q",
+              "i"
+            ],
+            [
+              "not_q",
+              "j"
+            ]
+          ],
+          "q": "love"
+        }
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "excluded": false,
+          "kind": "word",
+          "raw": "love",
+          "text": "love"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-a",
+          "text": "a"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-b",
+          "text": "b"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-c",
+          "text": "c"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-d",
+          "text": "d"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-e",
+          "text": "e"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-f",
+          "text": "f"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-g",
+          "text": "g"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-h",
+          "text": "h"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-i",
+          "text": "i"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-j",
+          "text": "j"
+        }
+      ],
+      "text": "love -a -b -c -d -e -f -g -h -i -j"
+    },
+    {
+      "index_q": "love",
+      "plan": {
+        "skip": "too_many_exclusions"
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "excluded": false,
+          "kind": "word",
+          "raw": "love",
+          "text": "love"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-a",
+          "text": "a"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-b",
+          "text": "b"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-c",
+          "text": "c"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-d",
+          "text": "d"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-e",
+          "text": "e"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-f",
+          "text": "f"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-g",
+          "text": "g"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-h",
+          "text": "h"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-i",
+          "text": "i"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-j",
+          "text": "j"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-k",
+          "text": "k"
+        }
+      ],
+      "text": "love -a -b -c -d -e -f -g -h -i -j -k"
+    },
+    {
+      "index_q": "love",
+      "plan": {
+        "skip": "too_many_exclusions"
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "excluded": false,
+          "kind": "word",
+          "raw": "love",
+          "text": "love"
+        },
+        {
+          "error": null,
+          "excluded": true,
+          "field": "artist:",
+          "kind": "field",
+          "raw": "-artist:a",
+          "state": "valid",
+          "value": {
+            "text": "a"
+          }
+        },
+        {
+          "error": null,
+          "excluded": true,
+          "field": "title:",
+          "kind": "field",
+          "raw": "-title:b",
+          "state": "valid",
+          "value": {
+            "text": "b"
+          }
+        },
+        {
+          "error": null,
+          "excluded": true,
+          "field": "host:",
+          "kind": "field",
+          "raw": "-host:c.com",
+          "state": "valid",
+          "value": {
+            "text": "c.com"
+          }
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-c",
+          "text": "c"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-d",
+          "text": "d"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-e",
+          "text": "e"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-f",
+          "text": "f"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-g",
+          "text": "g"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-h",
+          "text": "h"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-i",
+          "text": "i"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-j",
+          "text": "j"
+        }
+      ],
+      "text": "love -artist:a -title:b -host:c.com -c -d -e -f -g -h -i -j"
+    },
+    {
+      "index_q": "love",
+      "plan": {
+        "feed": {
+          "params": [
+            [
+              "not_release",
+              "x"
+            ],
+            [
+              "not_q",
+              "a"
+            ],
+            [
+              "not_q",
+              "b"
+            ],
+            [
+              "not_q",
+              "c"
+            ],
+            [
+              "not_q",
+              "d"
+            ],
+            [
+              "not_q",
+              "e"
+            ],
+            [
+              "not_q",
+              "f"
+            ],
+            [
+              "not_q",
+              "g"
+            ],
+            [
+              "not_q",
+              "h"
+            ],
+            [
+              "not_q",
+              "i"
+            ]
+          ],
+          "q": "love"
+        },
+        "publisher": {
+          "params": [
+            [
+              "not_q",
+              "a"
+            ],
+            [
+              "not_q",
+              "b"
+            ],
+            [
+              "not_q",
+              "c"
+            ],
+            [
+              "not_q",
+              "d"
+            ],
+            [
+              "not_q",
+              "e"
+            ],
+            [
+              "not_q",
+              "f"
+            ],
+            [
+              "not_q",
+              "g"
+            ],
+            [
+              "not_q",
+              "h"
+            ],
+            [
+              "not_q",
+              "i"
+            ]
+          ],
+          "q": "love"
+        },
+        "track": {
+          "params": [
+            [
+              "not_release",
+              "x"
+            ],
+            [
+              "not_q",
+              "a"
+            ],
+            [
+              "not_q",
+              "b"
+            ],
+            [
+              "not_q",
+              "c"
+            ],
+            [
+              "not_q",
+              "d"
+            ],
+            [
+              "not_q",
+              "e"
+            ],
+            [
+              "not_q",
+              "f"
+            ],
+            [
+              "not_q",
+              "g"
+            ],
+            [
+              "not_q",
+              "h"
+            ],
+            [
+              "not_q",
+              "i"
+            ]
+          ],
+          "q": "love"
+        }
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "excluded": false,
+          "kind": "word",
+          "raw": "love",
+          "text": "love"
+        },
+        {
+          "error": null,
+          "excluded": true,
+          "field": "release:",
+          "kind": "field",
+          "raw": "-release:x",
+          "state": "valid",
+          "value": {
+            "text": "x"
+          }
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-a",
+          "text": "a"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-b",
+          "text": "b"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-c",
+          "text": "c"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-d",
+          "text": "d"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-e",
+          "text": "e"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-f",
+          "text": "f"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-g",
+          "text": "g"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-h",
+          "text": "h"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-i",
+          "text": "i"
+        }
+      ],
+      "text": "love -release:x -a -b -c -d -e -f -g -h -i"
+    },
+    {
+      "index_q": "love",
+      "plan": {
+        "skip": "too_many_exclusions"
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "excluded": false,
+          "kind": "word",
+          "raw": "love",
+          "text": "love"
+        },
+        {
+          "error": null,
+          "excluded": true,
+          "field": "release:",
+          "kind": "field",
+          "raw": "-release:x",
+          "state": "valid",
+          "value": {
+            "text": "x"
+          }
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-a",
+          "text": "a"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-b",
+          "text": "b"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-c",
+          "text": "c"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-d",
+          "text": "d"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-e",
+          "text": "e"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-f",
+          "text": "f"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-g",
+          "text": "g"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-h",
+          "text": "h"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-i",
+          "text": "i"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-j",
+          "text": "j"
+        }
+      ],
+      "text": "love -release:x -a -b -c -d -e -f -g -h -i -j"
+    },
+    {
+      "index_q": "love",
+      "options": {
+        "search_role_filter": true
+      },
+      "plan": {
+        "feed": {
+          "params": [
+            [
+              "not_q",
+              "a"
+            ],
+            [
+              "not_q",
+              "b"
+            ],
+            [
+              "not_q",
+              "c"
+            ],
+            [
+              "not_q",
+              "d"
+            ],
+            [
+              "not_q",
+              "e"
+            ],
+            [
+              "not_q",
+              "f"
+            ],
+            [
+              "not_q",
+              "g"
+            ],
+            [
+              "not_q",
+              "h"
+            ]
+          ],
+          "q": "love"
+        },
+        "publisher": {
+          "params": [
+            [
+              "not_q",
+              "a"
+            ],
+            [
+              "not_q",
+              "b"
+            ],
+            [
+              "not_q",
+              "c"
+            ],
+            [
+              "not_q",
+              "d"
+            ],
+            [
+              "not_q",
+              "e"
+            ],
+            [
+              "not_q",
+              "f"
+            ],
+            [
+              "not_q",
+              "g"
+            ],
+            [
+              "not_q",
+              "h"
+            ],
+            [
+              "not_role",
+              "label"
+            ],
+            [
+              "not_role",
+              "artist"
+            ]
+          ],
+          "q": "love"
+        },
+        "track": {
+          "params": [
+            [
+              "not_q",
+              "a"
+            ],
+            [
+              "not_q",
+              "b"
+            ],
+            [
+              "not_q",
+              "c"
+            ],
+            [
+              "not_q",
+              "d"
+            ],
+            [
+              "not_q",
+              "e"
+            ],
+            [
+              "not_q",
+              "f"
+            ],
+            [
+              "not_q",
+              "g"
+            ],
+            [
+              "not_q",
+              "h"
+            ]
+          ],
+          "q": "love"
+        }
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "excluded": false,
+          "kind": "word",
+          "raw": "love",
+          "text": "love"
+        },
+        {
+          "error": null,
+          "excluded": true,
+          "field": "role:",
+          "kind": "field",
+          "raw": "-role:label",
+          "state": "valid",
+          "value": {
+            "role": "label"
+          }
+        },
+        {
+          "error": null,
+          "excluded": true,
+          "field": "role:",
+          "kind": "field",
+          "raw": "-role:artist",
+          "state": "valid",
+          "value": {
+            "role": "artist"
+          }
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-a",
+          "text": "a"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-b",
+          "text": "b"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-c",
+          "text": "c"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-d",
+          "text": "d"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-e",
+          "text": "e"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-f",
+          "text": "f"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-g",
+          "text": "g"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-h",
+          "text": "h"
+        }
+      ],
+      "text": "love -role:label -role:artist -a -b -c -d -e -f -g -h"
+    },
+    {
+      "index_q": "love",
+      "options": {
+        "search_role_filter": true
+      },
+      "plan": {
+        "skip": "too_many_exclusions"
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "excluded": false,
+          "kind": "word",
+          "raw": "love",
+          "text": "love"
+        },
+        {
+          "error": null,
+          "excluded": true,
+          "field": "role:",
+          "kind": "field",
+          "raw": "-role:label",
+          "state": "valid",
+          "value": {
+            "role": "label"
+          }
+        },
+        {
+          "error": null,
+          "excluded": true,
+          "field": "role:",
+          "kind": "field",
+          "raw": "-role:artist",
+          "state": "valid",
+          "value": {
+            "role": "artist"
+          }
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-a",
+          "text": "a"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-b",
+          "text": "b"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-c",
+          "text": "c"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-d",
+          "text": "d"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-e",
+          "text": "e"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-f",
+          "text": "f"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-g",
+          "text": "g"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-h",
+          "text": "h"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-i",
+          "text": "i"
+        }
+      ],
+      "text": "love -role:label -role:artist -a -b -c -d -e -f -g -h -i"
+    },
+    {
+      "index_q": null,
+      "options": {
+        "search_role_filter": true,
+        "send_exclusions_only": true
+      },
+      "plan": {
+        "skip": "too_many_exclusions"
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-a",
+          "text": "a"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-b",
+          "text": "b"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-c",
+          "text": "c"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-d",
+          "text": "d"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-e",
+          "text": "e"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-f",
+          "text": "f"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-g",
+          "text": "g"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-h",
+          "text": "h"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-i",
+          "text": "i"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-j",
+          "text": "j"
+        },
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-k",
+          "text": "k"
+        }
+      ],
+      "text": "-a -b -c -d -e -f -g -h -i -j -k"
     }
   ],
   "cursor_cases": [
@@ -17917,6 +18994,19 @@
         "send_exclusions_only": true
       },
       "text": "-role:label"
+    },
+    {
+      "library": "absent",
+      "note": {
+        "text": "Remove a - term to search Music Index.",
+        "title": "Music Index takes up to 10 exclusions"
+      },
+      "text": "love -a -b -c -d -e -f -g -h -i -j -k"
+    },
+    {
+      "library": "absent",
+      "note": null,
+      "text": "love -a -b -c -d -e -f -g -h -i -j"
     }
   ],
   "order_cases": [

@@ -151,6 +151,7 @@ func planJSON(_ plan: SearchPlan) -> PlanJSON {
             word = "unsupported"
             tokens = list
         case .roleUnavailable: word = "role_unavailable"
+        case .tooManyExclusions: word = "too_many_exclusions"
         }
         return PlanJSON(feed: nil, track: nil, publisher: nil, skip: word, tokens: tokens)
     }

@@ -62,6 +62,10 @@ The field `role:` of musicindex ADR 0118 R-QUERY-23 has the values `artist`, `la
 Without the option, each plan with `role:` gives the skip `role_unavailable`
 ([search task 002](docs/tasks/search-task-002.md)).
 
+The node takes 10 `not_` parameters at most in one request. A plan with a request that has more
+gives the skip `too_many_exclusions` and the note "Music Index takes up to 10 exclusions"
+([search task 002](docs/tasks/search-task-002.md)).
+
 The module `name_order` of the crate is the client side of the name sort of Stophammer
 ADR 0090. Stophammer keeps its own copy of the two functions. Its file
 `tests/fixtures/order-key-vectors.json` is the contract, and

@@ -135,6 +135,8 @@ pub enum SearchSkip {
     /// The query has `role:`, and the node does not state `search_role_filter` (musicindex
     /// ADR 0118 R-QUERY-23 item 5).
     RoleUnavailable,
+    /// A request has more than 10 exclusions, and the node refuses it.
+    TooManyExclusions,
 }
 
 /// The plan of the Index part of one query (musicindex ADR 0049 R-QUERY-1).
@@ -355,6 +357,7 @@ pub fn search_plan(text: &str, options: SearchPlanOptions) -> SearchPlan {
                     tokens: terms.field_tokens.iter().map(|&t| t.to_owned()).collect(),
                 },
                 IndexSkip::RoleUnavailable => SearchSkip::RoleUnavailable,
+                IndexSkip::TooManyExclusions => SearchSkip::TooManyExclusions,
             },
         },
     }
