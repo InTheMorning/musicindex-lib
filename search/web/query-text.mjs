@@ -201,7 +201,7 @@ export const exampleQueryList = Object.freeze([
   'kind:single after:2026-01-01',
   'kind:album -host:wavlake.com',
   'duration:3m..5m -title:remix',
-  'kind:playlist after:2025-01-01',
+  'kind:playlist songs',
   'role:label',
 ]);
 

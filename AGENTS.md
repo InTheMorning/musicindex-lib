@@ -26,7 +26,9 @@ The crate and the module also give the field list rows, the note words and the e
 queries of musicindex ADR 0118. The three apps use them. The module `examples` of the crate
 and `exampleQueries` of the module give the examples that send a request with the plan
 options of the app (R-QUERY-21). `field_list_rows_with` and `fieldListRows` take the
-plan options, so a field that the node cannot search shows no row.
+plan options, so a field that the node cannot search shows no row. After each change of the
+example list, run `deno run --allow-net search/scripts/examples-give-rows.mjs`. It checks that
+each example gives rows on the live node ([search task 001](docs/tasks/search-task-001.md)).
 
 The crate and the module also read the field `host:` of musicindex ADR 0062. They give the
 host match function of its rule R-QUERY-16. HitIt pins a commit with this change, and the

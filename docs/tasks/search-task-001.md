@@ -105,3 +105,31 @@ Mechanical, proved by `cargo test -p musicindex-search` and the module test:
 
 8. Each request of the case file and each example request has a word, a positive filter, or an exclusion with
    `send_exclusions_only`.
+
+## Correction Of 2026-12-05: Each Example Gives Rows
+
+The orchestrator session found this defect at commit c6ef74a with the live node. The example
+`kind:playlist after:2025-01-01` gave 0 rows on `api.musicindex.org`. A `musicL` feed has no `pub_date`, so `after:`
+and `before:` remove each playlist. The request `GET /v1/search?type=feed&medium=musicL&after=2025-01-01` gave no
+row on 2026-12-05.
+
+- Operator choice (the orchestrator selected it for the operator on 2026-12-05): the playlist example is now
+  `kind:playlist songs`. The word `songs` is a positive term, so the request obeys Stophammer ADR 0123 §1. It is a
+  common word and not a name, so the example obeys R-QUERY-21 item 6. The live node gave 9 playlist rows for it on
+  2026-12-05. A playlist example uses no `after:` and no `before:`.
+
+Manual, done with a script, because the check needs the network and the data of a node:
+
+9. Each example that the module gives with the capabilities of the node gives rows on that node. The script
+   `search/scripts/examples-give-rows.mjs` reads the capabilities, sends each request of each example and stops with
+   code 1 when an example gives no row. CI does not run it, because the rows come from the live data. Run it after
+   each change of the example list:
+
+   ```sh
+   deno run --allow-net search/scripts/examples-give-rows.mjs
+   ```
+
+   On 2026-12-05 the script passed on `api.musicindex.org` with all three options: `kind:single after:2026-01-01`
+   (feed 20, track 20), `kind:album -host:wavlake.com` (feed 20, track 20), `duration:3m..5m -title:remix`
+   (track 20), `kind:playlist songs` (feed 9) and `role:label` (publisher 2). With the old example, the script
+   stopped with code 1 and named `kind:playlist after:2025-01-01`.
