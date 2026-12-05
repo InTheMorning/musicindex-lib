@@ -1,7 +1,8 @@
-// Runs value/cases/amounts.json through the Swift binding of musicindex-ffi
-// (musicindex ADR 0117 R-CORE-5 item 2). ffi/tests/swift/run.sh compiles and
-// runs this file. A difference is a defect. Correct the crate, or change the
-// case with the ADR that owns the rule (musicindex ADR 0114).
+// Runs value/cases/amounts.json and value/tests/short_address.json through the
+// Swift binding of musicindex-ffi (musicindex ADR 0117 R-CORE-5 item 2).
+// ffi/tests/swift/run.sh compiles and runs this file. A difference is a defect.
+// Correct the crate, or change the case with the ADR that owns the rule
+// (musicindex ADR 0114 and ADR 0076).
 
 import Foundation
 
@@ -23,6 +24,11 @@ struct CaseEntry: Decodable {
     let share: String
     let fee: Bool
     let address: String?
+}
+
+struct AddressVector: Decodable {
+    let input: String
+    let expected: String
 }
 
 struct CaseSong: Decodable {
@@ -92,9 +98,20 @@ for (msat, sats) in [(UInt64(0), UInt64(0)), (999, 0), (1_000, 1), (42_750, 42),
     }
 }
 
-if file.cases.isEmpty || !differences.isEmpty {
-    print("musicindex ADR 0117 R-CORE-5: \(differences.count) of \(file.cases.count) cases differ in Swift.")
+// The shortAddress function: the vectors of musicindex ADR 0076 R-ADDRESS-2 item 5.
+let vectors = try JSONDecoder().decode(
+    [AddressVector].self, from: Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[2])))
+for vector in vectors {
+    let short = shortAddress(text: vector.input)
+    if short != vector.expected {
+        differences.append("shortAddress(\(vector.input))\n  binding: \(short)")
+    }
+}
+
+let total = file.cases.count + vectors.count
+if file.cases.isEmpty || vectors.isEmpty || !differences.isEmpty {
+    print("musicindex ADR 0117 R-CORE-5: \(differences.count) of \(total) cases differ in Swift.")
     print(differences.joined(separator: "\n"))
     exit(1)
 }
-print("Swift binding: \(file.cases.count) cases of amounts.json pass.")
+print("Swift binding: \(file.cases.count) cases of amounts.json and \(vectors.count) of short_address.json pass.")

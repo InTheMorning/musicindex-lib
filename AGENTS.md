@@ -197,7 +197,8 @@ binding for a web player from it.
 Each crate exports `split_amount`, `percentages` and `amount::whole_sats` of
 `musicindex-value`. The wasm names are `splitAmount`, `percentages` and `wholeSats`. Each share is the text of a `split` attribute, and the
 binding reads it with `parse_share`. A binding module only changes the types, and it has no
-rule of its own (R-CORE-1).
+rule of its own (R-CORE-1). `musicindex-ffi` also exports `short_address` of
+`musicindex-value` (musicindex ADR 0076 R-ADDRESS-2) for Rainbrook.
 
 `musicindex-ffi` also exports the search subject of `musicindex-search` in `ffi/src/search.rs`
 for Rainbrook (Rainbrook ADR 0042 items 13 and 14). The functions are `search_plan`,
@@ -211,7 +212,8 @@ object with the plan options, and a missing option is `false`.
 Each binding runs the case files of each subject that it exposes (R-CORE-5 item 2):
 
 - `ffi/tests/swift/run.sh` compiles the Swift binding with `swiftc` on Linux. It runs
-  `ffi/tests/swift/value/main.swift` on `value/cases/amounts.json`, and
+  `ffi/tests/swift/value/main.swift` on `value/cases/amounts.json` and
+  `value/tests/short_address.json`, and
   `ffi/tests/swift/search/main.swift` on `search/cases/query-text-cases.json` and
   `search/cases/order-key-vectors.json`. The search run covers the sections of the functions
   that the binding exports. The CI job `ffi-swift` runs it.

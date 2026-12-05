@@ -149,3 +149,12 @@ pub fn percentages(shares: Vec<String>) -> Vec<Option<f64>> {
 pub fn whole_sats(msat: u64) -> u64 {
     amount::whole_sats(msat)
 }
+
+/// The short form of a node address or a Nostr public key, for a recipient
+/// row. The crate function `musicindex_value::short_address` gives the rule
+/// (musicindex ADR 0076 R-ADDRESS-2).
+#[uniffi::export]
+#[must_use]
+pub fn short_address(text: &str) -> String {
+    musicindex_value::short_address(text)
+}
