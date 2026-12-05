@@ -451,6 +451,18 @@ pub enum RoleValue {
     Curator,
 }
 
+impl RoleValue {
+    /// The role token that `role` and `not_role` send (Stophammer ADR 0124 §3).
+    #[must_use]
+    pub const fn token(self) -> &'static str {
+        match self {
+            Self::Artist => "artist",
+            Self::Label => "label",
+            Self::Curator => "curator",
+        }
+    }
+}
+
 /// The content that `has:` reads.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum ContentValue {
@@ -540,6 +552,9 @@ pub enum FieldValueError {
     /// A second `host:` term with no `-` (musicindex ADR 0062 R-QUERY-13
     /// item 4).
     OneHostOnly,
+    /// A second `role:` term with no `-`, because Stophammer refuses a second
+    /// `role` value (Stophammer ADR 0124 §3, musicindex ADR 0118 R-QUERY-23).
+    OneRoleOnly,
 }
 
 impl FieldValueError {
@@ -592,6 +607,14 @@ impl FieldValueError {
                     field.token()
                 )
             }
+            Self::OneRoleOnly => {
+                let field = QueryFieldName::Role;
+                format!(
+                    "{} takes one role only. Use -{} to exclude a role",
+                    field.token(),
+                    field.token()
+                )
+            }
         }
     }
 }
@@ -640,8 +663,9 @@ pub struct QueryTerm {
 
 impl QueryTerm {
     /// `true` when the Index can apply this term with `-`: a word, a phrase,
-    /// `artist:`, `title:`, `release:` or `host:` (musicindex ADR 0112
-    /// R-QUERY-18 item 1).
+    /// `artist:`, `title:`, `release:`, `host:` (musicindex ADR 0112
+    /// R-QUERY-18 item 1) or `role:` (Stophammer ADR 0124 §3). The plan sends
+    /// `role:` only with [`crate::plan::PlanOptions::search_role_filter`].
     pub(crate) fn index_can_exclude(&self) -> bool {
         match &self.kind {
             TermKind::Word(_) | TermKind::Phrase(_) => true,
@@ -651,6 +675,7 @@ impl QueryTerm {
                     | QueryFieldName::Title
                     | QueryFieldName::Release
                     | QueryFieldName::Host
+                    | QueryFieldName::Role
             ),
         }
     }
@@ -696,7 +721,7 @@ impl SearchQuery {
             .into_iter()
             .filter_map(RawTerm::into_term)
             .collect();
-        refuse_second_host(&mut terms);
+        refuse_second_value(&mut terms);
         Self { terms }
     }
 
@@ -767,7 +792,7 @@ impl SearchQuery {
 
     /// `true` when the query holds one term that can run with `options`. With
     /// [`PlanOptions::send_exclusions_only`], an excluded word, phrase,
-    /// `artist:`, `title:`, `release:` or `host:` also counts (musicindex ADR
+    /// `artist:`, `title:`, `release:`, `host:` or `role:` also counts (musicindex ADR
     /// 0112 R-QUERY-18 item 1).
     #[must_use]
     pub fn has_runnable_content_with(&self, options: PlanOptions) -> bool {
@@ -814,20 +839,28 @@ impl SearchQuery {
 
 /// Gives [`FieldValueError::OneHostOnly`] to each correct `host:` term with no
 /// `-` after the first one, because Stophammer refuses a second `host` value
-/// (musicindex ADR 0062 R-QUERY-13 item 4).
-fn refuse_second_host(terms: &mut [QueryTerm]) {
-    let mut seen = false;
+/// (musicindex ADR 0062 R-QUERY-13 item 4). Gives
+/// [`FieldValueError::OneRoleOnly`] to a second `role:` term in the same way
+/// (Stophammer ADR 0124 §3).
+fn refuse_second_value(terms: &mut [QueryTerm]) {
+    let mut seen_host = false;
+    let mut seen_role = false;
     for term in terms.iter_mut().filter(|term| !term.excluded) {
         let TermKind::Field(field) = &mut term.kind else {
             continue;
         };
-        if field.name != QueryFieldName::Host || !matches!(field.value, FieldValueState::Valid(_)) {
+        if !matches!(field.value, FieldValueState::Valid(_)) {
             continue;
         }
-        if seen {
-            field.value = FieldValueState::Invalid(FieldValueError::OneHostOnly);
+        let (seen, error) = match field.name {
+            QueryFieldName::Host => (&mut seen_host, FieldValueError::OneHostOnly),
+            QueryFieldName::Role => (&mut seen_role, FieldValueError::OneRoleOnly),
+            _ => continue,
+        };
+        if *seen {
+            field.value = FieldValueState::Invalid(error);
         }
-        seen = true;
+        *seen = true;
     }
 }
 

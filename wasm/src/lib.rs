@@ -152,12 +152,12 @@ pub fn whole_sats(msat: JsValue) -> Result<JsValue, JsValue> {
 struct PlanOptionsInput {
     send_exclusions_only: bool,
     search_medium: bool,
-    search_role: bool,
+    search_role_filter: bool,
 }
 
 /// The example queries that an app shows with the plan options `options`, in
 /// the order of the list (musicindex ADR 0118 R-QUERY-21). `options` is an
-/// object with `send_exclusions_only`, `search_medium` and `search_role`, as in
+/// object with `send_exclusions_only`, `search_medium` and `search_role_filter`, as in
 /// the `example_cases` of `search/cases/query-text-cases.json`. `undefined` and
 /// a missing property are `false`.
 ///
@@ -176,7 +176,7 @@ pub fn example_queries(options: JsValue) -> Result<Vec<String>, JsValue> {
     let options = PlanOptions {
         send_exclusions_only: input.send_exclusions_only,
         search_medium: input.search_medium,
-        search_role: input.search_role,
+        search_role_filter: input.search_role_filter,
     };
     Ok(examples::example_queries(options)
         .into_iter()

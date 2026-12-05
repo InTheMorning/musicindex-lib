@@ -13,7 +13,7 @@ the case file and the two binding crates.
 - The value `playlist` of `kind:` (R-QUERY-22). With the option `search_medium`, it gives only the feed request with
   `medium=musicL`. Without the option, it gives no request.
 - The field `role:` with the values `artist`, `label` and `curator` (R-QUERY-23), and the plan option
-  `search_role`. Without the option, the field list shows no `role:` row.
+  `search_role_filter`. Without the option, the field list shows no `role:` row.
 - `musicindex-ffi` and `musicindex-wasm` export the list function and the plan options (ADR 0117 R-CORE-3).
 
 ## Operator Choices
@@ -26,20 +26,14 @@ the case file and the two binding crates.
   `kind:ep,playlist love` with `search_medium` gives the playlist request. Without `search_medium`, each `kind:` with
   `playlist` and no other kind that has a request gives `no_index_part`. Two terms such as `kind:playlist kind:single`
   have no kind in common, so they give `no_index_part`.
-- Operator choice (note words, proposed in the case file): a plan with `role:` gives the note "Music Index cannot
-  search role: yet" and "Remove the field to search Music Index.". The scope note of `kind:` for the track scope is
-  "kind: does not apply to tracks" and "Remove the field to search tracks.".
+- Operator choice (note words, proposed in the case file): a plan with `role:` and no `search_role_filter` gives
+  the note "Music Index cannot search role: yet" and "Remove the field to search Music Index.". The scope note of
+  `kind:` for the track scope is "kind: does not apply to tracks" and "Remove the field to search tracks.".
 
-## Parts That Wait For Stophammer
+## Parts That Waited For Stophammer
 
-The Stophammer ADR of R-QUERY-23 does not give the filter parameter, the exclusion form and the capability name.
-Thus this task leaves out these parts:
-
-- The request of `role:`. Each plan with `role:` gives the skip `role_unavailable`, also with `search_role`.
-- Thus `example_queries` never gives `role:label` at this time (part of item 5 and item 7).
-- `-role:` is not in the fields that the Index can exclude.
-- `role:` takes one value. A list of values waits for the Stophammer ADR.
-- The option name `search_role` changes to the capability name when Stophammer gives it.
+Stophammer ADR 0124 gives the filter parameters and the capability of `role:`.
+[Search task 002](search-task-002.md) does the request of `role:`.
 
 ## Files
 
@@ -57,7 +51,7 @@ Thus this task leaves out these parts:
 | Component | Status | Location | Reason |
 | --- | --- | --- | --- |
 | Field table and value parser | extend | search/src/query.rs | Adds the `role:` row, the value `playlist` and `KindValue::Playlist`. |
-| Index plan and options | extend | search/src/plan.rs | Adds `search_role`, `FeedMedium` and the skip `RoleUnavailable`. |
+| Index plan and options | extend | search/src/plan.rs | Adds `search_role_filter`, `FeedMedium` and the skip `RoleUnavailable`. |
 | Request parameters | extend | search/src/request.rs | `medium` comes from `FeedMedium`. |
 | Note words | extend | search/src/note.rs | Adds the note of `role_unavailable` and the track scope note. |
 | Field list rows | extend | search/src/field_list.rs | `field_list_rows_with` takes the plan options. |
@@ -65,7 +59,7 @@ Thus this task leaves out these parts:
 | JavaScript module | extend | search/web/query-text.mjs | The same changes as the crate. |
 | Case file | extend | search/cases/query-text-cases.json | Adds the plan, note, cursor and example sections. |
 | Example query list | new | search/src/examples.rs | Searched search/src, search/web, ffi/src and wasm/src: no list of example queries. ADR 0118 removes the help of each app, which had its own examples. |
-| Swift and Kotlin binding | extend | ffi/src/search.rs | Exports `example_queries` and the option `search_role`. |
+| Swift and Kotlin binding | extend | ffi/src/search.rs | Exports `example_queries` and the option `search_role_filter`. |
 | WebAssembly binding | extend | wasm/src/lib.rs | Exports `exampleQueries` with the plan options. |
 
 ## Acceptance Criteria
@@ -81,7 +75,7 @@ Mechanical, proved by `cargo test -p musicindex-search`, `deno test -A search/te
    that the Index can exclude.
 4. R-QUERY-22: `kind:playlist love` with `search_medium` gives only the feed request with `medium=musicL`. Without the
    option, it gives `no_index_part`.
-5. R-QUERY-23 item 5: without `search_role`, the field list has no `role:` row, and `role:` gives the note of
+5. R-QUERY-23 item 5: without `search_role_filter`, the field list has no `role:` row, and `role:` gives the note of
    `role_unavailable`.
 6. The Swift binding gives the plans, the field list rows, the notes and the examples of the case file.
 

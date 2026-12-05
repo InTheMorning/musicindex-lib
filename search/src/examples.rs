@@ -48,7 +48,7 @@ mod tests {
             .map(|bits| PlanOptions {
                 send_exclusions_only: bits & 1 != 0,
                 search_medium: bits & 2 != 0,
-                search_role: bits & 4 != 0,
+                search_role_filter: bits & 4 != 0,
             })
             .collect()
     }
@@ -99,6 +99,7 @@ mod tests {
             "before",
             "min_duration",
             "max_duration",
+            "role",
         ];
         for options in each_option_set() {
             for text in example_queries(options) {

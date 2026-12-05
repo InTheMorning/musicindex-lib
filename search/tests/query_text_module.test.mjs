@@ -50,7 +50,7 @@ const same = (a, b) => JSON.stringify(canonical(a)) === JSON.stringify(canonical
 const optionsOf = (expected) => ({
   sendExclusionsOnly: expected.options?.send_exclusions_only === true,
   searchMedium: expected.options?.search_medium === true,
-  searchRole: expected.options?.search_role === true,
+  searchRoleFilter: expected.options?.search_role_filter === true,
 });
 
 const resultOf = (queryText, expected) => {
@@ -293,7 +293,7 @@ test('musicindex ADR 0118 R-QUERY-21: the module gives the examples of the case 
 const eachOptionSet = () => [0, 1, 2, 3, 4, 5, 6, 7].map((bits) => ({
   sendExclusionsOnly: (bits & 1) !== 0,
   searchMedium: (bits & 2) !== 0,
-  searchRole: (bits & 4) !== 0,
+  searchRoleFilter: (bits & 4) !== 0,
 }));
 
 test('musicindex ADR 0118 R-QUERY-21 items 5, 7 and 8: each example is a correct Index query', () => {
@@ -335,7 +335,7 @@ test('musicindex ADR 0118 R-QUERY-21 items 5, 7 and 8: each example is a correct
 test('Stophammer ADR 0123 section 1: each example request has a positive term', () => {
   const queryText = createQueryText();
   const positive = ['artist', 'title', 'release', 'host', 'kind', 'tracks', 'min_tracks', 'max_tracks', 'after',
-    'before', 'min_duration', 'max_duration'];
+    'before', 'min_duration', 'max_duration', 'role'];
   for (const options of eachOptionSet()) {
     for (const text of queryText.exampleQueries(options)) {
       const queryPlan = queryText.plan(queryText.parse(text), options);

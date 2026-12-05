@@ -31,5 +31,5 @@ test("musicindex ADR 0118 R-QUERY-21: the binding gives the examples of each cas
 
 test("musicindex ADR 0118 R-QUERY-21: no options are the default options", () => {
   assert.deepEqual(exampleQueries(undefined), exampleQueries({}));
-  assert.throws(() => exampleQueries({ search_role: "yes" }), (error) => error.code === "input");
+  assert.throws(() => exampleQueries({ search_role_filter: "yes" }), (error) => error.code === "input");
 });

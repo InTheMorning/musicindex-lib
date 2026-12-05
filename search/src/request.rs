@@ -96,6 +96,17 @@ pub fn index_filter_pairs(filters: &IndexFilters) -> Vec<(&'static str, String)>
     ] {
         pairs.extend(values.iter().map(|value| (name, value.clone())));
     }
+    // Stophammer ADR 0124 §3: one `role`, and one `not_role` for each excluded
+    // role.
+    if let Some(role) = filters.role {
+        pairs.push(("role", role.token().to_owned()));
+    }
+    pairs.extend(
+        filters
+            .not_role
+            .iter()
+            .map(|role| ("not_role", role.token().to_owned())),
+    );
     pairs.extend(index_kind_pairs(&filters.kinds).into_iter().flatten());
     if let Some(day) = filters.after {
         pairs.push(("after", day.format("%Y-%m-%d").to_string()));

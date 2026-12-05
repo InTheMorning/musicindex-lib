@@ -14523,10 +14523,20 @@
     {
       "index_q": null,
       "options": {
-        "search_role": true
+        "search_role_filter": true
       },
       "plan": {
-        "skip": "role_unavailable"
+        "feed": null,
+        "publisher": {
+          "params": [
+            [
+              "role",
+              "label"
+            ]
+          ],
+          "q": null
+        },
+        "track": null
       },
       "runnable": true,
       "scope": "everything",
@@ -14548,10 +14558,26 @@
     {
       "index_q": "haleen",
       "options": {
-        "search_role": true
+        "search_role_filter": true
       },
       "plan": {
-        "skip": "role_unavailable"
+        "feed": {
+          "params": [],
+          "q": "haleen"
+        },
+        "publisher": {
+          "params": [
+            [
+              "not_role",
+              "curator"
+            ]
+          ],
+          "q": "haleen"
+        },
+        "track": {
+          "params": [],
+          "q": "haleen"
+        }
       },
       "runnable": true,
       "scope": "everything",
@@ -14602,7 +14628,7 @@
     {
       "index_q": null,
       "options": {
-        "search_role": true
+        "search_role_filter": true
       },
       "plan": {
         "skip": "no_index_part"
@@ -14628,7 +14654,7 @@
     {
       "index_q": null,
       "options": {
-        "search_role": true
+        "search_role_filter": true
       },
       "plan": {
         "skip": "no_index_part"
@@ -14823,6 +14849,425 @@
         }
       ],
       "text": "kind:ep,playlist love"
+    },
+    {
+      "index_q": "chad",
+      "options": {
+        "search_role_filter": true
+      },
+      "plan": {
+        "feed": null,
+        "publisher": {
+          "params": [
+            [
+              "role",
+              "curator"
+            ]
+          ],
+          "q": "chad"
+        },
+        "track": null
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "error": null,
+          "excluded": false,
+          "field": "role:",
+          "kind": "field",
+          "raw": "role:curator",
+          "state": "valid",
+          "value": {
+            "role": "curator"
+          }
+        },
+        {
+          "excluded": false,
+          "kind": "word",
+          "raw": "chad",
+          "text": "chad"
+        }
+      ],
+      "text": "role:curator chad"
+    },
+    {
+      "index_q": null,
+      "options": {
+        "search_role_filter": true,
+        "send_exclusions_only": true
+      },
+      "plan": {
+        "feed": null,
+        "publisher": {
+          "params": [
+            [
+              "not_role",
+              "label"
+            ],
+            [
+              "not_role",
+              "artist"
+            ]
+          ],
+          "q": null
+        },
+        "track": null
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "error": null,
+          "excluded": true,
+          "field": "role:",
+          "kind": "field",
+          "raw": "-role:label",
+          "state": "valid",
+          "value": {
+            "role": "label"
+          }
+        },
+        {
+          "error": null,
+          "excluded": true,
+          "field": "role:",
+          "kind": "field",
+          "raw": "-role:artist",
+          "state": "valid",
+          "value": {
+            "role": "artist"
+          }
+        }
+      ],
+      "text": "-role:label -role:artist"
+    },
+    {
+      "index_q": null,
+      "options": {
+        "search_role_filter": true
+      },
+      "plan": {
+        "skip": "exclusions_only"
+      },
+      "runnable": false,
+      "scope": "everything",
+      "terms": [
+        {
+          "error": null,
+          "excluded": true,
+          "field": "role:",
+          "kind": "field",
+          "raw": "-role:label",
+          "state": "valid",
+          "value": {
+            "role": "label"
+          }
+        },
+        {
+          "error": null,
+          "excluded": true,
+          "field": "role:",
+          "kind": "field",
+          "raw": "-role:artist",
+          "state": "valid",
+          "value": {
+            "role": "artist"
+          }
+        }
+      ],
+      "text": "-role:label -role:artist"
+    },
+    {
+      "index_q": "love",
+      "options": {
+        "search_role_filter": true
+      },
+      "plan": {
+        "feed": {
+          "params": [],
+          "q": "love"
+        },
+        "publisher": {
+          "params": [
+            [
+              "not_role",
+              "label"
+            ]
+          ],
+          "q": "love"
+        },
+        "track": {
+          "params": [],
+          "q": "love"
+        }
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "excluded": false,
+          "kind": "word",
+          "raw": "love",
+          "text": "love"
+        },
+        {
+          "error": null,
+          "excluded": true,
+          "field": "role:",
+          "kind": "field",
+          "raw": "-role:label",
+          "state": "valid",
+          "value": {
+            "role": "label"
+          }
+        }
+      ],
+      "text": "love -role:label"
+    },
+    {
+      "index_q": null,
+      "options": {
+        "search_role_filter": true
+      },
+      "plan": {
+        "feed": null,
+        "publisher": {
+          "params": [
+            [
+              "role",
+              "label"
+            ]
+          ],
+          "q": null
+        },
+        "track": null
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "error": null,
+          "excluded": false,
+          "field": "role:",
+          "kind": "field",
+          "raw": "role:label",
+          "state": "valid",
+          "value": {
+            "role": "label"
+          }
+        },
+        {
+          "error": {
+            "code": "one_role_only",
+            "message": "role: takes one role only. Use -role: to exclude a role"
+          },
+          "excluded": false,
+          "field": "role:",
+          "kind": "field",
+          "raw": "role:artist",
+          "state": "invalid",
+          "value": null
+        }
+      ],
+      "text": "role:label role:artist"
+    },
+    {
+      "index_q": null,
+      "options": {
+        "search_role_filter": true
+      },
+      "plan": {
+        "feed": null,
+        "publisher": {
+          "params": [
+            [
+              "role",
+              "label"
+            ],
+            [
+              "not_role",
+              "artist"
+            ]
+          ],
+          "q": null
+        },
+        "track": null
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "error": null,
+          "excluded": false,
+          "field": "role:",
+          "kind": "field",
+          "raw": "role:label",
+          "state": "valid",
+          "value": {
+            "role": "label"
+          }
+        },
+        {
+          "error": null,
+          "excluded": true,
+          "field": "role:",
+          "kind": "field",
+          "raw": "-role:artist",
+          "state": "valid",
+          "value": {
+            "role": "artist"
+          }
+        }
+      ],
+      "text": "role:label -role:artist"
+    },
+    {
+      "index_q": null,
+      "options": {
+        "search_role_filter": true
+      },
+      "plan": {
+        "skip": "no_index_part"
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "error": null,
+          "excluded": false,
+          "field": "role:",
+          "kind": "field",
+          "raw": "role:label",
+          "state": "valid",
+          "value": {
+            "role": "label"
+          }
+        },
+        {
+          "error": null,
+          "excluded": false,
+          "field": "kind:",
+          "kind": "field",
+          "raw": "kind:album",
+          "state": "valid",
+          "value": {
+            "kinds": [
+              "album"
+            ]
+          }
+        }
+      ],
+      "text": "role:label kind:album"
+    },
+    {
+      "index_q": null,
+      "options": {
+        "search_role_filter": true
+      },
+      "plan": {
+        "skip": "no_index_part"
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "error": null,
+          "excluded": false,
+          "field": "role:",
+          "kind": "field",
+          "raw": "role:label",
+          "state": "valid",
+          "value": {
+            "role": "label"
+          }
+        },
+        {
+          "error": null,
+          "excluded": false,
+          "field": "after:",
+          "kind": "field",
+          "raw": "after:2026-01-01",
+          "state": "valid",
+          "value": {
+            "first_day": "2026-01-01",
+            "last_day": "2026-01-01"
+          }
+        }
+      ],
+      "text": "role:label after:2026-01-01"
+    },
+    {
+      "index_q": null,
+      "options": {
+        "search_role_filter": true
+      },
+      "plan": {
+        "feed": null,
+        "publisher": {
+          "params": [
+            [
+              "artist",
+              "x"
+            ],
+            [
+              "role",
+              "artist"
+            ]
+          ],
+          "q": null
+        },
+        "track": null
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "error": null,
+          "excluded": false,
+          "field": "role:",
+          "kind": "field",
+          "raw": "role:artist",
+          "state": "valid",
+          "value": {
+            "role": "artist"
+          }
+        },
+        {
+          "error": null,
+          "excluded": false,
+          "field": "artist:",
+          "kind": "field",
+          "raw": "artist:x",
+          "state": "valid",
+          "value": {
+            "text": "x"
+          }
+        }
+      ],
+      "text": "role:artist artist:x"
+    },
+    {
+      "index_q": null,
+      "plan": {
+        "skip": "role_unavailable"
+      },
+      "runnable": false,
+      "scope": "everything",
+      "terms": [
+        {
+          "error": null,
+          "excluded": true,
+          "field": "role:",
+          "kind": "field",
+          "raw": "-role:label",
+          "state": "valid",
+          "value": {
+            "role": "label"
+          }
+        }
+      ],
+      "text": "-role:label"
     }
   ],
   "cursor_cases": [
@@ -16105,7 +16550,7 @@
       "library": "present",
       "names": null,
       "options": {
-        "search_role": true
+        "search_role_filter": true
       },
       "rows": [
         {
@@ -16149,7 +16594,7 @@
       "library": "absent",
       "names": null,
       "options": {
-        "search_role": true
+        "search_role_filter": true
       },
       "rows": [
         {
@@ -16183,7 +16628,7 @@
       "library": "present",
       "names": null,
       "options": {
-        "search_role": true
+        "search_role_filter": true
       },
       "rows": [],
       "text": "role:band"
@@ -16232,7 +16677,7 @@
       ],
       "options": {
         "search_medium": false,
-        "search_role": false,
+        "search_role_filter": false,
         "send_exclusions_only": false
       }
     },
@@ -16244,7 +16689,7 @@
       ],
       "options": {
         "search_medium": false,
-        "search_role": false,
+        "search_role_filter": false,
         "send_exclusions_only": true
       }
     },
@@ -16257,7 +16702,7 @@
       ],
       "options": {
         "search_medium": true,
-        "search_role": false,
+        "search_role_filter": false,
         "send_exclusions_only": false
       }
     },
@@ -16270,31 +16715,7 @@
       ],
       "options": {
         "search_medium": true,
-        "search_role": false,
-        "send_exclusions_only": true
-      }
-    },
-    {
-      "examples": [
-        "kind:single after:2026-01-01",
-        "kind:album -host:wavlake.com",
-        "duration:3m..5m -title:remix"
-      ],
-      "options": {
-        "search_medium": false,
-        "search_role": true,
-        "send_exclusions_only": false
-      }
-    },
-    {
-      "examples": [
-        "kind:single after:2026-01-01",
-        "kind:album -host:wavlake.com",
-        "duration:3m..5m -title:remix"
-      ],
-      "options": {
-        "search_medium": false,
-        "search_role": true,
+        "search_role_filter": false,
         "send_exclusions_only": true
       }
     },
@@ -16303,11 +16724,11 @@
         "kind:single after:2026-01-01",
         "kind:album -host:wavlake.com",
         "duration:3m..5m -title:remix",
-        "kind:playlist after:2025-01-01"
+        "role:label"
       ],
       "options": {
-        "search_medium": true,
-        "search_role": true,
+        "search_medium": false,
+        "search_role_filter": true,
         "send_exclusions_only": false
       }
     },
@@ -16316,11 +16737,39 @@
         "kind:single after:2026-01-01",
         "kind:album -host:wavlake.com",
         "duration:3m..5m -title:remix",
-        "kind:playlist after:2025-01-01"
+        "role:label"
+      ],
+      "options": {
+        "search_medium": false,
+        "search_role_filter": true,
+        "send_exclusions_only": true
+      }
+    },
+    {
+      "examples": [
+        "kind:single after:2026-01-01",
+        "kind:album -host:wavlake.com",
+        "duration:3m..5m -title:remix",
+        "kind:playlist after:2025-01-01",
+        "role:label"
       ],
       "options": {
         "search_medium": true,
-        "search_role": true,
+        "search_role_filter": true,
+        "send_exclusions_only": false
+      }
+    },
+    {
+      "examples": [
+        "kind:single after:2026-01-01",
+        "kind:album -host:wavlake.com",
+        "duration:3m..5m -title:remix",
+        "kind:playlist after:2025-01-01",
+        "role:label"
+      ],
+      "options": {
+        "search_medium": true,
+        "search_role_filter": true,
         "send_exclusions_only": true
       }
     }
@@ -17367,23 +17816,17 @@
     },
     {
       "library": "present",
-      "note": {
-        "text": "Remove the field to search Music Index.",
-        "title": "Music Index cannot search role: yet"
-      },
+      "note": null,
       "options": {
-        "search_role": true
+        "search_role_filter": true
       },
       "text": "role:label"
     },
     {
       "library": "absent",
-      "note": {
-        "text": "Remove the field to search Music Index.",
-        "title": "Music Index cannot search role: yet"
-      },
+      "note": null,
       "options": {
-        "search_role": true
+        "search_role_filter": true
       },
       "text": "-role:curator haleen"
     },
@@ -17424,6 +17867,56 @@
         "search_medium": true
       },
       "text": "kind:playlist after:2025-01-01"
+    },
+    {
+      "library": "absent",
+      "note": null,
+      "options": {
+        "search_role_filter": true
+      },
+      "text": "role:label"
+    },
+    {
+      "library": "absent",
+      "note": {
+        "text": "Music Index has no rows for these fields.",
+        "title": "No results"
+      },
+      "options": {
+        "search_role_filter": true
+      },
+      "text": "role:label kind:album"
+    },
+    {
+      "library": "absent",
+      "note": {
+        "text": "role: takes one role only. Use -role: to exclude a role",
+        "title": "This search cannot run"
+      },
+      "options": {
+        "search_role_filter": true
+      },
+      "text": "role:label role:artist"
+    },
+    {
+      "library": "absent",
+      "note": {
+        "text": "Add a word, a phrase or a field.",
+        "title": "Music Index needs a word or a field to search for"
+      },
+      "options": {
+        "search_role_filter": true
+      },
+      "text": "-role:label"
+    },
+    {
+      "library": "absent",
+      "note": null,
+      "options": {
+        "search_role_filter": true,
+        "send_exclusions_only": true
+      },
+      "text": "-role:label"
     }
   ],
   "order_cases": [
@@ -18172,6 +18665,93 @@
         "search_medium": true
       },
       "text": "kind:single"
+    },
+    {
+      "entity": "feed",
+      "note": {
+        "text": "Remove the field to search releases.",
+        "title": "role: does not apply to releases"
+      },
+      "options": {
+        "search_role_filter": true
+      },
+      "text": "role:label"
+    },
+    {
+      "entity": "feed",
+      "note": {
+        "text": "Remove the field to search releases.",
+        "title": "role: does not apply to releases"
+      },
+      "options": {
+        "search_role_filter": true,
+        "send_exclusions_only": true
+      },
+      "text": "-role:label"
+    },
+    {
+      "entity": "feed",
+      "note": null,
+      "options": {
+        "search_role_filter": true
+      },
+      "text": "love -role:label"
+    },
+    {
+      "entity": "track",
+      "note": {
+        "text": "Remove the field to search tracks.",
+        "title": "role: does not apply to tracks"
+      },
+      "options": {
+        "search_role_filter": true
+      },
+      "text": "role:label"
+    },
+    {
+      "entity": "track",
+      "note": {
+        "text": "Remove the field to search tracks.",
+        "title": "role: does not apply to tracks"
+      },
+      "options": {
+        "search_role_filter": true,
+        "send_exclusions_only": true
+      },
+      "text": "-role:label"
+    },
+    {
+      "entity": "track",
+      "note": null,
+      "options": {
+        "search_role_filter": true
+      },
+      "text": "love -role:label"
+    },
+    {
+      "entity": "publisher",
+      "note": null,
+      "options": {
+        "search_role_filter": true
+      },
+      "text": "role:label"
+    },
+    {
+      "entity": "publisher",
+      "note": null,
+      "options": {
+        "search_role_filter": true,
+        "send_exclusions_only": true
+      },
+      "text": "-role:label"
+    },
+    {
+      "entity": "publisher",
+      "note": null,
+      "options": {
+        "search_role_filter": true
+      },
+      "text": "love -role:label"
     }
   ]
 }

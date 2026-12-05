@@ -31,10 +31,10 @@ pub enum Library {
 impl Library {
     /// `true` when the list shows the rows of `field` in this app. With no
     /// Library, `in:` has no row, because `in:index` alone changes nothing. With
-    /// no [`PlanOptions::search_role`], `role:` has no row (musicindex ADR 0118
+    /// no [`PlanOptions::search_role_filter`], `role:` has no row (musicindex ADR 0118
     /// R-QUERY-7 item 6).
     fn shows(self, field: QueryFieldName, options: PlanOptions) -> bool {
-        if field == QueryFieldName::Role && !options.search_role {
+        if field == QueryFieldName::Role && !options.search_role_filter {
             return false;
         }
         match self {
@@ -106,7 +106,7 @@ pub fn field_list_rows(text: &str, cursor: usize, library: Library) -> FieldList
 /// term. After the colon of a field, the rows are the fixed values that start
 /// with the typed value. A Library field and `in:` give no row when `library` is
 /// [`Library::Absent`], and `role:` gives no row with no
-/// [`PlanOptions::search_role`].
+/// [`PlanOptions::search_role_filter`].
 #[must_use]
 pub fn field_list_rows_with(
     text: &str,

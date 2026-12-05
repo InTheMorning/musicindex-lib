@@ -26,9 +26,11 @@ pub struct SearchPlanOptions {
     /// feed request also finds the playlists (Stophammer ADR 0100 item 9), and
     /// `kind:playlist` sends a request (musicindex ADR 0118 R-QUERY-22).
     pub search_medium: bool,
-    /// `true` when the node states the capability of `role:` (musicindex ADR
-    /// 0118 R-QUERY-23 item 5). Then the field list shows `role:`.
-    pub search_role: bool,
+    /// `true` when the node states the capability `search_role_filter`
+    /// (musicindex ADR 0118 R-QUERY-23 item 5, Stophammer ADR 0124 §5). Then the
+    /// field list shows `role:`, and the publisher request gets `role` and
+    /// `not_role`.
+    pub search_role_filter: bool,
 }
 
 impl From<SearchPlanOptions> for PlanOptions {
@@ -36,7 +38,7 @@ impl From<SearchPlanOptions> for PlanOptions {
         Self {
             send_exclusions_only: options.send_exclusions_only,
             search_medium: options.search_medium,
-            search_role: options.search_role,
+            search_role_filter: options.search_role_filter,
         }
     }
 }
@@ -130,7 +132,7 @@ pub enum SearchSkip {
     Conflict,
     /// The Index cannot apply these excluded fields, for example `after:`.
     Unsupported { tokens: Vec<String> },
-    /// The query has `role:`, and the plan has no request for it (musicindex
+    /// The query has `role:`, and the node does not state `search_role_filter` (musicindex
     /// ADR 0118 R-QUERY-23 item 5).
     RoleUnavailable,
 }

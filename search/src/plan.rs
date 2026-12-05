@@ -14,8 +14,8 @@ use chrono::NaiveDate;
 
 use crate::kind::index_kind_pairs;
 use crate::query::{
-    FieldValue, FieldValueState, KindValue, QueryFieldName, QueryScope, SearchQuery, TermKind,
-    index_phrase, index_word,
+    FieldValue, FieldValueState, KindValue, QueryFieldName, QueryScope, RoleValue, SearchQuery,
+    TermKind, index_phrase, index_word,
 };
 
 /// The plan of the Index part of one query.
@@ -43,11 +43,12 @@ pub struct PlanOptions {
     /// the default, `kind:playlist` sends no request (musicindex ADR 0118
     /// R-QUERY-22 item 3).
     pub search_medium: bool,
-    /// `true` when the node states the capability of `role:` (musicindex ADR
-    /// 0118 R-QUERY-23 item 5). Then the field list shows `role:`. The request of
-    /// `role:` waits for the Stophammer ADR, so a plan with `role:` gives
-    /// [`IndexSkip::RoleUnavailable`] with each value of this option.
-    pub search_role: bool,
+    /// `true` when the node states the capability `search_role_filter`
+    /// (musicindex ADR 0118 R-QUERY-23 item 5, Stophammer ADR 0124 §5). Then the
+    /// field list shows `role:`, and only the publisher request gets `role` and
+    /// `not_role`. The default `false` gives [`IndexSkip::RoleUnavailable`] for a
+    /// query with `role:`.
+    pub search_role_filter: bool,
 }
 
 impl IndexSearchPlan {
@@ -70,7 +71,7 @@ impl IndexSearchPlan {
             QueryScope::LibraryOnly => return IndexSearchPlan::Skip(IndexSkip::LibraryOnly),
             QueryScope::Everything | QueryScope::IndexOnly => {}
         }
-        if query.has_role() {
+        if query.has_role() && !options.search_role_filter {
             return IndexSearchPlan::Skip(IndexSkip::RoleUnavailable);
         }
         if let Some(terms) = UnsupportedIndexTerms::from_query(query) {
@@ -155,6 +156,11 @@ impl IndexSearchRequest {
         let mut filters = self.filters.clone();
         if entity == IndexEntity::Publisher {
             filters.not_release.clear();
+        } else {
+            // The node gives `400` for `not_role` with `type=feed` or
+            // `type=track` (Stophammer ADR 0124 §3). A feed or a track has no
+            // role, so no row of them has the excluded role.
+            filters.not_role.clear();
         }
         // The node gives `400` for `medium` with `type=track` or
         // `type=publisher` (Stophammer ADR 0100 item 9).
@@ -203,6 +209,9 @@ pub struct IndexFilters {
     /// The value of `host`, as the person typed it (musicindex ADR 0062
     /// R-QUERY-15).
     pub host: Option<String>,
+    /// The value of `role` (Stophammer ADR 0124 §3). Only a publisher request
+    /// takes it.
+    pub role: Option<RoleValue>,
     /// The values of `not_artist`. Each value is one exclusion.
     pub not_artist: Vec<String>,
     /// The values of `not_title`. Each value is one exclusion.
@@ -214,6 +223,10 @@ pub struct IndexFilters {
     pub not_host: Vec<String>,
     /// The values of `not_q`. Each value is one excluded word or phrase.
     pub not_q: Vec<String>,
+    /// The values of `not_role` (Stophammer ADR 0124 §3). Each value is one
+    /// exclusion. Only a publisher request takes them, and a feed or track
+    /// request drops them.
+    pub not_role: Vec<RoleValue>,
     /// The feeds that the feed request finds, by their medium (Stophammer ADR
     /// 0100 item 9). Only a feed request has a value that is not
     /// [`FeedMedium::Music`].
@@ -386,6 +399,13 @@ impl IndexFilters {
             (QueryFieldName::Host, FieldValue::Text(text), true) => {
                 self.not_host.push(text.clone());
             }
+            // The parser gives one correct positive `role:` term at most.
+            (QueryFieldName::Role, FieldValue::Role(role), false) => {
+                self.role = Some(*role);
+            }
+            (QueryFieldName::Role, FieldValue::Role(role), true) => {
+                self.not_role.push(*role);
+            }
             _ => {}
         }
         true
@@ -402,6 +422,7 @@ impl IndexFilters {
             || self.before.is_some()
             || self.has_duration()
             || self.host.is_some()
+            || self.role.is_some()
     }
 
     /// `true` when a `not_` filter has a value.
@@ -411,6 +432,7 @@ impl IndexFilters {
             || !self.not_release.is_empty()
             || !self.not_host.is_empty()
             || !self.not_q.is_empty()
+            || !self.not_role.is_empty()
     }
 
     /// `true` when `entity` does not take a positive filter of these filters.
@@ -419,8 +441,9 @@ impl IndexFilters {
     /// R-QUERY-22 item 2).
     fn refused_by(&self, entity: IndexEntity) -> bool {
         match entity {
-            IndexEntity::Track => self.playlists_only(),
-            IndexEntity::Feed => self.has_duration(),
+            // Only a publisher takes `role` (Stophammer ADR 0124 §3).
+            IndexEntity::Track => self.playlists_only() || self.role.is_some(),
+            IndexEntity::Feed => self.has_duration() || self.role.is_some(),
             IndexEntity::Publisher => {
                 self.release.is_some()
                     || !self.kinds.is_empty()
@@ -487,8 +510,8 @@ pub enum IndexSkip {
     Conflict,
     /// The Index cannot apply one or more excluded fields of the query.
     Unsupported(UnsupportedIndexTerms),
-    /// The query has `role:`, and the plan has no request for it (musicindex
-    /// ADR 0118 R-QUERY-23 item 5).
+    /// The query has `role:`, and the node does not state the capability
+    /// `search_role_filter` (musicindex ADR 0118 R-QUERY-23 item 5).
     RoleUnavailable,
 }
 
@@ -565,18 +588,21 @@ pub(crate) fn refused_tokens(query: &SearchQuery, entity: IndexEntity) -> Vec<&'
 
 /// The token of each excluded field term of `query` that `entity` drops, in
 /// text order, each token one time. A publisher drops `not_release` (musicindex
-/// ADR 0112 R-QUERY-18 item 5).
+/// ADR 0112 R-QUERY-18 item 5). A feed and a track drop `not_role` (Stophammer
+/// ADR 0124 §3).
 pub(crate) fn dropped_tokens(query: &SearchQuery, entity: IndexEntity) -> Vec<&'static str> {
     let mut tokens: Vec<&'static str> = Vec::new();
-    if entity != IndexEntity::Publisher {
-        return tokens;
-    }
+    let dropped = if entity == IndexEntity::Publisher {
+        QueryFieldName::Release
+    } else {
+        QueryFieldName::Role
+    };
     for term in query.terms().iter().filter(|term| term.excluded) {
         let TermKind::Field(field) = &term.kind else {
             continue;
         };
         let token = field.name.info().token;
-        if field.name == QueryFieldName::Release
+        if field.name == dropped
             && matches!(field.value, FieldValueState::Valid(_))
             && !tokens.contains(&token)
         {

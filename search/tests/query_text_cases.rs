@@ -72,6 +72,7 @@ fn error_code(error: &FieldValueError) -> &'static str {
         FieldValueError::ExcludedScope => "excluded_scope",
         FieldValueError::NotAHost => "not_a_host",
         FieldValueError::OneHostOnly => "one_host_only",
+        FieldValueError::OneRoleOnly => "one_role_only",
     }
 }
 
@@ -138,7 +139,12 @@ fn options_of(case: &Value) -> PlanOptions {
         .expect("the options of a case are an object");
     for key in options.keys() {
         assert!(
-            ["send_exclusions_only", "search_medium", "search_role"].contains(&key.as_str()),
+            [
+                "send_exclusions_only",
+                "search_medium",
+                "search_role_filter"
+            ]
+            .contains(&key.as_str()),
             "musicindex ADR 0112 R-QUERY-18: the case file has an unknown option {key:?}. Add it to PlanOptions."
         );
     }
@@ -150,7 +156,7 @@ fn options_of(case: &Value) -> PlanOptions {
     PlanOptions {
         send_exclusions_only: flag("send_exclusions_only"),
         search_medium: flag("search_medium"),
-        search_role: flag("search_role"),
+        search_role_filter: flag("search_role_filter"),
     }
 }
 
@@ -549,12 +555,56 @@ fn adr_0118_r_query_21_the_crate_gives_the_examples_of_the_case_file() {
     }
 }
 
+/// The rule of Stophammer ADR 0124 §3 and ADR 0100 item 19 that `request` of
+/// `entity` breaks, or `None`. Only a publisher request takes `role` and
+/// `not_role`. `role` comes one time at most. Each value is one role token of
+/// musicindex ADR 0118 R-QUERY-23. A request has 10 exclusions at most.
+fn role_rule_break(entity: &str, request: &Value) -> Option<&'static str> {
+    let pairs = request["params"].as_array().expect("a request has params");
+    let values = |wanted: &str| -> Vec<&str> {
+        pairs
+            .iter()
+            .filter(|pair| pair[0] == wanted)
+            .map(|pair| pair[1].as_str().expect("a param has a value"))
+            .collect()
+    };
+    let roles = values("role");
+    let not_roles = values("not_role");
+    if entity != "publisher" && !(roles.is_empty() && not_roles.is_empty()) {
+        return Some("role or not_role with a type other than publisher gives unsupported_filter");
+    }
+    if roles.len() > 1 {
+        return Some("a second role gives invalid_filter");
+    }
+    let tokens = ["artist", "label", "curator"];
+    if roles
+        .iter()
+        .chain(&not_roles)
+        .any(|role| !tokens.contains(role))
+    {
+        return Some("a role value is not one of artist, label and curator");
+    }
+    let exclusions = pairs
+        .iter()
+        .filter(|pair| {
+            pair[0]
+                .as_str()
+                .is_some_and(|name| name.starts_with("not_"))
+        })
+        .count();
+    if exclusions > 10 {
+        return Some("more than 10 exclusions give invalid_filter");
+    }
+    None
+}
+
 /// Stophammer ADR 0123 §1: the node runs a request only with a word, a positive
 /// filter, or an exclusion. `medium` is none of them. A request with only
-/// exclusions is in the file only for a case with `send_exclusions_only`. The
-/// crate and the module give each plan of the file, so this check covers both.
+/// exclusions is in the file only for a case with `send_exclusions_only`. Each
+/// request also keeps the role rules of Stophammer ADR 0124 §3. The crate and
+/// the module give each plan of the file, so this check covers both.
 #[test]
-fn stophammer_adr_0123_each_request_of_the_case_file_has_a_positive_term() {
+fn stophammer_adr_0123_and_0124_each_request_of_the_case_file_keeps_the_node_rules() {
     let positive = [
         "artist",
         "title",
@@ -568,6 +618,7 @@ fn stophammer_adr_0123_each_request_of_the_case_file_has_a_positive_term() {
         "before",
         "min_duration",
         "max_duration",
+        "role",
     ];
     let file = case_file();
     let mut differences = Vec::new();
@@ -590,12 +641,16 @@ fn stophammer_adr_0123_each_request_of_the_case_file_has_a_positive_term() {
             if !takes {
                 differences.push(format!("{entity} request of {}", case["text"]));
             }
+            if let Some(rule) = role_rule_break(entity, request) {
+                differences.push(format!("{entity} request of {}: {rule}", case["text"]));
+            }
         }
     }
     assert!(
         differences.is_empty(),
         "Stophammer ADR 0123 §1: these requests have no word, no positive filter and no \
-         exclusion, so the node gives missing_positive_term. Correct the plan so that it gives \
-         a skip, and change the case: {differences:#?}"
+         exclusion, or they break a role rule of Stophammer ADR 0124 §3, so the node gives 400. \
+         Correct the plan so that it gives a skip or drops the parameter, and change the case: \
+         {differences:#?}"
     );
 }

@@ -33,7 +33,7 @@ const fixed = (...pairs) => pairs.map(([word, description]) => ({ word, descript
 
 // The field table, in the order of HitIt ADR 0087 Decision 2 (musicindex ADR 0118
 // R-QUERY-7). The crate holds the same table. `role:` shows in the field list only
-// with the option `searchRole` (R-QUERY-23 item 5).
+// with the option `searchRoleFilter` (R-QUERY-23 item 5).
 export const fieldTable = Object.freeze([
   { token: 'artist:', value_kind: 'text', values: 'an artist name', example: 'artist:"artist name"', placeholder: 'artist name', description: 'The track artist or the album artist', library_only: false, fixed_values: [] },
   { token: 'title:', value_kind: 'text', values: 'a title', example: 'title:"track title"', placeholder: 'track title', description: 'The track title or the release title', library_only: false, fixed_values: [] },
@@ -91,10 +91,10 @@ const NAME_FIELDS = ['artist', 'release', 'playlist', 'host'];
 // `true` when the field list of an app shows the rows of the field `name`
 // (musicindex ADR 0118 R-QUERY-7 items 3 and 6). `library` is `present` or `absent`.
 // With no Library, `in:` has no row, because `in:index` alone changes nothing. With
-// no option `searchRole`, `role:` has no row.
+// no option `searchRoleFilter`, `role:` has no row.
 const showsField = (library, name, options = {}) => {
   if (library !== 'present' && library !== 'absent') throw new TypeError('library is "present" or "absent"');
-  if (name === 'role' && options?.searchRole !== true) return false;
+  if (name === 'role' && options?.searchRoleFilter !== true) return false;
   if (library === 'present') return true;
   return !FIELDS[name].library_only && name !== 'in';
 };
@@ -415,14 +415,17 @@ export function createQueryText(overrides = {}) {
   };
 
   // A second correct `host:` term with no `-` is a field error, because Stophammer
-  // refuses a second `host` value (musicindex ADR 0062 R-QUERY-13 item 4). `seen`
-  // records a correct `host:` term of the text before this one.
+  // refuses a second `host` value (musicindex ADR 0062 R-QUERY-13 item 4). A second
+  // `role:` term is the same (Stophammer ADR 0124 section 3). `seen` records a
+  // correct term of each field in the text before this one.
+  const ONE_VALUE_ERRORS = {
+    host: { code: 'one_host_only', message: 'host: takes one host only. Use -host: to exclude a host' },
+    role: { code: 'one_role_only', message: 'role: takes one role only. Use -role: to exclude a role' },
+  };
   const hostRule = (seen, name, excluded, state) => {
-    if (name !== 'host' || excluded || state.state !== 'valid') return state;
-    if (seen.host) {
-      return { state: 'invalid', error: { code: 'one_host_only', message: 'host: takes one host only. Use -host: to exclude a host' } };
-    }
-    seen.host = true;
+    if (!(name in ONE_VALUE_ERRORS) || excluded || state.state !== 'valid') return state;
+    if (seen[name]) return { state: 'invalid', error: ONE_VALUE_ERRORS[name] };
+    seen[name] = true;
     return state;
   };
 
@@ -597,8 +600,9 @@ export function createQueryText(overrides = {}) {
     return ['single', 'ep', 'album'].find((kind) => inCounts(TRACK_COUNTS[kind], trackCount)) ?? 'album';
   };
 
-  // The fields that the Index can apply with `-` (musicindex ADR 0112 R-QUERY-18 item 1).
-  const INDEX_EXCLUSIONS = ['artist:', 'title:', 'release:', 'host:'];
+  // The fields that the Index can apply with `-` (musicindex ADR 0112 R-QUERY-18 item 1,
+  // Stophammer ADR 0124 section 3). The plan sends `role:` only with `searchRoleFilter`.
+  const INDEX_EXCLUSIONS = ['artist:', 'title:', 'release:', 'host:', 'role:'];
 
   // `options.sendExclusionsOnly` is `true` when the node runs a request with only
   // `not_` parameters (musicindex ADR 0112 R-QUERY-18). Then an excluded word,
@@ -612,10 +616,12 @@ export function createQueryText(overrides = {}) {
   // `kind:playlist` sends no request (musicindex ADR 0118 R-QUERY-22 item 3).
   const searchesMedium = (options) => options?.searchMedium === true;
 
-  // `options.searchRole` is `true` when the node states the capability of `role:`
-  // (musicindex ADR 0118 R-QUERY-23 item 5). Then the field list shows `role:`. The
-  // request of `role:` waits for the Stophammer ADR, so a plan with `role:` gives the
-  // skip `role_unavailable` with each value of this option.
+  // `options.searchRoleFilter` is `true` when the node states the capability
+  // `search_role_filter` (musicindex ADR 0118 R-QUERY-23 item 5, Stophammer ADR 0124
+  // section 5). Then the field list shows `role:`, and only the publisher request gets
+  // `role` and `not_role`. With no option, a plan with `role:` gives the skip
+  // `role_unavailable`.
+  const searchesRoleFilter = (options) => options?.searchRoleFilter === true;
 
   const runnable = (terms, options = {}) => terms
     .filter((term) => !term.excluded
@@ -639,6 +645,10 @@ export function createQueryText(overrides = {}) {
     not_release: [],
     not_host: [],
     not_q: [],
+    // The `role` and the `not_role` values (Stophammer ADR 0124 section 3). Only a
+    // publisher request takes them.
+    role: null,
+    not_role: [],
     // The `medium` of the feed request: null, `music,musicL` or `musicL`
     // (Stophammer ADR 0100 item 9).
     medium: null,
@@ -666,6 +676,10 @@ export function createQueryText(overrides = {}) {
         // `host:` term with no `-` at most.
         if (term.excluded) filters.not_host.push(term.value.text);
         else filters.host = term.value.text;
+      } else if (name === 'role') {
+        // The parser gives one correct positive `role:` term at most.
+        if (term.excluded) filters.not_role.push(term.value.role);
+        else filters.role = term.value.role;
       } else if (term.excluded) {
         continue;
       } else if (name === 'kind') {
@@ -725,13 +739,15 @@ export function createQueryText(overrides = {}) {
     || filters.after !== null
     || filters.before !== null
     || hasDuration(filters)
-    || filters.host !== null;
+    || filters.host !== null
+    || filters.role !== null;
 
   const hasExclusion = (filters) => filters.not_artist.length > 0
     || filters.not_title.length > 0
     || filters.not_release.length > 0
     || filters.not_host.length > 0
-    || filters.not_q.length > 0;
+    || filters.not_q.length > 0
+    || filters.not_role.length > 0;
 
   const pairsOf = (filters) => {
     const pairs = [];
@@ -741,6 +757,8 @@ export function createQueryText(overrides = {}) {
     for (const name of ['not_artist', 'not_title', 'not_release', 'not_host', 'not_q']) {
       for (const value of filters[name]) pairs.push([name, value]);
     }
+    if (filters.role !== null) pairs.push(['role', filters.role]);
+    for (const role of filters.not_role) pairs.push(['not_role', role]);
     pairs.push(...(kindPairs(filters.kinds) ?? []));
     if (filters.after !== null) pairs.push(['after', filters.after]);
     if (filters.before !== null) pairs.push(['before', filters.before]);
@@ -761,8 +779,9 @@ export function createQueryText(overrides = {}) {
   // `true` when `entity` does not take a positive filter of these filters. A track
   // and a publisher refuse `kind:playlist` (musicindex ADR 0118 R-QUERY-22 item 2).
   const refusedBy = (entity, filters) => {
-    if (entity === 'feed') return hasDuration(filters);
-    if (entity === 'track') return playlistsOnly(filters);
+    // Only a publisher takes `role` (Stophammer ADR 0124 section 3).
+    if (entity === 'feed') return hasDuration(filters) || filters.role !== null;
+    if (entity === 'track') return playlistsOnly(filters) || filters.role !== null;
     if (entity === 'publisher') {
       return filters.release !== null
         || filters.kinds.length > 0
@@ -780,7 +799,9 @@ export function createQueryText(overrides = {}) {
   const plan = (terms, options = {}) => {
     const queryScope = scope(terms);
     if (queryScope === 'conflict' || queryScope === 'library_only') return { skip: queryScope };
-    if (validFields(terms).some((term) => term.field === 'role:')) return { skip: 'role_unavailable' };
+    if (!searchesRoleFilter(options) && validFields(terms).some((term) => term.field === 'role:')) {
+      return { skip: 'role_unavailable' };
+    }
     const tokens = [];
     for (const term of validFields(terms)) {
       if (term.excluded && ['kind:', 'after:', 'before:', 'duration:'].includes(term.field) && !tokens.includes(term.field)) {
@@ -797,11 +818,13 @@ export function createQueryText(overrides = {}) {
     if (q === null && !hasPositive(filters) && !(sendsExclusionsOnly(options) && hasExclusion(filters))) {
       return { skip: hasExclusion(filters) ? 'exclusions_only' : 'no_index_part' };
     }
-    // The node gives 400 for `medium` with a track or publisher request.
+    // The node gives 400 for `medium` with a track or publisher request, and for
+    // `not_role` with a feed or track request. A feed or a track has no role, so no
+    // row of them has the excluded role.
     const other = { ...filters, medium: null };
     const requests = {
-      feed: refusedBy('feed', filters) ? null : requestOf(q, filters),
-      track: refusedBy('track', filters) ? null : requestOf(q, other),
+      feed: refusedBy('feed', filters) ? null : requestOf(q, { ...filters, not_role: [] }),
+      track: refusedBy('track', filters) ? null : requestOf(q, { ...other, not_role: [] }),
       publisher: refusedBy('publisher', filters) ? null : requestOf(q, { ...other, not_release: [] }),
     };
     // A request that no entity takes sends nothing, for example
@@ -912,7 +935,7 @@ export function createQueryText(overrides = {}) {
 
   // The rows of the field list for `text` and the UTF-16 offset `cursor` (musicindex
   // ADR 0118 R-QUERY-7 item 2). `library` is `present` or `absent`. `options` are the
-  // options of the plan, and `role:` has rows only with `searchRole`. The result has
+  // options of the plan, and `role:` has rows only with `searchRoleFilter`. The result has
   // `edit`, the range that a row replaces, or null. It has `rows`, each a field
   // token or a field token with a value word. It has `names`, the field and the
   // typed prefix of the name rows that the app gives, or null. It has `error`, the
@@ -1017,10 +1040,12 @@ export function createQueryText(overrides = {}) {
     }
     // With no positive field as the cause, name each excluded field that the
     // entity drops. A publisher drops `not_release` (musicindex ADR 0112
-    // R-QUERY-18 item 5).
-    if (tokens.length === 0 && entity === 'publisher'
-      && terms.some((term) => term.kind === 'field' && term.excluded && term.state === 'valid' && term.field === 'release:')) {
-      tokens.push('release:');
+    // R-QUERY-18 item 5). A feed and a track drop `not_role` (Stophammer ADR 0124
+    // section 3).
+    const dropped = entity === 'publisher' ? 'release:' : 'role:';
+    if (tokens.length === 0
+      && terms.some((term) => term.kind === 'field' && term.excluded && term.state === 'valid' && term.field === dropped)) {
+      tokens.push(dropped);
     }
     const [verb, field] = tokens.length === 1 ? ['does', 'field'] : ['do', 'fields'];
     const scopeName = { feed: 'releases', track: 'tracks', publisher: 'artists and labels' }[entity];

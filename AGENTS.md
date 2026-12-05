@@ -53,10 +53,14 @@ word. With no option, `kind:playlist` sends no request. `kind:playlist` with
 this time, and its copy of the module does not have the option.
 
 The field `role:` of musicindex ADR 0118 R-QUERY-23 has the values `artist`, `label` and
-`curator`. Its row shows only with the option `PlanOptions::search_role` in the crate and
-`searchRole` in the module. Each plan with `role:` gives the skip `role_unavailable` at this
-time, because the request waits for the Stophammer decision of the filter parameter, the
-exclusion form and the capability name.
+`curator`. Its row shows only with the option `PlanOptions::search_role_filter` in the crate and
+`searchRoleFilter` in the module. The app sets the option when the node states the capability
+`search_role_filter` (Stophammer ADR 0124 §5). With the option, only the publisher request gets
+`role` and `not_role`, because the node accepts them only with `type=publisher` (ADR 0124 §3).
+
+`role:` takes one value, and a second positive `role:` is a field error. `-role:` can repeat.
+Without the option, each plan with `role:` gives the skip `role_unavailable`
+([search task 002](docs/tasks/search-task-002.md)).
 
 The module `name_order` of the crate is the client side of the name sort of Stophammer
 ADR 0090. Stophammer keeps its own copy of the two functions. Its file
