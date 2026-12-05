@@ -13974,6 +13974,219 @@
         }
       ],
       "text": "-a\"b"
+    },
+    {
+      "index_q": "haleen",
+      "options": {
+        "search_medium": true
+      },
+      "plan": {
+        "feed": {
+          "params": [
+            [
+              "medium",
+              "music,musicL"
+            ]
+          ],
+          "q": "haleen"
+        },
+        "publisher": {
+          "params": [],
+          "q": "haleen"
+        },
+        "track": {
+          "params": [],
+          "q": "haleen"
+        }
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "excluded": false,
+          "kind": "word",
+          "raw": "haleen",
+          "text": "haleen"
+        }
+      ],
+      "text": "haleen"
+    },
+    {
+      "index_q": null,
+      "options": {
+        "search_medium": true,
+        "send_exclusions_only": true
+      },
+      "plan": {
+        "feed": {
+          "params": [
+            [
+              "not_q",
+              "remix"
+            ],
+            [
+              "medium",
+              "music,musicL"
+            ]
+          ],
+          "q": null
+        },
+        "publisher": {
+          "params": [
+            [
+              "not_q",
+              "remix"
+            ]
+          ],
+          "q": null
+        },
+        "track": {
+          "params": [
+            [
+              "not_q",
+              "remix"
+            ]
+          ],
+          "q": null
+        }
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-remix",
+          "text": "remix"
+        }
+      ],
+      "text": "-remix"
+    },
+    {
+      "index_q": null,
+      "options": {
+        "search_medium": true
+      },
+      "plan": {
+        "skip": "exclusions_only"
+      },
+      "runnable": false,
+      "scope": "everything",
+      "terms": [
+        {
+          "excluded": true,
+          "kind": "word",
+          "raw": "-remix",
+          "text": "remix"
+        }
+      ],
+      "text": "-remix"
+    },
+    {
+      "index_q": null,
+      "options": {
+        "search_medium": true
+      },
+      "plan": {
+        "skip": "no_index_part"
+      },
+      "runnable": false,
+      "scope": "everything",
+      "terms": [],
+      "text": ""
+    },
+    {
+      "index_q": null,
+      "options": {
+        "search_medium": true
+      },
+      "plan": {
+        "feed": null,
+        "publisher": null,
+        "track": {
+          "params": [
+            [
+              "min_duration",
+              "301"
+            ]
+          ],
+          "q": null
+        }
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "error": null,
+          "excluded": false,
+          "field": "duration:",
+          "kind": "field",
+          "raw": "duration:>5m",
+          "state": "valid",
+          "value": {
+            "max_secs": null,
+            "min_secs": 301
+          }
+        }
+      ],
+      "text": "duration:>5m"
+    },
+    {
+      "index_q": null,
+      "options": {
+        "search_medium": true
+      },
+      "plan": {
+        "feed": {
+          "params": [
+            [
+              "kind",
+              "unknown"
+            ],
+            [
+              "tracks",
+              "1"
+            ],
+            [
+              "medium",
+              "music,musicL"
+            ]
+          ],
+          "q": null
+        },
+        "publisher": null,
+        "track": {
+          "params": [
+            [
+              "kind",
+              "unknown"
+            ],
+            [
+              "tracks",
+              "1"
+            ]
+          ],
+          "q": null
+        }
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "error": null,
+          "excluded": false,
+          "field": "kind:",
+          "kind": "field",
+          "raw": "kind:single",
+          "state": "valid",
+          "value": {
+            "kinds": [
+              "single"
+            ]
+          }
+        }
+      ],
+      "text": "kind:single"
     }
   ],
   "cursor_cases": [

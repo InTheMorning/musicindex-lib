@@ -21,12 +21,16 @@ use musicindex_search::request::index_filter_pairs;
 pub struct SearchPlanOptions {
     /// `true` when the node runs a request with only `not_` parameters.
     pub send_exclusions_only: bool,
+    /// `true` when the node states the capability `search_medium`. Then the
+    /// feed request also finds the playlists (Stophammer ADR 0100 item 9).
+    pub search_medium: bool,
 }
 
 impl From<SearchPlanOptions> for PlanOptions {
     fn from(options: SearchPlanOptions) -> Self {
         Self {
             send_exclusions_only: options.send_exclusions_only,
+            search_medium: options.search_medium,
         }
     }
 }

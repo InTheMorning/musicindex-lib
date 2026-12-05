@@ -583,6 +583,12 @@ export function createQueryText(overrides = {}) {
   // phrase or field that the Index can apply also counts.
   const sendsExclusionsOnly = (options) => options?.sendExclusionsOnly === true;
 
+  // `options.searchMedium` is `true` when the node states the capability
+  // `search_medium`. Then the feed request also finds the playlists with
+  // `medium=music,musicL` (Stophammer ADR 0100 item 9). A track or publisher
+  // request gets no `medium`, because the node gives 400 for it.
+  const searchesMedium = (options) => options?.searchMedium === true;
+
   const runnable = (terms, options = {}) => terms
     .filter((term) => !term.excluded
       || (sendsExclusionsOnly(options) && (term.kind !== 'field' || INDEX_EXCLUSIONS.includes(term.field))))
@@ -667,7 +673,7 @@ export function createQueryText(overrides = {}) {
     || filters.not_host.length > 0
     || filters.not_q.length > 0;
 
-  const pairsOf = (filters) => {
+  const pairsOf = (filters, playlists) => {
     const pairs = [];
     for (const name of ['artist', 'title', 'release', 'host']) {
       if (filters[name] !== null) pairs.push([name, filters[name]]);
@@ -680,14 +686,16 @@ export function createQueryText(overrides = {}) {
     if (filters.before !== null) pairs.push(['before', filters.before]);
     if (filters.min_duration !== null) pairs.push(['min_duration', String(filters.min_duration)]);
     if (filters.max_duration !== null) pairs.push(['max_duration', String(filters.max_duration)]);
+    if (playlists) pairs.push(['medium', 'music,musicL']);
     return pairs;
   };
 
   // When the request of a type has no parameter, the type sends no request
   // (musicindex ADR 0112 R-QUERY-18 item 5).
-  const requestOf = (q, filters) => {
+  // `medium` is not a positive term, so it does not change whether a request is sent.
+  const requestOf = (q, filters, playlists = false) => {
     if (q === null && !hasPositive(filters) && !hasExclusion(filters)) return null;
-    return { q, params: pairsOf(filters) };
+    return { q, params: pairsOf(filters, playlists) };
   };
 
   // `true` when `entity` does not take a positive filter of these filters.
@@ -723,7 +731,7 @@ export function createQueryText(overrides = {}) {
       return { skip: hasExclusion(filters) ? 'exclusions_only' : 'no_index_part' };
     }
     return {
-      feed: refusedBy('feed', filters) ? null : requestOf(q, filters),
+      feed: refusedBy('feed', filters) ? null : requestOf(q, filters, searchesMedium(options)),
       track: requestOf(q, filters),
       publisher: refusedBy('publisher', filters) ? null : requestOf(q, { ...filters, not_release: [] }),
     };

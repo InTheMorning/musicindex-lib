@@ -13,7 +13,8 @@
 import Foundation
 
 struct Options: Decodable {
-    let send_exclusions_only: Bool
+    let send_exclusions_only: Bool?
+    let search_medium: Bool?
 }
 
 struct RequestJSON: Decodable, Equatable {
@@ -98,7 +99,8 @@ struct VectorFile: Decodable {
 }
 
 func options(_ given: Options?) -> SearchPlanOptions {
-    SearchPlanOptions(sendExclusionsOnly: given?.send_exclusions_only ?? false)
+    SearchPlanOptions(
+        sendExclusionsOnly: given?.send_exclusions_only ?? false, searchMedium: given?.search_medium ?? false)
 }
 
 func library(_ word: String) -> SearchLibrary {

@@ -130,15 +130,19 @@ fn options_of(case: &Value) -> PlanOptions {
         .as_object()
         .expect("the options of a case are an object");
     for key in options.keys() {
-        assert_eq!(
-            key, "send_exclusions_only",
-            "musicindex ADR 0112 R-QUERY-18: the case file has an unknown option. Add it to PlanOptions."
+        assert!(
+            ["send_exclusions_only", "search_medium"].contains(&key.as_str()),
+            "musicindex ADR 0112 R-QUERY-18: the case file has an unknown option {key:?}. Add it to PlanOptions."
         );
     }
+    let flag = |name: &str| {
+        options
+            .get(name)
+            .is_some_and(|value| value.as_bool().expect("an option is a bool"))
+    };
     PlanOptions {
-        send_exclusions_only: options["send_exclusions_only"]
-            .as_bool()
-            .expect("send_exclusions_only is a bool"),
+        send_exclusions_only: flag("send_exclusions_only"),
+        search_medium: flag("search_medium"),
     }
 }
 

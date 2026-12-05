@@ -36,6 +36,11 @@ pub struct PlanOptions {
     /// positive term (musicindex ADR 0112 R-QUERY-18). The default `false`
     /// gives [`IndexSkip::ExclusionsOnly`] for such a query.
     pub send_exclusions_only: bool,
+    /// `true` when the node states the capability `search_medium` (Stophammer ADR
+    /// 0100 item 9). Then the feed request also finds the playlists, because a
+    /// playlist is a release (musicindex ADR 0085 R-SCOPE-1 item 2). The default
+    /// `false` sends no `medium`, and the node gives only the music feeds.
+    pub search_medium: bool,
 }
 
 impl IndexSearchPlan {
@@ -66,7 +71,10 @@ impl IndexSearchPlan {
         };
         let request = IndexSearchRequest {
             q: query.index_q(),
-            filters: Box::new(filters),
+            filters: Box::new(IndexFilters {
+                playlists: options.search_medium,
+                ..filters
+            }),
         };
         if request.has_positive_term()
             || (options.send_exclusions_only && request.filters.has_exclusion())
@@ -124,6 +132,11 @@ impl IndexSearchRequest {
         if entity == IndexEntity::Publisher {
             filters.not_release.clear();
         }
+        // The node gives `400` for `medium` with `type=track` or
+        // `type=publisher` (Stophammer ADR 0100 item 9).
+        if entity != IndexEntity::Feed {
+            filters.playlists = false;
+        }
         let request = IndexSearchRequest {
             q: self.q.clone(),
             filters,
@@ -177,6 +190,11 @@ pub struct IndexFilters {
     pub not_host: Vec<String>,
     /// The values of `not_q`. Each value is one excluded word or phrase.
     pub not_q: Vec<String>,
+    /// `true` when the request also finds the playlists, with
+    /// `medium=music,musicL` (Stophammer ADR 0100 item 9). Only a feed request
+    /// has it. It is not a positive term and not an exclusion, so it does not
+    /// change whether a request is sent.
+    pub playlists: bool,
 }
 
 impl IndexFilters {
@@ -820,6 +838,7 @@ mod tests {
         );
         let options = PlanOptions {
             send_exclusions_only: true,
+            ..PlanOptions::default()
         };
         let IndexSearchPlan::Send(request) = IndexSearchPlan::for_query_with(&query, options)
         else {

@@ -44,7 +44,10 @@ const same = (a, b) => JSON.stringify(canonical(a)) === JSON.stringify(canonical
 
 // The plan options of a case. A case with no `options` has the default options
 // (musicindex ADR 0112 R-QUERY-18 item 4).
-const optionsOf = (expected) => ({ sendExclusionsOnly: expected.options?.send_exclusions_only === true });
+const optionsOf = (expected) => ({
+  sendExclusionsOnly: expected.options?.send_exclusions_only === true,
+  searchMedium: expected.options?.search_medium === true,
+});
 
 const resultOf = (queryText, expected) => {
   const { text } = expected;

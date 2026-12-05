@@ -36,6 +36,14 @@ parameters. With no option, the plan gives the skip `exclusions_only`. No app gi
 at this time. After `host:`, the field list gives the field and the typed prefix, and the app
 gives the host values (musicindex ADR 0112 R-QUERY-20).
 
+The plan also takes the option `PlanOptions::search_medium` in the crate and `searchMedium` in
+the module. The app gives it when the node states the capability `search_medium`. Then the feed
+request also has `medium=music,musicL`, so a feed search also finds the playlists (Stophammer
+ADR 0100 item 9, musicindex ADR 0085 R-SCOPE-1 item 2). A track or publisher request gets no
+`medium`, because the node gives `400` for it. `medium` is not a positive term, so the option
+does not change if the plan sends a request. The website adds `medium` in its page at
+this time, and its copy of the module does not have the option.
+
 The module `name_order` of the crate is the client side of the name sort of Stophammer
 ADR 0090. Stophammer keeps its own copy of the two functions. Its file
 `tests/fixtures/order-key-vectors.json` is the contract, and
