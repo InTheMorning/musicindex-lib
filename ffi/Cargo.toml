@@ -1,0 +1,28 @@
+[package]
+name = "musicindex-ffi"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.93"
+license = "AGPL-3.0-only WITH AdditionRef-musicindex-app-store-permission"
+publish = false
+description = "The UniFFI binding of the musicindex-lib crates for Swift and Kotlin (musicindex ADR 0117 R-CORE-3)."
+
+[lib]
+name = "musicindex_ffi"
+# staticlib for iOS, cdylib for Android and the Kotlin test, lib for the Rust tests.
+crate-type = ["lib", "staticlib", "cdylib"]
+
+[[bin]]
+name = "uniffi-bindgen"
+path = "src/bin/uniffi-bindgen.rs"
+required-features = ["bindgen"]
+
+[features]
+bindgen = ["uniffi/cli"]
+
+[dependencies]
+musicindex-value = { path = "../value" }
+uniffi = "=0.33.0"
+
+[lints.clippy]
+pedantic = "warn"

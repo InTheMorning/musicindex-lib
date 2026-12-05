@@ -26,3 +26,33 @@ jobs:
         with:
           node-version: 22
       - run: node --test search/tests/query_text_module.test.mjs
+  ffi-swift:
+    # musicindex ADR 0117 R-CORE-5 item 2: the Swift binding of musicindex-ffi
+    # runs value/cases/amounts.json. The runner is the Swift toolchain that the
+    # ubuntu-latest image of GitHub Actions has.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: dtolnay/rust-toolchain@d124f86f28ff42855784ff3319f48ac182c248f8
+        with:
+          toolchain: 1.93.1
+      - run: swift --version
+      - run: ffi/tests/swift/run.sh
+  wasm-js:
+    # musicindex ADR 0117 R-CORE-5 item 2: the JavaScript binding of
+    # musicindex-wasm runs value/cases/amounts.json in Node.js 22. The
+    # wasm-bindgen-cli version is the version of the wasm-bindgen crate in
+    # wasm/Cargo.toml.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: dtolnay/rust-toolchain@d124f86f28ff42855784ff3319f48ac182c248f8
+        with:
+          toolchain: 1.93.1
+          targets: wasm32-unknown-unknown
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - run: cargo install wasm-bindgen-cli --version 0.2.129 --locked
+      - run: wasm/tests/run.sh
+      - run: node --test wasm/tests/value_cases.test.mjs

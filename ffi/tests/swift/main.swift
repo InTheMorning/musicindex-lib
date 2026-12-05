@@ -1,0 +1,92 @@
+// Runs value/cases/amounts.json through the Swift binding of musicindex-ffi
+// (musicindex ADR 0117 R-CORE-5 item 2). ffi/tests/swift/run.sh compiles and
+// runs this file. A difference is a defect. Correct the crate, or change the
+// case with the ADR that owns the rule (musicindex ADR 0114).
+
+import Foundation
+
+struct CaseFile: Decodable {
+    let cases: [Case]
+}
+
+struct Case: Decodable {
+    let name: String
+    let amount_msat: UInt64
+    let app_percents: [Double]
+    let episode: [CaseEntry]
+    let songs: [CaseSong]
+    let parts_msat: CaseParts?
+    let error: String?
+}
+
+struct CaseEntry: Decodable {
+    let share: String
+    let fee: Bool
+    let address: String?
+}
+
+struct CaseSong: Decodable {
+    let remote_percentage: Double?
+    let entries: [CaseEntry]
+}
+
+struct CaseParts: Decodable {
+    let app: [UInt64]
+    let episode: [UInt64]
+    let songs: [[UInt64]]
+}
+
+func entries(_ list: [CaseEntry]) -> [ValueEntry] {
+    list.map { ValueEntry(share: $0.share, fee: $0.fee) }
+}
+
+func errorWord(_ error: ValueAmountError) -> String {
+    switch error {
+    case .AppPercent: return "app_percent"
+    case .RemotePercentage: return "remote_percentage"
+    }
+}
+
+let path = CommandLine.arguments[1]
+let data = try Data(contentsOf: URL(fileURLWithPath: path))
+let file = try JSONDecoder().decode(CaseFile.self, from: data)
+var differences: [String] = []
+
+for item in file.cases {
+    let payment = ValuePayment(
+        amountMsat: item.amount_msat,
+        appPercents: item.app_percents,
+        episode: entries(item.episode),
+        songs: item.songs.map { ValueSongBlock(remotePercentage: $0.remote_percentage, entries: entries($0.entries)) }
+    )
+    var actual: String
+    var matches: Bool
+    do {
+        let parts = try splitAmount(payment: payment)
+        actual = "\(parts)"
+        if let expected = item.parts_msat, item.error == nil {
+            matches = parts == ValueParts(app: expected.app, episode: expected.episode, songs: expected.songs)
+        } else {
+            matches = false
+        }
+    } catch let error as ValueAmountError {
+        actual = errorWord(error)
+        matches = item.error == errorWord(error)
+    }
+    if !matches {
+        differences.append("\(item.name)\n  binding: \(actual)")
+    }
+}
+
+// The percentages function: one direct check, because no case file has it.
+let shares = percentages(shares: ["90", "10", "x"])
+if shares != [90.0, 10.0, nil] {
+    differences.append("percentages([\"90\", \"10\", \"x\"])\n  binding: \(shares)")
+}
+
+if file.cases.isEmpty || !differences.isEmpty {
+    print("musicindex ADR 0117 R-CORE-5: \(differences.count) of \(file.cases.count) cases differ in Swift.")
+    print(differences.joined(separator: "\n"))
+    exit(1)
+}
+print("Swift binding: \(file.cases.count) cases of amounts.json pass.")

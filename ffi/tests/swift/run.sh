@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Runs value/cases/amounts.json through the Swift binding of musicindex-ffi on
+# Linux (musicindex ADR 0117 R-CORE-5 item 2). It needs cargo and swiftc.
+set -euo pipefail
+
+root="$(cd "$(dirname "$0")/../../.." && pwd)"
+cd "$root"
+out="target/ffi-swift"
+rm -rf "$out"
+mkdir -p "$out/include"
+
+cargo build --release -p musicindex-ffi --lib
+cargo run --release -p musicindex-ffi --features bindgen --bin uniffi-bindgen -- \
+    generate --library target/release/libmusicindex_ffi.so --language swift --out-dir "$out/gen"
+
+# The generated module map uses "Darwin", and Linux has no such module. This
+# map has no "use" line.
+cp "$out/gen/musicindex_ffiFFI.h" "$out/include/"
+cat > "$out/include/module.modulemap" <<'MAP'
+module musicindex_ffiFFI {
+    header "musicindex_ffiFFI.h"
+    export *
+}
+MAP
+
+swiftc -swift-version 6 -O -module-cache-path "$out/module-cache" -I "$out/include" \
+    "$out/gen/musicindex_ffi.swift" ffi/tests/swift/main.swift \
+    target/release/libmusicindex_ffi.a -lm -ldl -lpthread \
+    -module-name ValueCases -o "$out/value-cases"
+"$out/value-cases" value/cases/amounts.json

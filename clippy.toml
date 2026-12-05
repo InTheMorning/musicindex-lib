@@ -1,4 +1,5 @@
 # HitIt is the display name of an app (HitIt ADR 0096), not code. ID3v1 and
 # ID3v2 are the names of tag formats, not code. ".." keeps the default list of
-# clippy. MusicIndex is the name of the index service, not code.
-doc-valid-idents = ["HitIt", "ID3v1", "ID3v2", "MusicIndex", ".."]
+# clippy. MusicIndex is the name of the index service, not code. UniFFI is the
+# name of the binding tool of musicindex ADR 0117, not code.
+doc-valid-idents = ["HitIt", "ID3v1", "ID3v2", "MusicIndex", "UniFFI", ".."]

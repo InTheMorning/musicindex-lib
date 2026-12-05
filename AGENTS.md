@@ -159,6 +159,28 @@ crate also converts audio to MP3 with `ffmpeg` only, at 256 kbps CBR when the ap
 other bit rate (musicindex ADR 0095 R-MP3-3). With no `ffmpeg`, it gives
 `ConvertError::NoMp3Encoder`. The crate operates only on Unix.
 
+`ffi/` holds the crate `musicindex-ffi` of musicindex ADR 0117 R-CORE-3 item 1. UniFFI
+makes Swift and Kotlin bindings from it for Rainbrook and the Android client app. `wasm/`
+holds the crate `musicindex-wasm` of R-CORE-3 item 2. wasm-bindgen makes the JavaScript
+binding for a web player from it.
+
+The first export of each crate is `split_amount` and
+`percentages` of `musicindex-value`. Each share is the text of a `split` attribute, and the
+binding reads it with `parse_share`. A binding module only changes the types, and it has no
+rule of its own (R-CORE-1).
+
+Each binding runs `value/cases/amounts.json` (R-CORE-5 item 2):
+
+- `ffi/tests/swift/run.sh` compiles the Swift binding with `swiftc` on Linux and runs the
+  cases. The CI job `ffi-swift` runs it.
+- `wasm/tests/run.sh` builds the WebAssembly binding in `target/wasm-js`.
+  `wasm/tests/value_cases.test.mjs` then runs the cases in Node.js 22. The CI job `wasm-js`
+  runs the two steps.
+- The Kotlin binding has no case file run. The work is open.
+
+The iOS and Android targets build the crate as a static library with `cargo rustc
+--crate-type staticlib`. The Android shared library needs the Android NDK.
+
 No ADR accepts `moodbar/`, and it has no folder.
 
 | Subject | Content | Research |
@@ -171,6 +193,8 @@ No ADR accepts `moodbar/`, and it has no folder.
 | `fetch-guard/` | The address test and the guarded fetch of musicindex ADR 0104 for stophammer and the lyrics index | `research_notes/music-feeds/timed-lyrics.md` in `../musicindex-research` |
 | `fetch/` | The remote item read and the enclosure download of musicindex ADR 0092 for HitIt and musicindex-live-publisher | `research_notes/music-feeds/station-import-request.md` in `../musicindex-research` |
 | `convert/` | The WAV to FLAC converter of musicindex ADR 0094 and the MP3 converter of musicindex ADR 0095 for HitIt and musicindex-live-publisher | No research document |
+| `ffi/` | The UniFFI binding crate of musicindex ADR 0117 for Rainbrook and the Android client app | `research_notes/client-apps/shared-client-core.md` in `../musicindex-research` |
+| `wasm/` | The WebAssembly binding crate of musicindex ADR 0117 for a web player | `research_notes/client-apps/shared-client-core.md` in `../musicindex-research` |
 | `fit/` | The browser fit check for the website and Studio, and its test in headless Chromium | No research document |
 | `moodbar/` | The analysis crate for Studio and HitIt, the browser drawing code, and the test data | No research document |
 
