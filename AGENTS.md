@@ -164,8 +164,8 @@ makes Swift and Kotlin bindings from it for Rainbrook and the Android client app
 holds the crate `musicindex-wasm` of R-CORE-3 item 2. wasm-bindgen makes the JavaScript
 binding for a web player from it.
 
-The first export of each crate is `split_amount` and
-`percentages` of `musicindex-value`. Each share is the text of a `split` attribute, and the
+Each crate exports `split_amount`, `percentages` and `amount::whole_sats` of
+`musicindex-value`. The wasm names are `splitAmount`, `percentages` and `wholeSats`. Each share is the text of a `split` attribute, and the
 binding reads it with `parse_share`. A binding module only changes the types, and it has no
 rule of its own (R-CORE-1).
 

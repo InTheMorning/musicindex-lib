@@ -84,6 +84,14 @@ if shares != [90.0, 10.0, nil] {
     differences.append("percentages([\"90\", \"10\", \"x\"])\n  binding: \(shares)")
 }
 
+// The wholeSats function: direct checks, because amounts.json has no whole-sat
+// values. The values are the values of value/tests/amounts.rs.
+for (msat, sats) in [(UInt64(0), UInt64(0)), (999, 0), (1_000, 1), (42_750, 42), (812_250, 812)] {
+    if wholeSats(msat: msat) != sats {
+        differences.append("wholeSats(\(msat))\n  binding: \(wholeSats(msat: msat))")
+    }
+}
+
 if file.cases.isEmpty || !differences.isEmpty {
     print("musicindex ADR 0117 R-CORE-5: \(differences.count) of \(file.cases.count) cases differ in Swift.")
     print(differences.joined(separator: "\n"))

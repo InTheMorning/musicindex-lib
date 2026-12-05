@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { initSync, percentages, splitAmount } from "../../target/wasm-js/musicindex_wasm.js";
+import { initSync, percentages, splitAmount, wholeSats } from "../../target/wasm-js/musicindex_wasm.js";
 
 const root = new URL("../../", import.meta.url);
 initSync({
@@ -45,4 +45,13 @@ test("musicindex ADR 0117 R-CORE-5: the binding gives each part of amounts.json"
 
 test("musicindex ADR 0117 R-CORE-5: percentages reads the text of each split", () => {
   assert.deepEqual(percentages(["90", "10", "x"]), [90, 10, null]);
+});
+
+// amounts.json has no whole-sat values. The values are the values of
+// value/tests/amounts.rs.
+test("musicindex ADR 0114 R-AMOUNT-1 item 3: wholeSats rounds down to a full sat", () => {
+  for (const [msat, sats] of [[0, 0], [999, 0], [1000, 1], [42750, 42], [812250, 812]]) {
+    assert.equal(wholeSats(msat), sats);
+  }
+  assert.throws(() => wholeSats(-1), (error) => error.code === "input");
 });

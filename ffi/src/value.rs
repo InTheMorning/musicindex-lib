@@ -139,3 +139,13 @@ pub fn percentages(shares: Vec<String>) -> Vec<Option<f64>> {
     let shares: Vec<Option<f64>> = shares.into_iter().map(|text| parse_share(&text)).collect();
     musicindex_value::percentages(&shares)
 }
+
+/// The part `msat` rounded down to a full sat, for a payment method with no
+/// millisats. A part below 1 sat gives 0. The crate function
+/// `musicindex_value::amount::whole_sats` gives the rule (musicindex ADR 0114
+/// R-AMOUNT-1 item 3).
+#[uniffi::export]
+#[must_use]
+pub fn whole_sats(msat: u64) -> u64 {
+    amount::whole_sats(msat)
+}

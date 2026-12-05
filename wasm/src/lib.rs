@@ -127,3 +127,18 @@ pub fn percentages(shares: Vec<String>) -> Result<JsValue, JsValue> {
     let shares: Vec<Option<f64>> = shares.into_iter().map(|text| parse_share(&text)).collect();
     to_js(&musicindex_value::percentages(&shares))
 }
+
+/// The part `msat` rounded down to a full sat, for a payment method with no
+/// millisats (musicindex ADR 0114 R-AMOUNT-1 item 3). `msat` and the result
+/// are numbers, as in `splitAmount`.
+///
+/// # Errors
+///
+/// A JavaScript `Error` with the `code` `input` when `msat` is not a whole
+/// number from 0 to `Number.MAX_SAFE_INTEGER`.
+#[wasm_bindgen(js_name = wholeSats)]
+pub fn whole_sats(msat: JsValue) -> Result<JsValue, JsValue> {
+    let msat: u64 = serde_wasm_bindgen::from_value(msat)
+        .map_err(|error| js_error(&error.to_string(), "input"))?;
+    to_js(&amount::whole_sats(msat))
+}
