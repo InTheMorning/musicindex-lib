@@ -232,6 +232,34 @@ test('an open dialog is a layer over the controls under it', async () => {
   assert.deepEqual(await evaluate(`(${overlaps})()`), []);
 });
 
+// Studio finding 118 on 2026-11-23: a walk scrolls the page, and a page control moves
+// below a sticky toolbar. The pair is not an overlap. Two controls that overlap in
+// one toolbar are an overlap.
+const toolbarPage = (forward) => page(`
+  <header style="position: sticky; top: 0; height: 48px; background: white">
+    <button style="position: absolute; left: 0; top: 8px; width: 120px">Back</button>
+    ${forward ? '<button style="position: absolute; left: 80px; top: 8px; width: 120px">Forward</button>' : ''}
+  </header>
+  <div style="height: 300px"></div>
+  <button id="artwork" style="display: block; width: 200px; height: 40px">Artwork</button>
+  <div style="height: 2000px"></div>`);
+
+test('a page control that scrolls below a sticky toolbar is not an overlap', async () => {
+  await open(toolbarPage(false));
+  await evaluate(`window.scrollTo(0, document.getElementById('artwork').offsetTop - 10)`);
+  const r = await evaluate(`document.getElementById('artwork').getBoundingClientRect().top`);
+  assert.ok(r < 40, `the Artwork button must be below the toolbar, top ${r} px`);
+  assert.deepEqual(await evaluate(`(${overlaps})()`), []);
+});
+
+test('two controls that overlap in one sticky toolbar are an overlap', async () => {
+  await open(toolbarPage(true));
+  await evaluate(`window.scrollTo(0, document.getElementById('artwork').offsetTop - 10)`);
+  const found = await evaluate(`(${overlaps})()`);
+  assert.equal(found.length, 1, JSON.stringify(found));
+  assert.equal(found[0].text, '"Back" and "Forward"');
+});
+
 test('the opt-out attribute removes a break inside a word', async () => {
   await open(page(`<p style="width: 40px; overflow-wrap: anywhere">Releases</p>
     <p ${ALLOW_BREAK_ATTRIBUTE}><span style="display: block; width: 40px; overflow-wrap: anywhere">Releases</span></p>`));
