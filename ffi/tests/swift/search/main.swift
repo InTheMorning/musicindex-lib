@@ -1,0 +1,222 @@
+// Runs search/cases/query-text-cases.json and search/cases/order-key-vectors.json
+// through the Swift binding of musicindex-ffi (musicindex ADR 0117 R-CORE-5 item 2).
+// ffi/tests/swift/run.sh compiles and runs this file. A difference is a defect.
+// Correct the crate or the binding, or change the case with the ADR that owns the
+// rule (musicindex ADR 0049, ADR 0052 and Stophammer ADR 0090).
+//
+// The test runs each section of the case file that a function of the binding
+// gives: the plans of "cases", "cursor_cases", "note_cases" and "scope_note_cases".
+// The binding does not expose the terms, the scope, the field table, the sequence
+// parameters, the labels, the quotes or the hosts. The Rust test of the crate runs
+// those sections.
+
+import Foundation
+
+struct Options: Decodable {
+    let send_exclusions_only: Bool
+}
+
+struct RequestJSON: Decodable, Equatable {
+    let q: String?
+    let params: [[String]]
+}
+
+struct PlanJSON: Decodable, Equatable {
+    let feed: RequestJSON?
+    let track: RequestJSON?
+    let publisher: RequestJSON?
+    let skip: String?
+    let tokens: [String]?
+}
+
+struct PlanCase: Decodable {
+    let text: String
+    let options: Options?
+    let plan: PlanJSON
+}
+
+struct EditJSON: Decodable, Equatable {
+    let before: String
+    let text: String
+}
+
+struct RowJSON: Decodable, Equatable {
+    let field: String
+    let value: String?
+}
+
+struct NamesJSON: Decodable, Equatable {
+    let field: String
+    let prefix: String
+}
+
+struct CursorCase: Decodable {
+    let text: String
+    let before: String
+    let library: String
+    let edit: EditJSON?
+    let rows: [RowJSON]
+    let names: NamesJSON?
+    let error: String?
+}
+
+struct NoteJSON: Decodable, Equatable {
+    let title: String
+    let text: String
+}
+
+struct NoteCase: Decodable {
+    let text: String
+    let library: String
+    let options: Options?
+    let note: NoteJSON?
+}
+
+struct ScopeNoteCase: Decodable {
+    let text: String
+    let entity: String
+    let options: Options?
+    let note: NoteJSON?
+}
+
+struct CaseFile: Decodable {
+    let cases: [PlanCase]
+    let cursor_cases: [CursorCase]
+    let note_cases: [NoteCase]
+    let scope_note_cases: [ScopeNoteCase]
+}
+
+struct Vector: Decodable {
+    let note: String
+    let input: String
+    let sort_key: String
+    let order_key: String
+}
+
+struct VectorFile: Decodable {
+    let vectors: [Vector]
+}
+
+func options(_ given: Options?) -> SearchPlanOptions {
+    SearchPlanOptions(sendExclusionsOnly: given?.send_exclusions_only ?? false)
+}
+
+func library(_ word: String) -> SearchLibrary {
+    switch word {
+    case "present": return .present
+    case "absent": return .absent
+    default: fatalError("a case has no library: \(word)")
+    }
+}
+
+func entity(_ word: String) -> SearchEntity {
+    switch word {
+    case "feed": return .feed
+    case "track": return .track
+    case "publisher": return .publisher
+    default: fatalError("a case has no entity: \(word)")
+    }
+}
+
+func requestJSON(_ request: SearchRequest?) -> RequestJSON? {
+    request.map { RequestJSON(q: $0.q, params: $0.params.map { [$0.name, $0.value] }) }
+}
+
+func planJSON(_ plan: SearchPlan) -> PlanJSON {
+    switch plan {
+    case let .send(feed, track, publisher):
+        return PlanJSON(feed: requestJSON(feed), track: requestJSON(track), publisher: requestJSON(publisher),
+                        skip: nil, tokens: nil)
+    case let .skip(skip):
+        let word: String
+        var tokens: [String]? = nil
+        switch skip {
+        case .noIndexPart: word = "no_index_part"
+        case .exclusionsOnly: word = "exclusions_only"
+        case .libraryOnly: word = "library_only"
+        case .conflict: word = "conflict"
+        case let .unsupported(list):
+            word = "unsupported"
+            tokens = list
+        }
+        return PlanJSON(feed: nil, track: nil, publisher: nil, skip: word, tokens: tokens)
+    }
+}
+
+func noteJSON(_ note: SearchNote?) -> NoteJSON? {
+    note.map { NoteJSON(title: $0.title, text: $0.text) }
+}
+
+// The text of the UTF-16 code units from `start` to `end`. A range that is not in
+// the text gives a marker, so that the case shows as a difference.
+func units(_ text: String, _ start: UInt32, _ end: UInt32) -> String {
+    let codes = Array(text.utf16)
+    guard start <= end, Int(end) <= codes.count else { return "<range \(start)..<\(end) is not in the text>" }
+    return String(decoding: codes[Int(start)..<Int(end)], as: UTF16.self)
+}
+
+let file = try JSONDecoder().decode(
+    CaseFile.self, from: Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1])))
+let vectorFile = try JSONDecoder().decode(
+    VectorFile.self, from: Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[2])))
+var differences: [String] = []
+
+for item in file.cases {
+    let actual = planJSON(searchPlan(text: item.text, options: options(item.options)))
+    if actual != item.plan {
+        differences.append("plan of \(item.text)\n  binding: \(actual)")
+    }
+}
+
+// The cursor is the UTF-16 length of the text before it. Thus a case with a
+// character outside the Basic Multilingual Plane checks the change of each position.
+for item in file.cursor_cases {
+    let result = fieldListRows(
+        text: item.text, cursor: UInt32(item.before.utf16.count), library: library(item.library))
+    let edit = result.edit.map {
+        EditJSON(before: units(item.text, 0, $0.start), text: units(item.text, $0.start, $0.end))
+    }
+    let rows = result.rows.map { row -> RowJSON in
+        switch row {
+        case let .field(field): return RowJSON(field: field.token, value: nil)
+        case let .value(token, value): return RowJSON(field: token, value: value.word)
+        }
+    }
+    let names = result.names.map { NamesJSON(field: $0.token, prefix: $0.prefix) }
+    if edit != item.edit || rows != item.rows || names != item.names || result.error != item.error {
+        differences.append("field list of \(item.text) at \(item.before)\n  binding: \(result)")
+    }
+}
+
+for item in file.note_cases {
+    let note = noteJSON(searchNote(text: item.text, options: options(item.options), library: library(item.library)))
+    if note != item.note {
+        differences.append("note of \(item.text)\n  binding: \(String(describing: note))")
+    }
+}
+
+for item in file.scope_note_cases {
+    let note = noteJSON(scopeNote(text: item.text, options: options(item.options), entity: entity(item.entity)))
+    if note != item.note {
+        differences.append("scope note of \(item.text) for \(item.entity)\n  binding: \(String(describing: note))")
+    }
+}
+
+for vector in vectorFile.vectors {
+    let sort = sortKey(text: vector.input)
+    let order = orderKey(text: vector.input)
+    if sort != vector.sort_key || order != vector.order_key {
+        differences.append("keys of \(vector.note)\n  binding: \(sort) and \(order)")
+    }
+}
+
+let total = file.cases.count + file.cursor_cases.count + file.note_cases.count + file.scope_note_cases.count
+    + vectorFile.vectors.count
+let sections = [file.cases.count, file.cursor_cases.count, file.note_cases.count, file.scope_note_cases.count,
+                vectorFile.vectors.count]
+if sections.contains(0) || !differences.isEmpty {
+    print("musicindex ADR 0117 R-CORE-5: \(differences.count) of \(total) search cases differ in Swift.")
+    print(differences.joined(separator: "\n"))
+    exit(1)
+}
+print("Swift binding: \(total) cases of query-text-cases.json and order-key-vectors.json pass.")

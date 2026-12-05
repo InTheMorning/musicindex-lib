@@ -169,13 +169,23 @@ Each crate exports `split_amount`, `percentages` and `amount::whole_sats` of
 binding reads it with `parse_share`. A binding module only changes the types, and it has no
 rule of its own (R-CORE-1).
 
-Each binding runs `value/cases/amounts.json` (R-CORE-5 item 2):
+`musicindex-ffi` also exports the search subject of `musicindex-search` in `ffi/src/search.rs`
+for Rainbrook (Rainbrook ADR 0042 items 13 and 14). The functions are `search_plan`,
+`search_note`, `scope_note`, `field_list_rows`, `sort_key` and `order_key`.
+Each function reads the query text again, so the binding keeps no state. Each text position
+at the binding is in UTF-16 code units, and the module changes it to the byte offset of the
+crate. `musicindex-wasm` does not export search.
 
-- `ffi/tests/swift/run.sh` compiles the Swift binding with `swiftc` on Linux and runs the
-  cases. The CI job `ffi-swift` runs it.
+Each binding runs the case files of each subject that it exposes (R-CORE-5 item 2):
+
+- `ffi/tests/swift/run.sh` compiles the Swift binding with `swiftc` on Linux. It runs
+  `ffi/tests/swift/value/main.swift` on `value/cases/amounts.json`, and
+  `ffi/tests/swift/search/main.swift` on `search/cases/query-text-cases.json` and
+  `search/cases/order-key-vectors.json`. The search run covers the sections of the functions
+  that the binding exports. The CI job `ffi-swift` runs it.
 - `wasm/tests/run.sh` builds the WebAssembly binding in `target/wasm-js`.
-  `wasm/tests/value_cases.test.mjs` then runs the cases in Node.js 22. The CI job `wasm-js`
-  runs the two steps.
+  `wasm/tests/value_cases.test.mjs` then runs `value/cases/amounts.json` in Node.js 22. The
+  CI job `wasm-js` runs the two steps.
 - The Kotlin binding has no case file run. The work is open.
 
 The iOS and Android targets build the crate as a static library with `cargo rustc

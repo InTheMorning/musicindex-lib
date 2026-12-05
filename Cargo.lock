@@ -1279,6 +1279,7 @@ dependencies = [
 name = "musicindex-ffi"
 version = "0.1.0"
 dependencies = [
+ "musicindex-search",
  "musicindex-value",
  "uniffi",
 ]

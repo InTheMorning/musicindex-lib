@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# Runs value/cases/amounts.json through the Swift binding of musicindex-ffi on
-# Linux (musicindex ADR 0117 R-CORE-5 item 2). It needs cargo and swiftc.
+# Runs the case files of each subject of musicindex-ffi through its Swift binding
+# on Linux (musicindex ADR 0117 R-CORE-5 item 2). It needs cargo and swiftc.
+# value/main.swift runs value/cases/amounts.json. search/main.swift runs
+# search/cases/query-text-cases.json and search/cases/order-key-vectors.json.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/../../.." && pwd)"
@@ -23,8 +25,11 @@ module musicindex_ffiFFI {
 }
 MAP
 
-swiftc -swift-version 6 -O -module-cache-path "$out/module-cache" -I "$out/include" \
-    "$out/gen/musicindex_ffi.swift" ffi/tests/swift/main.swift \
-    target/release/libmusicindex_ffi.a -lm -ldl -lpthread \
-    -module-name ValueCases -o "$out/value-cases"
+for subject in value search; do
+    swiftc -swift-version 6 -O -module-cache-path "$out/module-cache" -I "$out/include" \
+        "$out/gen/musicindex_ffi.swift" "ffi/tests/swift/$subject/main.swift" \
+        target/release/libmusicindex_ffi.a -lm -ldl -lpthread \
+        -module-name "${subject^}Cases" -o "$out/$subject-cases"
+done
 "$out/value-cases" value/cases/amounts.json
+"$out/search-cases" search/cases/query-text-cases.json search/cases/order-key-vectors.json
