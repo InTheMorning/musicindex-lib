@@ -1,4 +1,4 @@
-//! The rows of the field list for a text and a cursor (musicindex ADR 0052
+//! The rows of the field list for a text and a cursor (musicindex ADR 0118
 //! R-QUERY-7).
 //!
 //! The crate gives the rows, and the app gives the list, the keys and the names.
@@ -11,12 +11,13 @@
 
 use std::ops::Range;
 
+use crate::plan::PlanOptions;
 use crate::query::{
     CursorPartial, FieldValueState, FixedValueInfo, QueryFieldInfo, QueryFieldName, SearchQuery,
     TermKind, cursor_term, fields_with_prefix, unquote_field_value_prefix,
 };
 
-/// Whether the app has a Library (musicindex ADR 0052 R-QUERY-7 item 3).
+/// Whether the app has a Library (musicindex ADR 0118 R-QUERY-7 item 3).
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Library {
     /// The app has a Library, and the list shows the Library rows.
@@ -29,8 +30,13 @@ pub enum Library {
 
 impl Library {
     /// `true` when the list shows the rows of `field` in this app. With no
-    /// Library, `in:` has no row, because `in:index` alone changes nothing.
-    fn shows(self, field: QueryFieldName) -> bool {
+    /// Library, `in:` has no row, because `in:index` alone changes nothing. With
+    /// no [`PlanOptions::search_role`], `role:` has no row (musicindex ADR 0118
+    /// R-QUERY-7 item 6).
+    fn shows(self, field: QueryFieldName, options: PlanOptions) -> bool {
+        if field == QueryFieldName::Role && !options.search_role {
+            return false;
+        }
         match self {
             Self::Present => true,
             Self::Absent => !field.is_library_only() && field != QueryFieldName::In,
@@ -84,22 +90,36 @@ const NAME_FIELDS: [QueryFieldName; 4] = [
     QueryFieldName::Host,
 ];
 
+/// The rows of the field list for `text` and the byte offset `cursor`, with the
+/// default [`PlanOptions`] (musicindex ADR 0118 R-QUERY-7 item 2).
+#[must_use]
+pub fn field_list_rows(text: &str, cursor: usize, library: Library) -> FieldListRows {
+    field_list_rows_with(text, cursor, library, PlanOptions::default())
+}
+
 /// The rows of the field list for `text` and the byte offset `cursor`
-/// (musicindex ADR 0052 R-QUERY-7 item 2).
+/// (musicindex ADR 0118 R-QUERY-7 item 2). `options` are the options of the
+/// plan.
 ///
 /// An offset that is not on a character boundary moves back to the boundary. In
 /// a term with no colon, the rows are the fields whose token starts with the
 /// term. After the colon of a field, the rows are the fixed values that start
 /// with the typed value. A Library field and `in:` give no row when `library` is
-/// [`Library::Absent`].
+/// [`Library::Absent`], and `role:` gives no row with no
+/// [`PlanOptions::search_role`].
 #[must_use]
-pub fn field_list_rows(text: &str, cursor: usize, library: Library) -> FieldListRows {
+pub fn field_list_rows_with(
+    text: &str,
+    cursor: usize,
+    library: Library,
+    options: PlanOptions,
+) -> FieldListRows {
     let term = cursor_term(text, cursor);
     let mut cursor = cursor.min(text.len());
     while !text.is_char_boundary(cursor) {
         cursor -= 1;
     }
-    let error = error_under_cursor(text, cursor, library);
+    let error = error_under_cursor(text, cursor, library, options);
     match term.partial {
         CursorPartial::FieldName { prefix } => {
             let start = term.range.start;
@@ -107,7 +127,7 @@ pub fn field_list_rows(text: &str, cursor: usize, library: Library) -> FieldList
                 edit: Some(start..cursor.max(start)),
                 rows: fields_with_prefix(&prefix)
                     .into_iter()
-                    .filter(|info| library.shows(info.name))
+                    .filter(|info| library.shows(info.name, options))
                     .map(FieldListRow::Field)
                     .collect(),
                 names: None,
@@ -119,7 +139,7 @@ pub fn field_list_rows(text: &str, cursor: usize, library: Library) -> FieldList
             prefix,
             value_range,
         } => {
-            let shown = library.shows(field);
+            let shown = library.shows(field, options);
             let typed = unquote_field_value_prefix(&prefix);
             let rows = if shown {
                 field
@@ -150,11 +170,16 @@ pub fn field_list_rows(text: &str, cursor: usize, library: Library) -> FieldList
 
 /// The message of the field term that holds the cursor or ends at it, when its
 /// value is not correct and the app shows that field.
-fn error_under_cursor(text: &str, cursor: usize, library: Library) -> Option<String> {
+fn error_under_cursor(
+    text: &str,
+    cursor: usize,
+    library: Library,
+    options: PlanOptions,
+) -> Option<String> {
     SearchQuery::parse(text).terms().iter().find_map(|term| {
         let under_cursor = term.span.start <= cursor && cursor <= term.span.end;
         match &term.kind {
-            TermKind::Field(field) if under_cursor && library.shows(field.name) => {
+            TermKind::Field(field) if under_cursor && library.shows(field.name, options) => {
                 match &field.value {
                     FieldValueState::Invalid(error) => Some(error.message()),
                     FieldValueState::Valid(_) | FieldValueState::Incomplete => None,

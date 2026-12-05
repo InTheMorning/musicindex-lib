@@ -101,13 +101,15 @@ impl ReleaseKind {
 
     /// The release kind of one `kind:` value of the search query (HitIt ADR 0087
     /// Decision 2). The map is in this file, because the kind rule stays in one
-    /// place (musicindex ADR 0049 R-QUERY-6).
+    /// place (musicindex ADR 0049 R-QUERY-6). `None` for `playlist`, because a
+    /// playlist feed is not a release kind (musicindex ADR 0118 R-QUERY-22).
     #[must_use]
-    pub const fn from_query_kind(kind: KindValue) -> Self {
+    pub const fn from_query_kind(kind: KindValue) -> Option<Self> {
         match kind {
-            KindValue::Album => Self::Album,
-            KindValue::Ep => Self::Ep,
-            KindValue::Single => Self::Single,
+            KindValue::Album => Some(Self::Album),
+            KindValue::Ep => Some(Self::Ep),
+            KindValue::Single => Some(Self::Single),
+            KindValue::Playlist => None,
         }
     }
 
@@ -139,14 +141,16 @@ impl ReleaseKind {
 }
 
 /// The Index parameters of the `kind:` values `kinds` (musicindex ADR 0049
-/// R-QUERY-6). `None` means that the values send no Index request. The result
+/// R-QUERY-6). `None` means that the values send no Index request. `playlist`
+/// gives no parameter here, because the plan gives it `medium` (musicindex ADR
+/// 0118 R-QUERY-22). The result
 /// holds each track count from the lowest limit to the highest limit, so the
 /// count rule must give a range with no gap for each set of values.
 #[must_use]
 pub fn index_kind_pairs(kinds: &[KindValue]) -> Option<Vec<(&'static str, String)>> {
     let counts = kinds
         .iter()
-        .filter_map(|kind| ReleaseKind::from_query_kind(*kind).track_counts())
+        .filter_map(|kind| ReleaseKind::from_query_kind(*kind)?.track_counts())
         .reduce(TrackCounts::joined)?;
     let mut pairs = vec![("kind", UNSTATED_KIND.to_owned())];
     if counts.max == Some(counts.min) {
@@ -169,13 +173,17 @@ mod tests {
     fn adr_0087_library_fields_r87_2_06_query_kind_gives_the_release_kind() {
         assert_eq!(
             ReleaseKind::from_query_kind(KindValue::Album),
-            ReleaseKind::Album
+            Some(ReleaseKind::Album)
         );
-        assert_eq!(ReleaseKind::from_query_kind(KindValue::Ep), ReleaseKind::Ep);
+        assert_eq!(
+            ReleaseKind::from_query_kind(KindValue::Ep),
+            Some(ReleaseKind::Ep)
+        );
         assert_eq!(
             ReleaseKind::from_query_kind(KindValue::Single),
-            ReleaseKind::Single
+            Some(ReleaseKind::Single)
         );
+        assert_eq!(ReleaseKind::from_query_kind(KindValue::Playlist), None);
     }
 
     /// The case file holds the visible label. Only the crate has the action noun.
@@ -224,13 +232,13 @@ mod tests {
                 .collect();
             let counts = kinds
                 .iter()
-                .filter_map(|kind| ReleaseKind::from_query_kind(*kind).track_counts())
+                .filter_map(|kind| ReleaseKind::from_query_kind(*kind)?.track_counts())
                 .reduce(TrackCounts::joined);
             for count in 1..=200 {
                 let label = ReleaseKind::resolve(None, count);
                 let labeled = kinds
                     .iter()
-                    .any(|kind| ReleaseKind::from_query_kind(*kind) == label);
+                    .any(|kind| ReleaseKind::from_query_kind(*kind) == Some(label));
                 let requested = counts.is_some_and(|range| range.contains(count));
                 assert_eq!(
                     labeled, requested,

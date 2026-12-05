@@ -4,7 +4,8 @@
 # It needs the wasm32-unknown-unknown target and wasm-bindgen-cli 0.2.129, the
 # version of the wasm-bindgen crate in wasm/Cargo.toml. Set CARGO_TOOLCHAIN,
 # for example to +1.99.1, when the target is in a different toolchain.
-# wasm/tests/value_cases.test.mjs then runs the case file on this output.
+# wasm/tests/value_cases.test.mjs and wasm/tests/search_cases.test.mjs then
+# run the case files on this output.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/../.." && pwd)"

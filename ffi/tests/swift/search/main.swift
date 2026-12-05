@@ -2,10 +2,11 @@
 // through the Swift binding of musicindex-ffi (musicindex ADR 0117 R-CORE-5 item 2).
 // ffi/tests/swift/run.sh compiles and runs this file. A difference is a defect.
 // Correct the crate or the binding, or change the case with the ADR that owns the
-// rule (musicindex ADR 0049, ADR 0052 and Stophammer ADR 0090).
+// rule (musicindex ADR 0049, ADR 0118 and Stophammer ADR 0090).
 //
 // The test runs each section of the case file that a function of the binding
-// gives: the plans of "cases", "cursor_cases", "note_cases" and "scope_note_cases".
+// gives: the plans of "cases", "cursor_cases", "note_cases", "scope_note_cases" and
+// "example_cases".
 // The binding does not expose the terms, the scope, the field table, the sequence
 // parameters, the labels, the quotes or the hosts. The Rust test of the crate runs
 // those sections.
@@ -15,6 +16,7 @@ import Foundation
 struct Options: Decodable {
     let send_exclusions_only: Bool?
     let search_medium: Bool?
+    let search_role: Bool?
 }
 
 struct RequestJSON: Decodable, Equatable {
@@ -55,6 +57,7 @@ struct CursorCase: Decodable {
     let text: String
     let before: String
     let library: String
+    let options: Options?
     let edit: EditJSON?
     let rows: [RowJSON]
     let names: NamesJSON?
@@ -80,11 +83,17 @@ struct ScopeNoteCase: Decodable {
     let note: NoteJSON?
 }
 
+struct ExampleCase: Decodable {
+    let options: Options
+    let examples: [String]
+}
+
 struct CaseFile: Decodable {
     let cases: [PlanCase]
     let cursor_cases: [CursorCase]
     let note_cases: [NoteCase]
     let scope_note_cases: [ScopeNoteCase]
+    let example_cases: [ExampleCase]
 }
 
 struct Vector: Decodable {
@@ -100,7 +109,8 @@ struct VectorFile: Decodable {
 
 func options(_ given: Options?) -> SearchPlanOptions {
     SearchPlanOptions(
-        sendExclusionsOnly: given?.send_exclusions_only ?? false, searchMedium: given?.search_medium ?? false)
+        sendExclusionsOnly: given?.send_exclusions_only ?? false, searchMedium: given?.search_medium ?? false,
+        searchRole: given?.search_role ?? false)
 }
 
 func library(_ word: String) -> SearchLibrary {
@@ -140,6 +150,7 @@ func planJSON(_ plan: SearchPlan) -> PlanJSON {
         case let .unsupported(list):
             word = "unsupported"
             tokens = list
+        case .roleUnavailable: word = "role_unavailable"
         }
         return PlanJSON(feed: nil, track: nil, publisher: nil, skip: word, tokens: tokens)
     }
@@ -174,7 +185,8 @@ for item in file.cases {
 // character outside the Basic Multilingual Plane checks the change of each position.
 for item in file.cursor_cases {
     let result = fieldListRows(
-        text: item.text, cursor: UInt32(item.before.utf16.count), library: library(item.library))
+        text: item.text, cursor: UInt32(item.before.utf16.count), library: library(item.library),
+        options: options(item.options))
     let edit = result.edit.map {
         EditJSON(before: units(item.text, 0, $0.start), text: units(item.text, $0.start, $0.end))
     }
@@ -204,6 +216,13 @@ for item in file.scope_note_cases {
     }
 }
 
+for item in file.example_cases {
+    let examples = exampleQueries(options: options(item.options))
+    if examples != item.examples {
+        differences.append("examples of \(item.options)\n  binding: \(examples)")
+    }
+}
+
 for vector in vectorFile.vectors {
     let sort = sortKey(text: vector.input)
     let order = orderKey(text: vector.input)
@@ -213,9 +232,9 @@ for vector in vectorFile.vectors {
 }
 
 let total = file.cases.count + file.cursor_cases.count + file.note_cases.count + file.scope_note_cases.count
-    + vectorFile.vectors.count
+    + file.example_cases.count + vectorFile.vectors.count
 let sections = [file.cases.count, file.cursor_cases.count, file.note_cases.count, file.scope_note_cases.count,
-                vectorFile.vectors.count]
+                file.example_cases.count, vectorFile.vectors.count]
 if sections.contains(0) || !differences.isEmpty {
     print("musicindex ADR 0117 R-CORE-5: \(differences.count) of \(total) search cases differ in Swift.")
     print(differences.joined(separator: "\n"))

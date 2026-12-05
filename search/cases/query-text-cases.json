@@ -541,7 +541,7 @@
         {
           "error": {
             "code": "unknown_value",
-            "message": "kind: cannot read si. Use one of these values: album, ep, single"
+            "message": "kind: cannot read si. Use one of these values: album, ep, single, playlist"
           },
           "excluded": false,
           "field": "kind:",
@@ -2058,7 +2058,7 @@
         {
           "error": {
             "code": "unknown_value",
-            "message": "kind: cannot read lp. Use one of these values: album, ep, single"
+            "message": "kind: cannot read lp. Use one of these values: album, ep, single, playlist"
           },
           "excluded": false,
           "field": "kind:",
@@ -2120,7 +2120,7 @@
         {
           "error": {
             "code": "unknown_value",
-            "message": "kind: cannot read lp. Use one of these values: album, ep, single"
+            "message": "kind: cannot read lp. Use one of these values: album, ep, single, playlist"
           },
           "excluded": false,
           "field": "kind:",
@@ -3293,7 +3293,7 @@
         {
           "error": {
             "code": "unknown_value",
-            "message": "kind: cannot read sin. Use one of these values: album, ep, single"
+            "message": "kind: cannot read sin. Use one of these values: album, ep, single, playlist"
           },
           "excluded": false,
           "field": "kind:",
@@ -3316,7 +3316,7 @@
         {
           "error": {
             "code": "unknown_value",
-            "message": "kind: cannot read nope. Use one of these values: album, ep, single"
+            "message": "kind: cannot read nope. Use one of these values: album, ep, single, playlist"
           },
           "excluded": false,
           "field": "kind:",
@@ -4541,7 +4541,7 @@
         {
           "error": {
             "code": "unknown_value",
-            "message": "kind: cannot read lp. Use one of these values: album, ep, single"
+            "message": "kind: cannot read lp. Use one of these values: album, ep, single, playlist"
           },
           "excluded": false,
           "field": "kind:",
@@ -5775,7 +5775,7 @@
         {
           "error": {
             "code": "unknown_value",
-            "message": "kind: cannot read K. Use one of these values: album, ep, single"
+            "message": "kind: cannot read K. Use one of these values: album, ep, single, playlist"
           },
           "excluded": false,
           "field": "kind:",
@@ -5896,7 +5896,7 @@
         {
           "error": {
             "code": "unknown_value",
-            "message": "kind: cannot read ſingle. Use one of these values: album, ep, single"
+            "message": "kind: cannot read ſingle. Use one of these values: album, ep, single, playlist"
           },
           "excluded": false,
           "field": "kind:",
@@ -9124,7 +9124,7 @@
         {
           "error": {
             "code": "unknown_value",
-            "message": "kind: cannot read sin. Use one of these values: album, ep, single"
+            "message": "kind: cannot read sin. Use one of these values: album, ep, single, playlist"
           },
           "excluded": false,
           "field": "kind:",
@@ -9147,7 +9147,7 @@
         {
           "error": {
             "code": "unknown_value",
-            "message": "kind: cannot read foo. Use one of these values: album, ep, single"
+            "message": "kind: cannot read foo. Use one of these values: album, ep, single, playlist"
           },
           "excluded": false,
           "field": "kind:",
@@ -14187,6 +14187,486 @@
         }
       ],
       "text": "kind:single"
+    },
+    {
+      "index_q": null,
+      "plan": {
+        "skip": "no_index_part"
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "error": null,
+          "excluded": false,
+          "field": "kind:",
+          "kind": "field",
+          "raw": "kind:playlist",
+          "state": "valid",
+          "value": {
+            "kinds": [
+              "playlist"
+            ]
+          }
+        }
+      ],
+      "text": "kind:playlist"
+    },
+    {
+      "index_q": null,
+      "options": {
+        "search_medium": true
+      },
+      "plan": {
+        "feed": {
+          "params": [
+            [
+              "medium",
+              "musicL"
+            ]
+          ],
+          "q": null
+        },
+        "publisher": null,
+        "track": null
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "error": null,
+          "excluded": false,
+          "field": "kind:",
+          "kind": "field",
+          "raw": "kind:playlist",
+          "state": "valid",
+          "value": {
+            "kinds": [
+              "playlist"
+            ]
+          }
+        }
+      ],
+      "text": "kind:playlist"
+    },
+    {
+      "index_q": null,
+      "options": {
+        "search_medium": true
+      },
+      "plan": {
+        "skip": "no_index_part"
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "error": null,
+          "excluded": false,
+          "field": "kind:",
+          "kind": "field",
+          "raw": "kind:playlist,single",
+          "state": "valid",
+          "value": {
+            "kinds": [
+              "playlist",
+              "single"
+            ]
+          }
+        }
+      ],
+      "text": "kind:playlist,single"
+    },
+    {
+      "index_q": null,
+      "options": {
+        "search_medium": true
+      },
+      "plan": {
+        "feed": {
+          "params": [
+            [
+              "medium",
+              "musicL"
+            ]
+          ],
+          "q": null
+        },
+        "publisher": null,
+        "track": null
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "error": null,
+          "excluded": false,
+          "field": "kind:",
+          "kind": "field",
+          "raw": "kind:ep,playlist",
+          "state": "valid",
+          "value": {
+            "kinds": [
+              "ep",
+              "playlist"
+            ]
+          }
+        }
+      ],
+      "text": "kind:ep,playlist"
+    },
+    {
+      "index_q": null,
+      "options": {
+        "search_medium": true
+      },
+      "plan": {
+        "skip": "no_index_part"
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "error": null,
+          "excluded": false,
+          "field": "kind:",
+          "kind": "field",
+          "raw": "kind:playlist",
+          "state": "valid",
+          "value": {
+            "kinds": [
+              "playlist"
+            ]
+          }
+        },
+        {
+          "error": null,
+          "excluded": false,
+          "field": "kind:",
+          "kind": "field",
+          "raw": "kind:single",
+          "state": "valid",
+          "value": {
+            "kinds": [
+              "single"
+            ]
+          }
+        }
+      ],
+      "text": "kind:playlist kind:single"
+    },
+    {
+      "index_q": null,
+      "options": {
+        "search_medium": true
+      },
+      "plan": {
+        "skip": "unsupported",
+        "tokens": [
+          "kind:"
+        ]
+      },
+      "runnable": false,
+      "scope": "everything",
+      "terms": [
+        {
+          "error": null,
+          "excluded": true,
+          "field": "kind:",
+          "kind": "field",
+          "raw": "-kind:playlist",
+          "state": "valid",
+          "value": {
+            "kinds": [
+              "playlist"
+            ]
+          }
+        }
+      ],
+      "text": "-kind:playlist"
+    },
+    {
+      "index_q": null,
+      "options": {
+        "search_medium": true
+      },
+      "plan": {
+        "skip": "no_index_part"
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "error": null,
+          "excluded": false,
+          "field": "kind:",
+          "kind": "field",
+          "raw": "kind:playlist",
+          "state": "valid",
+          "value": {
+            "kinds": [
+              "playlist"
+            ]
+          }
+        },
+        {
+          "error": null,
+          "excluded": false,
+          "field": "duration:",
+          "kind": "field",
+          "raw": "duration:>5m",
+          "state": "valid",
+          "value": {
+            "max_secs": null,
+            "min_secs": 301
+          }
+        }
+      ],
+      "text": "kind:playlist duration:>5m"
+    },
+    {
+      "index_q": "haleen",
+      "options": {
+        "search_medium": true
+      },
+      "plan": {
+        "feed": {
+          "params": [
+            [
+              "not_title",
+              "remix"
+            ],
+            [
+              "after",
+              "2026-01-01"
+            ],
+            [
+              "medium",
+              "musicL"
+            ]
+          ],
+          "q": "haleen"
+        },
+        "publisher": null,
+        "track": null
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "error": null,
+          "excluded": false,
+          "field": "kind:",
+          "kind": "field",
+          "raw": "kind:playlist",
+          "state": "valid",
+          "value": {
+            "kinds": [
+              "playlist"
+            ]
+          }
+        },
+        {
+          "error": null,
+          "excluded": false,
+          "field": "after:",
+          "kind": "field",
+          "raw": "after:2026-01-01",
+          "state": "valid",
+          "value": {
+            "first_day": "2026-01-01",
+            "last_day": "2026-01-01"
+          }
+        },
+        {
+          "error": null,
+          "excluded": true,
+          "field": "title:",
+          "kind": "field",
+          "raw": "-title:remix",
+          "state": "valid",
+          "value": {
+            "text": "remix"
+          }
+        },
+        {
+          "excluded": false,
+          "kind": "word",
+          "raw": "haleen",
+          "text": "haleen"
+        }
+      ],
+      "text": "kind:playlist after:2026-01-01 -title:remix haleen"
+    },
+    {
+      "index_q": null,
+      "plan": {
+        "skip": "no_index_part"
+      },
+      "runnable": false,
+      "scope": "everything",
+      "terms": [
+        {
+          "error": null,
+          "excluded": false,
+          "field": "kind:",
+          "kind": "field",
+          "raw": "kind:pl",
+          "state": "incomplete",
+          "value": null
+        }
+      ],
+      "text": "kind:pl"
+    },
+    {
+      "index_q": null,
+      "plan": {
+        "skip": "role_unavailable"
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "error": null,
+          "excluded": false,
+          "field": "role:",
+          "kind": "field",
+          "raw": "role:label",
+          "state": "valid",
+          "value": {
+            "role": "label"
+          }
+        }
+      ],
+      "text": "role:label"
+    },
+    {
+      "index_q": null,
+      "options": {
+        "search_role": true
+      },
+      "plan": {
+        "skip": "role_unavailable"
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "error": null,
+          "excluded": false,
+          "field": "role:",
+          "kind": "field",
+          "raw": "role:label",
+          "state": "valid",
+          "value": {
+            "role": "label"
+          }
+        }
+      ],
+      "text": "role:label"
+    },
+    {
+      "index_q": "haleen",
+      "options": {
+        "search_role": true
+      },
+      "plan": {
+        "skip": "role_unavailable"
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "error": null,
+          "excluded": true,
+          "field": "role:",
+          "kind": "field",
+          "raw": "-role:curator",
+          "state": "valid",
+          "value": {
+            "role": "curator"
+          }
+        },
+        {
+          "excluded": false,
+          "kind": "word",
+          "raw": "haleen",
+          "text": "haleen"
+        }
+      ],
+      "text": "-role:curator haleen"
+    },
+    {
+      "index_q": null,
+      "plan": {
+        "skip": "no_index_part"
+      },
+      "runnable": false,
+      "scope": "everything",
+      "terms": [
+        {
+          "error": {
+            "code": "unknown_value",
+            "message": "role: cannot read band. Use one of these values: artist, label, curator"
+          },
+          "excluded": false,
+          "field": "role:",
+          "kind": "field",
+          "raw": "role:band",
+          "state": "invalid",
+          "value": null
+        }
+      ],
+      "text": "role:band"
+    },
+    {
+      "index_q": null,
+      "options": {
+        "search_role": true
+      },
+      "plan": {
+        "skip": "no_index_part"
+      },
+      "runnable": false,
+      "scope": "everything",
+      "terms": [
+        {
+          "error": {
+            "code": "one_value_only",
+            "message": "role: takes one value, for example role:label"
+          },
+          "excluded": false,
+          "field": "role:",
+          "kind": "field",
+          "raw": "role:artist,label",
+          "state": "invalid",
+          "value": null
+        }
+      ],
+      "text": "role:artist,label"
+    },
+    {
+      "index_q": null,
+      "options": {
+        "search_role": true
+      },
+      "plan": {
+        "skip": "no_index_part"
+      },
+      "runnable": false,
+      "scope": "everything",
+      "terms": [
+        {
+          "error": null,
+          "excluded": false,
+          "field": "role:",
+          "kind": "field",
+          "raw": "role:lab",
+          "state": "incomplete",
+          "value": null
+        }
+      ],
+      "text": "role:lab"
     }
   ],
   "cursor_cases": [
@@ -14562,6 +15042,10 @@
         {
           "field": "kind:",
           "value": "single"
+        },
+        {
+          "field": "kind:",
+          "value": "playlist"
         }
       ],
       "text": "kind:"
@@ -14623,7 +15107,7 @@
         "before": "kind:",
         "text": "\"si,ep"
       },
-      "error": "kind: cannot read si. Use one of these values: album, ep, single",
+      "error": "kind: cannot read si. Use one of these values: album, ep, single, playlist",
       "library": "present",
       "names": null,
       "rows": [
@@ -15080,7 +15564,7 @@
         "before": "kind:",
         "text": "lp"
       },
-      "error": "kind: cannot read lp. Use one of these values: album, ep, single",
+      "error": "kind: cannot read lp. Use one of these values: album, ep, single, playlist",
       "library": "present",
       "names": null,
       "rows": [],
@@ -15104,7 +15588,7 @@
         "before": "kind:",
         "text": "lp"
       },
-      "error": "kind: cannot read lp. Use one of these values: album, ep, single",
+      "error": "kind: cannot read lp. Use one of these values: album, ep, single, playlist",
       "library": "present",
       "names": null,
       "rows": [],
@@ -15442,7 +15926,255 @@
       },
       "rows": [],
       "text": "host:wav night"
+    },
+    {
+      "before": "role:",
+      "edit": {
+        "before": "role:",
+        "text": ""
+      },
+      "error": null,
+      "library": "present",
+      "names": null,
+      "rows": [],
+      "text": "role:"
+    },
+    {
+      "before": "role:",
+      "edit": {
+        "before": "role:",
+        "text": ""
+      },
+      "error": null,
+      "library": "present",
+      "names": null,
+      "options": {
+        "search_role": true
+      },
+      "rows": [
+        {
+          "field": "role:",
+          "value": "artist"
+        },
+        {
+          "field": "role:",
+          "value": "label"
+        },
+        {
+          "field": "role:",
+          "value": "curator"
+        }
+      ],
+      "text": "role:"
+    },
+    {
+      "before": "r",
+      "edit": {
+        "before": "",
+        "text": "r"
+      },
+      "error": null,
+      "library": "absent",
+      "names": null,
+      "rows": [
+        {
+          "field": "release:"
+        }
+      ],
+      "text": "r"
+    },
+    {
+      "before": "r",
+      "edit": {
+        "before": "",
+        "text": "r"
+      },
+      "error": null,
+      "library": "absent",
+      "names": null,
+      "options": {
+        "search_role": true
+      },
+      "rows": [
+        {
+          "field": "release:"
+        },
+        {
+          "field": "role:"
+        }
+      ],
+      "text": "r"
+    },
+    {
+      "before": "role:band",
+      "edit": {
+        "before": "role:",
+        "text": "band"
+      },
+      "error": null,
+      "library": "present",
+      "names": null,
+      "rows": [],
+      "text": "role:band"
+    },
+    {
+      "before": "role:band",
+      "edit": {
+        "before": "role:",
+        "text": "band"
+      },
+      "error": "role: cannot read band. Use one of these values: artist, label, curator",
+      "library": "present",
+      "names": null,
+      "options": {
+        "search_role": true
+      },
+      "rows": [],
+      "text": "role:band"
+    },
+    {
+      "before": "kind:p",
+      "edit": {
+        "before": "kind:",
+        "text": "p"
+      },
+      "error": null,
+      "library": "absent",
+      "names": null,
+      "rows": [
+        {
+          "field": "kind:",
+          "value": "playlist"
+        }
+      ],
+      "text": "kind:p"
+    },
+    {
+      "before": "kind:single,p",
+      "edit": {
+        "before": "kind:single,",
+        "text": "p"
+      },
+      "error": null,
+      "library": "absent",
+      "names": null,
+      "rows": [
+        {
+          "field": "kind:",
+          "value": "playlist"
+        }
+      ],
+      "text": "kind:single,p"
     }
+  ],
+  "example_cases": [
+    {
+      "examples": [
+        "kind:single after:2026-01-01",
+        "kind:album -host:wavlake.com",
+        "duration:3m..5m -title:remix"
+      ],
+      "options": {
+        "search_medium": false,
+        "search_role": false,
+        "send_exclusions_only": false
+      }
+    },
+    {
+      "examples": [
+        "kind:single after:2026-01-01",
+        "kind:album -host:wavlake.com",
+        "duration:3m..5m -title:remix"
+      ],
+      "options": {
+        "search_medium": false,
+        "search_role": false,
+        "send_exclusions_only": true
+      }
+    },
+    {
+      "examples": [
+        "kind:single after:2026-01-01",
+        "kind:album -host:wavlake.com",
+        "duration:3m..5m -title:remix",
+        "kind:playlist"
+      ],
+      "options": {
+        "search_medium": true,
+        "search_role": false,
+        "send_exclusions_only": false
+      }
+    },
+    {
+      "examples": [
+        "kind:single after:2026-01-01",
+        "kind:album -host:wavlake.com",
+        "duration:3m..5m -title:remix",
+        "kind:playlist"
+      ],
+      "options": {
+        "search_medium": true,
+        "search_role": false,
+        "send_exclusions_only": true
+      }
+    },
+    {
+      "examples": [
+        "kind:single after:2026-01-01",
+        "kind:album -host:wavlake.com",
+        "duration:3m..5m -title:remix"
+      ],
+      "options": {
+        "search_medium": false,
+        "search_role": true,
+        "send_exclusions_only": false
+      }
+    },
+    {
+      "examples": [
+        "kind:single after:2026-01-01",
+        "kind:album -host:wavlake.com",
+        "duration:3m..5m -title:remix"
+      ],
+      "options": {
+        "search_medium": false,
+        "search_role": true,
+        "send_exclusions_only": true
+      }
+    },
+    {
+      "examples": [
+        "kind:single after:2026-01-01",
+        "kind:album -host:wavlake.com",
+        "duration:3m..5m -title:remix",
+        "kind:playlist"
+      ],
+      "options": {
+        "search_medium": true,
+        "search_role": true,
+        "send_exclusions_only": false
+      }
+    },
+    {
+      "examples": [
+        "kind:single after:2026-01-01",
+        "kind:album -host:wavlake.com",
+        "duration:3m..5m -title:remix",
+        "kind:playlist"
+      ],
+      "options": {
+        "search_medium": true,
+        "search_role": true,
+        "send_exclusions_only": true
+      }
+    }
+  ],
+  "example_queries": [
+    "kind:single after:2026-01-01",
+    "kind:album -host:wavlake.com",
+    "duration:3m..5m -title:remix",
+    "kind:playlist",
+    "role:label"
   ],
   "field_table": [
     {
@@ -15490,13 +16222,17 @@
         {
           "description": "A release with one track",
           "word": "single"
+        },
+        {
+          "description": "A playlist feed",
+          "word": "playlist"
         }
       ],
       "library_only": false,
       "placeholder": null,
       "token": "kind:",
       "value_kind": "kind_list",
-      "values": "album, ep, single"
+      "values": "album, ep, single, playlist"
     },
     {
       "description": "Search only the Library or only the Index",
@@ -15556,6 +16292,29 @@
       "token": "host:",
       "value_kind": "text",
       "values": "a host name"
+    },
+    {
+      "description": "The role of a publisher feed",
+      "example": "role:label",
+      "fixed_values": [
+        {
+          "description": "An artist feed",
+          "word": "artist"
+        },
+        {
+          "description": "A label feed",
+          "word": "label"
+        },
+        {
+          "description": "A curator feed",
+          "word": "curator"
+        }
+      ],
+      "library_only": false,
+      "placeholder": null,
+      "token": "role:",
+      "value_kind": "role",
+      "values": "artist, label, curator"
     },
     {
       "description": "The Library state of the track",
@@ -15883,7 +16642,7 @@
     {
       "library": "present",
       "note": {
-        "text": "kind: cannot read lp. Use one of these values: album, ep, single",
+        "text": "kind: cannot read lp. Use one of these values: album, ep, single, playlist",
         "title": "This search cannot run"
       },
       "text": "kind:lp"
@@ -15891,7 +16650,7 @@
     {
       "library": "absent",
       "note": {
-        "text": "kind: cannot read lp. Use one of these values: album, ep, single",
+        "text": "kind: cannot read lp. Use one of these values: album, ep, single, playlist",
         "title": "This search cannot run"
       },
       "text": "kind:lp"
@@ -16389,6 +17148,85 @@
         "send_exclusions_only": true
       },
       "text": "-host:a.com is:ready"
+    },
+    {
+      "library": "absent",
+      "note": {
+        "text": "Music Index has no rows for these fields.",
+        "title": "No results"
+      },
+      "text": "kind:playlist"
+    },
+    {
+      "library": "absent",
+      "note": null,
+      "options": {
+        "search_medium": true
+      },
+      "text": "kind:playlist"
+    },
+    {
+      "library": "absent",
+      "note": {
+        "text": "Music Index has no rows for these fields.",
+        "title": "No results"
+      },
+      "options": {
+        "search_medium": true
+      },
+      "text": "kind:playlist,album"
+    },
+    {
+      "library": "present",
+      "note": {
+        "text": "Remove the - from the field.",
+        "title": "Music Index cannot exclude kind: yet"
+      },
+      "options": {
+        "search_medium": true
+      },
+      "text": "-kind:playlist"
+    },
+    {
+      "library": "present",
+      "note": {
+        "text": "Music Index has no rows for these fields.",
+        "title": "No results"
+      },
+      "options": {
+        "search_medium": true
+      },
+      "text": "kind:playlist duration:>5m"
+    },
+    {
+      "library": "absent",
+      "note": {
+        "text": "Remove the field to search Music Index.",
+        "title": "Music Index cannot search role: yet"
+      },
+      "text": "role:label"
+    },
+    {
+      "library": "present",
+      "note": {
+        "text": "Remove the field to search Music Index.",
+        "title": "Music Index cannot search role: yet"
+      },
+      "options": {
+        "search_role": true
+      },
+      "text": "role:label"
+    },
+    {
+      "library": "absent",
+      "note": {
+        "text": "Remove the field to search Music Index.",
+        "title": "Music Index cannot search role: yet"
+      },
+      "options": {
+        "search_role": true
+      },
+      "text": "-role:curator haleen"
     }
   ],
   "order_cases": [
@@ -17072,6 +17910,71 @@
         "send_exclusions_only": true
       },
       "text": "haleen -release:x"
+    },
+    {
+      "entity": "feed",
+      "note": null,
+      "options": {
+        "search_medium": true
+      },
+      "text": "kind:playlist"
+    },
+    {
+      "entity": "track",
+      "note": {
+        "text": "Remove the field to search tracks.",
+        "title": "kind: does not apply to tracks"
+      },
+      "options": {
+        "search_medium": true
+      },
+      "text": "kind:playlist"
+    },
+    {
+      "entity": "publisher",
+      "note": {
+        "text": "Remove the field to search artists and labels.",
+        "title": "kind: does not apply to artists and labels"
+      },
+      "options": {
+        "search_medium": true
+      },
+      "text": "kind:playlist"
+    },
+    {
+      "entity": "track",
+      "note": {
+        "text": "Remove the field to search tracks.",
+        "title": "kind: does not apply to tracks"
+      },
+      "options": {
+        "search_medium": true
+      },
+      "text": "kind:playlist after:2026-01-01"
+    },
+    {
+      "entity": "publisher",
+      "note": {
+        "text": "Remove the fields to search artists and labels.",
+        "title": "kind: and after: do not apply to artists and labels"
+      },
+      "options": {
+        "search_medium": true
+      },
+      "text": "kind:playlist after:2026-01-01"
+    },
+    {
+      "entity": "track",
+      "note": null,
+      "text": "kind:playlist"
+    },
+    {
+      "entity": "track",
+      "note": null,
+      "options": {
+        "search_medium": true
+      },
+      "text": "kind:single"
     }
   ]
 }

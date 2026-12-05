@@ -7,9 +7,11 @@
 //! types between JavaScript and the crate of the subject, so each rule has one
 //! copy (R-CORE-1).
 //!
-//! `tests/value_cases.test.mjs` runs the case file through the generated code
-//! (R-CORE-5 item 2).
+//! `tests/value_cases.test.mjs` and `tests/search_cases.test.mjs` run the case
+//! files through the generated code (R-CORE-5 item 2).
 
+use musicindex_search::examples;
+use musicindex_search::plan::PlanOptions;
 use musicindex_value::amount::{self, AmountError, Entry, Payment, SongBlock};
 use musicindex_value::parse_share;
 use serde::{Deserialize, Serialize};
@@ -141,4 +143,43 @@ pub fn whole_sats(msat: JsValue) -> Result<JsValue, JsValue> {
     let msat: u64 = serde_wasm_bindgen::from_value(msat)
         .map_err(|error| js_error(&error.to_string(), "input"))?;
     to_js(&amount::whole_sats(msat))
+}
+
+/// The plan options of a search, as the case file gives them. A missing value
+/// is `false`.
+#[derive(Deserialize, Default)]
+#[serde(default)]
+struct PlanOptionsInput {
+    send_exclusions_only: bool,
+    search_medium: bool,
+    search_role: bool,
+}
+
+/// The example queries that an app shows with the plan options `options`, in
+/// the order of the list (musicindex ADR 0118 R-QUERY-21). `options` is an
+/// object with `send_exclusions_only`, `search_medium` and `search_role`, as in
+/// the `example_cases` of `search/cases/query-text-cases.json`. `undefined` and
+/// a missing property are `false`.
+///
+/// # Errors
+///
+/// A JavaScript `Error` with the `code` `input` when `options` does not have the
+/// correct form.
+#[wasm_bindgen(js_name = exampleQueries)]
+pub fn example_queries(options: JsValue) -> Result<Vec<String>, JsValue> {
+    let input: PlanOptionsInput = if options.is_undefined() || options.is_null() {
+        PlanOptionsInput::default()
+    } else {
+        serde_wasm_bindgen::from_value(options)
+            .map_err(|error| js_error(&error.to_string(), "input"))?
+    };
+    let options = PlanOptions {
+        send_exclusions_only: input.send_exclusions_only,
+        search_medium: input.search_medium,
+        search_role: input.search_role,
+    };
+    Ok(examples::example_queries(options)
+        .into_iter()
+        .map(String::from)
+        .collect())
 }

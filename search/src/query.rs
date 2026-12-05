@@ -39,6 +39,7 @@ pub enum QueryFieldName {
     Before,
     Duration,
     Host,
+    Role,
     Is,
     Playlist,
     Has,
@@ -61,6 +62,8 @@ pub enum FieldValueKind {
     LibraryState,
     /// One kind of content.
     Content,
+    /// One role of a publisher feed (musicindex ADR 0118 R-QUERY-23).
+    Role,
 }
 
 /// One row of the field table that the field list shows.
@@ -75,7 +78,7 @@ pub struct QueryFieldInfo {
     /// A short text that names the correct values.
     pub values_text: &'static str,
     /// One example of the field, with its token. For a text field it is a
-    /// placeholder that runs no search (musicindex ADR 0058 R-QUERY-11).
+    /// placeholder that runs no search (musicindex ADR 0118 R-QUERY-11).
     pub example: &'static str,
     /// The placeholder text of a text field, which an app selects after a click
     /// on the example. `None` when the example runs. The example of a field with
@@ -97,7 +100,7 @@ pub struct FixedValueInfo {
 }
 
 /// The field table, in the order of HitIt ADR 0087 Decision 2.
-pub const QUERY_FIELDS: [QueryFieldInfo; 12] = [
+pub const QUERY_FIELDS: [QueryFieldInfo; 13] = [
     QueryFieldInfo {
         name: QueryFieldName::Artist,
         token: "artist:",
@@ -132,7 +135,7 @@ pub const QUERY_FIELDS: [QueryFieldInfo; 12] = [
         name: QueryFieldName::Kind,
         token: "kind:",
         value_kind: FieldValueKind::KindList,
-        values_text: "album, ep, single",
+        values_text: "album, ep, single, playlist",
         example: "kind:single",
         placeholder: None,
         description: "The release kind. Use commas for more than one kind",
@@ -189,6 +192,16 @@ pub const QUERY_FIELDS: [QueryFieldInfo; 12] = [
         library_only: false,
     },
     QueryFieldInfo {
+        name: QueryFieldName::Role,
+        token: "role:",
+        value_kind: FieldValueKind::Role,
+        values_text: "artist, label, curator",
+        example: "role:label",
+        placeholder: None,
+        description: "The role of a publisher feed",
+        library_only: false,
+    },
+    QueryFieldInfo {
         name: QueryFieldName::Is,
         token: "is:",
         value_kind: FieldValueKind::LibraryState,
@@ -222,7 +235,7 @@ pub const QUERY_FIELDS: [QueryFieldInfo; 12] = [
 
 /// The field table as a static, so that a row reference lives for the
 /// full program.
-static FIELD_ROWS: [QueryFieldInfo; 12] = QUERY_FIELDS;
+static FIELD_ROWS: [QueryFieldInfo; 13] = QUERY_FIELDS;
 
 const KIND_VALUES: &[FixedValueInfo] = &[
     FixedValueInfo {
@@ -236,6 +249,25 @@ const KIND_VALUES: &[FixedValueInfo] = &[
     FixedValueInfo {
         word: "single",
         description: "A release with one track",
+    },
+    FixedValueInfo {
+        word: "playlist",
+        description: "A playlist feed",
+    },
+];
+
+const ROLE_VALUES: &[FixedValueInfo] = &[
+    FixedValueInfo {
+        word: "artist",
+        description: "An artist feed",
+    },
+    FixedValueInfo {
+        word: "label",
+        description: "A label feed",
+    },
+    FixedValueInfo {
+        word: "curator",
+        description: "A curator feed",
     },
 ];
 
@@ -317,6 +349,7 @@ impl QueryFieldName {
             Self::In => SCOPE_VALUES,
             Self::Is => LIBRARY_STATE_VALUES,
             Self::Has => CONTENT_VALUES,
+            Self::Role => ROLE_VALUES,
             Self::Artist
             | Self::Title
             | Self::Release
@@ -364,27 +397,30 @@ pub fn fields_with_prefix(prefix: &str) -> Vec<&'static QueryFieldInfo> {
         .collect()
 }
 
-/// One release kind that `kind:` reads (HitIt ADR 0084 Decision 5).
+/// One value that `kind:` reads (HitIt ADR 0084 Decision 5). `Playlist` is a
+/// playlist feed, not a release kind (musicindex ADR 0118 R-QUERY-22).
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum KindValue {
     Album,
     Ep,
     Single,
+    Playlist,
 }
 
 impl KindValue {
-    /// The query word of this kind: `album`, `ep` or `single`.
+    /// The query word of this value: `album`, `ep`, `single` or `playlist`.
     #[must_use]
     pub const fn word(self) -> &'static str {
         match self {
             Self::Album => "album",
             Self::Ep => "ep",
             Self::Single => "single",
+            Self::Playlist => "playlist",
         }
     }
 
     fn from_word(word: &str) -> Option<Self> {
-        [Self::Album, Self::Ep, Self::Single]
+        [Self::Album, Self::Ep, Self::Single, Self::Playlist]
             .into_iter()
             .find(|kind| kind.word().eq_ignore_ascii_case(word))
     }
@@ -404,6 +440,15 @@ pub enum LibraryStateValue {
     Partial,
     Ready,
     Removed,
+}
+
+/// The role of a publisher feed that `role:` reads (musicindex ADR 0118
+/// R-QUERY-23).
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum RoleValue {
+    Artist,
+    Label,
+    Curator,
 }
 
 /// The content that `has:` reads.
@@ -470,6 +515,7 @@ pub enum FieldValue {
     Duration(DurationRange),
     LibraryState(LibraryStateValue),
     Content(ContentValue),
+    Role(RoleValue),
 }
 
 /// The error of one field value that is not correct.
@@ -596,7 +642,7 @@ impl QueryTerm {
     /// `true` when the Index can apply this term with `-`: a word, a phrase,
     /// `artist:`, `title:`, `release:` or `host:` (musicindex ADR 0112
     /// R-QUERY-18 item 1).
-    fn index_can_exclude(&self) -> bool {
+    pub(crate) fn index_can_exclude(&self) -> bool {
         match &self.kind {
             TermKind::Word(_) | TermKind::Phrase(_) => true,
             TermKind::Field(field) => matches!(
@@ -731,6 +777,14 @@ impl SearchQuery {
                 !term.excluded || (options.send_exclusions_only && term.index_can_exclude())
             })
             .any(QueryTerm::can_run)
+    }
+
+    /// `true` when the query has a correct `role:` term, with or without `-`
+    /// (musicindex ADR 0118 R-QUERY-23).
+    #[must_use]
+    pub fn has_role(&self) -> bool {
+        self.valid_fields()
+            .any(|field| field.name == QueryFieldName::Role)
     }
 
     /// Each field value error with its term, in text order.
@@ -1209,6 +1263,7 @@ fn field_value_state(name: QueryFieldName, value: &str, excluded: bool) -> Field
             one_value_state(name, value, read_library_state, FieldValue::LibraryState)
         }
         FieldValueKind::Content => one_value_state(name, value, read_content, FieldValue::Content),
+        FieldValueKind::Role => one_value_state(name, value, read_role, FieldValue::Role),
     }
 }
 
@@ -1316,6 +1371,17 @@ fn read_content(value: &str) -> Option<ContentValue> {
     } else {
         None
     }
+}
+
+fn read_role(value: &str) -> Option<RoleValue> {
+    [
+        ("artist", RoleValue::Artist),
+        ("label", RoleValue::Label),
+        ("curator", RoleValue::Curator),
+    ]
+    .into_iter()
+    .find(|(word, _)| word.eq_ignore_ascii_case(value))
+    .map(|(_, role)| role)
 }
 
 /// Reads a number of ASCII digits only. An empty text gives `None`.
@@ -1854,7 +1920,7 @@ mod tests {
             .map(|info| info.token)
             .collect();
         assert_eq!(tokens, vec!["artist:"]);
-        assert_eq!(fields_with_prefix("").len(), 12);
+        assert_eq!(fields_with_prefix("").len(), 13);
     }
 
     #[test]
@@ -1958,6 +2024,7 @@ mod tests {
                 QueryFieldName::Before,
                 QueryFieldName::Duration,
                 QueryFieldName::Host,
+                QueryFieldName::Role,
                 QueryFieldName::Is,
                 QueryFieldName::Playlist,
                 QueryFieldName::Has,
@@ -1992,9 +2059,9 @@ mod tests {
     fn adr_0087_query_parser_r87_1_27_fixed_values_parse_as_correct_values() {
         for info in &QUERY_FIELDS {
             let expected = match info.name {
-                QueryFieldName::Kind => 3,
+                QueryFieldName::Kind | QueryFieldName::Is => 4,
+                QueryFieldName::Role => 3,
                 QueryFieldName::In | QueryFieldName::Has => 2,
-                QueryFieldName::Is => 4,
                 _ => 0,
             };
             let values = info.name.fixed_values();

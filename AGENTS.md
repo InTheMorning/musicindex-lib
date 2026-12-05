@@ -22,8 +22,11 @@ Studio pin the crate. The website keeps a copy of the module, and its toolbar fi
 that copy. Each phase of the [search move plan](docs/plans/search-move-phase-plan.md) is
 complete.
 
-The crate and the module also give the field list rows and the note words of
-musicindex ADR 0052. The three apps use them.
+The crate and the module also give the field list rows, the note words and the example
+queries of musicindex ADR 0118. The three apps use them. The module `examples` of the crate
+and `exampleQueries` of the module give the examples that send a request with the plan
+options of the app (R-QUERY-21). `field_list_rows_with` and `fieldListRows` take the
+plan options, so a field that the node cannot search shows no row.
 
 The crate and the module also read the field `host:` of musicindex ADR 0062. They give the
 host match function of its rule R-QUERY-16. HitIt pins a commit with this change, and the
@@ -40,9 +43,18 @@ The plan also takes the option `PlanOptions::search_medium` in the crate and `se
 the module. The app gives it when the node states the capability `search_medium`. Then the feed
 request also has `medium=music,musicL`, so a feed search also finds the playlists (Stophammer
 ADR 0100 item 9, musicindex ADR 0085 R-SCOPE-1 item 2). A track or publisher request gets no
-`medium`, because the node gives `400` for it. `medium` is not a positive term, so the option
-does not change if the plan sends a request. The website adds `medium` in its page at
+`medium`, because the node gives `400` for it. The type `FeedMedium` holds the value.
+`kind:playlist` gives only the feed request with `medium=musicL` (musicindex ADR 0118
+R-QUERY-22). With no option, `kind:playlist` sends no request. `kind:playlist` with
+`album` or `single` also sends no request. The track count filter removes each playlist
+([search task 001](docs/tasks/search-task-001.md)). The website adds `medium` in its page at
 this time, and its copy of the module does not have the option.
+
+The field `role:` of musicindex ADR 0118 R-QUERY-23 has the values `artist`, `label` and
+`curator`. Its row shows only with the option `PlanOptions::search_role` in the crate and
+`searchRole` in the module. Each plan with `role:` gives the skip `role_unavailable` at this
+time, because the request waits for the Stophammer decision of the filter parameter, the
+exclusion form and the capability name.
 
 The module `name_order` of the crate is the client side of the name sort of Stophammer
 ADR 0090. Stophammer keeps its own copy of the two functions. Its file
@@ -179,10 +191,12 @@ rule of its own (R-CORE-1).
 
 `musicindex-ffi` also exports the search subject of `musicindex-search` in `ffi/src/search.rs`
 for Rainbrook (Rainbrook ADR 0042 items 13 and 14). The functions are `search_plan`,
-`search_note`, `scope_note`, `field_list_rows`, `sort_key` and `order_key`.
+`search_note`, `scope_note`, `field_list_rows`, `example_queries`, `sort_key` and `order_key`.
+`field_list_rows` takes the plan options.
 Each function reads the query text again, so the binding keeps no state. Each text position
 at the binding is in UTF-16 code units, and the module changes it to the byte offset of the
-crate. `musicindex-wasm` does not export search.
+crate. `musicindex-wasm` exports only `exampleQueries` of the search subject. It takes an
+object with the plan options, and a missing option is `false`.
 
 Each binding runs the case files of each subject that it exposes (R-CORE-5 item 2):
 
@@ -192,8 +206,10 @@ Each binding runs the case files of each subject that it exposes (R-CORE-5 item 
   `search/cases/order-key-vectors.json`. The search run covers the sections of the functions
   that the binding exports. The CI job `ffi-swift` runs it.
 - `wasm/tests/run.sh` builds the WebAssembly binding in `target/wasm-js`.
-  `wasm/tests/value_cases.test.mjs` then runs `value/cases/amounts.json` in Node.js 22. The
-  CI job `wasm-js` runs the two steps.
+  `wasm/tests/value_cases.test.mjs` then runs `value/cases/amounts.json`, and
+  `wasm/tests/search_cases.test.mjs` runs the `example_cases` of
+  `search/cases/query-text-cases.json`, in Node.js 22. The CI job `wasm-js` runs the steps.
+  This test needs the `wasm32-unknown-unknown` target and `wasm-bindgen-cli`.
 - The Kotlin binding has no case file run. The work is open.
 
 The iOS and Android targets build the crate as a static library with `cargo rustc

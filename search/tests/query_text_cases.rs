@@ -6,7 +6,8 @@
 use std::fs;
 use std::path::Path;
 
-use musicindex_search::field_list::{FieldListRow, Library, field_list_rows};
+use musicindex_search::examples::{EXAMPLE_QUERIES, example_queries};
+use musicindex_search::field_list::{FieldListRow, Library, field_list_rows_with};
 use musicindex_search::host::{host_keeps_row, host_matches};
 use musicindex_search::kind::ReleaseKind;
 use musicindex_search::note::{scope_note, search_note_with};
@@ -15,7 +16,8 @@ use musicindex_search::plan::{
 };
 use musicindex_search::query::{
     ContentValue, FieldValue, FieldValueError, FieldValueKind, FieldValueState, LibraryStateValue,
-    QUERY_FIELDS, QueryScope, QueryTerm, ScopeValue, SearchQuery, TermKind, quote_field_value,
+    QUERY_FIELDS, QueryScope, QueryTerm, RoleValue, ScopeValue, SearchQuery, TermKind,
+    quote_field_value,
 };
 use musicindex_search::request::{IndexOrder, IndexRun, index_filter_pairs, index_order_pairs};
 use serde_json::{Value, json};
@@ -52,6 +54,11 @@ fn value_json(value: &FieldValue) -> Value {
         FieldValue::Content(content) => json!({ "content": match content {
             ContentValue::Split => "split",
             ContentValue::Image => "image",
+        }}),
+        FieldValue::Role(role) => json!({ "role": match role {
+            RoleValue::Artist => "artist",
+            RoleValue::Label => "label",
+            RoleValue::Curator => "curator",
         }}),
     }
 }
@@ -131,7 +138,7 @@ fn options_of(case: &Value) -> PlanOptions {
         .expect("the options of a case are an object");
     for key in options.keys() {
         assert!(
-            ["send_exclusions_only", "search_medium"].contains(&key.as_str()),
+            ["send_exclusions_only", "search_medium", "search_role"].contains(&key.as_str()),
             "musicindex ADR 0112 R-QUERY-18: the case file has an unknown option {key:?}. Add it to PlanOptions."
         );
     }
@@ -143,6 +150,7 @@ fn options_of(case: &Value) -> PlanOptions {
     PlanOptions {
         send_exclusions_only: flag("send_exclusions_only"),
         search_medium: flag("search_medium"),
+        search_role: flag("search_role"),
     }
 }
 
@@ -160,6 +168,7 @@ fn plan_json(query: &SearchQuery, options: PlanOptions) -> Value {
         IndexSearchPlan::Skip(IndexSkip::Unsupported(terms)) => {
             json!({ "skip": "unsupported", "tokens": terms.field_tokens })
         }
+        IndexSearchPlan::Skip(IndexSkip::RoleUnavailable) => json!({ "skip": "role_unavailable" }),
     }
 }
 
@@ -312,6 +321,7 @@ fn value_kind_word(kind: FieldValueKind) -> &'static str {
         FieldValueKind::Duration => "duration",
         FieldValueKind::LibraryState => "library_state",
         FieldValueKind::Content => "content",
+        FieldValueKind::Role => "role",
     }
 }
 
@@ -341,7 +351,7 @@ fn adr_0052_r_query_7_the_crate_gives_the_field_table_of_the_case_file() {
     assert_eq!(
         Value::Array(table),
         case_file()["field_table"],
-        "musicindex ADR 0052 R-QUERY-7: the field table of the crate differs from the case file. \
+        "musicindex ADR 0118 R-QUERY-7: the field table of the crate differs from the case file. \
          Correct query::QUERY_FIELDS, or change the case with the ADR that owns the rule."
     );
 }
@@ -358,7 +368,7 @@ fn adr_0052_r_query_7_the_crate_gives_each_cursor_case() {
         let before = case["before"]
             .as_str()
             .expect("a case has the text before the cursor");
-        let result = field_list_rows(text, before.len(), library_of(case));
+        let result = field_list_rows_with(text, before.len(), library_of(case), options_of(case));
         let rows: Vec<Value> = result
             .rows
             .iter()
@@ -369,7 +379,7 @@ fn adr_0052_r_query_7_the_crate_gives_each_cursor_case() {
                 }
             })
             .collect();
-        let actual = json!({
+        let mut actual = json!({
             "text": text,
             "before": before,
             "library": case["library"],
@@ -378,9 +388,12 @@ fn adr_0052_r_query_7_the_crate_gives_each_cursor_case() {
             "names": result.names.map(|names| json!({ "field": names.field.info().token, "prefix": names.prefix })),
             "error": result.error,
         });
+        if let Some(given) = case.get("options") {
+            actual["options"] = given.clone();
+        }
         assert_eq!(
             &actual, case,
-            "musicindex ADR 0052 R-QUERY-7: a cursor case differs. Correct field_list::field_list_rows, \
+            "musicindex ADR 0118 R-QUERY-7: a cursor case differs. Correct field_list::field_list_rows, \
              or change the case with the ADR that owns the rule."
         );
     }
@@ -403,7 +416,7 @@ fn adr_0052_r_query_8_the_crate_gives_each_note_case() {
         assert_eq!(
             note.as_ref().unwrap_or(&Value::Null),
             &case["note"],
-            "musicindex ADR 0052 R-QUERY-8: the note of {text:?} differs. Correct note::search_note, \
+            "musicindex ADR 0118 R-QUERY-8: the note of {text:?} differs. Correct note::search_note, \
              or change the case with the ADR that owns the rule."
         );
     }
@@ -431,7 +444,7 @@ fn adr_0052_r_query_8_the_crate_gives_each_scope_note_case() {
         assert_eq!(
             note.as_ref().unwrap_or(&Value::Null),
             &case["note"],
-            "musicindex ADR 0052 R-QUERY-8: the scope note of {text:?} for {entity:?} differs. \
+            "musicindex ADR 0118 R-QUERY-8: the scope note of {text:?} for {entity:?} differs. \
              Correct note::scope_note, or change the case with the ADR that owns the rule."
         );
     }
@@ -446,7 +459,7 @@ fn adr_0058_r_query_11_a_placeholder_is_the_quoted_value_of_its_example() {
             assert_eq!(
                 info.example,
                 format!("{}{}", info.token, quote_field_value(placeholder)),
-                "musicindex ADR 0058 R-QUERY-11: the example of {} must be its token and its quoted \
+                "musicindex ADR 0118 R-QUERY-11: the example of {} must be its token and its quoted \
                  placeholder. Correct the row of query::QUERY_FIELDS.",
                 info.token
             );
@@ -466,7 +479,7 @@ fn adr_0058_r_query_12_the_crate_gives_each_quote_case() {
         assert_eq!(
             Some(quote_field_value(text).as_str()),
             case["value"].as_str(),
-            "musicindex ADR 0058 R-QUERY-12: the form of {text:?} differs. Correct \
+            "musicindex ADR 0118 R-QUERY-11: the form of {text:?} differs. Correct \
              query::quote_field_value, or change the case with the ADR that owns the rule."
         );
     }
@@ -493,6 +506,45 @@ fn adr_0062_r_query_16_the_crate_gives_each_host_case() {
             &actual, case,
             "musicindex ADR 0062 R-QUERY-16: a host case differs. Correct host::host_matches or \
              host::host_keeps_row, or change the case with the ADR that owns the rule."
+        );
+    }
+}
+
+/// The list and the examples of each set of options (musicindex ADR 0118
+/// R-QUERY-21 items 4 and 7). The case file holds each set of options.
+#[test]
+fn adr_0118_r_query_21_the_crate_gives_the_examples_of_the_case_file() {
+    let file = case_file();
+    let list: Vec<&str> = file["example_queries"]
+        .as_array()
+        .expect("the file has the example queries")
+        .iter()
+        .map(|text| text.as_str().expect("an example is text"))
+        .collect();
+    assert_eq!(
+        list, EXAMPLE_QUERIES,
+        "musicindex ADR 0118 R-QUERY-21 item 4: the list of the crate differs from the case file. \
+         Change examples::EXAMPLE_QUERIES and the case file together."
+    );
+    let cases = file["example_cases"]
+        .as_array()
+        .expect("the file has example cases");
+    assert_eq!(
+        cases.len(),
+        8,
+        "the example cases hold each set of the three options"
+    );
+    for case in cases {
+        let actual: Vec<Value> = example_queries(options_of(case))
+            .into_iter()
+            .map(Value::from)
+            .collect();
+        assert_eq!(
+            &Value::Array(actual),
+            &case["examples"],
+            "musicindex ADR 0118 R-QUERY-21 item 7: the examples for {} differ. Correct \
+             examples::example_queries, or change the case with the ADR that owns the rule.",
+            case["options"]
         );
     }
 }

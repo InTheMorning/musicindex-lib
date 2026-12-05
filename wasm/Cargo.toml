@@ -5,13 +5,14 @@ edition = "2024"
 rust-version = "1.93"
 license = "AGPL-3.0-only WITH AdditionRef-musicindex-app-store-permission"
 publish = false
-description = "The WebAssembly binding of the musicindex-lib crates for a web player (musicindex ADR 0117 R-CORE-3)."
+description = "The WebAssembly binding of the musicindex-lib crates for a web player and a web search (musicindex ADR 0117 R-CORE-3)."
 
 [lib]
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 js-sys = "0.3"
+musicindex-search = { path = "../search" }
 musicindex-value = { path = "../value" }
 serde = { version = "1", features = ["derive"] }
 serde-wasm-bindgen = "0.6"

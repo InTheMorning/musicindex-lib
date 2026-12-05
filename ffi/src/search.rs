@@ -1,11 +1,12 @@
 //! The search subject: the crate `musicindex-search` (musicindex ADR 0049,
-//! ADR 0052 and Stophammer ADR 0090).
+//! ADR 0118 and Stophammer ADR 0090).
 //!
 //! Each function reads the query text again, because a parse is fast and the
 //! binding then keeps no state. Each text position is in UTF-16 code units,
 //! which is the unit of Swift and Kotlin. The crate counts bytes, so the binding
 //! changes each position (Rainbrook ADR 0042 item 14).
 
+use musicindex_search::examples;
 use musicindex_search::field_list::{self, FieldListRow, Library};
 use musicindex_search::name_order;
 use musicindex_search::note::{self, SearchNote as CrateNote};
@@ -22,8 +23,12 @@ pub struct SearchPlanOptions {
     /// `true` when the node runs a request with only `not_` parameters.
     pub send_exclusions_only: bool,
     /// `true` when the node states the capability `search_medium`. Then the
-    /// feed request also finds the playlists (Stophammer ADR 0100 item 9).
+    /// feed request also finds the playlists (Stophammer ADR 0100 item 9), and
+    /// `kind:playlist` sends a request (musicindex ADR 0118 R-QUERY-22).
     pub search_medium: bool,
+    /// `true` when the node states the capability of `role:` (musicindex ADR
+    /// 0118 R-QUERY-23 item 5). Then the field list shows `role:`.
+    pub search_role: bool,
 }
 
 impl From<SearchPlanOptions> for PlanOptions {
@@ -31,6 +36,7 @@ impl From<SearchPlanOptions> for PlanOptions {
         Self {
             send_exclusions_only: options.send_exclusions_only,
             search_medium: options.search_medium,
+            search_role: options.search_role,
         }
     }
 }
@@ -56,7 +62,7 @@ impl From<SearchEntity> for IndexEntity {
     }
 }
 
-/// Whether the app has a Library (musicindex ADR 0052 R-QUERY-7 item 3).
+/// Whether the app has a Library (musicindex ADR 0118 R-QUERY-7 item 3).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
 pub enum SearchLibrary {
     /// The app has a Library, and the field list shows the Library rows.
@@ -124,6 +130,9 @@ pub enum SearchSkip {
     Conflict,
     /// The Index cannot apply these excluded fields, for example `after:`.
     Unsupported { tokens: Vec<String> },
+    /// The query has `role:`, and the plan has no request for it (musicindex
+    /// ADR 0118 R-QUERY-23 item 5).
+    RoleUnavailable,
 }
 
 /// The plan of the Index part of one query (musicindex ADR 0049 R-QUERY-1).
@@ -140,7 +149,7 @@ pub enum SearchPlan {
     Skip { skip: SearchSkip },
 }
 
-/// The title and the text of one note (musicindex ADR 0052 R-QUERY-8).
+/// The title and the text of one note (musicindex ADR 0118 R-QUERY-8).
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct SearchNote {
     /// The title of the note.
@@ -175,6 +184,8 @@ pub enum SearchValueKind {
     LibraryState,
     /// One kind of content.
     Content,
+    /// One role of a publisher feed.
+    Role,
 }
 
 impl From<FieldValueKind> for SearchValueKind {
@@ -187,6 +198,7 @@ impl From<FieldValueKind> for SearchValueKind {
             FieldValueKind::Duration => Self::Duration,
             FieldValueKind::LibraryState => Self::LibraryState,
             FieldValueKind::Content => Self::Content,
+            FieldValueKind::Role => Self::Role,
         }
     }
 }
@@ -209,7 +221,7 @@ impl From<&FixedValueInfo> for SearchFixedValue {
     }
 }
 
-/// One field of a field row (musicindex ADR 0052 R-QUERY-7).
+/// One field of a field row (musicindex ADR 0118 R-QUERY-7).
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct SearchField {
     /// The field name in lowercase with its colon, for example `artist:`.
@@ -221,7 +233,7 @@ pub struct SearchField {
     /// One example of the field, with its token.
     pub example: String,
     /// The placeholder text of a text field, which the app selects after a tap
-    /// on the example. `None` when the example runs (musicindex ADR 0058
+    /// on the example. `None` when the example runs (musicindex ADR 0118
     /// R-QUERY-11).
     pub placeholder: Option<String>,
     /// What the field matches.
@@ -340,13 +352,14 @@ pub fn search_plan(text: &str, options: SearchPlanOptions) -> SearchPlan {
                 IndexSkip::Unsupported(terms) => SearchSkip::Unsupported {
                     tokens: terms.field_tokens.iter().map(|&t| t.to_owned()).collect(),
                 },
+                IndexSkip::RoleUnavailable => SearchSkip::RoleUnavailable,
             },
         },
     }
 }
 
 /// The note of `text`, or `None` when the Index part has no note (musicindex
-/// ADR 0052 R-QUERY-8). The crate function `note::search_note_with` gives the
+/// ADR 0118 R-QUERY-8). The crate function `note::search_note_with` gives the
 /// rules.
 #[uniffi::export]
 #[must_use]
@@ -360,7 +373,7 @@ pub fn search_note(
 }
 
 /// The note of the scope `entity` when it gets no request, or `None`
-/// (musicindex ADR 0052 R-QUERY-8). The app shows [`search_note`] first. The
+/// (musicindex ADR 0118 R-QUERY-8). The app shows [`search_note`] first. The
 /// crate function `note::scope_note` gives the rules.
 #[uniffi::export]
 #[must_use]
@@ -374,12 +387,23 @@ pub fn scope_note(
 }
 
 /// The rows of the field list for `text` and the cursor `cursor`, in UTF-16
-/// code units (musicindex ADR 0052 R-QUERY-7 item 2). The crate function
-/// `field_list::field_list_rows` gives the rules.
+/// code units (musicindex ADR 0118 R-QUERY-7 item 2). `options` are the options
+/// of the plan. The crate function `field_list::field_list_rows_with` gives the
+/// rules.
 #[uniffi::export]
 #[must_use]
-pub fn field_list_rows(text: &str, cursor: u32, library: SearchLibrary) -> SearchFieldList {
-    let result = field_list::field_list_rows(text, byte_offset(text, cursor), library.into());
+pub fn field_list_rows(
+    text: &str,
+    cursor: u32,
+    library: SearchLibrary,
+    options: SearchPlanOptions,
+) -> SearchFieldList {
+    let result = field_list::field_list_rows_with(
+        text,
+        byte_offset(text, cursor),
+        library.into(),
+        options.into(),
+    );
     SearchFieldList {
         edit: result.edit.map(|edit| SearchTextRange {
             start: utf16_offset(text, edit.start),
@@ -402,6 +426,18 @@ pub fn field_list_rows(text: &str, cursor: u32, library: SearchLibrary) -> Searc
         }),
         error: result.error,
     }
+}
+
+/// The example queries whose plan with `options` sends an Index request, in the
+/// order that the app shows them (musicindex ADR 0118 R-QUERY-21 item 7). The
+/// crate function `examples::example_queries` gives the rules.
+#[uniffi::export]
+#[must_use]
+pub fn example_queries(options: SearchPlanOptions) -> Vec<String> {
+    examples::example_queries(options.into())
+        .into_iter()
+        .map(str::to_owned)
+        .collect()
 }
 
 /// The identity key of a name (Stophammer ADR 0070 §1, ADR 0090 §1). The crate

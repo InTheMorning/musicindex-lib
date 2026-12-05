@@ -31,15 +31,16 @@ export const defaultRules = {
 
 const fixed = (...pairs) => pairs.map(([word, description]) => ({ word, description }));
 
-// The field table, in the order of HitIt ADR 0087 Decision 2 (musicindex ADR 0052
-// R-QUERY-7). The crate holds the same table.
+// The field table, in the order of HitIt ADR 0087 Decision 2 (musicindex ADR 0118
+// R-QUERY-7). The crate holds the same table. `role:` shows in the field list only
+// with the option `searchRole` (R-QUERY-23 item 5).
 export const fieldTable = Object.freeze([
   { token: 'artist:', value_kind: 'text', values: 'an artist name', example: 'artist:"artist name"', placeholder: 'artist name', description: 'The track artist or the album artist', library_only: false, fixed_values: [] },
   { token: 'title:', value_kind: 'text', values: 'a title', example: 'title:"track title"', placeholder: 'track title', description: 'The track title or the release title', library_only: false, fixed_values: [] },
   { token: 'release:', value_kind: 'text', values: 'a release title', example: 'release:"release title"', placeholder: 'release title', description: 'The release title', library_only: false, fixed_values: [] },
   {
-    token: 'kind:', value_kind: 'kind_list', values: 'album, ep, single', example: 'kind:single', placeholder: null, description: 'The release kind. Use commas for more than one kind', library_only: false,
-    fixed_values: fixed(['album', 'A release with many tracks'], ['ep', 'A short release'], ['single', 'A release with one track']),
+    token: 'kind:', value_kind: 'kind_list', values: 'album, ep, single, playlist', example: 'kind:single', placeholder: null, description: 'The release kind. Use commas for more than one kind', library_only: false,
+    fixed_values: fixed(['album', 'A release with many tracks'], ['ep', 'A short release'], ['single', 'A release with one track'], ['playlist', 'A playlist feed']),
   },
   {
     token: 'in:', value_kind: 'scope', values: 'library, index', example: 'in:library', placeholder: null, description: 'Search only the Library or only the Index', library_only: false,
@@ -49,6 +50,10 @@ export const fieldTable = Object.freeze([
   { token: 'before:', value_kind: 'date', values: 'a date or a month', example: 'before:2026-10', placeholder: null, description: 'Released on this date or before it', library_only: false, fixed_values: [] },
   { token: 'duration:', value_kind: 'duration', values: '>5m, <3:30, 3m..5m', example: 'duration:3m..5m', placeholder: null, description: 'The track duration', library_only: false, fixed_values: [] },
   { token: 'host:', value_kind: 'text', values: 'a host name', example: 'host:"host name"', placeholder: 'host name', description: 'The host of the feed URL', library_only: false, fixed_values: [] },
+  {
+    token: 'role:', value_kind: 'role', values: 'artist, label, curator', example: 'role:label', placeholder: null, description: 'The role of a publisher feed', library_only: false,
+    fixed_values: fixed(['artist', 'An artist feed'], ['label', 'A label feed'], ['curator', 'A curator feed']),
+  },
   {
     token: 'is:', value_kind: 'library_state', values: 'downloaded, partial, ready, removed', example: 'is:downloaded', placeholder: null, description: 'The Library state of the track', library_only: true,
     fixed_values: fixed(['downloaded', 'Each track is downloaded'], ['partial', 'Some tracks are downloaded'], ['ready', 'Ready for a show'], ['removed', 'Removed from its feed']),
@@ -84,12 +89,14 @@ const wordsOf = (name) => FIELDS[name].fixed_values.map((value) => value.word);
 const NAME_FIELDS = ['artist', 'release', 'playlist', 'host'];
 
 // `true` when the field list of an app shows the rows of the field `name`
-// (musicindex ADR 0052 R-QUERY-7 item 3). `library` is `present` or `absent`.
-// With no Library, `in:` has no row, because `in:index` alone changes nothing.
-const showsField = (library, name) => {
+// (musicindex ADR 0118 R-QUERY-7 items 3 and 6). `library` is `present` or `absent`.
+// With no Library, `in:` has no row, because `in:index` alone changes nothing. With
+// no option `searchRole`, `role:` has no row.
+const showsField = (library, name, options = {}) => {
+  if (library !== 'present' && library !== 'absent') throw new TypeError('library is "present" or "absent"');
+  if (name === 'role' && options?.searchRole !== true) return false;
   if (library === 'present') return true;
-  if (library === 'absent') return !FIELDS[name].library_only && name !== 'in';
-  throw new TypeError('library is "present" or "absent"');
+  return !FIELDS[name].library_only && name !== 'in';
 };
 
 // Joins the tokens: `a`, `a and b`, or `a, b and c`.
@@ -124,11 +131,12 @@ const inCounts = (counts, count) => counts !== null
   && (counts.max === null || count <= counts.max);
 
 // The Index parameters of the `kind:` values `kinds`, or null when the values send
-// no Index request. The result holds each track count from the lowest limit to the
-// highest limit, so the count rule must give a range with no gap for each set of
-// values.
+// no Index request. `playlist` gives no parameter here, because the plan gives it
+// `medium` (musicindex ADR 0118 R-QUERY-22). The result holds each track count from
+// the lowest limit to the highest limit, so the count rule must give a range with no
+// gap for each set of values.
 export const kindPairs = (kinds) => {
-  const ranges = kinds.map((kind) => TRACK_COUNTS[kind]).filter((counts) => counts !== null);
+  const ranges = kinds.map((kind) => TRACK_COUNTS[kind] ?? null).filter((counts) => counts !== null);
   if (ranges.length === 0) return null;
   const min = Math.min(...ranges.map((counts) => counts.min));
   const max = ranges.some((counts) => counts.max === null)
@@ -184,6 +192,18 @@ export const hostMatches = (value, feedHost) => {
 export const hostKeepsRow = (value, excluded, feedHost) => (feedHost === null
   ? excluded
   : hostMatches(value, feedHost) !== excluded);
+
+// The example queries, in the order that each app shows them (musicindex ADR 0118
+// R-QUERY-21 item 9). An example names no artist, no release, no track and no
+// playlist (item 6). The review of each change of the list does that check. The
+// crate holds the same list.
+export const exampleQueryList = Object.freeze([
+  'kind:single after:2026-01-01',
+  'kind:album -host:wavlake.com',
+  'duration:3m..5m -title:remix',
+  'kind:playlist',
+  'role:label',
+]);
 
 const pad = (number, width) => String(number).padStart(width, '0');
 const dayText = (year, month, day) => `${pad(year, 4)}-${pad(month, 2)}-${pad(day, 2)}`;
@@ -442,6 +462,8 @@ export function createQueryText(overrides = {}) {
       }
       case 'library_state':
         return oneValueState(name, value, 'state');
+      case 'role':
+        return oneValueState(name, value, 'role');
       default:
         return oneValueState(name, value, 'content');
     }
@@ -586,8 +608,14 @@ export function createQueryText(overrides = {}) {
   // `options.searchMedium` is `true` when the node states the capability
   // `search_medium`. Then the feed request also finds the playlists with
   // `medium=music,musicL` (Stophammer ADR 0100 item 9). A track or publisher
-  // request gets no `medium`, because the node gives 400 for it.
+  // request gets no `medium`, because the node gives 400 for it. With no option,
+  // `kind:playlist` sends no request (musicindex ADR 0118 R-QUERY-22 item 3).
   const searchesMedium = (options) => options?.searchMedium === true;
+
+  // `options.searchRole` is `true` when the node states the capability of `role:`
+  // (musicindex ADR 0118 R-QUERY-23 item 5). Then the field list shows `role:`. The
+  // request of `role:` waits for the Stophammer ADR, so a plan with `role:` gives the
+  // skip `role_unavailable` with each value of this option.
 
   const runnable = (terms, options = {}) => terms
     .filter((term) => !term.excluded
@@ -611,10 +639,13 @@ export function createQueryText(overrides = {}) {
     not_release: [],
     not_host: [],
     not_q: [],
+    // The `medium` of the feed request: null, `music,musicL` or `musicL`
+    // (Stophammer ADR 0100 item 9).
+    medium: null,
   });
 
   // Returns null when the kind: terms share no kind, or when their kinds send no
-  // Index request.
+  // Index request. A set of kinds with `playlist` stays, and mediumOf decides it.
   const filtersOf = (terms) => {
     const filters = emptyFilters();
     for (const term of terms) {
@@ -652,9 +683,27 @@ export function createQueryText(overrides = {}) {
         if (max !== null) filters.max_duration = filters.max_duration === null ? max : Math.min(filters.max_duration, max);
       }
     }
-    if (filters.kinds.length > 0 && kindPairs(filters.kinds) === null) return null;
+    if (filters.kinds.length > 0 && !filters.kinds.includes('playlist') && kindPairs(filters.kinds) === null) return null;
     return filters;
   };
+
+  // The `medium` of the feed request for the kinds of `filters`, or undefined when
+  // no request gives the kinds (musicindex ADR 0118 R-QUERY-22). It removes
+  // `playlist` from the kinds. With no option `searchMedium`, the node cannot find a
+  // playlist. A playlist has no track, so the track count of a release kind removes
+  // each playlist, and one request cannot give the playlists and a release kind with
+  // a request (item 4). `ep` has no request, so `kind:ep,playlist` gives the
+  // playlists.
+  const mediumOf = (filters, options) => {
+    if (!filters.kinds.includes('playlist')) return searchesMedium(options) ? 'music,musicL' : null;
+    filters.kinds = filters.kinds.filter((kind) => kind !== 'playlist');
+    if (!searchesMedium(options) || kindPairs(filters.kinds) !== null) return undefined;
+    filters.kinds = [];
+    return 'musicL';
+  };
+
+  // `true` when the filters find only the playlists, before or after mediumOf.
+  const playlistsOnly = (filters) => filters.medium === 'musicL' || filters.kinds.includes('playlist');
 
   const hasDuration = (filters) => filters.min_duration !== null || filters.max_duration !== null;
 
@@ -665,7 +714,8 @@ export function createQueryText(overrides = {}) {
     || filters.after !== null
     || filters.before !== null
     || hasDuration(filters)
-    || filters.host !== null;
+    || filters.host !== null
+    || filters.medium === 'musicL';
 
   const hasExclusion = (filters) => filters.not_artist.length > 0
     || filters.not_title.length > 0
@@ -673,7 +723,7 @@ export function createQueryText(overrides = {}) {
     || filters.not_host.length > 0
     || filters.not_q.length > 0;
 
-  const pairsOf = (filters, playlists) => {
+  const pairsOf = (filters) => {
     const pairs = [];
     for (const name of ['artist', 'title', 'release', 'host']) {
       if (filters[name] !== null) pairs.push([name, filters[name]]);
@@ -686,24 +736,27 @@ export function createQueryText(overrides = {}) {
     if (filters.before !== null) pairs.push(['before', filters.before]);
     if (filters.min_duration !== null) pairs.push(['min_duration', String(filters.min_duration)]);
     if (filters.max_duration !== null) pairs.push(['max_duration', String(filters.max_duration)]);
-    if (playlists) pairs.push(['medium', 'music,musicL']);
+    if (filters.medium !== null) pairs.push(['medium', filters.medium]);
     return pairs;
   };
 
   // When the request of a type has no parameter, the type sends no request
-  // (musicindex ADR 0112 R-QUERY-18 item 5).
-  // `medium` is not a positive term, so it does not change whether a request is sent.
-  const requestOf = (q, filters, playlists = false) => {
+  // (musicindex ADR 0112 R-QUERY-18 item 5). `medium=music,musicL` is not a positive
+  // term, so it does not change whether a request is sent.
+  const requestOf = (q, filters) => {
     if (q === null && !hasPositive(filters) && !hasExclusion(filters)) return null;
-    return { q, params: pairsOf(filters, playlists) };
+    return { q, params: pairsOf(filters) };
   };
 
-  // `true` when `entity` does not take a positive filter of these filters.
+  // `true` when `entity` does not take a positive filter of these filters. A track
+  // and a publisher refuse `kind:playlist` (musicindex ADR 0118 R-QUERY-22 item 2).
   const refusedBy = (entity, filters) => {
     if (entity === 'feed') return hasDuration(filters);
+    if (entity === 'track') return playlistsOnly(filters);
     if (entity === 'publisher') {
       return filters.release !== null
         || filters.kinds.length > 0
+        || playlistsOnly(filters)
         || filters.after !== null
         || filters.before !== null
         || hasDuration(filters);
@@ -717,6 +770,7 @@ export function createQueryText(overrides = {}) {
   const plan = (terms, options = {}) => {
     const queryScope = scope(terms);
     if (queryScope === 'conflict' || queryScope === 'library_only') return { skip: queryScope };
+    if (validFields(terms).some((term) => term.field === 'role:')) return { skip: 'role_unavailable' };
     const tokens = [];
     for (const term of validFields(terms)) {
       if (term.excluded && ['kind:', 'after:', 'before:', 'duration:'].includes(term.field) && !tokens.includes(term.field)) {
@@ -726,15 +780,24 @@ export function createQueryText(overrides = {}) {
     if (tokens.length > 0) return { skip: 'unsupported', tokens };
     const filters = filtersOf(terms);
     if (filters === null) return { skip: 'no_index_part' };
+    const medium = mediumOf(filters, options);
+    if (medium === undefined) return { skip: 'no_index_part' };
+    filters.medium = medium;
     const q = indexQ(terms);
     if (q === null && !hasPositive(filters) && !(sendsExclusionsOnly(options) && hasExclusion(filters))) {
       return { skip: hasExclusion(filters) ? 'exclusions_only' : 'no_index_part' };
     }
-    return {
-      feed: refusedBy('feed', filters) ? null : requestOf(q, filters, searchesMedium(options)),
-      track: requestOf(q, filters),
-      publisher: refusedBy('publisher', filters) ? null : requestOf(q, { ...filters, not_release: [] }),
+    // The node gives 400 for `medium` with a track or publisher request.
+    const other = { ...filters, medium: null };
+    const requests = {
+      feed: refusedBy('feed', filters) ? null : requestOf(q, filters),
+      track: refusedBy('track', filters) ? null : requestOf(q, other),
+      publisher: refusedBy('publisher', filters) ? null : requestOf(q, { ...other, not_release: [] }),
     };
+    // A request that no entity takes sends nothing, for example
+    // `kind:playlist duration:>5m`.
+    if (Object.values(requests).every((request) => request === null)) return { skip: 'no_index_part' };
+    return requests;
   };
 
   // The raw terms of the text, with the UTF-16 offsets that the cursor needs. This
@@ -838,12 +901,13 @@ export function createQueryText(overrides = {}) {
   };
 
   // The rows of the field list for `text` and the UTF-16 offset `cursor` (musicindex
-  // ADR 0052 R-QUERY-7 item 2). `library` is `present` or `absent`. The result has
+  // ADR 0118 R-QUERY-7 item 2). `library` is `present` or `absent`. `options` are the
+  // options of the plan, and `role:` has rows only with `searchRole`. The result has
   // `edit`, the range that a row replaces, or null. It has `rows`, each a field
   // token or a field token with a value word. It has `names`, the field and the
   // typed prefix of the name rows that the app gives, or null. It has `error`, the
   // message of the field under the cursor, or null.
-  const fieldListRows = (text, cursor, library) => {
+  const fieldListRows = (text, cursor, library, options = {}) => {
     showsField(library, 'artist');
     const term = cursorTerm(text, cursor);
     let error = null;
@@ -852,7 +916,7 @@ export function createQueryText(overrides = {}) {
       if (raw.shape !== 'field') continue;
       const state = hostRule(seen, raw.name, raw.excluded, valueState(raw.name, raw.value, raw.excluded));
       if (raw.start > term.cursor || term.cursor > raw.end) continue;
-      if (!showsField(library, raw.name)) continue;
+      if (!showsField(library, raw.name, options)) continue;
       if (state.state === 'invalid') {
         error = state.error.message;
         break;
@@ -865,14 +929,14 @@ export function createQueryText(overrides = {}) {
       return {
         edit: { start, end: Math.max(term.cursor, start) },
         rows: fieldTable
-          .filter((row) => row.token.startsWith(prefix) && showsField(library, row.token.slice(0, -1)))
+          .filter((row) => row.token.startsWith(prefix) && showsField(library, row.token.slice(0, -1), options))
           .map((row) => ({ field: row.token })),
         names: null,
         error,
       };
     }
     if (partial.kind === 'value') {
-      const shown = showsField(library, partial.name);
+      const shown = showsField(library, partial.name, options);
       const typed = unquoteValuePrefix(partial.prefix);
       const lower = typed.toLowerCase();
       const token = `${partial.name}:`;
@@ -889,7 +953,7 @@ export function createQueryText(overrides = {}) {
   };
 
   // The note of the terms and their plan, or null when the Index part has no note
-  // (musicindex ADR 0052 R-QUERY-8). `library` is `present` or `absent`. The first
+  // (musicindex ADR 0118 R-QUERY-8). `library` is `present` or `absent`. The first
   // field error comes first. An app with a Library gets no note for a query of
   // the Library only, because its Library rows show. `options` are the options of
   // the plan.
@@ -913,6 +977,9 @@ export function createQueryText(overrides = {}) {
             : `Music Index cannot exclude ${tokenList(queryPlan.tokens)} yet`,
           'Remove the - from the field.',
         );
+      case 'role_unavailable':
+        // The words of musicindex ADR 0118 R-QUERY-23 item 5.
+        return note('Music Index cannot search role: yet', 'Remove the field to search Music Index.');
       case 'no_index_part':
         // A term that can run, with no request: the `kind:` values send none.
         return runnable(terms, options) ? note('No results', 'Music Index has no rows for these fields.') : NEEDS_A_WORD;
@@ -922,11 +989,12 @@ export function createQueryText(overrides = {}) {
   };
 
   // The note for a field that the Index request of an entity leaves out, or null
-  // (musicindex ADR 0052 R-QUERY-8). Only a plan that sends has this note. Each
-  // field token comes one time, in text order. The Track request has no note.
+  // (musicindex ADR 0118 R-QUERY-8). Only a plan that sends has this note. Each
+  // field token comes one time, in text order. The Track request has a note only for
+  // `kind:playlist` (R-QUERY-22 item 2).
   const scopeNote = (terms, queryPlan, entity) => {
     if (queryPlan.skip !== undefined || queryPlan[entity] !== null) return null;
-    if (entity !== 'feed' && entity !== 'publisher') return null;
+    if (entity !== 'feed' && entity !== 'publisher' && entity !== 'track') return null;
     const tokens = [];
     for (const term of terms) {
       if (term.kind !== 'field' || term.excluded || term.state !== 'valid') continue;
@@ -943,9 +1011,14 @@ export function createQueryText(overrides = {}) {
       tokens.push('release:');
     }
     const [verb, field] = tokens.length === 1 ? ['does', 'field'] : ['do', 'fields'];
-    const scopeName = entity === 'publisher' ? 'artists and labels' : 'releases';
+    const scopeName = { feed: 'releases', track: 'tracks', publisher: 'artists and labels' }[entity];
     return note(`${tokenList(tokens)} ${verb} not apply to ${scopeName}`, `Remove the ${field} to search ${scopeName}.`);
   };
 
-  return { parse, scope, indexQ, runnable, plan, releaseKind, fieldListRows, searchNote, scopeNote };
+  // The examples of exampleQueryList whose plan with `options` sends an Index
+  // request, in the order of the list (musicindex ADR 0118 R-QUERY-21 item 7).
+  const exampleQueries = (options = {}) => exampleQueryList
+    .filter((text) => plan(parse(text), options).skip === undefined);
+
+  return { parse, scope, indexQ, runnable, plan, releaseKind, fieldListRows, searchNote, scopeNote, exampleQueries };
 }

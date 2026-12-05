@@ -72,8 +72,7 @@ pub fn index_order_pairs(
 /// The `GET /v1/search` filter parameters of one request (HitIt ADR 0087
 /// Decision 5, Stophammer ADR 0080 section 2). Each field is its own
 /// parameter. A date is `YYYY-MM-DD`, and a duration is whole seconds.
-/// [`IndexFilters::playlists`] gives `medium=music,musicL` (Stophammer ADR 0100
-/// item 9).
+/// [`IndexFilters::medium`] gives `medium` (Stophammer ADR 0100 item 9).
 #[must_use]
 pub fn index_filter_pairs(filters: &IndexFilters) -> Vec<(&'static str, String)> {
     let mut pairs: Vec<(&'static str, String)> = Vec::new();
@@ -110,8 +109,8 @@ pub fn index_filter_pairs(filters: &IndexFilters) -> Vec<(&'static str, String)>
     if let Some(secs) = filters.max_duration {
         pairs.push(("max_duration", secs.to_string()));
     }
-    if filters.playlists {
-        pairs.push(("medium", "music,musicL".to_owned()));
+    if let Some(medium) = filters.medium.param() {
+        pairs.push(("medium", medium.to_owned()));
     }
     pairs
 }

@@ -39,8 +39,15 @@ pub struct PlanOptions {
     /// `true` when the node states the capability `search_medium` (Stophammer ADR
     /// 0100 item 9). Then the feed request also finds the playlists, because a
     /// playlist is a release (musicindex ADR 0085 R-SCOPE-1 item 2). The default
-    /// `false` sends no `medium`, and the node gives only the music feeds.
+    /// `false` sends no `medium`, and the node gives only the music feeds. With
+    /// the default, `kind:playlist` sends no request (musicindex ADR 0118
+    /// R-QUERY-22 item 3).
     pub search_medium: bool,
+    /// `true` when the node states the capability of `role:` (musicindex ADR
+    /// 0118 R-QUERY-23 item 5). Then the field list shows `role:`. The request of
+    /// `role:` waits for the Stophammer ADR, so a plan with `role:` gives
+    /// [`IndexSkip::RoleUnavailable`] with each value of this option.
+    pub search_role: bool,
 }
 
 impl IndexSearchPlan {
@@ -63,22 +70,39 @@ impl IndexSearchPlan {
             QueryScope::LibraryOnly => return IndexSearchPlan::Skip(IndexSkip::LibraryOnly),
             QueryScope::Everything | QueryScope::IndexOnly => {}
         }
+        if query.has_role() {
+            return IndexSearchPlan::Skip(IndexSkip::RoleUnavailable);
+        }
         if let Some(terms) = UnsupportedIndexTerms::from_query(query) {
             return IndexSearchPlan::Skip(IndexSkip::Unsupported(terms));
         }
-        let Some(filters) = IndexFilters::from_query(query) else {
+        let Some(mut filters) = IndexFilters::from_query(query) else {
             return IndexSearchPlan::Skip(IndexSkip::NoIndexPart);
         };
+        let Some(medium) = FeedMedium::take_playlist(&mut filters.kinds, options) else {
+            return IndexSearchPlan::Skip(IndexSkip::NoIndexPart);
+        };
+        filters.medium = medium;
         let request = IndexSearchRequest {
             q: query.index_q(),
-            filters: Box::new(IndexFilters {
-                playlists: options.search_medium,
-                ..filters
-            }),
+            filters: Box::new(filters),
         };
         if request.has_positive_term()
             || (options.send_exclusions_only && request.filters.has_exclusion())
         {
+            // A request that no entity takes sends nothing, for example
+            // `kind:playlist duration:>5m`.
+            let entities = [
+                IndexEntity::Feed,
+                IndexEntity::Track,
+                IndexEntity::Publisher,
+            ];
+            if entities
+                .into_iter()
+                .all(|entity| request.for_entity(entity).is_none())
+            {
+                return IndexSearchPlan::Skip(IndexSkip::NoIndexPart);
+            }
             IndexSearchPlan::Send(request)
         } else if request.filters.has_exclusion() {
             IndexSearchPlan::Skip(IndexSkip::ExclusionsOnly)
@@ -135,7 +159,7 @@ impl IndexSearchRequest {
         // The node gives `400` for `medium` with `type=track` or
         // `type=publisher` (Stophammer ADR 0100 item 9).
         if entity != IndexEntity::Feed {
-            filters.playlists = false;
+            filters.medium = FeedMedium::Music;
         }
         let request = IndexSearchRequest {
             q: self.q.clone(),
@@ -190,11 +214,62 @@ pub struct IndexFilters {
     pub not_host: Vec<String>,
     /// The values of `not_q`. Each value is one excluded word or phrase.
     pub not_q: Vec<String>,
-    /// `true` when the request also finds the playlists, with
-    /// `medium=music,musicL` (Stophammer ADR 0100 item 9). Only a feed request
-    /// has it. It is not a positive term and not an exclusion, so it does not
-    /// change whether a request is sent.
-    pub playlists: bool,
+    /// The feeds that the feed request finds, by their medium (Stophammer ADR
+    /// 0100 item 9). Only a feed request has a value that is not
+    /// [`FeedMedium::Music`].
+    pub medium: FeedMedium,
+}
+
+/// The `medium` of a feed request (Stophammer ADR 0100 item 9).
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum FeedMedium {
+    /// No `medium`. The node gives only the music feeds.
+    #[default]
+    Music,
+    /// `medium=music,musicL`: the music feeds and the playlists. It is not a
+    /// positive term and not an exclusion, so it does not change whether a
+    /// request is sent.
+    MusicAndPlaylists,
+    /// `medium=musicL`: only the playlists, for `kind:playlist` (musicindex ADR
+    /// 0118 R-QUERY-22 item 2). It is a positive term.
+    Playlists,
+}
+
+impl FeedMedium {
+    /// The value of `medium`, or `None` for no parameter.
+    #[must_use]
+    pub const fn param(self) -> Option<&'static str> {
+        match self {
+            Self::Music => None,
+            Self::MusicAndPlaylists => Some("music,musicL"),
+            Self::Playlists => Some("musicL"),
+        }
+    }
+
+    /// The medium for the `kind:` values `kinds` with `options`. It removes
+    /// `playlist` from `kinds` (musicindex ADR 0118 R-QUERY-22).
+    ///
+    /// `None` means that no request gives the values. With no
+    /// [`PlanOptions::search_medium`], the node cannot find a playlist. A
+    /// playlist has no track, so the track count of a release kind removes each
+    /// playlist, and one request cannot give the playlists and a release kind
+    /// with a request (item 4). `ep` has no request, so `kind:ep,playlist` gives
+    /// the playlists.
+    fn take_playlist(kinds: &mut Vec<KindValue>, options: PlanOptions) -> Option<Self> {
+        if !kinds.contains(&KindValue::Playlist) {
+            return Some(if options.search_medium {
+                Self::MusicAndPlaylists
+            } else {
+                Self::Music
+            });
+        }
+        kinds.retain(|kind| *kind != KindValue::Playlist);
+        if !options.search_medium || index_kind_pairs(kinds).is_some() {
+            return None;
+        }
+        kinds.clear();
+        Some(Self::Playlists)
+    }
 }
 
 impl IndexFilters {
@@ -204,7 +279,8 @@ impl IndexFilters {
     /// [`IndexSearchPlan::for_query`] gives `Skip` for the last ones before
     /// this function runs. The result is `None` when the `kind:` terms share
     /// no kind, or when their kinds send no Index request (musicindex ADR 0049
-    /// R-QUERY-6), because no row can match them.
+    /// R-QUERY-6), because no row can match them. A set of kinds with
+    /// `playlist` stays, and [`FeedMedium::take_playlist`] decides it.
     #[must_use]
     pub fn from_query(query: &SearchQuery) -> Option<IndexFilters> {
         let mut filters = IndexFilters::default();
@@ -225,7 +301,10 @@ impl IndexFilters {
                 }
             }
         }
-        if !filters.kinds.is_empty() && index_kind_pairs(&filters.kinds).is_none() {
+        if !filters.kinds.is_empty()
+            && !filters.kinds.contains(&KindValue::Playlist)
+            && index_kind_pairs(&filters.kinds).is_none()
+        {
             return None;
         }
         Some(filters)
@@ -306,6 +385,7 @@ impl IndexFilters {
             || self.before.is_some()
             || self.has_duration()
             || self.host.is_some()
+            || self.medium == FeedMedium::Playlists
     }
 
     /// `true` when a `not_` filter has a value.
@@ -319,18 +399,27 @@ impl IndexFilters {
 
     /// `true` when `entity` does not take a positive filter of these filters.
     /// Stophammer gives `400` for such a request.
+    /// A track and a publisher refuse `kind:playlist` (musicindex ADR 0118
+    /// R-QUERY-22 item 2).
     fn refused_by(&self, entity: IndexEntity) -> bool {
         match entity {
-            IndexEntity::Track => false,
+            IndexEntity::Track => self.playlists_only(),
             IndexEntity::Feed => self.has_duration(),
             IndexEntity::Publisher => {
                 self.release.is_some()
                     || !self.kinds.is_empty()
+                    || self.playlists_only()
                     || self.after.is_some()
                     || self.before.is_some()
                     || self.has_duration()
             }
         }
+    }
+
+    /// `true` when the filters find only the playlists: before or after
+    /// [`FeedMedium::take_playlist`].
+    fn playlists_only(&self) -> bool {
+        self.medium == FeedMedium::Playlists || self.kinds.contains(&KindValue::Playlist)
     }
 
     /// `true` when `min_duration` or `max_duration` applies.
@@ -382,6 +471,9 @@ pub enum IndexSkip {
     Conflict,
     /// The Index cannot apply one or more excluded fields of the query.
     Unsupported(UnsupportedIndexTerms),
+    /// The query has `role:`, and the plan has no request for it (musicindex
+    /// ADR 0118 R-QUERY-23 item 5).
+    RoleUnavailable,
 }
 
 /// The excluded fields that the Index cannot apply (HitIt ADR 0087 Decision 5).
@@ -434,7 +526,7 @@ impl UnsupportedIndexTerms {
 }
 
 /// The token of each field term of `query` whose filter `entity` does not take, in
-/// text order, each token one time (musicindex ADR 0052 R-QUERY-8). A term with
+/// text order, each token one time (musicindex ADR 0118 R-QUERY-8). A term with
 /// `-` and a term whose value gives no filter have no token.
 pub(crate) fn refused_tokens(query: &SearchQuery, entity: IndexEntity) -> Vec<&'static str> {
     let mut tokens: Vec<&'static str> = Vec::new();

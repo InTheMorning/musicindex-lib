@@ -1326,6 +1326,7 @@ name = "musicindex-wasm"
 version = "0.1.0"
 dependencies = [
  "js-sys",
+ "musicindex-search",
  "musicindex-value",
  "serde",
  "serde-wasm-bindgen",

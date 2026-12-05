@@ -10,6 +10,7 @@ import { test } from 'node:test';
 import {
   createQueryText,
   defaultRules,
+  exampleQueryList,
   fieldTable,
   hostKeepsRow,
   hostMatches,
@@ -24,6 +25,8 @@ const file = JSON.parse(readFileSync(new URL('../cases/query-text-cases.json', i
 const {
   cases,
   cursor_cases: cursorCases,
+  example_cases: exampleCases,
+  example_queries: exampleQueries,
   field_table: fieldTableCases,
   host_cases: hostCases,
   label_cases: labelCases,
@@ -47,6 +50,7 @@ const same = (a, b) => JSON.stringify(canonical(a)) === JSON.stringify(canonical
 const optionsOf = (expected) => ({
   sendExclusionsOnly: expected.options?.send_exclusions_only === true,
   searchMedium: expected.options?.search_medium === true,
+  searchRole: expected.options?.search_role === true,
 });
 
 const resultOf = (queryText, expected) => {
@@ -111,46 +115,47 @@ test('musicindex ADR 0020 R-WORD-1: the module gives each label of the case file
   }
 });
 
-test('musicindex ADR 0052 R-QUERY-7: the module gives the field table of the case file', () => {
+test('musicindex ADR 0118 R-QUERY-7: the module gives the field table of the case file', () => {
   assert.deepEqual(
     JSON.parse(JSON.stringify(fieldTable)),
     fieldTableCases,
-    'musicindex ADR 0052 R-QUERY-7: correct fieldTable, or change the case with the ADR that owns the rule.',
+    'musicindex ADR 0118 R-QUERY-7: correct fieldTable, or change the case with the ADR that owns the rule.',
   );
 });
 
-test('musicindex ADR 0058 R-QUERY-12: the module gives each quote case', () => {
+test('musicindex ADR 0118 R-QUERY-11: the module gives each quote case', () => {
   assert.ok(quoteCases.length > 0);
   for (const { text, value } of quoteCases) {
     assert.equal(
       quoteFieldValue(text),
       value,
-      `musicindex ADR 0058 R-QUERY-12: quoteFieldValue(${JSON.stringify(text)}) must give ${JSON.stringify(value)}. Correct quoteFieldValue.`,
+      `musicindex ADR 0118 R-QUERY-11: quoteFieldValue(${JSON.stringify(text)}) must give ${JSON.stringify(value)}. Correct quoteFieldValue.`,
     );
   }
 });
 
-test('musicindex ADR 0058 R-QUERY-11: a placeholder is the quoted value of its example', () => {
+test('musicindex ADR 0118 R-QUERY-11: a placeholder is the quoted value of its example', () => {
   for (const row of fieldTable.filter((entry) => entry.placeholder !== null)) {
     assert.equal(
       row.example,
       row.token + quoteFieldValue(row.placeholder),
-      `musicindex ADR 0058 R-QUERY-11: the example of ${row.token} must be the token and the quoted placeholder. Correct the row.`,
+      `musicindex ADR 0118 R-QUERY-11: the example of ${row.token} must be the token and the quoted placeholder. Correct the row.`,
     );
   }
 });
 
-test('musicindex ADR 0052 R-QUERY-7: the module gives each cursor case', () => {
+test('musicindex ADR 0118 R-QUERY-7: the module gives each cursor case', () => {
   assert.ok(cursorCases.length > 0);
   const queryText = createQueryText();
   for (const expected of cursorCases) {
     const { text, before, library } = expected;
     assert.ok(text.startsWith(before));
-    const result = queryText.fieldListRows(text, before.length, library);
+    const result = queryText.fieldListRows(text, before.length, library, optionsOf(expected));
     const actual = {
       text,
       before,
       library,
+      ...(expected.options === undefined ? {} : { options: expected.options }),
       edit: result.edit === null
         ? null
         : { before: text.slice(0, result.edit.start), text: text.slice(result.edit.start, result.edit.end) },
@@ -161,12 +166,12 @@ test('musicindex ADR 0052 R-QUERY-7: the module gives each cursor case', () => {
     assert.deepEqual(
       actual,
       expected,
-      `musicindex ADR 0052 R-QUERY-7: ${JSON.stringify({ text, before, library })}. Correct fieldListRows.`,
+      `musicindex ADR 0118 R-QUERY-7: ${JSON.stringify({ text, before, library })}. Correct fieldListRows.`,
     );
   }
 });
 
-test('musicindex ADR 0052 R-QUERY-8: the module gives each note case', () => {
+test('musicindex ADR 0118 R-QUERY-8: the module gives each note case', () => {
   assert.ok(noteCases.length > 0);
   const queryText = createQueryText();
   for (const expected of noteCases) {
@@ -176,12 +181,12 @@ test('musicindex ADR 0052 R-QUERY-8: the module gives each note case', () => {
     assert.deepEqual(
       queryText.searchNote(terms, queryText.plan(terms, options), library, options),
       note,
-      `musicindex ADR 0052 R-QUERY-8: ${JSON.stringify({ text, library, options })}. Correct searchNote.`,
+      `musicindex ADR 0118 R-QUERY-8: ${JSON.stringify({ text, library, options })}. Correct searchNote.`,
     );
   }
 });
 
-test('musicindex ADR 0052 R-QUERY-8: the module gives each scope note case', () => {
+test('musicindex ADR 0118 R-QUERY-8: the module gives each scope note case', () => {
   assert.ok(scopeNoteCases.length > 0);
   const queryText = createQueryText();
   for (const expected of scopeNoteCases) {
@@ -191,7 +196,7 @@ test('musicindex ADR 0052 R-QUERY-8: the module gives each scope note case', () 
     assert.deepEqual(
       queryText.scopeNote(terms, queryText.plan(terms, options), entity),
       note,
-      `musicindex ADR 0052 R-QUERY-8: ${JSON.stringify({ text, entity, options })}. Correct scopeNote.`,
+      `musicindex ADR 0118 R-QUERY-8: ${JSON.stringify({ text, entity, options })}. Correct scopeNote.`,
     );
   }
 });
@@ -262,6 +267,66 @@ test('musicindex ADR 0049 R-QUERY-6: each set of kinds gives its request', () =>
   assert.deepEqual(kindPairs(['album', 'ep', 'single']), pairs('min_tracks', '1'));
   assert.deepEqual(kindPairs(['ep', 'single']), pairs('tracks', '1'));
   assert.deepEqual(kindPairs(['ep', 'album']), pairs('min_tracks', '2'));
+  // The plan gives `playlist` its `medium` (musicindex ADR 0118 R-QUERY-22).
+  assert.equal(kindPairs(['playlist']), null);
+  assert.deepEqual(kindPairs(['playlist', 'single']), pairs('tracks', '1'));
+});
+
+test('musicindex ADR 0118 R-QUERY-21: the module gives the examples of the case file', () => {
+  assert.deepEqual(
+    [...exampleQueryList],
+    exampleQueries,
+    'musicindex ADR 0118 R-QUERY-21 item 4: change exampleQueryList and the case file together.',
+  );
+  assert.equal(exampleCases.length, 8);
+  const queryText = createQueryText();
+  for (const expected of exampleCases) {
+    assert.deepEqual(
+      queryText.exampleQueries(optionsOf(expected)),
+      expected.examples,
+      `musicindex ADR 0118 R-QUERY-21 item 7: the examples for ${JSON.stringify(expected.options)}. Correct exampleQueries.`,
+    );
+  }
+});
+
+// Each set of the plan options, as the module reads them.
+const eachOptionSet = () => [0, 1, 2, 3, 4, 5, 6, 7].map((bits) => ({
+  sendExclusionsOnly: (bits & 1) !== 0,
+  searchMedium: (bits & 2) !== 0,
+  searchRole: (bits & 4) !== 0,
+}));
+
+test('musicindex ADR 0118 R-QUERY-21 items 5, 7 and 8: each example is a correct Index query', () => {
+  const queryText = createQueryText();
+  const canExclude = ['artist:', 'title:', 'release:', 'host:'];
+  for (const text of exampleQueryList) {
+    const terms = queryText.parse(text);
+    assert.ok(
+      terms.every((term) => term.kind !== 'field' || term.state === 'valid'),
+      `musicindex ADR 0118 R-QUERY-21 item 5: ${text} has a field error. Change exampleQueryList.`,
+    );
+    assert.equal(
+      queryText.scope(terms),
+      'everything',
+      `musicindex ADR 0118 R-QUERY-21 item 8: ${text} has a Library field or in:. Change exampleQueryList.`,
+    );
+    assert.ok(
+      terms.every((term) => !term.excluded || term.kind !== 'field' || canExclude.includes(term.field)),
+      `musicindex ADR 0118 R-QUERY-21 item 5: ${text} has a - before a field that the Index cannot exclude. Change exampleQueryList.`,
+    );
+  }
+  for (const options of eachOptionSet()) {
+    const given = queryText.exampleQueries(options);
+    for (const text of exampleQueryList) {
+      const sends = queryText.plan(queryText.parse(text), options).skip === undefined;
+      assert.equal(
+        given.includes(text),
+        sends,
+        `musicindex ADR 0118 R-QUERY-21 item 7: ${text} with ${JSON.stringify(options)}. Correct exampleQueries.`,
+      );
+    }
+  }
+  assert.ok(queryText.exampleQueries({}).length > 0);
 });
 
 // A count from 1 is in the range of a request when the label of that count is one of

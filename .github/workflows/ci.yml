@@ -41,7 +41,8 @@ jobs:
       - run: ffi/tests/swift/run.sh
   wasm-js:
     # musicindex ADR 0117 R-CORE-5 item 2: the JavaScript binding of
-    # musicindex-wasm runs value/cases/amounts.json in Node.js 22. The
+    # musicindex-wasm runs value/cases/amounts.json and the example_cases of
+    # search/cases/query-text-cases.json in Node.js 22. The
     # wasm-bindgen-cli version is the version of the wasm-bindgen crate in
     # wasm/Cargo.toml.
     runs-on: ubuntu-latest
@@ -59,4 +60,4 @@ jobs:
           node-version: 22
       - run: cargo install wasm-bindgen-cli --version 0.2.129 --locked
       - run: wasm/tests/run.sh
-      - run: node --test wasm/tests/value_cases.test.mjs
+      - run: node --test wasm/tests/value_cases.test.mjs wasm/tests/search_cases.test.mjs

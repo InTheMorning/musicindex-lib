@@ -40,7 +40,7 @@ impl SearchNote {
 }
 
 /// The note of `query` and its `plan` with the default [`PlanOptions`], or `None`
-/// when the Index part has no note (musicindex ADR 0052 R-QUERY-8).
+/// when the Index part has no note (musicindex ADR 0118 R-QUERY-8).
 #[must_use]
 pub fn search_note(
     query: &SearchQuery,
@@ -51,7 +51,7 @@ pub fn search_note(
 }
 
 /// The note of `query` and its `plan`, or `None` when the Index part has no note
-/// (musicindex ADR 0052 R-QUERY-8). `options` are the options of the plan.
+/// (musicindex ADR 0118 R-QUERY-8). `options` are the options of the plan.
 ///
 /// The first field error in text order comes first. With [`Library::Present`], a
 /// query for the Library only has no note, because the Library rows show. A plan
@@ -89,6 +89,11 @@ pub fn search_note_with(
             terms.note_title(),
             "Remove the - from the field.",
         )),
+        // The words of musicindex ADR 0118 R-QUERY-23 item 5.
+        IndexSkip::RoleUnavailable => Some(SearchNote::new(
+            "Music Index cannot search role: yet",
+            "Remove the field to search Music Index.",
+        )),
         // A term that can run, with no request: the `kind:` values send none.
         IndexSkip::NoIndexPart if query.has_runnable_content_with(options) => Some(
             SearchNote::new("No results", "Music Index has no rows for these fields."),
@@ -97,12 +102,13 @@ pub fn search_note_with(
     }
 }
 
-/// The note of a scope that gets no request, or `None` (musicindex ADR 0052
+/// The note of a scope that gets no request, or `None` (musicindex ADR 0118
 /// R-QUERY-8).
 ///
 /// The note names each field that `entity` does not take. It shows only when the
 /// plan sends a request and `entity` gets none, so an app gives [`search_note`]
-/// first. A track takes each filter, so it never gets this note. When no positive
+/// first. A track gets this note only for `kind:playlist` (musicindex ADR 0118
+/// R-QUERY-22 item 2). When no positive
 /// field is the cause, the note names each excluded field that `entity` drops
 /// (musicindex ADR 0112 R-QUERY-18 item 5).
 #[must_use]
@@ -129,7 +135,7 @@ pub fn scope_note(
     let scope = match entity {
         IndexEntity::Publisher => "artists and labels",
         IndexEntity::Feed => "releases",
-        IndexEntity::Track => return None,
+        IndexEntity::Track => "tracks",
     };
     Some(SearchNote::new(
         format!("{} {verb} not apply to {scope}", token_list(&tokens)),
