@@ -23,7 +23,7 @@ the case file and the two binding crates.
   playlist, because a playlist has `episode_count` 0 (Stophammer ADR 0100 item 9). Thus `kind:album,playlist` and
   `kind:single,playlist` give the skip `no_index_part` and the note "No results".
 - Operator choice (R-QUERY-22, continued): `ep` has no request, so
-  `kind:ep,playlist` with `search_medium` gives the playlist request. Without `search_medium`, each `kind:` with
+  `kind:ep,playlist love` with `search_medium` gives the playlist request. Without `search_medium`, each `kind:` with
   `playlist` and no other kind that has a request gives `no_index_part`. Two terms such as `kind:playlist kind:single`
   have no kind in common, so they give `no_index_part`.
 - Operator choice (note words, proposed in the case file): a plan with `role:` gives the note "Music Index cannot
@@ -79,7 +79,7 @@ Mechanical, proved by `cargo test -p musicindex-search`, `deno test -A search/te
    and each other example does not.
 3. R-QUERY-21 item 5: each example has no field error, has the scope Everything, and has a `-` only before a field
    that the Index can exclude.
-4. R-QUERY-22: `kind:playlist` with `search_medium` gives only the feed request with `medium=musicL`. Without the
+4. R-QUERY-22: `kind:playlist love` with `search_medium` gives only the feed request with `medium=musicL`. Without the
    option, it gives `no_index_part`.
 5. R-QUERY-23 item 5: without `search_role`, the field list has no `role:` row, and `role:` gives the note of
    `role_unavailable`.
@@ -91,3 +91,23 @@ Mechanical, proved only in CI by the job `wasm-js`:
    machine has no `wasm32-unknown-unknown` target and no `wasm-bindgen-cli`, so this check is open until CI runs.
 
 Visual: none. Each app owns the visual checks of ADR 0118.
+
+## Correction Of 2026-12-05: `kind:playlist` Needs A Positive Term
+
+The website found this defect in commit 7236f32 with the live node. With `search_medium`, the plan of
+`kind:playlist` alone sent `GET /v1/search?medium=musicL` with no `q`. The node gave `400` with
+`missing_positive_term`. `medium` is not a positive term and not an exclusion (Stophammer ADR 0100 item 9 and
+ADR 0123 §1). Thus the plan was incorrect, and the node was correct.
+
+- `medium=musicL` is not a positive term in the plan. `kind:playlist` and `kind:ep,playlist` with no word and no
+  positive filter give the skip `no_index_part` and the note "Music Index needs a word or a field to search for".
+- The example `kind:playlist` is now `kind:playlist after:2025-01-01`. It has a positive filter, and it names no
+  artist, release, track or playlist.
+- A test of the crate checks each request of the case file against the node rule of ADR 0123 §1. A test of the
+  crate and a test of the module check each example request with each set of plan options. Before the
+  correction, the case file test found only the two `kind:playlist` requests.
+
+Mechanical, proved by `cargo test -p musicindex-search` and the module test:
+
+8. Each request of the case file and each example request has a word, a positive filter, or an exclusion with
+   `send_exclusions_only`.

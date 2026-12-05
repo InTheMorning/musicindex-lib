@@ -14218,17 +14218,7 @@
         "search_medium": true
       },
       "plan": {
-        "feed": {
-          "params": [
-            [
-              "medium",
-              "musicL"
-            ]
-          ],
-          "q": null
-        },
-        "publisher": null,
-        "track": null
+        "skip": "no_index_part"
       },
       "runnable": true,
       "scope": "everything",
@@ -14283,17 +14273,7 @@
         "search_medium": true
       },
       "plan": {
-        "feed": {
-          "params": [
-            [
-              "medium",
-              "musicL"
-            ]
-          ],
-          "q": null
-        },
-        "publisher": null,
-        "track": null
+        "skip": "no_index_part"
       },
       "runnable": true,
       "scope": "everything",
@@ -14667,6 +14647,182 @@
         }
       ],
       "text": "role:lab"
+    },
+    {
+      "index_q": "love",
+      "options": {
+        "search_medium": true
+      },
+      "plan": {
+        "feed": {
+          "params": [
+            [
+              "medium",
+              "musicL"
+            ]
+          ],
+          "q": "love"
+        },
+        "publisher": null,
+        "track": null
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "error": null,
+          "excluded": false,
+          "field": "kind:",
+          "kind": "field",
+          "raw": "kind:playlist",
+          "state": "valid",
+          "value": {
+            "kinds": [
+              "playlist"
+            ]
+          }
+        },
+        {
+          "excluded": false,
+          "kind": "word",
+          "raw": "love",
+          "text": "love"
+        }
+      ],
+      "text": "kind:playlist love"
+    },
+    {
+      "index_q": null,
+      "options": {
+        "search_medium": true
+      },
+      "plan": {
+        "feed": {
+          "params": [
+            [
+              "after",
+              "2025-01-01"
+            ],
+            [
+              "medium",
+              "musicL"
+            ]
+          ],
+          "q": null
+        },
+        "publisher": null,
+        "track": null
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "error": null,
+          "excluded": false,
+          "field": "kind:",
+          "kind": "field",
+          "raw": "kind:playlist",
+          "state": "valid",
+          "value": {
+            "kinds": [
+              "playlist"
+            ]
+          }
+        },
+        {
+          "error": null,
+          "excluded": false,
+          "field": "after:",
+          "kind": "field",
+          "raw": "after:2025-01-01",
+          "state": "valid",
+          "value": {
+            "first_day": "2025-01-01",
+            "last_day": "2025-01-01"
+          }
+        }
+      ],
+      "text": "kind:playlist after:2025-01-01"
+    },
+    {
+      "index_q": null,
+      "plan": {
+        "skip": "no_index_part"
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "error": null,
+          "excluded": false,
+          "field": "kind:",
+          "kind": "field",
+          "raw": "kind:playlist",
+          "state": "valid",
+          "value": {
+            "kinds": [
+              "playlist"
+            ]
+          }
+        },
+        {
+          "error": null,
+          "excluded": false,
+          "field": "after:",
+          "kind": "field",
+          "raw": "after:2025-01-01",
+          "state": "valid",
+          "value": {
+            "first_day": "2025-01-01",
+            "last_day": "2025-01-01"
+          }
+        }
+      ],
+      "text": "kind:playlist after:2025-01-01"
+    },
+    {
+      "index_q": "love",
+      "options": {
+        "search_medium": true
+      },
+      "plan": {
+        "feed": {
+          "params": [
+            [
+              "medium",
+              "musicL"
+            ]
+          ],
+          "q": "love"
+        },
+        "publisher": null,
+        "track": null
+      },
+      "runnable": true,
+      "scope": "everything",
+      "terms": [
+        {
+          "error": null,
+          "excluded": false,
+          "field": "kind:",
+          "kind": "field",
+          "raw": "kind:ep,playlist",
+          "state": "valid",
+          "value": {
+            "kinds": [
+              "ep",
+              "playlist"
+            ]
+          }
+        },
+        {
+          "excluded": false,
+          "kind": "word",
+          "raw": "love",
+          "text": "love"
+        }
+      ],
+      "text": "kind:ep,playlist love"
     }
   ],
   "cursor_cases": [
@@ -16097,7 +16253,7 @@
         "kind:single after:2026-01-01",
         "kind:album -host:wavlake.com",
         "duration:3m..5m -title:remix",
-        "kind:playlist"
+        "kind:playlist after:2025-01-01"
       ],
       "options": {
         "search_medium": true,
@@ -16110,7 +16266,7 @@
         "kind:single after:2026-01-01",
         "kind:album -host:wavlake.com",
         "duration:3m..5m -title:remix",
-        "kind:playlist"
+        "kind:playlist after:2025-01-01"
       ],
       "options": {
         "search_medium": true,
@@ -16147,7 +16303,7 @@
         "kind:single after:2026-01-01",
         "kind:album -host:wavlake.com",
         "duration:3m..5m -title:remix",
-        "kind:playlist"
+        "kind:playlist after:2025-01-01"
       ],
       "options": {
         "search_medium": true,
@@ -16160,7 +16316,7 @@
         "kind:single after:2026-01-01",
         "kind:album -host:wavlake.com",
         "duration:3m..5m -title:remix",
-        "kind:playlist"
+        "kind:playlist after:2025-01-01"
       ],
       "options": {
         "search_medium": true,
@@ -16173,7 +16329,7 @@
     "kind:single after:2026-01-01",
     "kind:album -host:wavlake.com",
     "duration:3m..5m -title:remix",
-    "kind:playlist",
+    "kind:playlist after:2025-01-01",
     "role:label"
   ],
   "field_table": [
@@ -17159,7 +17315,10 @@
     },
     {
       "library": "absent",
-      "note": null,
+      "note": {
+        "text": "Add a word, a phrase or a field.",
+        "title": "Music Index needs a word or a field to search for"
+      },
       "options": {
         "search_medium": true
       },
@@ -17227,6 +17386,44 @@
         "search_role": true
       },
       "text": "-role:curator haleen"
+    },
+    {
+      "library": "absent",
+      "note": null,
+      "options": {
+        "search_medium": true
+      },
+      "text": "kind:playlist love"
+    },
+    {
+      "library": "absent",
+      "note": {
+        "text": "Add a word, a phrase or a field.",
+        "title": "Music Index needs a word or a field to search for"
+      },
+      "options": {
+        "search_medium": true
+      },
+      "text": "kind:ep,playlist"
+    },
+    {
+      "library": "absent",
+      "note": {
+        "text": "Add a word, a phrase or a field.",
+        "title": "Music Index needs a word or a field to search for"
+      },
+      "options": {
+        "search_medium": true
+      },
+      "text": "kind:playlist -title:remix"
+    },
+    {
+      "library": "absent",
+      "note": null,
+      "options": {
+        "search_medium": true
+      },
+      "text": "kind:playlist after:2025-01-01"
     }
   ],
   "order_cases": [
@@ -17917,7 +18114,7 @@
       "options": {
         "search_medium": true
       },
-      "text": "kind:playlist"
+      "text": "kind:playlist love"
     },
     {
       "entity": "track",
@@ -17928,7 +18125,7 @@
       "options": {
         "search_medium": true
       },
-      "text": "kind:playlist"
+      "text": "kind:playlist love"
     },
     {
       "entity": "publisher",
@@ -17939,7 +18136,7 @@
       "options": {
         "search_medium": true
       },
-      "text": "kind:playlist"
+      "text": "kind:playlist love"
     },
     {
       "entity": "track",

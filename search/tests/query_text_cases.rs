@@ -326,7 +326,7 @@ fn value_kind_word(kind: FieldValueKind) -> &'static str {
 }
 
 #[test]
-fn adr_0052_r_query_7_the_crate_gives_the_field_table_of_the_case_file() {
+fn adr_0118_r_query_7_the_crate_gives_the_field_table_of_the_case_file() {
     let table: Vec<Value> = QUERY_FIELDS
         .iter()
         .map(|info| {
@@ -357,7 +357,7 @@ fn adr_0052_r_query_7_the_crate_gives_the_field_table_of_the_case_file() {
 }
 
 #[test]
-fn adr_0052_r_query_7_the_crate_gives_each_cursor_case() {
+fn adr_0118_r_query_7_the_crate_gives_each_cursor_case() {
     let file = case_file();
     let cases = file["cursor_cases"]
         .as_array()
@@ -400,7 +400,7 @@ fn adr_0052_r_query_7_the_crate_gives_each_cursor_case() {
 }
 
 #[test]
-fn adr_0052_r_query_8_the_crate_gives_each_note_case() {
+fn adr_0118_r_query_8_the_crate_gives_each_note_case() {
     let file = case_file();
     let cases = file["note_cases"]
         .as_array()
@@ -423,7 +423,7 @@ fn adr_0052_r_query_8_the_crate_gives_each_note_case() {
 }
 
 #[test]
-fn adr_0052_r_query_8_the_crate_gives_each_scope_note_case() {
+fn adr_0118_r_query_8_the_crate_gives_each_scope_note_case() {
     let file = case_file();
     let cases = file["scope_note_cases"]
         .as_array()
@@ -453,7 +453,7 @@ fn adr_0052_r_query_8_the_crate_gives_each_scope_note_case() {
 /// The example of a field with a placeholder is the token and the quoted
 /// placeholder, so the range that an app selects is always correct.
 #[test]
-fn adr_0058_r_query_11_a_placeholder_is_the_quoted_value_of_its_example() {
+fn adr_0118_r_query_11_a_placeholder_is_the_quoted_value_of_its_example() {
     for info in &QUERY_FIELDS {
         if let Some(placeholder) = info.placeholder {
             assert_eq!(
@@ -468,7 +468,7 @@ fn adr_0058_r_query_11_a_placeholder_is_the_quoted_value_of_its_example() {
 }
 
 #[test]
-fn adr_0058_r_query_12_the_crate_gives_each_quote_case() {
+fn adr_0118_r_query_11_the_crate_gives_each_quote_case() {
     let file = case_file();
     let cases = file["quote_cases"]
         .as_array()
@@ -547,4 +547,55 @@ fn adr_0118_r_query_21_the_crate_gives_the_examples_of_the_case_file() {
             case["options"]
         );
     }
+}
+
+/// Stophammer ADR 0123 §1: the node runs a request only with a word, a positive
+/// filter, or an exclusion. `medium` is none of them. A request with only
+/// exclusions is in the file only for a case with `send_exclusions_only`. The
+/// crate and the module give each plan of the file, so this check covers both.
+#[test]
+fn stophammer_adr_0123_each_request_of_the_case_file_has_a_positive_term() {
+    let positive = [
+        "artist",
+        "title",
+        "release",
+        "host",
+        "kind",
+        "tracks",
+        "min_tracks",
+        "max_tracks",
+        "after",
+        "before",
+        "min_duration",
+        "max_duration",
+    ];
+    let file = case_file();
+    let mut differences = Vec::new();
+    for case in file["cases"].as_array().expect("the file has cases") {
+        let exclusions = options_of(case).send_exclusions_only;
+        for entity in ["feed", "track", "publisher"] {
+            let request = &case["plan"][entity];
+            if request.is_null() {
+                continue;
+            }
+            let names: Vec<&str> = request["params"]
+                .as_array()
+                .expect("a request has params")
+                .iter()
+                .map(|pair| pair[0].as_str().expect("a param has a name"))
+                .collect();
+            let takes = !request["q"].is_null()
+                || names.iter().any(|name| positive.contains(name))
+                || (exclusions && names.iter().any(|name| name.starts_with("not_")));
+            if !takes {
+                differences.push(format!("{entity} request of {}", case["text"]));
+            }
+        }
+    }
+    assert!(
+        differences.is_empty(),
+        "Stophammer ADR 0123 §1: these requests have no word, no positive filter and no \
+         exclusion, so the node gives missing_positive_term. Correct the plan so that it gives \
+         a skip, and change the case: {differences:#?}"
+    );
 }

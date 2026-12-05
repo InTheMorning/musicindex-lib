@@ -329,6 +329,34 @@ test('musicindex ADR 0118 R-QUERY-21 items 5, 7 and 8: each example is a correct
   assert.ok(queryText.exampleQueries({}).length > 0);
 });
 
+// Stophammer ADR 0123 section 1: the node runs a request only with a word, a
+// positive filter, or an exclusion. `medium` is none of them. The node runs a
+// request with only exclusions only when the app sends one (`sendExclusionsOnly`).
+test('Stophammer ADR 0123 section 1: each example request has a positive term', () => {
+  const queryText = createQueryText();
+  const positive = ['artist', 'title', 'release', 'host', 'kind', 'tracks', 'min_tracks', 'max_tracks', 'after',
+    'before', 'min_duration', 'max_duration'];
+  for (const options of eachOptionSet()) {
+    for (const text of queryText.exampleQueries(options)) {
+      const queryPlan = queryText.plan(queryText.parse(text), options);
+      for (const entity of ['feed', 'track', 'publisher']) {
+        const request = queryPlan[entity];
+        if (request === null) continue;
+        const names = request.params.map(([name]) => name);
+        const takes = request.q !== null
+          || names.some((name) => positive.includes(name))
+          || (options.sendExclusionsOnly && names.some((name) => name.startsWith('not_')));
+        assert.ok(
+          takes,
+          `Stophammer ADR 0123 section 1: the ${entity} request of ${text} with ${JSON.stringify(options)} has no `
+            + 'word, no positive filter and no exclusion, so the node gives missing_positive_term. Correct hasPositive '
+            + 'or the example in exampleQueryList.',
+        );
+      }
+    }
+  }
+});
+
 // A count from 1 is in the range of a request when the label of that count is one of
 // its kinds. A count of zero is the known difference of R-QUERY-6 item 1.
 test('musicindex ADR 0049 R-QUERY-6: the label and the request agree', () => {

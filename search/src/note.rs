@@ -1,5 +1,5 @@
 //! The words of a note for a text that sends no Index request (musicindex ADR
-//! 0052 R-QUERY-8).
+//! 0118 R-QUERY-8).
 //!
 //! Each app shows these words, and it writes no words of its own for these
 //! causes. An app with a Library adds one sentence about its Library rows.
@@ -95,9 +95,17 @@ pub fn search_note_with(
             "Remove the field to search Music Index.",
         )),
         // A term that can run, with no request: the `kind:` values send none.
-        IndexSkip::NoIndexPart if query.has_runnable_content_with(options) => Some(
-            SearchNote::new("No results", "Music Index has no rows for these fields."),
-        ),
+        // `kind:playlist` alone has a request form with no positive term, so it
+        // needs a word (Stophammer ADR 0123 §1).
+        IndexSkip::NoIndexPart
+            if query.has_runnable_content_with(options)
+                && !crate::plan::playlists_need_a_word(query, options) =>
+        {
+            Some(SearchNote::new(
+                "No results",
+                "Music Index has no rows for these fields.",
+            ))
+        }
         IndexSkip::ExclusionsOnly | IndexSkip::NoIndexPart => Some(SearchNote::needs_a_word()),
     }
 }

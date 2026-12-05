@@ -220,6 +220,21 @@ pub struct IndexFilters {
     pub medium: FeedMedium,
 }
 
+/// `true` when `kind:playlist` with [`PlanOptions::search_medium`] gives
+/// `medium=musicL`, and the query has no word and no positive filter. The node
+/// gives `missing_positive_term` for such a request, because `medium` is not a
+/// positive term (Stophammer ADR 0123 §1). The plan gives a skip, and the
+/// query needs a word.
+pub(crate) fn playlists_need_a_word(query: &SearchQuery, options: PlanOptions) -> bool {
+    let Some(mut filters) = IndexFilters::from_query(query) else {
+        return false;
+    };
+    let Some(medium) = FeedMedium::take_playlist(&mut filters.kinds, options) else {
+        return false;
+    };
+    medium == FeedMedium::Playlists && query.index_q().is_none() && !filters.has_positive_field()
+}
+
 /// The `medium` of a feed request (Stophammer ADR 0100 item 9).
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum FeedMedium {
@@ -231,7 +246,9 @@ pub enum FeedMedium {
     /// request is sent.
     MusicAndPlaylists,
     /// `medium=musicL`: only the playlists, for `kind:playlist` (musicindex ADR
-    /// 0118 R-QUERY-22 item 2). It is a positive term.
+    /// 0118 R-QUERY-22 item 2). It is not a positive term, so the request also
+    /// needs a word, a positive filter or an exclusion (Stophammer ADR 0123
+    /// §1).
     Playlists,
 }
 
@@ -385,7 +402,6 @@ impl IndexFilters {
             || self.before.is_some()
             || self.has_duration()
             || self.host.is_some()
-            || self.medium == FeedMedium::Playlists
     }
 
     /// `true` when a `not_` filter has a value.

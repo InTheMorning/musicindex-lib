@@ -45,7 +45,9 @@ request also has `medium=music,musicL`, so a feed search also finds the playlist
 ADR 0100 item 9, musicindex ADR 0085 R-SCOPE-1 item 2). A track or publisher request gets no
 `medium`, because the node gives `400` for it. The type `FeedMedium` holds the value.
 `kind:playlist` gives only the feed request with `medium=musicL` (musicindex ADR 0118
-R-QUERY-22). With no option, `kind:playlist` sends no request. `kind:playlist` with
+R-QUERY-22). `medium` is not a positive term, so `kind:playlist` also needs a word, a positive
+filter or an exclusion (Stophammer ADR 0123 §1). Alone, it gives the note that asks for a
+word. With no option, `kind:playlist` sends no request. `kind:playlist` with
 `album` or `single` also sends no request. The track count filter removes each playlist
 ([search task 001](docs/tasks/search-task-001.md)). The website adds `medium` in its page at
 this time, and its copy of the module does not have the option.

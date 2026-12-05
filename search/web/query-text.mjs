@@ -66,7 +66,7 @@ export const fieldTable = Object.freeze([
 ].map((row) => Object.freeze({ ...row, fixed_values: Object.freeze(row.fixed_values.map(Object.freeze)) })));
 
 // The text of a value for a query, with quotes when it needs them (musicindex ADR
-// 0058 R-QUERY-12). A value with white space or a double quote gets double quotes.
+// 0118 R-QUERY-11). A value with white space or a double quote gets double quotes.
 // A backslash goes before each double quote and each backslash inside. Other text
 // does not change. The crate has the same function.
 export const quoteFieldValue = (text) => {
@@ -201,7 +201,7 @@ export const exampleQueryList = Object.freeze([
   'kind:single after:2026-01-01',
   'kind:album -host:wavlake.com',
   'duration:3m..5m -title:remix',
-  'kind:playlist',
+  'kind:playlist after:2025-01-01',
   'role:label',
 ]);
 
@@ -702,6 +702,17 @@ export function createQueryText(overrides = {}) {
     return 'musicL';
   };
 
+  // `true` when `kind:playlist` with `searchMedium` gives `medium=musicL`, and the
+  // terms have no word and no positive filter. The node gives
+  // `missing_positive_term` for such a request, because `medium` is not a positive
+  // term (Stophammer ADR 0123 section 1). The plan gives a skip, and the query needs
+  // a word.
+  const playlistsNeedAWord = (terms, options) => {
+    const filters = filtersOf(terms);
+    if (filters === null) return false;
+    return mediumOf(filters, options) === 'musicL' && indexQ(terms) === null && !hasPositive(filters);
+  };
+
   // `true` when the filters find only the playlists, before or after mediumOf.
   const playlistsOnly = (filters) => filters.medium === 'musicL' || filters.kinds.includes('playlist');
 
@@ -714,8 +725,7 @@ export function createQueryText(overrides = {}) {
     || filters.after !== null
     || filters.before !== null
     || hasDuration(filters)
-    || filters.host !== null
-    || filters.medium === 'musicL';
+    || filters.host !== null;
 
   const hasExclusion = (filters) => filters.not_artist.length > 0
     || filters.not_title.length > 0
@@ -982,7 +992,9 @@ export function createQueryText(overrides = {}) {
         return note('Music Index cannot search role: yet', 'Remove the field to search Music Index.');
       case 'no_index_part':
         // A term that can run, with no request: the `kind:` values send none.
-        return runnable(terms, options) ? note('No results', 'Music Index has no rows for these fields.') : NEEDS_A_WORD;
+        // `kind:playlist` alone has a request form with no positive term, so it
+        // needs a word (Stophammer ADR 0123 section 1).
+        return runnable(terms, options) && !playlistsNeedAWord(terms, options) ? note('No results', 'Music Index has no rows for these fields.') : NEEDS_A_WORD;
       default:
         return NEEDS_A_WORD;
     }

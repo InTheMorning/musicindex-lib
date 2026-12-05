@@ -16,7 +16,7 @@ pub const EXAMPLE_QUERIES: [&str; 5] = [
     "kind:single after:2026-01-01",
     "kind:album -host:wavlake.com",
     "duration:3m..5m -title:remix",
-    "kind:playlist",
+    "kind:playlist after:2025-01-01",
     "role:label",
 ];
 
@@ -38,7 +38,9 @@ pub fn example_queries(options: PlanOptions) -> Vec<&'static str> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::plan::IndexEntity;
     use crate::query::QueryScope;
+    use crate::request::index_filter_pairs;
 
     /// Each set of the plan options.
     fn each_option_set() -> Vec<PlanOptions> {
@@ -76,6 +78,58 @@ mod tests {
             "musicindex ADR 0118 R-QUERY-21: a node with no capability must get examples. Add \
              an example that sends a request with the default options to EXAMPLE_QUERIES."
         );
+    }
+
+    /// Stophammer ADR 0123 §1: the node runs a request only with a word, a
+    /// positive filter, or an exclusion. `medium` is none of them. The node runs
+    /// a request with only exclusions only when the app sends one
+    /// (`send_exclusions_only`).
+    #[test]
+    fn stophammer_adr_0123_each_example_request_has_a_positive_term() {
+        let positive = [
+            "artist",
+            "title",
+            "release",
+            "host",
+            "kind",
+            "tracks",
+            "min_tracks",
+            "max_tracks",
+            "after",
+            "before",
+            "min_duration",
+            "max_duration",
+        ];
+        for options in each_option_set() {
+            for text in example_queries(options) {
+                let IndexSearchPlan::Send(request) =
+                    IndexSearchPlan::for_query_with(&SearchQuery::parse(text), options)
+                else {
+                    panic!("{text:?} is an example, so its plan sends a request");
+                };
+                for entity in [
+                    IndexEntity::Feed,
+                    IndexEntity::Track,
+                    IndexEntity::Publisher,
+                ] {
+                    let Some(request) = request.for_entity(entity) else {
+                        continue;
+                    };
+                    let pairs = index_filter_pairs(&request.filters);
+                    let takes = request.q.is_some()
+                        || pairs.iter().any(|(name, _)| positive.contains(name))
+                        || (options.send_exclusions_only
+                            && pairs.iter().any(|(name, _)| name.starts_with("not_")));
+                    assert!(
+                        takes,
+                        "Stophammer ADR 0123 §1: the {entity:?} request of {text:?} with \
+                         {options:?} has no word, no positive filter and no exclusion, so the \
+                         node gives missing_positive_term. Correct IndexFilters::has_positive_field \
+                         or the example in EXAMPLE_QUERIES."
+                    );
+                }
+            }
+        }
     }
 
     /// R-QUERY-21 items 5 and 8: an example is a correct query with no Library
