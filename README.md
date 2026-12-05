@@ -18,3 +18,10 @@ Each folder holds one subject:
 `AGENTS.md` gives the decision record of each folder and the apps that use it. The shared
 brand files, fonts, icons and tokens are in
 [musicindex-assets](https://github.com/InTheMorning/musicindex-assets).
+
+## License
+
+The license of the code is the GNU Affero General Public License version 3 only, in `LICENSE`.
+`LICENSE-EXCEPTION` adds a permission in agreement with section 7 of that license. It lets a
+person convey the code through an app store, if the source is also public. musicindex
+ADR 0115 owns this permission.

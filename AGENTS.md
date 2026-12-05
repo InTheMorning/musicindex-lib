@@ -190,6 +190,15 @@ The orchestrator session decided this item on 2026-11-08, and no ADR states it:
 - An app that merges its rows with node rows by name calls `name_order::check_vectors`
   in one of its own tests. Its toolchain and its lock file then run the vectors.
 
+## License
+
+The code is AGPL-3.0-only (`LICENSE`), with the app store permission in
+`LICENSE-EXCEPTION`. musicindex ADR 0115 owns the permission and its text. Each
+`Cargo.toml` gives `AGPL-3.0-only WITH AdditionRef-musicindex-app-store-permission`,
+because SPDX has no identifier for this permission. Do not change the text of
+`LICENSE-EXCEPTION`. Before you move code from a different author into this
+repository, obey musicindex ADR 0115 R-LICENSE-4.
+
 ## Working Rules
 
 These rules are advisory. The `project-baseline` skill owns them.
