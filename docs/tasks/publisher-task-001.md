@@ -45,13 +45,17 @@ each difference on 2026-12-05 from the records:
 - Operator choice (the orchestrator selected it): A to Z sorts by the order key of `musicindex-search` (Stophammer
   ADR 0090 §2), then by the GUID.
 
-Open, proposed by this session on 2026-12-05 and not yet answered by the orchestrator:
+The orchestrator accepted the four proposals of this session on 2026-12-05:
 
-- Each agreed role value and each link role is read as a `rel` value (Stophammer ADR 0049 §6), with Unicode
-  lowercase. Thus `" Artist label "` gives two roles.
-- A curator row with no `two_way_playlist_link_count` has no count words.
-- A second route row with the same GUID gives no row. A blank GUID gives no row. The crate does not trim a GUID.
-- The crate gives `newest_playlist_at` as a number, and the app formats the date.
+- Operator choice (the orchestrator selected it): each agreed role value and each link role is a `rel` value, with
+  Unicode lowercase. A comma or white space separates the words (Stophammer ADR 0049, amended on 2026-10-01). Thus
+  `" Artist label "`, `"label,artist"` and `"artist, label"` each give two roles.
+- Operator choice (the orchestrator selected it): a curator row with no `two_way_playlist_link_count` has no count
+  words. An unknown count does not show as 0.
+- Operator choice (the orchestrator selected it): the first route row for a GUID gives the row. A blank GUID gives no
+  row. The crate does not trim a GUID.
+- Operator choice (the orchestrator selected it): the crate gives `newest_playlist_at` as a number, and the app
+  formats the date.
 
 ## Files
 
@@ -78,9 +82,9 @@ Open, proposed by this session on 2026-12-05 and not yet answered by the orchest
 
 Mechanical, proved by `cargo test -p musicindex-publisher` and `ffi/tests/swift/run.sh`:
 
-1. The crate gives each case of `publisher/cases/publisher-cases.json`: 11 name cases, 21 kind cases, 11 curator
+1. The crate gives each case of `publisher/cases/publisher-cases.json`: 11 name cases, 23 kind cases, 12 curator
    cases and 2 role label cases.
-2. The Swift binding gives the same 45 cases.
+2. The Swift binding gives the same 48 cases.
 3. Each case names an owner. The crate test fails on a case with no owner. A changed expected value makes the crate
    test fail (this session changed one label on 2026-12-05, and the test failed).
 
@@ -88,7 +92,8 @@ Mechanical, done one time with a script on 2026-12-05:
 
 4. The website functions `creditMatch`, `publisherKindFromRow`, `knownRoles` and `roleLabel` give the expected value
    of each name, kind and role label case, except two. Those two are the `first_named_count` fallback and the role
-   value with two words. The curator cases follow the HitIt sort, so the website copy gives a different result for
+   value with two words. The comma cases were added after this check, and the website does not split an agreed
+   role value. The curator cases follow the HitIt sort, so the website copy gives a different result for
    the reversed Newest case.
 
 Open: `musicindex-wasm` does not export the subject. The website moves to the crate later (R-CORE-6). The Kotlin

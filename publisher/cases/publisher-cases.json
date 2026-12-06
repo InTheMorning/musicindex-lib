@@ -376,6 +376,39 @@
     {
       "expected": [
         {
+          "count_text": "1 playlist",
+          "feed_guid": "g",
+          "label": "Artist · Label",
+          "role": "artist",
+          "roles": [
+            "artist",
+            "label"
+          ]
+        }
+      ],
+      "links": [
+        {
+          "feed_guid": "g",
+          "role": "artist, label",
+          "role_agreement": "both"
+        }
+      ],
+      "name": "a link role with a comma and a space gives two roles",
+      "order": "newest",
+      "owner": "musicindex ADR 0081 R-CURATOR-3 items 2 and 5 and musicindex ADR 0097 R-ROLE-3 and Stophammer ADR 0049 §6",
+      "reversed": false,
+      "route": [
+        {
+          "feed_guid": "g",
+          "newest_playlist_at": 100,
+          "title": "G",
+          "two_way_playlist_link_count": 1
+        }
+      ]
+    },
+    {
+      "expected": [
+        {
           "count_text": "2 playlists",
           "feed_guid": "g",
           "label": "Publisher · Network",
@@ -663,6 +696,49 @@
       "row": {
         "agreed_roles": [
           " Artist label "
+        ],
+        "title": "Kiza G",
+        "two_way_link_count": 3
+      },
+      "row_kind": "publisher"
+    },
+    {
+      "expected": {
+        "group": "stated",
+        "inferred": false,
+        "kind": "artist",
+        "roles": [
+          "artist",
+          "label"
+        ]
+      },
+      "name": "a role value with a comma gives two roles",
+      "owner": "musicindex ADR 0097 R-ROLE-3 and Stophammer ADR 0049 §6",
+      "playlist_links": true,
+      "row": {
+        "agreed_roles": [
+          "label,artist"
+        ],
+        "title": "Kiza G",
+        "two_way_link_count": 3
+      },
+      "row_kind": "publisher"
+    },
+    {
+      "expected": {
+        "group": null,
+        "inferred": false,
+        "kind": "label",
+        "roles": [
+          "label"
+        ]
+      },
+      "name": "a role word with capitals is a role",
+      "owner": "musicindex ADR 0097 R-ROLE-3 and Stophammer ADR 0049 §6",
+      "playlist_links": true,
+      "row": {
+        "agreed_roles": [
+          "Label"
         ],
         "title": "Kiza G",
         "two_way_link_count": 3
