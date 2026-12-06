@@ -23,7 +23,7 @@ the case file, when the node states the capability `search_role_filter`.
 
 - Operator choice (example): `role:label` stays in the example queries. Its plan sends a request only with
   `search_role_filter`. On 2026-12-05 the primary node gave 2 label feeds from `stated_rels`, so the example gives
-  rows on a node with the capability. The live node does not have the capability at this time, so no live check ran.
+  rows on a node with the capability. The live check on 2026-12-05 gave the same 2 label feeds (criterion 7).
 - Operator choice (a field of another entity): `role:` with `kind:`, `after:`, `before:`, `release:` or `duration:`
   gives no request, because no entity takes both. The plan gives `no_index_part` and the note "No results".
 - Operator choice (the orchestrator selected it for the operator on 2026-12-05, a routine defect): the node gives
@@ -71,6 +71,17 @@ Mechanical, proved only in CI by the job `wasm-js`:
 
 6. The WebAssembly binding gives the `example_cases` of the case file with the option `searchRoleFilter`.
 
-Open: no check ran against a node with the capability. The live node gets it with Stophammer v0.26.0-rc.5.
+Mechanical, done one time against the live node on 2026-12-05:
+
+7. `https://api.musicindex.org` (version 0.26.0, `git_revision` dd804fe) states `search_role_filter`,
+   `search_exclusion_only` and `search_medium`. With these options, the module gives one publisher request for each
+   text, and no feed or track request. The node gives these results:
+   - `role:curator` sends `type=publisher&role=curator` and gets 4 feeds. They are the 4 GUIDs of
+     `GET /v1/feeds/playlist-publishers`.
+   - `role:label` sends `type=publisher&role=label` and gets 2 feeds.
+   - `-role:label` sends `type=publisher&not_role=label` and gets 1795 feeds in 36 pages. None of them is one of the
+     2 label feeds.
+   - `role=label artist` and `role=label,artist` get `400` ("role must be one role token"). `role=label` with no
+     `type` and with `type=feed` gets `400`. The plans of the crate do not send these requests.
 
 Visual: none.
