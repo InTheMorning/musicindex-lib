@@ -228,14 +228,16 @@ Each binding runs the case files of each subject that it exposes (R-CORE-5 item 
 - The Kotlin binding has no case file run. The work is open.
 
 `publisher/` holds the crate `musicindex-publisher` of musicindex ADR 0117 R-CORE-1. It gives
-the kind of a publisher feed, its artist group (musicindex ADR 0057 R-SITE-15) and the
-curator rows of the Playlists browse (musicindex ADR 0119 R-CURATOR-7 to R-CURATOR-9). The
+the kind of a publisher feed, its artist group (musicindex ADR 0057 R-SITE-15), the artist
+row of a release (musicindex ADR 0057 R-ARTIST-2) and the curator rows of the Playlists
+browse (musicindex ADR 0119 R-CURATOR-7 to R-CURATOR-9). The
 case file `publisher/cases/publisher-cases.json` names the record of each case.
 `musicindex-ffi` exports the subject in `ffi/src/publisher.rs` for Rainbrook. The functions are
-`publisher_kind`, `artist_group`, `publisher_credit_match`, `publisher_role_label` and
-`curator_rows`. The website and HitIt keep their own copies until each one moves to the crate
+`publisher_kind`, `artist_group`, `publisher_credit_match`, `publisher_role_label`,
+`release_artist_row` and `curator_rows`. The website and HitIt keep their own copies until each one moves to the crate
 (R-CORE-6). `musicindex-wasm` does not export the subject
-([publisher task 001](docs/tasks/publisher-task-001.md)).
+([publisher task 001](docs/tasks/publisher-task-001.md),
+[publisher task 002](docs/tasks/publisher-task-002.md)).
 
 The iOS and Android targets build the crate as a static library with `cargo rustc
 --crate-type staticlib`. The Android shared library needs the Android NDK.

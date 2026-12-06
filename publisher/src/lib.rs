@@ -11,6 +11,8 @@
 //!   items 79 and 80).
 //! - [`kind`]: the kind of a publisher feed and its artist group (musicindex ADR
 //!   0057 R-SITE-15 and ADR 0067 item 79).
+//! - [`release_artist`]: the artist row of a release (musicindex ADR 0057
+//!   R-ARTIST-2, ADR 0067 items 93 and 101, Stophammer ADR 0070 §4).
 //! - [`curators`]: the curator rows of the Playlists browse (musicindex ADR 0119
 //!   R-CURATOR-7 to R-CURATOR-9).
 //!
@@ -20,4 +22,5 @@
 pub mod curators;
 pub mod kind;
 pub mod names;
+pub mod release_artist;
 pub mod roles;

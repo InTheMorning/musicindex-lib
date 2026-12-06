@@ -10,6 +10,7 @@ struct CaseFile: Decodable {
     let kinds: [KindCase]
     let curators: [CuratorCase]
     let role_labels: [LabelCase]
+    let release_artists: [ReleaseCase]
 }
 
 struct NameCase: Decodable {
@@ -79,6 +80,37 @@ struct CuratorCase: Decodable {
     let route: [RouteRow]
     let links: [Link]
     let expected: [CuratorExpected]
+}
+
+struct ReleaseRow: Decodable {
+    let feed_guid: String
+    let remote_feed_title: String?
+    let remote_release_artist: String?
+    let remote_release_artist_source: String?
+    let two_way_validated: Bool
+    let role_agreement: String?
+    let publisher_rel: String?
+    let music_rel: String?
+}
+
+struct ReleaseName: Decodable, Equatable {
+    let key: String
+    let text: String
+}
+
+struct ReleaseExpected: Decodable, Equatable {
+    let publishers: [String]?
+    let name: ReleaseName?
+    let no_artist: Bool?
+}
+
+struct ReleaseCase: Decodable {
+    let name: String
+    let owner: String
+    let release_artist: String?
+    let release_artist_source: String?
+    let rows: [ReleaseRow]
+    let expected: ReleaseExpected
 }
 
 struct LabelCase: Decodable {
@@ -206,6 +238,32 @@ for item in file.role_labels {
     let label = publisherRoleLabel(roles: item.roles)
     if label.text != item.text || label.role.map(word) != item.role {
         differences.append("\(item.owner): \(item.name): \(label) is not \(item.text)")
+    }
+}
+
+for item in file.release_artists {
+    count += 1
+    let row = releaseArtistRow(
+        releaseArtist: item.release_artist,
+        releaseArtistSource: item.release_artist_source,
+        links: item.rows.map {
+            ReleasePublisherLink(
+                feedGuid: $0.feed_guid, remoteFeedTitle: $0.remote_feed_title,
+                remoteReleaseArtist: $0.remote_release_artist,
+                remoteReleaseArtistSource: $0.remote_release_artist_source,
+                twoWayValidated: $0.two_way_validated, roleAgreement: $0.role_agreement,
+                publisherRel: $0.publisher_rel, musicRel: $0.music_rel
+            )
+        }
+    )
+    let actual: ReleaseExpected
+    switch row {
+    case .publishers(let feedGuids): actual = ReleaseExpected(publishers: feedGuids, name: nil, no_artist: nil)
+    case .name(let key, let text): actual = ReleaseExpected(publishers: nil, name: ReleaseName(key: key, text: text), no_artist: nil)
+    case .noArtist: actual = ReleaseExpected(publishers: nil, name: nil, no_artist: true)
+    }
+    if actual != item.expected {
+        differences.append("\(item.owner): \(item.name): \(actual) is not \(item.expected)")
     }
 }
 

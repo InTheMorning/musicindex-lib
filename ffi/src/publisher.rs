@@ -342,3 +342,87 @@ pub fn publisher_credit_match(
         names::CreditMatch::With => PublisherCreditMatch::With,
     })
 }
+
+/// One `music_to_publisher` row of `GET /v1/feeds/{guid}?include=publisher`.
+#[derive(Clone, Debug, Default, PartialEq, Eq, uniffi::Record)]
+pub struct ReleasePublisherLink {
+    /// The GUID of the publisher feed.
+    pub feed_guid: String,
+    /// The title of the publisher feed. `None` is a feed that the node does
+    /// not hold.
+    pub remote_feed_title: Option<String>,
+    /// The own `itunes:author` of the publisher feed.
+    pub remote_release_artist: Option<String>,
+    /// The source of `remote_release_artist`.
+    pub remote_release_artist_source: Option<String>,
+    /// `true` when the two feeds name each other.
+    pub two_way_validated: bool,
+    /// The role agreement of the link. `None` is a row with no field.
+    pub role_agreement: Option<String>,
+    /// The `rel` value of the publisher feed.
+    pub publisher_rel: Option<String>,
+    /// The `rel` value of the release.
+    pub music_rel: Option<String>,
+}
+
+/// The artist row of a release (musicindex ADR 0057 R-ARTIST-2).
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum ReleaseArtistRow {
+    /// The artist pages, stated and inferred, by feed GUID, in the sequence of
+    /// the rows (R-ARTIST-2 items 1 and 3). The list has one or more items, and
+    /// no item is the main artist (item 2).
+    Publishers {
+        /// The GUIDs of the artist feeds.
+        feed_guids: Vec<String>,
+    },
+    /// The name level. `key` is the key of the `name` row of
+    /// `GET /v1/artist-names`.
+    Name {
+        /// The sort key of the name.
+        key: String,
+        /// The artist text of the release.
+        text: String,
+    },
+    /// No artist row. The app gives its own words.
+    NoArtist,
+}
+
+/// Gives the artist row of a release from its artist text, the source of that
+/// text and its `music_to_publisher` rows.
+#[uniffi::export]
+#[must_use]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI gives each argument that is not a text by value"
+)]
+pub fn release_artist_row(
+    release_artist: Option<String>,
+    release_artist_source: Option<String>,
+    links: Vec<ReleasePublisherLink>,
+) -> ReleaseArtistRow {
+    use musicindex_publisher::release_artist::{
+        ReleaseArtist, ReleasePublisherRow, release_artist as artist_of,
+    };
+    let rows: Vec<ReleasePublisherRow> = links
+        .into_iter()
+        .map(|link| ReleasePublisherRow {
+            feed_guid: link.feed_guid,
+            remote_feed_title: link.remote_feed_title,
+            remote_release_artist: link.remote_release_artist,
+            remote_release_artist_source: link.remote_release_artist_source,
+            two_way_validated: link.two_way_validated,
+            role_agreement: link.role_agreement,
+            publisher_rel: link.publisher_rel,
+            music_rel: link.music_rel,
+        })
+        .collect();
+    match artist_of(
+        release_artist.as_deref(),
+        release_artist_source.as_deref(),
+        &rows,
+    ) {
+        ReleaseArtist::Publishers(feed_guids) => ReleaseArtistRow::Publishers { feed_guids },
+        ReleaseArtist::Name { key, text } => ReleaseArtistRow::Name { key, text },
+        ReleaseArtist::NoArtist => ReleaseArtistRow::NoArtist,
+    }
+}

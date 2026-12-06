@@ -1081,6 +1081,380 @@
     }
   ],
   "note": "The case file of the publisher subject (musicindex ADR 0117 R-CORE-5). The crate musicindex-publisher and each binding give each expected value. Each case names the record that owns its rule. Change a case only with that record.",
+  "release_artists": [
+    {
+      "expected": {
+        "publishers": [
+          "a"
+        ]
+      },
+      "name": "a stated artist row gives its feed",
+      "owner": "musicindex ADR 0057 R-ARTIST-2 and musicindex ADR 0067 items 79 to 84",
+      "release_artist": "Kiza G",
+      "release_artist_source": "feed",
+      "rows": [
+        {
+          "feed_guid": "a",
+          "music_rel": "artist",
+          "publisher_rel": "artist",
+          "remote_feed_title": "Kiza G",
+          "role_agreement": "both",
+          "two_way_validated": true
+        }
+      ]
+    },
+    {
+      "expected": {
+        "publishers": [
+          "b",
+          "a"
+        ]
+      },
+      "name": "item 1: each stated artist row gives its feed, in the row sequence",
+      "owner": "musicindex ADR 0057 R-ARTIST-2 items 1 and 3, operator choice of 2026-12-06",
+      "release_artist": "Band A & Band B",
+      "release_artist_source": "feed",
+      "rows": [
+        {
+          "feed_guid": "b",
+          "music_rel": "artist",
+          "publisher_rel": "artist",
+          "remote_feed_title": "Band B",
+          "role_agreement": "both",
+          "two_way_validated": true
+        },
+        {
+          "feed_guid": "l",
+          "music_rel": "label",
+          "publisher_rel": "label",
+          "remote_feed_title": "Label",
+          "role_agreement": "both",
+          "two_way_validated": true
+        },
+        {
+          "feed_guid": "a",
+          "music_rel": "artist",
+          "publisher_rel": "artist",
+          "remote_feed_title": "Band A",
+          "role_agreement": "both",
+          "two_way_validated": true
+        }
+      ]
+    },
+    {
+      "expected": {
+        "publishers": [
+          "k",
+          "s"
+        ]
+      },
+      "name": "a stated and an inferred artist page give both, in the row sequence",
+      "owner": "musicindex ADR 0057 R-ARTIST-2 items 1 and 3",
+      "release_artist": "Shinobi Kush & Kiza G",
+      "release_artist_source": "feed",
+      "rows": [
+        {
+          "feed_guid": "k",
+          "remote_feed_title": "Kiza G",
+          "role_agreement": "none",
+          "two_way_validated": true
+        },
+        {
+          "feed_guid": "s",
+          "music_rel": "artist",
+          "publisher_rel": "artist",
+          "remote_feed_title": "Shinobi Kush",
+          "role_agreement": "both",
+          "two_way_validated": true
+        }
+      ]
+    },
+    {
+      "expected": {
+        "no_artist": true
+      },
+      "name": "item 2: a two-way row with no agreed role and no name match gives no artist",
+      "owner": "musicindex ADR 0067 item 79, orchestrator choice of 2026-12-06",
+      "release_artist": "Kiza G",
+      "release_artist_source": "feed",
+      "rows": [
+        {
+          "feed_guid": "o",
+          "remote_feed_title": "Other Band",
+          "role_agreement": "none",
+          "two_way_validated": true
+        }
+      ]
+    },
+    {
+      "expected": {
+        "publishers": [
+          "k"
+        ]
+      },
+      "name": "item 3: a two-way row with no agreed role and a name match is the inferred artist",
+      "owner": "musicindex ADR 0067 item 79",
+      "release_artist": "Kiza G",
+      "release_artist_source": "feed",
+      "rows": [
+        {
+          "feed_guid": "k",
+          "remote_feed_title": "Kiza G",
+          "role_agreement": "none",
+          "two_way_validated": true
+        }
+      ]
+    },
+    {
+      "expected": {
+        "publishers": [
+          "k"
+        ]
+      },
+      "name": "an own author of the feed gives the name match",
+      "owner": "musicindex ADR 0067 item 80",
+      "release_artist": "Kiza G",
+      "release_artist_source": "feed",
+      "rows": [
+        {
+          "feed_guid": "k",
+          "remote_feed_title": "Kiza Records",
+          "remote_release_artist": "Kiza G",
+          "remote_release_artist_source": "feed",
+          "role_agreement": "one_side",
+          "two_way_validated": true
+        }
+      ]
+    },
+    {
+      "expected": {
+        "name": {
+          "key": "kiza g",
+          "text": "Kiza  G "
+        }
+      },
+      "name": "item 4: a label row with the agreement both gives the name level",
+      "owner": "musicindex ADR 0067 item 101 and Stophammer ADR 0070 §4",
+      "release_artist": "Kiza  G ",
+      "release_artist_source": "feed",
+      "rows": [
+        {
+          "feed_guid": "l",
+          "music_rel": "label",
+          "publisher_rel": "label",
+          "remote_feed_title": "Kiza Records",
+          "role_agreement": "both",
+          "two_way_validated": true
+        }
+      ]
+    },
+    {
+      "expected": {
+        "no_artist": true
+      },
+      "name": "item 5: an indexed one-way row with no agreed role gives no artist",
+      "owner": "musicindex ADR 0067 item 101 and Stophammer ADR 0070 §4, orchestrator choice of 2026-12-06",
+      "release_artist": "Kiza G",
+      "release_artist_source": "feed",
+      "rows": [
+        {
+          "feed_guid": "k",
+          "remote_feed_title": "Kiza G",
+          "role_agreement": "none",
+          "two_way_validated": false
+        }
+      ]
+    },
+    {
+      "expected": {
+        "no_artist": true
+      },
+      "name": "item 6: a placeholder text gives no name and no name match",
+      "owner": "musicindex ADR 0057 R-ARTIST-2, orchestrator choice of 2026-12-06",
+      "release_artist": "Kiza G",
+      "release_artist_source": "placeholder",
+      "rows": [
+        {
+          "feed_guid": "k",
+          "remote_feed_title": "Kiza G",
+          "role_agreement": "none",
+          "two_way_validated": true
+        }
+      ]
+    },
+    {
+      "expected": {
+        "publishers": [
+          "a"
+        ]
+      },
+      "name": "item 6: a placeholder text keeps a stated artist row",
+      "owner": "musicindex ADR 0057 R-ARTIST-2, orchestrator choice of 2026-12-06",
+      "release_artist": "Kiza G",
+      "release_artist_source": "placeholder",
+      "rows": [
+        {
+          "feed_guid": "a",
+          "music_rel": "artist",
+          "publisher_rel": "artist",
+          "remote_feed_title": "Kiza G",
+          "role_agreement": "both",
+          "two_way_validated": true
+        }
+      ]
+    },
+    {
+      "expected": {
+        "no_artist": true
+      },
+      "name": "item 7: no artist text and no row gives no artist",
+      "owner": "musicindex ADR 0057 R-ARTIST-2, orchestrator choice of 2026-12-06",
+      "rows": []
+    },
+    {
+      "expected": {
+        "name": {
+          "key": "kiza g",
+          "text": "Kiza G"
+        }
+      },
+      "name": "no row and an artist text gives the name level",
+      "owner": "musicindex ADR 0067 item 101 and Stophammer ADR 0070 §4",
+      "release_artist": "Kiza G",
+      "release_artist_source": "feed",
+      "rows": []
+    },
+    {
+      "expected": {
+        "name": {
+          "key": "kiza g",
+          "text": "Kiza G"
+        }
+      },
+      "name": "a row of a feed that the node does not hold does not stop the name level",
+      "owner": "musicindex ADR 0067 item 101 and Stophammer ADR 0070 §4",
+      "release_artist": "Kiza G",
+      "release_artist_source": "feed",
+      "rows": [
+        {
+          "feed_guid": "x",
+          "role_agreement": "none",
+          "two_way_validated": false
+        }
+      ]
+    },
+    {
+      "expected": {
+        "publishers": [
+          "k"
+        ]
+      },
+      "name": "item 8: each music_to_publisher row counts, with no other filter",
+      "owner": "musicindex ADR 0067 item 93, orchestrator choice of 2026-12-06",
+      "release_artist": "Kiza G",
+      "release_artist_source": "feed",
+      "rows": [
+        {
+          "feed_guid": "o",
+          "remote_feed_title": "Other Band",
+          "role_agreement": "none",
+          "two_way_validated": true
+        },
+        {
+          "feed_guid": "k",
+          "music_rel": "artist",
+          "publisher_rel": "artist",
+          "remote_feed_title": "Kiza G",
+          "role_agreement": "both",
+          "two_way_validated": true
+        }
+      ]
+    },
+    {
+      "expected": {
+        "publishers": [
+          "a"
+        ]
+      },
+      "name": "item 9: with no role_agreement, equal rel values give the agreed roles",
+      "owner": "musicindex ADR 0067 item 83, orchestrator choice of 2026-12-06",
+      "release_artist": "Kiza G",
+      "release_artist_source": "feed",
+      "rows": [
+        {
+          "feed_guid": "a",
+          "music_rel": "label artist",
+          "publisher_rel": "artist, label",
+          "remote_feed_title": "Band",
+          "two_way_validated": true
+        }
+      ]
+    },
+    {
+      "expected": {
+        "no_artist": true
+      },
+      "name": "item 9: with no role_agreement, different rel values are a conflict",
+      "owner": "musicindex ADR 0067 item 83, orchestrator choice of 2026-12-06",
+      "release_artist": "Kiza G",
+      "release_artist_source": "feed",
+      "rows": [
+        {
+          "feed_guid": "k",
+          "music_rel": "label",
+          "publisher_rel": "artist",
+          "remote_feed_title": "Kiza G",
+          "two_way_validated": true
+        }
+      ]
+    },
+    {
+      "expected": {
+        "no_artist": true
+      },
+      "name": "a conflict row gives no name match",
+      "owner": "musicindex ADR 0067 items 79 to 84",
+      "release_artist": "Kiza G",
+      "release_artist_source": "feed",
+      "rows": [
+        {
+          "feed_guid": "k",
+          "music_rel": "label",
+          "publisher_rel": "artist",
+          "remote_feed_title": "Kiza G",
+          "role_agreement": "conflict",
+          "two_way_validated": true
+        }
+      ]
+    },
+    {
+      "expected": {
+        "publishers": [
+          "a"
+        ]
+      },
+      "name": "one feed in two rows gives one item",
+      "owner": "musicindex ADR 0057 R-ARTIST-2, orchestrator choice of 2026-12-06",
+      "release_artist": "Kiza G",
+      "release_artist_source": "feed",
+      "rows": [
+        {
+          "feed_guid": "a",
+          "music_rel": "artist",
+          "publisher_rel": "artist",
+          "remote_feed_title": "Kiza G",
+          "role_agreement": "both",
+          "two_way_validated": true
+        },
+        {
+          "feed_guid": "a",
+          "remote_feed_title": "Kiza G",
+          "role_agreement": "none",
+          "two_way_validated": true
+        }
+      ]
+    }
+  ],
   "role_labels": [
     {
       "name": "no known role is Feed",

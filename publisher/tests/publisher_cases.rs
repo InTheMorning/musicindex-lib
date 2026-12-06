@@ -209,3 +209,43 @@ fn role_labels_give_the_text_and_the_dot_of_each_case() {
         );
     }
 }
+
+#[test]
+fn release_artists_give_the_artist_row_of_each_case() {
+    use musicindex_publisher::release_artist::{
+        ReleaseArtist, ReleasePublisherRow, release_artist,
+    };
+    let file = case_file();
+    for case in section(&file, "release_artists") {
+        let owner = owner(case);
+        let rows: Vec<ReleasePublisherRow> = case["rows"]
+            .as_array()
+            .expect("rows is a list")
+            .iter()
+            .map(|row| ReleasePublisherRow {
+                feed_guid: text(&row["feed_guid"]).unwrap_or_default(),
+                remote_feed_title: text(&row["remote_feed_title"]),
+                remote_release_artist: text(&row["remote_release_artist"]),
+                remote_release_artist_source: text(&row["remote_release_artist_source"]),
+                two_way_validated: row["two_way_validated"]
+                    .as_bool()
+                    .expect("two_way_validated"),
+                role_agreement: text(&row["role_agreement"]),
+                publisher_rel: text(&row["publisher_rel"]),
+                music_rel: text(&row["music_rel"]),
+            })
+            .collect();
+        let actual = match release_artist(
+            case["release_artist"].as_str(),
+            case["release_artist_source"].as_str(),
+            &rows,
+        ) {
+            ReleaseArtist::Publishers(guids) => serde_json::json!({ "publishers": guids }),
+            ReleaseArtist::Name { key, text } => {
+                serde_json::json!({ "name": { "key": key, "text": text } })
+            }
+            ReleaseArtist::NoArtist => serde_json::json!({ "no_artist": true }),
+        };
+        assert_eq!(&actual, &case["expected"], "{owner}: {}", case["name"]);
+    }
+}
