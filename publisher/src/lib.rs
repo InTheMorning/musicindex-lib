@@ -1,0 +1,23 @@
+//! The publisher kind, the artist group and the curator row of a publisher feed.
+//!
+//! musicindex ADR 0117 R-CORE-1 puts this client logic in one crate, because the
+//! website, HitIt and Rainbrook use it. The case file `cases/publisher-cases.json`
+//! is the contract of the subject (R-CORE-5). Each case names the record that owns
+//! its rule.
+//!
+//! - [`roles`]: the known roles of a feed and the role label (musicindex ADR 0097
+//!   and ADR 0102).
+//! - [`names`]: the name match of a release artist and a feed (musicindex ADR 0067
+//!   items 79 and 80).
+//! - [`kind`]: the kind of a publisher feed and its artist group (musicindex ADR
+//!   0057 R-SITE-15 and ADR 0067 item 79).
+//! - [`curators`]: the curator rows of the Playlists browse (musicindex ADR 0119
+//!   R-CURATOR-7 to R-CURATOR-9).
+//!
+//! The crate has no I/O. The app reads the rows from the node and formats each
+//! date.
+
+pub mod curators;
+pub mod kind;
+pub mod names;
+pub mod roles;

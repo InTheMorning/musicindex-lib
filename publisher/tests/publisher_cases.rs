@@ -1,0 +1,211 @@
+//! Runs the case file `cases/publisher-cases.json` against the crate (musicindex
+//! ADR 0117 R-CORE-5).
+//!
+//! Each binding runs the same file. A difference is a defect. Correct the crate,
+//! or change the case with the record that the case names in `owner`.
+
+use std::fs;
+use std::path::Path;
+
+use musicindex_publisher::curators::{CuratorOrder, CuratorRouteRow, PlaylistLink, curator_rows};
+use musicindex_publisher::kind::{
+    ArtistGroup, ArtistRowKind, Kind, PublisherRow, artist_group, publisher_kind,
+};
+use musicindex_publisher::names::{CreditMatch, credit_match, publisher_names};
+use musicindex_publisher::roles::{KnownRole, known_roles, role_label};
+use serde_json::Value;
+
+fn case_file() -> Value {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("cases/publisher-cases.json");
+    let text = fs::read_to_string(path).expect("the case file reads");
+    serde_json::from_str(&text).expect("the case file is JSON")
+}
+
+fn section<'a>(file: &'a Value, name: &str) -> &'a Vec<Value> {
+    file[name].as_array().expect("each section is a list")
+}
+
+fn text(value: &Value) -> Option<String> {
+    value.as_str().map(str::to_owned)
+}
+
+fn texts(value: &Value) -> Option<Vec<String>> {
+    value.as_array().map(|list| {
+        list.iter()
+            .map(|item| item.as_str().expect("a list item is a text").to_owned())
+            .collect()
+    })
+}
+
+fn role_words(roles: &[KnownRole]) -> Vec<String> {
+    roles.iter().map(|role| role.word().to_owned()).collect()
+}
+
+fn owner(case: &Value) -> String {
+    let owner = case["owner"].as_str().unwrap_or_default();
+    assert!(
+        !owner.is_empty(),
+        "musicindex ADR 0117 R-CORE-5: the case {:?} names no owner. Add the record that owns its rule.",
+        case["name"]
+    );
+    owner.to_owned()
+}
+
+#[test]
+fn names_give_the_credit_match_of_each_case() {
+    let file = case_file();
+    for case in section(&file, "names") {
+        let owner = owner(case);
+        let names = publisher_names(
+            case["title"].as_str().expect("a name case has a title"),
+            case["release_artist"].as_str(),
+            case["release_artist_source"].as_str(),
+        );
+        let actual = credit_match(case["credit"].as_str().expect("a credit"), &names).map(
+            |found| match found {
+                CreditMatch::Same => "same",
+                CreditMatch::With => "with",
+            },
+        );
+        assert_eq!(
+            actual,
+            case["expected"].as_str(),
+            "{owner}: {}",
+            case["name"]
+        );
+    }
+}
+
+fn row_of(value: &Value) -> PublisherRow {
+    PublisherRow {
+        title: text(&value["title"]).unwrap_or_default(),
+        release_artist: text(&value["release_artist"]),
+        release_artist_source: text(&value["release_artist_source"]),
+        two_way_link_count: value["two_way_link_count"].as_i64(),
+        two_way_playlist_link_count: value["two_way_playlist_link_count"].as_i64(),
+        agreed_roles: texts(&value["agreed_roles"]),
+        confirmed_release_artists: texts(&value["confirmed_release_artists"]),
+        first_named_count: value["first_named_count"].as_i64(),
+    }
+}
+
+#[test]
+fn kinds_give_the_kind_and_the_artist_group_of_each_case() {
+    let file = case_file();
+    for case in section(&file, "kinds") {
+        let owner = owner(case);
+        let name = &case["name"];
+        let row = row_of(&case["row"]);
+        let playlist_links = case["playlist_links"].as_bool().expect("playlist_links");
+        let row_kind = match case["row_kind"].as_str() {
+            Some("name") => ArtistRowKind::Name,
+            Some("publisher") => ArtistRowKind::Publisher,
+            _ => ArtistRowKind::Other,
+        };
+        let expected = &case["expected"];
+        let group = artist_group(row_kind, &row, playlist_links).map(|group| match group {
+            ArtistGroup::Stated => "stated",
+            ArtistGroup::Inferred => "inferred",
+            ArtistGroup::Names => "names",
+        });
+        assert_eq!(group, expected["group"].as_str(), "{owner}: {name}");
+        if row_kind != ArtistRowKind::Publisher {
+            continue;
+        }
+        let kind = publisher_kind(&row, playlist_links);
+        let word = kind.as_ref().map(|kind| match kind.kind {
+            Kind::Artist => "artist",
+            Kind::Label => "label",
+            Kind::Feed => "feed",
+            Kind::Unverified => "unverified",
+        });
+        assert_eq!(word, expected["kind"].as_str(), "{owner}: {name}");
+        let roles = kind
+            .as_ref()
+            .map(|kind| role_words(&kind.roles))
+            .unwrap_or_default();
+        assert_eq!(Some(roles), texts(&expected["roles"]), "{owner}: {name}");
+        let inferred = kind.as_ref().is_some_and(|kind| kind.inferred);
+        assert_eq!(
+            Some(inferred),
+            expected["inferred"].as_bool(),
+            "{owner}: {name}"
+        );
+    }
+}
+
+#[test]
+fn curators_give_the_rows_of_each_case() {
+    let file = case_file();
+    for case in section(&file, "curators") {
+        let owner = owner(case);
+        let route: Vec<CuratorRouteRow> = case["route"]
+            .as_array()
+            .expect("route is a list")
+            .iter()
+            .map(|row| CuratorRouteRow {
+                feed_guid: text(&row["feed_guid"]).unwrap_or_default(),
+                title: text(&row["title"]).unwrap_or_default(),
+                agreed_roles: texts(&row["agreed_roles"]),
+                two_way_playlist_link_count: row["two_way_playlist_link_count"].as_i64(),
+                newest_playlist_at: row["newest_playlist_at"].as_i64(),
+            })
+            .collect();
+        let links: Vec<PlaylistLink> = case["links"]
+            .as_array()
+            .expect("links is a list")
+            .iter()
+            .map(|link| PlaylistLink {
+                feed_guid: text(&link["feed_guid"]).unwrap_or_default(),
+                role: text(&link["role"]),
+                role_agreement: text(&link["role_agreement"]),
+            })
+            .collect();
+        let order = match case["order"].as_str() {
+            Some("newest") => CuratorOrder::Newest,
+            Some("title") => CuratorOrder::Title,
+            other => panic!("{owner}: the order {other:?} is not newest or title"),
+        };
+        let reversed = case["reversed"].as_bool().expect("reversed");
+        let actual: Vec<Value> = curator_rows(&route, &links, order, reversed)
+            .into_iter()
+            .map(|row| {
+                serde_json::json!({
+                    "feed_guid": row.feed_guid,
+                    "label": row.label.text,
+                    "role": row.label.role.map(KnownRole::word),
+                    "count_text": row.count_text,
+                    "roles": role_words(&row.roles),
+                })
+            })
+            .collect();
+        assert_eq!(
+            &Value::from(actual),
+            &case["expected"],
+            "{owner}: {}",
+            case["name"]
+        );
+    }
+}
+
+#[test]
+fn role_labels_give_the_text_and_the_dot_of_each_case() {
+    let file = case_file();
+    for case in section(&file, "role_labels") {
+        let owner = owner(case);
+        let words = texts(&case["roles"]).expect("roles is a list");
+        let label = role_label(&known_roles(&words));
+        assert_eq!(
+            Some(label.text),
+            text(&case["text"]),
+            "{owner}: {}",
+            case["name"]
+        );
+        assert_eq!(
+            label.role.map(KnownRole::word),
+            case["role"].as_str(),
+            "{owner}: {}",
+            case["name"]
+        );
+    }
+}

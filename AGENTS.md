@@ -218,13 +218,24 @@ Each binding runs the case files of each subject that it exposes (R-CORE-5 item 
   `value/tests/short_address.json`, and
   `ffi/tests/swift/search/main.swift` on `search/cases/query-text-cases.json` and
   `search/cases/order-key-vectors.json`. The search run covers the sections of the functions
-  that the binding exports. The CI job `ffi-swift` runs it.
+  that the binding exports. `ffi/tests/swift/publisher/main.swift` runs
+  `publisher/cases/publisher-cases.json`. The CI job `ffi-swift` runs it.
 - `wasm/tests/run.sh` builds the WebAssembly binding in `target/wasm-js`.
   `wasm/tests/value_cases.test.mjs` then runs `value/cases/amounts.json`, and
   `wasm/tests/search_cases.test.mjs` runs the `example_cases` of
   `search/cases/query-text-cases.json`, in Node.js 22. The CI job `wasm-js` runs the steps.
   This test needs the `wasm32-unknown-unknown` target and `wasm-bindgen-cli`.
 - The Kotlin binding has no case file run. The work is open.
+
+`publisher/` holds the crate `musicindex-publisher` of musicindex ADR 0117 R-CORE-1. It gives
+the kind of a publisher feed, its artist group (musicindex ADR 0057 R-SITE-15) and the
+curator rows of the Playlists browse (musicindex ADR 0119 R-CURATOR-7 to R-CURATOR-9). The
+case file `publisher/cases/publisher-cases.json` names the record of each case.
+`musicindex-ffi` exports the subject in `ffi/src/publisher.rs` for Rainbrook. The functions are
+`publisher_kind`, `artist_group`, `publisher_credit_match`, `publisher_role_label` and
+`curator_rows`. The website and HitIt keep their own copies until each one moves to the crate
+(R-CORE-6). `musicindex-wasm` does not export the subject
+([publisher task 001](docs/tasks/publisher-task-001.md)).
 
 The iOS and Android targets build the crate as a static library with `cargo rustc
 --crate-type staticlib`. The Android shared library needs the Android NDK.
@@ -241,6 +252,7 @@ No ADR accepts `moodbar/`, and it has no folder.
 | `fetch-guard/` | The address test and the guarded fetch of musicindex ADR 0104 for stophammer and the lyrics index | `research_notes/music-feeds/timed-lyrics.md` in `../musicindex-research` |
 | `fetch/` | The remote item read and the enclosure download of musicindex ADR 0092 for HitIt and musicindex-live-publisher | `research_notes/music-feeds/station-import-request.md` in `../musicindex-research` |
 | `convert/` | The WAV to FLAC converter of musicindex ADR 0094 and the MP3 converter of musicindex ADR 0095 for HitIt and musicindex-live-publisher | No research document |
+| `publisher/` | The publisher kind, artist group and curator row crate of musicindex ADR 0117 R-CORE-1 for the website, HitIt and Rainbrook | No research document |
 | `ffi/` | The UniFFI binding crate of musicindex ADR 0117 for Rainbrook and the Android client app | `research_notes/client-apps/shared-client-core.md` in `../musicindex-research` |
 | `wasm/` | The WebAssembly binding crate of musicindex ADR 0117 for a web player | `research_notes/client-apps/shared-client-core.md` in `../musicindex-research` |
 | `fit/` | The browser fit check for the website and Studio, and its test in headless Chromium | No research document |

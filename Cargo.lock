@@ -1279,9 +1279,19 @@ dependencies = [
 name = "musicindex-ffi"
 version = "0.1.0"
 dependencies = [
+ "musicindex-publisher",
  "musicindex-search",
  "musicindex-value",
  "uniffi",
+]
+
+[[package]]
+name = "musicindex-publisher"
+version = "0.1.0"
+dependencies = [
+ "musicindex-search",
+ "regex",
+ "serde_json",
 ]
 
 [[package]]

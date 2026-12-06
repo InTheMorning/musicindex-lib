@@ -1,0 +1,1028 @@
+{
+  "curators": [
+    {
+      "expected": [
+        {
+          "count_text": "4 playlists",
+          "feed_guid": "n",
+          "label": "Curator",
+          "role": "curator",
+          "roles": [
+            "curator"
+          ]
+        },
+        {
+          "count_text": "1 playlist",
+          "feed_guid": "o",
+          "label": "Feed",
+          "role": null,
+          "roles": []
+        },
+        {
+          "count_text": "2 playlists",
+          "feed_guid": "u",
+          "label": "Label",
+          "role": "label",
+          "roles": [
+            "label"
+          ]
+        }
+      ],
+      "links": [],
+      "name": "one row for each route row, newest first",
+      "order": "newest",
+      "owner": "musicindex ADR 0119 R-CURATOR-7 and musicindex ADR 0119 R-CURATOR-9",
+      "reversed": false,
+      "route": [
+        {
+          "agreed_roles": [
+            "curator"
+          ],
+          "feed_guid": "n",
+          "newest_playlist_at": 300,
+          "title": "Night Mixes",
+          "two_way_playlist_link_count": 4
+        },
+        {
+          "feed_guid": "o",
+          "newest_playlist_at": 100,
+          "title": "Old Tapes",
+          "two_way_playlist_link_count": 1
+        },
+        {
+          "agreed_roles": [
+            "label"
+          ],
+          "feed_guid": "u",
+          "title": "Undated",
+          "two_way_playlist_link_count": 2
+        }
+      ]
+    },
+    {
+      "expected": [
+        {
+          "count_text": "1 playlist",
+          "feed_guid": "o",
+          "label": "Feed",
+          "role": null,
+          "roles": []
+        },
+        {
+          "count_text": "4 playlists",
+          "feed_guid": "n",
+          "label": "Curator",
+          "role": "curator",
+          "roles": [
+            "curator"
+          ]
+        },
+        {
+          "count_text": "2 playlists",
+          "feed_guid": "u",
+          "label": "Label",
+          "role": "label",
+          "roles": [
+            "label"
+          ]
+        }
+      ],
+      "links": [],
+      "name": "newest reversed keeps the row with no date last",
+      "order": "newest",
+      "owner": "musicindex ADR 0119 R-CURATOR-9 item 3",
+      "reversed": true,
+      "route": [
+        {
+          "agreed_roles": [
+            "curator"
+          ],
+          "feed_guid": "n",
+          "newest_playlist_at": 300,
+          "title": "Night Mixes",
+          "two_way_playlist_link_count": 4
+        },
+        {
+          "feed_guid": "o",
+          "newest_playlist_at": 100,
+          "title": "Old Tapes",
+          "two_way_playlist_link_count": 1
+        },
+        {
+          "agreed_roles": [
+            "label"
+          ],
+          "feed_guid": "u",
+          "title": "Undated",
+          "two_way_playlist_link_count": 2
+        }
+      ]
+    },
+    {
+      "expected": [
+        {
+          "count_text": "1 playlist",
+          "feed_guid": "c",
+          "label": "Feed",
+          "role": null,
+          "roles": []
+        },
+        {
+          "count_text": "1 playlist",
+          "feed_guid": "a",
+          "label": "Feed",
+          "role": null,
+          "roles": []
+        },
+        {
+          "count_text": "1 playlist",
+          "feed_guid": "b",
+          "label": "Feed",
+          "role": null,
+          "roles": []
+        },
+        {
+          "count_text": "1 playlist",
+          "feed_guid": "y",
+          "label": "Feed",
+          "role": null,
+          "roles": []
+        },
+        {
+          "count_text": "1 playlist",
+          "feed_guid": "z",
+          "label": "Feed",
+          "role": null,
+          "roles": []
+        }
+      ],
+      "links": [],
+      "name": "newest sorts the route rows by date, then by the GUID",
+      "order": "newest",
+      "owner": "musicindex ADR 0119 R-CURATOR-9 item 3, orchestrator choice of 2026-12-05",
+      "reversed": false,
+      "route": [
+        {
+          "feed_guid": "b",
+          "newest_playlist_at": 100,
+          "title": "B",
+          "two_way_playlist_link_count": 1
+        },
+        {
+          "feed_guid": "z",
+          "title": "Z",
+          "two_way_playlist_link_count": 1
+        },
+        {
+          "feed_guid": "c",
+          "newest_playlist_at": 200,
+          "title": "C",
+          "two_way_playlist_link_count": 1
+        },
+        {
+          "feed_guid": "a",
+          "newest_playlist_at": 100,
+          "title": "A",
+          "two_way_playlist_link_count": 1
+        },
+        {
+          "feed_guid": "y",
+          "title": "Y",
+          "two_way_playlist_link_count": 1
+        }
+      ]
+    },
+    {
+      "expected": [
+        {
+          "count_text": null,
+          "feed_guid": "s",
+          "label": "Feed",
+          "role": null,
+          "roles": []
+        },
+        {
+          "count_text": null,
+          "feed_guid": "a",
+          "label": "Feed",
+          "role": null,
+          "roles": []
+        },
+        {
+          "count_text": null,
+          "feed_guid": "z",
+          "label": "Feed",
+          "role": null,
+          "roles": []
+        },
+        {
+          "count_text": null,
+          "feed_guid": "r",
+          "label": "Feed",
+          "role": null,
+          "roles": []
+        },
+        {
+          "count_text": null,
+          "feed_guid": "t",
+          "label": "Feed",
+          "role": null,
+          "roles": []
+        }
+      ],
+      "links": [],
+      "name": "a to z uses the order key, then the GUID",
+      "order": "title",
+      "owner": "musicindex ADR 0119 R-CURATOR-9 item 3, orchestrator choice of 2026-12-05",
+      "reversed": false,
+      "route": [
+        {
+          "feed_guid": "z",
+          "title": "Same"
+        },
+        {
+          "feed_guid": "t",
+          "title": "track 10"
+        },
+        {
+          "feed_guid": "a",
+          "title": "Same"
+        },
+        {
+          "feed_guid": "s",
+          "title": "Øystein"
+        },
+        {
+          "feed_guid": "r",
+          "title": "track 2"
+        }
+      ]
+    },
+    {
+      "expected": [
+        {
+          "count_text": "1 playlist",
+          "feed_guid": "b",
+          "label": "Feed",
+          "role": null,
+          "roles": []
+        },
+        {
+          "count_text": "2 playlists",
+          "feed_guid": "a",
+          "label": "Feed",
+          "role": null,
+          "roles": []
+        }
+      ],
+      "links": [],
+      "name": "a to z reversed reverses the full list",
+      "order": "title",
+      "owner": "musicindex ADR 0119 R-CURATOR-9 item 3",
+      "reversed": true,
+      "route": [
+        {
+          "feed_guid": "b",
+          "newest_playlist_at": 100,
+          "title": "Beta",
+          "two_way_playlist_link_count": 1
+        },
+        {
+          "feed_guid": "a",
+          "title": "Alpha",
+          "two_way_playlist_link_count": 2
+        }
+      ]
+    },
+    {
+      "expected": [
+        {
+          "count_text": "2 playlists",
+          "feed_guid": "g",
+          "label": "Artist · Curator",
+          "role": "artist",
+          "roles": [
+            "artist",
+            "curator"
+          ]
+        }
+      ],
+      "links": [
+        {
+          "feed_guid": "g",
+          "role": "curator",
+          "role_agreement": "both"
+        },
+        {
+          "feed_guid": "g",
+          "role": "label",
+          "role_agreement": "one_side"
+        },
+        {
+          "feed_guid": "x",
+          "role": "sponsor",
+          "role_agreement": "both"
+        }
+      ],
+      "name": "a confirmed playlist link with the agreement both adds its roles",
+      "order": "newest",
+      "owner": "musicindex ADR 0081 R-CURATOR-3 items 2 and 5 and musicindex ADR 0119 R-CURATOR-8 item 2",
+      "reversed": false,
+      "route": [
+        {
+          "agreed_roles": [
+            "artist"
+          ],
+          "feed_guid": "g",
+          "newest_playlist_at": 100,
+          "title": "Kiza G",
+          "two_way_playlist_link_count": 2
+        }
+      ]
+    },
+    {
+      "expected": [
+        {
+          "count_text": "1 playlist",
+          "feed_guid": "g",
+          "label": "Label · Curator",
+          "role": "label",
+          "roles": [
+            "label",
+            "curator"
+          ]
+        }
+      ],
+      "links": [
+        {
+          "feed_guid": "g",
+          "role": "Curator label",
+          "role_agreement": "both"
+        }
+      ],
+      "name": "a link role with two words gives two roles",
+      "order": "newest",
+      "owner": "musicindex ADR 0081 R-CURATOR-3 items 2 and 5 and musicindex ADR 0097 R-ROLE-3 and Stophammer ADR 0049 §6",
+      "reversed": false,
+      "route": [
+        {
+          "feed_guid": "g",
+          "newest_playlist_at": 100,
+          "title": "G",
+          "two_way_playlist_link_count": 1
+        }
+      ]
+    },
+    {
+      "expected": [
+        {
+          "count_text": "2 playlists",
+          "feed_guid": "g",
+          "label": "Publisher · Network",
+          "role": "hosting",
+          "roles": [
+            "hosting",
+            "network"
+          ]
+        }
+      ],
+      "links": [],
+      "name": "the role hosting has the word Publisher",
+      "order": "newest",
+      "owner": "musicindex ADR 0102 R-WORD-3, R-WORD-4 and R-WORD-7",
+      "reversed": false,
+      "route": [
+        {
+          "agreed_roles": [
+            "hosting",
+            "network"
+          ],
+          "feed_guid": "g",
+          "newest_playlist_at": 100,
+          "title": "G",
+          "two_way_playlist_link_count": 2
+        }
+      ]
+    },
+    {
+      "expected": [
+        {
+          "count_text": "1 playlist",
+          "feed_guid": "g",
+          "label": "Feed",
+          "role": null,
+          "roles": []
+        }
+      ],
+      "links": [
+        {
+          "feed_guid": "new",
+          "role": "curator",
+          "role_agreement": "both"
+        }
+      ],
+      "name": "a loaded playlist adds no curator row",
+      "order": "newest",
+      "owner": "musicindex ADR 0119 R-CURATOR-7, orchestrator choice of 2026-12-05",
+      "reversed": false,
+      "route": [
+        {
+          "feed_guid": "g",
+          "newest_playlist_at": 100,
+          "title": "G",
+          "two_way_playlist_link_count": 1
+        }
+      ]
+    },
+    {
+      "expected": [
+        {
+          "count_text": null,
+          "feed_guid": "g",
+          "label": "Curator",
+          "role": "curator",
+          "roles": [
+            "curator"
+          ]
+        }
+      ],
+      "links": [],
+      "name": "a null count gives no count words",
+      "order": "newest",
+      "owner": "musicindex ADR 0119 R-CURATOR-8 item 3, proposal of 2026-12-05",
+      "reversed": false,
+      "route": [
+        {
+          "agreed_roles": [
+            "curator"
+          ],
+          "feed_guid": "g",
+          "title": "G"
+        }
+      ]
+    },
+    {
+      "expected": [
+        {
+          "count_text": "1 playlist",
+          "feed_guid": "g",
+          "label": "Feed",
+          "role": null,
+          "roles": []
+        }
+      ],
+      "links": [],
+      "name": "a second route row with one GUID and a blank GUID give no row",
+      "order": "newest",
+      "owner": "musicindex ADR 0119 R-CURATOR-7, proposal of 2026-12-05",
+      "reversed": false,
+      "route": [
+        {
+          "feed_guid": "g",
+          "newest_playlist_at": 100,
+          "title": "First",
+          "two_way_playlist_link_count": 1
+        },
+        {
+          "feed_guid": "g",
+          "newest_playlist_at": 200,
+          "title": "Second",
+          "two_way_playlist_link_count": 1
+        },
+        {
+          "feed_guid": "  ",
+          "newest_playlist_at": 300,
+          "title": "Blank",
+          "two_way_playlist_link_count": 1
+        }
+      ]
+    }
+  ],
+  "kinds": [
+    {
+      "expected": {
+        "group": "names",
+        "inferred": false,
+        "kind": null,
+        "roles": []
+      },
+      "name": "a name row is in the names group",
+      "owner": "musicindex ADR 0057 R-SITE-15",
+      "playlist_links": true,
+      "row": {
+        "title": "Kiza G"
+      },
+      "row_kind": "name"
+    },
+    {
+      "expected": {
+        "group": null,
+        "inferred": false,
+        "kind": null,
+        "roles": []
+      },
+      "name": "a row of an unknown kind is in no group",
+      "owner": "musicindex ADR 0057 R-SITE-15",
+      "playlist_links": true,
+      "row": {
+        "agreed_roles": [
+          "artist"
+        ],
+        "title": "Kiza G",
+        "two_way_link_count": 3
+      },
+      "row_kind": "other"
+    },
+    {
+      "expected": {
+        "group": "stated",
+        "inferred": false,
+        "kind": "artist",
+        "roles": [
+          "artist"
+        ]
+      },
+      "name": "the agreed role artist is stated",
+      "owner": "musicindex ADR 0057 R-SITE-15",
+      "playlist_links": true,
+      "row": {
+        "agreed_roles": [
+          "artist"
+        ],
+        "title": "Kiza G",
+        "two_way_link_count": 3
+      },
+      "row_kind": "publisher"
+    },
+    {
+      "expected": {
+        "group": "stated",
+        "inferred": false,
+        "kind": "artist",
+        "roles": [
+          "artist",
+          "label"
+        ]
+      },
+      "name": "artist and label are stated",
+      "owner": "musicindex ADR 0057 R-SITE-15",
+      "playlist_links": true,
+      "row": {
+        "agreed_roles": [
+          "label",
+          "artist"
+        ],
+        "title": "Kiza G",
+        "two_way_link_count": 3
+      },
+      "row_kind": "publisher"
+    },
+    {
+      "expected": {
+        "group": null,
+        "inferred": false,
+        "kind": "label",
+        "roles": [
+          "label"
+        ]
+      },
+      "name": "the agreed role label is no artist",
+      "owner": "musicindex ADR 0057 R-SITE-15",
+      "playlist_links": true,
+      "row": {
+        "agreed_roles": [
+          "label"
+        ],
+        "confirmed_release_artists": [
+          "Kiza Records"
+        ],
+        "title": "Kiza Records",
+        "two_way_link_count": 3
+      },
+      "row_kind": "publisher"
+    },
+    {
+      "expected": {
+        "group": null,
+        "inferred": false,
+        "kind": "feed",
+        "roles": [
+          "hosting"
+        ]
+      },
+      "name": "another known role is a feed and stops the name match",
+      "owner": "musicindex ADR 0067 item 79",
+      "playlist_links": true,
+      "row": {
+        "agreed_roles": [
+          "hosting"
+        ],
+        "confirmed_release_artists": [
+          "Kiza G"
+        ],
+        "title": "Kiza G",
+        "two_way_link_count": 3
+      },
+      "row_kind": "publisher"
+    },
+    {
+      "expected": {
+        "group": "inferred",
+        "inferred": true,
+        "kind": "artist",
+        "roles": []
+      },
+      "name": "a word that is not a known role is no role",
+      "owner": "musicindex ADR 0097 R-ROLE-3 and Stophammer ADR 0049 §6",
+      "playlist_links": true,
+      "row": {
+        "agreed_roles": [
+          "band"
+        ],
+        "confirmed_release_artists": [
+          "Kiza G"
+        ],
+        "title": "Kiza G",
+        "two_way_link_count": 3
+      },
+      "row_kind": "publisher"
+    },
+    {
+      "expected": {
+        "group": "stated",
+        "inferred": false,
+        "kind": "artist",
+        "roles": [
+          "artist",
+          "label"
+        ]
+      },
+      "name": "a role value with two words gives two roles",
+      "owner": "musicindex ADR 0097 R-ROLE-3 and Stophammer ADR 0049 §6",
+      "playlist_links": true,
+      "row": {
+        "agreed_roles": [
+          " Artist label "
+        ],
+        "title": "Kiza G",
+        "two_way_link_count": 3
+      },
+      "row_kind": "publisher"
+    },
+    {
+      "expected": {
+        "group": "inferred",
+        "inferred": true,
+        "kind": "artist",
+        "roles": []
+      },
+      "name": "a confirmed release artist with the title is inferred",
+      "owner": "musicindex ADR 0067 items 79 and 80",
+      "playlist_links": true,
+      "row": {
+        "confirmed_release_artists": [
+          "Other",
+          "Kiza G"
+        ],
+        "title": "Kiza G",
+        "two_way_link_count": 3
+      },
+      "row_kind": "publisher"
+    },
+    {
+      "expected": {
+        "group": "inferred",
+        "inferred": true,
+        "kind": "artist",
+        "roles": []
+      },
+      "name": "a credit that holds the title is inferred",
+      "owner": "musicindex ADR 0067 items 79 and 80",
+      "playlist_links": true,
+      "row": {
+        "confirmed_release_artists": [
+          "Shinobi Kush & Kiza G"
+        ],
+        "title": "Kiza G",
+        "two_way_link_count": 3
+      },
+      "row_kind": "publisher"
+    },
+    {
+      "expected": {
+        "group": "inferred",
+        "inferred": true,
+        "kind": "artist",
+        "roles": []
+      },
+      "name": "a confirmed release artist with the own author is inferred",
+      "owner": "musicindex ADR 0067 items 79 and 80",
+      "playlist_links": true,
+      "row": {
+        "confirmed_release_artists": [
+          "Kiza G"
+        ],
+        "release_artist": "Kiza G",
+        "release_artist_source": "feed",
+        "title": "Kiza Records",
+        "two_way_link_count": 3
+      },
+      "row_kind": "publisher"
+    },
+    {
+      "expected": {
+        "group": null,
+        "inferred": false,
+        "kind": "feed",
+        "roles": []
+      },
+      "name": "a placeholder author gives no inferred artist",
+      "owner": "musicindex ADR 0067 items 79 and 80",
+      "playlist_links": true,
+      "row": {
+        "confirmed_release_artists": [
+          "Kiza G"
+        ],
+        "first_named_count": 2,
+        "release_artist": "Kiza G",
+        "release_artist_source": "placeholder",
+        "title": "Kiza Records",
+        "two_way_link_count": 3
+      },
+      "row_kind": "publisher"
+    },
+    {
+      "expected": {
+        "group": null,
+        "inferred": false,
+        "kind": "feed",
+        "roles": []
+      },
+      "name": "no name match is a feed, and first_named_count is not read",
+      "owner": "Stophammer ADR 0099 item 15, orchestrator choice of 2026-12-05",
+      "playlist_links": true,
+      "row": {
+        "confirmed_release_artists": [
+          "Other Band"
+        ],
+        "first_named_count": 2,
+        "title": "My Band",
+        "two_way_link_count": 3
+      },
+      "row_kind": "publisher"
+    },
+    {
+      "expected": {
+        "group": null,
+        "inferred": false,
+        "kind": "feed",
+        "roles": []
+      },
+      "name": "an empty list of release artists is no match",
+      "owner": "Stophammer ADR 0099 item 15, orchestrator choice of 2026-12-05",
+      "playlist_links": true,
+      "row": {
+        "confirmed_release_artists": [],
+        "first_named_count": 2,
+        "title": "My Band",
+        "two_way_link_count": 3
+      },
+      "row_kind": "publisher"
+    },
+    {
+      "expected": {
+        "group": "inferred",
+        "inferred": true,
+        "kind": "artist",
+        "roles": []
+      },
+      "name": "with no release artist field, first_named_count gives the inferred artist",
+      "owner": "Stophammer ADR 0099 item 15, orchestrator choice of 2026-12-05",
+      "playlist_links": true,
+      "row": {
+        "first_named_count": 2,
+        "title": "My Band",
+        "two_way_link_count": 3
+      },
+      "row_kind": "publisher"
+    },
+    {
+      "expected": {
+        "group": null,
+        "inferred": false,
+        "kind": "feed",
+        "roles": []
+      },
+      "name": "with no release artist field and no first_named_count, the feed is no artist",
+      "owner": "Stophammer ADR 0099 item 15, orchestrator choice of 2026-12-05",
+      "playlist_links": true,
+      "row": {
+        "title": "My Band",
+        "two_way_link_count": 3
+      },
+      "row_kind": "publisher"
+    },
+    {
+      "expected": {
+        "group": null,
+        "inferred": false,
+        "kind": null,
+        "roles": []
+      },
+      "name": "a null link count gives no kind",
+      "owner": "musicindex ADR 0067 item 79, orchestrator choice of 2026-12-05",
+      "playlist_links": true,
+      "row": {
+        "agreed_roles": [
+          "artist"
+        ],
+        "confirmed_release_artists": [
+          "Kiza G"
+        ],
+        "title": "Kiza G"
+      },
+      "row_kind": "publisher"
+    },
+    {
+      "expected": {
+        "group": null,
+        "inferred": false,
+        "kind": "unverified",
+        "roles": []
+      },
+      "name": "a link count of 0 is unverified before the roles",
+      "owner": "musicindex ADR 0067 item 79",
+      "playlist_links": true,
+      "row": {
+        "agreed_roles": [
+          "artist"
+        ],
+        "first_named_count": 2,
+        "title": "Kiza G",
+        "two_way_link_count": 0
+      },
+      "row_kind": "publisher"
+    },
+    {
+      "expected": {
+        "group": null,
+        "inferred": false,
+        "kind": "feed",
+        "roles": []
+      },
+      "name": "a link count of 0 with confirmed playlists is a feed",
+      "owner": "musicindex ADR 0081 R-CURATOR-3 item 1",
+      "playlist_links": true,
+      "row": {
+        "title": "Mix Tapes",
+        "two_way_link_count": 0,
+        "two_way_playlist_link_count": 4
+      },
+      "row_kind": "publisher"
+    },
+    {
+      "expected": {
+        "group": null,
+        "inferred": false,
+        "kind": "unverified",
+        "roles": []
+      },
+      "name": "without playlist_links the playlist count is not read",
+      "owner": "musicindex ADR 0081 R-CURATOR-3 item 1, orchestrator choice of 2026-12-05",
+      "playlist_links": false,
+      "row": {
+        "title": "Mix Tapes",
+        "two_way_link_count": 0,
+        "two_way_playlist_link_count": 4
+      },
+      "row_kind": "publisher"
+    },
+    {
+      "expected": {
+        "group": "stated",
+        "inferred": false,
+        "kind": "artist",
+        "roles": [
+          "artist"
+        ]
+      },
+      "name": "playlists do not change the kind of a feed with releases",
+      "owner": "musicindex ADR 0057 R-SITE-15",
+      "playlist_links": true,
+      "row": {
+        "agreed_roles": [
+          "artist"
+        ],
+        "title": "Kiza G",
+        "two_way_link_count": 2,
+        "two_way_playlist_link_count": 4
+      },
+      "row_kind": "publisher"
+    }
+  ],
+  "names": [
+    {
+      "credit": "Kiza G",
+      "expected": "same",
+      "name": "the same name",
+      "owner": "musicindex ADR 0067 items 79 and 80",
+      "title": "Kiza G"
+    },
+    {
+      "credit": "KIZA-G",
+      "expected": "same",
+      "name": "capitals and punctuation are not part of the name",
+      "owner": "musicindex ADR 0067 items 79 and 80",
+      "title": "Kiza G."
+    },
+    {
+      "credit": "Salt and Pepper",
+      "expected": "same",
+      "name": "& is and",
+      "owner": "musicindex ADR 0067 items 79 and 80",
+      "title": "Salt & Pepper"
+    },
+    {
+      "credit": "Shinobi Kush & Kiza G",
+      "expected": "with",
+      "name": "a credit with the name as full words",
+      "owner": "musicindex ADR 0067 items 79 and 80",
+      "title": "Kiza G"
+    },
+    {
+      "credit": "Kizaro",
+      "expected": null,
+      "name": "part of a word is no match",
+      "owner": "musicindex ADR 0067 items 79 and 80",
+      "title": "Kiza"
+    },
+    {
+      "credit": "Kiza G",
+      "expected": "same",
+      "name": "the own itunes:author of the feed is a name",
+      "owner": "musicindex ADR 0067 items 79 and 80",
+      "release_artist": "Kiza G",
+      "release_artist_source": "feed",
+      "title": "Kiza Records"
+    },
+    {
+      "credit": "Kiza G",
+      "expected": null,
+      "name": "a placeholder author is not a name",
+      "owner": "musicindex ADR 0067 items 79 and 80",
+      "release_artist": "Kiza G",
+      "release_artist_source": "placeholder",
+      "title": "Kiza Records"
+    },
+    {
+      "credit": "Kiza G",
+      "expected": "same",
+      "name": "an author with no source is a name",
+      "owner": "musicindex ADR 0067 items 79 and 80",
+      "release_artist": "Kiza G",
+      "title": "Kiza Records"
+    },
+    {
+      "credit": " - ",
+      "expected": null,
+      "name": "an empty credit is no match",
+      "owner": "musicindex ADR 0067 items 79 and 80",
+      "title": "Kiza G"
+    },
+    {
+      "credit": "",
+      "expected": null,
+      "name": "an empty title gives no name",
+      "owner": "musicindex ADR 0067 items 79 and 80",
+      "title": ""
+    },
+    {
+      "credit": "東京 band",
+      "expected": "same",
+      "name": "letters of other scripts stay",
+      "owner": "musicindex ADR 0067 items 79 and 80",
+      "title": "東京 Band"
+    }
+  ],
+  "note": "The case file of the publisher subject (musicindex ADR 0117 R-CORE-5). The crate musicindex-publisher and each binding give each expected value. Each case names the record that owns its rule. Change a case only with that record.",
+  "role_labels": [
+    {
+      "name": "no known role is Feed",
+      "owner": "musicindex ADR 0102 R-WORD-3, R-WORD-4 and R-WORD-7",
+      "role": null,
+      "roles": [],
+      "text": "Feed"
+    },
+    {
+      "name": "the roles follow the sequence of ADR 0081 R-CURATOR-1",
+      "owner": "musicindex ADR 0102 R-WORD-3, R-WORD-4 and R-WORD-7",
+      "role": "artist",
+      "roles": [
+        "sponsor",
+        "label",
+        "artist"
+      ],
+      "text": "Artist · Label · Sponsor"
+    }
+  ]
+}

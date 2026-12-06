@@ -4,6 +4,7 @@
 # value/main.swift runs value/cases/amounts.json and value/tests/short_address.json.
 # search/main.swift runs
 # search/cases/query-text-cases.json and search/cases/order-key-vectors.json.
+# publisher/main.swift runs publisher/cases/publisher-cases.json.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/../../.." && pwd)"
@@ -26,7 +27,7 @@ module musicindex_ffiFFI {
 }
 MAP
 
-for subject in value search; do
+for subject in value search publisher; do
     swiftc -swift-version 6 -O -module-cache-path "$out/module-cache" -I "$out/include" \
         "$out/gen/musicindex_ffi.swift" "ffi/tests/swift/$subject/main.swift" \
         target/release/libmusicindex_ffi.a -lm -ldl -lpthread \
@@ -34,3 +35,4 @@ for subject in value search; do
 done
 "$out/value-cases" value/cases/amounts.json value/tests/short_address.json
 "$out/search-cases" search/cases/query-text-cases.json search/cases/order-key-vectors.json
+"$out/publisher-cases" publisher/cases/publisher-cases.json

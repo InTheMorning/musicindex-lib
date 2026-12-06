@@ -1,0 +1,217 @@
+// Runs publisher/cases/publisher-cases.json through the Swift binding of
+// musicindex-ffi (musicindex ADR 0117 R-CORE-5 item 2). ffi/tests/swift/run.sh
+// compiles and runs this file. A difference is a defect. Correct the crate, or
+// change the case with the record that the case names in "owner".
+
+import Foundation
+
+struct CaseFile: Decodable {
+    let names: [NameCase]
+    let kinds: [KindCase]
+    let curators: [CuratorCase]
+    let role_labels: [LabelCase]
+}
+
+struct NameCase: Decodable {
+    let name: String
+    let owner: String
+    let title: String
+    let credit: String
+    let release_artist: String?
+    let release_artist_source: String?
+    let expected: String?
+}
+
+struct Row: Decodable {
+    let title: String?
+    let release_artist: String?
+    let release_artist_source: String?
+    let two_way_link_count: Int64?
+    let two_way_playlist_link_count: Int64?
+    let agreed_roles: [String]?
+    let confirmed_release_artists: [String]?
+    let first_named_count: Int64?
+}
+
+struct KindExpected: Decodable {
+    let kind: String?
+    let roles: [String]
+    let inferred: Bool
+    let group: String?
+}
+
+struct KindCase: Decodable {
+    let name: String
+    let owner: String
+    let playlist_links: Bool
+    let row_kind: String
+    let row: Row
+    let expected: KindExpected
+}
+
+struct RouteRow: Decodable {
+    let feed_guid: String
+    let title: String
+    let agreed_roles: [String]?
+    let two_way_playlist_link_count: Int64?
+    let newest_playlist_at: Int64?
+}
+
+struct Link: Decodable {
+    let feed_guid: String
+    let role: String?
+    let role_agreement: String?
+}
+
+struct CuratorExpected: Decodable, Equatable {
+    let feed_guid: String
+    let label: String
+    let role: String?
+    let count_text: String?
+    let roles: [String]
+}
+
+struct CuratorCase: Decodable {
+    let name: String
+    let owner: String
+    let order: String
+    let reversed: Bool
+    let route: [RouteRow]
+    let links: [Link]
+    let expected: [CuratorExpected]
+}
+
+struct LabelCase: Decodable {
+    let name: String
+    let owner: String
+    let roles: [String]
+    let text: String
+    let role: String?
+}
+
+func word(_ role: PublisherRole) -> String {
+    switch role {
+    case .artist: return "artist"
+    case .label: return "label"
+    case .hosting: return "hosting"
+    case .curator: return "curator"
+    case .producer: return "producer"
+    case .host: return "host"
+    case .author: return "author"
+    case .network: return "network"
+    case .sponsor: return "sponsor"
+    }
+}
+
+func word(_ kind: PublisherKindWord) -> String {
+    switch kind {
+    case .artist: return "artist"
+    case .label: return "label"
+    case .feed: return "feed"
+    case .unverified: return "unverified"
+    }
+}
+
+func word(_ group: ArtistListGroup) -> String {
+    switch group {
+    case .stated: return "stated"
+    case .inferred: return "inferred"
+    case .names: return "names"
+    }
+}
+
+func word(_ found: PublisherCreditMatch) -> String {
+    switch found {
+    case .same: return "same"
+    case .with: return "with"
+    }
+}
+
+func facts(_ row: Row) -> PublisherFacts {
+    PublisherFacts(
+        title: row.title ?? "",
+        releaseArtist: row.release_artist,
+        releaseArtistSource: row.release_artist_source,
+        twoWayLinkCount: row.two_way_link_count,
+        twoWayPlaylistLinkCount: row.two_way_playlist_link_count,
+        agreedRoles: row.agreed_roles,
+        confirmedReleaseArtists: row.confirmed_release_artists,
+        firstNamedCount: row.first_named_count
+    )
+}
+
+let path = CommandLine.arguments[1]
+let data = try Data(contentsOf: URL(fileURLWithPath: path))
+let file = try JSONDecoder().decode(CaseFile.self, from: data)
+var differences: [String] = []
+var count = 0
+
+for item in file.names {
+    count += 1
+    let actual = publisherCreditMatch(
+        credit: item.credit, title: item.title,
+        releaseArtist: item.release_artist, releaseArtistSource: item.release_artist_source
+    ).map(word)
+    if actual != item.expected {
+        differences.append("\(item.owner): \(item.name): \(actual ?? "nil") is not \(item.expected ?? "nil")")
+    }
+}
+
+for item in file.kinds {
+    count += 1
+    let rowKind: ArtistNameKind = item.row_kind == "name" ? .name : item.row_kind == "publisher" ? .publisher : .other
+    let group = artistGroup(rowKind: rowKind, facts: facts(item.row), playlistLinks: item.playlist_links).map(word)
+    if group != item.expected.group {
+        differences.append("\(item.owner): \(item.name): group \(group ?? "nil") is not \(item.expected.group ?? "nil")")
+    }
+    guard rowKind == .publisher else { continue }
+    let kind = publisherKind(facts: facts(item.row), playlistLinks: item.playlist_links)
+    let actual = KindExpected(
+        kind: kind.map { word($0.kind) },
+        roles: kind?.roles.map(word) ?? [],
+        inferred: kind?.inferred ?? false,
+        group: group
+    )
+    if actual.kind != item.expected.kind || actual.roles != item.expected.roles || actual.inferred != item.expected.inferred {
+        differences.append("\(item.owner): \(item.name): \(actual) is not \(item.expected)")
+    }
+}
+
+for item in file.curators {
+    count += 1
+    let rows = curatorRows(
+        route: item.route.map {
+            CuratorRouteItem(
+                feedGuid: $0.feed_guid, title: $0.title, agreedRoles: $0.agreed_roles,
+                twoWayPlaylistLinkCount: $0.two_way_playlist_link_count, newestPlaylistAt: $0.newest_playlist_at
+            )
+        },
+        links: item.links.map { CuratorPlaylistLink(feedGuid: $0.feed_guid, role: $0.role, roleAgreement: $0.role_agreement) },
+        order: item.order == "title" ? .title : .newest,
+        reversed: item.reversed
+    )
+    let actual = rows.map {
+        CuratorExpected(
+            feed_guid: $0.feedGuid, label: $0.label.text, role: $0.label.role.map(word),
+            count_text: $0.countText, roles: $0.roles.map(word)
+        )
+    }
+    if actual != item.expected {
+        differences.append("\(item.owner): \(item.name): \(actual) is not \(item.expected)")
+    }
+}
+
+for item in file.role_labels {
+    count += 1
+    let label = publisherRoleLabel(roles: item.roles)
+    if label.text != item.text || label.role.map(word) != item.role {
+        differences.append("\(item.owner): \(item.name): \(label) is not \(item.text)")
+    }
+}
+
+if differences.isEmpty {
+    print("Swift binding: \(count) cases of publisher-cases.json pass.")
+} else {
+    differences.forEach { print($0) }
+    exit(1)
+}
