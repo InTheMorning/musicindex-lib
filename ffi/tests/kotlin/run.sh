@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# Runs the case files of each subject of musicindex-ffi through its Kotlin binding
+# on the JVM with JNA (musicindex ADR 0117 R-CORE-5 item 2). It needs cargo, curl,
+# unzip, sha256sum and a JDK 17 or later. The files are the files of
+# ffi/tests/swift/run.sh:
+# value/ValueCases.kt runs value/cases/amounts.json and value/tests/short_address.json.
+# search/SearchCases.kt runs
+# search/cases/query-text-cases.json and search/cases/order-key-vectors.json.
+# publisher/PublisherCases.kt runs publisher/cases/publisher-cases.json.
+#
+# The script downloads the Kotlin compiler, JNA and org.json one time into
+# target/ffi-kotlin-tools, and examines the SHA-256 of each file. The CI job
+# ffi-kotlin sets KOTLIN_VERSION and JNA_VERSION. A different value stops the
+# script. To change a version, change it here, with its checksum, and in the job.
+set -euo pipefail
+
+kotlin_version=2.5.0
+kotlin_sha256=eed3e0c994d7588d27f74e80c5623a97118006d78ed2c5bb756af97903815a27
+# Rainbrook for Android uses this JNA version.
+jna_version=5.19.1
+jna_sha256=4fb141dd8ef6b0585ffceea4bc49602fbc6312fa977e2c488794ea3e6aafecae
+json_version=20260814
+json_sha256=7dd2de1533e766e2b6c07d8194da85145ad313a167a4760050f5c9b6839604fe
+
+fail() {
+    echo "error: $*" >&2
+    exit 1
+}
+
+[ "${KOTLIN_VERSION:-$kotlin_version}" = "$kotlin_version" ] || fail "KOTLIN_VERSION is $KOTLIN_VERSION, and \
+ffi/tests/kotlin/run.sh pins $kotlin_version. Change the pin and its checksum in the script and in the CI job together."
+[ "${JNA_VERSION:-$jna_version}" = "$jna_version" ] || fail "JNA_VERSION is $JNA_VERSION, and \
+ffi/tests/kotlin/run.sh pins $jna_version. Change the pin and its checksum in the script and in the CI job together."
+
+root="$(cd "$(dirname "$0")/../../.." && pwd)"
+cd "$root"
+tools="target/ffi-kotlin-tools"
+out="target/ffi-kotlin"
+rm -rf "$out"
+mkdir -p "$tools" "$out"
+
+# Downloads $1 to $2 when $2 is missing, then examines its SHA-256 ($3).
+fetch() {
+    if [ ! -f "$2" ]; then
+        curl -fsSL -o "$2.part" "$1"
+        mv "$2.part" "$2"
+    fi
+    echo "$3  $2" | sha256sum --check --quiet - || fail "$2 has a different SHA-256. Delete the file and run \
+this script again. If the error stays, examine the download source."
+}
+
+fetch "https://github.com/JetBrains/kotlin/releases/download/v$kotlin_version/kotlin-compiler-$kotlin_version.zip" \
+    "$tools/kotlin-compiler-$kotlin_version.zip" "$kotlin_sha256"
+fetch "https://repo1.maven.org/maven2/net/java/dev/jna/jna/$jna_version/jna-$jna_version.jar" \
+    "$tools/jna-$jna_version.jar" "$jna_sha256"
+fetch "https://repo1.maven.org/maven2/org/json/json/$json_version/json-$json_version.jar" \
+    "$tools/json-$json_version.jar" "$json_sha256"
+kotlinc="$tools/kotlinc-$kotlin_version/bin/kotlinc"
+if [ ! -x "$kotlinc" ]; then
+    rm -rf "$tools/kotlinc-$kotlin_version" "$tools/unzip"
+    unzip -q "$tools/kotlin-compiler-$kotlin_version.zip" -d "$tools/unzip"
+    mv "$tools/unzip/kotlinc" "$tools/kotlinc-$kotlin_version"
+    rm -rf "$tools/unzip"
+fi
+classpath="$tools/jna-$jna_version.jar:$tools/json-$json_version.jar"
+
+cargo build --release -p musicindex-ffi --lib
+cargo run --release -p musicindex-ffi --features bindgen --bin uniffi-bindgen -- \
+    generate --library target/release/libmusicindex_ffi.so --language kotlin --no-format --out-dir "$out/gen"
+
+"$kotlinc" -jvm-target 17 -include-runtime -cp "$classpath" -d "$out/cases.jar" \
+    "$out/gen/uniffi/musicindex_ffi/musicindex_ffi.kt" \
+    ffi/tests/kotlin/value/ValueCases.kt ffi/tests/kotlin/search/SearchCases.kt \
+    ffi/tests/kotlin/publisher/PublisherCases.kt
+
+# JNA finds libmusicindex_ffi.so in jna.library.path.
+run() {
+    java -Djna.library.path=target/release -cp "$out/cases.jar:$classpath" "$@"
+}
+run musicindex.ffi.kotlin.value.ValueCasesKt value/cases/amounts.json value/tests/short_address.json
+run musicindex.ffi.kotlin.search.SearchCasesKt search/cases/query-text-cases.json search/cases/order-key-vectors.json
+run musicindex.ffi.kotlin.publisher.PublisherCasesKt publisher/cases/publisher-cases.json

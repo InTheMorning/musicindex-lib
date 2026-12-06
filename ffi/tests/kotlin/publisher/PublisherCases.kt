@@ -1,0 +1,181 @@
+// Runs publisher/cases/publisher-cases.json through the Kotlin binding of
+// musicindex-ffi (musicindex ADR 0117 R-CORE-5 item 2).
+// ffi/tests/kotlin/run.sh compiles and runs this file. A difference is a defect.
+// Correct the crate, or change the case with the record that its "owner" names.
+
+package musicindex.ffi.kotlin.publisher
+
+import java.io.File
+import kotlin.system.exitProcess
+import org.json.JSONArray
+import org.json.JSONObject
+import uniffi.musicindex_ffi.*
+
+private fun JSONArray.objects() = (0 until length()).map { getJSONObject(it) }
+private fun JSONArray.strings() = (0 until length()).map { getString(it) }
+private fun JSONObject.stringOrNull(key: String) = if (isNull(key)) null else getString(key)
+private fun JSONObject.longOrNull(key: String) = if (isNull(key)) null else getLong(key)
+private fun JSONObject.stringsOrNull(key: String) = if (isNull(key)) null else getJSONArray(key).strings()
+
+private fun word(role: PublisherRole): String = when (role) {
+    PublisherRole.ARTIST -> "artist"
+    PublisherRole.LABEL -> "label"
+    PublisherRole.HOSTING -> "hosting"
+    PublisherRole.CURATOR -> "curator"
+    PublisherRole.PRODUCER -> "producer"
+    PublisherRole.HOST -> "host"
+    PublisherRole.AUTHOR -> "author"
+    PublisherRole.NETWORK -> "network"
+    PublisherRole.SPONSOR -> "sponsor"
+}
+private fun word(kind: PublisherKindWord): String = when (kind) {
+    PublisherKindWord.ARTIST -> "artist"
+    PublisherKindWord.LABEL -> "label"
+    PublisherKindWord.FEED -> "feed"
+    PublisherKindWord.UNVERIFIED -> "unverified"
+}
+private fun word(group: ArtistListGroup): String = when (group) {
+    ArtistListGroup.STATED -> "stated"
+    ArtistListGroup.INFERRED -> "inferred"
+    ArtistListGroup.NAMES -> "names"
+}
+private fun word(found: PublisherCreditMatch): String = when (found) {
+    PublisherCreditMatch.SAME -> "same"
+    PublisherCreditMatch.WITH -> "with"
+}
+
+private fun facts(row: JSONObject) = PublisherFacts(
+    title = row.stringOrNull("title") ?: "",
+    releaseArtist = row.stringOrNull("release_artist"),
+    releaseArtistSource = row.stringOrNull("release_artist_source"),
+    twoWayLinkCount = row.longOrNull("two_way_link_count"),
+    twoWayPlaylistLinkCount = row.longOrNull("two_way_playlist_link_count"),
+    agreedRoles = row.stringsOrNull("agreed_roles"),
+    confirmedReleaseArtists = row.stringsOrNull("confirmed_release_artists"),
+    firstNamedCount = row.longOrNull("first_named_count"),
+)
+
+private data class KindExpected(val kind: String?, val roles: List<String>, val inferred: Boolean, val group: String?)
+private data class CuratorExpected(
+    val feedGuid: String, val label: String, val role: String?, val countText: String?, val roles: List<String>,
+)
+private data class ReleaseName(val key: String, val text: String)
+private data class ReleaseExpected(val publishers: List<String>?, val name: ReleaseName?, val noArtist: Boolean?)
+
+fun main(args: Array<String>) {
+    val file = JSONObject(File(args[0]).readText())
+    val differences = mutableListOf<String>()
+    var count = 0
+    for (item in file.getJSONArray("names").objects()) {
+        count += 1
+        val actual = publisherCreditMatch(
+            credit = item.getString("credit"), title = item.getString("title"),
+            releaseArtist = item.stringOrNull("release_artist"),
+            releaseArtistSource = item.stringOrNull("release_artist_source"),
+        )?.let { word(it) }
+        val expected = item.stringOrNull("expected")
+        if (actual != expected) {
+            differences += "${item.getString("owner")}: ${item.getString("name")}: $actual is not $expected"
+        }
+    }
+    for (item in file.getJSONArray("kinds").objects()) {
+        count += 1
+        val rowKind = when (item.getString("row_kind")) {
+            "name" -> ArtistNameKind.NAME
+            "publisher" -> ArtistNameKind.PUBLISHER
+            else -> ArtistNameKind.OTHER
+        }
+        val rowFacts = facts(item.getJSONObject("row"))
+        val playlistLinks = item.getBoolean("playlist_links")
+        val group = artistGroup(rowKind = rowKind, facts = rowFacts, playlistLinks = playlistLinks)?.let { word(it) }
+        val json = item.getJSONObject("expected")
+        val expected = KindExpected(
+            json.stringOrNull("kind"), json.getJSONArray("roles").strings(), json.getBoolean("inferred"),
+            json.stringOrNull("group"),
+        )
+        if (group != expected.group) {
+            differences += "${item.getString("owner")}: ${item.getString("name")}: group $group is not ${expected.group}"
+        }
+        if (rowKind != ArtistNameKind.PUBLISHER) continue
+        val kind = publisherKind(facts = rowFacts, playlistLinks = playlistLinks)
+        val actual = KindExpected(
+            kind?.kind?.let { word(it) }, kind?.roles?.map { word(it) } ?: emptyList(), kind?.inferred ?: false, group,
+        )
+        if (actual.kind != expected.kind || actual.roles != expected.roles || actual.inferred != expected.inferred) {
+            differences += "${item.getString("owner")}: ${item.getString("name")}: $actual is not $expected"
+        }
+    }
+    for (item in file.getJSONArray("curators").objects()) {
+        count += 1
+        val rows = curatorRows(
+            route = item.getJSONArray("route").objects().map {
+                CuratorRouteItem(
+                    feedGuid = it.getString("feed_guid"), title = it.getString("title"),
+                    agreedRoles = it.stringsOrNull("agreed_roles"),
+                    twoWayPlaylistLinkCount = it.longOrNull("two_way_playlist_link_count"),
+                    newestPlaylistAt = it.longOrNull("newest_playlist_at"),
+                )
+            },
+            links = item.getJSONArray("links").objects().map {
+                CuratorPlaylistLink(it.getString("feed_guid"), it.stringOrNull("role"), it.stringOrNull("role_agreement"))
+            },
+            order = if (item.getString("order") == "title") CuratorOrder.TITLE else CuratorOrder.NEWEST,
+            reversed = item.getBoolean("reversed"),
+        )
+        val actual = rows.map {
+            CuratorExpected(it.feedGuid, it.label.text, it.label.role?.let { role -> word(role) }, it.countText, it.roles.map { role -> word(role) })
+        }
+        val expected = item.getJSONArray("expected").objects().map {
+            CuratorExpected(
+                it.getString("feed_guid"), it.getString("label"), it.stringOrNull("role"),
+                it.stringOrNull("count_text"), it.getJSONArray("roles").strings(),
+            )
+        }
+        if (actual != expected) {
+            differences += "${item.getString("owner")}: ${item.getString("name")}: $actual is not $expected"
+        }
+    }
+    for (item in file.getJSONArray("role_labels").objects()) {
+        count += 1
+        val label = publisherRoleLabel(roles = item.getJSONArray("roles").strings())
+        if (label.text != item.getString("text") || label.role?.let { word(it) } != item.stringOrNull("role")) {
+            differences += "${item.getString("owner")}: ${item.getString("name")}: $label is not ${item.getString("text")}"
+        }
+    }
+    for (item in file.getJSONArray("release_artists").objects()) {
+        count += 1
+        val row = releaseArtistRow(
+            releaseArtist = item.stringOrNull("release_artist"),
+            releaseArtistSource = item.stringOrNull("release_artist_source"),
+            links = item.getJSONArray("rows").objects().map {
+                ReleasePublisherLink(
+                    feedGuid = it.getString("feed_guid"), remoteFeedTitle = it.stringOrNull("remote_feed_title"),
+                    remoteReleaseArtist = it.stringOrNull("remote_release_artist"),
+                    remoteReleaseArtistSource = it.stringOrNull("remote_release_artist_source"),
+                    twoWayValidated = it.getBoolean("two_way_validated"), roleAgreement = it.stringOrNull("role_agreement"),
+                    publisherRel = it.stringOrNull("publisher_rel"), musicRel = it.stringOrNull("music_rel"),
+                )
+            },
+        )
+        val actual = when (row) {
+            is ReleaseArtistRow.Publishers -> ReleaseExpected(row.feedGuids, null, null)
+            is ReleaseArtistRow.Name -> ReleaseExpected(null, ReleaseName(row.key, row.text), null)
+            ReleaseArtistRow.NoArtist -> ReleaseExpected(null, null, true)
+        }
+        val json = item.getJSONObject("expected")
+        val expected = ReleaseExpected(
+            json.stringsOrNull("publishers"),
+            json.optJSONObject("name")?.let { ReleaseName(it.getString("key"), it.getString("text")) },
+            if (json.isNull("no_artist")) null else json.getBoolean("no_artist"),
+        )
+        if (actual != expected) {
+            differences += "${item.getString("owner")}: ${item.getString("name")}: $actual is not $expected"
+        }
+    }
+    if (differences.isEmpty()) {
+        println("Kotlin binding: $count cases of publisher-cases.json pass.")
+    } else {
+        differences.forEach { println(it) }
+        exitProcess(1)
+    }
+}

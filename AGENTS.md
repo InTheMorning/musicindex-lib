@@ -225,7 +225,12 @@ Each binding runs the case files of each subject that it exposes (R-CORE-5 item 
   `wasm/tests/search_cases.test.mjs` runs the `example_cases` of
   `search/cases/query-text-cases.json`, in Node.js 22. The CI job `wasm-js` runs the steps.
   This test needs the `wasm32-unknown-unknown` target and `wasm-bindgen-cli`.
-- The Kotlin binding has no case file run. The work is open.
+- `ffi/tests/kotlin/run.sh` compiles the Kotlin binding with `kotlinc` and runs it on the JVM
+  with JNA. `ffi/tests/kotlin/value/ValueCases.kt`, `ffi/tests/kotlin/search/SearchCases.kt`
+  and `ffi/tests/kotlin/publisher/PublisherCases.kt` run the case files of the Swift test.
+  The script pins the Kotlin compiler, JNA and org.json with their SHA-256 values. It
+  downloads them one time into `target/ffi-kotlin-tools`. The CI job `ffi-kotlin` runs it on JDK 17
+  ([ffi task 001](docs/tasks/ffi-task-001.md)).
 
 `publisher/` holds the crate `musicindex-publisher` of musicindex ADR 0117 R-CORE-1. It gives
 the kind of a publisher feed, its artist group (musicindex ADR 0057 R-SITE-15), the artist
