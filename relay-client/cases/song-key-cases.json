@@ -1,0 +1,388 @@
+{
+  "keys": [
+    {
+      "name": "testDifferentKeysAreGivenAndRepeatedKeysAreIgnored",
+      "owner": "Rainbrook ADR 0038",
+      "source": "testDifferentKeysAreGivenAndRepeatedKeysAreIgnored",
+      "steps": [
+        {
+          "type": "key",
+          "key": "A"
+        },
+        {
+          "type": "key",
+          "key": "A"
+        },
+        {
+          "type": "key",
+          "key": "B"
+        }
+      ],
+      "expected": [
+        {
+          "give": "A"
+        },
+        "none",
+        {
+          "give": "B"
+        }
+      ]
+    },
+    {
+      "name": "testDifferentKeyAfterGapRestartsTrigger",
+      "owner": "Rainbrook ADR 0038",
+      "source": "testDifferentKeyAfterGapRestartsTrigger",
+      "steps": [
+        {
+          "type": "key",
+          "key": "A"
+        },
+        {
+          "type": "status",
+          "status": "live"
+        },
+        {
+          "type": "status",
+          "status": {
+            "waiting": 1
+          }
+        },
+        {
+          "type": "status",
+          "status": "connecting"
+        },
+        {
+          "type": "status",
+          "status": "live"
+        },
+        {
+          "type": "key",
+          "key": "B"
+        }
+      ],
+      "expected": [
+        {
+          "give": "A"
+        },
+        null,
+        null,
+        null,
+        null,
+        {
+          "restart": "B"
+        }
+      ]
+    },
+    {
+      "name": "testSameKeyAfterGapKeepsTriggerCandidate",
+      "owner": "Rainbrook ADR 0038",
+      "source": "testSameKeyAfterGapKeepsTriggerCandidate",
+      "steps": [
+        {
+          "type": "key",
+          "key": "A"
+        },
+        {
+          "type": "status",
+          "status": "live"
+        },
+        {
+          "type": "status",
+          "status": {
+            "waiting": 1
+          }
+        },
+        {
+          "type": "status",
+          "status": "connecting"
+        },
+        {
+          "type": "status",
+          "status": "live"
+        },
+        {
+          "type": "key",
+          "key": "A"
+        },
+        {
+          "type": "key",
+          "key": "B"
+        }
+      ],
+      "expected": [
+        {
+          "give": "A"
+        },
+        null,
+        null,
+        null,
+        null,
+        "none",
+        {
+          "give": "B"
+        }
+      ]
+    },
+    {
+      "name": "testGapBeforeFirstKeyGivesKey",
+      "owner": "Rainbrook ADR 0038",
+      "source": "testGapBeforeFirstKeyGivesKey",
+      "steps": [
+        {
+          "type": "status",
+          "status": "live"
+        },
+        {
+          "type": "status",
+          "status": {
+            "waiting": 1
+          }
+        },
+        {
+          "type": "key",
+          "key": "A"
+        }
+      ],
+      "expected": [
+        null,
+        null,
+        {
+          "give": "A"
+        }
+      ]
+    },
+    {
+      "name": "testRepeatedStateAfterGapEndsTheGap",
+      "owner": "Rainbrook ADR 0038",
+      "source": "testRepeatedStateAfterGapEndsTheGap",
+      "steps": [
+        {
+          "type": "key",
+          "key": "A"
+        },
+        {
+          "type": "key",
+          "key": "B"
+        },
+        {
+          "type": "status",
+          "status": "live"
+        },
+        {
+          "type": "status",
+          "status": "connecting"
+        },
+        {
+          "type": "status",
+          "status": "live"
+        },
+        {
+          "type": "repeated_state"
+        },
+        {
+          "type": "key",
+          "key": "C"
+        }
+      ],
+      "expected": [
+        {
+          "give": "A"
+        },
+        {
+          "give": "B"
+        },
+        null,
+        null,
+        null,
+        null,
+        {
+          "give": "C"
+        }
+      ]
+    },
+    {
+      "name": "testNewSessionKeepsTheConnectionHistory",
+      "owner": "Rainbrook ADR 0038",
+      "source": "testNewSessionKeepsTheConnectionHistory",
+      "steps": [
+        {
+          "type": "status",
+          "status": "live"
+        },
+        {
+          "type": "key",
+          "key": "A"
+        },
+        {
+          "type": "new_session"
+        },
+        {
+          "type": "key",
+          "key": "A"
+        },
+        {
+          "type": "key",
+          "key": "B"
+        },
+        {
+          "type": "status",
+          "status": "connecting"
+        },
+        {
+          "type": "status",
+          "status": "live"
+        },
+        {
+          "type": "key",
+          "key": "C"
+        }
+      ],
+      "expected": [
+        null,
+        {
+          "give": "A"
+        },
+        null,
+        {
+          "give": "A"
+        },
+        {
+          "give": "B"
+        },
+        null,
+        null,
+        {
+          "restart": "C"
+        }
+      ]
+    },
+    {
+      "name": "testResetMakesNextKeyNew",
+      "owner": "Rainbrook ADR 0038",
+      "source": "testResetMakesNextKeyNew",
+      "steps": [
+        {
+          "type": "key",
+          "key": "A"
+        },
+        {
+          "type": "reset"
+        },
+        {
+          "type": "key",
+          "key": "A"
+        }
+      ],
+      "expected": [
+        {
+          "give": "A"
+        },
+        null,
+        {
+          "give": "A"
+        }
+      ]
+    },
+    {
+      "name": "testKeysGiveOneCandidateAndRestartDropsIt",
+      "owner": "Rainbrook ADR 0038",
+      "source": "testKeysGiveOneCandidateAndRestartDropsIt",
+      "steps": [
+        {
+          "type": "key",
+          "key": "A"
+        },
+        {
+          "type": "key",
+          "key": "B"
+        },
+        {
+          "type": "key",
+          "key": ""
+        },
+        {
+          "type": "key",
+          "key": "B"
+        },
+        {
+          "type": "status",
+          "status": "live"
+        },
+        {
+          "type": "status",
+          "status": {
+            "waiting": 1
+          }
+        },
+        {
+          "type": "key",
+          "key": "C"
+        }
+      ],
+      "expected": [
+        {
+          "give": "A"
+        },
+        {
+          "give": "B"
+        },
+        {
+          "give": ""
+        },
+        {
+          "give": "B"
+        },
+        null,
+        null,
+        {
+          "restart": "C"
+        }
+      ]
+    },
+    {
+      "name": "plan: new session keeps open gap",
+      "owner": "Rainbrook ADR 0038",
+      "source": "testNewSessionKeepsTheConnectionHistory",
+      "steps": [
+        {
+          "type": "key",
+          "key": "A"
+        },
+        {
+          "type": "status",
+          "status": "live"
+        },
+        {
+          "type": "status",
+          "status": "connecting"
+        },
+        {
+          "type": "new_session"
+        },
+        {
+          "type": "key",
+          "key": "B"
+        },
+        {
+          "type": "key",
+          "key": "C"
+        }
+      ],
+      "expected": [
+        {
+          "give": "A"
+        },
+        null,
+        null,
+        null,
+        {
+          "give": "B"
+        },
+        {
+          "give": "C"
+        }
+      ],
+      "rule_source": "Rainbrook b92c9bb SocketIOSongKeys.swift:42-47"
+    }
+  ]
+}

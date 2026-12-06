@@ -244,6 +244,18 @@ case file `publisher/cases/publisher-cases.json` names the record of each case.
 ([publisher task 001](docs/tasks/publisher-task-001.md),
 [publisher task 002](docs/tasks/publisher-task-002.md)).
 
+`relay-client/` holds the crate `musicindex-relay-client` of musicindex ADR 0117 R-CORE-1. It
+is the client side of the live relay of Rainbrook. It parses the event address, the live value
+payload and the SSE and Engine.IO frames, and it has the two relay clients. The rules are in
+the Rainbrook ADRs that each module names.
+
+Each client is a state machine with a step function: the app gives one input, and the machine
+gives a list of commands. The crate has no network call, no timer and no async runtime. The
+eight case files in `relay-client/cases/` come from the Swift tests of Rainbrook. At this time,
+the binding does not export the subject
+([relay client plan](docs/plans/relay-client-plan.md),
+[relay task 001](docs/tasks/relay-task-001.md)).
+
 The iOS and Android targets build the crate as a static library with `cargo rustc
 --crate-type staticlib`. The Android shared library needs the Android NDK.
 
@@ -260,6 +272,7 @@ No ADR accepts `moodbar/`, and it has no folder.
 | `fetch/` | The remote item read and the enclosure download of musicindex ADR 0092 for HitIt and musicindex-live-publisher | `research_notes/music-feeds/station-import-request.md` in `../musicindex-research` |
 | `convert/` | The WAV to FLAC converter of musicindex ADR 0094 and the MP3 converter of musicindex ADR 0095 for HitIt and musicindex-live-publisher | No research document |
 | `publisher/` | The publisher kind, artist group and curator row crate of musicindex ADR 0117 R-CORE-1 for the website, HitIt and Rainbrook | No research document |
+| `relay-client/` | The live relay client crate of musicindex ADR 0117 R-CORE-1 for Rainbrook and the Android client app | `research_notes/client-apps/relay-events-move-brief.md` in `../musicindex-research` |
 | `ffi/` | The UniFFI binding crate of musicindex ADR 0117 for Rainbrook and the Android client app | `research_notes/client-apps/shared-client-core.md` in `../musicindex-research` |
 | `wasm/` | The WebAssembly binding crate of musicindex ADR 0117 for a web player | `research_notes/client-apps/shared-client-core.md` in `../musicindex-research` |
 | `fit/` | The browser fit check for the website and Studio, and its test in headless Chromium | No research document |

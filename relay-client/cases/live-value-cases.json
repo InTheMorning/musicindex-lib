@@ -1,0 +1,1305 @@
+{
+  "live": [
+    {
+      "name": "testDecodesPublisherShapeWithNodeDestinationsSplitsFeeAndCustomKeyValue",
+      "owner": "Rainbrook ADR 0012",
+      "source": "testDecodesPublisherShapeWithNodeDestinationsSplitsFeeAndCustomKeyValue",
+      "body": "{\"title\":\"Pharaoh's Dance\",\"eventGuid\":\"event-guid-1\",\"blockGuid\":\"block-guid-1\",\"value\":{\"destinations\":[{\"name\":\"Artist\",\"type\":\"node\",\"address\":\"02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"split\":95},{\"name\":\"Producer\",\"type\":\"node\",\"address\":\"03bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"split\":\"5\",\"fee\":true,\"customKey\":\"696969\",\"customValue\":\"boost-note\"}]},\"feedGuid\":\"feed-guid-1\",\"itemGuid\":\"item-guid-1\",\"duration\":180}",
+      "expected": {
+        "title": "Pharaoh's Dance",
+        "event_guid": "event-guid-1",
+        "block_guid": "block-guid-1",
+        "feed_guid": "feed-guid-1",
+        "item_guid": "item-guid-1",
+        "podcast_name": null,
+        "image": null,
+        "destinations": [
+          {
+            "kind": {
+              "node": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "name": "Artist",
+            "split": 95.0,
+            "fee": false,
+            "custom_key": null,
+            "custom_value": null
+          },
+          {
+            "kind": {
+              "node": "03bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            },
+            "name": "Producer",
+            "split": 5.0,
+            "fee": true,
+            "custom_key": "696969",
+            "custom_value": "boost-note"
+          }
+        ],
+        "is_dead_block": false,
+        "is_payable": true
+      }
+    },
+    {
+      "name": "testPlaceholderPayloadIsNotPayable",
+      "owner": "Rainbrook ADR 0012",
+      "source": "testPlaceholderPayloadIsNotPayable",
+      "body": "{\"title\":\"No V4V track playing\",\"eventGuid\":\"event-guid-2\",\"blockGuid\":\"block-guid-2\",\"value\":{\"destinations\":[{\"type\":\"lnaddress\",\"address\":\"no-v4v-track@example.invalid\",\"split\":100}]}}",
+      "expected": {
+        "title": "No V4V track playing",
+        "event_guid": "event-guid-2",
+        "block_guid": "block-guid-2",
+        "feed_guid": null,
+        "item_guid": null,
+        "podcast_name": null,
+        "image": null,
+        "destinations": [],
+        "is_dead_block": true,
+        "is_payable": false
+      }
+    },
+    {
+      "name": "testDeadBlockWithAStationTitleIsNotPayable",
+      "owner": "Rainbrook ADR 0012",
+      "source": "testDeadBlockWithAStationTitleIsNotPayable",
+      "body": "{\"title\":\"HeyCitizen Test Stream\",\"eventGuid\":\"event-guid-2\",\"blockGuid\":\"block-guid-2\",\"value\":{\"destinations\":[{\"type\":\"lnaddress\",\"address\":\"no-v4v-track@example.invalid\",\"split\":100}]}}",
+      "expected": {
+        "title": "HeyCitizen Test Stream",
+        "event_guid": "event-guid-2",
+        "block_guid": "block-guid-2",
+        "feed_guid": null,
+        "item_guid": null,
+        "podcast_name": null,
+        "image": null,
+        "destinations": [],
+        "is_dead_block": true,
+        "is_payable": false
+      }
+    },
+    {
+      "name": "testPayableLightningAddressAndReservedHostsAreDropped",
+      "owner": "Rainbrook ADR 0012",
+      "source": "testPayableLightningAddressAndReservedHostsAreDropped",
+      "body": "{\"title\":\"A Track\",\"eventGuid\":\"event-guid-3\",\"blockGuid\":\"block-guid-3\",\"value\":{\"destinations\":[{\"type\":\"lnaddress\",\"address\":\"Creator@Merchant.io\",\"split\":100},{\"type\":\"lnaddress\",\"address\":\"a@b.invalid\",\"split\":1},{\"type\":\"lnaddress\",\"address\":\"a@b.example\",\"split\":1},{\"type\":\"lnaddress\",\"address\":\"a@b.test\",\"split\":1},{\"type\":\"lnaddress\",\"address\":\"a@b.localhost\",\"split\":1},{\"type\":\"lnaddress\",\"address\":\"a@example.com\",\"split\":1},{\"type\":\"lnaddress\",\"address\":\"a@example.net\",\"split\":1},{\"type\":\"lnaddress\",\"address\":\"a@example.org\",\"split\":1}]}}",
+      "expected": {
+        "title": "A Track",
+        "event_guid": "event-guid-3",
+        "block_guid": "block-guid-3",
+        "feed_guid": null,
+        "item_guid": null,
+        "podcast_name": null,
+        "image": null,
+        "destinations": [
+          {
+            "kind": {
+              "lnaddress": {
+                "name": "creator",
+                "host": "merchant.io"
+              }
+            },
+            "name": null,
+            "split": 100.0,
+            "fee": false,
+            "custom_key": null,
+            "custom_value": null
+          }
+        ],
+        "is_dead_block": false,
+        "is_payable": true
+      }
+    },
+    {
+      "name": "testInvalidNodeAddressAndInvalidSplitAreDropped",
+      "owner": "Rainbrook ADR 0012",
+      "source": "testInvalidNodeAddressAndInvalidSplitAreDropped",
+      "body": "{\"title\":\"A Track\",\"eventGuid\":\"event-guid-4\",\"blockGuid\":\"block-guid-4\",\"value\":{\"destinations\":[{\"type\":\"node\",\"address\":\"02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"split\":10},{\"type\":\"node\",\"address\":\"02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"split\":10},{\"type\":\"node\",\"address\":\"02gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg\",\"split\":10},{\"type\":\"node\",\"address\":\"02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"split\":\"0\"},{\"type\":\"node\",\"address\":\"02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"split\":\"-5\"},{\"type\":\"node\",\"address\":\"02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"split\":\"abc\"},{\"type\":\"node\",\"address\":\"02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"type\":\"node\",\"address\":\"02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"split\":10}]}}",
+      "expected": {
+        "title": "A Track",
+        "event_guid": "event-guid-4",
+        "block_guid": "block-guid-4",
+        "feed_guid": null,
+        "item_guid": null,
+        "podcast_name": null,
+        "image": null,
+        "destinations": [
+          {
+            "kind": {
+              "node": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "name": null,
+            "split": 10.0,
+            "fee": false,
+            "custom_key": null,
+            "custom_value": null
+          }
+        ],
+        "is_dead_block": false,
+        "is_payable": true
+      }
+    },
+    {
+      "name": "testNumericSplitOfOneIsKeptAndBooleanSplitAndNumericFeeAreNotBooleans",
+      "owner": "Rainbrook ADR 0012",
+      "source": "testNumericSplitOfOneIsKeptAndBooleanSplitAndNumericFeeAreNotBooleans",
+      "body": "{\"title\":\"A Track\",\"eventGuid\":\"event-guid-5\",\"blockGuid\":\"block-guid-5\",\"value\":{\"destinations\":[{\"type\":\"node\",\"address\":\"02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"split\":1,\"fee\":1},{\"type\":\"node\",\"address\":\"02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"split\":true},{\"type\":\"node\",\"address\":\"02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"split\":2,\"fee\":true}]}}",
+      "expected": {
+        "title": "A Track",
+        "event_guid": "event-guid-5",
+        "block_guid": "block-guid-5",
+        "feed_guid": null,
+        "item_guid": null,
+        "podcast_name": null,
+        "image": null,
+        "destinations": [
+          {
+            "kind": {
+              "node": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "name": null,
+            "split": 1.0,
+            "fee": false,
+            "custom_key": null,
+            "custom_value": null
+          },
+          {
+            "kind": {
+              "node": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "name": null,
+            "split": 2.0,
+            "fee": true,
+            "custom_key": null,
+            "custom_value": null
+          }
+        ],
+        "is_dead_block": false,
+        "is_payable": true
+      }
+    },
+    {
+      "name": "testPodcastNameIsReadAndAnEmptyOrMissingPodcastNameGivesNil: named",
+      "owner": "Rainbrook ADR 0012",
+      "source": "testPodcastNameIsReadAndAnEmptyOrMissingPodcastNameGivesNil",
+      "body": "{\"title\":\"T\",\"eventGuid\":\"e\",\"blockGuid\":\"b\",\"podcastName\":\"Jazz Hour\"}",
+      "expected": {
+        "title": "T",
+        "event_guid": "e",
+        "block_guid": "b",
+        "feed_guid": null,
+        "item_guid": null,
+        "podcast_name": "Jazz Hour",
+        "image": null,
+        "destinations": [],
+        "is_dead_block": false,
+        "is_payable": false
+      }
+    },
+    {
+      "name": "testPodcastNameIsReadAndAnEmptyOrMissingPodcastNameGivesNil: empty",
+      "owner": "Rainbrook ADR 0012",
+      "source": "testPodcastNameIsReadAndAnEmptyOrMissingPodcastNameGivesNil",
+      "body": "{\"title\":\"T\",\"eventGuid\":\"e\",\"blockGuid\":\"b\",\"podcastName\":\"\"}",
+      "expected": {
+        "title": "T",
+        "event_guid": "e",
+        "block_guid": "b",
+        "feed_guid": null,
+        "item_guid": null,
+        "podcast_name": null,
+        "image": null,
+        "destinations": [],
+        "is_dead_block": false,
+        "is_payable": false
+      }
+    },
+    {
+      "name": "testPodcastNameIsReadAndAnEmptyOrMissingPodcastNameGivesNil: number",
+      "owner": "Rainbrook ADR 0012",
+      "source": "testPodcastNameIsReadAndAnEmptyOrMissingPodcastNameGivesNil",
+      "body": "{\"title\":\"T\",\"eventGuid\":\"e\",\"blockGuid\":\"b\",\"podcastName\":7}",
+      "expected": {
+        "title": "T",
+        "event_guid": "e",
+        "block_guid": "b",
+        "feed_guid": null,
+        "item_guid": null,
+        "podcast_name": null,
+        "image": null,
+        "destinations": [],
+        "is_dead_block": false,
+        "is_payable": false
+      }
+    },
+    {
+      "name": "testPodcastNameIsReadAndAnEmptyOrMissingPodcastNameGivesNil: missing",
+      "owner": "Rainbrook ADR 0012",
+      "source": "testPodcastNameIsReadAndAnEmptyOrMissingPodcastNameGivesNil",
+      "body": "{\"title\":\"T\",\"eventGuid\":\"e\",\"blockGuid\":\"b\"}",
+      "expected": {
+        "title": "T",
+        "event_guid": "e",
+        "block_guid": "b",
+        "feed_guid": null,
+        "item_guid": null,
+        "podcast_name": null,
+        "image": null,
+        "destinations": [],
+        "is_dead_block": false,
+        "is_payable": false
+      }
+    },
+    {
+      "name": "testEmptyObjectGivesNil",
+      "owner": "Rainbrook ADR 0012",
+      "source": "testEmptyObjectGivesNil",
+      "body": "{}",
+      "expected": null
+    },
+    {
+      "name": "testMissingBlockGuidThrows",
+      "owner": "Rainbrook ADR 0012",
+      "source": "testMissingBlockGuidThrows",
+      "body": "{\"title\":\"A Track\",\"eventGuid\":\"event-guid-5\"}",
+      "expected": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "testNonObjectJSONThrows",
+      "owner": "Rainbrook ADR 0012",
+      "source": "testNonObjectJSONThrows",
+      "body": "[]",
+      "expected": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "plan: empty destinations",
+      "owner": "Rainbrook ADR 0028",
+      "source": "testInvalidNodeAddressAndInvalidSplitAreDropped",
+      "body": "{\"title\":\"A Track\",\"eventGuid\":\"event-guid-3\",\"blockGuid\":\"block-guid-3\",\"value\":{\"destinations\":[]}}",
+      "expected": {
+        "title": "A Track",
+        "event_guid": "event-guid-3",
+        "block_guid": "block-guid-3",
+        "feed_guid": null,
+        "item_guid": null,
+        "podcast_name": null,
+        "image": null,
+        "destinations": [],
+        "is_dead_block": true,
+        "is_payable": false
+      },
+      "rule_source": "Rainbrook b92c9bb LiveValue.swift:106-253"
+    },
+    {
+      "name": "plan: mixed destination array",
+      "owner": "Rainbrook ADR 0012",
+      "source": "testInvalidNodeAddressAndInvalidSplitAreDropped",
+      "body": "{\"title\":\"A Track\",\"eventGuid\":\"event-guid-3\",\"blockGuid\":\"block-guid-3\",\"value\":{\"destinations\":[{},7]}}",
+      "expected": {
+        "title": "A Track",
+        "event_guid": "event-guid-3",
+        "block_guid": "block-guid-3",
+        "feed_guid": null,
+        "item_guid": null,
+        "podcast_name": null,
+        "image": null,
+        "destinations": [],
+        "is_dead_block": false,
+        "is_payable": false
+      },
+      "rule_source": "Rainbrook b92c9bb LiveValue.swift:106-253"
+    },
+    {
+      "name": "plan: image HTTP",
+      "owner": "Rainbrook ADR 0028",
+      "source": "testInvalidNodeAddressAndInvalidSplitAreDropped",
+      "body": "{\"title\":\"A Track\",\"eventGuid\":\"event-guid-3\",\"blockGuid\":\"block-guid-3\",\"image\":\" https://img.test/a \"}",
+      "expected": {
+        "title": "A Track",
+        "event_guid": "event-guid-3",
+        "block_guid": "block-guid-3",
+        "feed_guid": null,
+        "item_guid": null,
+        "podcast_name": null,
+        "image": "https://img.test/a",
+        "destinations": [],
+        "is_dead_block": false,
+        "is_payable": false
+      },
+      "rule_source": "Rainbrook b92c9bb LiveValue.swift:106-253"
+    },
+    {
+      "name": "plan: image invalid",
+      "owner": "Rainbrook ADR 0028",
+      "source": "testInvalidNodeAddressAndInvalidSplitAreDropped",
+      "body": "{\"title\":\"A Track\",\"eventGuid\":\"event-guid-3\",\"blockGuid\":\"block-guid-3\",\"image\":\"file:///a\"}",
+      "expected": {
+        "title": "A Track",
+        "event_guid": "event-guid-3",
+        "block_guid": "block-guid-3",
+        "feed_guid": null,
+        "item_guid": null,
+        "podcast_name": null,
+        "image": null,
+        "destinations": [],
+        "is_dead_block": false,
+        "is_payable": false
+      },
+      "rule_source": "Rainbrook b92c9bb LiveValue.swift:106-253"
+    },
+    {
+      "name": "plan: missing title",
+      "owner": "Rainbrook ADR 0012",
+      "source": "testInvalidNodeAddressAndInvalidSplitAreDropped",
+      "body": "{\"eventGuid\":\"e\",\"blockGuid\":\"b\"}",
+      "expected": {
+        "error": "invalid"
+      },
+      "rule_source": "Rainbrook b92c9bb LiveValue.swift:106-253"
+    },
+    {
+      "name": "plan: empty title",
+      "owner": "Rainbrook ADR 0012",
+      "source": "testInvalidNodeAddressAndInvalidSplitAreDropped",
+      "body": "{\"title\":\"\",\"eventGuid\":\"event-guid-3\",\"blockGuid\":\"block-guid-3\"}",
+      "expected": {
+        "error": "invalid"
+      },
+      "rule_source": "Rainbrook b92c9bb LiveValue.swift:106-253"
+    },
+    {
+      "name": "plan: invalid split true",
+      "owner": "Rainbrook ADR 0012",
+      "source": "testInvalidNodeAddressAndInvalidSplitAreDropped",
+      "body": "{\"title\":\"A Track\",\"eventGuid\":\"event-guid-3\",\"blockGuid\":\"block-guid-3\",\"value\":{\"destinations\":[{\"type\":\"node\",\"address\":\"02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"split\":true}]}}",
+      "expected": {
+        "title": "A Track",
+        "event_guid": "event-guid-3",
+        "block_guid": "block-guid-3",
+        "feed_guid": null,
+        "item_guid": null,
+        "podcast_name": null,
+        "image": null,
+        "destinations": [],
+        "is_dead_block": false,
+        "is_payable": false
+      },
+      "rule_source": "Rainbrook b92c9bb LiveValue.swift:106-253"
+    },
+    {
+      "name": "plan: invalid split false",
+      "owner": "Rainbrook ADR 0012",
+      "source": "testInvalidNodeAddressAndInvalidSplitAreDropped",
+      "body": "{\"title\":\"A Track\",\"eventGuid\":\"event-guid-3\",\"blockGuid\":\"block-guid-3\",\"value\":{\"destinations\":[{\"type\":\"node\",\"address\":\"02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"split\":false}]}}",
+      "expected": {
+        "title": "A Track",
+        "event_guid": "event-guid-3",
+        "block_guid": "block-guid-3",
+        "feed_guid": null,
+        "item_guid": null,
+        "podcast_name": null,
+        "image": null,
+        "destinations": [],
+        "is_dead_block": false,
+        "is_payable": false
+      },
+      "rule_source": "Rainbrook b92c9bb LiveValue.swift:106-253"
+    },
+    {
+      "name": "plan: invalid split null",
+      "owner": "Rainbrook ADR 0012",
+      "source": "testInvalidNodeAddressAndInvalidSplitAreDropped",
+      "body": "{\"title\":\"A Track\",\"eventGuid\":\"event-guid-3\",\"blockGuid\":\"block-guid-3\",\"value\":{\"destinations\":[{\"type\":\"node\",\"address\":\"02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"split\":null}]}}",
+      "expected": {
+        "title": "A Track",
+        "event_guid": "event-guid-3",
+        "block_guid": "block-guid-3",
+        "feed_guid": null,
+        "item_guid": null,
+        "podcast_name": null,
+        "image": null,
+        "destinations": [],
+        "is_dead_block": false,
+        "is_payable": false
+      },
+      "rule_source": "Rainbrook b92c9bb LiveValue.swift:106-253"
+    },
+    {
+      "name": "plan: invalid split \"NaN\"",
+      "owner": "Rainbrook ADR 0012",
+      "source": "testInvalidNodeAddressAndInvalidSplitAreDropped",
+      "body": "{\"title\":\"A Track\",\"eventGuid\":\"event-guid-3\",\"blockGuid\":\"block-guid-3\",\"value\":{\"destinations\":[{\"type\":\"node\",\"address\":\"02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"split\":\"NaN\"}]}}",
+      "expected": {
+        "title": "A Track",
+        "event_guid": "event-guid-3",
+        "block_guid": "block-guid-3",
+        "feed_guid": null,
+        "item_guid": null,
+        "podcast_name": null,
+        "image": null,
+        "destinations": [],
+        "is_dead_block": false,
+        "is_payable": false
+      },
+      "rule_source": "Rainbrook b92c9bb LiveValue.swift:106-253"
+    },
+    {
+      "name": "plan: invalid split \"inf\"",
+      "owner": "Rainbrook ADR 0012",
+      "source": "testInvalidNodeAddressAndInvalidSplitAreDropped",
+      "body": "{\"title\":\"A Track\",\"eventGuid\":\"event-guid-3\",\"blockGuid\":\"block-guid-3\",\"value\":{\"destinations\":[{\"type\":\"node\",\"address\":\"02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"split\":\"inf\"}]}}",
+      "expected": {
+        "title": "A Track",
+        "event_guid": "event-guid-3",
+        "block_guid": "block-guid-3",
+        "feed_guid": null,
+        "item_guid": null,
+        "podcast_name": null,
+        "image": null,
+        "destinations": [],
+        "is_dead_block": false,
+        "is_payable": false
+      },
+      "rule_source": "Rainbrook b92c9bb LiveValue.swift:106-253"
+    },
+    {
+      "name": "plan: invalid split 0",
+      "owner": "Rainbrook ADR 0012",
+      "source": "testInvalidNodeAddressAndInvalidSplitAreDropped",
+      "body": "{\"title\":\"A Track\",\"eventGuid\":\"event-guid-3\",\"blockGuid\":\"block-guid-3\",\"value\":{\"destinations\":[{\"type\":\"node\",\"address\":\"02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"split\":0}]}}",
+      "expected": {
+        "title": "A Track",
+        "event_guid": "event-guid-3",
+        "block_guid": "block-guid-3",
+        "feed_guid": null,
+        "item_guid": null,
+        "podcast_name": null,
+        "image": null,
+        "destinations": [],
+        "is_dead_block": false,
+        "is_payable": false
+      },
+      "rule_source": "Rainbrook b92c9bb LiveValue.swift:106-253"
+    },
+    {
+      "name": "plan: invalid split -1",
+      "owner": "Rainbrook ADR 0012",
+      "source": "testInvalidNodeAddressAndInvalidSplitAreDropped",
+      "body": "{\"title\":\"A Track\",\"eventGuid\":\"event-guid-3\",\"blockGuid\":\"block-guid-3\",\"value\":{\"destinations\":[{\"type\":\"node\",\"address\":\"02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"split\":-1}]}}",
+      "expected": {
+        "title": "A Track",
+        "event_guid": "event-guid-3",
+        "block_guid": "block-guid-3",
+        "feed_guid": null,
+        "item_guid": null,
+        "podcast_name": null,
+        "image": null,
+        "destinations": [],
+        "is_dead_block": false,
+        "is_payable": false
+      },
+      "rule_source": "Rainbrook b92c9bb LiveValue.swift:106-253"
+    },
+    {
+      "name": "plan: invalid split {}",
+      "owner": "Rainbrook ADR 0012",
+      "source": "testInvalidNodeAddressAndInvalidSplitAreDropped",
+      "body": "{\"title\":\"A Track\",\"eventGuid\":\"event-guid-3\",\"blockGuid\":\"block-guid-3\",\"value\":{\"destinations\":[{\"type\":\"node\",\"address\":\"02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"split\":{}}]}}",
+      "expected": {
+        "title": "A Track",
+        "event_guid": "event-guid-3",
+        "block_guid": "block-guid-3",
+        "feed_guid": null,
+        "item_guid": null,
+        "podcast_name": null,
+        "image": null,
+        "destinations": [],
+        "is_dead_block": false,
+        "is_payable": false
+      },
+      "rule_source": "Rainbrook b92c9bb LiveValue.swift:106-253"
+    },
+    {
+      "name": "plan: invalid split []",
+      "owner": "Rainbrook ADR 0012",
+      "source": "testInvalidNodeAddressAndInvalidSplitAreDropped",
+      "body": "{\"title\":\"A Track\",\"eventGuid\":\"event-guid-3\",\"blockGuid\":\"block-guid-3\",\"value\":{\"destinations\":[{\"type\":\"node\",\"address\":\"02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"split\":[]}]}}",
+      "expected": {
+        "title": "A Track",
+        "event_guid": "event-guid-3",
+        "block_guid": "block-guid-3",
+        "feed_guid": null,
+        "item_guid": null,
+        "podcast_name": null,
+        "image": null,
+        "destinations": [],
+        "is_dead_block": false,
+        "is_payable": false
+      },
+      "rule_source": "Rainbrook b92c9bb LiveValue.swift:106-253"
+    },
+    {
+      "name": "testRelayDestinationFieldsStayTheSame",
+      "owner": "Rainbrook ADR 0036",
+      "source": "testRelayDestinationFieldsStayTheSame",
+      "body": "{\"title\":\"Song\",\"eventGuid\":\"e\",\"blockGuid\":\"b\",\"value\":{\"destinations\":[{\"type\":\"lnaddress\",\"address\":\"Artist@Merchant.io\",\"name\":\"Artist\",\"split\":\"25\",\"fee\":true,\"customKey\":\"1\",\"customValue\":\"v\"},{\"type\":\"node\",\"address\":\"ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB\",\"split\":75,\"fee\":1}]}}",
+      "expected": {
+        "title": "Song",
+        "event_guid": "e",
+        "block_guid": "b",
+        "feed_guid": null,
+        "item_guid": null,
+        "podcast_name": null,
+        "image": null,
+        "destinations": [
+          {
+            "kind": {
+              "lnaddress": {
+                "name": "artist",
+                "host": "merchant.io"
+              }
+            },
+            "name": "Artist",
+            "split": 25.0,
+            "fee": true,
+            "custom_key": "1",
+            "custom_value": "v"
+          },
+          {
+            "kind": {
+              "node": "ababababababababababababababababababababababababababababababababab"
+            },
+            "name": null,
+            "split": 75.0,
+            "fee": false,
+            "custom_key": null,
+            "custom_value": null
+          }
+        ],
+        "is_dead_block": false,
+        "is_payable": true
+      }
+    },
+    {
+      "name": "testInvalidNodeAddressAndInvalidSplitAreDropped: hexadecimal 0x10",
+      "owner": "Rainbrook ADR 0012",
+      "source": "testInvalidNodeAddressAndInvalidSplitAreDropped",
+      "body": "{\"title\":\"A Track\",\"eventGuid\":\"event-guid-3\",\"blockGuid\":\"block-guid-3\",\"value\":{\"destinations\":[{\"type\":\"node\",\"address\":\"02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"split\":\"0x10\"}]}}",
+      "expected": {
+        "title": "A Track",
+        "event_guid": "event-guid-3",
+        "block_guid": "block-guid-3",
+        "feed_guid": null,
+        "item_guid": null,
+        "podcast_name": null,
+        "image": null,
+        "destinations": [
+          {
+            "kind": {
+              "node": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "name": null,
+            "split": 16.0,
+            "fee": false,
+            "custom_key": null,
+            "custom_value": null
+          }
+        ],
+        "is_dead_block": false,
+        "is_payable": true
+      }
+    },
+    {
+      "name": "testInvalidNodeAddressAndInvalidSplitAreDropped: hexadecimal 0x1.8",
+      "owner": "Rainbrook ADR 0012",
+      "source": "testInvalidNodeAddressAndInvalidSplitAreDropped",
+      "body": "{\"title\":\"A Track\",\"eventGuid\":\"event-guid-3\",\"blockGuid\":\"block-guid-3\",\"value\":{\"destinations\":[{\"type\":\"node\",\"address\":\"02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"split\":\"0x1.8\"}]}}",
+      "expected": {
+        "title": "A Track",
+        "event_guid": "event-guid-3",
+        "block_guid": "block-guid-3",
+        "feed_guid": null,
+        "item_guid": null,
+        "podcast_name": null,
+        "image": null,
+        "destinations": [
+          {
+            "kind": {
+              "node": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "name": null,
+            "split": 1.5,
+            "fee": false,
+            "custom_key": null,
+            "custom_value": null
+          }
+        ],
+        "is_dead_block": false,
+        "is_payable": true
+      }
+    },
+    {
+      "name": "testInvalidNodeAddressAndInvalidSplitAreDropped: hexadecimal 0x1.8p2",
+      "owner": "Rainbrook ADR 0012",
+      "source": "testInvalidNodeAddressAndInvalidSplitAreDropped",
+      "body": "{\"title\":\"A Track\",\"eventGuid\":\"event-guid-3\",\"blockGuid\":\"block-guid-3\",\"value\":{\"destinations\":[{\"type\":\"node\",\"address\":\"02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"split\":\"0x1.8p2\"}]}}",
+      "expected": {
+        "title": "A Track",
+        "event_guid": "event-guid-3",
+        "block_guid": "block-guid-3",
+        "feed_guid": null,
+        "item_guid": null,
+        "podcast_name": null,
+        "image": null,
+        "destinations": [
+          {
+            "kind": {
+              "node": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "name": null,
+            "split": 6.0,
+            "fee": false,
+            "custom_key": null,
+            "custom_value": null
+          }
+        ],
+        "is_dead_block": false,
+        "is_payable": true
+      }
+    },
+    {
+      "name": "testInvalidNodeAddressAndInvalidSplitAreDropped: hexadecimal 0x.8p0",
+      "owner": "Rainbrook ADR 0012",
+      "source": "testInvalidNodeAddressAndInvalidSplitAreDropped",
+      "body": "{\"title\":\"A Track\",\"eventGuid\":\"event-guid-3\",\"blockGuid\":\"block-guid-3\",\"value\":{\"destinations\":[{\"type\":\"node\",\"address\":\"02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"split\":\"0x.8p0\"}]}}",
+      "expected": {
+        "title": "A Track",
+        "event_guid": "event-guid-3",
+        "block_guid": "block-guid-3",
+        "feed_guid": null,
+        "item_guid": null,
+        "podcast_name": null,
+        "image": null,
+        "destinations": [
+          {
+            "kind": {
+              "node": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "name": null,
+            "split": 0.5,
+            "fee": false,
+            "custom_key": null,
+            "custom_value": null
+          }
+        ],
+        "is_dead_block": false,
+        "is_payable": true
+      }
+    },
+    {
+      "name": "testInvalidNodeAddressAndInvalidSplitAreDropped: hexadecimal 0x1p-1074",
+      "owner": "Rainbrook ADR 0012",
+      "source": "testInvalidNodeAddressAndInvalidSplitAreDropped",
+      "body": "{\"title\":\"A Track\",\"eventGuid\":\"event-guid-3\",\"blockGuid\":\"block-guid-3\",\"value\":{\"destinations\":[{\"type\":\"node\",\"address\":\"02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"split\":\"0x1p-1074\"}]}}",
+      "expected": {
+        "title": "A Track",
+        "event_guid": "event-guid-3",
+        "block_guid": "block-guid-3",
+        "feed_guid": null,
+        "item_guid": null,
+        "podcast_name": null,
+        "image": null,
+        "destinations": [
+          {
+            "kind": {
+              "node": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "name": null,
+            "split": 5e-324,
+            "fee": false,
+            "custom_key": null,
+            "custom_value": null
+          }
+        ],
+        "is_dead_block": false,
+        "is_payable": true
+      }
+    },
+    {
+      "name": "testInvalidNodeAddressAndInvalidSplitAreDropped: hexadecimal 0x1p-1075",
+      "owner": "Rainbrook ADR 0012",
+      "source": "testInvalidNodeAddressAndInvalidSplitAreDropped",
+      "body": "{\"title\":\"A Track\",\"eventGuid\":\"event-guid-3\",\"blockGuid\":\"block-guid-3\",\"value\":{\"destinations\":[{\"type\":\"node\",\"address\":\"02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"split\":\"0x1p-1075\"}]}}",
+      "expected": {
+        "title": "A Track",
+        "event_guid": "event-guid-3",
+        "block_guid": "block-guid-3",
+        "feed_guid": null,
+        "item_guid": null,
+        "podcast_name": null,
+        "image": null,
+        "destinations": [],
+        "is_dead_block": false,
+        "is_payable": false
+      }
+    },
+    {
+      "name": "testInvalidNodeAddressAndInvalidSplitAreDropped: hexadecimal 0x1.0000000000001p-1075",
+      "owner": "Rainbrook ADR 0012",
+      "source": "testInvalidNodeAddressAndInvalidSplitAreDropped",
+      "body": "{\"title\":\"A Track\",\"eventGuid\":\"event-guid-3\",\"blockGuid\":\"block-guid-3\",\"value\":{\"destinations\":[{\"type\":\"node\",\"address\":\"02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"split\":\"0x1.0000000000001p-1075\"}]}}",
+      "expected": {
+        "title": "A Track",
+        "event_guid": "event-guid-3",
+        "block_guid": "block-guid-3",
+        "feed_guid": null,
+        "item_guid": null,
+        "podcast_name": null,
+        "image": null,
+        "destinations": [
+          {
+            "kind": {
+              "node": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "name": null,
+            "split": 5e-324,
+            "fee": false,
+            "custom_key": null,
+            "custom_value": null
+          }
+        ],
+        "is_dead_block": false,
+        "is_payable": true
+      }
+    },
+    {
+      "name": "testInvalidNodeAddressAndInvalidSplitAreDropped: hexadecimal 0x1p1024",
+      "owner": "Rainbrook ADR 0012",
+      "source": "testInvalidNodeAddressAndInvalidSplitAreDropped",
+      "body": "{\"title\":\"A Track\",\"eventGuid\":\"event-guid-3\",\"blockGuid\":\"block-guid-3\",\"value\":{\"destinations\":[{\"type\":\"node\",\"address\":\"02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"split\":\"0x1p1024\"}]}}",
+      "expected": {
+        "title": "A Track",
+        "event_guid": "event-guid-3",
+        "block_guid": "block-guid-3",
+        "feed_guid": null,
+        "item_guid": null,
+        "podcast_name": null,
+        "image": null,
+        "destinations": [],
+        "is_dead_block": false,
+        "is_payable": false
+      }
+    },
+    {
+      "name": "testInvalidNodeAddressAndInvalidSplitAreDropped: hexadecimal 0x1.00000000000008p0",
+      "owner": "Rainbrook ADR 0012",
+      "source": "testInvalidNodeAddressAndInvalidSplitAreDropped",
+      "body": "{\"title\":\"A Track\",\"eventGuid\":\"event-guid-3\",\"blockGuid\":\"block-guid-3\",\"value\":{\"destinations\":[{\"type\":\"node\",\"address\":\"02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"split\":\"0x1.00000000000008p0\"}]}}",
+      "expected": {
+        "title": "A Track",
+        "event_guid": "event-guid-3",
+        "block_guid": "block-guid-3",
+        "feed_guid": null,
+        "item_guid": null,
+        "podcast_name": null,
+        "image": null,
+        "destinations": [
+          {
+            "kind": {
+              "node": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "name": null,
+            "split": 1.0,
+            "fee": false,
+            "custom_key": null,
+            "custom_value": null
+          }
+        ],
+        "is_dead_block": false,
+        "is_payable": true
+      }
+    },
+    {
+      "name": "testInvalidNodeAddressAndInvalidSplitAreDropped: hexadecimal 0x1.00000000000018p0",
+      "owner": "Rainbrook ADR 0012",
+      "source": "testInvalidNodeAddressAndInvalidSplitAreDropped",
+      "body": "{\"title\":\"A Track\",\"eventGuid\":\"event-guid-3\",\"blockGuid\":\"block-guid-3\",\"value\":{\"destinations\":[{\"type\":\"node\",\"address\":\"02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"split\":\"0x1.00000000000018p0\"}]}}",
+      "expected": {
+        "title": "A Track",
+        "event_guid": "event-guid-3",
+        "block_guid": "block-guid-3",
+        "feed_guid": null,
+        "item_guid": null,
+        "podcast_name": null,
+        "image": null,
+        "destinations": [
+          {
+            "kind": {
+              "node": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "name": null,
+            "split": 1.0000000000000004,
+            "fee": false,
+            "custom_key": null,
+            "custom_value": null
+          }
+        ],
+        "is_dead_block": false,
+        "is_payable": true
+      }
+    }
+  ],
+  "metadata": [
+    {
+      "name": "testMetadataSnapshotWithPayloadGivesThePayload",
+      "owner": "Rainbrook ADR 0018",
+      "source": "testMetadataSnapshotWithPayloadGivesThePayload",
+      "body": "{\"event_id\":\"abc\",\"seq\":45,\"metadata\":{\"title\":\"Snapshot Track\",\"eventGuid\":\"event-guid-7\",\"blockGuid\":\"block-guid-7\",\"value\":{\"destinations\":[{\"type\":\"lnaddress\",\"address\":\"artist@merchant.io\",\"split\":100}]}}}",
+      "expected": {
+        "title": "Snapshot Track",
+        "event_guid": "event-guid-7",
+        "block_guid": "block-guid-7",
+        "feed_guid": null,
+        "item_guid": null,
+        "podcast_name": null,
+        "image": null,
+        "destinations": [
+          {
+            "kind": {
+              "lnaddress": {
+                "name": "artist",
+                "host": "merchant.io"
+              }
+            },
+            "name": null,
+            "split": 100.0,
+            "fee": false,
+            "custom_key": null,
+            "custom_value": null
+          }
+        ],
+        "is_dead_block": false,
+        "is_payable": true
+      }
+    },
+    {
+      "name": "testMetadataSnapshotWithEmptyMetadataGivesNil",
+      "owner": "Rainbrook ADR 0018",
+      "source": "testMetadataSnapshotWithEmptyMetadataGivesNil",
+      "body": "{\"event_id\":\"abc\",\"seq\":3,\"metadata\":{}}",
+      "expected": null
+    },
+    {
+      "name": "testMetadataSnapshotWithNoMetadataObjectThrows: {\"event_id\":\"abc\",\"seq\":3}",
+      "owner": "Rainbrook ADR 0018",
+      "source": "testMetadataSnapshotWithNoMetadataObjectThrows",
+      "body": "{\"event_id\":\"abc\",\"seq\":3}",
+      "expected": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "testMetadataSnapshotWithNoMetadataObjectThrows: {\"event_id\":\"abc\",\"metadata\":\"text\"}",
+      "owner": "Rainbrook ADR 0018",
+      "source": "testMetadataSnapshotWithNoMetadataObjectThrows",
+      "body": "{\"event_id\":\"abc\",\"metadata\":\"text\"}",
+      "expected": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "testMetadataSnapshotWithNoMetadataObjectThrows: []",
+      "owner": "Rainbrook ADR 0018",
+      "source": "testMetadataSnapshotWithNoMetadataObjectThrows",
+      "body": "[]",
+      "expected": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "testMetadataSnapshotWithNoMetadataObjectThrows: {}",
+      "owner": "Rainbrook ADR 0018",
+      "source": "testMetadataSnapshotWithNoMetadataObjectThrows",
+      "body": "{}",
+      "expected": {
+        "error": "invalid"
+      }
+    }
+  ],
+  "on_demand": [
+    {
+      "name": "testFixturePayloadKeepsPaymentFieldsAndPlayIdentity",
+      "owner": "Rainbrook ADR 0036",
+      "source": "testFixturePayloadKeepsPaymentFieldsAndPlayIdentity",
+      "title": "my love, my love, my love",
+      "feed_guid": "820f8fda-3e71-5aa8-b7bd-38cfac698db4",
+      "item_guid": "4d0573e4-89a3-4dcc-b0c8-7265355ace37",
+      "feed_title": "my love, my love, my love",
+      "play_id": "00000000-0000-0000-0000-000000000001",
+      "routes": [
+        {
+          "type": "node",
+          "address": "02682b7c86f474d082fa9d274c3751291225448468691784c6f112187de975a8c2",
+          "name": "shy kids via Wavlake",
+          "split": 100,
+          "fee": false,
+          "custom_key": "16180339",
+          "custom_value": "4d0573e4-89a3-4dcc-b0c8-7265355ace37"
+        }
+      ],
+      "expected": {
+        "title": "my love, my love, my love",
+        "event_guid": "00000000-0000-0000-0000-000000000001",
+        "block_guid": "play:00000000-0000-0000-0000-000000000001",
+        "feed_guid": "820f8fda-3e71-5aa8-b7bd-38cfac698db4",
+        "item_guid": "4d0573e4-89a3-4dcc-b0c8-7265355ace37",
+        "podcast_name": "my love, my love, my love",
+        "image": null,
+        "destinations": [
+          {
+            "kind": {
+              "node": "02682b7c86f474d082fa9d274c3751291225448468691784c6f112187de975a8c2"
+            },
+            "name": "shy kids via Wavlake",
+            "split": 100.0,
+            "fee": false,
+            "custom_key": "16180339",
+            "custom_value": "4d0573e4-89a3-4dcc-b0c8-7265355ace37"
+          }
+        ],
+        "is_dead_block": false,
+        "is_payable": true
+      }
+    },
+    {
+      "name": "testInvalidRoutesAreFilteredAndValidRoutesKeepOrder: invalid 0",
+      "owner": "Rainbrook ADR 0036",
+      "source": "testInvalidRoutesAreFilteredAndValidRoutesKeepOrder",
+      "title": "Song",
+      "feed_guid": "f",
+      "item_guid": "t",
+      "feed_title": "",
+      "play_id": "00000000-0000-0000-0000-000000000001",
+      "routes": [
+        {
+          "type": "lnaddress",
+          "address": "a@example.invalid",
+          "split": 100
+        }
+      ],
+      "expected": null
+    },
+    {
+      "name": "testInvalidRoutesAreFilteredAndValidRoutesKeepOrder: invalid 1",
+      "owner": "Rainbrook ADR 0036",
+      "source": "testInvalidRoutesAreFilteredAndValidRoutesKeepOrder",
+      "title": "Song",
+      "feed_guid": "f",
+      "item_guid": "t",
+      "feed_title": "",
+      "play_id": "00000000-0000-0000-0000-000000000001",
+      "routes": [
+        {
+          "type": "node",
+          "address": "bad",
+          "split": 100
+        }
+      ],
+      "expected": null
+    },
+    {
+      "name": "testInvalidRoutesAreFilteredAndValidRoutesKeepOrder: invalid 2",
+      "owner": "Rainbrook ADR 0036",
+      "source": "testInvalidRoutesAreFilteredAndValidRoutesKeepOrder",
+      "title": "Song",
+      "feed_guid": "f",
+      "item_guid": "t",
+      "feed_title": "",
+      "play_id": "00000000-0000-0000-0000-000000000001",
+      "routes": [
+        {
+          "type": "lnaddress",
+          "address": "a@merchant.io",
+          "split": true
+        }
+      ],
+      "expected": null
+    },
+    {
+      "name": "testInvalidRoutesAreFilteredAndValidRoutesKeepOrder: invalid 3",
+      "owner": "Rainbrook ADR 0036",
+      "source": "testInvalidRoutesAreFilteredAndValidRoutesKeepOrder",
+      "title": "Song",
+      "feed_guid": "f",
+      "item_guid": "t",
+      "feed_title": "",
+      "play_id": "00000000-0000-0000-0000-000000000001",
+      "routes": [
+        {
+          "type": "lnaddress",
+          "address": "a@merchant.io",
+          "split": false
+        }
+      ],
+      "expected": null
+    },
+    {
+      "name": "testInvalidRoutesAreFilteredAndValidRoutesKeepOrder: invalid 4",
+      "owner": "Rainbrook ADR 0036",
+      "source": "testInvalidRoutesAreFilteredAndValidRoutesKeepOrder",
+      "title": "Song",
+      "feed_guid": "f",
+      "item_guid": "t",
+      "feed_title": "",
+      "play_id": "00000000-0000-0000-0000-000000000001",
+      "routes": [
+        {
+          "type": "lnaddress",
+          "address": "a@merchant.io",
+          "split": null
+        }
+      ],
+      "expected": null
+    },
+    {
+      "name": "testInvalidRoutesAreFilteredAndValidRoutesKeepOrder: invalid 5",
+      "owner": "Rainbrook ADR 0036",
+      "source": "testInvalidRoutesAreFilteredAndValidRoutesKeepOrder",
+      "title": "Song",
+      "feed_guid": "f",
+      "item_guid": "t",
+      "feed_title": "",
+      "play_id": "00000000-0000-0000-0000-000000000001",
+      "routes": [
+        {
+          "type": "lnaddress",
+          "address": "a@merchant.io",
+          "split": "100"
+        }
+      ],
+      "expected": null
+    },
+    {
+      "name": "testInvalidRoutesAreFilteredAndValidRoutesKeepOrder: invalid 6",
+      "owner": "Rainbrook ADR 0036",
+      "source": "testInvalidRoutesAreFilteredAndValidRoutesKeepOrder",
+      "title": "Song",
+      "feed_guid": "f",
+      "item_guid": "t",
+      "feed_title": "",
+      "play_id": "00000000-0000-0000-0000-000000000001",
+      "routes": [
+        {
+          "type": "lnaddress",
+          "address": "a@merchant.io",
+          "split": {}
+        }
+      ],
+      "expected": null
+    },
+    {
+      "name": "testInvalidRoutesAreFilteredAndValidRoutesKeepOrder: invalid 7",
+      "owner": "Rainbrook ADR 0036",
+      "source": "testInvalidRoutesAreFilteredAndValidRoutesKeepOrder",
+      "title": "Song",
+      "feed_guid": "f",
+      "item_guid": "t",
+      "feed_title": "",
+      "play_id": "00000000-0000-0000-0000-000000000001",
+      "routes": [
+        {
+          "type": "lnaddress",
+          "address": "a@merchant.io",
+          "split": []
+        }
+      ],
+      "expected": null
+    },
+    {
+      "name": "testInvalidRoutesAreFilteredAndValidRoutesKeepOrder: invalid 8",
+      "owner": "Rainbrook ADR 0036",
+      "source": "testInvalidRoutesAreFilteredAndValidRoutesKeepOrder",
+      "title": "Song",
+      "feed_guid": "f",
+      "item_guid": "t",
+      "feed_title": "",
+      "play_id": "00000000-0000-0000-0000-000000000001",
+      "routes": [
+        {
+          "type": "lnaddress",
+          "address": "a@merchant.io",
+          "split": 0
+        }
+      ],
+      "expected": null
+    },
+    {
+      "name": "testInvalidRoutesAreFilteredAndValidRoutesKeepOrder: invalid 9",
+      "owner": "Rainbrook ADR 0036",
+      "source": "testInvalidRoutesAreFilteredAndValidRoutesKeepOrder",
+      "title": "Song",
+      "feed_guid": "f",
+      "item_guid": "t",
+      "feed_title": "",
+      "play_id": "00000000-0000-0000-0000-000000000001",
+      "routes": [
+        {
+          "type": "lnaddress",
+          "address": "a@merchant.io",
+          "split": -1
+        }
+      ],
+      "expected": null
+    },
+    {
+      "name": "testInvalidRoutesAreFilteredAndValidRoutesKeepOrder: invalid 10",
+      "owner": "Rainbrook ADR 0036",
+      "source": "testInvalidRoutesAreFilteredAndValidRoutesKeepOrder",
+      "title": "Song",
+      "feed_guid": "f",
+      "item_guid": "t",
+      "feed_title": "",
+      "play_id": "00000000-0000-0000-0000-000000000001",
+      "routes": [
+        {
+          "type": "lnaddress",
+          "address": "a@merchant.io"
+        }
+      ],
+      "expected": null
+    },
+    {
+      "name": "testInvalidRoutesAreFilteredAndValidRoutesKeepOrder: empty",
+      "owner": "Rainbrook ADR 0036",
+      "source": "testInvalidRoutesAreFilteredAndValidRoutesKeepOrder",
+      "title": "Song",
+      "feed_guid": "f",
+      "item_guid": "t",
+      "feed_title": "",
+      "play_id": "00000000-0000-0000-0000-000000000001",
+      "routes": [],
+      "expected": null
+    },
+    {
+      "name": "testInvalidRoutesAreFilteredAndValidRoutesKeepOrder: ordered",
+      "owner": "Rainbrook ADR 0036",
+      "source": "testInvalidRoutesAreFilteredAndValidRoutesKeepOrder",
+      "title": "Song",
+      "feed_guid": "f",
+      "item_guid": "t",
+      "feed_title": "",
+      "play_id": "00000000-0000-0000-0000-000000000001",
+      "routes": [
+        {
+          "type": "lnaddress",
+          "address": "a@example.invalid",
+          "split": 100
+        },
+        {
+          "type": "node",
+          "address": "bad",
+          "split": 100
+        },
+        {
+          "type": "lnaddress",
+          "address": "a@merchant.io",
+          "split": true
+        },
+        {
+          "type": "lnaddress",
+          "address": "a@merchant.io",
+          "split": false
+        },
+        {
+          "type": "lnaddress",
+          "address": "a@merchant.io",
+          "split": null
+        },
+        {
+          "type": "lnaddress",
+          "address": "a@merchant.io",
+          "split": "100"
+        },
+        {
+          "type": "lnaddress",
+          "address": "a@merchant.io",
+          "split": {}
+        },
+        {
+          "type": "lnaddress",
+          "address": "a@merchant.io",
+          "split": []
+        },
+        {
+          "type": "lnaddress",
+          "address": "a@merchant.io",
+          "split": 0
+        },
+        {
+          "type": "lnaddress",
+          "address": "a@merchant.io",
+          "split": -1
+        },
+        {
+          "type": "lnaddress",
+          "address": "a@merchant.io"
+        },
+        {
+          "type": "lnaddress",
+          "address": "A@Merchant.io",
+          "name": "First",
+          "split": 25,
+          "fee": true,
+          "custom_key": "1",
+          "custom_value": "v"
+        },
+        {
+          "type": "lnaddress",
+          "address": "b@merchant.io",
+          "name": "Second",
+          "split": 75
+        }
+      ],
+      "expected": {
+        "title": "Song",
+        "event_guid": "00000000-0000-0000-0000-000000000001",
+        "block_guid": "play:00000000-0000-0000-0000-000000000001",
+        "feed_guid": "f",
+        "item_guid": "t",
+        "podcast_name": null,
+        "image": null,
+        "destinations": [
+          {
+            "kind": {
+              "lnaddress": {
+                "name": "a",
+                "host": "merchant.io"
+              }
+            },
+            "name": "First",
+            "split": 25.0,
+            "fee": true,
+            "custom_key": "1",
+            "custom_value": "v"
+          },
+          {
+            "kind": {
+              "lnaddress": {
+                "name": "b",
+                "host": "merchant.io"
+              }
+            },
+            "name": "Second",
+            "split": 75.0,
+            "fee": false,
+            "custom_key": null,
+            "custom_value": null
+          }
+        ],
+        "is_dead_block": false,
+        "is_payable": true
+      }
+    }
+  ]
+}

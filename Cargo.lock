@@ -1295,6 +1295,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "musicindex-relay-client"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+ "url",
+]
+
+[[package]]
 name = "musicindex-search"
 version = "0.1.0"
 dependencies = [

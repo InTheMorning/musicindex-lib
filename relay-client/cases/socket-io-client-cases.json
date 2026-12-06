@@ -1,0 +1,3672 @@
+{
+  "clients": [
+    {
+      "name": "testHandshakeConnectPingEventAndStop",
+      "owner": "Rainbrook ADR 0032",
+      "source": "testHandshakeConnectPingEventAndStop",
+      "configuration": {
+        "polling_url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id",
+        "namespace": "/event",
+        "event_name": "remoteValue"
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "get": {
+                "token": 1,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&t=1",
+                "timeout_seconds": 30.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 1,
+            "status": 200,
+            "body": "0{\"sid\":\"s1\",\"pingInterval\":1000,\"pingTimeout\":2000}"
+          },
+          "commands": [
+            {
+              "post": {
+                "token": 2,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s1&t=2",
+                "timeout_seconds": 15.0,
+                "body": "40/event,"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 2,
+            "status": 200,
+            "body": ""
+          },
+          "commands": [
+            {
+              "get": {
+                "token": 3,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s1&t=3",
+                "timeout_seconds": 8.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 3,
+            "status": 200,
+            "body": "40/event,\u001e2\u001e42/event,[\"remoteValue\",{\"title\":\"Song\"}]"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "live"
+              }
+            },
+            {
+              "post": {
+                "token": 4,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s1&t=4",
+                "timeout_seconds": 15.0,
+                "body": "3"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 4,
+            "status": 200,
+            "body": ""
+          },
+          "commands": [
+            {
+              "update": {
+                "event": {
+                  "event": "remoteValue",
+                  "id": null,
+                  "data": "{\"title\":\"Song\"}"
+                }
+              }
+            },
+            {
+              "get": {
+                "token": 5,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s1&t=5",
+                "timeout_seconds": 8.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": [
+            {
+              "cancel": 5
+            },
+            {
+              "update": {
+                "status": {
+                  "stopped": "requested"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": []
+        }
+      ],
+      "expected": []
+    },
+    {
+      "name": "testFailuresUseIncreasingBackoff",
+      "owner": "Rainbrook ADR 0032",
+      "source": "testFailuresUseIncreasingBackoff",
+      "configuration": {
+        "polling_url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id",
+        "namespace": "/event",
+        "event_name": "remoteValue"
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "get": {
+                "token": 1,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&t=1",
+                "timeout_seconds": 30.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 1,
+            "status": 400,
+            "body": ""
+          },
+          "commands": [
+            {
+              "update": {
+                "status": {
+                  "waiting": 1
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 2,
+                "seconds": 1
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "timer_fired",
+            "token": 2
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "get": {
+                "token": 3,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&t=2",
+                "timeout_seconds": 30.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 3,
+            "status": 400,
+            "body": ""
+          },
+          "commands": [
+            {
+              "update": {
+                "status": {
+                  "waiting": 2
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 4,
+                "seconds": 2
+              }
+            }
+          ]
+        }
+      ],
+      "expected": []
+    },
+    {
+      "name": "testConnectedResetsBackoffToOneSecond",
+      "owner": "Rainbrook ADR 0032",
+      "source": "testConnectedResetsBackoffToOneSecond",
+      "configuration": {
+        "polling_url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id",
+        "namespace": "/event",
+        "event_name": "remoteValue"
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "get": {
+                "token": 1,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&t=1",
+                "timeout_seconds": 30.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 1,
+            "status": 400,
+            "body": ""
+          },
+          "commands": [
+            {
+              "update": {
+                "status": {
+                  "waiting": 1
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 2,
+                "seconds": 1
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "timer_fired",
+            "token": 2
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "get": {
+                "token": 3,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&t=2",
+                "timeout_seconds": 30.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 3,
+            "status": 200,
+            "body": "0{\"sid\":\"s1\",\"pingInterval\":1000,\"pingTimeout\":2000}"
+          },
+          "commands": [
+            {
+              "post": {
+                "token": 4,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s1&t=3",
+                "timeout_seconds": 15.0,
+                "body": "40/event,"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 4,
+            "status": 200,
+            "body": ""
+          },
+          "commands": [
+            {
+              "get": {
+                "token": 5,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s1&t=4",
+                "timeout_seconds": 8.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 5,
+            "status": 200,
+            "body": "40/event,"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "live"
+              }
+            },
+            {
+              "get": {
+                "token": 6,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s1&t=5",
+                "timeout_seconds": 8.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 6,
+            "status": 200,
+            "body": "1"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": {
+                  "waiting": 1
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 7,
+                "seconds": 1
+              }
+            }
+          ]
+        }
+      ],
+      "expected": []
+    },
+    {
+      "name": "testPingInHandshakeAnswerGetsPong",
+      "owner": "Rainbrook ADR 0032",
+      "source": "testPingInHandshakeAnswerGetsPong",
+      "configuration": {
+        "polling_url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id",
+        "namespace": "/event",
+        "event_name": "remoteValue"
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "get": {
+                "token": 1,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&t=1",
+                "timeout_seconds": 30.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 1,
+            "status": 200,
+            "body": "0{\"sid\":\"s1\",\"pingInterval\":1000,\"pingTimeout\":2000}\u001e2"
+          },
+          "commands": [
+            {
+              "post": {
+                "token": 2,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s1&t=2",
+                "timeout_seconds": 15.0,
+                "body": "40/event,"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 2,
+            "status": 200,
+            "body": ""
+          },
+          "commands": [
+            {
+              "post": {
+                "token": 3,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s1&t=3",
+                "timeout_seconds": 15.0,
+                "body": "3"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 3,
+            "status": 200,
+            "body": ""
+          },
+          "commands": [
+            {
+              "get": {
+                "token": 4,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s1&t=4",
+                "timeout_seconds": 8.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": [
+            {
+              "cancel": 4
+            },
+            {
+              "update": {
+                "status": {
+                  "stopped": "requested"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "expected": []
+    },
+    {
+      "name": "testOldConnectionGivesNoEventAfterNetworkChange",
+      "owner": "Rainbrook ADR 0032",
+      "source": "testOldConnectionGivesNoEventAfterNetworkChange",
+      "configuration": {
+        "polling_url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id",
+        "namespace": "/event",
+        "event_name": "remoteValue"
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "get": {
+                "token": 1,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&t=1",
+                "timeout_seconds": 30.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 1,
+            "status": 200,
+            "body": "0{\"sid\":\"s1\",\"pingInterval\":1000,\"pingTimeout\":2000}"
+          },
+          "commands": [
+            {
+              "post": {
+                "token": 2,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s1&t=2",
+                "timeout_seconds": 15.0,
+                "body": "40/event,"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 2,
+            "status": 200,
+            "body": ""
+          },
+          "commands": [
+            {
+              "get": {
+                "token": 3,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s1&t=3",
+                "timeout_seconds": 8.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "network_changed"
+          },
+          "commands": [
+            {
+              "cancel": 3
+            },
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "get": {
+                "token": 4,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&t=4",
+                "timeout_seconds": 30.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 4,
+            "status": 200,
+            "body": "0{\"sid\":\"s2\",\"pingInterval\":1000,\"pingTimeout\":2000}"
+          },
+          "commands": [
+            {
+              "post": {
+                "token": 5,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s2&t=5",
+                "timeout_seconds": 15.0,
+                "body": "40/event,"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 5,
+            "status": 200,
+            "body": ""
+          },
+          "commands": [
+            {
+              "get": {
+                "token": 6,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s2&t=6",
+                "timeout_seconds": 8.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 3,
+            "status": 200,
+            "body": "42/event,[\"remoteValue\",{\"title\":\"Old\"}]"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 6,
+            "status": 200,
+            "body": "42/event,[\"remoteValue\",{\"title\":\"New\"}]"
+          },
+          "commands": [
+            {
+              "update": {
+                "event": {
+                  "event": "remoteValue",
+                  "id": null,
+                  "data": "{\"title\":\"New\"}"
+                }
+              }
+            },
+            {
+              "get": {
+                "token": 7,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s2&t=7",
+                "timeout_seconds": 8.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": [
+            {
+              "cancel": 7
+            },
+            {
+              "update": {
+                "status": {
+                  "stopped": "requested"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "expected": []
+    },
+    {
+      "name": "plan: network_changed during handshake",
+      "owner": "Rainbrook ADR 0032",
+      "source": "testOldConnectionGivesNoEventAfterNetworkChange",
+      "configuration": {
+        "polling_url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id",
+        "namespace": "/event",
+        "event_name": "remoteValue"
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "get": {
+                "token": 1,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&t=1",
+                "timeout_seconds": 30.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "network_changed"
+          },
+          "commands": [
+            {
+              "cancel": 1
+            },
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "get": {
+                "token": 2,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&t=2",
+                "timeout_seconds": 30.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 1,
+            "status": 200,
+            "body": "40/event,\u001e42/event,[\"remoteValue\",{}]"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "http_failed",
+            "token": 1
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "timer_fired",
+            "token": 1
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 2,
+            "status": 200,
+            "body": "0{\"sid\":\"s2\",\"pingInterval\":1000,\"pingTimeout\":2000}"
+          },
+          "commands": [
+            {
+              "post": {
+                "token": 3,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s2&t=3",
+                "timeout_seconds": 15.0,
+                "body": "40/event,"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 3,
+            "status": 200,
+            "body": ""
+          },
+          "commands": [
+            {
+              "get": {
+                "token": 4,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s2&t=4",
+                "timeout_seconds": 8.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": [
+            {
+              "cancel": 4
+            },
+            {
+              "update": {
+                "status": {
+                  "stopped": "requested"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "expected": [],
+      "rule_source": "Rainbrook b92c9bb SocketIOEventClient.swift:53-173"
+    },
+    {
+      "name": "plan: stop during handshake",
+      "owner": "Rainbrook ADR 0032",
+      "source": "testOldConnectionGivesNoEventAfterNetworkChange",
+      "configuration": {
+        "polling_url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id",
+        "namespace": "/event",
+        "event_name": "remoteValue"
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "get": {
+                "token": 1,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&t=1",
+                "timeout_seconds": 30.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": [
+            {
+              "cancel": 1
+            },
+            {
+              "update": {
+                "status": {
+                  "stopped": "requested"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 1,
+            "status": 200,
+            "body": "40/event,\u001e42/event,[\"remoteValue\",{}]"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "http_failed",
+            "token": 1
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "timer_fired",
+            "token": 1
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "network_changed"
+          },
+          "commands": []
+        }
+      ],
+      "expected": [],
+      "rule_source": "Rainbrook b92c9bb SocketIOEventClient.swift:53-173"
+    },
+    {
+      "name": "plan: network_changed during connect",
+      "owner": "Rainbrook ADR 0032",
+      "source": "testOldConnectionGivesNoEventAfterNetworkChange",
+      "configuration": {
+        "polling_url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id",
+        "namespace": "/event",
+        "event_name": "remoteValue"
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "get": {
+                "token": 1,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&t=1",
+                "timeout_seconds": 30.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 1,
+            "status": 200,
+            "body": "0{\"sid\":\"s1\",\"pingInterval\":1000,\"pingTimeout\":2000}"
+          },
+          "commands": [
+            {
+              "post": {
+                "token": 2,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s1&t=2",
+                "timeout_seconds": 15.0,
+                "body": "40/event,"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "network_changed"
+          },
+          "commands": [
+            {
+              "cancel": 2
+            },
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "get": {
+                "token": 3,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&t=3",
+                "timeout_seconds": 30.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 2,
+            "status": 200,
+            "body": "40/event,\u001e42/event,[\"remoteValue\",{}]"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "http_failed",
+            "token": 2
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "timer_fired",
+            "token": 2
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 3,
+            "status": 200,
+            "body": "0{\"sid\":\"s2\",\"pingInterval\":1000,\"pingTimeout\":2000}"
+          },
+          "commands": [
+            {
+              "post": {
+                "token": 4,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s2&t=4",
+                "timeout_seconds": 15.0,
+                "body": "40/event,"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 4,
+            "status": 200,
+            "body": ""
+          },
+          "commands": [
+            {
+              "get": {
+                "token": 5,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s2&t=5",
+                "timeout_seconds": 8.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": [
+            {
+              "cancel": 5
+            },
+            {
+              "update": {
+                "status": {
+                  "stopped": "requested"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "expected": [],
+      "rule_source": "Rainbrook b92c9bb SocketIOEventClient.swift:53-173"
+    },
+    {
+      "name": "plan: stop during connect",
+      "owner": "Rainbrook ADR 0032",
+      "source": "testOldConnectionGivesNoEventAfterNetworkChange",
+      "configuration": {
+        "polling_url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id",
+        "namespace": "/event",
+        "event_name": "remoteValue"
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "get": {
+                "token": 1,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&t=1",
+                "timeout_seconds": 30.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 1,
+            "status": 200,
+            "body": "0{\"sid\":\"s1\",\"pingInterval\":1000,\"pingTimeout\":2000}"
+          },
+          "commands": [
+            {
+              "post": {
+                "token": 2,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s1&t=2",
+                "timeout_seconds": 15.0,
+                "body": "40/event,"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": [
+            {
+              "cancel": 2
+            },
+            {
+              "update": {
+                "status": {
+                  "stopped": "requested"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 2,
+            "status": 200,
+            "body": "40/event,\u001e42/event,[\"remoteValue\",{}]"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "http_failed",
+            "token": 2
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "timer_fired",
+            "token": 2
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "network_changed"
+          },
+          "commands": []
+        }
+      ],
+      "expected": [],
+      "rule_source": "Rainbrook b92c9bb SocketIOEventClient.swift:53-173"
+    },
+    {
+      "name": "plan: network_changed during poll",
+      "owner": "Rainbrook ADR 0032",
+      "source": "testOldConnectionGivesNoEventAfterNetworkChange",
+      "configuration": {
+        "polling_url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id",
+        "namespace": "/event",
+        "event_name": "remoteValue"
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "get": {
+                "token": 1,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&t=1",
+                "timeout_seconds": 30.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 1,
+            "status": 200,
+            "body": "0{\"sid\":\"s1\",\"pingInterval\":1000,\"pingTimeout\":2000}"
+          },
+          "commands": [
+            {
+              "post": {
+                "token": 2,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s1&t=2",
+                "timeout_seconds": 15.0,
+                "body": "40/event,"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 2,
+            "status": 200,
+            "body": ""
+          },
+          "commands": [
+            {
+              "get": {
+                "token": 3,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s1&t=3",
+                "timeout_seconds": 8.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "network_changed"
+          },
+          "commands": [
+            {
+              "cancel": 3
+            },
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "get": {
+                "token": 4,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&t=4",
+                "timeout_seconds": 30.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 3,
+            "status": 200,
+            "body": "40/event,\u001e42/event,[\"remoteValue\",{}]"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "http_failed",
+            "token": 3
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "timer_fired",
+            "token": 3
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 4,
+            "status": 200,
+            "body": "0{\"sid\":\"s2\",\"pingInterval\":1000,\"pingTimeout\":2000}"
+          },
+          "commands": [
+            {
+              "post": {
+                "token": 5,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s2&t=5",
+                "timeout_seconds": 15.0,
+                "body": "40/event,"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 5,
+            "status": 200,
+            "body": ""
+          },
+          "commands": [
+            {
+              "get": {
+                "token": 6,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s2&t=6",
+                "timeout_seconds": 8.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": [
+            {
+              "cancel": 6
+            },
+            {
+              "update": {
+                "status": {
+                  "stopped": "requested"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "expected": [],
+      "rule_source": "Rainbrook b92c9bb SocketIOEventClient.swift:53-173"
+    },
+    {
+      "name": "plan: stop during poll",
+      "owner": "Rainbrook ADR 0032",
+      "source": "testOldConnectionGivesNoEventAfterNetworkChange",
+      "configuration": {
+        "polling_url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id",
+        "namespace": "/event",
+        "event_name": "remoteValue"
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "get": {
+                "token": 1,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&t=1",
+                "timeout_seconds": 30.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 1,
+            "status": 200,
+            "body": "0{\"sid\":\"s1\",\"pingInterval\":1000,\"pingTimeout\":2000}"
+          },
+          "commands": [
+            {
+              "post": {
+                "token": 2,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s1&t=2",
+                "timeout_seconds": 15.0,
+                "body": "40/event,"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 2,
+            "status": 200,
+            "body": ""
+          },
+          "commands": [
+            {
+              "get": {
+                "token": 3,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s1&t=3",
+                "timeout_seconds": 8.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": [
+            {
+              "cancel": 3
+            },
+            {
+              "update": {
+                "status": {
+                  "stopped": "requested"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 3,
+            "status": 200,
+            "body": "40/event,\u001e42/event,[\"remoteValue\",{}]"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "http_failed",
+            "token": 3
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "timer_fired",
+            "token": 3
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "network_changed"
+          },
+          "commands": []
+        }
+      ],
+      "expected": [],
+      "rule_source": "Rainbrook b92c9bb SocketIOEventClient.swift:53-173"
+    },
+    {
+      "name": "plan: network_changed during pong",
+      "owner": "Rainbrook ADR 0032",
+      "source": "testHandshakeConnectPingEventAndStop",
+      "configuration": {
+        "polling_url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id",
+        "namespace": "/event",
+        "event_name": "remoteValue"
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "get": {
+                "token": 1,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&t=1",
+                "timeout_seconds": 30.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 1,
+            "status": 200,
+            "body": "0{\"sid\":\"s1\",\"pingInterval\":1000,\"pingTimeout\":2000}"
+          },
+          "commands": [
+            {
+              "post": {
+                "token": 2,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s1&t=2",
+                "timeout_seconds": 15.0,
+                "body": "40/event,"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 2,
+            "status": 200,
+            "body": ""
+          },
+          "commands": [
+            {
+              "get": {
+                "token": 3,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s1&t=3",
+                "timeout_seconds": 8.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 3,
+            "status": 200,
+            "body": "2\u001e42/event,[\"remoteValue\",{\"title\":\"stale\"}]"
+          },
+          "commands": [
+            {
+              "post": {
+                "token": 4,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s1&t=4",
+                "timeout_seconds": 15.0,
+                "body": "3"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "network_changed"
+          },
+          "commands": [
+            {
+              "cancel": 4
+            },
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "get": {
+                "token": 5,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&t=5",
+                "timeout_seconds": 30.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 4,
+            "status": 200,
+            "body": "40/event,\u001e42/event,[\"remoteValue\",{}]"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "http_failed",
+            "token": 4
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "timer_fired",
+            "token": 4
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 5,
+            "status": 200,
+            "body": "0{\"sid\":\"s2\",\"pingInterval\":1000,\"pingTimeout\":2000}"
+          },
+          "commands": [
+            {
+              "post": {
+                "token": 6,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s2&t=6",
+                "timeout_seconds": 15.0,
+                "body": "40/event,"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 6,
+            "status": 200,
+            "body": ""
+          },
+          "commands": [
+            {
+              "get": {
+                "token": 7,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s2&t=7",
+                "timeout_seconds": 8.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": [
+            {
+              "cancel": 7
+            },
+            {
+              "update": {
+                "status": {
+                  "stopped": "requested"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "expected": [],
+      "rule_source": "Rainbrook b92c9bb SocketIOEventClient.swift:53-173"
+    },
+    {
+      "name": "plan: stop during pong",
+      "owner": "Rainbrook ADR 0032",
+      "source": "testHandshakeConnectPingEventAndStop",
+      "configuration": {
+        "polling_url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id",
+        "namespace": "/event",
+        "event_name": "remoteValue"
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "get": {
+                "token": 1,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&t=1",
+                "timeout_seconds": 30.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 1,
+            "status": 200,
+            "body": "0{\"sid\":\"s1\",\"pingInterval\":1000,\"pingTimeout\":2000}"
+          },
+          "commands": [
+            {
+              "post": {
+                "token": 2,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s1&t=2",
+                "timeout_seconds": 15.0,
+                "body": "40/event,"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 2,
+            "status": 200,
+            "body": ""
+          },
+          "commands": [
+            {
+              "get": {
+                "token": 3,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s1&t=3",
+                "timeout_seconds": 8.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 3,
+            "status": 200,
+            "body": "2\u001e42/event,[\"remoteValue\",{\"title\":\"stale\"}]"
+          },
+          "commands": [
+            {
+              "post": {
+                "token": 4,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s1&t=4",
+                "timeout_seconds": 15.0,
+                "body": "3"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": [
+            {
+              "cancel": 4
+            },
+            {
+              "update": {
+                "status": {
+                  "stopped": "requested"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 4,
+            "status": 200,
+            "body": "40/event,\u001e42/event,[\"remoteValue\",{}]"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "http_failed",
+            "token": 4
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "timer_fired",
+            "token": 4
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "network_changed"
+          },
+          "commands": []
+        }
+      ],
+      "expected": [],
+      "rule_source": "Rainbrook b92c9bb SocketIOEventClient.swift:53-173"
+    },
+    {
+      "name": "plan: network_changed during backoff",
+      "owner": "Rainbrook ADR 0032",
+      "source": "testConnectedResetsBackoffToOneSecond",
+      "configuration": {
+        "polling_url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id",
+        "namespace": "/event",
+        "event_name": "remoteValue"
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "get": {
+                "token": 1,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&t=1",
+                "timeout_seconds": 30.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 1,
+            "status": 400,
+            "body": ""
+          },
+          "commands": [
+            {
+              "update": {
+                "status": {
+                  "waiting": 1
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 2,
+                "seconds": 1
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "network_changed"
+          },
+          "commands": [
+            {
+              "cancel": 2
+            },
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "get": {
+                "token": 3,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&t=2",
+                "timeout_seconds": 30.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 2,
+            "status": 200,
+            "body": "40/event,\u001e42/event,[\"remoteValue\",{}]"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "http_failed",
+            "token": 2
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "timer_fired",
+            "token": 2
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 3,
+            "status": 200,
+            "body": "0{\"sid\":\"s2\",\"pingInterval\":1000,\"pingTimeout\":2000}"
+          },
+          "commands": [
+            {
+              "post": {
+                "token": 4,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s2&t=3",
+                "timeout_seconds": 15.0,
+                "body": "40/event,"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 4,
+            "status": 200,
+            "body": ""
+          },
+          "commands": [
+            {
+              "get": {
+                "token": 5,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s2&t=4",
+                "timeout_seconds": 8.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": [
+            {
+              "cancel": 5
+            },
+            {
+              "update": {
+                "status": {
+                  "stopped": "requested"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "expected": [],
+      "rule_source": "Rainbrook b92c9bb SocketIOEventClient.swift:53-173"
+    },
+    {
+      "name": "plan: stop during backoff",
+      "owner": "Rainbrook ADR 0032",
+      "source": "testConnectedResetsBackoffToOneSecond",
+      "configuration": {
+        "polling_url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id",
+        "namespace": "/event",
+        "event_name": "remoteValue"
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "get": {
+                "token": 1,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&t=1",
+                "timeout_seconds": 30.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 1,
+            "status": 400,
+            "body": ""
+          },
+          "commands": [
+            {
+              "update": {
+                "status": {
+                  "waiting": 1
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 2,
+                "seconds": 1
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": [
+            {
+              "cancel": 2
+            },
+            {
+              "update": {
+                "status": {
+                  "stopped": "requested"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 2,
+            "status": 200,
+            "body": "40/event,\u001e42/event,[\"remoteValue\",{}]"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "http_failed",
+            "token": 2
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "timer_fired",
+            "token": 2
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "network_changed"
+          },
+          "commands": []
+        }
+      ],
+      "expected": [],
+      "rule_source": "Rainbrook b92c9bb SocketIOEventClient.swift:53-173"
+    },
+    {
+      "name": "plan: stop before start",
+      "owner": "Rainbrook ADR 0032",
+      "source": "testOldConnectionGivesNoEventAfterNetworkChange",
+      "configuration": {
+        "polling_url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id",
+        "namespace": "/event",
+        "event_name": "remoteValue"
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": []
+        }
+      ],
+      "expected": [],
+      "rule_source": "Rainbrook b92c9bb SocketIOEventClient.swift:53-173"
+    },
+    {
+      "name": "plan: second start",
+      "owner": "Rainbrook ADR 0032",
+      "source": "testOldConnectionGivesNoEventAfterNetworkChange",
+      "configuration": {
+        "polling_url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id",
+        "namespace": "/event",
+        "event_name": "remoteValue"
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "get": {
+                "token": 1,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&t=1",
+                "timeout_seconds": 30.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": [
+            {
+              "cancel": 1
+            },
+            {
+              "update": {
+                "status": {
+                  "stopped": "requested"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "expected": [],
+      "rule_source": "Rainbrook b92c9bb SocketIOEventClient.swift:53-173"
+    },
+    {
+      "name": "plan: connected and close in one response resets backoff",
+      "owner": "Rainbrook ADR 0032",
+      "source": "testConnectedResetsBackoffToOneSecond",
+      "configuration": {
+        "polling_url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id",
+        "namespace": "/event",
+        "event_name": "remoteValue"
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "get": {
+                "token": 1,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&t=1",
+                "timeout_seconds": 30.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 1,
+            "status": 400,
+            "body": ""
+          },
+          "commands": [
+            {
+              "update": {
+                "status": {
+                  "waiting": 1
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 2,
+                "seconds": 1
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "timer_fired",
+            "token": 2
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "get": {
+                "token": 3,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&t=2",
+                "timeout_seconds": 30.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 3,
+            "status": 200,
+            "body": "0{\"sid\":\"s1\",\"pingInterval\":1000,\"pingTimeout\":2000}"
+          },
+          "commands": [
+            {
+              "post": {
+                "token": 4,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s1&t=3",
+                "timeout_seconds": 15.0,
+                "body": "40/event,"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 4,
+            "status": 200,
+            "body": ""
+          },
+          "commands": [
+            {
+              "get": {
+                "token": 5,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s1&t=4",
+                "timeout_seconds": 8.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 5,
+            "status": 200,
+            "body": "40/event,\u001e1"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "live"
+              }
+            },
+            {
+              "update": {
+                "status": {
+                  "waiting": 1
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 6,
+                "seconds": 1
+              }
+            }
+          ]
+        }
+      ],
+      "expected": [],
+      "rule_source": "Rainbrook b92c9bb SocketIOEventClient.swift:53-173"
+    },
+    {
+      "name": "plan: HTTP 200 alone does not reset backoff",
+      "owner": "Rainbrook ADR 0032",
+      "source": "testConnectedResetsBackoffToOneSecond",
+      "configuration": {
+        "polling_url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id",
+        "namespace": "/event",
+        "event_name": "remoteValue"
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "get": {
+                "token": 1,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&t=1",
+                "timeout_seconds": 30.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 1,
+            "status": 400,
+            "body": ""
+          },
+          "commands": [
+            {
+              "update": {
+                "status": {
+                  "waiting": 1
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 2,
+                "seconds": 1
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "timer_fired",
+            "token": 2
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "get": {
+                "token": 3,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&t=2",
+                "timeout_seconds": 30.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 3,
+            "status": 200,
+            "body": "0{\"sid\":\"s1\",\"pingInterval\":1000,\"pingTimeout\":2000}"
+          },
+          "commands": [
+            {
+              "post": {
+                "token": 4,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s1&t=3",
+                "timeout_seconds": 15.0,
+                "body": "40/event,"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 4,
+            "status": 200,
+            "body": ""
+          },
+          "commands": [
+            {
+              "get": {
+                "token": 5,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s1&t=4",
+                "timeout_seconds": 8.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 5,
+            "status": 200,
+            "body": "1"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": {
+                  "waiting": 2
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 6,
+                "seconds": 2
+              }
+            }
+          ]
+        }
+      ],
+      "expected": [],
+      "rule_source": "Rainbrook b92c9bb SocketIOEventClient.swift:53-173"
+    },
+    {
+      "name": "plan: canceled wait preserves backoff",
+      "owner": "Rainbrook ADR 0032",
+      "source": "testConnectedResetsBackoffToOneSecond",
+      "configuration": {
+        "polling_url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id",
+        "namespace": "/event",
+        "event_name": "remoteValue"
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "get": {
+                "token": 1,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&t=1",
+                "timeout_seconds": 30.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 1,
+            "status": 400,
+            "body": ""
+          },
+          "commands": [
+            {
+              "update": {
+                "status": {
+                  "waiting": 1
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 2,
+                "seconds": 1
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "timer_fired",
+            "token": 2
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "get": {
+                "token": 3,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&t=2",
+                "timeout_seconds": 30.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 3,
+            "status": 400,
+            "body": ""
+          },
+          "commands": [
+            {
+              "update": {
+                "status": {
+                  "waiting": 2
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 4,
+                "seconds": 2
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "network_changed"
+          },
+          "commands": [
+            {
+              "cancel": 4
+            },
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "get": {
+                "token": 5,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&t=3",
+                "timeout_seconds": 30.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 5,
+            "status": 400,
+            "body": ""
+          },
+          "commands": [
+            {
+              "update": {
+                "status": {
+                  "waiting": 2
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 6,
+                "seconds": 2
+              }
+            }
+          ]
+        }
+      ],
+      "expected": [],
+      "rule_source": "Rainbrook b92c9bb SocketIOEventClient.swift:53-173"
+    },
+    {
+      "name": "plan: pong failure discards remaining packets",
+      "owner": "Rainbrook ADR 0032",
+      "source": "testHandshakeConnectPingEventAndStop",
+      "configuration": {
+        "polling_url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id",
+        "namespace": "/event",
+        "event_name": "remoteValue"
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "get": {
+                "token": 1,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&t=1",
+                "timeout_seconds": 30.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 1,
+            "status": 200,
+            "body": "0{\"sid\":\"s1\",\"pingInterval\":1000,\"pingTimeout\":2000}"
+          },
+          "commands": [
+            {
+              "post": {
+                "token": 2,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s1&t=2",
+                "timeout_seconds": 15.0,
+                "body": "40/event,"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 2,
+            "status": 200,
+            "body": ""
+          },
+          "commands": [
+            {
+              "get": {
+                "token": 3,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s1&t=3",
+                "timeout_seconds": 8.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 3,
+            "status": 200,
+            "body": "2\u001e42/event,[\"remoteValue\",{}]"
+          },
+          "commands": [
+            {
+              "post": {
+                "token": 4,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s1&t=4",
+                "timeout_seconds": 15.0,
+                "body": "3"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 4,
+            "status": 503,
+            "body": ""
+          },
+          "commands": [
+            {
+              "update": {
+                "status": {
+                  "waiting": 1
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 5,
+                "seconds": 1
+              }
+            }
+          ]
+        }
+      ],
+      "expected": [],
+      "rule_source": "Rainbrook b92c9bb SocketIOEventClient.swift:53-173"
+    },
+    {
+      "name": "plan: close packet 1",
+      "owner": "Rainbrook ADR 0032",
+      "source": "testOldConnectionGivesNoEventAfterNetworkChange",
+      "configuration": {
+        "polling_url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id",
+        "namespace": "/event",
+        "event_name": "remoteValue"
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "get": {
+                "token": 1,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&t=1",
+                "timeout_seconds": 30.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 1,
+            "status": 200,
+            "body": "0{\"sid\":\"s1\",\"pingInterval\":1000,\"pingTimeout\":2000}"
+          },
+          "commands": [
+            {
+              "post": {
+                "token": 2,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s1&t=2",
+                "timeout_seconds": 15.0,
+                "body": "40/event,"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 2,
+            "status": 200,
+            "body": ""
+          },
+          "commands": [
+            {
+              "get": {
+                "token": 3,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s1&t=3",
+                "timeout_seconds": 8.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 3,
+            "status": 200,
+            "body": "1"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": {
+                  "waiting": 1
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 4,
+                "seconds": 1
+              }
+            }
+          ]
+        }
+      ],
+      "expected": [],
+      "rule_source": "Rainbrook b92c9bb SocketIOEventClient.swift:53-173"
+    },
+    {
+      "name": "plan: close packet 41/event,",
+      "owner": "Rainbrook ADR 0032",
+      "source": "testOldConnectionGivesNoEventAfterNetworkChange",
+      "configuration": {
+        "polling_url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id",
+        "namespace": "/event",
+        "event_name": "remoteValue"
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "get": {
+                "token": 1,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&t=1",
+                "timeout_seconds": 30.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 1,
+            "status": 200,
+            "body": "0{\"sid\":\"s1\",\"pingInterval\":1000,\"pingTimeout\":2000}"
+          },
+          "commands": [
+            {
+              "post": {
+                "token": 2,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s1&t=2",
+                "timeout_seconds": 15.0,
+                "body": "40/event,"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 2,
+            "status": 200,
+            "body": ""
+          },
+          "commands": [
+            {
+              "get": {
+                "token": 3,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s1&t=3",
+                "timeout_seconds": 8.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 3,
+            "status": 200,
+            "body": "41/event,"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": {
+                  "waiting": 1
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 4,
+                "seconds": 1
+              }
+            }
+          ]
+        }
+      ],
+      "expected": [],
+      "rule_source": "Rainbrook b92c9bb SocketIOEventClient.swift:53-173"
+    },
+    {
+      "name": "plan: close packet 44/event,",
+      "owner": "Rainbrook ADR 0032",
+      "source": "testOldConnectionGivesNoEventAfterNetworkChange",
+      "configuration": {
+        "polling_url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id",
+        "namespace": "/event",
+        "event_name": "remoteValue"
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "get": {
+                "token": 1,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&t=1",
+                "timeout_seconds": 30.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 1,
+            "status": 200,
+            "body": "0{\"sid\":\"s1\",\"pingInterval\":1000,\"pingTimeout\":2000}"
+          },
+          "commands": [
+            {
+              "post": {
+                "token": 2,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s1&t=2",
+                "timeout_seconds": 15.0,
+                "body": "40/event,"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 2,
+            "status": 200,
+            "body": ""
+          },
+          "commands": [
+            {
+              "get": {
+                "token": 3,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s1&t=3",
+                "timeout_seconds": 8.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 3,
+            "status": 200,
+            "body": "44/event,"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": {
+                  "waiting": 1
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 4,
+                "seconds": 1
+              }
+            }
+          ]
+        }
+      ],
+      "expected": [],
+      "rule_source": "Rainbrook b92c9bb SocketIOEventClient.swift:53-173"
+    },
+    {
+      "name": "plan: HTTP failure during handshake",
+      "owner": "Rainbrook ADR 0032",
+      "source": "testOldConnectionGivesNoEventAfterNetworkChange",
+      "configuration": {
+        "polling_url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id",
+        "namespace": "/event",
+        "event_name": "remoteValue"
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "get": {
+                "token": 1,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&t=1",
+                "timeout_seconds": 30.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_failed",
+            "token": 1
+          },
+          "commands": [
+            {
+              "update": {
+                "status": {
+                  "waiting": 1
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 2,
+                "seconds": 1
+              }
+            }
+          ]
+        }
+      ],
+      "expected": [],
+      "rule_source": "Rainbrook b92c9bb SocketIOEventClient.swift:53-173"
+    },
+    {
+      "name": "plan: HTTP failure during connect",
+      "owner": "Rainbrook ADR 0032",
+      "source": "testOldConnectionGivesNoEventAfterNetworkChange",
+      "configuration": {
+        "polling_url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id",
+        "namespace": "/event",
+        "event_name": "remoteValue"
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "get": {
+                "token": 1,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&t=1",
+                "timeout_seconds": 30.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 1,
+            "status": 200,
+            "body": "0{\"sid\":\"s1\",\"pingInterval\":1000,\"pingTimeout\":2000}"
+          },
+          "commands": [
+            {
+              "post": {
+                "token": 2,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s1&t=2",
+                "timeout_seconds": 15.0,
+                "body": "40/event,"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_failed",
+            "token": 2
+          },
+          "commands": [
+            {
+              "update": {
+                "status": {
+                  "waiting": 1
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 3,
+                "seconds": 1
+              }
+            }
+          ]
+        }
+      ],
+      "expected": [],
+      "rule_source": "Rainbrook b92c9bb SocketIOEventClient.swift:53-173"
+    },
+    {
+      "name": "plan: HTTP failure during poll",
+      "owner": "Rainbrook ADR 0032",
+      "source": "testOldConnectionGivesNoEventAfterNetworkChange",
+      "configuration": {
+        "polling_url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id",
+        "namespace": "/event",
+        "event_name": "remoteValue"
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "get": {
+                "token": 1,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&t=1",
+                "timeout_seconds": 30.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 1,
+            "status": 200,
+            "body": "0{\"sid\":\"s1\",\"pingInterval\":1000,\"pingTimeout\":2000}"
+          },
+          "commands": [
+            {
+              "post": {
+                "token": 2,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s1&t=2",
+                "timeout_seconds": 15.0,
+                "body": "40/event,"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 2,
+            "status": 200,
+            "body": ""
+          },
+          "commands": [
+            {
+              "get": {
+                "token": 3,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s1&t=3",
+                "timeout_seconds": 8.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_failed",
+            "token": 3
+          },
+          "commands": [
+            {
+              "update": {
+                "status": {
+                  "waiting": 1
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 4,
+                "seconds": 1
+              }
+            }
+          ]
+        }
+      ],
+      "expected": [],
+      "rule_source": "Rainbrook b92c9bb SocketIOEventClient.swift:53-173"
+    },
+    {
+      "name": "plan: HTTP failure during pong",
+      "owner": "Rainbrook ADR 0032",
+      "source": "testHandshakeConnectPingEventAndStop",
+      "configuration": {
+        "polling_url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id",
+        "namespace": "/event",
+        "event_name": "remoteValue"
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "get": {
+                "token": 1,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&t=1",
+                "timeout_seconds": 30.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 1,
+            "status": 200,
+            "body": "0{\"sid\":\"s1\",\"pingInterval\":1000,\"pingTimeout\":2000}"
+          },
+          "commands": [
+            {
+              "post": {
+                "token": 2,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s1&t=2",
+                "timeout_seconds": 15.0,
+                "body": "40/event,"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 2,
+            "status": 200,
+            "body": ""
+          },
+          "commands": [
+            {
+              "get": {
+                "token": 3,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s1&t=3",
+                "timeout_seconds": 8.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 3,
+            "status": 200,
+            "body": "2"
+          },
+          "commands": [
+            {
+              "post": {
+                "token": 4,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&sid=s1&t=4",
+                "timeout_seconds": 15.0,
+                "body": "3"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_failed",
+            "token": 4
+          },
+          "commands": [
+            {
+              "update": {
+                "status": {
+                  "waiting": 1
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 5,
+                "seconds": 1
+              }
+            }
+          ]
+        }
+      ],
+      "expected": [],
+      "rule_source": "Rainbrook b92c9bb SocketIOEventClient.swift:53-173"
+    },
+    {
+      "name": "plan: malformed handshake",
+      "owner": "Rainbrook ADR 0032",
+      "source": "testOldConnectionGivesNoEventAfterNetworkChange",
+      "configuration": {
+        "polling_url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id",
+        "namespace": "/event",
+        "event_name": "remoteValue"
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "get": {
+                "token": 1,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&t=1",
+                "timeout_seconds": 30.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 1,
+            "status": 200,
+            "body": "0{}"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": {
+                  "waiting": 1
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 2,
+                "seconds": 1
+              }
+            }
+          ]
+        }
+      ],
+      "expected": [],
+      "rule_source": "Rainbrook b92c9bb SocketIOEventClient.swift:53-173"
+    },
+    {
+      "name": "plan: capped backoff",
+      "owner": "Rainbrook ADR 0032",
+      "source": "testConnectedResetsBackoffToOneSecond",
+      "configuration": {
+        "polling_url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id",
+        "namespace": "/event",
+        "event_name": "remoteValue"
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "get": {
+                "token": 1,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&t=1",
+                "timeout_seconds": 30.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 1,
+            "status": 400,
+            "body": ""
+          },
+          "commands": [
+            {
+              "update": {
+                "status": {
+                  "waiting": 1
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 2,
+                "seconds": 1
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "timer_fired",
+            "token": 2
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "get": {
+                "token": 3,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&t=2",
+                "timeout_seconds": 30.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 3,
+            "status": 400,
+            "body": ""
+          },
+          "commands": [
+            {
+              "update": {
+                "status": {
+                  "waiting": 2
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 4,
+                "seconds": 2
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "timer_fired",
+            "token": 4
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "get": {
+                "token": 5,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&t=3",
+                "timeout_seconds": 30.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 5,
+            "status": 400,
+            "body": ""
+          },
+          "commands": [
+            {
+              "update": {
+                "status": {
+                  "waiting": 4
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 6,
+                "seconds": 4
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "timer_fired",
+            "token": 6
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "get": {
+                "token": 7,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&t=4",
+                "timeout_seconds": 30.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 7,
+            "status": 400,
+            "body": ""
+          },
+          "commands": [
+            {
+              "update": {
+                "status": {
+                  "waiting": 8
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 8,
+                "seconds": 8
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "timer_fired",
+            "token": 8
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "get": {
+                "token": 9,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&t=5",
+                "timeout_seconds": 30.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 9,
+            "status": 400,
+            "body": ""
+          },
+          "commands": [
+            {
+              "update": {
+                "status": {
+                  "waiting": 16
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 10,
+                "seconds": 16
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "timer_fired",
+            "token": 10
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "get": {
+                "token": 11,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&t=6",
+                "timeout_seconds": 30.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 11,
+            "status": 400,
+            "body": ""
+          },
+          "commands": [
+            {
+              "update": {
+                "status": {
+                  "waiting": 30
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 12,
+                "seconds": 30
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "timer_fired",
+            "token": 12
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "get": {
+                "token": 13,
+                "url": "https://example.test/socket.io/?EIO=4&transport=polling&event_id=id&t=7",
+                "timeout_seconds": 30.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 13,
+            "status": 400,
+            "body": ""
+          },
+          "commands": [
+            {
+              "update": {
+                "status": {
+                  "waiting": 30
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 14,
+                "seconds": 30
+              }
+            }
+          ]
+        }
+      ],
+      "expected": [],
+      "rule_source": "Rainbrook b92c9bb SocketIOEventClient.swift:53-173"
+    },
+    {
+      "name": "testHandshakeConnectPingEventAndStop: query characters",
+      "owner": "Rainbrook ADR 0032",
+      "source": "testHandshakeConnectPingEventAndStop",
+      "configuration": {
+        "polling_url": "https://example.test/socket.io/?x=a+b&x=a%20b&flag&sid=old&t=stale",
+        "namespace": "/event",
+        "event_name": "remoteValue"
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "get": {
+                "token": 1,
+                "url": "https://example.test/socket.io/?x=a+b&x=a%20b&flag&sid=old&t=1",
+                "timeout_seconds": 30.0
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "http_response",
+            "token": 1,
+            "status": 200,
+            "body": "0{\"sid\":\"s +:/?&=[]!$'()*,;@~\",\"pingInterval\":1000,\"pingTimeout\":2000}"
+          },
+          "commands": [
+            {
+              "post": {
+                "token": 2,
+                "url": "https://example.test/socket.io/?x=a+b&x=a%20b&flag&sid=s%20+:/?%26%3D%5B%5D!$'()*,;@~&t=2",
+                "body": "40/event,",
+                "timeout_seconds": 15.0
+              }
+            }
+          ]
+        }
+      ],
+      "expected": []
+    }
+  ]
+}

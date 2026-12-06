@@ -1,0 +1,181 @@
+{
+  "engine": [
+    {
+      "name": "testDecodesMultiplePackets",
+      "owner": "Rainbrook ADR 0032",
+      "source": "testDecodesMultiplePackets",
+      "body": "0{\"sid\":\"s\",\"pingInterval\":25000,\"pingTimeout\":20000}\u001e4hello",
+      "expected": [
+        {
+          "open": {
+            "sid": "s",
+            "ping_interval": 25000,
+            "ping_timeout": 20000
+          }
+        },
+        {
+          "message": "hello"
+        }
+      ]
+    },
+    {
+      "name": "testDecodesMultiplePackets: control packets",
+      "owner": "Rainbrook ADR 0032",
+      "source": "testDecodesMultiplePackets",
+      "body": "2\u001e3\u001e1\u001e6",
+      "expected": [
+        "ping",
+        "pong",
+        "close",
+        "noop"
+      ]
+    },
+    {
+      "name": "plan: malformed and unknown",
+      "owner": "Rainbrook ADR 0032",
+      "source": "testDecodesMultiplePackets",
+      "body": "\u001e0{}\u001e9x\u001e\u001e",
+      "expected": [
+        {
+          "unknown": "0{}"
+        },
+        {
+          "unknown": "9x"
+        }
+      ],
+      "rule_source": "Rainbrook b92c9bb EngineIOPacket.swift:13-75"
+    },
+    {
+      "name": "plan: integral JSON fields",
+      "owner": "Rainbrook ADR 0032",
+      "source": "testDecodesMultiplePackets",
+      "body": "0{\"sid\":\"s\",\"pingInterval\":1000.0,\"pingTimeout\":true}",
+      "expected": [
+        {
+          "open": {
+            "sid": "s",
+            "ping_interval": 1000,
+            "ping_timeout": 1
+          }
+        }
+      ],
+      "rule_source": "Rainbrook b92c9bb EngineIOPacket.swift:13-75"
+    }
+  ],
+  "socket": [
+    {
+      "name": "testParsesSocketPackets: 40/event,",
+      "owner": "Rainbrook ADR 0032",
+      "source": "testParsesSocketPackets",
+      "body": "40/event,",
+      "namespace": "/event",
+      "expected": "connected"
+    },
+    {
+      "name": "testParsesSocketPackets: 40/event,{\"sid\":\"x\"}",
+      "owner": "Rainbrook ADR 0032",
+      "source": "testParsesSocketPackets",
+      "body": "40/event,{\"sid\":\"x\"}",
+      "namespace": "/event",
+      "expected": "connected"
+    },
+    {
+      "name": "testParsesSocketPackets: 41/event,",
+      "owner": "Rainbrook ADR 0032",
+      "source": "testParsesSocketPackets",
+      "body": "41/event,",
+      "namespace": "/event",
+      "expected": "disconnected"
+    },
+    {
+      "name": "testParsesSocketPackets: 44/event,{\"message\":\"x\"}",
+      "owner": "Rainbrook ADR 0032",
+      "source": "testParsesSocketPackets",
+      "body": "44/event,{\"message\":\"x\"}",
+      "namespace": "/event",
+      "expected": "connect_error"
+    },
+    {
+      "name": "testParsesSocketPackets: 42/event,[\"remoteValue\",{\"title\":\"x\"}]",
+      "owner": "Rainbrook ADR 0032",
+      "source": "testParsesSocketPackets",
+      "body": "42/event,[\"remoteValue\",{\"title\":\"x\"}]",
+      "namespace": "/event",
+      "expected": {
+        "name": "remoteValue",
+        "data": "{\"title\":\"x\"}"
+      }
+    },
+    {
+      "name": "testParsesSocketPackets: 42/other,[\"remoteValue\",{}]",
+      "owner": "Rainbrook ADR 0032",
+      "source": "testParsesSocketPackets",
+      "body": "42/other,[\"remoteValue\",{}]",
+      "namespace": "/event",
+      "expected": "other"
+    },
+    {
+      "name": "plan: 42[\"x\",null]",
+      "owner": "Rainbrook ADR 0032",
+      "source": "testDecodesMultiplePackets",
+      "body": "42[\"x\",null]",
+      "namespace": "/",
+      "expected": {
+        "name": "x",
+        "data": "null"
+      },
+      "rule_source": "Rainbrook b92c9bb EngineIOPacket.swift:13-75"
+    },
+    {
+      "name": "plan: 42/event,[\"x\"]",
+      "owner": "Rainbrook ADR 0032",
+      "source": "testDecodesMultiplePackets",
+      "body": "42/event,[\"x\"]",
+      "namespace": "/event",
+      "expected": {
+        "name": "x",
+        "data": "{}"
+      },
+      "rule_source": "Rainbrook b92c9bb EngineIOPacket.swift:13-75"
+    },
+    {
+      "name": "plan: 42/event,[\"x\",7]",
+      "owner": "Rainbrook ADR 0032",
+      "source": "testDecodesMultiplePackets",
+      "body": "42/event,[\"x\",7]",
+      "namespace": "/event",
+      "expected": {
+        "name": "x",
+        "data": "7"
+      },
+      "rule_source": "Rainbrook b92c9bb EngineIOPacket.swift:13-75"
+    },
+    {
+      "name": "plan: 42/event,{}",
+      "owner": "Rainbrook ADR 0032",
+      "source": "testDecodesMultiplePackets",
+      "body": "42/event,{}",
+      "namespace": "/event",
+      "expected": "other",
+      "rule_source": "Rainbrook b92c9bb EngineIOPacket.swift:13-75"
+    },
+    {
+      "name": "plan: 4",
+      "owner": "Rainbrook ADR 0032",
+      "source": "testDecodesMultiplePackets",
+      "body": "4",
+      "namespace": "/event",
+      "expected": "other",
+      "rule_source": "Rainbrook b92c9bb EngineIOPacket.swift:13-75"
+    },
+    {
+      "name": "plan: 2",
+      "owner": "Rainbrook ADR 0032",
+      "source": "testDecodesMultiplePackets",
+      "body": "2",
+      "namespace": "/event",
+      "expected": "other",
+      "rule_source": "Rainbrook b92c9bb EngineIOPacket.swift:13-75"
+    }
+  ]
+}

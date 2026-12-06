@@ -1,0 +1,6690 @@
+{
+  "clients": [
+    {
+      "name": "testFirstUpdatesAreConnectingSnapshotLive",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testFirstUpdatesAreConnectingSnapshotLive",
+      "configuration": {
+        "snapshot_url": "https://relay.example.com/v1/liveitems/abc/display",
+        "stream_url": "https://relay.example.com/v1/liveitems/abc/display/events",
+        "event_name": "display",
+        "replay_count": 0,
+        "continue_codes": [],
+        "watchdog_seconds": 35
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 1,
+                "url": "https://relay.example.com/v1/liveitems/abc/display"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_response",
+            "token": 1,
+            "status": 200,
+            "body": "{\"title\":\"one\"}"
+          },
+          "commands": [
+            {
+              "update": {
+                "snapshot": "{\"title\":\"one\"}"
+              }
+            },
+            {
+              "open_stream": {
+                "token": 2,
+                "url": "https://relay.example.com/v1/liveitems/abc/display/events",
+                "last_event_id": null
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stream_response",
+            "token": 2,
+            "status": 200
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "live"
+              }
+            },
+            {
+              "start_timer": {
+                "token": 3,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": [
+            {
+              "cancel": 2
+            },
+            {
+              "cancel": 3
+            },
+            {
+              "update": {
+                "status": {
+                  "stopped": "requested"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "expected": []
+    },
+    {
+      "name": "testDisplayEventGivesEventAndOtherEventNameGivesNothing",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testDisplayEventGivesEventAndOtherEventNameGivesNothing",
+      "configuration": {
+        "snapshot_url": "https://relay.example.com/v1/liveitems/abc/display",
+        "stream_url": "https://relay.example.com/v1/liveitems/abc/display/events",
+        "event_name": "display",
+        "replay_count": 0,
+        "continue_codes": [],
+        "watchdog_seconds": 35
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 1,
+                "url": "https://relay.example.com/v1/liveitems/abc/display"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_response",
+            "token": 1,
+            "status": 200,
+            "body": "{\"title\":\"one\"}"
+          },
+          "commands": [
+            {
+              "update": {
+                "snapshot": "{\"title\":\"one\"}"
+              }
+            },
+            {
+              "open_stream": {
+                "token": 2,
+                "url": "https://relay.example.com/v1/liveitems/abc/display/events",
+                "last_event_id": null
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stream_response",
+            "token": 2,
+            "status": 200
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "live"
+              }
+            },
+            {
+              "start_timer": {
+                "token": 3,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "event: other"
+          },
+          "commands": [
+            {
+              "cancel": 3
+            },
+            {
+              "start_timer": {
+                "token": 4,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "data: ignored"
+          },
+          "commands": [
+            {
+              "cancel": 4
+            },
+            {
+              "start_timer": {
+                "token": 5,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": ""
+          },
+          "commands": [
+            {
+              "cancel": 5
+            },
+            {
+              "start_timer": {
+                "token": 6,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "event: display"
+          },
+          "commands": [
+            {
+              "cancel": 6
+            },
+            {
+              "start_timer": {
+                "token": 7,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "id: 7"
+          },
+          "commands": [
+            {
+              "cancel": 7
+            },
+            {
+              "start_timer": {
+                "token": 8,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "data: {\"a\":1}"
+          },
+          "commands": [
+            {
+              "cancel": 8
+            },
+            {
+              "start_timer": {
+                "token": 9,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": ""
+          },
+          "commands": [
+            {
+              "cancel": 9
+            },
+            {
+              "start_timer": {
+                "token": 10,
+                "seconds": 35
+              }
+            },
+            {
+              "update": {
+                "event": {
+                  "event": "display",
+                  "id": "7",
+                  "data": "{\"a\":1}"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": [
+            {
+              "cancel": 2
+            },
+            {
+              "cancel": 10
+            },
+            {
+              "update": {
+                "status": {
+                  "stopped": "requested"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "expected": []
+    },
+    {
+      "name": "testStreamEndWaitsOneSecondThenFetchesAndOpensWithLastEventID",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testStreamEndWaitsOneSecondThenFetchesAndOpensWithLastEventID",
+      "configuration": {
+        "snapshot_url": "https://relay.example.com/v1/liveitems/abc/display",
+        "stream_url": "https://relay.example.com/v1/liveitems/abc/display/events",
+        "event_name": "display",
+        "replay_count": 0,
+        "continue_codes": [],
+        "watchdog_seconds": 35
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 1,
+                "url": "https://relay.example.com/v1/liveitems/abc/display"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_response",
+            "token": 1,
+            "status": 200,
+            "body": "{\"title\":\"one\"}"
+          },
+          "commands": [
+            {
+              "update": {
+                "snapshot": "{\"title\":\"one\"}"
+              }
+            },
+            {
+              "open_stream": {
+                "token": 2,
+                "url": "https://relay.example.com/v1/liveitems/abc/display/events",
+                "last_event_id": null
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stream_response",
+            "token": 2,
+            "status": 200
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "live"
+              }
+            },
+            {
+              "start_timer": {
+                "token": 3,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "event: display"
+          },
+          "commands": [
+            {
+              "cancel": 3
+            },
+            {
+              "start_timer": {
+                "token": 4,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "id: 42"
+          },
+          "commands": [
+            {
+              "cancel": 4
+            },
+            {
+              "start_timer": {
+                "token": 5,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "data: x"
+          },
+          "commands": [
+            {
+              "cancel": 5
+            },
+            {
+              "start_timer": {
+                "token": 6,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": ""
+          },
+          "commands": [
+            {
+              "cancel": 6
+            },
+            {
+              "start_timer": {
+                "token": 7,
+                "seconds": 35
+              }
+            },
+            {
+              "update": {
+                "event": {
+                  "event": "display",
+                  "id": "42",
+                  "data": "x"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stream_ended",
+            "token": 2
+          },
+          "commands": [
+            {
+              "cancel": 7
+            },
+            {
+              "update": {
+                "status": {
+                  "waiting": 1
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 8,
+                "seconds": 1
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "timer_fired",
+            "token": 8
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 9,
+                "url": "https://relay.example.com/v1/liveitems/abc/display"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_response",
+            "token": 9,
+            "status": 200,
+            "body": "{\"title\":\"two\"}"
+          },
+          "commands": [
+            {
+              "update": {
+                "snapshot": "{\"title\":\"two\"}"
+              }
+            },
+            {
+              "open_stream": {
+                "token": 10,
+                "url": "https://relay.example.com/v1/liveitems/abc/display/events",
+                "last_event_id": "42"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stream_response",
+            "token": 10,
+            "status": 200
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "live"
+              }
+            },
+            {
+              "start_timer": {
+                "token": 11,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": [
+            {
+              "cancel": 10
+            },
+            {
+              "cancel": 11
+            },
+            {
+              "update": {
+                "status": {
+                  "stopped": "requested"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "expected": []
+    },
+    {
+      "name": "testFailingSnapshotWaitsGrowToThirtySeconds",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testFailingSnapshotWaitsGrowToThirtySeconds",
+      "configuration": {
+        "snapshot_url": "https://relay.example.com/v1/liveitems/abc/display",
+        "stream_url": "https://relay.example.com/v1/liveitems/abc/display/events",
+        "event_name": "display",
+        "replay_count": 0,
+        "continue_codes": [],
+        "watchdog_seconds": 35
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 1,
+                "url": "https://relay.example.com/v1/liveitems/abc/display"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_failed",
+            "token": 1
+          },
+          "commands": [
+            {
+              "update": {
+                "status": {
+                  "waiting": 1
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 2,
+                "seconds": 1
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "timer_fired",
+            "token": 2
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 3,
+                "url": "https://relay.example.com/v1/liveitems/abc/display"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_failed",
+            "token": 3
+          },
+          "commands": [
+            {
+              "update": {
+                "status": {
+                  "waiting": 2
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 4,
+                "seconds": 2
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "timer_fired",
+            "token": 4
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 5,
+                "url": "https://relay.example.com/v1/liveitems/abc/display"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_failed",
+            "token": 5
+          },
+          "commands": [
+            {
+              "update": {
+                "status": {
+                  "waiting": 4
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 6,
+                "seconds": 4
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "timer_fired",
+            "token": 6
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 7,
+                "url": "https://relay.example.com/v1/liveitems/abc/display"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_failed",
+            "token": 7
+          },
+          "commands": [
+            {
+              "update": {
+                "status": {
+                  "waiting": 8
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 8,
+                "seconds": 8
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "timer_fired",
+            "token": 8
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 9,
+                "url": "https://relay.example.com/v1/liveitems/abc/display"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_failed",
+            "token": 9
+          },
+          "commands": [
+            {
+              "update": {
+                "status": {
+                  "waiting": 16
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 10,
+                "seconds": 16
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "timer_fired",
+            "token": 10
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 11,
+                "url": "https://relay.example.com/v1/liveitems/abc/display"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_failed",
+            "token": 11
+          },
+          "commands": [
+            {
+              "update": {
+                "status": {
+                  "waiting": 30
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 12,
+                "seconds": 30
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "timer_fired",
+            "token": 12
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 13,
+                "url": "https://relay.example.com/v1/liveitems/abc/display"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_failed",
+            "token": 13
+          },
+          "commands": [
+            {
+              "update": {
+                "status": {
+                  "waiting": 30
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 14,
+                "seconds": 30
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": [
+            {
+              "cancel": 14
+            },
+            {
+              "update": {
+                "status": {
+                  "stopped": "requested"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "expected": []
+    },
+    {
+      "name": "testGoodSnapshotAfterFailuresResetsNextWaitToOneSecond",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testGoodSnapshotAfterFailuresResetsNextWaitToOneSecond",
+      "configuration": {
+        "snapshot_url": "https://relay.example.com/v1/liveitems/abc/display",
+        "stream_url": "https://relay.example.com/v1/liveitems/abc/display/events",
+        "event_name": "display",
+        "replay_count": 0,
+        "continue_codes": [],
+        "watchdog_seconds": 35
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 1,
+                "url": "https://relay.example.com/v1/liveitems/abc/display"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_failed",
+            "token": 1
+          },
+          "commands": [
+            {
+              "update": {
+                "status": {
+                  "waiting": 1
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 2,
+                "seconds": 1
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "timer_fired",
+            "token": 2
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 3,
+                "url": "https://relay.example.com/v1/liveitems/abc/display"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_response",
+            "token": 3,
+            "status": 503,
+            "body": ""
+          },
+          "commands": [
+            {
+              "update": {
+                "status": {
+                  "waiting": 2
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 4,
+                "seconds": 2
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "timer_fired",
+            "token": 4
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 5,
+                "url": "https://relay.example.com/v1/liveitems/abc/display"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_failed",
+            "token": 5
+          },
+          "commands": [
+            {
+              "update": {
+                "status": {
+                  "waiting": 4
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 6,
+                "seconds": 4
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "timer_fired",
+            "token": 6
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 7,
+                "url": "https://relay.example.com/v1/liveitems/abc/display"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_response",
+            "token": 7,
+            "status": 200,
+            "body": "{\"title\":\"one\"}"
+          },
+          "commands": [
+            {
+              "update": {
+                "snapshot": "{\"title\":\"one\"}"
+              }
+            },
+            {
+              "open_stream": {
+                "token": 8,
+                "url": "https://relay.example.com/v1/liveitems/abc/display/events",
+                "last_event_id": null
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stream_failed",
+            "token": 8
+          },
+          "commands": [
+            {
+              "update": {
+                "status": {
+                  "waiting": 1
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 9,
+                "seconds": 1
+              }
+            }
+          ]
+        }
+      ],
+      "expected": []
+    },
+    {
+      "name": "testSilentStreamCausesWatchdogRequestThenNewAttempt",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testSilentStreamCausesWatchdogRequestThenNewAttempt",
+      "configuration": {
+        "snapshot_url": "https://relay.example.com/v1/liveitems/abc/display",
+        "stream_url": "https://relay.example.com/v1/liveitems/abc/display/events",
+        "event_name": "display",
+        "replay_count": 0,
+        "continue_codes": [],
+        "watchdog_seconds": 35
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 1,
+                "url": "https://relay.example.com/v1/liveitems/abc/display"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_response",
+            "token": 1,
+            "status": 200,
+            "body": "{\"title\":\"one\"}"
+          },
+          "commands": [
+            {
+              "update": {
+                "snapshot": "{\"title\":\"one\"}"
+              }
+            },
+            {
+              "open_stream": {
+                "token": 2,
+                "url": "https://relay.example.com/v1/liveitems/abc/display/events",
+                "last_event_id": null
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stream_response",
+            "token": 2,
+            "status": 200
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "live"
+              }
+            },
+            {
+              "start_timer": {
+                "token": 3,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "timer_fired",
+            "token": 3
+          },
+          "commands": [
+            {
+              "cancel": 2
+            },
+            {
+              "update": {
+                "status": {
+                  "waiting": 1
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 4,
+                "seconds": 1
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "timer_fired",
+            "token": 4
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 5,
+                "url": "https://relay.example.com/v1/liveitems/abc/display"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_response",
+            "token": 5,
+            "status": 200,
+            "body": "{\"title\":\"two\"}"
+          },
+          "commands": [
+            {
+              "update": {
+                "snapshot": "{\"title\":\"two\"}"
+              }
+            },
+            {
+              "open_stream": {
+                "token": 6,
+                "url": "https://relay.example.com/v1/liveitems/abc/display/events",
+                "last_event_id": null
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stream_response",
+            "token": 6,
+            "status": 200
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "live"
+              }
+            },
+            {
+              "start_timer": {
+                "token": 7,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": [
+            {
+              "cancel": 6
+            },
+            {
+              "cancel": 7
+            },
+            {
+              "update": {
+                "status": {
+                  "stopped": "requested"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "expected": []
+    },
+    {
+      "name": "testCommentLineBeforeWatchdogEndsGivesNoNewAttempt",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testCommentLineBeforeWatchdogEndsGivesNoNewAttempt",
+      "configuration": {
+        "snapshot_url": "https://relay.example.com/v1/liveitems/abc/display",
+        "stream_url": "https://relay.example.com/v1/liveitems/abc/display/events",
+        "event_name": "display",
+        "replay_count": 0,
+        "continue_codes": [],
+        "watchdog_seconds": 35
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 1,
+                "url": "https://relay.example.com/v1/liveitems/abc/display"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_response",
+            "token": 1,
+            "status": 200,
+            "body": "{\"title\":\"one\"}"
+          },
+          "commands": [
+            {
+              "update": {
+                "snapshot": "{\"title\":\"one\"}"
+              }
+            },
+            {
+              "open_stream": {
+                "token": 2,
+                "url": "https://relay.example.com/v1/liveitems/abc/display/events",
+                "last_event_id": null
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stream_response",
+            "token": 2,
+            "status": 200
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "live"
+              }
+            },
+            {
+              "start_timer": {
+                "token": 3,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": ": keep-alive"
+          },
+          "commands": [
+            {
+              "cancel": 3
+            },
+            {
+              "start_timer": {
+                "token": 4,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "timer_fired",
+            "token": 3
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": [
+            {
+              "cancel": 2
+            },
+            {
+              "cancel": 4
+            },
+            {
+              "update": {
+                "status": {
+                  "stopped": "requested"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "expected": []
+    },
+    {
+      "name": "testSnapshotNotFoundStopsAndFinishes",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testSnapshotNotFoundStopsAndFinishes",
+      "configuration": {
+        "snapshot_url": "https://relay.example.com/v1/liveitems/abc/display",
+        "stream_url": "https://relay.example.com/v1/liveitems/abc/display/events",
+        "event_name": "display",
+        "replay_count": 0,
+        "continue_codes": [],
+        "watchdog_seconds": 35
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 1,
+                "url": "https://relay.example.com/v1/liveitems/abc/display"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_response",
+            "token": 1,
+            "status": 404,
+            "body": "{\"error\":\"event_not_found\"}"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": {
+                  "stopped": "not_found"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": []
+        }
+      ],
+      "expected": []
+    },
+    {
+      "name": "testSnapshotConflictStopsWithNotReserved",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testSnapshotConflictStopsWithNotReserved",
+      "configuration": {
+        "snapshot_url": "https://relay.example.com/v1/liveitems/abc/display",
+        "stream_url": "https://relay.example.com/v1/liveitems/abc/display/events",
+        "event_name": "display",
+        "replay_count": 0,
+        "continue_codes": [],
+        "watchdog_seconds": 35
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 1,
+                "url": "https://relay.example.com/v1/liveitems/abc/display"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_response",
+            "token": 1,
+            "status": 409,
+            "body": "{\"error\":\"event_not_found\"}"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": {
+                  "stopped": "not_reserved"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": []
+        }
+      ],
+      "expected": []
+    },
+    {
+      "name": "testEventNotFoundStopsWithNotFoundWhenMetadataNotFoundIsAContinueCode",
+      "owner": "Rainbrook ADR 0018",
+      "source": "testEventNotFoundStopsWithNotFoundWhenMetadataNotFoundIsAContinueCode",
+      "configuration": {
+        "snapshot_url": "https://relay.example.com/v1/liveitems/abc/metadata",
+        "stream_url": "https://relay.example.com/v1/liveitems/abc/events",
+        "event_name": "remoteValue",
+        "replay_count": 8,
+        "continue_codes": [
+          "metadata_not_found"
+        ],
+        "watchdog_seconds": 35
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 1,
+                "url": "https://relay.example.com/v1/liveitems/abc/metadata"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_response",
+            "token": 1,
+            "status": 404,
+            "body": "{\"error\":\"event_not_found\"}"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": {
+                  "stopped": "not_found"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": []
+        }
+      ],
+      "expected": []
+    },
+    {
+      "name": "testMetadataNotFoundWithNoContinueCodesStops",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testMetadataNotFoundWithNoContinueCodesStops",
+      "configuration": {
+        "snapshot_url": "https://relay.example.com/v1/liveitems/abc/display",
+        "stream_url": "https://relay.example.com/v1/liveitems/abc/display/events",
+        "event_name": "display",
+        "replay_count": 0,
+        "continue_codes": [],
+        "watchdog_seconds": 35
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 1,
+                "url": "https://relay.example.com/v1/liveitems/abc/display"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_response",
+            "token": 1,
+            "status": 404,
+            "body": "{\"error\":\"metadata_not_found\"}"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": {
+                  "stopped": "not_found"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": []
+        }
+      ],
+      "expected": []
+    },
+    {
+      "name": "testStreamConflictStopsAndClosesTheLineStream",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testStreamConflictStopsAndClosesTheLineStream",
+      "configuration": {
+        "snapshot_url": "https://relay.example.com/v1/liveitems/abc/display",
+        "stream_url": "https://relay.example.com/v1/liveitems/abc/display/events",
+        "event_name": "display",
+        "replay_count": 0,
+        "continue_codes": [],
+        "watchdog_seconds": 35
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 1,
+                "url": "https://relay.example.com/v1/liveitems/abc/display"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_response",
+            "token": 1,
+            "status": 200,
+            "body": "{\"title\":\"one\"}"
+          },
+          "commands": [
+            {
+              "update": {
+                "snapshot": "{\"title\":\"one\"}"
+              }
+            },
+            {
+              "open_stream": {
+                "token": 2,
+                "url": "https://relay.example.com/v1/liveitems/abc/display/events",
+                "last_event_id": null
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stream_response",
+            "token": 2,
+            "status": 409
+          },
+          "commands": [
+            {
+              "cancel": 2
+            },
+            {
+              "update": {
+                "status": {
+                  "stopped": "not_reserved"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "expected": []
+    },
+    {
+      "name": "testSnapshotIsReadFromTheGivenURLAndSentAsSnapshot",
+      "owner": "Rainbrook ADR 0018",
+      "source": "testSnapshotIsReadFromTheGivenURLAndSentAsSnapshot",
+      "configuration": {
+        "snapshot_url": "https://relay.example.com/v1/liveitems/abc/metadata",
+        "stream_url": "https://relay.example.com/v1/liveitems/abc/events",
+        "event_name": "remoteValue",
+        "replay_count": 8,
+        "continue_codes": [
+          "metadata_not_found"
+        ],
+        "watchdog_seconds": 35
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 1,
+                "url": "https://relay.example.com/v1/liveitems/abc/metadata"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_response",
+            "token": 1,
+            "status": 200,
+            "body": "{\"event_id\":\"abc\",\"seq\":45,\"metadata\":{}}"
+          },
+          "commands": [
+            {
+              "update": {
+                "snapshot": "{\"event_id\":\"abc\",\"seq\":45,\"metadata\":{}}"
+              }
+            },
+            {
+              "open_stream": {
+                "token": 2,
+                "url": "https://relay.example.com/v1/liveitems/abc/events",
+                "last_event_id": "37"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stream_response",
+            "token": 2,
+            "status": 200
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "live"
+              }
+            },
+            {
+              "start_timer": {
+                "token": 3,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": [
+            {
+              "cancel": 2
+            },
+            {
+              "cancel": 3
+            },
+            {
+              "update": {
+                "status": {
+                  "stopped": "requested"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "expected": []
+    },
+    {
+      "name": "testMetadataNotFoundInContinueCodesOpensStreamWithNoSnapshotAndNoLastEventID",
+      "owner": "Rainbrook ADR 0018",
+      "source": "testMetadataNotFoundInContinueCodesOpensStreamWithNoSnapshotAndNoLastEventID",
+      "configuration": {
+        "snapshot_url": "https://relay.example.com/v1/liveitems/abc/metadata",
+        "stream_url": "https://relay.example.com/v1/liveitems/abc/events",
+        "event_name": "remoteValue",
+        "replay_count": 8,
+        "continue_codes": [
+          "metadata_not_found"
+        ],
+        "watchdog_seconds": 35
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 1,
+                "url": "https://relay.example.com/v1/liveitems/abc/metadata"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_response",
+            "token": 1,
+            "status": 404,
+            "body": "{\"error\":\"metadata_not_found\"}"
+          },
+          "commands": [
+            {
+              "open_stream": {
+                "token": 2,
+                "url": "https://relay.example.com/v1/liveitems/abc/events",
+                "last_event_id": null
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stream_response",
+            "token": 2,
+            "status": 200
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "live"
+              }
+            },
+            {
+              "start_timer": {
+                "token": 3,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "event: remoteValue"
+          },
+          "commands": [
+            {
+              "cancel": 3
+            },
+            {
+              "start_timer": {
+                "token": 4,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "id: 5"
+          },
+          "commands": [
+            {
+              "cancel": 4
+            },
+            {
+              "start_timer": {
+                "token": 5,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "data: {}"
+          },
+          "commands": [
+            {
+              "cancel": 5
+            },
+            {
+              "start_timer": {
+                "token": 6,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": ""
+          },
+          "commands": [
+            {
+              "cancel": 6
+            },
+            {
+              "start_timer": {
+                "token": 7,
+                "seconds": 35
+              }
+            },
+            {
+              "update": {
+                "event": {
+                  "event": "remoteValue",
+                  "id": "5",
+                  "data": "{}"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": [
+            {
+              "cancel": 2
+            },
+            {
+              "cancel": 7
+            },
+            {
+              "update": {
+                "status": {
+                  "stopped": "requested"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "expected": []
+    },
+    {
+      "name": "testSeqTwentyAndReplayCountEightReplaysThroughTwenty",
+      "owner": "Rainbrook ADR 0018",
+      "source": "testSeqTwentyAndReplayCountEightReplaysThroughTwenty",
+      "configuration": {
+        "snapshot_url": "https://relay.example.com/v1/liveitems/abc/metadata",
+        "stream_url": "https://relay.example.com/v1/liveitems/abc/events",
+        "event_name": "remoteValue",
+        "replay_count": 8,
+        "continue_codes": [
+          "metadata_not_found"
+        ],
+        "watchdog_seconds": 35
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 1,
+                "url": "https://relay.example.com/v1/liveitems/abc/metadata"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_response",
+            "token": 1,
+            "status": 200,
+            "body": "{\"seq\":20}"
+          },
+          "commands": [
+            {
+              "update": {
+                "snapshot": "{\"seq\":20}"
+              }
+            },
+            {
+              "open_stream": {
+                "token": 2,
+                "url": "https://relay.example.com/v1/liveitems/abc/events",
+                "last_event_id": "12"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stream_response",
+            "token": 2,
+            "status": 200
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "live"
+              }
+            },
+            {
+              "start_timer": {
+                "token": 3,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "event: remoteValue"
+          },
+          "commands": [
+            {
+              "cancel": 3
+            },
+            {
+              "start_timer": {
+                "token": 4,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "id: 13"
+          },
+          "commands": [
+            {
+              "cancel": 4
+            },
+            {
+              "start_timer": {
+                "token": 5,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "data: a"
+          },
+          "commands": [
+            {
+              "cancel": 5
+            },
+            {
+              "start_timer": {
+                "token": 6,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": ""
+          },
+          "commands": [
+            {
+              "cancel": 6
+            },
+            {
+              "start_timer": {
+                "token": 7,
+                "seconds": 35
+              }
+            },
+            {
+              "update": {
+                "replay": {
+                  "event": "remoteValue",
+                  "id": "13",
+                  "data": "a"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "event: remoteValue"
+          },
+          "commands": [
+            {
+              "cancel": 7
+            },
+            {
+              "start_timer": {
+                "token": 8,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "id: 20"
+          },
+          "commands": [
+            {
+              "cancel": 8
+            },
+            {
+              "start_timer": {
+                "token": 9,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "data: b"
+          },
+          "commands": [
+            {
+              "cancel": 9
+            },
+            {
+              "start_timer": {
+                "token": 10,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": ""
+          },
+          "commands": [
+            {
+              "cancel": 10
+            },
+            {
+              "start_timer": {
+                "token": 11,
+                "seconds": 35
+              }
+            },
+            {
+              "update": {
+                "replay": {
+                  "event": "remoteValue",
+                  "id": "20",
+                  "data": "b"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "event: remoteValue"
+          },
+          "commands": [
+            {
+              "cancel": 11
+            },
+            {
+              "start_timer": {
+                "token": 12,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "id: 21"
+          },
+          "commands": [
+            {
+              "cancel": 12
+            },
+            {
+              "start_timer": {
+                "token": 13,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "data: c"
+          },
+          "commands": [
+            {
+              "cancel": 13
+            },
+            {
+              "start_timer": {
+                "token": 14,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": ""
+          },
+          "commands": [
+            {
+              "cancel": 14
+            },
+            {
+              "start_timer": {
+                "token": 15,
+                "seconds": 35
+              }
+            },
+            {
+              "update": {
+                "event": {
+                  "event": "remoteValue",
+                  "id": "21",
+                  "data": "c"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": [
+            {
+              "cancel": 2
+            },
+            {
+              "cancel": 15
+            },
+            {
+              "update": {
+                "status": {
+                  "stopped": "requested"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "expected": []
+    },
+    {
+      "name": "testSeqThreeAndReplayCountEightSendsLastEventIDZero",
+      "owner": "Rainbrook ADR 0018",
+      "source": "testSeqThreeAndReplayCountEightSendsLastEventIDZero",
+      "configuration": {
+        "snapshot_url": "https://relay.example.com/v1/liveitems/abc/metadata",
+        "stream_url": "https://relay.example.com/v1/liveitems/abc/events",
+        "event_name": "remoteValue",
+        "replay_count": 8,
+        "continue_codes": [
+          "metadata_not_found"
+        ],
+        "watchdog_seconds": 35
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 1,
+                "url": "https://relay.example.com/v1/liveitems/abc/metadata"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_response",
+            "token": 1,
+            "status": 200,
+            "body": "{\"seq\":3}"
+          },
+          "commands": [
+            {
+              "update": {
+                "snapshot": "{\"seq\":3}"
+              }
+            },
+            {
+              "open_stream": {
+                "token": 2,
+                "url": "https://relay.example.com/v1/liveitems/abc/events",
+                "last_event_id": "0"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stream_response",
+            "token": 2,
+            "status": 200
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "live"
+              }
+            },
+            {
+              "start_timer": {
+                "token": 3,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": [
+            {
+              "cancel": 2
+            },
+            {
+              "cancel": 3
+            },
+            {
+              "update": {
+                "status": {
+                  "stopped": "requested"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "expected": []
+    },
+    {
+      "name": "testSnapshotWithNoSeqSendsNoLastEventIDAndEachEventIsEvent",
+      "owner": "Rainbrook ADR 0018",
+      "source": "testSnapshotWithNoSeqSendsNoLastEventIDAndEachEventIsEvent",
+      "configuration": {
+        "snapshot_url": "https://relay.example.com/v1/liveitems/abc/metadata",
+        "stream_url": "https://relay.example.com/v1/liveitems/abc/events",
+        "event_name": "remoteValue",
+        "replay_count": 8,
+        "continue_codes": [
+          "metadata_not_found"
+        ],
+        "watchdog_seconds": 35
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 1,
+                "url": "https://relay.example.com/v1/liveitems/abc/metadata"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_response",
+            "token": 1,
+            "status": 200,
+            "body": "{\"metadata\":{}}"
+          },
+          "commands": [
+            {
+              "update": {
+                "snapshot": "{\"metadata\":{}}"
+              }
+            },
+            {
+              "open_stream": {
+                "token": 2,
+                "url": "https://relay.example.com/v1/liveitems/abc/events",
+                "last_event_id": null
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stream_response",
+            "token": 2,
+            "status": 200
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "live"
+              }
+            },
+            {
+              "start_timer": {
+                "token": 3,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "event: remoteValue"
+          },
+          "commands": [
+            {
+              "cancel": 3
+            },
+            {
+              "start_timer": {
+                "token": 4,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "id: 1"
+          },
+          "commands": [
+            {
+              "cancel": 4
+            },
+            {
+              "start_timer": {
+                "token": 5,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "data: x"
+          },
+          "commands": [
+            {
+              "cancel": 5
+            },
+            {
+              "start_timer": {
+                "token": 6,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": ""
+          },
+          "commands": [
+            {
+              "cancel": 6
+            },
+            {
+              "start_timer": {
+                "token": 7,
+                "seconds": 35
+              }
+            },
+            {
+              "update": {
+                "event": {
+                  "event": "remoteValue",
+                  "id": "1",
+                  "data": "x"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": [
+            {
+              "cancel": 2
+            },
+            {
+              "cancel": 7
+            },
+            {
+              "update": {
+                "status": {
+                  "stopped": "requested"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "expected": []
+    },
+    {
+      "name": "testReconnectAfterEventTwentyOneSendsItsIDAndGivesNoReplay",
+      "owner": "Rainbrook ADR 0018",
+      "source": "testReconnectAfterEventTwentyOneSendsItsIDAndGivesNoReplay",
+      "configuration": {
+        "snapshot_url": "https://relay.example.com/v1/liveitems/abc/metadata",
+        "stream_url": "https://relay.example.com/v1/liveitems/abc/events",
+        "event_name": "remoteValue",
+        "replay_count": 8,
+        "continue_codes": [
+          "metadata_not_found"
+        ],
+        "watchdog_seconds": 35
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 1,
+                "url": "https://relay.example.com/v1/liveitems/abc/metadata"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_response",
+            "token": 1,
+            "status": 200,
+            "body": "{\"seq\":20}"
+          },
+          "commands": [
+            {
+              "update": {
+                "snapshot": "{\"seq\":20}"
+              }
+            },
+            {
+              "open_stream": {
+                "token": 2,
+                "url": "https://relay.example.com/v1/liveitems/abc/events",
+                "last_event_id": "12"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stream_response",
+            "token": 2,
+            "status": 200
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "live"
+              }
+            },
+            {
+              "start_timer": {
+                "token": 3,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "event: remoteValue"
+          },
+          "commands": [
+            {
+              "cancel": 3
+            },
+            {
+              "start_timer": {
+                "token": 4,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "id: 21"
+          },
+          "commands": [
+            {
+              "cancel": 4
+            },
+            {
+              "start_timer": {
+                "token": 5,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "data: c"
+          },
+          "commands": [
+            {
+              "cancel": 5
+            },
+            {
+              "start_timer": {
+                "token": 6,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": ""
+          },
+          "commands": [
+            {
+              "cancel": 6
+            },
+            {
+              "start_timer": {
+                "token": 7,
+                "seconds": 35
+              }
+            },
+            {
+              "update": {
+                "event": {
+                  "event": "remoteValue",
+                  "id": "21",
+                  "data": "c"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stream_ended",
+            "token": 2
+          },
+          "commands": [
+            {
+              "cancel": 7
+            },
+            {
+              "update": {
+                "status": {
+                  "waiting": 1
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 8,
+                "seconds": 1
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "timer_fired",
+            "token": 8
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 9,
+                "url": "https://relay.example.com/v1/liveitems/abc/metadata"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_response",
+            "token": 9,
+            "status": 200,
+            "body": "{\"seq\":30}"
+          },
+          "commands": [
+            {
+              "update": {
+                "snapshot": "{\"seq\":30}"
+              }
+            },
+            {
+              "open_stream": {
+                "token": 10,
+                "url": "https://relay.example.com/v1/liveitems/abc/events",
+                "last_event_id": "21"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stream_response",
+            "token": 10,
+            "status": 200
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "live"
+              }
+            },
+            {
+              "start_timer": {
+                "token": 11,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 10,
+            "line": "event: remoteValue"
+          },
+          "commands": [
+            {
+              "cancel": 11
+            },
+            {
+              "start_timer": {
+                "token": 12,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 10,
+            "line": "id: 22"
+          },
+          "commands": [
+            {
+              "cancel": 12
+            },
+            {
+              "start_timer": {
+                "token": 13,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 10,
+            "line": "data: d"
+          },
+          "commands": [
+            {
+              "cancel": 13
+            },
+            {
+              "start_timer": {
+                "token": 14,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 10,
+            "line": ""
+          },
+          "commands": [
+            {
+              "cancel": 14
+            },
+            {
+              "start_timer": {
+                "token": 15,
+                "seconds": 35
+              }
+            },
+            {
+              "update": {
+                "event": {
+                  "event": "remoteValue",
+                  "id": "22",
+                  "data": "d"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": [
+            {
+              "cancel": 10
+            },
+            {
+              "cancel": 15
+            },
+            {
+              "update": {
+                "status": {
+                  "stopped": "requested"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "expected": []
+    },
+    {
+      "name": "testNetworkChangedDuringWaitStartsNewAttemptWithNoFurtherWait",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testNetworkChangedDuringWaitStartsNewAttemptWithNoFurtherWait",
+      "configuration": {
+        "snapshot_url": "https://relay.example.com/v1/liveitems/abc/display",
+        "stream_url": "https://relay.example.com/v1/liveitems/abc/display/events",
+        "event_name": "display",
+        "replay_count": 0,
+        "continue_codes": [],
+        "watchdog_seconds": 35
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 1,
+                "url": "https://relay.example.com/v1/liveitems/abc/display"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_failed",
+            "token": 1
+          },
+          "commands": [
+            {
+              "update": {
+                "status": {
+                  "waiting": 1
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 2,
+                "seconds": 1
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "network_changed"
+          },
+          "commands": [
+            {
+              "cancel": 2
+            },
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 3,
+                "url": "https://relay.example.com/v1/liveitems/abc/display"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "timer_fired",
+            "token": 2
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "snapshot_response",
+            "token": 3,
+            "status": 200,
+            "body": "{\"title\":\"one\"}"
+          },
+          "commands": [
+            {
+              "update": {
+                "snapshot": "{\"title\":\"one\"}"
+              }
+            },
+            {
+              "open_stream": {
+                "token": 4,
+                "url": "https://relay.example.com/v1/liveitems/abc/display/events",
+                "last_event_id": null
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stream_response",
+            "token": 4,
+            "status": 200
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "live"
+              }
+            },
+            {
+              "start_timer": {
+                "token": 5,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": [
+            {
+              "cancel": 4
+            },
+            {
+              "cancel": 5
+            },
+            {
+              "update": {
+                "status": {
+                  "stopped": "requested"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "expected": []
+    },
+    {
+      "name": "testStopSendsStoppedFinishesAndClosesTheOpenStream",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testStopSendsStoppedFinishesAndClosesTheOpenStream",
+      "configuration": {
+        "snapshot_url": "https://relay.example.com/v1/liveitems/abc/display",
+        "stream_url": "https://relay.example.com/v1/liveitems/abc/display/events",
+        "event_name": "display",
+        "replay_count": 0,
+        "continue_codes": [],
+        "watchdog_seconds": 35
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 1,
+                "url": "https://relay.example.com/v1/liveitems/abc/display"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_response",
+            "token": 1,
+            "status": 200,
+            "body": "{\"title\":\"one\"}"
+          },
+          "commands": [
+            {
+              "update": {
+                "snapshot": "{\"title\":\"one\"}"
+              }
+            },
+            {
+              "open_stream": {
+                "token": 2,
+                "url": "https://relay.example.com/v1/liveitems/abc/display/events",
+                "last_event_id": null
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stream_response",
+            "token": 2,
+            "status": 200
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "live"
+              }
+            },
+            {
+              "start_timer": {
+                "token": 3,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": [
+            {
+              "cancel": 2
+            },
+            {
+              "cancel": 3
+            },
+            {
+              "update": {
+                "status": {
+                  "stopped": "requested"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "expected": []
+    },
+    {
+      "name": "testSecondStartGivesStreamThatFinishesAtOnce",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testSecondStartGivesStreamThatFinishesAtOnce",
+      "configuration": {
+        "snapshot_url": "https://relay.example.com/v1/liveitems/abc/display",
+        "stream_url": "https://relay.example.com/v1/liveitems/abc/display/events",
+        "event_name": "display",
+        "replay_count": 0,
+        "continue_codes": [],
+        "watchdog_seconds": 35
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 1,
+                "url": "https://relay.example.com/v1/liveitems/abc/display"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": [
+            {
+              "cancel": 1
+            },
+            {
+              "update": {
+                "status": {
+                  "stopped": "requested"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "expected": []
+    },
+    {
+      "name": "plan: network_changed during snapshot",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testNetworkChangedDuringWaitStartsNewAttemptWithNoFurtherWait",
+      "configuration": {
+        "snapshot_url": "https://relay.example.com/v1/liveitems/abc/display",
+        "stream_url": "https://relay.example.com/v1/liveitems/abc/display/events",
+        "event_name": "display",
+        "replay_count": 0,
+        "continue_codes": [],
+        "watchdog_seconds": 35
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 1,
+                "url": "https://relay.example.com/v1/liveitems/abc/display"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "network_changed"
+          },
+          "commands": [
+            {
+              "cancel": 1
+            },
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 2,
+                "url": "https://relay.example.com/v1/liveitems/abc/display"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_response",
+            "token": 1,
+            "status": 200,
+            "body": "{}"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "snapshot_failed",
+            "token": 1
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "stream_response",
+            "token": 1,
+            "status": 200
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "stream_failed",
+            "token": 1
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 1,
+            "line": "data: stale"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "stream_ended",
+            "token": 1
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "timer_fired",
+            "token": 1
+          },
+          "commands": []
+        }
+      ],
+      "expected": [],
+      "rule_source": "Rainbrook b92c9bb EventStreamClient.swift:115-291"
+    },
+    {
+      "name": "plan: stop during snapshot",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testStopSendsStoppedFinishesAndClosesTheOpenStream",
+      "configuration": {
+        "snapshot_url": "https://relay.example.com/v1/liveitems/abc/display",
+        "stream_url": "https://relay.example.com/v1/liveitems/abc/display/events",
+        "event_name": "display",
+        "replay_count": 0,
+        "continue_codes": [],
+        "watchdog_seconds": 35
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 1,
+                "url": "https://relay.example.com/v1/liveitems/abc/display"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": [
+            {
+              "cancel": 1
+            },
+            {
+              "update": {
+                "status": {
+                  "stopped": "requested"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_response",
+            "token": 1,
+            "status": 200,
+            "body": "{}"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "snapshot_failed",
+            "token": 1
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "stream_response",
+            "token": 1,
+            "status": 200
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "stream_failed",
+            "token": 1
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 1,
+            "line": "data: stale"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "stream_ended",
+            "token": 1
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "timer_fired",
+            "token": 1
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "network_changed"
+          },
+          "commands": []
+        }
+      ],
+      "expected": [],
+      "rule_source": "Rainbrook b92c9bb EventStreamClient.swift:115-291"
+    },
+    {
+      "name": "plan: network_changed during stream_open",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testNetworkChangedDuringWaitStartsNewAttemptWithNoFurtherWait",
+      "configuration": {
+        "snapshot_url": "https://relay.example.com/v1/liveitems/abc/display",
+        "stream_url": "https://relay.example.com/v1/liveitems/abc/display/events",
+        "event_name": "display",
+        "replay_count": 0,
+        "continue_codes": [],
+        "watchdog_seconds": 35
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 1,
+                "url": "https://relay.example.com/v1/liveitems/abc/display"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_response",
+            "token": 1,
+            "status": 200,
+            "body": "{\"title\":\"one\"}"
+          },
+          "commands": [
+            {
+              "update": {
+                "snapshot": "{\"title\":\"one\"}"
+              }
+            },
+            {
+              "open_stream": {
+                "token": 2,
+                "url": "https://relay.example.com/v1/liveitems/abc/display/events",
+                "last_event_id": null
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "network_changed"
+          },
+          "commands": [
+            {
+              "cancel": 2
+            },
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 3,
+                "url": "https://relay.example.com/v1/liveitems/abc/display"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_response",
+            "token": 2,
+            "status": 200,
+            "body": "{}"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "snapshot_failed",
+            "token": 2
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "stream_response",
+            "token": 2,
+            "status": 200
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "stream_failed",
+            "token": 2
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "data: stale"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "stream_ended",
+            "token": 2
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "timer_fired",
+            "token": 2
+          },
+          "commands": []
+        }
+      ],
+      "expected": [],
+      "rule_source": "Rainbrook b92c9bb EventStreamClient.swift:115-291"
+    },
+    {
+      "name": "plan: stop during stream_open",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testStopSendsStoppedFinishesAndClosesTheOpenStream",
+      "configuration": {
+        "snapshot_url": "https://relay.example.com/v1/liveitems/abc/display",
+        "stream_url": "https://relay.example.com/v1/liveitems/abc/display/events",
+        "event_name": "display",
+        "replay_count": 0,
+        "continue_codes": [],
+        "watchdog_seconds": 35
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 1,
+                "url": "https://relay.example.com/v1/liveitems/abc/display"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_response",
+            "token": 1,
+            "status": 200,
+            "body": "{\"title\":\"one\"}"
+          },
+          "commands": [
+            {
+              "update": {
+                "snapshot": "{\"title\":\"one\"}"
+              }
+            },
+            {
+              "open_stream": {
+                "token": 2,
+                "url": "https://relay.example.com/v1/liveitems/abc/display/events",
+                "last_event_id": null
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": [
+            {
+              "cancel": 2
+            },
+            {
+              "update": {
+                "status": {
+                  "stopped": "requested"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_response",
+            "token": 2,
+            "status": 200,
+            "body": "{}"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "snapshot_failed",
+            "token": 2
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "stream_response",
+            "token": 2,
+            "status": 200
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "stream_failed",
+            "token": 2
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "data: stale"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "stream_ended",
+            "token": 2
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "timer_fired",
+            "token": 2
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "network_changed"
+          },
+          "commands": []
+        }
+      ],
+      "expected": [],
+      "rule_source": "Rainbrook b92c9bb EventStreamClient.swift:115-291"
+    },
+    {
+      "name": "plan: network_changed during open_stream",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testNetworkChangedDuringWaitStartsNewAttemptWithNoFurtherWait",
+      "configuration": {
+        "snapshot_url": "https://relay.example.com/v1/liveitems/abc/display",
+        "stream_url": "https://relay.example.com/v1/liveitems/abc/display/events",
+        "event_name": "display",
+        "replay_count": 0,
+        "continue_codes": [],
+        "watchdog_seconds": 35
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 1,
+                "url": "https://relay.example.com/v1/liveitems/abc/display"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_response",
+            "token": 1,
+            "status": 200,
+            "body": "{\"title\":\"one\"}"
+          },
+          "commands": [
+            {
+              "update": {
+                "snapshot": "{\"title\":\"one\"}"
+              }
+            },
+            {
+              "open_stream": {
+                "token": 2,
+                "url": "https://relay.example.com/v1/liveitems/abc/display/events",
+                "last_event_id": null
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stream_response",
+            "token": 2,
+            "status": 200
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "live"
+              }
+            },
+            {
+              "start_timer": {
+                "token": 3,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "data: partial"
+          },
+          "commands": [
+            {
+              "cancel": 3
+            },
+            {
+              "start_timer": {
+                "token": 4,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "network_changed"
+          },
+          "commands": [
+            {
+              "cancel": 2
+            },
+            {
+              "cancel": 4
+            },
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 5,
+                "url": "https://relay.example.com/v1/liveitems/abc/display"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_response",
+            "token": 2,
+            "status": 200,
+            "body": "{}"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "snapshot_failed",
+            "token": 2
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "stream_response",
+            "token": 2,
+            "status": 200
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "stream_failed",
+            "token": 2
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "data: stale"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "stream_ended",
+            "token": 2
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "timer_fired",
+            "token": 2
+          },
+          "commands": []
+        }
+      ],
+      "expected": [],
+      "rule_source": "Rainbrook b92c9bb EventStreamClient.swift:115-291"
+    },
+    {
+      "name": "plan: stop during open_stream",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testStopSendsStoppedFinishesAndClosesTheOpenStream",
+      "configuration": {
+        "snapshot_url": "https://relay.example.com/v1/liveitems/abc/display",
+        "stream_url": "https://relay.example.com/v1/liveitems/abc/display/events",
+        "event_name": "display",
+        "replay_count": 0,
+        "continue_codes": [],
+        "watchdog_seconds": 35
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 1,
+                "url": "https://relay.example.com/v1/liveitems/abc/display"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_response",
+            "token": 1,
+            "status": 200,
+            "body": "{\"title\":\"one\"}"
+          },
+          "commands": [
+            {
+              "update": {
+                "snapshot": "{\"title\":\"one\"}"
+              }
+            },
+            {
+              "open_stream": {
+                "token": 2,
+                "url": "https://relay.example.com/v1/liveitems/abc/display/events",
+                "last_event_id": null
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stream_response",
+            "token": 2,
+            "status": 200
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "live"
+              }
+            },
+            {
+              "start_timer": {
+                "token": 3,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "data: partial"
+          },
+          "commands": [
+            {
+              "cancel": 3
+            },
+            {
+              "start_timer": {
+                "token": 4,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": [
+            {
+              "cancel": 2
+            },
+            {
+              "cancel": 4
+            },
+            {
+              "update": {
+                "status": {
+                  "stopped": "requested"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_response",
+            "token": 2,
+            "status": 200,
+            "body": "{}"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "snapshot_failed",
+            "token": 2
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "stream_response",
+            "token": 2,
+            "status": 200
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "stream_failed",
+            "token": 2
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "data: stale"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "stream_ended",
+            "token": 2
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "timer_fired",
+            "token": 2
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "network_changed"
+          },
+          "commands": []
+        }
+      ],
+      "expected": [],
+      "rule_source": "Rainbrook b92c9bb EventStreamClient.swift:115-291"
+    },
+    {
+      "name": "plan: network_changed during backoff",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testGoodSnapshotAfterFailuresResetsNextWaitToOneSecond",
+      "configuration": {
+        "snapshot_url": "https://relay.example.com/v1/liveitems/abc/display",
+        "stream_url": "https://relay.example.com/v1/liveitems/abc/display/events",
+        "event_name": "display",
+        "replay_count": 0,
+        "continue_codes": [],
+        "watchdog_seconds": 35
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 1,
+                "url": "https://relay.example.com/v1/liveitems/abc/display"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_failed",
+            "token": 1
+          },
+          "commands": [
+            {
+              "update": {
+                "status": {
+                  "waiting": 1
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 2,
+                "seconds": 1
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "network_changed"
+          },
+          "commands": [
+            {
+              "cancel": 2
+            },
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 3,
+                "url": "https://relay.example.com/v1/liveitems/abc/display"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_response",
+            "token": 2,
+            "status": 200,
+            "body": "{}"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "snapshot_failed",
+            "token": 2
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "stream_response",
+            "token": 2,
+            "status": 200
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "stream_failed",
+            "token": 2
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "data: stale"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "stream_ended",
+            "token": 2
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "timer_fired",
+            "token": 2
+          },
+          "commands": []
+        }
+      ],
+      "expected": [],
+      "rule_source": "Rainbrook b92c9bb EventStreamClient.swift:115-291"
+    },
+    {
+      "name": "plan: stop during backoff",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testStopSendsStoppedFinishesAndClosesTheOpenStream",
+      "configuration": {
+        "snapshot_url": "https://relay.example.com/v1/liveitems/abc/display",
+        "stream_url": "https://relay.example.com/v1/liveitems/abc/display/events",
+        "event_name": "display",
+        "replay_count": 0,
+        "continue_codes": [],
+        "watchdog_seconds": 35
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 1,
+                "url": "https://relay.example.com/v1/liveitems/abc/display"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_failed",
+            "token": 1
+          },
+          "commands": [
+            {
+              "update": {
+                "status": {
+                  "waiting": 1
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 2,
+                "seconds": 1
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": [
+            {
+              "cancel": 2
+            },
+            {
+              "update": {
+                "status": {
+                  "stopped": "requested"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_response",
+            "token": 2,
+            "status": 200,
+            "body": "{}"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "snapshot_failed",
+            "token": 2
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "stream_response",
+            "token": 2,
+            "status": 200
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "stream_failed",
+            "token": 2
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "data: stale"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "stream_ended",
+            "token": 2
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "timer_fired",
+            "token": 2
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "network_changed"
+          },
+          "commands": []
+        }
+      ],
+      "expected": [],
+      "rule_source": "Rainbrook b92c9bb EventStreamClient.swift:115-291"
+    },
+    {
+      "name": "plan: stop before start",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testStopSendsStoppedFinishesAndClosesTheOpenStream",
+      "configuration": {
+        "snapshot_url": "https://relay.example.com/v1/liveitems/abc/display",
+        "stream_url": "https://relay.example.com/v1/liveitems/abc/display/events",
+        "event_name": "display",
+        "replay_count": 0,
+        "continue_codes": [],
+        "watchdog_seconds": 35
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": []
+        }
+      ],
+      "expected": [],
+      "rule_source": "Rainbrook b92c9bb EventStreamClient.swift:115-291"
+    },
+    {
+      "name": "plan: empty ID overrides replay",
+      "owner": "Rainbrook ADR 0018",
+      "source": "testReconnectAfterEventTwentyOneSendsItsIDAndGivesNoReplay",
+      "configuration": {
+        "snapshot_url": "https://relay.example.com/v1/liveitems/abc/metadata",
+        "stream_url": "https://relay.example.com/v1/liveitems/abc/events",
+        "event_name": "remoteValue",
+        "replay_count": 8,
+        "continue_codes": [
+          "metadata_not_found"
+        ],
+        "watchdog_seconds": 35
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 1,
+                "url": "https://relay.example.com/v1/liveitems/abc/metadata"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_response",
+            "token": 1,
+            "status": 200,
+            "body": "{\"seq\":20}"
+          },
+          "commands": [
+            {
+              "update": {
+                "snapshot": "{\"seq\":20}"
+              }
+            },
+            {
+              "open_stream": {
+                "token": 2,
+                "url": "https://relay.example.com/v1/liveitems/abc/events",
+                "last_event_id": "12"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stream_response",
+            "token": 2,
+            "status": 200
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "live"
+              }
+            },
+            {
+              "start_timer": {
+                "token": 3,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "event: remoteValue"
+          },
+          "commands": [
+            {
+              "cancel": 3
+            },
+            {
+              "start_timer": {
+                "token": 4,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "id: "
+          },
+          "commands": [
+            {
+              "cancel": 4
+            },
+            {
+              "start_timer": {
+                "token": 5,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "data: a"
+          },
+          "commands": [
+            {
+              "cancel": 5
+            },
+            {
+              "start_timer": {
+                "token": 6,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": ""
+          },
+          "commands": [
+            {
+              "cancel": 6
+            },
+            {
+              "start_timer": {
+                "token": 7,
+                "seconds": 35
+              }
+            },
+            {
+              "update": {
+                "event": {
+                  "event": "remoteValue",
+                  "id": "",
+                  "data": "a"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stream_ended",
+            "token": 2
+          },
+          "commands": [
+            {
+              "cancel": 7
+            },
+            {
+              "update": {
+                "status": {
+                  "waiting": 1
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 8,
+                "seconds": 1
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "timer_fired",
+            "token": 8
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 9,
+                "url": "https://relay.example.com/v1/liveitems/abc/metadata"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_response",
+            "token": 9,
+            "status": 200,
+            "body": "{\"seq\":50}"
+          },
+          "commands": [
+            {
+              "update": {
+                "snapshot": "{\"seq\":50}"
+              }
+            },
+            {
+              "open_stream": {
+                "token": 10,
+                "url": "https://relay.example.com/v1/liveitems/abc/events",
+                "last_event_id": ""
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stream_response",
+            "token": 10,
+            "status": 200
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "live"
+              }
+            },
+            {
+              "start_timer": {
+                "token": 11,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 10,
+            "line": "event: remoteValue"
+          },
+          "commands": [
+            {
+              "cancel": 11
+            },
+            {
+              "start_timer": {
+                "token": 12,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 10,
+            "line": "id: 2"
+          },
+          "commands": [
+            {
+              "cancel": 12
+            },
+            {
+              "start_timer": {
+                "token": 13,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 10,
+            "line": "data: b"
+          },
+          "commands": [
+            {
+              "cancel": 13
+            },
+            {
+              "start_timer": {
+                "token": 14,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 10,
+            "line": ""
+          },
+          "commands": [
+            {
+              "cancel": 14
+            },
+            {
+              "start_timer": {
+                "token": 15,
+                "seconds": 35
+              }
+            },
+            {
+              "update": {
+                "event": {
+                  "event": "remoteValue",
+                  "id": "2",
+                  "data": "b"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": [
+            {
+              "cancel": 10
+            },
+            {
+              "cancel": 15
+            },
+            {
+              "update": {
+                "status": {
+                  "stopped": "requested"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "expected": [],
+      "rule_source": "Rainbrook b92c9bb EventStreamClient.swift:115-291"
+    },
+    {
+      "name": "plan: parser partial event survives reconnect",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testReconnectAfterEventTwentyOneSendsItsIDAndGivesNoReplay",
+      "configuration": {
+        "snapshot_url": "https://relay.example.com/v1/liveitems/abc/display",
+        "stream_url": "https://relay.example.com/v1/liveitems/abc/display/events",
+        "event_name": "display",
+        "replay_count": 0,
+        "continue_codes": [],
+        "watchdog_seconds": 35
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 1,
+                "url": "https://relay.example.com/v1/liveitems/abc/display"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_response",
+            "token": 1,
+            "status": 200,
+            "body": "{\"title\":\"one\"}"
+          },
+          "commands": [
+            {
+              "update": {
+                "snapshot": "{\"title\":\"one\"}"
+              }
+            },
+            {
+              "open_stream": {
+                "token": 2,
+                "url": "https://relay.example.com/v1/liveitems/abc/display/events",
+                "last_event_id": null
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stream_response",
+            "token": 2,
+            "status": 200
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "live"
+              }
+            },
+            {
+              "start_timer": {
+                "token": 3,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "event: display"
+          },
+          "commands": [
+            {
+              "cancel": 3
+            },
+            {
+              "start_timer": {
+                "token": 4,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "id: 9"
+          },
+          "commands": [
+            {
+              "cancel": 4
+            },
+            {
+              "start_timer": {
+                "token": 5,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "data: partial"
+          },
+          "commands": [
+            {
+              "cancel": 5
+            },
+            {
+              "start_timer": {
+                "token": 6,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stream_ended",
+            "token": 2
+          },
+          "commands": [
+            {
+              "cancel": 6
+            },
+            {
+              "update": {
+                "status": {
+                  "waiting": 1
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 7,
+                "seconds": 1
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "timer_fired",
+            "token": 7
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 8,
+                "url": "https://relay.example.com/v1/liveitems/abc/display"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_response",
+            "token": 8,
+            "status": 200,
+            "body": "{\"title\":\"one\"}"
+          },
+          "commands": [
+            {
+              "update": {
+                "snapshot": "{\"title\":\"one\"}"
+              }
+            },
+            {
+              "open_stream": {
+                "token": 9,
+                "url": "https://relay.example.com/v1/liveitems/abc/display/events",
+                "last_event_id": "9"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stream_response",
+            "token": 9,
+            "status": 200
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "live"
+              }
+            },
+            {
+              "start_timer": {
+                "token": 10,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 9,
+            "line": ""
+          },
+          "commands": [
+            {
+              "cancel": 10
+            },
+            {
+              "start_timer": {
+                "token": 11,
+                "seconds": 35
+              }
+            },
+            {
+              "update": {
+                "event": {
+                  "event": "display",
+                  "id": "9",
+                  "data": "partial"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": [
+            {
+              "cancel": 9
+            },
+            {
+              "cancel": 11
+            },
+            {
+              "update": {
+                "status": {
+                  "stopped": "requested"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "expected": [],
+      "rule_source": "Rainbrook b92c9bb EventStreamClient.swift:115-291"
+    },
+    {
+      "name": "plan: invalid sequence true",
+      "owner": "Rainbrook ADR 0018",
+      "source": "testReconnectAfterEventTwentyOneSendsItsIDAndGivesNoReplay",
+      "configuration": {
+        "snapshot_url": "https://relay.example.com/v1/liveitems/abc/metadata",
+        "stream_url": "https://relay.example.com/v1/liveitems/abc/events",
+        "event_name": "remoteValue",
+        "replay_count": 8,
+        "continue_codes": [
+          "metadata_not_found"
+        ],
+        "watchdog_seconds": 35
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 1,
+                "url": "https://relay.example.com/v1/liveitems/abc/metadata"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_response",
+            "token": 1,
+            "status": 200,
+            "body": "{\"seq\":true}"
+          },
+          "commands": [
+            {
+              "update": {
+                "snapshot": "{\"seq\":true}"
+              }
+            },
+            {
+              "open_stream": {
+                "token": 2,
+                "url": "https://relay.example.com/v1/liveitems/abc/events",
+                "last_event_id": null
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stream_response",
+            "token": 2,
+            "status": 200
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "live"
+              }
+            },
+            {
+              "start_timer": {
+                "token": 3,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "event: remoteValue"
+          },
+          "commands": [
+            {
+              "cancel": 3
+            },
+            {
+              "start_timer": {
+                "token": 4,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "id: 1"
+          },
+          "commands": [
+            {
+              "cancel": 4
+            },
+            {
+              "start_timer": {
+                "token": 5,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "data: x"
+          },
+          "commands": [
+            {
+              "cancel": 5
+            },
+            {
+              "start_timer": {
+                "token": 6,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": ""
+          },
+          "commands": [
+            {
+              "cancel": 6
+            },
+            {
+              "start_timer": {
+                "token": 7,
+                "seconds": 35
+              }
+            },
+            {
+              "update": {
+                "event": {
+                  "event": "remoteValue",
+                  "id": "1",
+                  "data": "x"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": [
+            {
+              "cancel": 2
+            },
+            {
+              "cancel": 7
+            },
+            {
+              "update": {
+                "status": {
+                  "stopped": "requested"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "expected": [],
+      "rule_source": "Rainbrook b92c9bb EventStreamClient.swift:115-291"
+    },
+    {
+      "name": "plan: invalid sequence -1",
+      "owner": "Rainbrook ADR 0018",
+      "source": "testReconnectAfterEventTwentyOneSendsItsIDAndGivesNoReplay",
+      "configuration": {
+        "snapshot_url": "https://relay.example.com/v1/liveitems/abc/metadata",
+        "stream_url": "https://relay.example.com/v1/liveitems/abc/events",
+        "event_name": "remoteValue",
+        "replay_count": 8,
+        "continue_codes": [
+          "metadata_not_found"
+        ],
+        "watchdog_seconds": 35
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 1,
+                "url": "https://relay.example.com/v1/liveitems/abc/metadata"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_response",
+            "token": 1,
+            "status": 200,
+            "body": "{\"seq\":-1}"
+          },
+          "commands": [
+            {
+              "update": {
+                "snapshot": "{\"seq\":-1}"
+              }
+            },
+            {
+              "open_stream": {
+                "token": 2,
+                "url": "https://relay.example.com/v1/liveitems/abc/events",
+                "last_event_id": null
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stream_response",
+            "token": 2,
+            "status": 200
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "live"
+              }
+            },
+            {
+              "start_timer": {
+                "token": 3,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "event: remoteValue"
+          },
+          "commands": [
+            {
+              "cancel": 3
+            },
+            {
+              "start_timer": {
+                "token": 4,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "id: 1"
+          },
+          "commands": [
+            {
+              "cancel": 4
+            },
+            {
+              "start_timer": {
+                "token": 5,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "data: x"
+          },
+          "commands": [
+            {
+              "cancel": 5
+            },
+            {
+              "start_timer": {
+                "token": 6,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": ""
+          },
+          "commands": [
+            {
+              "cancel": 6
+            },
+            {
+              "start_timer": {
+                "token": 7,
+                "seconds": 35
+              }
+            },
+            {
+              "update": {
+                "event": {
+                  "event": "remoteValue",
+                  "id": "1",
+                  "data": "x"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": [
+            {
+              "cancel": 2
+            },
+            {
+              "cancel": 7
+            },
+            {
+              "update": {
+                "status": {
+                  "stopped": "requested"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "expected": [],
+      "rule_source": "Rainbrook b92c9bb EventStreamClient.swift:115-291"
+    },
+    {
+      "name": "plan: invalid sequence 1.5",
+      "owner": "Rainbrook ADR 0018",
+      "source": "testReconnectAfterEventTwentyOneSendsItsIDAndGivesNoReplay",
+      "configuration": {
+        "snapshot_url": "https://relay.example.com/v1/liveitems/abc/metadata",
+        "stream_url": "https://relay.example.com/v1/liveitems/abc/events",
+        "event_name": "remoteValue",
+        "replay_count": 8,
+        "continue_codes": [
+          "metadata_not_found"
+        ],
+        "watchdog_seconds": 35
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 1,
+                "url": "https://relay.example.com/v1/liveitems/abc/metadata"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_response",
+            "token": 1,
+            "status": 200,
+            "body": "{\"seq\":1.5}"
+          },
+          "commands": [
+            {
+              "update": {
+                "snapshot": "{\"seq\":1.5}"
+              }
+            },
+            {
+              "open_stream": {
+                "token": 2,
+                "url": "https://relay.example.com/v1/liveitems/abc/events",
+                "last_event_id": null
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stream_response",
+            "token": 2,
+            "status": 200
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "live"
+              }
+            },
+            {
+              "start_timer": {
+                "token": 3,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "event: remoteValue"
+          },
+          "commands": [
+            {
+              "cancel": 3
+            },
+            {
+              "start_timer": {
+                "token": 4,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "id: 1"
+          },
+          "commands": [
+            {
+              "cancel": 4
+            },
+            {
+              "start_timer": {
+                "token": 5,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "data: x"
+          },
+          "commands": [
+            {
+              "cancel": 5
+            },
+            {
+              "start_timer": {
+                "token": 6,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": ""
+          },
+          "commands": [
+            {
+              "cancel": 6
+            },
+            {
+              "start_timer": {
+                "token": 7,
+                "seconds": 35
+              }
+            },
+            {
+              "update": {
+                "event": {
+                  "event": "remoteValue",
+                  "id": "1",
+                  "data": "x"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": [
+            {
+              "cancel": 2
+            },
+            {
+              "cancel": 7
+            },
+            {
+              "update": {
+                "status": {
+                  "stopped": "requested"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "expected": [],
+      "rule_source": "Rainbrook b92c9bb EventStreamClient.swift:115-291"
+    },
+    {
+      "name": "plan: invalid sequence \"20\"",
+      "owner": "Rainbrook ADR 0018",
+      "source": "testReconnectAfterEventTwentyOneSendsItsIDAndGivesNoReplay",
+      "configuration": {
+        "snapshot_url": "https://relay.example.com/v1/liveitems/abc/metadata",
+        "stream_url": "https://relay.example.com/v1/liveitems/abc/events",
+        "event_name": "remoteValue",
+        "replay_count": 8,
+        "continue_codes": [
+          "metadata_not_found"
+        ],
+        "watchdog_seconds": 35
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 1,
+                "url": "https://relay.example.com/v1/liveitems/abc/metadata"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_response",
+            "token": 1,
+            "status": 200,
+            "body": "{\"seq\":\"20\"}"
+          },
+          "commands": [
+            {
+              "update": {
+                "snapshot": "{\"seq\":\"20\"}"
+              }
+            },
+            {
+              "open_stream": {
+                "token": 2,
+                "url": "https://relay.example.com/v1/liveitems/abc/events",
+                "last_event_id": null
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stream_response",
+            "token": 2,
+            "status": 200
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "live"
+              }
+            },
+            {
+              "start_timer": {
+                "token": 3,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "event: remoteValue"
+          },
+          "commands": [
+            {
+              "cancel": 3
+            },
+            {
+              "start_timer": {
+                "token": 4,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "id: 1"
+          },
+          "commands": [
+            {
+              "cancel": 4
+            },
+            {
+              "start_timer": {
+                "token": 5,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "data: x"
+          },
+          "commands": [
+            {
+              "cancel": 5
+            },
+            {
+              "start_timer": {
+                "token": 6,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": ""
+          },
+          "commands": [
+            {
+              "cancel": 6
+            },
+            {
+              "start_timer": {
+                "token": 7,
+                "seconds": 35
+              }
+            },
+            {
+              "update": {
+                "event": {
+                  "event": "remoteValue",
+                  "id": "1",
+                  "data": "x"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": [
+            {
+              "cancel": 2
+            },
+            {
+              "cancel": 7
+            },
+            {
+              "update": {
+                "status": {
+                  "stopped": "requested"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "expected": [],
+      "rule_source": "Rainbrook b92c9bb EventStreamClient.swift:115-291"
+    },
+    {
+      "name": "plan: invalid sequence null",
+      "owner": "Rainbrook ADR 0018",
+      "source": "testReconnectAfterEventTwentyOneSendsItsIDAndGivesNoReplay",
+      "configuration": {
+        "snapshot_url": "https://relay.example.com/v1/liveitems/abc/metadata",
+        "stream_url": "https://relay.example.com/v1/liveitems/abc/events",
+        "event_name": "remoteValue",
+        "replay_count": 8,
+        "continue_codes": [
+          "metadata_not_found"
+        ],
+        "watchdog_seconds": 35
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 1,
+                "url": "https://relay.example.com/v1/liveitems/abc/metadata"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_response",
+            "token": 1,
+            "status": 200,
+            "body": "{\"seq\":null}"
+          },
+          "commands": [
+            {
+              "update": {
+                "snapshot": "{\"seq\":null}"
+              }
+            },
+            {
+              "open_stream": {
+                "token": 2,
+                "url": "https://relay.example.com/v1/liveitems/abc/events",
+                "last_event_id": null
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stream_response",
+            "token": 2,
+            "status": 200
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "live"
+              }
+            },
+            {
+              "start_timer": {
+                "token": 3,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "event: remoteValue"
+          },
+          "commands": [
+            {
+              "cancel": 3
+            },
+            {
+              "start_timer": {
+                "token": 4,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "id: 1"
+          },
+          "commands": [
+            {
+              "cancel": 4
+            },
+            {
+              "start_timer": {
+                "token": 5,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": "data: x"
+          },
+          "commands": [
+            {
+              "cancel": 5
+            },
+            {
+              "start_timer": {
+                "token": 6,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": ""
+          },
+          "commands": [
+            {
+              "cancel": 6
+            },
+            {
+              "start_timer": {
+                "token": 7,
+                "seconds": 35
+              }
+            },
+            {
+              "update": {
+                "event": {
+                  "event": "remoteValue",
+                  "id": "1",
+                  "data": "x"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": [
+            {
+              "cancel": 2
+            },
+            {
+              "cancel": 7
+            },
+            {
+              "update": {
+                "status": {
+                  "stopped": "requested"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "expected": [],
+      "rule_source": "Rainbrook b92c9bb EventStreamClient.swift:115-291"
+    },
+    {
+      "name": "plan: stream status 404",
+      "owner": "Rainbrook ADR 0018",
+      "source": "testNetworkChangedDuringWaitStartsNewAttemptWithNoFurtherWait",
+      "configuration": {
+        "snapshot_url": "https://relay.example.com/v1/liveitems/abc/metadata",
+        "stream_url": "https://relay.example.com/v1/liveitems/abc/events",
+        "event_name": "remoteValue",
+        "replay_count": 8,
+        "continue_codes": [
+          "metadata_not_found"
+        ],
+        "watchdog_seconds": 35
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 1,
+                "url": "https://relay.example.com/v1/liveitems/abc/metadata"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_response",
+            "token": 1,
+            "status": 404,
+            "body": "{\"error\":\"metadata_not_found\"}"
+          },
+          "commands": [
+            {
+              "open_stream": {
+                "token": 2,
+                "url": "https://relay.example.com/v1/liveitems/abc/events",
+                "last_event_id": null
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stream_response",
+            "token": 2,
+            "status": 404
+          },
+          "commands": [
+            {
+              "cancel": 2
+            },
+            {
+              "update": {
+                "status": {
+                  "stopped": "not_found"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "expected": [],
+      "rule_source": "Rainbrook b92c9bb EventStreamClient.swift:115-291"
+    },
+    {
+      "name": "plan: stream status 409",
+      "owner": "Rainbrook ADR 0018",
+      "source": "testNetworkChangedDuringWaitStartsNewAttemptWithNoFurtherWait",
+      "configuration": {
+        "snapshot_url": "https://relay.example.com/v1/liveitems/abc/metadata",
+        "stream_url": "https://relay.example.com/v1/liveitems/abc/events",
+        "event_name": "remoteValue",
+        "replay_count": 8,
+        "continue_codes": [
+          "metadata_not_found"
+        ],
+        "watchdog_seconds": 35
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 1,
+                "url": "https://relay.example.com/v1/liveitems/abc/metadata"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_response",
+            "token": 1,
+            "status": 404,
+            "body": "{\"error\":\"metadata_not_found\"}"
+          },
+          "commands": [
+            {
+              "open_stream": {
+                "token": 2,
+                "url": "https://relay.example.com/v1/liveitems/abc/events",
+                "last_event_id": null
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stream_response",
+            "token": 2,
+            "status": 409
+          },
+          "commands": [
+            {
+              "cancel": 2
+            },
+            {
+              "update": {
+                "status": {
+                  "stopped": "not_reserved"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "expected": [],
+      "rule_source": "Rainbrook b92c9bb EventStreamClient.swift:115-291"
+    },
+    {
+      "name": "plan: stream status 503",
+      "owner": "Rainbrook ADR 0018",
+      "source": "testNetworkChangedDuringWaitStartsNewAttemptWithNoFurtherWait",
+      "configuration": {
+        "snapshot_url": "https://relay.example.com/v1/liveitems/abc/metadata",
+        "stream_url": "https://relay.example.com/v1/liveitems/abc/events",
+        "event_name": "remoteValue",
+        "replay_count": 8,
+        "continue_codes": [
+          "metadata_not_found"
+        ],
+        "watchdog_seconds": 35
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 1,
+                "url": "https://relay.example.com/v1/liveitems/abc/metadata"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_response",
+            "token": 1,
+            "status": 404,
+            "body": "{\"error\":\"metadata_not_found\"}"
+          },
+          "commands": [
+            {
+              "open_stream": {
+                "token": 2,
+                "url": "https://relay.example.com/v1/liveitems/abc/events",
+                "last_event_id": null
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stream_response",
+            "token": 2,
+            "status": 503
+          },
+          "commands": [
+            {
+              "cancel": 2
+            },
+            {
+              "update": {
+                "status": {
+                  "waiting": 1
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 3,
+                "seconds": 1
+              }
+            }
+          ]
+        }
+      ],
+      "expected": [],
+      "rule_source": "Rainbrook b92c9bb EventStreamClient.swift:115-291"
+    },
+    {
+      "name": "plan: empty line restarts watchdog",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testCommentLineBeforeWatchdogEndsGivesNoNewAttempt",
+      "configuration": {
+        "snapshot_url": "https://relay.example.com/v1/liveitems/abc/display",
+        "stream_url": "https://relay.example.com/v1/liveitems/abc/display/events",
+        "event_name": "display",
+        "replay_count": 0,
+        "continue_codes": [],
+        "watchdog_seconds": 35
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 1,
+                "url": "https://relay.example.com/v1/liveitems/abc/display"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_response",
+            "token": 1,
+            "status": 200,
+            "body": "{\"title\":\"one\"}"
+          },
+          "commands": [
+            {
+              "update": {
+                "snapshot": "{\"title\":\"one\"}"
+              }
+            },
+            {
+              "open_stream": {
+                "token": 2,
+                "url": "https://relay.example.com/v1/liveitems/abc/display/events",
+                "last_event_id": null
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stream_response",
+            "token": 2,
+            "status": 200
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "live"
+              }
+            },
+            {
+              "start_timer": {
+                "token": 3,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "line",
+            "token": 2,
+            "line": ""
+          },
+          "commands": [
+            {
+              "cancel": 3
+            },
+            {
+              "start_timer": {
+                "token": 4,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": [
+            {
+              "cancel": 2
+            },
+            {
+              "cancel": 4
+            },
+            {
+              "update": {
+                "status": {
+                  "stopped": "requested"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "expected": [],
+      "rule_source": "Rainbrook b92c9bb EventStreamClient.swift:115-291"
+    },
+    {
+      "name": "plan: canceled wait preserves backoff",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testGoodSnapshotAfterFailuresResetsNextWaitToOneSecond",
+      "configuration": {
+        "snapshot_url": "https://relay.example.com/v1/liveitems/abc/display",
+        "stream_url": "https://relay.example.com/v1/liveitems/abc/display/events",
+        "event_name": "display",
+        "replay_count": 0,
+        "continue_codes": [],
+        "watchdog_seconds": 35
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 1,
+                "url": "https://relay.example.com/v1/liveitems/abc/display"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_failed",
+            "token": 1
+          },
+          "commands": [
+            {
+              "update": {
+                "status": {
+                  "waiting": 1
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 2,
+                "seconds": 1
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "timer_fired",
+            "token": 2
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 3,
+                "url": "https://relay.example.com/v1/liveitems/abc/display"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_failed",
+            "token": 3
+          },
+          "commands": [
+            {
+              "update": {
+                "status": {
+                  "waiting": 2
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 4,
+                "seconds": 2
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "network_changed"
+          },
+          "commands": [
+            {
+              "cancel": 4
+            },
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 5,
+                "url": "https://relay.example.com/v1/liveitems/abc/display"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_failed",
+            "token": 5
+          },
+          "commands": [
+            {
+              "update": {
+                "status": {
+                  "waiting": 2
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 6,
+                "seconds": 2
+              }
+            }
+          ]
+        }
+      ],
+      "expected": [],
+      "rule_source": "Rainbrook b92c9bb EventStreamClient.swift:115-291"
+    },
+    {
+      "name": "plan: continue response resets backoff",
+      "owner": "Rainbrook ADR 0018",
+      "source": "testGoodSnapshotAfterFailuresResetsNextWaitToOneSecond",
+      "configuration": {
+        "snapshot_url": "https://relay.example.com/v1/liveitems/abc/metadata",
+        "stream_url": "https://relay.example.com/v1/liveitems/abc/events",
+        "event_name": "remoteValue",
+        "replay_count": 8,
+        "continue_codes": [
+          "metadata_not_found"
+        ],
+        "watchdog_seconds": 35
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 1,
+                "url": "https://relay.example.com/v1/liveitems/abc/metadata"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_failed",
+            "token": 1
+          },
+          "commands": [
+            {
+              "update": {
+                "status": {
+                  "waiting": 1
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 2,
+                "seconds": 1
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "timer_fired",
+            "token": 2
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 3,
+                "url": "https://relay.example.com/v1/liveitems/abc/metadata"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_failed",
+            "token": 3
+          },
+          "commands": [
+            {
+              "update": {
+                "status": {
+                  "waiting": 2
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 4,
+                "seconds": 2
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "timer_fired",
+            "token": 4
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 5,
+                "url": "https://relay.example.com/v1/liveitems/abc/metadata"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_response",
+            "token": 5,
+            "status": 404,
+            "body": "{\"error\":\"metadata_not_found\"}"
+          },
+          "commands": [
+            {
+              "open_stream": {
+                "token": 6,
+                "url": "https://relay.example.com/v1/liveitems/abc/events",
+                "last_event_id": null
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stream_failed",
+            "token": 6
+          },
+          "commands": [
+            {
+              "update": {
+                "status": {
+                  "waiting": 1
+                }
+              }
+            },
+            {
+              "start_timer": {
+                "token": 7,
+                "seconds": 1
+              }
+            }
+          ]
+        }
+      ],
+      "expected": [],
+      "rule_source": "Rainbrook b92c9bb EventStreamClient.swift:115-291"
+    },
+    {
+      "name": "plan: successful stream status rejects a duplicate",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testNetworkChangedDuringWaitStartsNewAttemptWithNoFurtherWait",
+      "configuration": {
+        "snapshot_url": "https://relay.example.com/v1/liveitems/abc/display",
+        "stream_url": "https://relay.example.com/v1/liveitems/abc/display/events",
+        "event_name": "display",
+        "replay_count": 0,
+        "continue_codes": [],
+        "watchdog_seconds": 35
+      },
+      "steps": [
+        {
+          "input": {
+            "type": "start"
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "connecting"
+              }
+            },
+            {
+              "fetch_snapshot": {
+                "token": 1,
+                "url": "https://relay.example.com/v1/liveitems/abc/display"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "snapshot_response",
+            "token": 1,
+            "status": 200,
+            "body": "{\"title\":\"one\"}"
+          },
+          "commands": [
+            {
+              "update": {
+                "snapshot": "{\"title\":\"one\"}"
+              }
+            },
+            {
+              "open_stream": {
+                "token": 2,
+                "url": "https://relay.example.com/v1/liveitems/abc/display/events",
+                "last_event_id": null
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stream_response",
+            "token": 2,
+            "status": 200
+          },
+          "commands": [
+            {
+              "update": {
+                "status": "live"
+              }
+            },
+            {
+              "start_timer": {
+                "token": 3,
+                "seconds": 35
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "stream_response",
+            "token": 2,
+            "status": 200
+          },
+          "commands": []
+        },
+        {
+          "input": {
+            "type": "stop"
+          },
+          "commands": [
+            {
+              "cancel": 2
+            },
+            {
+              "cancel": 3
+            },
+            {
+              "update": {
+                "status": {
+                  "stopped": "requested"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "expected": [],
+      "rule_source": "Rainbrook b92c9bb EventStreamClient.swift:115-291"
+    }
+  ]
+}

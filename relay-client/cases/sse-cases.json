@@ -1,0 +1,410 @@
+{
+  "lines": [
+    {
+      "name": "testParsesCompleteEvent",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testParsesCompleteEvent",
+      "lines": [
+        "event: display",
+        "id: 1",
+        "data: {\"track\":null}",
+        ""
+      ],
+      "expected": [
+        {
+          "event": null,
+          "last_event_id": null
+        },
+        {
+          "event": null,
+          "last_event_id": "1"
+        },
+        {
+          "event": null,
+          "last_event_id": "1"
+        },
+        {
+          "event": {
+            "event": "display",
+            "id": "1",
+            "data": "{\"track\":null}"
+          },
+          "last_event_id": "1"
+        }
+      ]
+    },
+    {
+      "name": "testJoinsTwoDataLines",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testJoinsTwoDataLines",
+      "lines": [
+        "data: line1",
+        "data: line2",
+        ""
+      ],
+      "expected": [
+        {
+          "event": null,
+          "last_event_id": null
+        },
+        {
+          "event": null,
+          "last_event_id": null
+        },
+        {
+          "event": {
+            "event": "message",
+            "id": null,
+            "data": "line1\nline2"
+          },
+          "last_event_id": null
+        }
+      ]
+    },
+    {
+      "name": "testIgnoresCommentLine",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testIgnoresCommentLine",
+      "lines": [
+        "data: content",
+        ": this is a comment",
+        ""
+      ],
+      "expected": [
+        {
+          "event": null,
+          "last_event_id": null
+        },
+        {
+          "event": null,
+          "last_event_id": null
+        },
+        {
+          "event": {
+            "event": "message",
+            "id": null,
+            "data": "content"
+          },
+          "last_event_id": null
+        }
+      ]
+    },
+    {
+      "name": "testUsesMessageAsDefaultEvent",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testUsesMessageAsDefaultEvent",
+      "lines": [
+        "data: content",
+        ""
+      ],
+      "expected": [
+        {
+          "event": null,
+          "last_event_id": null
+        },
+        {
+          "event": {
+            "event": "message",
+            "id": null,
+            "data": "content"
+          },
+          "last_event_id": null
+        }
+      ]
+    },
+    {
+      "name": "testKeepsLastEventIDForNextEvent",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testKeepsLastEventIDForNextEvent",
+      "lines": [
+        "id: first",
+        "data: content1",
+        "",
+        "data: content2",
+        ""
+      ],
+      "expected": [
+        {
+          "event": null,
+          "last_event_id": "first"
+        },
+        {
+          "event": null,
+          "last_event_id": "first"
+        },
+        {
+          "event": {
+            "event": "message",
+            "id": "first",
+            "data": "content1"
+          },
+          "last_event_id": "first"
+        },
+        {
+          "event": null,
+          "last_event_id": "first"
+        },
+        {
+          "event": {
+            "event": "message",
+            "id": "first",
+            "data": "content2"
+          },
+          "last_event_id": "first"
+        }
+      ]
+    },
+    {
+      "name": "testGivesNilForEmptyLine",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testGivesNilForEmptyLine",
+      "lines": [
+        ""
+      ],
+      "expected": [
+        {
+          "event": null,
+          "last_event_id": null
+        }
+      ]
+    },
+    {
+      "name": "testRemovesOneLeadingSpaceFromValue",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testRemovesOneLeadingSpaceFromValue",
+      "lines": [
+        "data:  two spaces",
+        ""
+      ],
+      "expected": [
+        {
+          "event": null,
+          "last_event_id": null
+        },
+        {
+          "event": {
+            "event": "message",
+            "id": null,
+            "data": " two spaces"
+          },
+          "last_event_id": null
+        }
+      ]
+    },
+    {
+      "name": "testIgnoresFieldWithNullCharacterInID",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testIgnoresFieldWithNullCharacterInID",
+      "lines": [
+        "id: valid\u0000invalid",
+        "data: content",
+        ""
+      ],
+      "expected": [
+        {
+          "event": null,
+          "last_event_id": null
+        },
+        {
+          "event": null,
+          "last_event_id": null
+        },
+        {
+          "event": {
+            "event": "message",
+            "id": null,
+            "data": "content"
+          },
+          "last_event_id": null
+        }
+      ]
+    },
+    {
+      "name": "testHandlesFieldWithNoColon",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testHandlesFieldWithNoColon",
+      "lines": [
+        "event",
+        "data: content",
+        ""
+      ],
+      "expected": [
+        {
+          "event": null,
+          "last_event_id": null
+        },
+        {
+          "event": null,
+          "last_event_id": null
+        },
+        {
+          "event": {
+            "event": "message",
+            "id": null,
+            "data": "content"
+          },
+          "last_event_id": null
+        }
+      ]
+    },
+    {
+      "name": "testClearsEventNameAndDataButNotLastID",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testClearsEventNameAndDataButNotLastID",
+      "lines": [
+        "event: first",
+        "id: 1",
+        "data: d1",
+        "",
+        "data: d2",
+        ""
+      ],
+      "expected": [
+        {
+          "event": null,
+          "last_event_id": null
+        },
+        {
+          "event": null,
+          "last_event_id": "1"
+        },
+        {
+          "event": null,
+          "last_event_id": "1"
+        },
+        {
+          "event": {
+            "event": "first",
+            "id": "1",
+            "data": "d1"
+          },
+          "last_event_id": "1"
+        },
+        {
+          "event": null,
+          "last_event_id": "1"
+        },
+        {
+          "event": {
+            "event": "message",
+            "id": "1",
+            "data": "d2"
+          },
+          "last_event_id": "1"
+        }
+      ]
+    },
+    {
+      "name": "plan: empty ID stays",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testKeepsLastEventIDForNextEvent",
+      "lines": [
+        "id: 1",
+        "id:",
+        "data",
+        ""
+      ],
+      "expected": [
+        {
+          "event": null,
+          "last_event_id": "1"
+        },
+        {
+          "event": null,
+          "last_event_id": ""
+        },
+        {
+          "event": null,
+          "last_event_id": ""
+        },
+        {
+          "event": {
+            "event": "message",
+            "id": "",
+            "data": ""
+          },
+          "last_event_id": ""
+        }
+      ],
+      "rule_source": "Rainbrook b92c9bb EventStreamParser.swift:20-74"
+    },
+    {
+      "name": "plan: empty dispatch keeps event name",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testKeepsLastEventIDForNextEvent",
+      "lines": [
+        "event: x",
+        "",
+        "retry: 5",
+        "unknown",
+        "data: x",
+        ""
+      ],
+      "expected": [
+        {
+          "event": null,
+          "last_event_id": null
+        },
+        {
+          "event": null,
+          "last_event_id": null
+        },
+        {
+          "event": null,
+          "last_event_id": null
+        },
+        {
+          "event": null,
+          "last_event_id": null
+        },
+        {
+          "event": null,
+          "last_event_id": null
+        },
+        {
+          "event": {
+            "event": "x",
+            "id": null,
+            "data": "x"
+          },
+          "last_event_id": null
+        }
+      ],
+      "rule_source": "Rainbrook b92c9bb EventStreamParser.swift:20-74"
+    },
+    {
+      "name": "plan: bare id stays ignored",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testKeepsLastEventIDForNextEvent",
+      "lines": [
+        "id: old",
+        "id",
+        "data: x",
+        ""
+      ],
+      "expected": [
+        {
+          "event": null,
+          "last_event_id": "old"
+        },
+        {
+          "event": null,
+          "last_event_id": "old"
+        },
+        {
+          "event": null,
+          "last_event_id": "old"
+        },
+        {
+          "event": {
+            "event": "message",
+            "id": "old",
+            "data": "x"
+          },
+          "last_event_id": "old"
+        }
+      ],
+      "rule_source": "Rainbrook b92c9bb EventStreamParser.swift:20-74"
+    }
+  ]
+}

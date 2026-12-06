@@ -1,0 +1,95 @@
+{
+  "changes": [
+    {
+      "name": "testChangeFromAnEventToNilStartsNoClientAndClearsTheRelayTrack",
+      "owner": "Rainbrook ADR 0036",
+      "source": "testChangeFromAnEventToNilStartsNoClientAndClearsTheRelayTrack",
+      "current": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "new": null,
+      "playback_active": true,
+      "client_exists": true,
+      "expected": {
+        "clears_relay": true,
+        "starts_client": false
+      }
+    },
+    {
+      "name": "testEqualEventAfterTheStartStartsNoSecondClient",
+      "owner": "Rainbrook ADR 0036",
+      "source": "testEqualEventAfterTheStartStartsNoSecondClient",
+      "current": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "new": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "playback_active": true,
+      "client_exists": true,
+      "expected": {
+        "clears_relay": false,
+        "starts_client": false
+      }
+    },
+    {
+      "name": "testDifferentEventRestartsTheClient",
+      "owner": "Rainbrook ADR 0036",
+      "source": "testDifferentEventRestartsTheClient",
+      "current": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "new": "https://api.musicindex.org/v1/liveitems/AAnUwDM1mzcljaF4pI9Q6w",
+      "playback_active": true,
+      "client_exists": true,
+      "expected": {
+        "clears_relay": true,
+        "starts_client": true
+      }
+    },
+    {
+      "name": "testEventOfANewStationStartsAClient",
+      "owner": "Rainbrook ADR 0036",
+      "source": "testEventOfANewStationStartsAClient",
+      "current": null,
+      "new": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "playback_active": true,
+      "client_exists": false,
+      "expected": {
+        "clears_relay": true,
+        "starts_client": true
+      }
+    },
+    {
+      "name": "testEqualEventWithNoClientStartsAClient",
+      "owner": "Rainbrook ADR 0036",
+      "source": "testEqualEventWithNoClientStartsAClient",
+      "current": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "new": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "playback_active": true,
+      "client_exists": false,
+      "expected": {
+        "clears_relay": false,
+        "starts_client": true
+      }
+    },
+    {
+      "name": "testNoClientStartsWhilePlaybackIsNotActive",
+      "owner": "Rainbrook ADR 0036",
+      "source": "testNoClientStartsWhilePlaybackIsNotActive",
+      "current": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "new": "https://api.musicindex.org/v1/liveitems/AAnUwDM1mzcljaF4pI9Q6w",
+      "playback_active": false,
+      "client_exists": false,
+      "expected": {
+        "clears_relay": true,
+        "starts_client": false
+      }
+    },
+    {
+      "name": "testNilToNilChangesNothing",
+      "owner": "Rainbrook ADR 0036",
+      "source": "testNilToNilChangesNothing",
+      "current": null,
+      "new": null,
+      "playback_active": true,
+      "client_exists": false,
+      "expected": {
+        "clears_relay": false,
+        "starts_client": false
+      }
+    }
+  ]
+}

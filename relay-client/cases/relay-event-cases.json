@@ -1,0 +1,472 @@
+{
+  "addresses": [
+    {
+      "name": "testParsesFirstFormWithEventID",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testParsesFirstFormWithEventID",
+      "uri": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "sha256": "a1b2",
+      "expected": {
+        "origin": "https://api.musicindex.org",
+        "event_id": "DFnUwDM1mzcljaF4pI9Q6w",
+        "form": "live_items",
+        "display_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/display",
+        "display_events_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/display/events",
+        "metadata_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/metadata",
+        "value_events_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/events",
+        "socket_io_polling_url": "https://api.musicindex.org/socket.io/?EIO=4&transport=polling&event_id=DFnUwDM1mzcljaF4pI9Q6w",
+        "artwork_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/artwork/a1b2"
+      }
+    },
+    {
+      "name": "testDisplayURL",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testDisplayURL",
+      "uri": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "sha256": "a1b2",
+      "expected": {
+        "origin": "https://api.musicindex.org",
+        "event_id": "DFnUwDM1mzcljaF4pI9Q6w",
+        "form": "live_items",
+        "display_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/display",
+        "display_events_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/display/events",
+        "metadata_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/metadata",
+        "value_events_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/events",
+        "socket_io_polling_url": "https://api.musicindex.org/socket.io/?EIO=4&transport=polling&event_id=DFnUwDM1mzcljaF4pI9Q6w",
+        "artwork_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/artwork/a1b2"
+      }
+    },
+    {
+      "name": "testDisplayEventsURL",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testDisplayEventsURL",
+      "uri": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "sha256": "a1b2",
+      "expected": {
+        "origin": "https://api.musicindex.org",
+        "event_id": "DFnUwDM1mzcljaF4pI9Q6w",
+        "form": "live_items",
+        "display_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/display",
+        "display_events_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/display/events",
+        "metadata_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/metadata",
+        "value_events_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/events",
+        "socket_io_polling_url": "https://api.musicindex.org/socket.io/?EIO=4&transport=polling&event_id=DFnUwDM1mzcljaF4pI9Q6w",
+        "artwork_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/artwork/a1b2"
+      }
+    },
+    {
+      "name": "testArtworkURL",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testArtworkURL",
+      "uri": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "sha256": "a1b2",
+      "expected": {
+        "origin": "https://api.musicindex.org",
+        "event_id": "DFnUwDM1mzcljaF4pI9Q6w",
+        "form": "live_items",
+        "display_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/display",
+        "display_events_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/display/events",
+        "metadata_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/metadata",
+        "value_events_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/events",
+        "socket_io_polling_url": "https://api.musicindex.org/socket.io/?EIO=4&transport=polling&event_id=DFnUwDM1mzcljaF4pI9Q6w",
+        "artwork_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/artwork/a1b2"
+      }
+    },
+    {
+      "name": "testMetadataURL",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testMetadataURL",
+      "uri": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "sha256": "a1b2",
+      "expected": {
+        "origin": "https://api.musicindex.org",
+        "event_id": "DFnUwDM1mzcljaF4pI9Q6w",
+        "form": "live_items",
+        "display_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/display",
+        "display_events_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/display/events",
+        "metadata_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/metadata",
+        "value_events_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/events",
+        "socket_io_polling_url": "https://api.musicindex.org/socket.io/?EIO=4&transport=polling&event_id=DFnUwDM1mzcljaF4pI9Q6w",
+        "artwork_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/artwork/a1b2"
+      }
+    },
+    {
+      "name": "testValueEventsURL",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testValueEventsURL",
+      "uri": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "sha256": "a1b2",
+      "expected": {
+        "origin": "https://api.musicindex.org",
+        "event_id": "DFnUwDM1mzcljaF4pI9Q6w",
+        "form": "live_items",
+        "display_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/display",
+        "display_events_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/display/events",
+        "metadata_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/metadata",
+        "value_events_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/events",
+        "socket_io_polling_url": "https://api.musicindex.org/socket.io/?EIO=4&transport=polling&event_id=DFnUwDM1mzcljaF4pI9Q6w",
+        "artwork_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/artwork/a1b2"
+      }
+    },
+    {
+      "name": "testParsesFirstFormWithTrailingSlash",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testParsesFirstFormWithTrailingSlash",
+      "uri": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/",
+      "sha256": "a1b2",
+      "expected": {
+        "origin": "https://api.musicindex.org",
+        "event_id": "DFnUwDM1mzcljaF4pI9Q6w",
+        "form": "live_items",
+        "display_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/display",
+        "display_events_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/display/events",
+        "metadata_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/metadata",
+        "value_events_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/events",
+        "socket_io_polling_url": "https://api.musicindex.org/socket.io/?EIO=4&transport=polling&event_id=DFnUwDM1mzcljaF4pI9Q6w",
+        "artwork_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/artwork/a1b2"
+      }
+    },
+    {
+      "name": "testParsesSecondFormWithQueryParameter",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testParsesSecondFormWithQueryParameter",
+      "uri": "https://curiohoster.com/event?event_id=1873a383-d918-44e1-b6ff-c3598189dab6",
+      "sha256": "a1b2",
+      "expected": {
+        "origin": "https://curiohoster.com",
+        "event_id": "1873a383-d918-44e1-b6ff-c3598189dab6",
+        "form": "event_query",
+        "display_url": "https://curiohoster.com/v1/liveitems/1873a383-d918-44e1-b6ff-c3598189dab6/display",
+        "display_events_url": "https://curiohoster.com/v1/liveitems/1873a383-d918-44e1-b6ff-c3598189dab6/display/events",
+        "metadata_url": "https://curiohoster.com/v1/liveitems/1873a383-d918-44e1-b6ff-c3598189dab6/metadata",
+        "value_events_url": "https://curiohoster.com/v1/liveitems/1873a383-d918-44e1-b6ff-c3598189dab6/events",
+        "socket_io_polling_url": "https://curiohoster.com/socket.io/?EIO=4&transport=polling&event_id=1873a383-d918-44e1-b6ff-c3598189dab6",
+        "artwork_url": "https://curiohoster.com/v1/liveitems/1873a383-d918-44e1-b6ff-c3598189dab6/artwork/a1b2"
+      }
+    },
+    {
+      "name": "testKeepsPort",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testKeepsPort",
+      "uri": "https://relay.example.com:8443/v1/liveitems/abc",
+      "sha256": "a1b2",
+      "expected": {
+        "origin": "https://relay.example.com:8443",
+        "event_id": "abc",
+        "form": "live_items",
+        "display_url": "https://relay.example.com:8443/v1/liveitems/abc/display",
+        "display_events_url": "https://relay.example.com:8443/v1/liveitems/abc/display/events",
+        "metadata_url": "https://relay.example.com:8443/v1/liveitems/abc/metadata",
+        "value_events_url": "https://relay.example.com:8443/v1/liveitems/abc/events",
+        "socket_io_polling_url": "https://relay.example.com:8443/socket.io/?EIO=4&transport=polling&event_id=abc",
+        "artwork_url": "https://relay.example.com:8443/v1/liveitems/abc/artwork/a1b2"
+      }
+    },
+    {
+      "name": "testRejectsHttpScheme",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testRejectsHttpScheme",
+      "uri": "http://api.musicindex.org/v1/liveitems/abc",
+      "sha256": "a1b2",
+      "expected": {
+        "error": "Scheme"
+      }
+    },
+    {
+      "name": "testRejectsWrongPath",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testRejectsWrongPath",
+      "uri": "https://api.musicindex.org/other/abc",
+      "sha256": "a1b2",
+      "expected": {
+        "error": "Path"
+      }
+    },
+    {
+      "name": "testRejectsEventPathWithoutQueryParam",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testRejectsEventPathWithoutQueryParam",
+      "uri": "https://api.musicindex.org/event",
+      "sha256": "a1b2",
+      "expected": {
+        "error": "Path"
+      }
+    },
+    {
+      "name": "testRejectsInvalidEventIDWithSlash",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testRejectsInvalidEventIDWithSlash",
+      "uri": "https://api.musicindex.org/v1/liveitems/abc/def",
+      "sha256": "a1b2",
+      "expected": {
+        "error": "EventId"
+      }
+    },
+    {
+      "name": "testRejectsInvalidEventIDWithSpace",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testRejectsInvalidEventIDWithSpace",
+      "uri": "https://api.musicindex.org/v1/liveitems/abc def",
+      "sha256": "a1b2",
+      "expected": {
+        "error": "EventId"
+      }
+    },
+    {
+      "name": "testMissingHostThrowsPath",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testMissingHostThrowsPath",
+      "uri": "https:///v1/liveitems/abc",
+      "sha256": "a1b2",
+      "expected": {
+        "error": "Path"
+      }
+    },
+    {
+      "name": "testTrimsWhitespace",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testTrimsWhitespace",
+      "uri": "  https://api.musicindex.org/v1/liveitems/abc  \n",
+      "sha256": "a1b2",
+      "expected": {
+        "origin": "https://api.musicindex.org",
+        "event_id": "abc",
+        "form": "live_items",
+        "display_url": "https://api.musicindex.org/v1/liveitems/abc/display",
+        "display_events_url": "https://api.musicindex.org/v1/liveitems/abc/display/events",
+        "metadata_url": "https://api.musicindex.org/v1/liveitems/abc/metadata",
+        "value_events_url": "https://api.musicindex.org/v1/liveitems/abc/events",
+        "socket_io_polling_url": "https://api.musicindex.org/socket.io/?EIO=4&transport=polling&event_id=abc",
+        "artwork_url": "https://api.musicindex.org/v1/liveitems/abc/artwork/a1b2"
+      }
+    },
+    {
+      "name": "plan: dot segments",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testKeepsPort",
+      "uri": "https://api.musicindex.org/v1/liveitems/x/../abc",
+      "sha256": "a1b2",
+      "expected": {
+        "error": "EventId"
+      },
+      "rule_source": "Rainbrook b92c9bb RelayEvent.swift:26-89"
+    },
+    {
+      "name": "plan: encoded slash",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testKeepsPort",
+      "uri": "https://api.musicindex.org/v1/liveitems/abc%2Fdef",
+      "sha256": "a1b2",
+      "expected": {
+        "error": "EventId"
+      },
+      "rule_source": "Rainbrook b92c9bb RelayEvent.swift:26-89"
+    },
+    {
+      "name": "plan: decode once",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testKeepsPort",
+      "uri": "https://api.musicindex.org/v1/liveitems/abc%252D",
+      "sha256": "a1b2",
+      "expected": {
+        "error": "EventId"
+      },
+      "rule_source": "Rainbrook b92c9bb RelayEvent.swift:26-89"
+    },
+    {
+      "name": "plan: explicit default port",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testKeepsPort",
+      "uri": "https://relay.example:443/v1/liveitems/abc",
+      "sha256": "a1b2",
+      "expected": {
+        "origin": "https://relay.example:443",
+        "event_id": "abc",
+        "form": "live_items",
+        "display_url": "https://relay.example:443/v1/liveitems/abc/display",
+        "display_events_url": "https://relay.example:443/v1/liveitems/abc/display/events",
+        "metadata_url": "https://relay.example:443/v1/liveitems/abc/metadata",
+        "value_events_url": "https://relay.example:443/v1/liveitems/abc/events",
+        "socket_io_polling_url": "https://relay.example:443/socket.io/?EIO=4&transport=polling&event_id=abc",
+        "artwork_url": "https://relay.example:443/v1/liveitems/abc/artwork/a1b2"
+      },
+      "rule_source": "Rainbrook b92c9bb RelayEvent.swift:26-89"
+    },
+    {
+      "name": "plan: first query value",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testKeepsPort",
+      "uri": "https://api.musicindex.org/event?event_id=first&event_id=second",
+      "sha256": "a1b2",
+      "expected": {
+        "origin": "https://api.musicindex.org",
+        "event_id": "first",
+        "form": "event_query",
+        "display_url": "https://api.musicindex.org/v1/liveitems/first/display",
+        "display_events_url": "https://api.musicindex.org/v1/liveitems/first/display/events",
+        "metadata_url": "https://api.musicindex.org/v1/liveitems/first/metadata",
+        "value_events_url": "https://api.musicindex.org/v1/liveitems/first/events",
+        "socket_io_polling_url": "https://api.musicindex.org/socket.io/?EIO=4&transport=polling&event_id=first",
+        "artwork_url": "https://api.musicindex.org/v1/liveitems/first/artwork/a1b2"
+      },
+      "rule_source": "Rainbrook b92c9bb RelayEvent.swift:26-89"
+    },
+    {
+      "name": "plan: empty first query",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testKeepsPort",
+      "uri": "https://api.musicindex.org/event?event_id=&event_id=second",
+      "sha256": "a1b2",
+      "expected": {
+        "error": "Path"
+      },
+      "rule_source": "Rainbrook b92c9bb RelayEvent.swift:26-89"
+    },
+    {
+      "name": "plan: plus query",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testKeepsPort",
+      "uri": "https://api.musicindex.org/event?event_id=a+b",
+      "sha256": "a1b2",
+      "expected": {
+        "error": "EventId"
+      },
+      "rule_source": "Rainbrook b92c9bb RelayEvent.swift:26-89"
+    },
+    {
+      "name": "plan: IPv6 origin",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testKeepsPort",
+      "uri": "https://[2001:db8::1]:8443/v1/liveitems/abc",
+      "sha256": "a1b2",
+      "expected": {
+        "origin": "https://[2001:db8::1]:8443",
+        "event_id": "abc",
+        "form": "live_items",
+        "display_url": "https://[2001:db8::1]:8443/v1/liveitems/abc/display",
+        "display_events_url": "https://[2001:db8::1]:8443/v1/liveitems/abc/display/events",
+        "metadata_url": "https://[2001:db8::1]:8443/v1/liveitems/abc/metadata",
+        "value_events_url": "https://[2001:db8::1]:8443/v1/liveitems/abc/events",
+        "socket_io_polling_url": "https://[2001:db8::1]:8443/socket.io/?EIO=4&transport=polling&event_id=abc",
+        "artwork_url": "https://[2001:db8::1]:8443/v1/liveitems/abc/artwork/a1b2"
+      },
+      "rule_source": "Rainbrook b92c9bb RelayEvent.swift:26-89"
+    },
+    {
+      "name": "plan: Unicode whitespace",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testKeepsPort",
+      "uri": " https://api.musicindex.org/v1/liveitems/abc ",
+      "sha256": "a1b2",
+      "expected": {
+        "origin": "https://api.musicindex.org",
+        "event_id": "abc",
+        "form": "live_items",
+        "display_url": "https://api.musicindex.org/v1/liveitems/abc/display",
+        "display_events_url": "https://api.musicindex.org/v1/liveitems/abc/display/events",
+        "metadata_url": "https://api.musicindex.org/v1/liveitems/abc/metadata",
+        "value_events_url": "https://api.musicindex.org/v1/liveitems/abc/events",
+        "socket_io_polling_url": "https://api.musicindex.org/socket.io/?EIO=4&transport=polling&event_id=abc",
+        "artwork_url": "https://api.musicindex.org/v1/liveitems/abc/artwork/a1b2"
+      },
+      "rule_source": "Rainbrook b92c9bb RelayEvent.swift:26-89"
+    },
+    {
+      "name": "plan: maximum identifier",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testKeepsPort",
+      "uri": "https://api.musicindex.org/v1/liveitems/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "sha256": "a1b2",
+      "expected": {
+        "origin": "https://api.musicindex.org",
+        "event_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "form": "live_items",
+        "display_url": "https://api.musicindex.org/v1/liveitems/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/display",
+        "display_events_url": "https://api.musicindex.org/v1/liveitems/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/display/events",
+        "metadata_url": "https://api.musicindex.org/v1/liveitems/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/metadata",
+        "value_events_url": "https://api.musicindex.org/v1/liveitems/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/events",
+        "socket_io_polling_url": "https://api.musicindex.org/socket.io/?EIO=4&transport=polling&event_id=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "artwork_url": "https://api.musicindex.org/v1/liveitems/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/artwork/a1b2"
+      },
+      "rule_source": "Rainbrook b92c9bb RelayEvent.swift:26-89"
+    },
+    {
+      "name": "plan: long identifier",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testKeepsPort",
+      "uri": "https://api.musicindex.org/v1/liveitems/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "sha256": "a1b2",
+      "expected": {
+        "error": "EventId"
+      },
+      "rule_source": "Rainbrook b92c9bb RelayEvent.swift:26-89"
+    },
+    {
+      "name": "plan: empty query on path",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testKeepsPort",
+      "uri": "https://api.musicindex.org/v1/liveitems/abc?",
+      "sha256": "a1b2",
+      "expected": {
+        "error": "Path"
+      },
+      "rule_source": "Rainbrook b92c9bb RelayEvent.swift:26-89"
+    },
+    {
+      "name": "testKeepsPort: host capitalization",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testKeepsPort",
+      "uri": "https://RELAY.Example:443/v1/liveitems/abc",
+      "sha256": "a1b2",
+      "expected": {
+        "origin": "https://RELAY.Example:443",
+        "event_id": "abc",
+        "form": "live_items",
+        "display_url": "https://RELAY.Example:443/v1/liveitems/abc/display",
+        "display_events_url": "https://RELAY.Example:443/v1/liveitems/abc/display/events",
+        "metadata_url": "https://RELAY.Example:443/v1/liveitems/abc/metadata",
+        "value_events_url": "https://RELAY.Example:443/v1/liveitems/abc/events",
+        "socket_io_polling_url": "https://RELAY.Example:443/socket.io/?EIO=4&transport=polling&event_id=abc",
+        "artwork_url": "https://RELAY.Example:443/v1/liveitems/abc/artwork/a1b2"
+      }
+    },
+    {
+      "name": "testKeepsPort: IPv6 spelling",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testKeepsPort",
+      "uri": "https://[2001:0DB8:0:0::1]:443/v1/liveitems/abc",
+      "sha256": "a1b2",
+      "expected": {
+        "origin": "https://[2001:0DB8:0:0::1]:443",
+        "event_id": "abc",
+        "form": "live_items",
+        "display_url": "https://[2001:0DB8:0:0::1]:443/v1/liveitems/abc/display",
+        "display_events_url": "https://[2001:0DB8:0:0::1]:443/v1/liveitems/abc/display/events",
+        "metadata_url": "https://[2001:0DB8:0:0::1]:443/v1/liveitems/abc/metadata",
+        "value_events_url": "https://[2001:0DB8:0:0::1]:443/v1/liveitems/abc/events",
+        "socket_io_polling_url": "https://[2001:0DB8:0:0::1]:443/socket.io/?EIO=4&transport=polling&event_id=abc",
+        "artwork_url": "https://[2001:0DB8:0:0::1]:443/v1/liveitems/abc/artwork/a1b2"
+      }
+    },
+    {
+      "name": "testRejectsHttpScheme: invalid components",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testRejectsHttpScheme",
+      "uri": "https://%zz/v1/liveitems/abc",
+      "sha256": "a1b2",
+      "expected": {
+        "error": "Scheme"
+      }
+    },
+    {
+      "name": "testRejectsHttpScheme: invalid port",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testRejectsHttpScheme",
+      "uri": "https://relay.example:abc/v1/liveitems/abc",
+      "sha256": "a1b2",
+      "expected": {
+        "error": "Scheme"
+      }
+    }
+  ]
+}

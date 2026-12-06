@@ -1,0 +1,343 @@
+//! Shared relay cases from Rainbrook commit b92c9bb (Rainbrook ADR 0008 and ADR 0032).
+use musicindex_relay_client::{
+    change::relay_event_change,
+    engine_io::{self, EngineIoPacket, SocketIoPacket},
+    event::{self, Form},
+    event_stream::*,
+    live_value::{self, DestinationKind, LiveValuePayload},
+    socket_io::*,
+    song_keys::{Action, SocketIoSongKeys},
+    sse::{EventStreamParser, ServerSentEvent},
+};
+use serde_json::{Value, json};
+use std::{fs, path::Path};
+
+fn run(file: &str, mut apply: impl FnMut(&str, &Value) -> Value) {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("cases")
+        .join(file);
+    let file: Value =
+        serde_json::from_str(&fs::read_to_string(path).expect("case file reads")).expect("JSON");
+    let sections = file.as_object().expect("sections");
+    assert!(!sections.is_empty(), "the file has no sections");
+    let mut differences = Vec::new();
+    for (section, cases) in sections {
+        let cases = cases.as_array().expect("a section is a list");
+        assert!(!cases.is_empty(), "{section} is empty");
+        for case in cases {
+            for key in ["name", "owner", "source"] {
+                assert!(!s(case, key).is_empty(), "{key} is empty");
+            }
+            let actual = apply(section, case);
+            if actual != case["expected"] {
+                differences.push(format!(
+                    "{} {}: expected {}, got {}",
+                    case["owner"], case["name"], case["expected"], actual
+                ));
+            }
+        }
+    }
+    assert!(differences.is_empty(), "{}", differences.join("\n"));
+}
+fn s<'a>(v: &'a Value, key: &str) -> &'a str {
+    v[key].as_str().expect("text field")
+}
+fn n(v: &Value, key: &str) -> u64 {
+    v[key].as_u64().expect("whole number field")
+}
+fn b(v: &Value, key: &str) -> bool {
+    v[key].as_bool().expect("boolean field")
+}
+fn event(e: &ServerSentEvent) -> Value {
+    json!({"event":e.event,"id":e.id,"data":e.data})
+}
+fn status(s: &EventStreamStatus) -> Value {
+    match s {
+        EventStreamStatus::Connecting => json!("connecting"),
+        EventStreamStatus::Live => json!("live"),
+        EventStreamStatus::Waiting { seconds } => json!({"waiting":seconds}),
+        EventStreamStatus::Stopped(reason) => {
+            json!({"stopped": match reason { EventStreamStopReason::Requested=>"requested", EventStreamStopReason::NotFound=>"not_found", EventStreamStopReason::NotReserved=>"not_reserved" }})
+        }
+    }
+}
+fn read_status(v: &Value) -> EventStreamStatus {
+    if v == "live" {
+        EventStreamStatus::Live
+    } else if v == "connecting" {
+        EventStreamStatus::Connecting
+    } else if let Some(seconds) = v["waiting"].as_u64() {
+        EventStreamStatus::Waiting {
+            seconds: u32::try_from(seconds).unwrap(),
+        }
+    } else {
+        EventStreamStatus::Stopped(EventStreamStopReason::Requested)
+    }
+}
+fn update(u: &EventStreamUpdate) -> Value {
+    match u {
+        EventStreamUpdate::Snapshot(body) => json!({"snapshot":String::from_utf8_lossy(body)}),
+        EventStreamUpdate::Event(e) => json!({"event":event(e)}),
+        EventStreamUpdate::Replay(e) => json!({"replay":event(e)}),
+        EventStreamUpdate::Status(s) => json!({"status":status(s)}),
+    }
+}
+fn payload(p: Option<LiveValuePayload>) -> Value {
+    p.map_or(Value::Null, |p| json!({"title":p.title,"event_guid":p.event_guid,"block_guid":p.block_guid,"feed_guid":p.feed_guid,"item_guid":p.item_guid,"podcast_name":p.podcast_name,"image":p.image,"is_dead_block":p.is_dead_block,"is_payable":p.is_payable,
+        "destinations":p.destinations.iter().map(|d| json!({"kind":match &d.kind { DestinationKind::Node { pubkey } => json!({"node":pubkey}), DestinationKind::LightningAddress {name,host} => json!({"lnaddress":{"name":name,"host":host}})},"name":d.name,"split":d.split,"fee":d.fee,"custom_key":d.custom_key,"custom_value":d.custom_value})).collect::<Vec<_>>() }))
+}
+#[test]
+fn relay_event_cases() {
+    run("relay-event-cases.json", |section, c| {
+        assert_eq!(section, "addresses");
+        match event::parse_relay_event(s(c, "uri")) {
+            Err(error) => json!({"error":format!("{error:?}")}),
+            Ok(e) => {
+                json!({"origin":e.origin,"event_id":e.event_id,"form":if e.form == Form::LiveItems {"live_items"}else{"event_query"},"display_url":e.display_url,"display_events_url":e.display_events_url,"metadata_url":e.metadata_url,"value_events_url":e.value_events_url,"socket_io_polling_url":e.socket_io_polling_url,"artwork_url":event::artwork_url(&e,s(c,"sha256"))})
+            }
+        }
+    });
+}
+#[test]
+fn relay_event_change_cases() {
+    run("relay-event-change-cases.json", |section, c| {
+        assert_eq!(section, "changes");
+        let current = c["current"]
+            .as_str()
+            .map(|uri| event::parse_relay_event(uri).unwrap());
+        let new = c["new"]
+            .as_str()
+            .map(|uri| event::parse_relay_event(uri).unwrap());
+        let result = relay_event_change(
+            current.as_ref(),
+            new.as_ref(),
+            b(c, "playback_active"),
+            b(c, "client_exists"),
+        );
+        json!({"clears_relay":result.clears_relay,"starts_client":result.starts_client})
+    });
+}
+#[test]
+fn live_value_cases() {
+    run("live-value-cases.json", |section, c| {
+        let result = match section {
+            "live" => live_value::decode_live_value(s(c, "body").as_bytes()),
+            "metadata" => live_value::decode_metadata_snapshot(s(c, "body").as_bytes()),
+            "on_demand" => {
+                let destinations = c["routes"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .filter_map(|r| {
+                        live_value::payable_destination(
+                            s(r, "type"),
+                            s(r, "address"),
+                            r["name"].as_str(),
+                            r["split"].as_f64(),
+                            r["fee"].as_bool() == Some(true),
+                            r["custom_key"].as_str(),
+                            r["custom_value"].as_str(),
+                        )
+                    })
+                    .collect();
+                Ok(live_value::on_demand_payload(
+                    s(c, "title"),
+                    s(c, "feed_guid"),
+                    s(c, "item_guid"),
+                    c["feed_title"].as_str(),
+                    s(c, "play_id"),
+                    destinations,
+                ))
+            }
+            _ => panic!("unknown section {section}"),
+        };
+        result.map_or_else(|_| json!({"error":"invalid"}), payload)
+    });
+}
+#[test]
+fn sse_cases() {
+    run("sse-cases.json", |section, c| {
+        assert_eq!(section, "lines");
+        let mut parser = EventStreamParser::default();
+        Value::Array(
+            c["lines"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|line| {
+                    let e = parser.feed(line.as_str().unwrap());
+                    json!({"event":e.as_ref().map(event),"last_event_id":parser.last_event_id()})
+                })
+                .collect(),
+        )
+    });
+}
+#[test]
+fn engine_io_cases() {
+    run("engine-io-cases.json", |section, c| {
+        match section {
+            "engine" => json!(engine_io::decode_payload(s(c,"body")).iter().map(|p| match p {
+                EngineIoPacket::Open(o)=>json!({"open":{"sid":o.sid,"ping_interval":o.ping_interval,"ping_timeout":o.ping_timeout}}),
+                EngineIoPacket::Close=>json!("close"), EngineIoPacket::Ping=>json!("ping"),EngineIoPacket::Pong=>json!("pong"),EngineIoPacket::Noop=>json!("noop"),EngineIoPacket::Message(m)=>json!({"message":m}),EngineIoPacket::Unknown(m)=>json!({"unknown":m}),
+            }).collect::<Vec<_>>()),
+            "socket" => match engine_io::parse_socket_packet(s(c,"body"),s(c,"namespace")) {
+                SocketIoPacket::Connected=>json!("connected"),SocketIoPacket::Disconnected=>json!("disconnected"),SocketIoPacket::ConnectError=>json!("connect_error"),SocketIoPacket::Other=>json!("other"),SocketIoPacket::Event{name,data}=>json!({"name":name,"data":data}),
+            },
+            _=>panic!("unknown section {section}"),
+        }
+    });
+}
+#[test]
+fn song_key_cases() {
+    run("song-key-cases.json", |section, c| {
+        assert_eq!(section, "keys");
+        let mut keys = SocketIoSongKeys::default();
+        json!(
+            c["steps"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|step| {
+                    match s(step, "type") {
+                        "status" => {
+                            keys.status(&read_status(&step["status"]));
+                            Value::Null
+                        }
+                        "repeated_state" => {
+                            keys.repeated_state();
+                            Value::Null
+                        }
+                        "new_session" => {
+                            keys.new_session();
+                            Value::Null
+                        }
+                        "reset" => {
+                            keys.reset();
+                            Value::Null
+                        }
+                        "key" => match keys.key(s(step, "key")) {
+                            Action::None => json!("none"),
+                            Action::Give(key) => json!({"give":key}),
+                            Action::Restart(key) => json!({"restart":key}),
+                        },
+                        other => panic!("unknown input {other}"),
+                    }
+                })
+                .collect::<Vec<_>>()
+        )
+    });
+}
+fn sse_input(v: &Value) -> EventStreamInput {
+    match s(v, "type") {
+        "start" => EventStreamInput::Start,
+        "stop" => EventStreamInput::Stop,
+        "network_changed" => EventStreamInput::NetworkChanged,
+        "snapshot_response" => EventStreamInput::SnapshotResponse {
+            token: n(v, "token"),
+            status: u16::try_from(n(v, "status")).unwrap(),
+            body: s(v, "body").as_bytes().to_vec(),
+        },
+        "snapshot_failed" => EventStreamInput::SnapshotFailed {
+            token: n(v, "token"),
+        },
+        "stream_response" => EventStreamInput::StreamResponse {
+            token: n(v, "token"),
+            status: u16::try_from(n(v, "status")).unwrap(),
+        },
+        "stream_failed" => EventStreamInput::StreamFailed {
+            token: n(v, "token"),
+        },
+        "stream_ended" => EventStreamInput::StreamEnded {
+            token: n(v, "token"),
+        },
+        "line" => EventStreamInput::Line {
+            token: n(v, "token"),
+            line: s(v, "line").into(),
+        },
+        "timer_fired" => EventStreamInput::TimerFired {
+            token: n(v, "token"),
+        },
+        other => panic!("unknown input {other}"),
+    }
+}
+#[test]
+fn event_stream_client_cases() {
+    run("event-stream-client-cases.json", |section, c| {
+        assert_eq!(section, "clients");
+        let config = &c["configuration"];
+        let mut client = EventStreamClient::new(EventStreamConfig {
+            snapshot_url: s(config, "snapshot_url").into(),
+            stream_url: s(config, "stream_url").into(),
+            event_name: s(config, "event_name").into(),
+            replay_count: n(config, "replay_count"),
+            continue_codes: config["continue_codes"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|v| v.as_str().unwrap().into())
+                .collect(),
+            watchdog_seconds: u32::try_from(n(config, "watchdog_seconds")).unwrap(),
+        });
+        assert!(!c["steps"].as_array().unwrap().is_empty());
+        let mut differences = Vec::new();
+        for step in c["steps"].as_array().unwrap() {
+            let actual=json!(client.step(sse_input(&step["input"])).iter().map(|cmd| match cmd {
+                EventStreamCommand::FetchSnapshot{token,url}=>json!({"fetch_snapshot":{"token":token,"url":url}}),
+                EventStreamCommand::OpenStream{token,url,last_event_id}=>json!({"open_stream":{"token":token,"url":url,"last_event_id":last_event_id}}),
+                EventStreamCommand::StartTimer{token,seconds}=>json!({"start_timer":{"token":token,"seconds":seconds}}),
+                EventStreamCommand::Cancel{token}=>json!({"cancel":token}),EventStreamCommand::Update(u)=>json!({"update":update(u)}),
+            }).collect::<Vec<_>>());
+            if actual != step["commands"] {
+                differences.push(
+                    json!({"input":step["input"],"expected":step["commands"],"actual":actual}),
+                );
+            }
+        }
+        json!(differences)
+    });
+}
+#[test]
+fn socket_io_client_cases() {
+    run("socket-io-client-cases.json", |section, c| {
+        assert_eq!(section, "clients");
+        let config = &c["configuration"];
+        let mut client = SocketIoEventClient::new(SocketIoConfig {
+            polling_url: s(config, "polling_url").parse().unwrap(),
+            namespace: s(config, "namespace").into(),
+            event_name: s(config, "event_name").into(),
+        });
+        assert!(!c["steps"].as_array().unwrap().is_empty());
+        let mut differences = Vec::new();
+        for step in c["steps"].as_array().unwrap() {
+            let input = &step["input"];
+            let input = match s(input, "type") {
+                "start" => SocketIoInput::Start,
+                "stop" => SocketIoInput::Stop,
+                "network_changed" => SocketIoInput::NetworkChanged,
+                "http_response" => SocketIoInput::HttpResponse {
+                    token: n(input, "token"),
+                    status: u16::try_from(n(input, "status")).unwrap(),
+                    body: s(input, "body").as_bytes().to_vec(),
+                },
+                "http_failed" => SocketIoInput::HttpFailed {
+                    token: n(input, "token"),
+                },
+                "timer_fired" => SocketIoInput::TimerFired {
+                    token: n(input, "token"),
+                },
+                other => panic!("unknown input {other}"),
+            };
+            let actual=json!(client.step(input).iter().map(|cmd| match cmd {
+                SocketIoCommand::Get{token,url,timeout_seconds}=>json!({"get":{"token":token,"url":url,"timeout_seconds":timeout_seconds}}),
+                SocketIoCommand::Post{token,url,body,timeout_seconds}=>json!({"post":{"token":token,"url":url,"body":String::from_utf8_lossy(body),"timeout_seconds":timeout_seconds}}),
+                SocketIoCommand::StartTimer{token,seconds}=>json!({"start_timer":{"token":token,"seconds":seconds}}),SocketIoCommand::Cancel{token}=>json!({"cancel":token}),SocketIoCommand::Update(u)=>json!({"update":update(u)}),
+            }).collect::<Vec<_>>());
+            if actual != step["commands"] {
+                differences.push(
+                    json!({"input":step["input"],"expected":step["commands"],"actual":actual}),
+                );
+            }
+        }
+        json!(differences)
+    });
+}
