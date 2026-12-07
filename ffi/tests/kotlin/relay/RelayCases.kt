@@ -109,7 +109,7 @@ private fun apply(section: String, c: JSONObject): Any = when (section) {
             "form" to when (e.form) { RelayEventForm.LIVE_ITEMS -> "live_items"; RelayEventForm.EVENT_QUERY -> "event_query" },
             "display_url" to e.displayUrl, "display_events_url" to e.displayEventsUrl,
             "metadata_url" to e.metadataUrl, "value_events_url" to e.valueEventsUrl,
-            "socket_io_polling_url" to e.socketIoPollingUrl, "artwork_url" to relayArtworkUrl(e, c.text("sha256")))
+            "socket_io_polling_url" to e.socketIoPollingUrl, "artwork_url" to (relayArtworkUrl(e, c.text("sha256")) ?: JSONObject.NULL))
     } catch (e: RelayParseException) {
         obj("error" to when (e) {
             is RelayParseException.Scheme -> "Scheme"
@@ -117,6 +117,7 @@ private fun apply(section: String, c: JSONObject): Any = when (section) {
             is RelayParseException.EventId -> "EventId"
         })
     }
+    "artwork" -> relayArtworkUrl(parseRelayEvent(c.text("uri")).copy(origin = c.text("origin")), c.text("sha256")) ?: JSONObject.NULL
     "changes" -> {
         val change = relayEventChange(c.optional("current")?.let(::parseRelayEvent), c.optional("new")?.let(::parseRelayEvent),
             c.getBoolean("playback_active"), c.getBoolean("client_exists"))
@@ -156,7 +157,7 @@ private fun apply(section: String, c: JSONObject): Any = when (section) {
 fun main(args: Array<String>) {
     check(args.size == 1) { "Supply the relay case directory" }
     val files = mapOf(
-        "relay-event-cases.json" to setOf("addresses"), "relay-event-change-cases.json" to setOf("changes"),
+        "relay-event-cases.json" to setOf("addresses", "artwork"), "relay-event-change-cases.json" to setOf("changes"),
         "live-value-cases.json" to setOf("live", "metadata", "on_demand"), "song-key-cases.json" to setOf("keys"),
         "event-stream-client-cases.json" to setOf("clients"), "socket-io-client-cases.json" to setOf("clients"),
     )

@@ -720,13 +720,10 @@ pub fn parse_relay_event(uri: &str) -> Result<RelayEvent, RelayParseError> {
         })
 }
 
-/// Gives an artwork URL for a validated event
-///
-/// # Panics
-/// Panics if the caller replaces the validated origin with an invalid URL.
+/// Gives an artwork URL, or `None` when the origin or the event identifier is not a parse result
 #[uniffi::export]
 #[must_use]
-pub fn relay_artwork_url(event: RelayEvent, sha256: &str) -> String {
+pub fn relay_artwork_url(event: RelayEvent, sha256: &str) -> Option<String> {
     event::artwork_url(&event.into(), sha256)
 }
 

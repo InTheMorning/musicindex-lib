@@ -144,7 +144,7 @@ func apply(_ section: String, _ c: Object) throws -> Any {
                     "display_url": e.displayUrl, "display_events_url": e.displayEventsUrl,
                     "metadata_url": e.metadataUrl, "value_events_url": e.valueEventsUrl,
                     "socket_io_polling_url": e.socketIoPollingUrl,
-                    "artwork_url": relayArtworkUrl(event: e, sha256: text(c, "sha256"))]
+                    "artwork_url": nullable(relayArtworkUrl(event: e, sha256: text(c, "sha256")))]
         } catch let error as RelayParseError {
             switch error {
             case .Scheme: return ["error": "Scheme"]
@@ -152,6 +152,10 @@ func apply(_ section: String, _ c: Object) throws -> Any {
             case .EventId: return ["error": "EventId"]
             }
         }
+    case "artwork":
+        var e = try parseRelayEvent(uri: text(c, "uri"))
+        e.origin = text(c, "origin")
+        return nullable(relayArtworkUrl(event: e, sha256: text(c, "sha256")))
     case "changes":
         let current = try (c["current"] as? String).map { try parseRelayEvent(uri: $0) }
         let new = try (c["new"] as? String).map { try parseRelayEvent(uri: $0) }
@@ -193,7 +197,7 @@ func apply(_ section: String, _ c: Object) throws -> Any {
     }
 }
 
-let files = ["relay-event-cases.json": ["addresses"], "relay-event-change-cases.json": ["changes"],
+let files = ["relay-event-cases.json": ["addresses", "artwork"], "relay-event-change-cases.json": ["changes"],
              "live-value-cases.json": ["live", "metadata", "on_demand"], "song-key-cases.json": ["keys"],
              "event-stream-client-cases.json": ["clients"], "socket-io-client-cases.json": ["clients"]]
 precondition(CommandLine.arguments.count == 2, "Supply the relay case directory")

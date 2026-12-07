@@ -143,7 +143,7 @@ tests of each app stay.
 ## The Pure Functions
 
 - `parse_relay_event(uri)` gives a `RelayEvent` or an error kind: `Scheme`, `Path` or `EventId`. The record has
-  `origin`, `event_id`, `form` and the URLs of the Swift type. `artwork_url(event, sha256)` gives the artwork URL.
+  `origin`, `event_id`, `form` and the URLs of the Swift type. `artwork_url(event, sha256)` gives the artwork URL, or no URL when the origin or the event identifier of the record is not a parse result.
   The shown error text stays in the app (musicindex ADR 0087).
 - `relay_event_change(current, new, playback_active, client_exists)` gives `clears_relay` and `starts_client`.
 - `decode_live_value(body)` gives a payload, no payload for `{}`, or an error. `decode_metadata_snapshot(body)`

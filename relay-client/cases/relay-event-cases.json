@@ -468,5 +468,61 @@
         "error": "Scheme"
       }
     }
+  ],
+  "artwork": [
+    {
+      "name": "plan: artwork with origin of a different relay with a port",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testArtworkURL",
+      "uri": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "origin": "https://relay.example.org:8443",
+      "sha256": "a1b2",
+      "expected": "https://relay.example.org:8443/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/artwork/a1b2"
+    },
+    {
+      "name": "plan: artwork with origin that is not a URL",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testArtworkURL",
+      "uri": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "origin": "not a url",
+      "sha256": "a1b2",
+      "expected": null
+    },
+    {
+      "name": "plan: artwork with origin with a path",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testArtworkURL",
+      "uri": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "origin": "https://api.musicindex.org/x",
+      "sha256": "a1b2",
+      "expected": null
+    },
+    {
+      "name": "plan: artwork with origin with a query",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testArtworkURL",
+      "uri": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "origin": "https://api.musicindex.org?x=1",
+      "sha256": "a1b2",
+      "expected": null
+    },
+    {
+      "name": "plan: artwork with origin with the http scheme",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testArtworkURL",
+      "uri": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "origin": "http://api.musicindex.org",
+      "sha256": "a1b2",
+      "expected": null
+    },
+    {
+      "name": "plan: artwork with origin that is empty",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testArtworkURL",
+      "uri": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "origin": "",
+      "sha256": "a1b2",
+      "expected": null
+    }
   ]
 }

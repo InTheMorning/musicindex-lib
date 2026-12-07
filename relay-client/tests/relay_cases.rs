@@ -89,6 +89,12 @@ fn payload(p: Option<LiveValuePayload>) -> Value {
 #[test]
 fn relay_event_cases() {
     run("relay-event-cases.json", |section, c| {
+        if section == "artwork" {
+            let mut e =
+                event::parse_relay_event(s(c, "uri")).expect("the artwork case address parses");
+            e.origin = s(c, "origin").into();
+            return json!(event::artwork_url(&e, s(c, "sha256")));
+        }
         assert_eq!(section, "addresses");
         match event::parse_relay_event(s(c, "uri")) {
             Err(error) => json!({"error":format!("{error:?}")}),

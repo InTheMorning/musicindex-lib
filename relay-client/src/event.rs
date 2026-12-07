@@ -165,17 +165,21 @@ pub fn parse_relay_event(uri: &str) -> Result<RelayEvent, ParseError> {
 
 /// Gives an artwork URL (Rainbrook ADR 0008).
 ///
-/// # Panics
-/// Panics if the app replaces the validated origin with an invalid URL.
+/// Gives `None` when the origin and the event identifier of the record are not a result of
+/// [`parse_relay_event`]. An app can make a record with any field values.
 #[must_use]
-pub fn artwork_url(event: &RelayEvent, sha256: &str) -> String {
+pub fn artwork_url(event: &RelayEvent, sha256: &str) -> Option<String> {
+    let base = format!("{}/v1/liveitems/{}", event.origin, event.event_id);
+    let parsed = parse_relay_event(&base).ok()?;
+    if parsed.origin != event.origin || parsed.event_id != event.event_id {
+        return None;
+    }
     // Path segments encode the supplied text as URLComponents.appending(path:) does.
-    let base = format!("{}/v1/liveitems/{}/artwork/", event.origin, event.event_id);
-    let mut url = Url::parse(&base).expect("a validated event has a URL");
+    let mut url = Url::parse(&format!("{base}/artwork/")).ok()?;
     url.path_segments_mut()
-        .expect("HTTPS has path segments")
+        .ok()?
         .pop_if_empty()
         .extend(sha256.split('/'));
     // Keep the explicit origin port that Url normalizes.
-    format!("{}{}", event.origin, url.path())
+    Some(format!("{}{}", event.origin, url.path()))
 }
