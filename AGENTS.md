@@ -219,7 +219,8 @@ Each binding runs the case files of each subject that it exposes (R-CORE-5 item 
   `ffi/tests/swift/search/main.swift` on `search/cases/query-text-cases.json` and
   `search/cases/order-key-vectors.json`. The search run covers the sections of the functions
   that the binding exports. `ffi/tests/swift/publisher/main.swift` runs
-  `publisher/cases/publisher-cases.json`. The CI job `ffi-swift` runs it.
+  `publisher/cases/publisher-cases.json`. `ffi/tests/swift/relay/main.swift` runs the six
+  relay case files that the binding exposes. The CI job `ffi-swift` runs the script.
 - `wasm/tests/run.sh` builds the WebAssembly binding in `target/wasm-js`.
   `wasm/tests/value_cases.test.mjs` then runs `value/cases/amounts.json`, and
   `wasm/tests/search_cases.test.mjs` runs the `example_cases` of
@@ -227,7 +228,8 @@ Each binding runs the case files of each subject that it exposes (R-CORE-5 item 
   This test needs the `wasm32-unknown-unknown` target and `wasm-bindgen-cli`.
 - `ffi/tests/kotlin/run.sh` compiles the Kotlin binding with `kotlinc` and runs it on the JVM
   with JNA. `ffi/tests/kotlin/value/ValueCases.kt`, `ffi/tests/kotlin/search/SearchCases.kt`
-  and `ffi/tests/kotlin/publisher/PublisherCases.kt` run the case files of the Swift test.
+  `ffi/tests/kotlin/publisher/PublisherCases.kt` and `ffi/tests/kotlin/relay/RelayCases.kt`
+  run the case files of the Swift test.
   The script pins the Kotlin compiler, JNA and org.json with their SHA-256 values. It
   downloads them one time into `target/ffi-kotlin-tools`. The CI job `ffi-kotlin` runs it on JDK 17
   ([ffi task 001](docs/tasks/ffi-task-001.md)).
@@ -251,10 +253,17 @@ the Rainbrook ADRs that each module names.
 
 Each client is a state machine with a step function: the app gives one input, and the machine
 gives a list of commands. The crate has no network call, no timer and no async runtime. The
-eight case files in `relay-client/cases/` come from the Swift tests of Rainbrook. At this time,
-the binding does not export the subject
+eight case files in `relay-client/cases/` come from the Swift tests of Rainbrook. The SSE and
+Engine.IO case files run only in the Rust test.
+
+`musicindex-ffi` exports the subject in `ffi/src/relay.rs` for Rainbrook and the Android client
+app. Each client is an object with the method `handle`, and `SocketIoSongKeys` is an object
+with the methods of the crate type. The functions are `parse_relay_event`, `relay_artwork_url`,
+`relay_event_change`, `decode_live_value`, `decode_metadata_snapshot`, `payable_destination` and
+`on_demand_payload`. `musicindex-wasm` does not export the subject
 ([relay client plan](docs/plans/relay-client-plan.md),
-[relay task 001](docs/tasks/relay-task-001.md)).
+[relay task 001](docs/tasks/relay-task-001.md),
+[relay task 002](docs/tasks/relay-task-002.md)).
 
 The iOS and Android targets build the crate as a static library with `cargo rustc
 --crate-type staticlib`. The Android shared library needs the Android NDK.

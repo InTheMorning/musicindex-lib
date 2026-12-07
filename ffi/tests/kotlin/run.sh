@@ -7,6 +7,7 @@
 # search/SearchCases.kt runs
 # search/cases/query-text-cases.json and search/cases/order-key-vectors.json.
 # publisher/PublisherCases.kt runs publisher/cases/publisher-cases.json.
+# relay/RelayCases.kt runs the relay case files of relay/main.swift.
 #
 # The script downloads the Kotlin compiler, JNA and org.json one time into
 # target/ffi-kotlin-tools, and examines the SHA-256 of each file. The CI job
@@ -71,7 +72,7 @@ cargo run --release -p musicindex-ffi --features bindgen --bin uniffi-bindgen --
 "$kotlinc" -jvm-target 17 -include-runtime -cp "$classpath" -d "$out/cases.jar" \
     "$out/gen/uniffi/musicindex_ffi/musicindex_ffi.kt" \
     ffi/tests/kotlin/value/ValueCases.kt ffi/tests/kotlin/search/SearchCases.kt \
-    ffi/tests/kotlin/publisher/PublisherCases.kt
+    ffi/tests/kotlin/publisher/PublisherCases.kt ffi/tests/kotlin/relay/RelayCases.kt
 
 # JNA finds libmusicindex_ffi.so in jna.library.path.
 run() {
@@ -80,3 +81,4 @@ run() {
 run musicindex.ffi.kotlin.value.ValueCasesKt value/cases/amounts.json value/tests/short_address.json
 run musicindex.ffi.kotlin.search.SearchCasesKt search/cases/query-text-cases.json search/cases/order-key-vectors.json
 run musicindex.ffi.kotlin.publisher.PublisherCasesKt publisher/cases/publisher-cases.json
+run musicindex.ffi.kotlin.relay.RelayCasesKt relay-client/cases

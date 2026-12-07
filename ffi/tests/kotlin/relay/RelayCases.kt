@@ -1,0 +1,213 @@
+// Runs the shared relay cases through the Kotlin binding (musicindex ADR 0117 R-CORE-5).
+package musicindex.ffi.kotlin.relay
+
+import java.io.File
+import org.json.JSONArray
+import org.json.JSONObject
+import uniffi.musicindex_ffi.*
+
+private fun obj(vararg pairs: Pair<String, Any?>): JSONObject = JSONObject().apply {
+    pairs.forEach { (key, value) -> put(key, value ?: JSONObject.NULL) }
+}
+private fun JSONArray.objects() = (0 until length()).map { getJSONObject(it) }
+private fun JSONObject.text(key: String) = getString(key)
+private fun JSONObject.optional(key: String): String? = if (isNull(key)) null else getString(key)
+private fun JSONObject.token() = optLong("token", 0).toULong()
+private fun JSONObject.bytes() = text("body").toByteArray(Charsets.UTF_8)
+private fun json(value: Any?): Any? = when (value) {
+    is JSONObject -> value.keySet().associateWith { json(value.get(it)) }
+    is JSONArray -> (0 until value.length()).map { json(value.get(it)) }
+    is Number -> value.toDouble()
+    JSONObject.NULL -> null
+    else -> value
+}
+private fun same(actual: Any?, expected: Any?) = json(actual) == json(expected)
+private fun status(value: RelayStatus): Any = when (value) {
+    RelayStatus.Connecting -> "connecting"
+    RelayStatus.Live -> "live"
+    is RelayStatus.Waiting -> obj("waiting" to value.seconds.toLong())
+    is RelayStatus.Stopped -> obj("stopped" to when (value.value) {
+        RelayStopReason.REQUESTED -> "requested"
+        RelayStopReason.NOT_FOUND -> "not_found"
+        RelayStopReason.NOT_RESERVED -> "not_reserved"
+    })
+}
+private fun readStatus(value: Any): RelayStatus = when (value) {
+    "live" -> RelayStatus.Live
+    "connecting" -> RelayStatus.Connecting
+    is JSONObject -> if (value.has("waiting")) RelayStatus.Waiting(value.getLong("waiting").toUInt()) else
+        RelayStatus.Stopped(when (value.text("stopped")) {
+            "requested" -> RelayStopReason.REQUESTED
+            "not_found" -> RelayStopReason.NOT_FOUND
+            "not_reserved" -> RelayStopReason.NOT_RESERVED
+            else -> error("Unknown stop reason")
+        })
+    else -> error("Unknown status")
+}
+private fun event(value: RelayServerSentEvent) = obj("event" to value.event, "id" to value.id, "data" to value.data)
+private fun update(value: RelayUpdate): JSONObject = when (value) {
+    is RelayUpdate.Snapshot -> obj("snapshot" to value.value.toString(Charsets.UTF_8))
+    is RelayUpdate.Event -> obj("event" to event(value.value))
+    is RelayUpdate.Replay -> obj("replay" to event(value.value))
+    is RelayUpdate.Status -> obj("status" to status(value.value))
+}
+private fun destination(value: RelayValueDestination) = obj(
+    "kind" to when (val kind = value.kind) {
+        is RelayDestinationKind.Node -> obj("node" to kind.pubkey)
+        is RelayDestinationKind.LightningAddress -> obj("lnaddress" to obj("name" to kind.name, "host" to kind.host))
+    },
+    "name" to value.name, "split" to value.split, "fee" to value.fee,
+    "custom_key" to value.customKey, "custom_value" to value.customValue,
+)
+private fun payload(value: RelayValuePayload?): Any = value?.let { p -> obj(
+    "title" to p.title, "event_guid" to p.eventGuid, "block_guid" to p.blockGuid,
+    "feed_guid" to p.feedGuid, "item_guid" to p.itemGuid, "podcast_name" to p.podcastName,
+    "image" to p.image, "is_dead_block" to p.isDeadBlock, "is_payable" to p.isPayable,
+    "destinations" to JSONArray(p.destinations.map(::destination)),
+) } ?: JSONObject.NULL
+private fun streamInput(v: JSONObject): RelayEventStreamInput = when (v.text("type")) {
+    "start" -> RelayEventStreamInput.Start
+    "stop" -> RelayEventStreamInput.Stop
+    "network_changed" -> RelayEventStreamInput.NetworkChanged
+    "snapshot_response" -> RelayEventStreamInput.SnapshotResponse(v.token(), v.getInt("status").toUShort(), v.bytes())
+    "snapshot_failed" -> RelayEventStreamInput.SnapshotFailed(v.token())
+    "stream_response" -> RelayEventStreamInput.StreamResponse(v.token(), v.getInt("status").toUShort())
+    "stream_failed" -> RelayEventStreamInput.StreamFailed(v.token())
+    "stream_ended" -> RelayEventStreamInput.StreamEnded(v.token())
+    "timer_fired" -> RelayEventStreamInput.TimerFired(v.token())
+    "line" -> RelayEventStreamInput.Line(v.token(), v.text("line"))
+    else -> error("Unknown stream input")
+}
+private fun socketInput(v: JSONObject): RelaySocketIoInput = when (v.text("type")) {
+    "start" -> RelaySocketIoInput.Start
+    "stop" -> RelaySocketIoInput.Stop
+    "network_changed" -> RelaySocketIoInput.NetworkChanged
+    "http_response" -> RelaySocketIoInput.HttpResponse(v.token(), v.getInt("status").toUShort(), v.bytes())
+    "http_failed" -> RelaySocketIoInput.HttpFailed(v.token())
+    "timer_fired" -> RelaySocketIoInput.TimerFired(v.token())
+    else -> error("Unknown socket input")
+}
+private fun command(value: RelayEventStreamCommand): JSONObject = when (value) {
+    is RelayEventStreamCommand.FetchSnapshot -> obj("fetch_snapshot" to obj("token" to value.token.toLong(), "url" to value.url))
+    is RelayEventStreamCommand.OpenStream -> obj("open_stream" to obj("token" to value.token.toLong(), "url" to value.url, "last_event_id" to value.lastEventId))
+    is RelayEventStreamCommand.StartTimer -> obj("start_timer" to obj("token" to value.token.toLong(), "seconds" to value.seconds.toLong()))
+    is RelayEventStreamCommand.Cancel -> obj("cancel" to value.token.toLong())
+    is RelayEventStreamCommand.Update -> obj("update" to update(value.value))
+}
+private fun command(value: RelaySocketIoCommand): JSONObject = when (value) {
+    is RelaySocketIoCommand.Get -> obj("get" to obj("token" to value.token.toLong(), "url" to value.url, "timeout_seconds" to value.timeoutSeconds))
+    is RelaySocketIoCommand.Post -> obj("post" to obj("token" to value.token.toLong(), "url" to value.url,
+        "body" to value.body.toString(Charsets.UTF_8), "timeout_seconds" to value.timeoutSeconds))
+    is RelaySocketIoCommand.StartTimer -> obj("start_timer" to obj("token" to value.token.toLong(), "seconds" to value.seconds.toLong()))
+    is RelaySocketIoCommand.Cancel -> obj("cancel" to value.token.toLong())
+    is RelaySocketIoCommand.Update -> obj("update" to update(value.value))
+}
+private fun apply(section: String, c: JSONObject): Any = when (section) {
+    "addresses" -> try {
+        val e = parseRelayEvent(c.text("uri"))
+        obj("origin" to e.origin, "event_id" to e.eventId,
+            "form" to when (e.form) { RelayEventForm.LIVE_ITEMS -> "live_items"; RelayEventForm.EVENT_QUERY -> "event_query" },
+            "display_url" to e.displayUrl, "display_events_url" to e.displayEventsUrl,
+            "metadata_url" to e.metadataUrl, "value_events_url" to e.valueEventsUrl,
+            "socket_io_polling_url" to e.socketIoPollingUrl, "artwork_url" to relayArtworkUrl(e, c.text("sha256")))
+    } catch (e: RelayParseException) {
+        obj("error" to when (e) {
+            is RelayParseException.Scheme -> "Scheme"
+            is RelayParseException.Path -> "Path"
+            is RelayParseException.EventId -> "EventId"
+        })
+    }
+    "changes" -> {
+        val change = relayEventChange(c.optional("current")?.let(::parseRelayEvent), c.optional("new")?.let(::parseRelayEvent),
+            c.getBoolean("playback_active"), c.getBoolean("client_exists"))
+        obj("clears_relay" to change.clearsRelay, "starts_client" to change.startsClient)
+    }
+    "live", "metadata" -> try {
+        payload(if (section == "live") decodeLiveValue(c.bytes()) else decodeMetadataSnapshot(c.bytes()))
+    } catch (e: RelayException.InvalidPayload) { obj("error" to "invalid") }
+    "on_demand" -> {
+        val routes = c.getJSONArray("routes").objects().mapNotNull { r -> payableDestination(RelayRoute(
+            kind = r.text("type"), address = r.text("address"), name = r.optional("name"),
+            split = if (r.isNull("split")) null else (r.get("split") as? Number)?.toDouble(),
+            fee = r.optBoolean("fee", false), customKey = r.optional("custom_key"), customValue = r.optional("custom_value"),
+        )) }
+        payload(onDemandPayload(RelayTrackPlay(c.text("title"), c.text("feed_guid"), c.text("item_guid"),
+            c.optional("feed_title"), c.text("play_id"), routes)))
+    }
+    "keys" -> SocketIoSongKeys().use { keys ->
+        val steps = c.getJSONArray("steps").objects()
+        check(steps.isNotEmpty()) { "The steps are empty" }
+        JSONArray(steps.map { step -> when (step.text("type")) {
+            "status" -> { keys.status(readStatus(step.get("status"))); JSONObject.NULL }
+            "repeated_state" -> { keys.repeatedState(); JSONObject.NULL }
+            "new_session" -> { keys.newSession(); JSONObject.NULL }
+            "reset" -> { keys.reset(); JSONObject.NULL }
+            "key" -> when (val action = keys.key(step.text("key"))) {
+                RelaySongKeyAction.None -> "none"
+                is RelaySongKeyAction.Give -> obj("give" to action.value)
+                is RelaySongKeyAction.Restart -> obj("restart" to action.value)
+            }
+            else -> error("Unknown song key input")
+        } })
+    }
+    else -> error("Unknown section: $section")
+}
+
+fun main(args: Array<String>) {
+    check(args.size == 1) { "Supply the relay case directory" }
+    val files = mapOf(
+        "relay-event-cases.json" to setOf("addresses"), "relay-event-change-cases.json" to setOf("changes"),
+        "live-value-cases.json" to setOf("live", "metadata", "on_demand"), "song-key-cases.json" to setOf("keys"),
+        "event-stream-client-cases.json" to setOf("clients"), "socket-io-client-cases.json" to setOf("clients"),
+    )
+    val differences = mutableListOf<String>()
+    for ((file, required) in files.toSortedMap()) {
+        val sections = JSONObject(File(args[0], file).readText())
+        check(sections.keySet() == required) { "The sections differ: $file" }
+        var count = 0
+        for (section in sections.keySet().sorted()) {
+            val cases = sections.getJSONArray(section).objects()
+            check(cases.isNotEmpty()) { "The section is empty: $section" }
+            for (c in cases) {
+                count++
+                for (key in listOf("name", "owner", "source")) check(c.text(key).isNotEmpty())
+                val label = "$file: ${c.text("owner")}: ${c.text("name")}"
+                if (section == "clients") {
+                    val config = c.getJSONObject("configuration")
+                    val stream = if (file == "event-stream-client-cases.json") RelayEventStreamClient(RelayEventStreamConfig(
+                        snapshotUrl = config.text("snapshot_url"), streamUrl = config.text("stream_url"),
+                        eventName = config.text("event_name"), replayCount = config.getLong("replay_count").toULong(),
+                        continueCodes = config.getJSONArray("continue_codes").let { a -> (0 until a.length()).map { a.getString(it) } },
+                        watchdogSeconds = config.getLong("watchdog_seconds").toUInt(),
+                    )) else null
+                    val socket = if (stream == null) RelaySocketIoEventClient(RelaySocketIoConfig(
+                        config.text("polling_url"), config.text("namespace"), config.text("event_name"),
+                    )) else null
+                    try {
+                        val steps = c.getJSONArray("steps").objects()
+                        check(steps.isNotEmpty()) { "The steps are empty" }
+                        val stepDifferences = JSONArray()
+                        for ((index, step) in steps.withIndex()) {
+                            val input = step.getJSONObject("input")
+                            val actual = JSONArray(stream?.handle(streamInput(input))?.map(::command)
+                                ?: socket!!.handle(socketInput(input)).map(::command))
+                            if (!same(actual, step.get("commands"))) {
+                                differences += "$label, step $index: $actual differs from ${step.get("commands")}"
+                                stepDifferences.put(obj("input" to input, "expected" to step.get("commands"), "actual" to actual))
+                            }
+                        }
+                        if (!same(stepDifferences, c.get("expected"))) differences += "$label: The expected differences differ"
+                    } finally { stream?.close(); socket?.close() }
+                } else {
+                    val actual = apply(section, c)
+                    if (!same(actual, c.get("expected"))) differences += "$label: $actual differs from ${c.get("expected")}"
+                }
+            }
+        }
+        println("Kotlin binding: $count cases of $file ${if (differences.isEmpty()) "pass" else "checked"}.")
+    }
+    if (differences.isNotEmpty()) {
+        differences.forEach(::println)
+        kotlin.system.exitProcess(1)
+    }
+}

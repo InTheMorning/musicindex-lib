@@ -10,6 +10,7 @@
 //! generated Swift and Kotlin code (R-CORE-5 item 2).
 
 pub mod publisher;
+pub mod relay;
 pub mod search;
 pub mod value;
 

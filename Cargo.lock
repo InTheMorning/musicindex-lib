@@ -1280,6 +1280,7 @@ name = "musicindex-ffi"
 version = "0.1.0"
 dependencies = [
  "musicindex-publisher",
+ "musicindex-relay-client",
  "musicindex-search",
  "musicindex-value",
  "uniffi",

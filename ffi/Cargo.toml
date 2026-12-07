@@ -22,6 +22,7 @@ bindgen = ["uniffi/cli"]
 
 [dependencies]
 musicindex-publisher = { path = "../publisher" }
+musicindex-relay-client = { path = "../relay-client" }
 musicindex-search = { path = "../search" }
 musicindex-value = { path = "../value" }
 uniffi = "=0.33.0"

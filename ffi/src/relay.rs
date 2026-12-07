@@ -1,0 +1,995 @@
+//! Relay types and clients for Swift and Kotlin (musicindex ADR 0117)
+//!
+//! The relay crate owns the behavior. These functions only convert types.
+//! Each object keeps its state in a mutex. A poisoned mutex indicates a panic
+//! in a different call. All subsequent calls also panic.
+
+use musicindex_relay_client::{change, event, event_stream, live_value, socket_io, song_keys, sse};
+use std::sync::Mutex;
+
+/// The binding type for `event::Form`
+#[derive(Clone, Debug, PartialEq, uniffi::Enum)]
+pub enum RelayEventForm {
+    /// The liveitems path.
+    LiveItems,
+    /// The event query.
+    EventQuery,
+}
+
+impl From<event::Form> for RelayEventForm {
+    fn from(value: event::Form) -> Self {
+        match value {
+            event::Form::LiveItems => Self::LiveItems,
+            event::Form::EventQuery => Self::EventQuery,
+        }
+    }
+}
+
+impl From<RelayEventForm> for event::Form {
+    fn from(value: RelayEventForm) -> Self {
+        match value {
+            RelayEventForm::LiveItems => Self::LiveItems,
+            RelayEventForm::EventQuery => Self::EventQuery,
+        }
+    }
+}
+
+/// The binding type for `event::RelayEvent`
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct RelayEvent {
+    /// The HTTPS origin, with an explicit port.
+    pub origin: String,
+    /// The event identifier.
+    pub event_id: String,
+    /// The input address form.
+    pub form: RelayEventForm,
+    /// The display snapshot URL.
+    pub display_url: String,
+    /// The display stream URL.
+    pub display_events_url: String,
+    /// The metadata snapshot URL.
+    pub metadata_url: String,
+    /// The value stream URL.
+    pub value_events_url: String,
+    /// The polling URL.
+    pub socket_io_polling_url: String,
+}
+
+impl From<event::RelayEvent> for RelayEvent {
+    fn from(value: event::RelayEvent) -> Self {
+        Self {
+            origin: value.origin,
+            event_id: value.event_id,
+            form: value.form.into(),
+            display_url: value.display_url,
+            display_events_url: value.display_events_url,
+            metadata_url: value.metadata_url,
+            value_events_url: value.value_events_url,
+            socket_io_polling_url: value.socket_io_polling_url,
+        }
+    }
+}
+
+impl From<RelayEvent> for event::RelayEvent {
+    fn from(value: RelayEvent) -> Self {
+        Self {
+            origin: value.origin,
+            event_id: value.event_id,
+            form: value.form.into(),
+            display_url: value.display_url,
+            display_events_url: value.display_events_url,
+            metadata_url: value.metadata_url,
+            value_events_url: value.value_events_url,
+            socket_io_polling_url: value.socket_io_polling_url,
+        }
+    }
+}
+
+/// The binding type for `change::RelayEventChange`
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct RelayEventChange {
+    /// Clears the clients and relay state.
+    pub clears_relay: bool,
+    /// Starts a display client.
+    pub starts_client: bool,
+}
+
+impl From<change::RelayEventChange> for RelayEventChange {
+    fn from(value: change::RelayEventChange) -> Self {
+        Self {
+            clears_relay: value.clears_relay,
+            starts_client: value.starts_client,
+        }
+    }
+}
+
+/// The binding type for `live_value::DestinationKind`
+#[derive(Clone, Debug, PartialEq, uniffi::Enum)]
+pub enum RelayDestinationKind {
+    /// A lowercase node public key.
+    Node {
+        /// The lowercase node public key.
+        pubkey: String,
+    },
+    /// A lowercase lightning address.
+    LightningAddress {
+        /// The event or recipient name.
+        name: String,
+        /// The lowercase host.
+        host: String,
+    },
+}
+
+impl From<live_value::DestinationKind> for RelayDestinationKind {
+    fn from(value: live_value::DestinationKind) -> Self {
+        match value {
+            live_value::DestinationKind::Node { pubkey } => Self::Node { pubkey },
+            live_value::DestinationKind::LightningAddress { name, host } => {
+                Self::LightningAddress { name, host }
+            }
+        }
+    }
+}
+
+impl From<RelayDestinationKind> for live_value::DestinationKind {
+    fn from(value: RelayDestinationKind) -> Self {
+        match value {
+            RelayDestinationKind::Node { pubkey } => Self::Node { pubkey },
+            RelayDestinationKind::LightningAddress { name, host } => {
+                Self::LightningAddress { name, host }
+            }
+        }
+    }
+}
+
+/// The binding type for `live_value::LiveValueDestination`
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct RelayValueDestination {
+    /// The destination kind.
+    pub kind: RelayDestinationKind,
+    /// The recipient name.
+    pub name: Option<String>,
+    /// The positive finite share.
+    pub split: f64,
+    /// The fee flag.
+    pub fee: bool,
+    /// The custom key.
+    pub custom_key: Option<String>,
+    /// The custom value.
+    pub custom_value: Option<String>,
+}
+
+impl From<live_value::LiveValueDestination> for RelayValueDestination {
+    fn from(value: live_value::LiveValueDestination) -> Self {
+        Self {
+            kind: value.kind.into(),
+            name: value.name,
+            split: value.split,
+            fee: value.fee,
+            custom_key: value.custom_key,
+            custom_value: value.custom_value,
+        }
+    }
+}
+
+impl From<RelayValueDestination> for live_value::LiveValueDestination {
+    fn from(value: RelayValueDestination) -> Self {
+        Self {
+            kind: value.kind.into(),
+            name: value.name,
+            split: value.split,
+            fee: value.fee,
+            custom_key: value.custom_key,
+            custom_value: value.custom_value,
+        }
+    }
+}
+
+/// The binding type for `live_value::LiveValuePayload`
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct RelayValuePayload {
+    /// The title.
+    pub title: String,
+    /// The event GUID.
+    pub event_guid: String,
+    /// The block GUID.
+    pub block_guid: String,
+    /// The feed GUID.
+    pub feed_guid: Option<String>,
+    /// The item GUID.
+    pub item_guid: Option<String>,
+    /// The payable destinations in source sequence.
+    pub destinations: Vec<RelayValueDestination>,
+    /// The nonempty podcast name.
+    pub podcast_name: Option<String>,
+    /// The HTTP or HTTPS image URL.
+    pub image: Option<String>,
+    /// Identifies a dead block.
+    pub is_dead_block: bool,
+    /// Indicates that the payload can receive payment.
+    pub is_payable: bool,
+}
+
+impl From<live_value::LiveValuePayload> for RelayValuePayload {
+    fn from(value: live_value::LiveValuePayload) -> Self {
+        Self {
+            title: value.title,
+            event_guid: value.event_guid,
+            block_guid: value.block_guid,
+            feed_guid: value.feed_guid,
+            item_guid: value.item_guid,
+            destinations: value.destinations.into_iter().map(Into::into).collect(),
+            podcast_name: value.podcast_name,
+            image: value.image,
+            is_dead_block: value.is_dead_block,
+            is_payable: value.is_payable,
+        }
+    }
+}
+
+/// The binding type for `event_stream::EventStreamStopReason`
+#[derive(Clone, Debug, PartialEq, uniffi::Enum)]
+pub enum RelayStopReason {
+    /// The app requested the stop.
+    Requested,
+    /// The event was not found.
+    NotFound,
+    /// The event is not reserved.
+    NotReserved,
+}
+
+impl From<event_stream::EventStreamStopReason> for RelayStopReason {
+    fn from(value: event_stream::EventStreamStopReason) -> Self {
+        match value {
+            event_stream::EventStreamStopReason::Requested => Self::Requested,
+            event_stream::EventStreamStopReason::NotFound => Self::NotFound,
+            event_stream::EventStreamStopReason::NotReserved => Self::NotReserved,
+        }
+    }
+}
+
+impl From<RelayStopReason> for event_stream::EventStreamStopReason {
+    fn from(value: RelayStopReason) -> Self {
+        match value {
+            RelayStopReason::Requested => Self::Requested,
+            RelayStopReason::NotFound => Self::NotFound,
+            RelayStopReason::NotReserved => Self::NotReserved,
+        }
+    }
+}
+
+/// The binding type for `event_stream::EventStreamStatus`
+#[derive(Clone, Debug, PartialEq, uniffi::Enum)]
+pub enum RelayStatus {
+    /// An attempt starts.
+    Connecting,
+    /// The stream is live.
+    Live,
+    /// The client waits before the next attempt.
+    Waiting {
+        /// The timer interval in seconds.
+        seconds: u32,
+    },
+    /// The client stopped.
+    Stopped { value: RelayStopReason },
+}
+
+impl From<event_stream::EventStreamStatus> for RelayStatus {
+    fn from(value: event_stream::EventStreamStatus) -> Self {
+        match value {
+            event_stream::EventStreamStatus::Connecting => Self::Connecting,
+            event_stream::EventStreamStatus::Live => Self::Live,
+            event_stream::EventStreamStatus::Waiting { seconds } => Self::Waiting { seconds },
+            event_stream::EventStreamStatus::Stopped(value) => Self::Stopped {
+                value: value.into(),
+            },
+        }
+    }
+}
+
+impl From<RelayStatus> for event_stream::EventStreamStatus {
+    fn from(value: RelayStatus) -> Self {
+        match value {
+            RelayStatus::Connecting => Self::Connecting,
+            RelayStatus::Live => Self::Live,
+            RelayStatus::Waiting { seconds } => Self::Waiting { seconds },
+            RelayStatus::Stopped { value } => Self::Stopped(value.into()),
+        }
+    }
+}
+
+/// The binding type for `sse::ServerSentEvent`
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct RelayServerSentEvent {
+    /// The event name.
+    pub event: String,
+    /// The stored event identifier.
+    pub id: Option<String>,
+    /// The joined data lines.
+    pub data: String,
+}
+
+impl From<sse::ServerSentEvent> for RelayServerSentEvent {
+    fn from(value: sse::ServerSentEvent) -> Self {
+        Self {
+            event: value.event,
+            id: value.id,
+            data: value.data,
+        }
+    }
+}
+
+/// The binding type for `event_stream::EventStreamUpdate`
+#[derive(Clone, Debug, PartialEq, uniffi::Enum)]
+pub enum RelayUpdate {
+    /// The snapshot body, without decoding.
+    Snapshot { value: Vec<u8> },
+    /// A current event.
+    Event { value: RelayServerSentEvent },
+    /// An event in the initial replay range.
+    Replay { value: RelayServerSentEvent },
+    /// A connection status.
+    Status { value: RelayStatus },
+}
+
+impl From<event_stream::EventStreamUpdate> for RelayUpdate {
+    fn from(value: event_stream::EventStreamUpdate) -> Self {
+        match value {
+            event_stream::EventStreamUpdate::Snapshot(value) => Self::Snapshot { value },
+            event_stream::EventStreamUpdate::Event(value) => Self::Event {
+                value: value.into(),
+            },
+            event_stream::EventStreamUpdate::Replay(value) => Self::Replay {
+                value: value.into(),
+            },
+            event_stream::EventStreamUpdate::Status(value) => Self::Status {
+                value: value.into(),
+            },
+        }
+    }
+}
+
+/// The binding type for `event_stream::EventStreamConfig`
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct RelayEventStreamConfig {
+    /// The snapshot URL.
+    pub snapshot_url: String,
+    /// The stream URL.
+    pub stream_url: String,
+    /// The selected event name.
+    pub event_name: String,
+    /// The initial replay count, or zero.
+    pub replay_count: u64,
+    /// Snapshot 404 error codes that permit a stream.
+    pub continue_codes: Vec<String>,
+    /// The line watchdog interval, usually 35 seconds.
+    pub watchdog_seconds: u32,
+}
+
+impl From<RelayEventStreamConfig> for event_stream::EventStreamConfig {
+    fn from(value: RelayEventStreamConfig) -> Self {
+        Self {
+            snapshot_url: value.snapshot_url,
+            stream_url: value.stream_url,
+            event_name: value.event_name,
+            replay_count: value.replay_count,
+            continue_codes: value.continue_codes,
+            watchdog_seconds: value.watchdog_seconds,
+        }
+    }
+}
+
+/// The binding type for `event_stream::EventStreamInput`
+#[derive(Clone, Debug, PartialEq, uniffi::Enum)]
+pub enum RelayEventStreamInput {
+    /// Starts the client one time.
+    Start,
+    /// A snapshot response.
+    SnapshotResponse {
+        /// The operation token.
+        token: u64,
+        /// The HTTP status.
+        status: u16,
+        /// The response or request bytes.
+        body: Vec<u8>,
+    },
+    /// A snapshot request error.
+    SnapshotFailed {
+        /// The operation token.
+        token: u64,
+    },
+    /// The stream response status.
+    StreamResponse {
+        /// The operation token.
+        token: u64,
+        /// The HTTP status.
+        status: u16,
+    },
+    /// A stream request error.
+    StreamFailed {
+        /// The operation token.
+        token: u64,
+    },
+    /// A line without its terminator.
+    Line {
+        /// The operation token.
+        token: u64,
+        /// The line without its terminator.
+        line: String,
+    },
+    /// The end of the stream.
+    StreamEnded {
+        /// The operation token.
+        token: u64,
+    },
+    /// A completed timer.
+    TimerFired {
+        /// The operation token.
+        token: u64,
+    },
+    /// A changed network path.
+    NetworkChanged,
+    /// Stops the client permanently.
+    Stop,
+}
+
+impl From<RelayEventStreamInput> for event_stream::EventStreamInput {
+    fn from(value: RelayEventStreamInput) -> Self {
+        match value {
+            RelayEventStreamInput::Start => Self::Start,
+
+            RelayEventStreamInput::SnapshotResponse {
+                token,
+                status,
+                body,
+            } => Self::SnapshotResponse {
+                token,
+                status,
+                body,
+            },
+            RelayEventStreamInput::SnapshotFailed { token } => Self::SnapshotFailed { token },
+            RelayEventStreamInput::StreamResponse { token, status } => {
+                Self::StreamResponse { token, status }
+            }
+
+            RelayEventStreamInput::StreamFailed { token } => Self::StreamFailed { token },
+            RelayEventStreamInput::Line { token, line } => Self::Line { token, line },
+            RelayEventStreamInput::StreamEnded { token } => Self::StreamEnded { token },
+            RelayEventStreamInput::TimerFired { token } => Self::TimerFired { token },
+            RelayEventStreamInput::NetworkChanged => Self::NetworkChanged,
+            RelayEventStreamInput::Stop => Self::Stop,
+        }
+    }
+}
+
+/// The binding type for `event_stream::EventStreamCommand`
+#[derive(Clone, Debug, PartialEq, uniffi::Enum)]
+pub enum RelayEventStreamCommand {
+    /// Fetches the snapshot.
+    FetchSnapshot {
+        /// The operation token.
+        token: u64,
+        /// The operation URL.
+        url: String,
+    },
+    /// Opens the line stream.
+    OpenStream {
+        /// The operation token.
+        token: u64,
+        /// The operation URL.
+        url: String,
+        /// The last event identifier.
+        last_event_id: Option<String>,
+    },
+    /// Starts a timer.
+    StartTimer {
+        /// The operation token.
+        token: u64,
+        /// The timer interval in seconds.
+        seconds: u32,
+    },
+    /// Cancels an operation.
+    Cancel {
+        /// The operation token.
+        token: u64,
+    },
+    /// Gives an update.
+    Update { value: RelayUpdate },
+}
+
+impl From<event_stream::EventStreamCommand> for RelayEventStreamCommand {
+    fn from(value: event_stream::EventStreamCommand) -> Self {
+        match value {
+            event_stream::EventStreamCommand::FetchSnapshot { token, url } => {
+                Self::FetchSnapshot { token, url }
+            }
+
+            event_stream::EventStreamCommand::OpenStream {
+                token,
+                url,
+                last_event_id,
+            } => Self::OpenStream {
+                token,
+                url,
+                last_event_id,
+            },
+            event_stream::EventStreamCommand::StartTimer { token, seconds } => {
+                Self::StartTimer { token, seconds }
+            }
+
+            event_stream::EventStreamCommand::Cancel { token } => Self::Cancel { token },
+            event_stream::EventStreamCommand::Update(value) => Self::Update {
+                value: value.into(),
+            },
+        }
+    }
+}
+
+/// The binding type for `socket_io::SocketIoInput`
+#[derive(Clone, Debug, PartialEq, uniffi::Enum)]
+pub enum RelaySocketIoInput {
+    /// Starts the client one time.
+    Start,
+    /// An HTTP response.
+    HttpResponse {
+        /// The operation token.
+        token: u64,
+        /// The HTTP status.
+        status: u16,
+        /// The response or request bytes.
+        body: Vec<u8>,
+    },
+    /// An HTTP operation error.
+    HttpFailed {
+        /// The operation token.
+        token: u64,
+    },
+    /// A completed backoff timer.
+    TimerFired {
+        /// The operation token.
+        token: u64,
+    },
+    /// A changed network path.
+    NetworkChanged,
+    /// Stops the client permanently.
+    Stop,
+}
+
+impl From<RelaySocketIoInput> for socket_io::SocketIoInput {
+    fn from(value: RelaySocketIoInput) -> Self {
+        match value {
+            RelaySocketIoInput::Start => Self::Start,
+
+            RelaySocketIoInput::HttpResponse {
+                token,
+                status,
+                body,
+            } => Self::HttpResponse {
+                token,
+                status,
+                body,
+            },
+            RelaySocketIoInput::HttpFailed { token } => Self::HttpFailed { token },
+            RelaySocketIoInput::TimerFired { token } => Self::TimerFired { token },
+            RelaySocketIoInput::NetworkChanged => Self::NetworkChanged,
+            RelaySocketIoInput::Stop => Self::Stop,
+        }
+    }
+}
+
+/// The binding type for `socket_io::SocketIoCommand`
+#[derive(Clone, Debug, PartialEq, uniffi::Enum)]
+pub enum RelaySocketIoCommand {
+    /// Starts a GET request.
+    Get {
+        /// The operation token.
+        token: u64,
+        /// The operation URL.
+        url: String,
+        /// The request timeout in seconds.
+        timeout_seconds: f64,
+    },
+    /// Starts a POST request.
+    Post {
+        /// The operation token.
+        token: u64,
+        /// The operation URL.
+        url: String,
+        /// The response or request bytes.
+        body: Vec<u8>,
+        /// The request timeout in seconds.
+        timeout_seconds: f64,
+    },
+    /// Starts the backoff timer.
+    StartTimer {
+        /// The operation token.
+        token: u64,
+        /// The timer interval in seconds.
+        seconds: u32,
+    },
+    /// Cancels an operation.
+    Cancel {
+        /// The operation token.
+        token: u64,
+    },
+    /// Gives a client update.
+    Update { value: RelayUpdate },
+}
+
+impl From<socket_io::SocketIoCommand> for RelaySocketIoCommand {
+    fn from(value: socket_io::SocketIoCommand) -> Self {
+        match value {
+            socket_io::SocketIoCommand::Get {
+                token,
+                url,
+                timeout_seconds,
+            } => Self::Get {
+                token,
+                url,
+                timeout_seconds,
+            },
+
+            socket_io::SocketIoCommand::Post {
+                token,
+                url,
+                body,
+                timeout_seconds,
+            } => Self::Post {
+                token,
+                url,
+                body,
+                timeout_seconds,
+            },
+            socket_io::SocketIoCommand::StartTimer { token, seconds } => {
+                Self::StartTimer { token, seconds }
+            }
+
+            socket_io::SocketIoCommand::Cancel { token } => Self::Cancel { token },
+            socket_io::SocketIoCommand::Update(value) => Self::Update {
+                value: value.into(),
+            },
+        }
+    }
+}
+
+/// The binding type for `song_keys::Action`
+#[derive(Clone, Debug, PartialEq, uniffi::Enum)]
+pub enum RelaySongKeyAction {
+    /// Keep the trigger.
+    None,
+    /// Give the key to the trigger.
+    Give { value: String },
+    /// Start the trigger again with the key.
+    Restart { value: String },
+}
+
+impl From<song_keys::Action> for RelaySongKeyAction {
+    fn from(value: song_keys::Action) -> Self {
+        match value {
+            song_keys::Action::None => Self::None,
+            song_keys::Action::Give(value) => Self::Give { value },
+            song_keys::Action::Restart(value) => Self::Restart { value },
+        }
+    }
+}
+
+/// An invalid relay address
+#[derive(Clone, Debug, PartialEq, uniffi::Error)]
+pub enum RelayParseError {
+    /// The scheme is invalid.
+    Scheme,
+    /// The path is invalid.
+    Path,
+    /// The event identifier is invalid.
+    EventId,
+}
+impl std::fmt::Display for RelayParseError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{self:?}")
+    }
+}
+impl std::error::Error for RelayParseError {}
+
+/// An invalid value body or configuration URL
+#[derive(Clone, Debug, PartialEq, uniffi::Error)]
+pub enum RelayError {
+    /// The value body is invalid.
+    InvalidPayload,
+    /// The configuration URL is invalid.
+    InvalidUrl,
+}
+impl std::fmt::Display for RelayError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{self:?}")
+    }
+}
+impl std::error::Error for RelayError {}
+
+/// Parses a relay address
+///
+/// # Errors
+/// Returns the address error kind from the crate.
+#[uniffi::export]
+pub fn parse_relay_event(uri: &str) -> Result<RelayEvent, RelayParseError> {
+    event::parse_relay_event(uri)
+        .map(Into::into)
+        .map_err(|e| match e {
+            event::ParseError::Scheme => RelayParseError::Scheme,
+            event::ParseError::Path => RelayParseError::Path,
+            event::ParseError::EventId => RelayParseError::EventId,
+        })
+}
+
+/// Gives an artwork URL for a validated event
+///
+/// # Panics
+/// Panics if the caller replaces the validated origin with an invalid URL.
+#[uniffi::export]
+#[must_use]
+pub fn relay_artwork_url(event: RelayEvent, sha256: &str) -> String {
+    event::artwork_url(&event.into(), sha256)
+}
+
+/// Gives the effects of a relay change
+#[uniffi::export]
+#[must_use]
+pub fn relay_event_change(
+    current: Option<RelayEvent>,
+    new: Option<RelayEvent>,
+    playback_active: bool,
+    client_exists: bool,
+) -> RelayEventChange {
+    change::relay_event_change(
+        current.map(Into::into).as_ref(),
+        new.map(Into::into).as_ref(),
+        playback_active,
+        client_exists,
+    )
+    .into()
+}
+
+/// Decodes a live value body
+///
+/// # Errors
+/// Returns `InvalidPayload` for a body that the crate cannot decode.
+#[uniffi::export]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI exposes owned bytes as Kotlin arrays"
+)]
+pub fn decode_live_value(body: Vec<u8>) -> Result<Option<RelayValuePayload>, RelayError> {
+    live_value::decode_live_value(&body)
+        .map(|p| p.map(Into::into))
+        .map_err(|_| RelayError::InvalidPayload)
+}
+
+/// Decodes a metadata snapshot
+///
+/// # Errors
+/// Returns `InvalidPayload` for a body that the crate cannot decode.
+#[uniffi::export]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI exposes owned bytes as Kotlin arrays"
+)]
+pub fn decode_metadata_snapshot(body: Vec<u8>) -> Result<Option<RelayValuePayload>, RelayError> {
+    live_value::decode_metadata_snapshot(&body)
+        .map(|p| p.map(Into::into))
+        .map_err(|_| RelayError::InvalidPayload)
+}
+
+/// The plain fields of a payment route
+#[derive(Clone, Debug, uniffi::Record)]
+pub struct RelayRoute {
+    /// The route type, `node` or `lnaddress`.
+    pub kind: String,
+    /// The node public key or the lightning address.
+    pub address: String,
+    /// The recipient name.
+    pub name: Option<String>,
+    /// The share of the route.
+    pub split: Option<f64>,
+    /// The fee flag.
+    pub fee: bool,
+    /// The custom key.
+    pub custom_key: Option<String>,
+    /// The custom value.
+    pub custom_value: Option<String>,
+}
+
+/// Validates one payment route through the crate
+#[uniffi::export]
+#[must_use]
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+pub fn payable_destination(route: RelayRoute) -> Option<RelayValueDestination> {
+    live_value::payable_destination(
+        &route.kind,
+        &route.address,
+        route.name.as_deref(),
+        route.split,
+        route.fee,
+        route.custom_key.as_deref(),
+        route.custom_value.as_deref(),
+    )
+    .map(Into::into)
+}
+
+/// The plain fields of one track play
+#[derive(Clone, Debug, uniffi::Record)]
+pub struct RelayTrackPlay {
+    /// The track title.
+    pub title: String,
+    /// The feed GUID.
+    pub feed_guid: String,
+    /// The track GUID.
+    pub item_guid: String,
+    /// The feed title.
+    pub feed_title: Option<String>,
+    /// The identifier of the play.
+    pub play_id: String,
+    /// The payable destinations of the track.
+    pub destinations: Vec<RelayValueDestination>,
+}
+
+/// Gives a value payload for one track play
+#[uniffi::export]
+#[must_use]
+pub fn on_demand_payload(play: RelayTrackPlay) -> Option<RelayValuePayload> {
+    live_value::on_demand_payload(
+        &play.title,
+        &play.feed_guid,
+        &play.item_guid,
+        play.feed_title.as_deref(),
+        &play.play_id,
+        play.destinations.into_iter().map(Into::into).collect(),
+    )
+    .map(Into::into)
+}
+
+/// The polling client configuration
+#[derive(Clone, Debug, uniffi::Record)]
+pub struct RelaySocketIoConfig {
+    /// The polling URL.
+    pub polling_url: String,
+    /// The namespace, usually `/event`.
+    pub namespace: String,
+    /// The event name, usually `remoteValue`.
+    pub event_name: String,
+}
+
+/// The event stream client state
+#[derive(Debug, uniffi::Object)]
+pub struct RelayEventStreamClient {
+    machine: Mutex<event_stream::EventStreamClient>,
+}
+
+#[uniffi::export]
+impl RelayEventStreamClient {
+    /// Makes an idle client
+    #[uniffi::constructor]
+    #[must_use]
+    pub fn new(config: RelayEventStreamConfig) -> Self {
+        Self {
+            machine: Mutex::new(event_stream::EventStreamClient::new(config.into())),
+        }
+    }
+    /// Gives the commands for one input
+    ///
+    /// # Panics
+    /// Panics if a different call poisoned the mutex or the crate exhausts its operation tokens.
+    pub fn handle(&self, input: RelayEventStreamInput) -> Vec<RelayEventStreamCommand> {
+        self.machine
+            .lock()
+            .expect("relay mutex poisoned")
+            .step(input.into())
+            .into_iter()
+            .map(Into::into)
+            .collect()
+    }
+}
+
+/// The polling client state
+#[derive(Debug, uniffi::Object)]
+pub struct RelaySocketIoEventClient {
+    machine: Mutex<socket_io::SocketIoEventClient>,
+}
+
+#[uniffi::export]
+impl RelaySocketIoEventClient {
+    /// Makes an idle client
+    ///
+    /// # Errors
+    /// Returns `InvalidUrl` if the URL parser rejects the polling URL.
+    #[uniffi::constructor]
+    pub fn new(config: RelaySocketIoConfig) -> Result<Self, RelayError> {
+        Ok(Self {
+            machine: Mutex::new(socket_io::SocketIoEventClient::new(
+                socket_io::SocketIoConfig {
+                    polling_url: config
+                        .polling_url
+                        .parse()
+                        .map_err(|_| RelayError::InvalidUrl)?,
+                    namespace: config.namespace,
+                    event_name: config.event_name,
+                },
+            )),
+        })
+    }
+    /// Gives the commands for one input
+    ///
+    /// # Panics
+    /// Panics if a different call poisoned the mutex or the crate exhausts its operation tokens.
+    pub fn handle(&self, input: RelaySocketIoInput) -> Vec<RelaySocketIoCommand> {
+        self.machine
+            .lock()
+            .expect("relay mutex poisoned")
+            .step(input.into())
+            .into_iter()
+            .map(Into::into)
+            .collect()
+    }
+}
+
+/// Song keys and connection history
+#[derive(Debug, Default, uniffi::Object)]
+pub struct SocketIoSongKeys {
+    machine: Mutex<song_keys::SocketIoSongKeys>,
+}
+
+#[uniffi::export]
+impl SocketIoSongKeys {
+    /// Makes an empty song key history
+    #[uniffi::constructor]
+    #[must_use]
+    pub fn new() -> Self {
+        Self::default()
+    }
+    /// Records a connection status
+    ///
+    /// # Panics
+    /// Panics if a different call poisoned the mutex.
+    pub fn status(&self, status: RelayStatus) {
+        self.machine
+            .lock()
+            .expect("relay mutex poisoned")
+            .status(&status.into());
+    }
+    /// Gives the action for a song key
+    ///
+    /// # Panics
+    /// Panics if a different call poisoned the mutex.
+    pub fn key(&self, key: &str) -> RelaySongKeyAction {
+        self.machine
+            .lock()
+            .expect("relay mutex poisoned")
+            .key(key)
+            .into()
+    }
+    /// Ends a gap after a repeated state
+    ///
+    /// # Panics
+    /// Panics if a different call poisoned the mutex.
+    pub fn repeated_state(&self) {
+        self.machine
+            .lock()
+            .expect("relay mutex poisoned")
+            .repeated_state();
+    }
+    /// Starts a new session
+    ///
+    /// # Panics
+    /// Panics if a different call poisoned the mutex.
+    pub fn new_session(&self) {
+        self.machine
+            .lock()
+            .expect("relay mutex poisoned")
+            .new_session();
+    }
+    /// Clears the song key history
+    ///
+    /// # Panics
+    /// Panics if a different call poisoned the mutex.
+    pub fn reset(&self) {
+        self.machine.lock().expect("relay mutex poisoned").reset();
+    }
+}
