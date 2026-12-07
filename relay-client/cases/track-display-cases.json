@@ -1,0 +1,841 @@
+{
+  "tracks": [
+    {
+      "name": "testDecodesLiveRelayExample-1",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testDecodesLiveRelayExample",
+      "body": "{\n            \"track\": {\n                \"artist\": \"Miles Davis\",\n                \"title\": \"Pharaoh's Dance\",\n                \"artwork\": {\n                    \"sha256\": \"a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2\",\n                    \"mime\": \"image/jpeg\"\n                }\n            }\n        }",
+      "expected": {
+        "artist": "Miles Davis",
+        "title": "Pharaoh's Dance",
+        "artwork": {
+          "relay": {
+            "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+            "mime": "image/jpeg"
+          }
+        },
+        "value": null,
+        "album": null,
+        "song_line": null,
+        "play_id": null,
+        "funding": [],
+        "pub_date": null
+      }
+    },
+    {
+      "name": "testDecodesURLArtwork-1",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testDecodesURLArtwork",
+      "body": "{\n            \"track\": {\n                \"artist\": \"Artist\",\n                \"title\": \"Title\",\n                \"artwork\": {\n                    \"url\": \"https://example.com/artwork.jpg\"\n                }\n            }\n        }",
+      "expected": {
+        "artist": "Artist",
+        "title": "Title",
+        "artwork": {
+          "url": "https://example.com/artwork.jpg"
+        },
+        "value": null,
+        "album": null,
+        "song_line": null,
+        "play_id": null,
+        "funding": [],
+        "pub_date": null
+      }
+    },
+    {
+      "name": "testDecodesNullArtwork-1",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testDecodesNullArtwork",
+      "body": "{\n            \"track\": {\n                \"artist\": \"Artist\",\n                \"title\": \"Title\",\n                \"artwork\": null\n            }\n        }",
+      "expected": {
+        "artist": "Artist",
+        "title": "Title",
+        "artwork": null,
+        "value": null,
+        "album": null,
+        "song_line": null,
+        "play_id": null,
+        "funding": [],
+        "pub_date": null
+      }
+    },
+    {
+      "name": "testDecodesTrackNull-1",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testDecodesTrackNull",
+      "body": "{\n            \"track\": null\n        }",
+      "expected": null
+    },
+    {
+      "name": "testThrowsForDataURL-1",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testThrowsForDataURL",
+      "body": "{\n            \"track\": {\n                \"artist\": \"Artist\",\n                \"title\": \"Title\",\n                \"artwork\": {\n                    \"url\": \"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==\"\n                }\n            }\n        }",
+      "expected": "invalid"
+    },
+    {
+      "name": "testThrowsForUppercaseSha256-1",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testThrowsForUppercaseSha256",
+      "body": "{\n            \"track\": {\n                \"artist\": \"Artist\",\n                \"title\": \"Title\",\n                \"artwork\": {\n                    \"sha256\": \"A1B2C3D4E5F6A1B2C3D4E5F6A1B2C3D4E5F6A1B2C3D4E5F6A1B2C3D4E5F6\",\n                    \"mime\": \"image/jpeg\"\n                }\n            }\n        }",
+      "expected": "invalid"
+    },
+    {
+      "name": "testThrowsForShortSha256-1",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testThrowsForShortSha256",
+      "body": "{\n            \"track\": {\n                \"artist\": \"Artist\",\n                \"title\": \"Title\",\n                \"artwork\": {\n                    \"sha256\": \"a1b2c3d4\",\n                    \"mime\": \"image/jpeg\"\n                }\n            }\n        }",
+      "expected": "invalid"
+    },
+    {
+      "name": "testThrowsForInvalidMime-1",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testThrowsForInvalidMime",
+      "body": "{\n            \"track\": {\n                \"artist\": \"Artist\",\n                \"title\": \"Title\",\n                \"artwork\": {\n                    \"sha256\": \"a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6\",\n                    \"mime\": \"image/gif\"\n                }\n            }\n        }",
+      "expected": "invalid"
+    },
+    {
+      "name": "testThrowsForInvalidJSON-1",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testThrowsForInvalidJSON",
+      "body": "[]",
+      "expected": "invalid"
+    },
+    {
+      "name": "testMissingArtistDefaultsToEmpty-1",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testMissingArtistDefaultsToEmpty",
+      "body": "{\n            \"track\": {\n                \"title\": \"Title\"\n            }\n        }",
+      "expected": {
+        "artist": "",
+        "title": "Title",
+        "artwork": null,
+        "value": null,
+        "album": null,
+        "song_line": null,
+        "play_id": null,
+        "funding": [],
+        "pub_date": null
+      }
+    },
+    {
+      "name": "testMissingTitleDefaultsToEmpty-1",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testMissingTitleDefaultsToEmpty",
+      "body": "{\n            \"track\": {\n                \"artist\": \"Artist\"\n            }\n        }",
+      "expected": {
+        "artist": "Artist",
+        "title": "",
+        "artwork": null,
+        "value": null,
+        "album": null,
+        "song_line": null,
+        "play_id": null,
+        "funding": [],
+        "pub_date": null
+      }
+    },
+    {
+      "name": "testMissingArtworkDefaultsToNil-1",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testMissingArtworkDefaultsToNil",
+      "body": "{\n            \"track\": {\n                \"artist\": \"Artist\",\n                \"title\": \"Title\"\n            }\n        }",
+      "expected": {
+        "artist": "Artist",
+        "title": "Title",
+        "artwork": null,
+        "value": null,
+        "album": null,
+        "song_line": null,
+        "play_id": null,
+        "funding": [],
+        "pub_date": null
+      }
+    },
+    {
+      "name": "testMalformedJSONThrowsInvalid-1",
+      "owner": "Rainbrook ADR 0008",
+      "source": "testMalformedJSONThrowsInvalid",
+      "body": "{not json",
+      "expected": "invalid"
+    },
+    {
+      "name": "testDecodeReadsValueIdentity-1",
+      "owner": "Rainbrook ADR 0012",
+      "source": "testDecodeReadsValueIdentity",
+      "body": "{\n            \"track\": {\n                \"artist\": \"Miles Davis\",\n                \"title\": \"Pharaoh's Dance\",\n                \"value\": {\n                    \"eventGuid\": \"event-guid-1\",\n                    \"blockGuid\": \"block-guid-1\"\n                }\n            }\n        }",
+      "expected": {
+        "artist": "Miles Davis",
+        "title": "Pharaoh's Dance",
+        "artwork": null,
+        "value": {
+          "event_guid": "event-guid-1",
+          "block_guid": "block-guid-1"
+        },
+        "album": null,
+        "song_line": null,
+        "play_id": null,
+        "funding": [],
+        "pub_date": null
+      }
+    },
+    {
+      "name": "testDecodeIgnoresValueWithEmptyBlockGuid-1",
+      "owner": "Rainbrook ADR 0012",
+      "source": "testDecodeIgnoresValueWithEmptyBlockGuid",
+      "body": "{\n            \"track\": {\n                \"artist\": \"Miles Davis\",\n                \"title\": \"Pharaoh's Dance\",\n                \"value\": {\n                    \"eventGuid\": \"event-guid-1\",\n                    \"blockGuid\": \"\"\n                }\n            }\n        }",
+      "expected": {
+        "artist": "Miles Davis",
+        "title": "Pharaoh's Dance",
+        "artwork": null,
+        "value": null,
+        "album": null,
+        "song_line": null,
+        "play_id": null,
+        "funding": [],
+        "pub_date": null
+      }
+    },
+    {
+      "name": "testDecodeIgnoresValueOfAThirdShape-1",
+      "owner": "Rainbrook ADR 0012",
+      "source": "testDecodeIgnoresValueOfAThirdShape",
+      "body": "{\n            \"track\": {\n                \"artist\": \"Miles Davis\",\n                \"title\": \"Pharaoh's Dance\",\n                \"value\": \"not-an-object\"\n            }\n        }",
+      "expected": {
+        "artist": "Miles Davis",
+        "title": "Pharaoh's Dance",
+        "artwork": null,
+        "value": null,
+        "album": null,
+        "song_line": null,
+        "play_id": null,
+        "funding": [],
+        "pub_date": null
+      }
+    },
+    {
+      "name": "testMissingValueDefaultsToNil-1",
+      "owner": "Rainbrook ADR 0012",
+      "source": "testMissingValueDefaultsToNil",
+      "body": "{\n            \"track\": {\n                \"artist\": \"Artist\",\n                \"title\": \"Title\"\n            }\n        }",
+      "expected": {
+        "artist": "Artist",
+        "title": "Title",
+        "artwork": null,
+        "value": null,
+        "album": null,
+        "song_line": null,
+        "play_id": null,
+        "funding": [],
+        "pub_date": null
+      }
+    },
+    {
+      "name": "testDecodeReadsAlbum-1",
+      "owner": "Rainbrook ADR 0019",
+      "source": "testDecodeReadsAlbum",
+      "body": "{\n            \"track\": {\n                \"artist\": \"Artist\",\n                \"title\": \"Title\",\n                \"album\": \"Way to Go\"\n            }\n        }",
+      "expected": {
+        "artist": "Artist",
+        "title": "Title",
+        "artwork": null,
+        "value": null,
+        "album": "Way to Go",
+        "song_line": null,
+        "play_id": null,
+        "funding": [],
+        "pub_date": null
+      }
+    },
+    {
+      "name": "testMissingAlbumGivesNil-1",
+      "owner": "Rainbrook ADR 0019",
+      "source": "testMissingAlbumGivesNil",
+      "body": "{\n            \"track\": {\n                \"artist\": \"Artist\",\n                \"title\": \"Title\"\n            }\n        }",
+      "expected": {
+        "artist": "Artist",
+        "title": "Title",
+        "artwork": null,
+        "value": null,
+        "album": null,
+        "song_line": null,
+        "play_id": null,
+        "funding": [],
+        "pub_date": null
+      }
+    },
+    {
+      "name": "testNullAlbumGivesNil-1",
+      "owner": "Rainbrook ADR 0019",
+      "source": "testNullAlbumGivesNil",
+      "body": "{\n            \"track\": {\n                \"artist\": \"Artist\",\n                \"title\": \"Title\",\n                \"album\": null\n            }\n        }",
+      "expected": {
+        "artist": "Artist",
+        "title": "Title",
+        "artwork": null,
+        "value": null,
+        "album": null,
+        "song_line": null,
+        "play_id": null,
+        "funding": [],
+        "pub_date": null
+      }
+    },
+    {
+      "name": "testEmptyAlbumGivesNil-1",
+      "owner": "Rainbrook ADR 0019",
+      "source": "testEmptyAlbumGivesNil",
+      "body": "{\n            \"track\": {\n                \"artist\": \"Artist\",\n                \"title\": \"Title\",\n                \"album\": \"\"\n            }\n        }",
+      "expected": {
+        "artist": "Artist",
+        "title": "Title",
+        "artwork": null,
+        "value": null,
+        "album": null,
+        "song_line": null,
+        "play_id": null,
+        "funding": [],
+        "pub_date": null
+      }
+    },
+    {
+      "name": "testNonStringAlbumGivesNil-1",
+      "owner": "Rainbrook ADR 0019",
+      "source": "testNonStringAlbumGivesNil",
+      "body": "{\n            \"track\": {\n                \"artist\": \"Artist\",\n                \"title\": \"Title\",\n                \"album\": 12\n            }\n        }",
+      "expected": {
+        "artist": "Artist",
+        "title": "Title",
+        "artwork": null,
+        "value": null,
+        "album": null,
+        "song_line": null,
+        "play_id": null,
+        "funding": [],
+        "pub_date": null
+      }
+    },
+    {
+      "name": "testDecodeReadsSongLine-1",
+      "owner": "Rainbrook ADR 0024",
+      "source": "testDecodeReadsSongLine",
+      "body": "{\"track\": {\"artist\": \"Song Artist\", \"title\": \"Song\", \"songLine\": \"Show Host - Episode 12\"}}",
+      "expected": {
+        "artist": "Song Artist",
+        "title": "Song",
+        "artwork": null,
+        "value": null,
+        "album": null,
+        "song_line": "Show Host - Episode 12",
+        "play_id": null,
+        "funding": [],
+        "pub_date": null
+      }
+    },
+    {
+      "name": "testMissingEmptyNullOrNonStringSongLineGivesNil-1",
+      "owner": "Rainbrook ADR 0024",
+      "source": "testMissingEmptyNullOrNonStringSongLineGivesNil",
+      "body": "{\"track\": {\"artist\": \"A\", \"title\": \"T\"}}",
+      "expected": {
+        "artist": "A",
+        "title": "T",
+        "artwork": null,
+        "value": null,
+        "album": null,
+        "song_line": null,
+        "play_id": null,
+        "funding": [],
+        "pub_date": null
+      }
+    },
+    {
+      "name": "testMissingEmptyNullOrNonStringSongLineGivesNil-2",
+      "owner": "Rainbrook ADR 0024",
+      "source": "testMissingEmptyNullOrNonStringSongLineGivesNil",
+      "body": "{\"track\": {\"artist\": \"A\", \"title\": \"T\", \"songLine\": \"\"}}",
+      "expected": {
+        "artist": "A",
+        "title": "T",
+        "artwork": null,
+        "value": null,
+        "album": null,
+        "song_line": null,
+        "play_id": null,
+        "funding": [],
+        "pub_date": null
+      }
+    },
+    {
+      "name": "testMissingEmptyNullOrNonStringSongLineGivesNil-3",
+      "owner": "Rainbrook ADR 0024",
+      "source": "testMissingEmptyNullOrNonStringSongLineGivesNil",
+      "body": "{\"track\": {\"artist\": \"A\", \"title\": \"T\", \"songLine\": null}}",
+      "expected": {
+        "artist": "A",
+        "title": "T",
+        "artwork": null,
+        "value": null,
+        "album": null,
+        "song_line": null,
+        "play_id": null,
+        "funding": [],
+        "pub_date": null
+      }
+    },
+    {
+      "name": "testMissingEmptyNullOrNonStringSongLineGivesNil-4",
+      "owner": "Rainbrook ADR 0024",
+      "source": "testMissingEmptyNullOrNonStringSongLineGivesNil",
+      "body": "{\"track\": {\"artist\": \"A\", \"title\": \"T\", \"songLine\": 12}}",
+      "expected": {
+        "artist": "A",
+        "title": "T",
+        "artwork": null,
+        "value": null,
+        "album": null,
+        "song_line": null,
+        "play_id": null,
+        "funding": [],
+        "pub_date": null
+      }
+    },
+    {
+      "name": "testDecodeReadsPlayId-1",
+      "owner": "Rainbrook ADR 0030",
+      "source": "testDecodeReadsPlayId",
+      "body": "{\"track\": {\"artist\": \"A\", \"title\": \"T\", \"playId\": \"ls-1795667992160-3-30665\"}}",
+      "expected": {
+        "artist": "A",
+        "title": "T",
+        "artwork": null,
+        "value": null,
+        "album": null,
+        "song_line": null,
+        "play_id": "ls-1795667992160-3-30665",
+        "funding": [],
+        "pub_date": null
+      }
+    },
+    {
+      "name": "testMissingEmptyNullOrNonStringPlayIdGivesNil-1",
+      "owner": "Rainbrook ADR 0030",
+      "source": "testMissingEmptyNullOrNonStringPlayIdGivesNil",
+      "body": "{\"track\": {\"artist\": \"A\", \"title\": \"T\"}}",
+      "expected": {
+        "artist": "A",
+        "title": "T",
+        "artwork": null,
+        "value": null,
+        "album": null,
+        "song_line": null,
+        "play_id": null,
+        "funding": [],
+        "pub_date": null
+      }
+    },
+    {
+      "name": "testMissingEmptyNullOrNonStringPlayIdGivesNil-2",
+      "owner": "Rainbrook ADR 0030",
+      "source": "testMissingEmptyNullOrNonStringPlayIdGivesNil",
+      "body": "{\"track\": {\"artist\": \"A\", \"title\": \"T\", \"playId\": \"\"}}",
+      "expected": {
+        "artist": "A",
+        "title": "T",
+        "artwork": null,
+        "value": null,
+        "album": null,
+        "song_line": null,
+        "play_id": null,
+        "funding": [],
+        "pub_date": null
+      }
+    },
+    {
+      "name": "testMissingEmptyNullOrNonStringPlayIdGivesNil-3",
+      "owner": "Rainbrook ADR 0030",
+      "source": "testMissingEmptyNullOrNonStringPlayIdGivesNil",
+      "body": "{\"track\": {\"artist\": \"A\", \"title\": \"T\", \"playId\": null}}",
+      "expected": {
+        "artist": "A",
+        "title": "T",
+        "artwork": null,
+        "value": null,
+        "album": null,
+        "song_line": null,
+        "play_id": null,
+        "funding": [],
+        "pub_date": null
+      }
+    },
+    {
+      "name": "testMissingEmptyNullOrNonStringPlayIdGivesNil-4",
+      "owner": "Rainbrook ADR 0030",
+      "source": "testMissingEmptyNullOrNonStringPlayIdGivesNil",
+      "body": "{\"track\": {\"artist\": \"A\", \"title\": \"T\", \"playId\": 12}}",
+      "expected": {
+        "artist": "A",
+        "title": "T",
+        "artwork": null,
+        "value": null,
+        "album": null,
+        "song_line": null,
+        "play_id": null,
+        "funding": [],
+        "pub_date": null
+      }
+    },
+    {
+      "name": "testDecodesFundingLinks-1",
+      "owner": "Rainbrook ADR 0031",
+      "source": "testDecodesFundingLinks",
+      "body": "{\"track\":{\"artist\":\"A\",\"title\":\"T\",\"artwork\":null,\"funding\":[{\"url\":\"https://host.example/support\",\"label\":\"Support the show\"},{\"url\":\"HTTP://other.example/tip\"}]}}",
+      "expected": {
+        "artist": "A",
+        "title": "T",
+        "artwork": null,
+        "value": null,
+        "album": null,
+        "song_line": null,
+        "play_id": null,
+        "funding": [
+          {
+            "url": "https://host.example/support",
+            "label": "Support the show",
+            "shown_text": "Support the show"
+          },
+          {
+            "url": "HTTP://other.example/tip",
+            "label": null,
+            "shown_text": "other.example"
+          }
+        ],
+        "pub_date": null
+      }
+    },
+    {
+      "name": "testFundingIgnoresEntriesThatAreNotValidAndKeepsTheState-1",
+      "owner": "Rainbrook ADR 0031",
+      "source": "testFundingIgnoresEntriesThatAreNotValidAndKeepsTheState",
+      "body": "{\"track\":{\"artist\":\"A\",\"title\":\"T\",\"artwork\":null,\"funding\":[{\"url\":\"ftp://host.example/a\"},{\"url\":\"https:///support\"},\"text\",{\"url\":\"https://host.example/fourth\"}]}}",
+      "expected": {
+        "artist": "A",
+        "title": "T",
+        "artwork": null,
+        "value": null,
+        "album": null,
+        "song_line": null,
+        "play_id": null,
+        "funding": [],
+        "pub_date": null
+      }
+    },
+    {
+      "name": "testFundingThatIsNotAnArrayGivesNoLinks-1",
+      "owner": "Rainbrook ADR 0031",
+      "source": "testFundingThatIsNotAnArrayGivesNoLinks",
+      "body": "{\"track\":{\"artist\":\"A\",\"title\":\"T\",\"artwork\":null,\"funding\":null}}",
+      "expected": {
+        "artist": "A",
+        "title": "T",
+        "artwork": null,
+        "value": null,
+        "album": null,
+        "song_line": null,
+        "play_id": null,
+        "funding": [],
+        "pub_date": null
+      }
+    },
+    {
+      "name": "testFundingThatIsNotAnArrayGivesNoLinks-2",
+      "owner": "Rainbrook ADR 0031",
+      "source": "testFundingThatIsNotAnArrayGivesNoLinks",
+      "body": "{\"track\":{\"artist\":\"A\",\"title\":\"T\",\"artwork\":null,\"funding\":{}}}",
+      "expected": {
+        "artist": "A",
+        "title": "T",
+        "artwork": null,
+        "value": null,
+        "album": null,
+        "song_line": null,
+        "play_id": null,
+        "funding": [],
+        "pub_date": null
+      }
+    },
+    {
+      "name": "testFundingThatIsNotAnArrayGivesNoLinks-3",
+      "owner": "Rainbrook ADR 0031",
+      "source": "testFundingThatIsNotAnArrayGivesNoLinks",
+      "body": "{\"track\":{\"artist\":\"A\",\"title\":\"T\",\"artwork\":null,\"funding\":\"https://host.example\"}}",
+      "expected": {
+        "artist": "A",
+        "title": "T",
+        "artwork": null,
+        "value": null,
+        "album": null,
+        "song_line": null,
+        "play_id": null,
+        "funding": [],
+        "pub_date": null
+      }
+    },
+    {
+      "name": "testFundingThatIsNotAnArrayGivesNoLinks-4",
+      "owner": "Rainbrook ADR 0031",
+      "source": "testFundingThatIsNotAnArrayGivesNoLinks",
+      "body": "{\"track\":{\"artist\":\"A\",\"title\":\"T\",\"artwork\":null,\"funding\":[]}}",
+      "expected": {
+        "artist": "A",
+        "title": "T",
+        "artwork": null,
+        "value": null,
+        "album": null,
+        "song_line": null,
+        "play_id": null,
+        "funding": [],
+        "pub_date": null
+      }
+    },
+    {
+      "name": "testTrackWithNoFundingKeyHasNoLinks-1",
+      "owner": "Rainbrook ADR 0031",
+      "source": "testTrackWithNoFundingKeyHasNoLinks",
+      "body": "{\"track\": {\"artist\": \"A\", \"title\": \"T\", \"artwork\": null}}",
+      "expected": {
+        "artist": "A",
+        "title": "T",
+        "artwork": null,
+        "value": null,
+        "album": null,
+        "song_line": null,
+        "play_id": null,
+        "funding": [],
+        "pub_date": null
+      }
+    },
+    {
+      "name": "testDecodesPubDate-1",
+      "owner": "Rainbrook ADR 0031",
+      "source": "testDecodesPubDate",
+      "body": "{\"track\":{\"artist\":\"A\",\"title\":\"T\",\"artwork\":null,\"pubDate\":\"2026-11-12\"}}",
+      "expected": {
+        "artist": "A",
+        "title": "T",
+        "artwork": null,
+        "value": null,
+        "album": null,
+        "song_line": null,
+        "play_id": null,
+        "funding": [],
+        "pub_date": {
+          "year": 2026,
+          "month": 11,
+          "day": 12
+        }
+      }
+    },
+    {
+      "name": "testPubDateThatIsNotADayGivesNoDateAndKeepsTheState-1",
+      "owner": "Rainbrook ADR 0031",
+      "source": "testPubDateThatIsNotADayGivesNoDateAndKeepsTheState",
+      "body": "{\"track\":{\"artist\":\"A\",\"title\":\"T\",\"artwork\":null,\"pubDate\":\"2026-02-30\"}}",
+      "expected": {
+        "artist": "A",
+        "title": "T",
+        "artwork": null,
+        "value": null,
+        "album": null,
+        "song_line": null,
+        "play_id": null,
+        "funding": [],
+        "pub_date": null
+      }
+    },
+    {
+      "name": "testPubDateThatIsNotADayGivesNoDateAndKeepsTheState-2",
+      "owner": "Rainbrook ADR 0031",
+      "source": "testPubDateThatIsNotADayGivesNoDateAndKeepsTheState",
+      "body": "{\"track\":{\"artist\":\"A\",\"title\":\"T\",\"artwork\":null,\"pubDate\":\"2026-11-12T00:00:00Z\"}}",
+      "expected": {
+        "artist": "A",
+        "title": "T",
+        "artwork": null,
+        "value": null,
+        "album": null,
+        "song_line": null,
+        "play_id": null,
+        "funding": [],
+        "pub_date": null
+      }
+    },
+    {
+      "name": "testPubDateThatIsNotADayGivesNoDateAndKeepsTheState-3",
+      "owner": "Rainbrook ADR 0031",
+      "source": "testPubDateThatIsNotADayGivesNoDateAndKeepsTheState",
+      "body": "{\"track\":{\"artist\":\"A\",\"title\":\"T\",\"artwork\":null,\"pubDate\":20261112}}",
+      "expected": {
+        "artist": "A",
+        "title": "T",
+        "artwork": null,
+        "value": null,
+        "album": null,
+        "song_line": null,
+        "play_id": null,
+        "funding": [],
+        "pub_date": null
+      }
+    },
+    {
+      "name": "testPubDateThatIsNotADayGivesNoDateAndKeepsTheState-4",
+      "owner": "Rainbrook ADR 0031",
+      "source": "testPubDateThatIsNotADayGivesNoDateAndKeepsTheState",
+      "body": "{\"track\":{\"artist\":\"A\",\"title\":\"T\",\"artwork\":null,\"pubDate\":\"2026-1-12\"}}",
+      "expected": {
+        "artist": "A",
+        "title": "T",
+        "artwork": null,
+        "value": null,
+        "album": null,
+        "song_line": null,
+        "play_id": null,
+        "funding": [],
+        "pub_date": null
+      }
+    },
+    {
+      "name": "testPubDateThatIsNotADayGivesNoDateAndKeepsTheState-5",
+      "owner": "Rainbrook ADR 0031",
+      "source": "testPubDateThatIsNotADayGivesNoDateAndKeepsTheState",
+      "body": "{\"track\":{\"artist\":\"A\",\"title\":\"T\",\"artwork\":null,\"pubDate\":\"\"}}",
+      "expected": {
+        "artist": "A",
+        "title": "T",
+        "artwork": null,
+        "value": null,
+        "album": null,
+        "song_line": null,
+        "play_id": null,
+        "funding": [],
+        "pub_date": null
+      }
+    },
+    {
+      "name": "testPubDateThatIsNotADayGivesNoDateAndKeepsTheState-6",
+      "owner": "Rainbrook ADR 0031",
+      "source": "testPubDateThatIsNotADayGivesNoDateAndKeepsTheState",
+      "body": "{\"track\":{\"artist\":\"A\",\"title\":\"T\",\"artwork\":null,\"pubDate\":null}}",
+      "expected": {
+        "artist": "A",
+        "title": "T",
+        "artwork": null,
+        "value": null,
+        "album": null,
+        "song_line": null,
+        "play_id": null,
+        "funding": [],
+        "pub_date": null
+      }
+    },
+    {
+      "name": "testPubDateThatIsNotADayGivesNoDateAndKeepsTheState-7",
+      "owner": "Rainbrook ADR 0031",
+      "source": "testPubDateThatIsNotADayGivesNoDateAndKeepsTheState",
+      "body": "{\"track\":{\"artist\":\"A\",\"title\":\"T\",\"artwork\":null,\"pubDate\":\"２０２６-11-12\"}}",
+      "expected": {
+        "artist": "A",
+        "title": "T",
+        "artwork": null,
+        "value": null,
+        "album": null,
+        "song_line": null,
+        "play_id": null,
+        "funding": [],
+        "pub_date": null
+      }
+    },
+    {
+      "name": "testPubDateAcceptsALeapDay-1",
+      "owner": "Rainbrook ADR 0031",
+      "source": "testPubDateAcceptsALeapDay",
+      "body": "{\"track\":{\"artist\":\"A\",\"title\":\"T\",\"artwork\":null,\"pubDate\":\"2024-02-29\"}}",
+      "expected": {
+        "artist": "A",
+        "title": "T",
+        "artwork": null,
+        "value": null,
+        "album": null,
+        "song_line": null,
+        "play_id": null,
+        "funding": [],
+        "pub_date": {
+          "year": 2024,
+          "month": 2,
+          "day": 29
+        }
+      }
+    },
+    {
+      "name": "testPubDateAcceptsALeapDay-2",
+      "owner": "Rainbrook ADR 0031",
+      "source": "testPubDateAcceptsALeapDay",
+      "body": "{\"track\":{\"artist\":\"A\",\"title\":\"T\",\"artwork\":null,\"pubDate\":\"2100-02-29\"}}",
+      "expected": {
+        "artist": "A",
+        "title": "T",
+        "artwork": null,
+        "value": null,
+        "album": null,
+        "song_line": null,
+        "play_id": null,
+        "funding": [],
+        "pub_date": null
+      }
+    },
+    {
+      "name": "testTrackWithNoPubDateKeyHasNoDate-1",
+      "owner": "Rainbrook ADR 0031",
+      "source": "testTrackWithNoPubDateKeyHasNoDate",
+      "body": "{\"track\": {\"artist\": \"A\", \"title\": \"T\", \"artwork\": null}}",
+      "expected": {
+        "artist": "A",
+        "title": "T",
+        "artwork": null,
+        "value": null,
+        "album": null,
+        "song_line": null,
+        "play_id": null,
+        "funding": [],
+        "pub_date": null
+      }
+    },
+    {
+      "name": "plan: the shown host keeps the letter case of the payload",
+      "owner": "Rainbrook ADR 0031",
+      "source": "testDecodesFundingLinks",
+      "body": "{\"track\":{\"artist\":\"A\",\"title\":\"T\",\"artwork\":null,\"funding\":[{\"url\":\"https://Host.Example:8443/support\"},{\"url\":\"https://user@[::1]/tip\"}]}}",
+      "expected": {
+        "artist": "A",
+        "title": "T",
+        "artwork": null,
+        "value": null,
+        "album": null,
+        "song_line": null,
+        "play_id": null,
+        "funding": [
+          {
+            "url": "https://Host.Example:8443/support",
+            "label": null,
+            "shown_text": "Host.Example"
+          },
+          {
+            "url": "https://user@[::1]/tip",
+            "label": null,
+            "shown_text": "::1"
+          }
+        ],
+        "pub_date": null
+      }
+    }
+  ]
+}

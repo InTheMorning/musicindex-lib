@@ -1,0 +1,383 @@
+{
+  "remote_tracks": [
+    {
+      "name": "testMapsCapturePayloads-music",
+      "owner": "Rainbrook ADR 0032",
+      "source": "testMapsCapturePayloads",
+      "body": "{\"type\":\"music\",\"title\":\"The Human Sea\",\"line\":[\"The Northerns\",\"The Northerns\"],\"image\":\"https://music.behindthesch3m3s.com/wp-content/uploads/The%20Northerns/8dmY.png\",\"eventGuid\":\"1873a383-d918-44e1-b6ff-c3598189dab6\",\"blockGuid\":\"81c2c6c8-d24d-4fa1-8556-a20cffa394b6\"}",
+      "expected": {
+        "artist": "The Northerns",
+        "title": "The Human Sea",
+        "artwork": {
+          "url": "https://music.behindthesch3m3s.com/wp-content/uploads/The%20Northerns/8dmY.png"
+        },
+        "value": {
+          "event_guid": "1873a383-d918-44e1-b6ff-c3598189dab6",
+          "block_guid": "81c2c6c8-d24d-4fa1-8556-a20cffa394b6"
+        },
+        "album": "The Northerns",
+        "song_line": null,
+        "play_id": null,
+        "funding": [],
+        "pub_date": null
+      }
+    },
+    {
+      "name": "testMapsCapturePayloads-chapter",
+      "owner": "Rainbrook ADR 0032",
+      "source": "testMapsCapturePayloads",
+      "body": "{\"type\":\"chapter\",\"title\":\"HGH 160 ⚡︎ 11-26-26\",\"line\":[\"DeMu for YOU!\",\"Homegrown Hits features exclusively decentralized music (DeMu) hosted by the musicians on their own RSS feeds. When you boost a DeMu track, sats go straight to the artists involved.\\n\"],\"image\":\"https://feed.homegrownhits.xyz/assets/images/episode-160.GIF\",\"eventGuid\":\"1873a383-d918-44e1-b6ff-c3598189dab6\",\"blockGuid\":\"2a4bd70a-fa18-4b74-81a1-032729a7623d\"}",
+      "expected": {
+        "artist": "",
+        "title": "HGH 160 ⚡︎ 11-26-26",
+        "artwork": {
+          "url": "https://feed.homegrownhits.xyz/assets/images/episode-160.GIF"
+        },
+        "value": {
+          "event_guid": "1873a383-d918-44e1-b6ff-c3598189dab6",
+          "block_guid": "2a4bd70a-fa18-4b74-81a1-032729a7623d"
+        },
+        "album": null,
+        "song_line": null,
+        "play_id": null,
+        "funding": [],
+        "pub_date": null
+      }
+    },
+    {
+      "name": "testMapsCapturePayloads-podcast",
+      "owner": "Rainbrook ADR 0032",
+      "source": "testMapsCapturePayloads",
+      "body": "{\"type\":\"podcast\",\"title\":\"Homegrown Hits\",\"line\":[\"Text - click to edit\",\"Text - click to edit\"],\"image\":\"https://feed.homegrownhits.xyz/assets/images/episode-154.gif\",\"eventGuid\":\"1873a383-d918-44e1-b6ff-c3598189dab6\",\"blockGuid\":\"77c49a99-f0a1-4759-94c3-1fb875b6e172\"}",
+      "expected": {
+        "artist": "",
+        "title": "Homegrown Hits",
+        "artwork": {
+          "url": "https://feed.homegrownhits.xyz/assets/images/episode-154.gif"
+        },
+        "value": {
+          "event_guid": "1873a383-d918-44e1-b6ff-c3598189dab6",
+          "block_guid": "77c49a99-f0a1-4759-94c3-1fb875b6e172"
+        },
+        "album": null,
+        "song_line": null,
+        "play_id": null,
+        "funding": [],
+        "pub_date": null
+      }
+    },
+    {
+      "name": "testMapsCapturePayloads",
+      "owner": "Rainbrook ADR 0032",
+      "source": "testMapsCapturePayloads",
+      "body": "{}",
+      "expected": null
+    }
+  ],
+  "block_types": [
+    {
+      "name": "testBlockTypeFromPayload",
+      "owner": "Rainbrook ADR 0038",
+      "source": "testBlockTypeFromPayload",
+      "body": "{\"type\": \"music\"}",
+      "expected": "music"
+    },
+    {
+      "name": "testBlockTypeFromPayload",
+      "owner": "Rainbrook ADR 0038",
+      "source": "testBlockTypeFromPayload",
+      "body": "{\"type\": \"chapter\"}",
+      "expected": "chapter"
+    },
+    {
+      "name": "testBlockTypeFromPayload",
+      "owner": "Rainbrook ADR 0038",
+      "source": "testBlockTypeFromPayload",
+      "body": "{\"type\": \"podcast\"}",
+      "expected": "podcast"
+    },
+    {
+      "name": "testBlockTypeFromPayload",
+      "owner": "Rainbrook ADR 0038",
+      "source": "testBlockTypeFromPayload",
+      "body": "{\"type\": \"ad\"}",
+      "expected": "other"
+    },
+    {
+      "name": "testBlockTypeFromPayload",
+      "owner": "Rainbrook ADR 0038",
+      "source": "testBlockTypeFromPayload",
+      "body": "{}",
+      "expected": "other"
+    },
+    {
+      "name": "testBlockTypeFromPayload",
+      "owner": "Rainbrook ADR 0038",
+      "source": "testBlockTypeFromPayload",
+      "body": "[]",
+      "expected": null
+    }
+  ],
+  "selected_keys": [
+    {
+      "name": "testSongKeyFollowsBlockSelectionAndValueIdentity-music-True-True",
+      "owner": "Rainbrook ADR 0038",
+      "source": "testSongKeyFollowsBlockSelectionAndValueIdentity",
+      "expected": "event block",
+      "track": {
+        "track": {
+          "artist": "Artist",
+          "title": "Title",
+          "value": {
+            "eventGuid": "event",
+            "blockGuid": "block"
+          }
+        }
+      },
+      "block_type": "music",
+      "selection": {
+        "music": true,
+        "chapter": false,
+        "podcast": false,
+        "other": false
+      }
+    },
+    {
+      "name": "testSongKeyFollowsBlockSelectionAndValueIdentity-music-False-True",
+      "owner": "Rainbrook ADR 0038",
+      "source": "testSongKeyFollowsBlockSelectionAndValueIdentity",
+      "expected": "",
+      "track": {
+        "track": {
+          "artist": "Artist",
+          "title": "Title",
+          "value": {
+            "eventGuid": "event",
+            "blockGuid": "block"
+          }
+        }
+      },
+      "block_type": "music",
+      "selection": {
+        "music": false,
+        "chapter": false,
+        "podcast": false,
+        "other": false
+      }
+    },
+    {
+      "name": "testSongKeyFollowsBlockSelectionAndValueIdentity-music-True-False",
+      "owner": "Rainbrook ADR 0038",
+      "source": "testSongKeyFollowsBlockSelectionAndValueIdentity",
+      "expected": "",
+      "track": {
+        "track": {
+          "artist": "Artist",
+          "title": "Title"
+        }
+      },
+      "block_type": "music",
+      "selection": {
+        "music": true,
+        "chapter": false,
+        "podcast": false,
+        "other": false
+      }
+    },
+    {
+      "name": "testSongKeyFollowsBlockSelectionAndValueIdentity-chapter-True-True",
+      "owner": "Rainbrook ADR 0038",
+      "source": "testSongKeyFollowsBlockSelectionAndValueIdentity",
+      "expected": "event block",
+      "track": {
+        "track": {
+          "artist": "Artist",
+          "title": "Title",
+          "value": {
+            "eventGuid": "event",
+            "blockGuid": "block"
+          }
+        }
+      },
+      "block_type": "chapter",
+      "selection": {
+        "music": false,
+        "chapter": true,
+        "podcast": false,
+        "other": false
+      }
+    },
+    {
+      "name": "testSongKeyFollowsBlockSelectionAndValueIdentity-chapter-False-True",
+      "owner": "Rainbrook ADR 0038",
+      "source": "testSongKeyFollowsBlockSelectionAndValueIdentity",
+      "expected": "",
+      "track": {
+        "track": {
+          "artist": "Artist",
+          "title": "Title",
+          "value": {
+            "eventGuid": "event",
+            "blockGuid": "block"
+          }
+        }
+      },
+      "block_type": "chapter",
+      "selection": {
+        "music": false,
+        "chapter": false,
+        "podcast": false,
+        "other": false
+      }
+    },
+    {
+      "name": "testSongKeyFollowsBlockSelectionAndValueIdentity-chapter-True-False",
+      "owner": "Rainbrook ADR 0038",
+      "source": "testSongKeyFollowsBlockSelectionAndValueIdentity",
+      "expected": "",
+      "track": {
+        "track": {
+          "artist": "Artist",
+          "title": "Title"
+        }
+      },
+      "block_type": "chapter",
+      "selection": {
+        "music": false,
+        "chapter": true,
+        "podcast": false,
+        "other": false
+      }
+    },
+    {
+      "name": "testSongKeyFollowsBlockSelectionAndValueIdentity-podcast-True-True",
+      "owner": "Rainbrook ADR 0038",
+      "source": "testSongKeyFollowsBlockSelectionAndValueIdentity",
+      "expected": "event block",
+      "track": {
+        "track": {
+          "artist": "Artist",
+          "title": "Title",
+          "value": {
+            "eventGuid": "event",
+            "blockGuid": "block"
+          }
+        }
+      },
+      "block_type": "podcast",
+      "selection": {
+        "music": false,
+        "chapter": false,
+        "podcast": true,
+        "other": false
+      }
+    },
+    {
+      "name": "testSongKeyFollowsBlockSelectionAndValueIdentity-podcast-False-True",
+      "owner": "Rainbrook ADR 0038",
+      "source": "testSongKeyFollowsBlockSelectionAndValueIdentity",
+      "expected": "",
+      "track": {
+        "track": {
+          "artist": "Artist",
+          "title": "Title",
+          "value": {
+            "eventGuid": "event",
+            "blockGuid": "block"
+          }
+        }
+      },
+      "block_type": "podcast",
+      "selection": {
+        "music": false,
+        "chapter": false,
+        "podcast": false,
+        "other": false
+      }
+    },
+    {
+      "name": "testSongKeyFollowsBlockSelectionAndValueIdentity-podcast-True-False",
+      "owner": "Rainbrook ADR 0038",
+      "source": "testSongKeyFollowsBlockSelectionAndValueIdentity",
+      "expected": "",
+      "track": {
+        "track": {
+          "artist": "Artist",
+          "title": "Title"
+        }
+      },
+      "block_type": "podcast",
+      "selection": {
+        "music": false,
+        "chapter": false,
+        "podcast": true,
+        "other": false
+      }
+    },
+    {
+      "name": "testSongKeyFollowsBlockSelectionAndValueIdentity-other-True-True",
+      "owner": "Rainbrook ADR 0038",
+      "source": "testSongKeyFollowsBlockSelectionAndValueIdentity",
+      "expected": "event block",
+      "track": {
+        "track": {
+          "artist": "Artist",
+          "title": "Title",
+          "value": {
+            "eventGuid": "event",
+            "blockGuid": "block"
+          }
+        }
+      },
+      "block_type": "other",
+      "selection": {
+        "music": false,
+        "chapter": false,
+        "podcast": false,
+        "other": true
+      }
+    },
+    {
+      "name": "testSongKeyFollowsBlockSelectionAndValueIdentity-other-False-True",
+      "owner": "Rainbrook ADR 0038",
+      "source": "testSongKeyFollowsBlockSelectionAndValueIdentity",
+      "expected": "",
+      "track": {
+        "track": {
+          "artist": "Artist",
+          "title": "Title",
+          "value": {
+            "eventGuid": "event",
+            "blockGuid": "block"
+          }
+        }
+      },
+      "block_type": "other",
+      "selection": {
+        "music": false,
+        "chapter": false,
+        "podcast": false,
+        "other": false
+      }
+    },
+    {
+      "name": "testSongKeyFollowsBlockSelectionAndValueIdentity-other-True-False",
+      "owner": "Rainbrook ADR 0038",
+      "source": "testSongKeyFollowsBlockSelectionAndValueIdentity",
+      "expected": "",
+      "track": {
+        "track": {
+          "artist": "Artist",
+          "title": "Title"
+        }
+      },
+      "block_type": "other",
+      "selection": {
+        "music": false,
+        "chapter": false,
+        "podcast": false,
+        "other": true
+      }
+    }
+  ]
+}

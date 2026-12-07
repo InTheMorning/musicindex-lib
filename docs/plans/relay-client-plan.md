@@ -152,6 +152,13 @@ tests of each app stay.
 - `payable_destination(...)` and `on_demand_payload(...)` take plain values. The app gives the fields of its own
   track type.
 - `SocketIoSongKeys` is an object with the methods of the Swift type.
+- `decode_track_display(body)` gives a display state, no state for `{"track": null}`, or an error. A support link
+  has the field `shown_text`, because a UniFFI record has no computed property. The date text of a publication
+  day stays in the app, because it uses the locale.
+- `relay_block_type(payload)`, `relay_song_key(track, block_type, selection)` and `remote_value_track(payload)`
+  keep the rules of `RemoteValueDisplay.swift`.
+- `display_delay_milliseconds(buffered_ahead)` gives the display delay in whole milliseconds, with a maximum of
+  60 seconds.
 
 ## The Case Files
 
@@ -167,6 +174,9 @@ that it gives.
 | `song-key-cases.json` | `SocketIOSongKeysTests` | Yes |
 | `event-stream-client-cases.json` | `EventStreamClientTests` | Yes |
 | `socket-io-client-cases.json` | `SocketIOEventClientTests` | Yes |
+| `track-display-cases.json` | `TrackDisplayTests` | Yes |
+| `remote-value-display-cases.json` | `RemoteValueDisplayTests` | Yes |
+| `display-timing-cases.json` | `DisplayTimingTests` | Yes |
 | `sse-cases.json` | `EventStreamParserTests` | No, the Rust test only |
 | `engine-io-cases.json` | `EngineIOPacketTests` | No, the Rust test only |
 

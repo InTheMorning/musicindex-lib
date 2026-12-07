@@ -990,3 +990,286 @@ impl SocketIoSongKeys {
         self.machine.lock().expect("relay mutex poisoned").reset();
     }
 }
+
+use musicindex_relay_client::{display_timing, remote_value_display, track_display};
+
+/// The artwork source (Rainbrook ADR 0008).
+#[derive(Clone, Debug, PartialEq, uniffi::Enum)]
+pub enum RelayArtwork {
+    /// Artwork in the relay cache (Rainbrook ADR 0008).
+    Relay {
+        /// The lowercase SHA-256 hash (Rainbrook ADR 0008).
+        sha256: String,
+        /// The JPEG or PNG MIME type (Rainbrook ADR 0008).
+        mime: String,
+    },
+    /// Artwork at a web URL (Rainbrook ADR 0008).
+    Url {
+        /// The payload URL text (Rainbrook ADR 0008).
+        url: String,
+    },
+}
+
+/// The paired value identifiers (Rainbrook ADR 0012).
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct RelayValueIdentity {
+    /// The event GUID (Rainbrook ADR 0012).
+    pub event_guid: String,
+    /// The block GUID (Rainbrook ADR 0012).
+    pub block_guid: String,
+}
+
+/// One funding link (Rainbrook ADR 0031).
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct RelaySupportLink {
+    /// The payload URL text (Rainbrook ADR 0031).
+    pub url: String,
+    /// The nonempty label (Rainbrook ADR 0031).
+    pub label: Option<String>,
+    /// The label or host name (Rainbrook ADR 0031 rule 15).
+    pub shown_text: String,
+}
+
+/// A Gregorian calendar day (Rainbrook ADR 0031).
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct RelayPublicationDay {
+    /// The year (Rainbrook ADR 0031).
+    pub year: u32,
+    /// The month (Rainbrook ADR 0031).
+    pub month: u32,
+    /// The day (Rainbrook ADR 0031).
+    pub day: u32,
+}
+
+/// A decoded display state (Rainbrook ADR 0008).
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct RelayTrackDisplay {
+    /// The artist (Rainbrook ADR 0008).
+    pub artist: String,
+    /// The title (Rainbrook ADR 0008).
+    pub title: String,
+    /// The artwork (Rainbrook ADR 0008).
+    pub artwork: Option<RelayArtwork>,
+    /// The value identity (Rainbrook ADR 0012).
+    pub value: Option<RelayValueIdentity>,
+    /// The nonempty album (Rainbrook ADR 0019).
+    pub album: Option<String>,
+    /// The ICY title (Rainbrook ADR 0024).
+    pub song_line: Option<String>,
+    /// The segment identity (Rainbrook ADR 0030).
+    pub play_id: Option<String>,
+    /// The correct links in the first three entries (Rainbrook ADR 0031).
+    pub funding: Vec<RelaySupportLink>,
+    /// The publication day (Rainbrook ADR 0031).
+    pub pub_date: Option<RelayPublicationDay>,
+}
+
+/// The live block type (Rainbrook ADR 0038).
+#[derive(Clone, Debug, PartialEq, uniffi::Enum)]
+pub enum RelayBlockType {
+    /// A music block (Rainbrook ADR 0038).
+    Music,
+    /// A chapter block (Rainbrook ADR 0038).
+    Chapter,
+    /// A podcast block (Rainbrook ADR 0038).
+    Podcast,
+    /// A different block (Rainbrook ADR 0038).
+    Other,
+}
+
+/// The block types selected for auto-boost (Rainbrook ADR 0038).
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "Rainbrook ADR 0038 selects four independent block types"
+)]
+pub struct RelayBlockSelection {
+    /// Selects music (Rainbrook ADR 0038).
+    pub music: bool,
+    /// Selects chapters (Rainbrook ADR 0038).
+    pub chapter: bool,
+    /// Selects podcasts (Rainbrook ADR 0038).
+    pub podcast: bool,
+    /// Selects other blocks (Rainbrook ADR 0038).
+    pub other: bool,
+}
+impl From<track_display::Artwork> for RelayArtwork {
+    fn from(value: track_display::Artwork) -> Self {
+        match value {
+            track_display::Artwork::Relay { sha256, mime } => Self::Relay { sha256, mime },
+            track_display::Artwork::Url { url } => Self::Url { url },
+        }
+    }
+}
+impl From<RelayArtwork> for track_display::Artwork {
+    fn from(value: RelayArtwork) -> Self {
+        match value {
+            RelayArtwork::Relay { sha256, mime } => Self::Relay { sha256, mime },
+            RelayArtwork::Url { url } => Self::Url { url },
+        }
+    }
+}
+impl From<track_display::ValueIdentity> for RelayValueIdentity {
+    fn from(value: track_display::ValueIdentity) -> Self {
+        Self {
+            event_guid: value.event_guid,
+            block_guid: value.block_guid,
+        }
+    }
+}
+impl From<RelayValueIdentity> for track_display::ValueIdentity {
+    fn from(value: RelayValueIdentity) -> Self {
+        Self {
+            event_guid: value.event_guid,
+            block_guid: value.block_guid,
+        }
+    }
+}
+impl From<track_display::SupportLink> for RelaySupportLink {
+    fn from(value: track_display::SupportLink) -> Self {
+        Self {
+            url: value.url,
+            label: value.label,
+            shown_text: value.shown_text,
+        }
+    }
+}
+impl From<RelaySupportLink> for track_display::SupportLink {
+    fn from(value: RelaySupportLink) -> Self {
+        Self {
+            url: value.url,
+            label: value.label,
+            shown_text: value.shown_text,
+        }
+    }
+}
+impl From<track_display::PublicationDay> for RelayPublicationDay {
+    fn from(value: track_display::PublicationDay) -> Self {
+        Self {
+            year: value.year,
+            month: value.month,
+            day: value.day,
+        }
+    }
+}
+impl From<RelayPublicationDay> for track_display::PublicationDay {
+    fn from(value: RelayPublicationDay) -> Self {
+        Self {
+            year: value.year,
+            month: value.month,
+            day: value.day,
+        }
+    }
+}
+impl From<track_display::TrackDisplay> for RelayTrackDisplay {
+    fn from(value: track_display::TrackDisplay) -> Self {
+        Self {
+            artist: value.artist,
+            title: value.title,
+            artwork: value.artwork.map(Into::into),
+            value: value.value.map(Into::into),
+            album: value.album,
+            song_line: value.song_line,
+            play_id: value.play_id,
+            funding: value.funding.into_iter().map(Into::into).collect(),
+            pub_date: value.pub_date.map(Into::into),
+        }
+    }
+}
+impl From<RelayTrackDisplay> for track_display::TrackDisplay {
+    fn from(value: RelayTrackDisplay) -> Self {
+        Self {
+            artist: value.artist,
+            title: value.title,
+            artwork: value.artwork.map(Into::into),
+            value: value.value.map(Into::into),
+            album: value.album,
+            song_line: value.song_line,
+            play_id: value.play_id,
+            funding: value.funding.into_iter().map(Into::into).collect(),
+            pub_date: value.pub_date.map(Into::into),
+        }
+    }
+}
+impl From<remote_value_display::LiveBlockType> for RelayBlockType {
+    fn from(value: remote_value_display::LiveBlockType) -> Self {
+        match value {
+            remote_value_display::LiveBlockType::Music => Self::Music,
+            remote_value_display::LiveBlockType::Chapter => Self::Chapter,
+            remote_value_display::LiveBlockType::Podcast => Self::Podcast,
+            remote_value_display::LiveBlockType::Other => Self::Other,
+        }
+    }
+}
+impl From<RelayBlockType> for remote_value_display::LiveBlockType {
+    fn from(value: RelayBlockType) -> Self {
+        match value {
+            RelayBlockType::Music => Self::Music,
+            RelayBlockType::Chapter => Self::Chapter,
+            RelayBlockType::Podcast => Self::Podcast,
+            RelayBlockType::Other => Self::Other,
+        }
+    }
+}
+impl From<remote_value_display::LiveBlockSelection> for RelayBlockSelection {
+    fn from(value: remote_value_display::LiveBlockSelection) -> Self {
+        Self {
+            music: value.music,
+            chapter: value.chapter,
+            podcast: value.podcast,
+            other: value.other,
+        }
+    }
+}
+impl From<RelayBlockSelection> for remote_value_display::LiveBlockSelection {
+    fn from(value: RelayBlockSelection) -> Self {
+        Self {
+            music: value.music,
+            chapter: value.chapter,
+            podcast: value.podcast,
+            other: value.other,
+        }
+    }
+}
+
+/// Decodes a display payload (Rainbrook ADR 0008).
+///
+/// # Errors
+/// Returns `InvalidPayload` for invalid track data or artwork.
+#[uniffi::export]
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI exposes owned bytes")]
+pub fn decode_track_display(body: Vec<u8>) -> Result<Option<RelayTrackDisplay>, RelayError> {
+    track_display::decode_track_display(&body)
+        .map(|v| v.map(Into::into))
+        .map_err(|_| RelayError::InvalidPayload)
+}
+/// Gives the block type (Rainbrook ADR 0038).
+#[uniffi::export]
+#[must_use]
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI exposes owned bytes")]
+pub fn relay_block_type(payload: Vec<u8>) -> Option<RelayBlockType> {
+    remote_value_display::block_type(&payload).map(Into::into)
+}
+/// Gives the selected song key (Rainbrook ADR 0038).
+#[uniffi::export]
+#[must_use]
+pub fn relay_song_key(
+    track: RelayTrackDisplay,
+    block_type: RelayBlockType,
+    selection: RelayBlockSelection,
+) -> String {
+    remote_value_display::song_key(&track.into(), block_type.into(), &selection.into())
+}
+/// Maps a remote payload to a track (Rainbrook ADR 0032).
+#[uniffi::export]
+#[must_use]
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI exposes owned bytes")]
+pub fn remote_value_track(payload: Vec<u8>) -> Option<RelayTrackDisplay> {
+    remote_value_display::remote_value_track(&payload).map(Into::into)
+}
+/// Gives the display delay in milliseconds (Rainbrook ADR 0008).
+#[uniffi::export]
+#[must_use]
+pub fn display_delay_milliseconds(buffered_ahead: f64) -> u64 {
+    display_timing::display_delay_milliseconds(buffered_ahead)
+}

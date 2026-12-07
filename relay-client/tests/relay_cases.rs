@@ -16,15 +16,18 @@ fn run(file: &str, mut apply: impl FnMut(&str, &Value) -> Value) {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("cases")
         .join(file);
+    let file_name = file;
     let file: Value =
         serde_json::from_str(&fs::read_to_string(path).expect("case file reads")).expect("JSON");
     let sections = file.as_object().expect("sections");
     assert!(!sections.is_empty(), "the file has no sections");
     let mut differences = Vec::new();
+    let mut count = 0;
     for (section, cases) in sections {
         let cases = cases.as_array().expect("a section is a list");
         assert!(!cases.is_empty(), "{section} is empty");
         for case in cases {
+            count += 1;
             for key in ["name", "owner", "source"] {
                 assert!(!s(case, key).is_empty(), "{key} is empty");
             }
@@ -37,6 +40,7 @@ fn run(file: &str, mut apply: impl FnMut(&str, &Value) -> Value) {
             }
         }
     }
+    println!("Rust: {count} cases of {file_name}");
     assert!(differences.is_empty(), "{}", differences.join("\n"));
 }
 fn s<'a>(v: &'a Value, key: &str) -> &'a str {
@@ -346,4 +350,66 @@ fn socket_io_client_cases() {
         }
         json!(differences)
     });
+}
+
+fn display(track: Option<musicindex_relay_client::track_display::TrackDisplay>) -> Value {
+    use musicindex_relay_client::track_display::Artwork;
+    track.map_or(Value::Null, |t| json!({"artist":t.artist,"title":t.title,
+        "artwork":t.artwork.map(|a| match a { Artwork::Relay {sha256,mime} => json!({"relay":{"sha256":sha256,"mime":mime}}), Artwork::Url {url} => json!({"url":url}) }),
+        "value":t.value.map(|v| json!({"event_guid":v.event_guid,"block_guid":v.block_guid})),
+        "album":t.album,"song_line":t.song_line,"play_id":t.play_id,
+        "funding":t.funding.iter().map(|f| json!({"url":f.url,"label":f.label,"shown_text":f.shown_text})).collect::<Vec<_>>(),
+        "pub_date":t.pub_date.map(|d| json!({"year":d.year,"month":d.month,"day":d.day})) }))
+}
+fn display_case(section: &str, c: &Value) -> Value {
+    use musicindex_relay_client::{
+        display_timing::display_delay_milliseconds, remote_value_display::*,
+        track_display::decode_track_display,
+    };
+    match section {
+        "tracks" => decode_track_display(s(c, "body").as_bytes()).map_or(json!("invalid"), display),
+        "remote_tracks" => display(remote_value_track(s(c, "body").as_bytes())),
+        "block_types" => block_type(s(c, "body").as_bytes())
+            .map_or(Value::Null, |t| json!(format!("{t:?}").to_lowercase())),
+        "selected_keys" => {
+            let track = decode_track_display(c["track"].to_string().as_bytes())
+                .unwrap()
+                .unwrap();
+            let kind = block_type(json!({"type":c["block_type"]}).to_string().as_bytes()).unwrap();
+            let selection = &c["selection"];
+            json!(song_key(
+                &track,
+                kind,
+                &LiveBlockSelection {
+                    music: b(selection, "music"),
+                    chapter: b(selection, "chapter"),
+                    podcast: b(selection, "podcast"),
+                    other: b(selection, "other")
+                }
+            ))
+        }
+        "delays" => {
+            let value = c["buffered_ahead"].as_f64().unwrap_or_else(|| {
+                match c["buffered_ahead"].as_str() {
+                    Some("NaN") => f64::NAN,
+                    Some("Infinity") => f64::INFINITY,
+                    _ => panic!("invalid delay"),
+                }
+            });
+            json!(display_delay_milliseconds(value))
+        }
+        _ => panic!("unknown display section"),
+    }
+}
+#[test]
+fn track_display_cases() {
+    run("track-display-cases.json", display_case);
+}
+#[test]
+fn remote_value_display_cases() {
+    run("remote-value-display-cases.json", display_case);
+}
+#[test]
+fn display_timing_cases() {
+    run("display-timing-cases.json", display_case);
 }

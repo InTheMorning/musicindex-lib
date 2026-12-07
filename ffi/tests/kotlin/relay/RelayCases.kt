@@ -102,7 +102,35 @@ private fun command(value: RelaySocketIoCommand): JSONObject = when (value) {
     is RelaySocketIoCommand.Cancel -> obj("cancel" to value.token.toLong())
     is RelaySocketIoCommand.Update -> obj("update" to update(value.value))
 }
+private fun display(value: RelayTrackDisplay?): Any = value?.let { t -> obj(
+    "artist" to t.artist, "title" to t.title,
+    "artwork" to when (val a = t.artwork) {
+        is RelayArtwork.Relay -> obj("relay" to obj("sha256" to a.sha256, "mime" to a.mime))
+        is RelayArtwork.Url -> obj("url" to a.url)
+        null -> null
+    },
+    "value" to t.value?.let { obj("event_guid" to it.eventGuid, "block_guid" to it.blockGuid) },
+    "album" to t.album, "song_line" to t.songLine, "play_id" to t.playId,
+    "funding" to JSONArray(t.funding.map { obj("url" to it.url, "label" to it.label, "shown_text" to it.shownText) }),
+    "pub_date" to t.pubDate?.let { obj("year" to it.year.toLong(), "month" to it.month.toLong(), "day" to it.day.toLong()) },
+) } ?: JSONObject.NULL
 private fun apply(section: String, c: JSONObject): Any = when (section) {
+    "tracks" -> try { display(decodeTrackDisplay(c.bytes())) } catch (_: RelayException.InvalidPayload) { "invalid" }
+    "remote_tracks" -> display(remoteValueTrack(c.bytes()))
+    "block_types" -> relayBlockType(c.bytes())?.name?.lowercase() ?: JSONObject.NULL
+    "selected_keys" -> {
+        val track = decodeTrackDisplay(c.getJSONObject("track").toString().toByteArray())!!
+        val type = relayBlockType(obj("type" to c.text("block_type")).toString().toByteArray())!!
+        val v = c.getJSONObject("selection")
+        relaySongKey(track, type, RelayBlockSelection(v.getBoolean("music"),v.getBoolean("chapter"),v.getBoolean("podcast"),v.getBoolean("other")))
+    }
+    "delays" -> displayDelayMilliseconds(when (val v = c.get("buffered_ahead")) {
+        is Number -> v.toDouble()
+        "NaN" -> Double.NaN
+        "Infinity" -> Double.POSITIVE_INFINITY
+        else -> error("Invalid delay")
+    }).toLong()
+
     "addresses" -> try {
         val e = parseRelayEvent(c.text("uri"))
         obj("origin" to e.origin, "event_id" to e.eventId,
@@ -157,6 +185,9 @@ private fun apply(section: String, c: JSONObject): Any = when (section) {
 fun main(args: Array<String>) {
     check(args.size == 1) { "Supply the relay case directory" }
     val files = mapOf(
+        "track-display-cases.json" to setOf("tracks"),
+        "remote-value-display-cases.json" to setOf("remote_tracks", "block_types", "selected_keys"),
+        "display-timing-cases.json" to setOf("delays"),
         "relay-event-cases.json" to setOf("addresses", "artwork"), "relay-event-change-cases.json" to setOf("changes"),
         "live-value-cases.json" to setOf("live", "metadata", "on_demand"), "song-key-cases.json" to setOf("keys"),
         "event-stream-client-cases.json" to setOf("clients"), "socket-io-client-cases.json" to setOf("clients"),

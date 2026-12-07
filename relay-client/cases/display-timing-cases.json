@@ -1,0 +1,53 @@
+{
+  "delays": [
+    {
+      "name": "testDelayGivesZeroForNegativeValue",
+      "source": "testDelayGivesZeroForNegativeValue",
+      "owner": "Rainbrook ADR 0008",
+      "buffered_ahead": -1,
+      "expected": 0
+    },
+    {
+      "name": "testDelayGivesZeroForZeroValue",
+      "source": "testDelayGivesZeroForZeroValue",
+      "owner": "Rainbrook ADR 0008",
+      "buffered_ahead": 0,
+      "expected": 0
+    },
+    {
+      "name": "testDelayGivesZeroForNaN",
+      "source": "testDelayGivesZeroForNaN",
+      "owner": "Rainbrook ADR 0008",
+      "buffered_ahead": "NaN",
+      "expected": 0
+    },
+    {
+      "name": "testDelayGivesZeroForInfinity",
+      "source": "testDelayGivesZeroForInfinity",
+      "owner": "Rainbrook ADR 0008",
+      "buffered_ahead": "Infinity",
+      "expected": 0
+    },
+    {
+      "name": "testDelayGivesTheValueInSeconds",
+      "source": "testDelayGivesTheValueInSeconds",
+      "owner": "Rainbrook ADR 0008",
+      "buffered_ahead": 3.5,
+      "expected": 3500
+    },
+    {
+      "name": "testDelayClampToMaximum",
+      "source": "testDelayClampToMaximum",
+      "owner": "Rainbrook ADR 0008",
+      "buffered_ahead": 90,
+      "expected": 60000
+    },
+    {
+      "name": "plan: a fraction of a millisecond rounds to the nearest millisecond",
+      "source": "testDelayGivesTheValueInSeconds",
+      "owner": "Rainbrook ADR 0008",
+      "buffered_ahead": 1.2346,
+      "expected": 1235
+    }
+  ]
+}

@@ -134,7 +134,44 @@ func command(_ value: RelaySocketIoCommand) -> Object {
     case .update(let value): return ["update": update(value)]
     }
 }
+func display(_ value: RelayTrackDisplay?) -> Any {
+    guard let t = value else { return null }
+    let artwork: Any
+    switch t.artwork {
+    case .relay(let sha256, let mime): artwork = ["relay": ["sha256": sha256, "mime": mime]]
+    case .url(let url): artwork = ["url": url]
+    case nil: artwork = null
+    }
+    return ["artist": t.artist, "title": t.title, "artwork": artwork,
+        "value": t.value.map { ["event_guid": $0.eventGuid, "block_guid": $0.blockGuid] as Any } ?? null,
+        "album": nullable(t.album), "song_line": nullable(t.songLine), "play_id": nullable(t.playId),
+        "funding": t.funding.map { ["url": $0.url, "label": nullable($0.label), "shown_text": $0.shownText] as Object },
+        "pub_date": t.pubDate.map { ["year": $0.year, "month": $0.month, "day": $0.day] as Any } ?? null] as Object
+}
+func blockName(_ value: RelayBlockType?) -> Any {
+    switch value { case .music: return "music"; case .chapter: return "chapter"
+    case .podcast: return "podcast"; case .other: return "other"; case nil: return null }
+}
 func apply(_ section: String, _ c: Object) throws -> Any {
+    switch section {
+    case "tracks":
+        do { return display(try decodeTrackDisplay(body: Data(text(c, "body").utf8))) }
+        catch RelayError.InvalidPayload { return "invalid" }
+    case "remote_tracks": return display(remoteValueTrack(payload: Data(text(c, "body").utf8)))
+    case "block_types": return blockName(relayBlockType(payload: Data(text(c, "body").utf8)))
+    case "selected_keys":
+        let track = try decodeTrackDisplay(body: JSONSerialization.data(withJSONObject: c["track"]!))!
+        let type = relayBlockType(payload: try JSONSerialization.data(withJSONObject: ["type": text(c, "block_type")]))!
+        let selection = c["selection"] as! Object
+        return relaySongKey(track: track, blockType: type, selection: RelayBlockSelection(
+            music: selection["music"] as! Bool, chapter: selection["chapter"] as! Bool,
+            podcast: selection["podcast"] as! Bool, other: selection["other"] as! Bool))
+    case "delays":
+        let value = (c["buffered_ahead"] as? NSNumber)?.doubleValue ?? (c["buffered_ahead"] as? String == "NaN" ? .nan : .infinity)
+        return displayDelayMilliseconds(bufferedAhead: value)
+    default: break
+    }
+
     switch section {
     case "addresses":
         do {
@@ -197,7 +234,7 @@ func apply(_ section: String, _ c: Object) throws -> Any {
     }
 }
 
-let files = ["relay-event-cases.json": ["addresses", "artwork"], "relay-event-change-cases.json": ["changes"],
+let files = ["track-display-cases.json": ["tracks"], "remote-value-display-cases.json": ["remote_tracks", "block_types", "selected_keys"], "display-timing-cases.json": ["delays"], "relay-event-cases.json": ["addresses", "artwork"], "relay-event-change-cases.json": ["changes"],
              "live-value-cases.json": ["live", "metadata", "on_demand"], "song-key-cases.json": ["keys"],
              "event-stream-client-cases.json": ["clients"], "socket-io-client-cases.json": ["clients"]]
 precondition(CommandLine.arguments.count == 2, "Supply the relay case directory")

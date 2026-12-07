@@ -239,10 +239,7 @@ fn decode_object(v: &Value) -> Result<Option<LiveValuePayload>, DecodeError> {
     });
     let image = text(v, "image").and_then(|s| {
         let trimmed = s.trim();
-        Url::parse(trimmed)
-            .ok()
-            .filter(|u| matches!(u.scheme(), "http" | "https") && u.host_str().is_some())
-            .map(|_| trimmed.to_owned())
+        web_url(trimmed).map(|_| trimmed.to_owned())
     });
     let is_dead_block =
         title == PLACEHOLDER_TITLE || (destinations.is_empty() && dead_destinations);
@@ -302,4 +299,16 @@ pub fn on_demand_payload(
         is_payable: title != PLACEHOLDER_TITLE,
         destinations,
     })
+}
+
+// Swift requires an authority host. The url crate repairs `https:///support` into a host.
+pub(crate) fn web_url(text: &str) -> Option<Url> {
+    let (scheme, rest) = text.split_once("://")?;
+    if !scheme.eq_ignore_ascii_case("http") && !scheme.eq_ignore_ascii_case("https") {
+        return None;
+    }
+    if rest.starts_with(['/', '?', '#', '\\']) || rest.is_empty() {
+        return None;
+    }
+    Url::parse(text).ok().filter(|url| url.host_str().is_some())
 }
