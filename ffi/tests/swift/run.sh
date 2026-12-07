@@ -9,6 +9,7 @@
 # exposes. The SSE and Engine.IO case files run only in the Rust test.
 # stream/main.swift runs the five case files of stream/cases.
 # nwc/main.swift runs nwc/cases/nwc-cases.json.
+# feed/main.swift runs feed/cases/private-feed-cases.json.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/../../.." && pwd)"
@@ -31,7 +32,7 @@ module musicindex_ffiFFI {
 }
 MAP
 
-for subject in value search publisher relay stream nwc; do
+for subject in value search publisher relay stream nwc feed; do
     swiftc -swift-version 6 -O -module-cache-path "$out/module-cache" -I "$out/include" \
         "$out/gen/musicindex_ffi.swift" "ffi/tests/swift/$subject/main.swift" \
         target/release/libmusicindex_ffi.a -lm -ldl -lpthread \
@@ -43,3 +44,4 @@ done
 "$out/relay-cases" relay-client/cases
 "$out/stream-cases" stream/cases
 "$out/nwc-cases" nwc/cases/nwc-cases.json
+"$out/feed-cases" feed/cases/private-feed-cases.json

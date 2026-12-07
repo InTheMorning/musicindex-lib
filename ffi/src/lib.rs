@@ -9,6 +9,7 @@
 //! The tests in `tests/` run the case file of each subject through the
 //! generated Swift and Kotlin code (R-CORE-5 item 2).
 
+pub mod feed;
 pub mod nwc;
 pub mod publisher;
 pub mod relay;

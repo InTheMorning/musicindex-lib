@@ -260,9 +260,8 @@ impl FeedDocument {
             message,
         };
         let text = std::str::from_utf8(&body).map_err(|error| parse_error(error.to_string()))?;
-        let values = stophammer_parser::profile::stophammer()
-            .read(text)
-            .map_err(|error| parse_error(error.to_string()))?;
+        let values =
+            musicindex_feed::read_values(text).map_err(|error| parse_error(error.to_string()))?;
         Ok(Self {
             url: url.to_owned(),
             body,

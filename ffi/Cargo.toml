@@ -21,6 +21,7 @@ required-features = ["bindgen"]
 bindgen = ["uniffi/cli"]
 
 [dependencies]
+musicindex-feed = { path = "../feed" }
 musicindex-nwc = { path = "../nwc" }
 musicindex-publisher = { path = "../publisher" }
 musicindex-relay-client = { path = "../relay-client" }

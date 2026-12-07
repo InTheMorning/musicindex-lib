@@ -1,0 +1,35 @@
+//! The feed parse of the suite with no network call.
+//!
+//! - [`read_values`] reads the text of a feed with `stophammer-parser` and the
+//!   profile `stophammer` (musicindex ADR 0101 R-FEED-1). `musicindex-fetch`
+//!   calls it after its fetch.
+//! - [`image_url`] gives the image URL of an item (musicindex ADR 0096
+//!   R-IMAGE-1).
+//! - [`parse_private_feed`] gives the values of a private feed that a client app
+//!   adds by its URL (musicindex ADR 0124 R-PRIVATE-1).
+//!
+//! The crate has no network call, no timer and no store (musicindex ADR 0121
+//! R-IO-1). The app fetches the text.
+
+mod image;
+mod private;
+
+pub use image::{MAX_IMAGE_URL_CHARS, image_url};
+pub use private::{
+    AudioEnclosure, PrivateFeed, PrivateFeedError, PrivateItem, Recipient, ValueBlock,
+    parse_private_feed,
+};
+pub use stophammer_parser;
+
+use stophammer_parser::{FeedValues, ParseError};
+
+/// Reads the text of a feed with the profile `stophammer`, with no
+/// required-field check (musicindex ADR 0101 R-FEED-1 and R-FEED-2).
+///
+/// # Errors
+///
+/// Gives the [`ParseError`] of the parser when the text is not XML or has no
+/// `channel`.
+pub fn read_values(text: &str) -> Result<FeedValues, ParseError> {
+    stophammer_parser::profile::stophammer().read(text)
+}

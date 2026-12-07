@@ -10,6 +10,7 @@
 # relay/RelayCases.kt runs the relay case files of relay/main.swift.
 # stream/StreamCases.kt runs the five case files of stream/cases.
 # nwc/NwcCases.kt runs nwc/cases/nwc-cases.json.
+# feed/FeedCases.kt runs feed/cases/private-feed-cases.json.
 #
 # The script downloads the Kotlin compiler, JNA and org.json one time into
 # target/ffi-kotlin-tools, and examines the SHA-256 of each file. The CI job
@@ -75,7 +76,8 @@ cargo run --release -p musicindex-ffi --features bindgen --bin uniffi-bindgen --
     "$out/gen/uniffi/musicindex_ffi/musicindex_ffi.kt" \
     ffi/tests/kotlin/value/ValueCases.kt ffi/tests/kotlin/search/SearchCases.kt \
     ffi/tests/kotlin/publisher/PublisherCases.kt ffi/tests/kotlin/relay/RelayCases.kt \
-    ffi/tests/kotlin/stream/StreamCases.kt ffi/tests/kotlin/nwc/NwcCases.kt
+    ffi/tests/kotlin/stream/StreamCases.kt ffi/tests/kotlin/nwc/NwcCases.kt \
+    ffi/tests/kotlin/feed/FeedCases.kt
 
 # JNA finds libmusicindex_ffi.so in jna.library.path.
 run() {
@@ -87,3 +89,4 @@ run musicindex.ffi.kotlin.publisher.PublisherCasesKt publisher/cases/publisher-c
 run musicindex.ffi.kotlin.relay.RelayCasesKt relay-client/cases
 run musicindex.ffi.kotlin.stream.StreamCasesKt stream/cases
 run musicindex.ffi.kotlin.nwc.NwcCasesKt nwc/cases/nwc-cases.json
+run musicindex.ffi.kotlin.feed.FeedCasesKt feed/cases/private-feed-cases.json

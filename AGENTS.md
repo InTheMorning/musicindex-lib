@@ -173,7 +173,8 @@ item: the `audio/mpeg` enclosure, else the first `audio/mpeg` alternate enclosur
 order (musicindex ADR 0095 R-MP3-2 item 1).
 `ResolvedItem.image_url` and `image_url` give the image URL of an item from five sources in
 a fixed order, with only an `http` or `https` URL of a maximum of 2,048 characters
-(musicindex ADR 0096 R-IMAGE-1).
+(musicindex ADR 0096 R-IMAGE-1). `image_url` and the parse call of `FeedDocument::parse`
+come from `musicindex-feed`, and the crate exports `image_url` again.
 `FeedReader::episode_splits` gives the `Split` values of an episode for `write_episode_tags`.
 Each remote split gets the `ResolvedItem.image_url` of its song, or `None` when the reader
 cannot read the song feed (musicindex ADR 0099 R-IMAGE-4).
@@ -182,6 +183,20 @@ hash.
 
 `musicindex-tags` has no dependency on `stophammer-parser` (musicindex ADR 0092 R-STATION-2
 item 2).
+
+`feed/` holds the crate `musicindex-feed`. It is the feed parse with no network call
+(musicindex ADR 0121 R-IO-1). `read_values` reads the text of a feed with
+`stophammer-parser` and the profile `stophammer` (musicindex ADR 0101 R-FEED-1). `image_url`
+gives the image URL of an item (musicindex ADR 0096 R-IMAGE-1).
+
+`parse_private_feed` takes the text and the URL of a private feed that a client app adds
+(musicindex ADR 0124 R-PRIVATE-1). It gives the medium, the channel values, the value blocks
+and the items with an audio enclosure. It gives the error `NoMedium` for a feed with no
+`podcast:medium` text, and `NoAudioEnclosure` for a feed with no audio enclosure
+(R-PRIVATE-5). A text that the parser cannot read gives `Unreadable`.
+
+The case file is `feed/cases/private-feed-cases.json`. The choices of the function are in
+[feed task 001](docs/tasks/feed-task-001.md). No app uses the function at this time.
 
 `convert/` holds the crate `musicindex-convert` of musicindex ADR 0094. It is the one WAV to
 FLAC converter for HitIt and musicindex-live-publisher (R-CONVERT-1). It starts `flac` first
@@ -222,7 +237,8 @@ Each binding runs the case files of each subject that it exposes (R-CORE-5 item 
   `publisher/cases/publisher-cases.json`. `ffi/tests/swift/relay/main.swift` runs the ten
   relay case files that the binding exposes, and `ffi/tests/swift/stream/main.swift` runs the
   five case files of `stream/cases/`. `ffi/tests/swift/nwc/main.swift` runs
-  `nwc/cases/nwc-cases.json`. The CI job `ffi-swift` runs the script.
+  `nwc/cases/nwc-cases.json`. `ffi/tests/swift/feed/main.swift` runs
+  `feed/cases/private-feed-cases.json`. The CI job `ffi-swift` runs the script.
 - `wasm/tests/run.sh` builds the WebAssembly binding in `target/wasm-js`.
   `wasm/tests/value_cases.test.mjs` then runs `value/cases/amounts.json`, and
   `wasm/tests/search_cases.test.mjs` runs the `example_cases` of
@@ -231,8 +247,8 @@ Each binding runs the case files of each subject that it exposes (R-CORE-5 item 
 - `ffi/tests/kotlin/run.sh` compiles the Kotlin binding with `kotlinc` and runs it on the JVM
   with JNA. `ffi/tests/kotlin/value/ValueCases.kt`, `ffi/tests/kotlin/search/SearchCases.kt`,
   `ffi/tests/kotlin/publisher/PublisherCases.kt`, `ffi/tests/kotlin/relay/RelayCases.kt` and
-  `ffi/tests/kotlin/stream/StreamCases.kt` and `ffi/tests/kotlin/nwc/NwcCases.kt` run the case
-  files of the Swift test.
+  `ffi/tests/kotlin/stream/StreamCases.kt`, `ffi/tests/kotlin/nwc/NwcCases.kt` and
+  `ffi/tests/kotlin/feed/FeedCases.kt` run the case files of the Swift test.
   The script pins the Kotlin compiler, JNA and org.json with their SHA-256 values. It
   downloads them one time into `target/ffi-kotlin-tools`. The CI job `ffi-kotlin` runs it on JDK 17
   ([ffi task 001](docs/tasks/ffi-task-001.md)).
@@ -318,6 +334,11 @@ app. The functions are `parse_nwc_uri`, `nwc_wallet_info`, `nwc_request_event` a
 `nwc_response`. Each function takes the URI and parses it again, so the binding keeps no state.
 `musicindex-wasm` does not export the subject ([nwc task 001](docs/tasks/nwc-task-001.md)).
 
+`musicindex-ffi` exports `parse_private_feed` of `musicindex-feed` in `ffi/src/feed.rs` for
+Rainbrook and the Android client app. The error `Unreadable` has the field `detail`, because
+the Kotlin exception has a field `message`. `musicindex-wasm` does not export the subject
+([feed task 001](docs/tasks/feed-task-001.md)).
+
 The iOS and Android targets build `musicindex-ffi` as a static library with `cargo rustc
 --crate-type staticlib`. The Android shared library needs the Android NDK.
 
@@ -332,6 +353,7 @@ No ADR accepts `moodbar/`, and it has no folder.
 | `transcript/` | The transcript parser of musicindex ADR 0103 for the tag crate and the lyrics index of musicindex ADR 0104 | `research_notes/music-feeds/timed-lyrics.md` in `../musicindex-research` |
 | `fetch-guard/` | The address test and the guarded fetch of musicindex ADR 0104 for stophammer and the lyrics index | `research_notes/music-feeds/timed-lyrics.md` in `../musicindex-research` |
 | `fetch/` | The remote item read and the enclosure download of musicindex ADR 0092 for HitIt and musicindex-live-publisher | `research_notes/music-feeds/station-import-request.md` in `../musicindex-research` |
+| `feed/` | The feed parse with no network call: the parser call, the image URL of an item and the private feed of musicindex ADR 0124 for the client apps and `fetch/` | `research_notes/client-apps/private-feed-parse-brief.md` in `../musicindex-research` |
 | `convert/` | The WAV to FLAC converter of musicindex ADR 0094 and the MP3 converter of musicindex ADR 0095 for HitIt and musicindex-live-publisher | No research document |
 | `publisher/` | The publisher kind, artist group, curator row and row text crate of musicindex ADR 0117 R-CORE-1 for the website, HitIt and Rainbrook | `research_notes/client-apps/row-rules-scope-brief.md` in `../musicindex-research` (row text) |
 | `relay-client/` | The live relay client crate of musicindex ADR 0117 R-CORE-1 for Rainbrook and the Android client app | `research_notes/client-apps/relay-events-move-brief.md` in `../musicindex-research` |
