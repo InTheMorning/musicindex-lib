@@ -155,6 +155,8 @@ tests of each app stay.
 - `decode_track_display(body)` gives a display state, no state for `{"track": null}`, or an error. A support link
   has the field `shown_text`, because a UniFFI record has no computed property. The date text of a publication
   day stays in the app, because it uses the locale.
+- `relay_support_link(url, label)` gives one support link with the check of a funding entry, or no link. The
+  limit of 3 links applies to the relay key `funding` only, so it stays in `decode_track_display`.
 - `relay_block_type(payload)`, `relay_song_key(track, block_type, selection)` and `remote_value_track(payload)`
   keep the rules of `RemoteValueDisplay.swift`.
   The fields of `RelayBlockSelection` have defaults. Thus a new record with no arguments gives the default

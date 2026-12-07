@@ -119,6 +119,18 @@ fn shown_host(text: &str, parsed: &url::Url) -> String {
             .to_owned(),
     }
 }
+/// Gives one funding link, or no link for a URL that is not `http` or `https` with a host
+/// (Rainbrook ADR 0031 rule 2). An empty label gives no label.
+#[must_use]
+pub fn support_link(url: &str, label: Option<&str>) -> Option<SupportLink> {
+    let parsed = web_url(url)?;
+    let label = label.filter(|s| !s.is_empty()).map(str::to_owned);
+    Some(SupportLink {
+        url: url.into(),
+        shown_text: label.clone().unwrap_or_else(|| shown_host(url, &parsed)),
+        label,
+    })
+}
 pub(crate) fn nonempty(value: &Value) -> Option<String> {
     value.as_str().filter(|s| !s.is_empty()).map(str::to_owned)
 }
@@ -172,16 +184,7 @@ pub fn decode_track_display(body: &[u8]) -> Result<Option<TrackDisplay>, DecodeE
         .into_iter()
         .flatten()
         .take(3)
-        .filter_map(|entry| {
-            let url = entry["url"].as_str()?;
-            let parsed = web_url(url)?;
-            let label = nonempty(&entry["label"]);
-            Some(SupportLink {
-                url: url.into(),
-                shown_text: label.clone().unwrap_or_else(|| shown_host(url, &parsed)),
-                label,
-            })
-        })
+        .filter_map(|entry| support_link(entry["url"].as_str()?, entry["label"].as_str()))
         .collect();
     Ok(Some(TrackDisplay {
         artist: track["artist"].as_str().unwrap_or_default().into(),

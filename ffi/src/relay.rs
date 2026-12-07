@@ -1274,6 +1274,17 @@ pub fn relay_song_key(
 pub fn remote_value_track(payload: Vec<u8>) -> Option<RelayTrackDisplay> {
     remote_value_display::remote_value_track(&payload).map(Into::into)
 }
+/// Gives one funding link with the check of the funding entries of `decode_track_display`
+/// (Rainbrook ADR 0031 rule 2). A URL that is not `http` or `https` with a host gives no link.
+#[uniffi::export]
+#[must_use]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI exposes owned strings"
+)]
+pub fn relay_support_link(url: String, label: Option<String>) -> Option<RelaySupportLink> {
+    track_display::support_link(&url, label.as_deref()).map(Into::into)
+}
 /// Gives the display delay in milliseconds (Rainbrook ADR 0008).
 #[uniffi::export]
 #[must_use]

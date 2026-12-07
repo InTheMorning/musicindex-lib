@@ -837,5 +837,79 @@
         "pub_date": null
       }
     }
+  ],
+  "support_links": [
+    {
+      "name": "plan: a label is the shown text",
+      "owner": "Rainbrook ADR 0031",
+      "source": "testDecodesFundingLinks",
+      "url": "https://host.example/support",
+      "label": "Support the show",
+      "expected": {
+        "url": "https://host.example/support",
+        "label": "Support the show",
+        "shown_text": "Support the show"
+      }
+    },
+    {
+      "name": "plan: no label shows the host",
+      "owner": "Rainbrook ADR 0031",
+      "source": "testDecodesFundingLinks",
+      "url": "HTTP://other.example/tip",
+      "label": null,
+      "expected": {
+        "url": "HTTP://other.example/tip",
+        "label": null,
+        "shown_text": "other.example"
+      }
+    },
+    {
+      "name": "plan: an empty label shows the host",
+      "owner": "Rainbrook ADR 0031",
+      "source": "testDecodesFundingLinks",
+      "url": "https://host.example/support",
+      "label": "",
+      "expected": {
+        "url": "https://host.example/support",
+        "label": null,
+        "shown_text": "host.example"
+      }
+    },
+    {
+      "name": "plan: the shown host keeps the letter case",
+      "owner": "Rainbrook ADR 0031",
+      "source": "testDecodesFundingLinks",
+      "url": "https://Host.Example:8443/support",
+      "label": null,
+      "expected": {
+        "url": "https://Host.Example:8443/support",
+        "label": null,
+        "shown_text": "Host.Example"
+      }
+    },
+    {
+      "name": "plan: an ftp URL gives no link",
+      "owner": "Rainbrook ADR 0031",
+      "source": "testFundingIgnoresEntriesThatAreNotValidAndKeepsTheState",
+      "url": "ftp://host.example/a",
+      "label": null,
+      "expected": null
+    },
+    {
+      "name": "plan: a URL with no host gives no link",
+      "owner": "Rainbrook ADR 0031",
+      "source": "testFundingIgnoresEntriesThatAreNotValidAndKeepsTheState",
+      "url": "https:///support",
+      "label": null,
+      "expected": null
+    },
+    {
+      "name": "plan: text that is not a URL gives no link",
+      "owner": "Rainbrook ADR 0031",
+      "source": "testFundingIgnoresEntriesThatAreNotValidAndKeepsTheState",
+      "url": "text",
+      "label": "Label",
+      "expected": null
+    }
   ]
 }

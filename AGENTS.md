@@ -261,7 +261,7 @@ Engine.IO case files run only in the Rust test.
 app. Each client is an object with the method `handle`, and `SocketIoSongKeys` is an object
 with the methods of the crate type. The functions are `parse_relay_event`, `relay_artwork_url`,
 `relay_event_change`, `decode_live_value`, `decode_metadata_snapshot`, `payable_destination`,
-`on_demand_payload`, `decode_track_display`, `relay_block_type`, `relay_song_key`, `remote_value_track`
+`on_demand_payload`, `decode_track_display`, `relay_support_link`, `relay_block_type`, `relay_song_key`, `remote_value_track`
 and `display_delay_milliseconds`. The date text of a publication day stays in the app, because it
 uses the locale. `musicindex-wasm` does not export the subject
 ([relay client plan](docs/plans/relay-client-plan.md),
