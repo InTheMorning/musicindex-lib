@@ -1,8 +1,8 @@
 //! Relay types and clients for Swift and Kotlin (musicindex ADR 0117)
 //!
 //! The relay crate owns the behavior. These functions only convert types.
-//! Each object keeps its state in a mutex. A poisoned mutex indicates a panic
-//! in a different call. All subsequent calls also panic.
+//! Each object keeps its state in a mutex. A call to a poisoned mutex uses its
+//! value and does not panic (musicindex ADR 0121 R-IO-3).
 
 use musicindex_relay_client::{change, event, event_stream, live_value, socket_io, song_keys, sse};
 use std::sync::Mutex;
@@ -889,11 +889,9 @@ impl RelayEventStreamClient {
     /// Gives the commands for one input
     ///
     /// # Panics
-    /// Panics if a different call poisoned the mutex or the crate exhausts its operation tokens.
+    /// Panics if the crate exhausts its operation tokens.
     pub fn handle(&self, input: RelayEventStreamInput) -> Vec<RelayEventStreamCommand> {
-        self.machine
-            .lock()
-            .expect("relay mutex poisoned")
+        crate::lock(&self.machine)
             .step(input.into())
             .into_iter()
             .map(Into::into)
@@ -931,11 +929,9 @@ impl RelaySocketIoEventClient {
     /// Gives the commands for one input
     ///
     /// # Panics
-    /// Panics if a different call poisoned the mutex or the crate exhausts its operation tokens.
+    /// Panics if the crate exhausts its operation tokens.
     pub fn handle(&self, input: RelaySocketIoInput) -> Vec<RelaySocketIoCommand> {
-        self.machine
-            .lock()
-            .expect("relay mutex poisoned")
+        crate::lock(&self.machine)
             .step(input.into())
             .into_iter()
             .map(Into::into)
@@ -958,52 +954,24 @@ impl SocketIoSongKeys {
         Self::default()
     }
     /// Records a connection status
-    ///
-    /// # Panics
-    /// Panics if a different call poisoned the mutex.
     pub fn status(&self, status: RelayStatus) {
-        self.machine
-            .lock()
-            .expect("relay mutex poisoned")
-            .status(&status.into());
+        crate::lock(&self.machine).status(&status.into());
     }
     /// Gives the action for a song key
-    ///
-    /// # Panics
-    /// Panics if a different call poisoned the mutex.
     pub fn key(&self, key: &str) -> RelaySongKeyAction {
-        self.machine
-            .lock()
-            .expect("relay mutex poisoned")
-            .key(key)
-            .into()
+        crate::lock(&self.machine).key(key).into()
     }
     /// Ends a gap after a repeated state
-    ///
-    /// # Panics
-    /// Panics if a different call poisoned the mutex.
     pub fn repeated_state(&self) {
-        self.machine
-            .lock()
-            .expect("relay mutex poisoned")
-            .repeated_state();
+        crate::lock(&self.machine).repeated_state();
     }
     /// Starts a new session
-    ///
-    /// # Panics
-    /// Panics if a different call poisoned the mutex.
     pub fn new_session(&self) {
-        self.machine
-            .lock()
-            .expect("relay mutex poisoned")
-            .new_session();
+        crate::lock(&self.machine).new_session();
     }
     /// Clears the song key history
-    ///
-    /// # Panics
-    /// Panics if a different call poisoned the mutex.
     pub fn reset(&self) {
-        self.machine.lock().expect("relay mutex poisoned").reset();
+        crate::lock(&self.machine).reset();
     }
 }
 
@@ -1306,4 +1274,46 @@ pub fn relay_support_link(url: String, label: Option<String>) -> Option<RelaySup
 #[must_use]
 pub fn display_delay_milliseconds(buffered_ahead: f64) -> u64 {
     display_timing::display_delay_milliseconds(buffered_ahead)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::test_support::poison;
+
+    #[test]
+    fn a_poisoned_event_stream_client_does_not_panic() {
+        let client = RelayEventStreamClient::new(RelayEventStreamConfig {
+            snapshot_url: "https://example.org/snapshot".to_owned(),
+            stream_url: "https://example.org/stream".to_owned(),
+            event_name: "remoteValue".to_owned(),
+            replay_count: 0,
+            continue_codes: Vec::new(),
+            watchdog_seconds: 35,
+        });
+        poison(&client.machine);
+        assert!(!client.handle(RelayEventStreamInput::Start).is_empty());
+    }
+
+    #[test]
+    fn a_poisoned_socket_io_client_does_not_panic() {
+        let client = RelaySocketIoEventClient::new(RelaySocketIoConfig {
+            polling_url: "https://example.org/socket.io/".to_owned(),
+            namespace: "/event".to_owned(),
+            event_name: "remoteValue".to_owned(),
+        })
+        .expect("valid polling URL");
+        poison(&client.machine);
+        assert!(!client.handle(RelaySocketIoInput::Start).is_empty());
+    }
+
+    #[test]
+    fn poisoned_song_keys_do_not_panic() {
+        let keys = SocketIoSongKeys::new();
+        poison(&keys.machine);
+        keys.repeated_state();
+        keys.new_session();
+        let _action = keys.key("a");
+        keys.reset();
+    }
 }

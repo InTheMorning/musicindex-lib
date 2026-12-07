@@ -79,5 +79,4 @@ the relay.
   document.
 - UniFFI 0.33 panics when it lowers a string of more than `i32::MAX` bytes. `icy_title_text` and
   `icy_title_icy_text` join two inputs, so two very long inputs can cause this panic (R-IO-3).
-- The relay binding locks its mutex with `expect`. A poisoned lock causes a panic (R-IO-3).
 - The binding exposes `IcySync` as an object that the app shares. The Swift type is a value that the app copies.

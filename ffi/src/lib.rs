@@ -16,3 +16,30 @@ pub mod stream;
 pub mod value;
 
 uniffi::setup_scaffolding!();
+
+use std::sync::{Mutex, MutexGuard, PoisonError};
+
+/// Locks the state of a binding object, and gives the value of a poisoned lock
+///
+/// A lock is poisoned when a different call panicked while it held the lock. A panic here would
+/// go to the app, and musicindex ADR 0121 R-IO-3 does not permit that. Thus the call continues
+/// with the value of the lock.
+pub(crate) fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
+    mutex.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+#[cfg(test)]
+pub(crate) mod test_support {
+    use std::panic::{AssertUnwindSafe, catch_unwind};
+    use std::sync::Mutex;
+
+    /// Poisons the mutex: a closure panics while it holds the lock.
+    pub(crate) fn poison<T>(mutex: &Mutex<T>) {
+        let result = catch_unwind(AssertUnwindSafe(|| {
+            let _guard = mutex.lock();
+            std::panic::resume_unwind(Box::new("poison the lock"));
+        }));
+        assert!(result.is_err());
+        assert!(mutex.is_poisoned());
+    }
+}

@@ -9,7 +9,7 @@ use musicindex_stream::{
     hls_master_playlist, hls_media_playlist, hls_window, icy_sync, icy_title, station_identity,
     track_lines,
 };
-use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::sync::{Mutex, MutexGuard};
 
 /// The binding type for `icy_title::IcyTrack`
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
@@ -469,11 +469,8 @@ pub struct IcySync {
 }
 
 impl IcySync {
-    // A panic in a different call cannot leave the sync in a bad state, because each change
-    // completes before the lock ends. Thus a poisoned lock gives the value (musicindex ADR 0121
-    // R-IO-3).
     fn sync(&self) -> MutexGuard<'_, icy_sync::IcySync> {
-        self.sync.lock().unwrap_or_else(PoisonError::into_inner)
+        crate::lock(&self.sync)
     }
 }
 
@@ -548,5 +545,19 @@ impl IcySync {
     pub fn value_ended(&self, track: Option<RelayTrackDisplay>) -> bool {
         let track = track.map(Into::into);
         self.sync().value_ended(track.as_ref())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::test_support::poison;
+
+    #[test]
+    fn a_poisoned_icy_sync_does_not_panic() {
+        let sync = IcySync::new();
+        poison(&sync.sync);
+        sync.clear_states();
+        assert!(!sync.has_icy());
     }
 }
