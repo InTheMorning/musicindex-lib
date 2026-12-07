@@ -45,7 +45,8 @@ test and the Swift and Kotlin runners run the new case file.
 - The binding runners cannot decrypt a request. They compare the kind, the key, the tags, the time and the event id.
   The Rust test also decrypts each request with the wallet secret and compares the content.
 
-Operator choice (the session selected it, open for the operator): these points of the four functions:
+Operator choice (the session selected it, and the operator accepted it on 2026-12-07): these points of the
+four functions:
 
 - The wallet key is 64 hexadecimal characters with no check of the curve, as in Rainbrook ADR 0007. The key
   `abcdef0123456789...` of the Rainbrook tests is not a point. A request with such a key gives the error
