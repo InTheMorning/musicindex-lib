@@ -1,0 +1,412 @@
+{
+  "select": [
+    {
+      "name": "A relay track wins over an ICY track",
+      "owner": "Rainbrook ADR 0008",
+      "source": "TrackLinesTests.testSelectGivesRelayTrackWhenBothRelayAndICYArePresent",
+      "relay": {
+        "artist": "Relay Artist",
+        "title": "Relay Title",
+        "artwork": {
+          "url": "https://example.com/art.jpg"
+        }
+      },
+      "icy": {
+        "artist": "ICY Artist",
+        "title": "ICY Title"
+      },
+      "expected": {
+        "title": "Relay Title",
+        "artist": "Relay Artist",
+        "artwork": {
+          "url": "https://example.com/art.jpg"
+        },
+        "album": null,
+        "date": null
+      }
+    },
+    {
+      "name": "An ICY track gives its title and artist with no artwork",
+      "owner": "Rainbrook ADR 0008",
+      "source": "TrackLinesTests.testSelectGivesICYTitleAndArtistWithNoArtworkWhenOnlyICYIsPresent",
+      "relay": null,
+      "icy": {
+        "artist": "ICY Artist",
+        "title": "ICY Title"
+      },
+      "expected": {
+        "title": "ICY Title",
+        "artist": "ICY Artist",
+        "artwork": null,
+        "album": null,
+        "date": null
+      }
+    },
+    {
+      "name": "No track gives the default lines",
+      "owner": "Rainbrook ADR 0008",
+      "source": "TrackLinesTests.testSelectGivesDefaultWhenNeitherRelayNorICYArePresent",
+      "relay": null,
+      "icy": null,
+      "expected": {
+        "title": "Rainbrook",
+        "artist": null,
+        "artwork": null,
+        "album": null,
+        "date": null
+      }
+    },
+    {
+      "name": "An empty relay title gives the default title",
+      "owner": "Rainbrook ADR 0008",
+      "source": "TrackLinesTests.testEmptyRelayTitleGivesDefaultTitle",
+      "relay": {
+        "artist": "Relay Artist",
+        "title": "",
+        "artwork": null
+      },
+      "icy": null,
+      "expected": {
+        "title": "Rainbrook",
+        "artist": "Relay Artist",
+        "artwork": null,
+        "album": null,
+        "date": null
+      }
+    },
+    {
+      "name": "An empty relay artist gives no artist",
+      "owner": "Rainbrook ADR 0008",
+      "source": "TrackLinesTests.testEmptyRelayArtistGivesNil",
+      "relay": {
+        "artist": "",
+        "title": "Relay Title",
+        "artwork": null
+      },
+      "icy": null,
+      "expected": {
+        "title": "Relay Title",
+        "artist": null,
+        "artwork": null,
+        "album": null,
+        "date": null
+      }
+    },
+    {
+      "name": "The lines get the album of the relay track",
+      "owner": "Rainbrook ADR 0019",
+      "source": "TrackLinesTests.testSelectCopiesAlbumFromRelayTrack",
+      "relay": {
+        "artist": "Relay Artist",
+        "title": "Relay Title",
+        "artwork": null,
+        "album": "Way to Go"
+      },
+      "icy": null,
+      "expected": {
+        "title": "Relay Title",
+        "artist": "Relay Artist",
+        "artwork": null,
+        "album": "Way to Go",
+        "date": null
+      }
+    },
+    {
+      "name": "An ICY track gives no album",
+      "owner": "Rainbrook ADR 0019",
+      "source": "TrackLinesTests.testSelectGivesNilAlbumForICYTrack",
+      "relay": null,
+      "icy": {
+        "artist": "ICY Artist",
+        "title": "ICY Title"
+      },
+      "expected": {
+        "title": "ICY Title",
+        "artist": "ICY Artist",
+        "artwork": null,
+        "album": null,
+        "date": null
+      }
+    },
+    {
+      "name": "The lines get the publication day of the relay track",
+      "owner": "Rainbrook ADR 0031",
+      "source": "TrackLinesTests.testSelectGivesTheDateTextOfTheRelayTrack",
+      "relay": {
+        "artist": "A",
+        "title": "T",
+        "artwork": null,
+        "pubDate": "2026-11-12"
+      },
+      "icy": null,
+      "expected": {
+        "title": "T",
+        "artist": "A",
+        "artwork": null,
+        "album": null,
+        "date": {
+          "year": 2026,
+          "month": 11,
+          "day": 12
+        }
+      }
+    },
+    {
+      "name": "A relay track with no date gives no date",
+      "owner": "Rainbrook ADR 0031",
+      "source": "TrackLinesTests.testTrackWithNoDateGivesNoDateText",
+      "relay": {
+        "artist": "A",
+        "title": "T",
+        "artwork": null
+      },
+      "icy": null,
+      "expected": {
+        "title": "T",
+        "artist": "A",
+        "artwork": null,
+        "album": null,
+        "date": null
+      }
+    },
+    {
+      "name": "An ICY track has no date",
+      "owner": "Rainbrook ADR 0031",
+      "source": "TrackLinesTests.testICYTrackHasNoDate",
+      "relay": null,
+      "icy": {
+        "artist": "A",
+        "title": "T"
+      },
+      "expected": {
+        "title": "T",
+        "artist": "A",
+        "artwork": null,
+        "album": null,
+        "date": null
+      }
+    }
+  ],
+  "now_playing_artist": [
+    {
+      "name": "Now Playing gets the artist",
+      "owner": "Rainbrook ADR 0008",
+      "source": "TrackLinesTests.testNowPlayingArtistGivesTheArtist",
+      "lines": {
+        "title": "Title",
+        "artist": "Artist",
+        "artwork": null,
+        "album": null,
+        "date": null
+      },
+      "expected": "Artist"
+    },
+    {
+      "name": "Now Playing gets the default artist when the lines have no artist",
+      "owner": "Rainbrook ADR 0008",
+      "source": "TrackLinesTests.testNowPlayingArtistGivesDefaultWhenArtistIsNil",
+      "lines": {
+        "title": "Title",
+        "artist": null,
+        "artwork": null,
+        "album": null,
+        "date": null
+      },
+      "expected": "Live radio"
+    },
+    {
+      "name": "Now Playing gets the default artist with the station lines",
+      "owner": "Rainbrook ADR 0028",
+      "source": "StationIdentityTests.testTheDefaultLinesTakeTheStationTitle",
+      "lines": {
+        "title": "HeyCitizen Test Stream",
+        "artist": null,
+        "artwork": null,
+        "album": null,
+        "date": null
+      },
+      "expected": "Live radio"
+    }
+  ],
+  "with_station": [
+    {
+      "name": "The default lines take the station title",
+      "owner": "Rainbrook ADR 0028",
+      "source": "StationIdentityTests.testTheDefaultLinesTakeTheStationTitle",
+      "lines": {
+        "title": "Rainbrook",
+        "artist": null,
+        "artwork": null,
+        "album": null,
+        "date": null
+      },
+      "station": {
+        "title": "HeyCitizen Test Stream",
+        "image": null
+      },
+      "value_ended": false,
+      "expected": {
+        "title": "HeyCitizen Test Stream",
+        "artist": null,
+        "artwork": null,
+        "album": null,
+        "date": null
+      }
+    },
+    {
+      "name": "The lines of a relay track do not change",
+      "owner": "Rainbrook ADR 0028",
+      "source": "StationIdentityTests.testTrackLinesDoNotChange",
+      "lines": {
+        "title": "AzuraCast is Live!",
+        "artist": "AzuraCast.com",
+        "artwork": null,
+        "album": null,
+        "date": null
+      },
+      "station": {
+        "title": "HeyCitizen Test Stream",
+        "image": null
+      },
+      "value_ended": false,
+      "expected": {
+        "title": "AzuraCast is Live!",
+        "artist": "AzuraCast.com",
+        "artwork": null,
+        "album": null,
+        "date": null
+      }
+    },
+    {
+      "name": "The lines of an ICY track do not change",
+      "owner": "Rainbrook ADR 0028",
+      "source": "StationIdentityTests.testTrackLinesDoNotChange",
+      "lines": {
+        "title": "Apathy",
+        "artist": "Empath Eyes",
+        "artwork": null,
+        "album": null,
+        "date": null
+      },
+      "station": {
+        "title": "HeyCitizen Test Stream",
+        "image": null
+      },
+      "value_ended": false,
+      "expected": {
+        "title": "Apathy",
+        "artist": "Empath Eyes",
+        "artwork": null,
+        "album": null,
+        "date": null
+      }
+    },
+    {
+      "name": "No station keeps the default lines",
+      "owner": "Rainbrook ADR 0028",
+      "source": "StationIdentityTests.testNoStationTitleKeepsTheDefaultLines",
+      "lines": {
+        "title": "Rainbrook",
+        "artist": null,
+        "artwork": null,
+        "album": null,
+        "date": null
+      },
+      "station": null,
+      "value_ended": false,
+      "expected": {
+        "title": "Rainbrook",
+        "artist": null,
+        "artwork": null,
+        "album": null,
+        "date": null
+      }
+    },
+    {
+      "name": "A station with no title keeps the default lines",
+      "owner": "Rainbrook ADR 0028",
+      "source": "StationIdentityTests.testNoStationTitleKeepsTheDefaultLines",
+      "lines": {
+        "title": "Rainbrook",
+        "artist": null,
+        "artwork": null,
+        "album": null,
+        "date": null
+      },
+      "station": {
+        "title": null,
+        "image": null
+      },
+      "value_ended": false,
+      "expected": {
+        "title": "Rainbrook",
+        "artist": null,
+        "artwork": null,
+        "album": null,
+        "date": null
+      }
+    },
+    {
+      "name": "With no station, an ended value keeps the song lines",
+      "owner": "Rainbrook ADR 0028",
+      "source": "StationIdentityTests.testWithNoStationAnEndedValueKeepsTheSongLines",
+      "lines": {
+        "title": "Beyond the Hills",
+        "artist": "Anni Powell",
+        "artwork": {
+          "url": "https://example.org/anni.jpg"
+        },
+        "album": null,
+        "date": null
+      },
+      "station": null,
+      "value_ended": true,
+      "expected": {
+        "title": "Beyond the Hills",
+        "artist": "Anni Powell",
+        "artwork": {
+          "url": "https://example.org/anni.jpg"
+        },
+        "album": null,
+        "date": null
+      }
+    },
+    {
+      "name": "A station with only an image and an ended value gives the default title",
+      "owner": "Rainbrook ADR 0028",
+      "source": "StationIdentityTests.testWithNoStationAnEndedValueKeepsTheSongLines",
+      "lines": {
+        "title": "Beyond the Hills",
+        "artist": "Anni Powell",
+        "artwork": {
+          "url": "https://example.org/anni.jpg"
+        },
+        "album": null,
+        "date": null
+      },
+      "station": {
+        "title": null,
+        "image": "https://music.cancelbandcamp.com/TestAlbum/test/Gigachad-Transparent-small.png"
+      },
+      "value_ended": true,
+      "expected": {
+        "title": "Rainbrook",
+        "artist": null,
+        "artwork": null,
+        "album": null,
+        "date": null
+      }
+    }
+  ],
+  "defaults": [
+    {
+      "name": "The default title and the default Now Playing artist",
+      "owner": "Rainbrook ADR 0008",
+      "source": "TrackLinesTests.testSelectGivesDefaultWhenNeitherRelayNorICYArePresent",
+      "expected": {
+        "title": "Rainbrook",
+        "now_playing_artist": "Live radio"
+      }
+    }
+  ]
+}

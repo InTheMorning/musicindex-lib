@@ -28,8 +28,7 @@ jobs:
       - run: node --test search/tests/query_text_module.test.mjs
   ffi-swift:
     # musicindex ADR 0117 R-CORE-5 item 2: the Swift binding of musicindex-ffi
-    # runs value/cases/amounts.json, search/cases/query-text-cases.json,
-    # search/cases/order-key-vectors.json and publisher/cases/publisher-cases.json.
+    # runs the case files that ffi/tests/swift/run.sh names.
     # The runner is the Swift toolchain that
     # the ubuntu-latest image of GitHub Actions has.
     runs-on: ubuntu-latest

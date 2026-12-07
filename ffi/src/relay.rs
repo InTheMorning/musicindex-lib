@@ -226,6 +226,22 @@ impl From<live_value::LiveValuePayload> for RelayValuePayload {
         }
     }
 }
+impl From<RelayValuePayload> for live_value::LiveValuePayload {
+    fn from(value: RelayValuePayload) -> Self {
+        Self {
+            title: value.title,
+            event_guid: value.event_guid,
+            block_guid: value.block_guid,
+            feed_guid: value.feed_guid,
+            item_guid: value.item_guid,
+            destinations: value.destinations.into_iter().map(Into::into).collect(),
+            podcast_name: value.podcast_name,
+            image: value.image,
+            is_dead_block: value.is_dead_block,
+            is_payable: value.is_payable,
+        }
+    }
+}
 
 /// The binding type for `event_stream::EventStreamStopReason`
 #[derive(Clone, Debug, PartialEq, uniffi::Enum)]

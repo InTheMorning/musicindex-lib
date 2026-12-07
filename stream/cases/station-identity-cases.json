@@ -1,0 +1,90 @@
+{
+  "identities": [
+    {
+      "name": "The dead block gives the station title and image",
+      "owner": "Rainbrook ADR 0028",
+      "source": "StationIdentityTests.testTheDeadBlockGivesTheStationTitleAndImage",
+      "body": "{\"title\": \"HeyCitizen Test Stream\", \"image\": \"https://music.cancelbandcamp.com/TestAlbum/test/Gigachad-Transparent-small.png\", \"eventGuid\": \"event-guid\", \"blockGuid\": \"dead-block\", \"value\": {\"model\": {\"type\": \"lightning\", \"method\": \"lnaddress\"}, \"destinations\": [{\"type\": \"lnaddress\", \"address\": \"no-v4v-track@example.invalid\", \"split\": \"100\"}]}}",
+      "expected": {
+        "title": "HeyCitizen Test Stream",
+        "image": "https://music.cancelbandcamp.com/TestAlbum/test/Gigachad-Transparent-small.png",
+        "artwork": {
+          "url": "https://music.cancelbandcamp.com/TestAlbum/test/Gigachad-Transparent-small.png"
+        }
+      }
+    },
+    {
+      "name": "A dead block with no destinations gives the station",
+      "owner": "Rainbrook ADR 0028",
+      "source": "StationIdentityTests.testADeadBlockWithNoDestinationsGivesTheStationAndIsNotPayable",
+      "body": "{\"title\": \"HeyCitizen Test Stream\", \"image\": \"https://music.cancelbandcamp.com/TestAlbum/test/Gigachad-Transparent-small.png\", \"eventGuid\": \"event-guid\", \"blockGuid\": \"dead-block\", \"value\": {\"model\": {\"type\": \"lightning\", \"method\": \"lnaddress\"}, \"destinations\": []}}",
+      "expected": {
+        "title": "HeyCitizen Test Stream",
+        "image": "https://music.cancelbandcamp.com/TestAlbum/test/Gigachad-Transparent-small.png",
+        "artwork": {
+          "url": "https://music.cancelbandcamp.com/TestAlbum/test/Gigachad-Transparent-small.png"
+        }
+      }
+    },
+    {
+      "name": "The default dead block title gives no station title",
+      "owner": "Rainbrook ADR 0028",
+      "source": "StationIdentityTests.testTheDefaultDeadBlockTitleGivesNoStationTitle",
+      "body": "{\"title\": \"No V4V track playing\", \"eventGuid\": \"event-guid\", \"blockGuid\": \"dead-block\", \"value\": {\"model\": {\"type\": \"lightning\", \"method\": \"lnaddress\"}, \"destinations\": [{\"type\": \"lnaddress\", \"address\": \"no-v4v-track@example.invalid\", \"split\": \"100\"}]}}",
+      "expected": {
+        "title": null,
+        "image": null,
+        "artwork": null
+      }
+    },
+    {
+      "name": "A payable block is no station",
+      "owner": "Rainbrook ADR 0028",
+      "source": "StationIdentityTests.testAPayableBlockIsNoStationButKeepsItsImage",
+      "body": "{\"title\": \"Empath Eyes - Apathy\", \"image\": \"https://music.behindthesch3m3s.com/wp-content/uploads/Empath%20Eyes/Echo%20Chamber/Empath%20Eyes%20Echo%20Chamber.jpg\", \"eventGuid\": \"event-guid\", \"blockGuid\": \"song-block\", \"value\": {\"destinations\": [{\"type\": \"lnaddress\", \"address\": \"anni@getalby.com\", \"split\": 100}]}}",
+      "expected": null
+    },
+    {
+      "name": "A block with no payable destination and no reserved host is no station",
+      "owner": "Rainbrook ADR 0028",
+      "source": "StationIdentityTests.testABlockWithNoPayableDestinationAndNoReservedHostIsNoDeadBlock",
+      "body": "{\"title\": \"Some Artist - Some Song\", \"eventGuid\": \"event-guid\", \"blockGuid\": \"song-block\", \"value\": {\"destinations\": [{\"type\": \"lnaddress\", \"address\": \"nohost\", \"split\": 100}]}}",
+      "expected": null
+    },
+    {
+      "name": "A file image gives a station with no image",
+      "owner": "Rainbrook ADR 0028",
+      "source": "StationIdentityTests.testOnlyAWebImageIsKept",
+      "body": "{\"title\": \"Station\", \"image\": \"file:///etc/passwd\", \"eventGuid\": \"event-guid\", \"blockGuid\": \"dead-block\", \"value\": {\"model\": {\"type\": \"lightning\", \"method\": \"lnaddress\"}, \"destinations\": [{\"type\": \"lnaddress\", \"address\": \"no-v4v-track@example.invalid\", \"split\": \"100\"}]}}",
+      "expected": {
+        "title": "Station",
+        "image": null,
+        "artwork": null
+      }
+    },
+    {
+      "name": "An image that is not a URL gives a station with no image",
+      "owner": "Rainbrook ADR 0028",
+      "source": "StationIdentityTests.testOnlyAWebImageIsKept",
+      "body": "{\"title\": \"Station\", \"image\": \"not a url\", \"eventGuid\": \"event-guid\", \"blockGuid\": \"dead-block\", \"value\": {\"model\": {\"type\": \"lightning\", \"method\": \"lnaddress\"}, \"destinations\": [{\"type\": \"lnaddress\", \"address\": \"no-v4v-track@example.invalid\", \"split\": \"100\"}]}}",
+      "expected": {
+        "title": "Station",
+        "image": null,
+        "artwork": null
+      }
+    },
+    {
+      "name": "A web image gives the station image",
+      "owner": "Rainbrook ADR 0028",
+      "source": "StationIdentityTests.testOnlyAWebImageIsKept",
+      "body": "{\"title\": \"Station\", \"image\": \"http://example.org/a.png\", \"eventGuid\": \"event-guid\", \"blockGuid\": \"dead-block\", \"value\": {\"model\": {\"type\": \"lightning\", \"method\": \"lnaddress\"}, \"destinations\": [{\"type\": \"lnaddress\", \"address\": \"no-v4v-track@example.invalid\", \"split\": \"100\"}]}}",
+      "expected": {
+        "title": "Station",
+        "image": "http://example.org/a.png",
+        "artwork": {
+          "url": "http://example.org/a.png"
+        }
+      }
+    }
+  ]
+}

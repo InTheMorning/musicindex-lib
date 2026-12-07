@@ -1,0 +1,2755 @@
+{
+  "syncs": [
+    {
+      "name": "A state before the first ICY text is not selected",
+      "owner": "Rainbrook ADR 0011",
+      "source": "IcySyncTests.testBeforeFirstIcyTextRelayTrackIsNilEvenWithStates",
+      "tracks": {
+        "t": {
+          "artist": "Artist",
+          "title": "Title",
+          "artwork": null
+        }
+      },
+      "steps": [
+        {
+          "type": "receive",
+          "track": "t",
+          "hold_value_end": false
+        },
+        {
+          "type": "has_icy"
+        },
+        {
+          "type": "relay_track"
+        },
+        {
+          "type": "icy_track"
+        }
+      ],
+      "expected": [
+        null,
+        false,
+        null,
+        null
+      ]
+    },
+    {
+      "name": "A state before its ICY text waits until the text names it",
+      "owner": "Rainbrook ADR 0011",
+      "source": "IcySyncTests.testStateBeforeIcyTextIsNotRelayTrackUntilNamed",
+      "tracks": {
+        "so_what": {
+          "artist": "Miles Davis",
+          "title": "So What",
+          "artwork": null
+        }
+      },
+      "steps": [
+        {
+          "type": "receive",
+          "track": "so_what",
+          "hold_value_end": false
+        },
+        {
+          "type": "relay_track"
+        },
+        {
+          "type": "icy",
+          "text": "Miles Davis - So What",
+          "title_alone": null,
+          "segment_frame": null
+        },
+        {
+          "type": "relay_track"
+        }
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        "so_what"
+      ]
+    },
+    {
+      "name": "A state after its ICY text shows at once",
+      "owner": "Rainbrook ADR 0011",
+      "source": "IcySyncTests.testStateAfterIcyTextIsRelayTrackImmediately",
+      "tracks": {
+        "so_what": {
+          "artist": "Miles Davis",
+          "title": "So What",
+          "artwork": null
+        }
+      },
+      "steps": [
+        {
+          "type": "icy",
+          "text": "Miles Davis - So What",
+          "title_alone": null,
+          "segment_frame": null
+        },
+        {
+          "type": "relay_track"
+        },
+        {
+          "type": "receive",
+          "track": "so_what",
+          "hold_value_end": false
+        },
+        {
+          "type": "relay_track"
+        }
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        "so_what"
+      ]
+    },
+    {
+      "name": "An empty ICY text gives no selection",
+      "owner": "Rainbrook ADR 0011",
+      "source": "IcySyncTests.testEmptyIcyTextGivesNilSelectionWithStateInList",
+      "tracks": {
+        "so_what": {
+          "artist": "Miles Davis",
+          "title": "So What",
+          "artwork": null
+        }
+      },
+      "steps": [
+        {
+          "type": "receive",
+          "track": "so_what",
+          "hold_value_end": false
+        },
+        {
+          "type": "icy",
+          "text": "",
+          "title_alone": null,
+          "segment_frame": null
+        },
+        {
+          "type": "has_icy"
+        },
+        {
+          "type": "relay_track"
+        },
+        {
+          "type": "icy_track"
+        }
+      ],
+      "expected": [
+        null,
+        null,
+        true,
+        null,
+        null
+      ]
+    },
+    {
+      "name": "An ICY text with only white space gives no selection",
+      "owner": "Rainbrook ADR 0011",
+      "source": "IcySyncTests.testWhitespaceOnlyIcyTextGivesNilSelection",
+      "tracks": {},
+      "steps": [
+        {
+          "type": "icy",
+          "text": "   ",
+          "title_alone": null,
+          "segment_frame": null
+        },
+        {
+          "type": "has_icy"
+        },
+        {
+          "type": "relay_track"
+        },
+        {
+          "type": "icy_track"
+        }
+      ],
+      "expected": [
+        null,
+        true,
+        null,
+        null
+      ]
+    },
+    {
+      "name": "A null state does not clear the selected state",
+      "owner": "Rainbrook ADR 0011",
+      "source": "IcySyncTests.testReceiveNilDoesNotClearRelayTrackWhileIcyTextNamesIt",
+      "tracks": {
+        "so_what": {
+          "artist": "Miles Davis",
+          "title": "So What",
+          "artwork": null
+        }
+      },
+      "steps": [
+        {
+          "type": "receive",
+          "track": "so_what",
+          "hold_value_end": false
+        },
+        {
+          "type": "icy",
+          "text": "Miles Davis - So What",
+          "title_alone": null,
+          "segment_frame": null
+        },
+        {
+          "type": "relay_track"
+        },
+        {
+          "type": "receive",
+          "track": null,
+          "hold_value_end": false
+        },
+        {
+          "type": "relay_track"
+        }
+      ],
+      "expected": [
+        null,
+        null,
+        "so_what",
+        null,
+        "so_what"
+      ]
+    },
+    {
+      "name": "No matching state gives the parsed ICY track only",
+      "owner": "Rainbrook ADR 0011",
+      "source": "IcySyncTests.testNoMatchingStateGivesNilRelayTrackAndParsedIcyTrack",
+      "tracks": {},
+      "steps": [
+        {
+          "type": "icy",
+          "text": "Some Unknown - Text",
+          "title_alone": null,
+          "segment_frame": null
+        },
+        {
+          "type": "relay_track"
+        },
+        {
+          "type": "icy_track"
+        }
+      ],
+      "expected": [
+        null,
+        null,
+        {
+          "artist": "Some Unknown",
+          "title": "Text"
+        }
+      ]
+    },
+    {
+      "name": "Letter case, white space and NFC differences match",
+      "owner": "Rainbrook ADR 0011",
+      "source": "IcySyncTests.testCaseWhitespaceAndNFCDifferencesMatch",
+      "tracks": {
+        "cafe": {
+          "artist": "Café",
+          "title": "Trio",
+          "artwork": null
+        }
+      },
+      "steps": [
+        {
+          "type": "receive",
+          "track": "cafe",
+          "hold_value_end": false
+        },
+        {
+          "type": "icy",
+          "text": "  CAFÉ   -   TRIO  ",
+          "title_alone": null,
+          "segment_frame": null
+        },
+        {
+          "type": "relay_track"
+        }
+      ],
+      "expected": [
+        null,
+        null,
+        "cafe"
+      ]
+    },
+    {
+      "name": "A prefix with enough characters and text after the separator matches",
+      "owner": "Rainbrook ADR 0011",
+      "source": "IcySyncTests.testPrefixMatchWithEnoughCharactersAndTextAfterSeparator",
+      "tracks": {
+        "t": {
+          "artist": "Miles Davis",
+          "title": "Pharaoh's Dance",
+          "artwork": null
+        }
+      },
+      "steps": [
+        {
+          "type": "receive",
+          "track": "t",
+          "hold_value_end": false
+        },
+        {
+          "type": "icy",
+          "text": "Miles Davis - Pharaoh",
+          "title_alone": null,
+          "segment_frame": null
+        },
+        {
+          "type": "relay_track"
+        }
+      ],
+      "expected": [
+        null,
+        null,
+        "t"
+      ]
+    },
+    {
+      "name": "An ICY text of eight characters matches by prefix",
+      "owner": "Rainbrook ADR 0011",
+      "source": "IcySyncTests.testEightCharacterIcyTextMatchesByPrefix",
+      "tracks": {
+        "t": {
+          "artist": "Mile",
+          "title": "Pharaoh's Dance",
+          "artwork": null
+        }
+      },
+      "steps": [
+        {
+          "type": "receive",
+          "track": "t",
+          "hold_value_end": false
+        },
+        {
+          "type": "icy",
+          "text": "Mile - P",
+          "title_alone": null,
+          "segment_frame": null
+        },
+        {
+          "type": "relay_track"
+        }
+      ],
+      "expected": [
+        null,
+        null,
+        "t"
+      ]
+    },
+    {
+      "name": "An ICY text of seven characters does not match by prefix",
+      "owner": "Rainbrook ADR 0011",
+      "source": "IcySyncTests.testSevenCharacterIcyTextDoesNotMatchByPrefix",
+      "tracks": {
+        "t": {
+          "artist": "Abc",
+          "title": "Defg",
+          "artwork": null
+        }
+      },
+      "steps": [
+        {
+          "type": "receive",
+          "track": "t",
+          "hold_value_end": false
+        },
+        {
+          "type": "icy",
+          "text": "Abc - d",
+          "title_alone": null,
+          "segment_frame": null
+        },
+        {
+          "type": "relay_track"
+        }
+      ],
+      "expected": [
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "name": "A text with a separator at the end does not match",
+      "owner": "Rainbrook ADR 0011",
+      "source": "IcySyncTests.testHeyCitizenWithTrailingSeparatorDoesNotMatch",
+      "tracks": {
+        "t": {
+          "artist": "HeyCitizen",
+          "title": "How Bout You?",
+          "artwork": null
+        }
+      },
+      "steps": [
+        {
+          "type": "receive",
+          "track": "t",
+          "hold_value_end": false
+        },
+        {
+          "type": "icy",
+          "text": "HeyCitizen - ",
+          "title_alone": null,
+          "segment_frame": null
+        },
+        {
+          "type": "relay_track"
+        }
+      ],
+      "expected": [
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "name": "A text with no separator does not match by prefix",
+      "owner": "Rainbrook ADR 0011",
+      "source": "IcySyncTests.testHeyCitizenWithNoSeparatorDoesNotMatch",
+      "tracks": {
+        "t": {
+          "artist": "HeyCitizen",
+          "title": "How Bout You?",
+          "artwork": null
+        }
+      },
+      "steps": [
+        {
+          "type": "receive",
+          "track": "t",
+          "hold_value_end": false
+        },
+        {
+          "type": "icy",
+          "text": "HeyCitizen",
+          "title_alone": null,
+          "segment_frame": null
+        },
+        {
+          "type": "relay_track"
+        }
+      ],
+      "expected": [
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "name": "An exact match wins over a prefix match",
+      "owner": "Rainbrook ADR 0011",
+      "source": "IcySyncTests.testExactMatchWinsOverPrefixMatch",
+      "tracks": {
+        "older": {
+          "artist": "Abc",
+          "title": "Def",
+          "artwork": null
+        },
+        "newer": {
+          "artist": "Abc",
+          "title": "Defg",
+          "artwork": null
+        }
+      },
+      "steps": [
+        {
+          "type": "receive",
+          "track": "older",
+          "hold_value_end": false
+        },
+        {
+          "type": "receive",
+          "track": "newer",
+          "hold_value_end": false
+        },
+        {
+          "type": "icy",
+          "text": "Abc - Def",
+          "title_alone": null,
+          "segment_frame": null
+        },
+        {
+          "type": "relay_track"
+        }
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        "older"
+      ]
+    },
+    {
+      "name": "The list keeps eight states and removes the oldest",
+      "owner": "Rainbrook ADR 0030",
+      "source": "IcySyncTests.testListKeepsEightStatesAndEvictsTheOldest",
+      "tracks": {
+        "t1": {
+          "artist": "Artist1",
+          "title": "Title1",
+          "artwork": null
+        },
+        "t2": {
+          "artist": "Artist2",
+          "title": "Title2",
+          "artwork": null
+        },
+        "t3": {
+          "artist": "Artist3",
+          "title": "Title3",
+          "artwork": null
+        },
+        "t4": {
+          "artist": "Artist4",
+          "title": "Title4",
+          "artwork": null
+        },
+        "t5": {
+          "artist": "Artist5",
+          "title": "Title5",
+          "artwork": null
+        },
+        "t6": {
+          "artist": "Artist6",
+          "title": "Title6",
+          "artwork": null
+        },
+        "t7": {
+          "artist": "Artist7",
+          "title": "Title7",
+          "artwork": null
+        },
+        "t8": {
+          "artist": "Artist8",
+          "title": "Title8",
+          "artwork": null
+        },
+        "t9": {
+          "artist": "Artist9",
+          "title": "Title9",
+          "artwork": null
+        }
+      },
+      "steps": [
+        {
+          "type": "receive",
+          "track": "t1",
+          "hold_value_end": false
+        },
+        {
+          "type": "receive",
+          "track": "t2",
+          "hold_value_end": false
+        },
+        {
+          "type": "receive",
+          "track": "t3",
+          "hold_value_end": false
+        },
+        {
+          "type": "receive",
+          "track": "t4",
+          "hold_value_end": false
+        },
+        {
+          "type": "receive",
+          "track": "t5",
+          "hold_value_end": false
+        },
+        {
+          "type": "receive",
+          "track": "t6",
+          "hold_value_end": false
+        },
+        {
+          "type": "receive",
+          "track": "t7",
+          "hold_value_end": false
+        },
+        {
+          "type": "receive",
+          "track": "t8",
+          "hold_value_end": false
+        },
+        {
+          "type": "receive",
+          "track": "t9",
+          "hold_value_end": false
+        },
+        {
+          "type": "icy",
+          "text": "Artist1 - Title1",
+          "title_alone": null,
+          "segment_frame": null
+        },
+        {
+          "type": "relay_track"
+        },
+        {
+          "type": "icy",
+          "text": "Artist2 - Title2",
+          "title_alone": null,
+          "segment_frame": null
+        },
+        {
+          "type": "relay_track"
+        },
+        {
+          "type": "icy",
+          "text": "Artist9 - Title9",
+          "title_alone": null,
+          "segment_frame": null
+        },
+        {
+          "type": "relay_track"
+        }
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        "t2",
+        null,
+        "t9"
+      ]
+    },
+    {
+      "name": "A newer state with an equal key replaces the older state",
+      "owner": "Rainbrook ADR 0030",
+      "source": "IcySyncTests.testNewerStateWithEqualKeyReplacesOlderState",
+      "tracks": {
+        "older": {
+          "artist": "Miles Davis",
+          "title": "So What",
+          "artwork": {
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "mime": "image/jpeg"
+          }
+        },
+        "newer": {
+          "artist": "Miles Davis",
+          "title": "So What",
+          "artwork": {
+            "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "mime": "image/jpeg"
+          }
+        }
+      },
+      "steps": [
+        {
+          "type": "receive",
+          "track": "older",
+          "hold_value_end": false
+        },
+        {
+          "type": "receive",
+          "track": "newer",
+          "hold_value_end": false
+        },
+        {
+          "type": "icy",
+          "text": "Miles Davis - So What",
+          "title_alone": null,
+          "segment_frame": null
+        },
+        {
+          "type": "relay_track"
+        }
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        "newer"
+      ]
+    },
+    {
+      "name": "A clear of the states keeps the ICY track",
+      "owner": "Rainbrook ADR 0011",
+      "source": "IcySyncTests.testClearStatesGivesNilRelayTrackAndKeepsIcyTrack",
+      "tracks": {
+        "so_what": {
+          "artist": "Miles Davis",
+          "title": "So What",
+          "artwork": null
+        }
+      },
+      "steps": [
+        {
+          "type": "receive",
+          "track": "so_what",
+          "hold_value_end": false
+        },
+        {
+          "type": "icy",
+          "text": "Miles Davis - So What",
+          "title_alone": null,
+          "segment_frame": null
+        },
+        {
+          "type": "relay_track"
+        },
+        {
+          "type": "clear"
+        },
+        {
+          "type": "relay_track"
+        },
+        {
+          "type": "icy_track"
+        }
+      ],
+      "expected": [
+        null,
+        null,
+        "so_what",
+        null,
+        null,
+        {
+          "artist": "Miles Davis",
+          "title": "So What"
+        }
+      ]
+    },
+    {
+      "name": "The lines are the lines of the selection",
+      "owner": "Rainbrook ADR 0011",
+      "source": "IcySyncTests.testLinesMatchesTrackLinesSelectOfTheCurrentSelection",
+      "tracks": {
+        "so_what": {
+          "artist": "Miles Davis",
+          "title": "So What",
+          "artwork": null
+        }
+      },
+      "steps": [
+        {
+          "type": "receive",
+          "track": "so_what",
+          "hold_value_end": false
+        },
+        {
+          "type": "icy",
+          "text": "Miles Davis - So What",
+          "title_alone": null,
+          "segment_frame": null
+        },
+        {
+          "type": "lines"
+        }
+      ],
+      "expected": [
+        null,
+        null,
+        {
+          "title": "So What",
+          "artist": "Miles Davis",
+          "artwork": null,
+          "album": null,
+          "date": null
+        }
+      ]
+    },
+    {
+      "name": "A reset of the ICY session clears the selection",
+      "owner": "Rainbrook ADR 0011",
+      "source": "IcySyncTests.testResetIcyClearsHasIcyAndTheRelayTrack",
+      "tracks": {
+        "so_what": {
+          "artist": "Miles Davis",
+          "title": "So What",
+          "artwork": null
+        }
+      },
+      "steps": [
+        {
+          "type": "receive",
+          "track": "so_what",
+          "hold_value_end": false
+        },
+        {
+          "type": "icy",
+          "text": "Miles Davis - So What",
+          "title_alone": null,
+          "segment_frame": null
+        },
+        {
+          "type": "relay_track"
+        },
+        {
+          "type": "reset"
+        },
+        {
+          "type": "has_icy"
+        },
+        {
+          "type": "relay_track"
+        },
+        {
+          "type": "icy_track"
+        }
+      ],
+      "expected": [
+        null,
+        null,
+        "so_what",
+        null,
+        false,
+        null,
+        null
+      ]
+    },
+    {
+      "name": "After a reset, a matching ICY text selects the kept state",
+      "owner": "Rainbrook ADR 0011",
+      "source": "IcySyncTests.testResetIcyThenAMatchingIcyTextSelectsTheKeptState",
+      "tracks": {
+        "so_what": {
+          "artist": "Miles Davis",
+          "title": "So What",
+          "artwork": null
+        }
+      },
+      "steps": [
+        {
+          "type": "receive",
+          "track": "so_what",
+          "hold_value_end": false
+        },
+        {
+          "type": "icy",
+          "text": "Miles Davis - So What",
+          "title_alone": null,
+          "segment_frame": null
+        },
+        {
+          "type": "reset"
+        },
+        {
+          "type": "icy",
+          "text": "Miles Davis - So What",
+          "title_alone": null,
+          "segment_frame": null
+        },
+        {
+          "type": "has_icy"
+        },
+        {
+          "type": "relay_track"
+        }
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        true,
+        "so_what"
+      ]
+    },
+    {
+      "name": "Three chapter states with one song line select the newest",
+      "owner": "Rainbrook ADR 0024",
+      "source": "IcySyncTests.testThreeChapterStatesWithOneSongLineSelectTheNewest",
+      "tracks": {
+        "c1": {
+          "artist": "Chapter Artist 1",
+          "title": "Chapter Song 1",
+          "artwork": null,
+          "value": {
+            "eventGuid": "event",
+            "blockGuid": "block-1"
+          },
+          "songLine": "Show Host - Episode 12"
+        },
+        "c2": {
+          "artist": "Chapter Artist 2",
+          "title": "Chapter Song 2",
+          "artwork": null,
+          "value": {
+            "eventGuid": "event",
+            "blockGuid": "block-2"
+          },
+          "songLine": "Show Host - Episode 12"
+        },
+        "c3": {
+          "artist": "Chapter Artist 3",
+          "title": "Chapter Song 3",
+          "artwork": null,
+          "value": {
+            "eventGuid": "event",
+            "blockGuid": "block-3"
+          },
+          "songLine": "Show Host - Episode 12"
+        }
+      },
+      "steps": [
+        {
+          "type": "icy",
+          "text": "Show Host - Episode 12",
+          "title_alone": null,
+          "segment_frame": null
+        },
+        {
+          "type": "receive",
+          "track": "c1",
+          "hold_value_end": false
+        },
+        {
+          "type": "relay_track"
+        },
+        {
+          "type": "receive",
+          "track": "c2",
+          "hold_value_end": false
+        },
+        {
+          "type": "relay_track"
+        },
+        {
+          "type": "receive",
+          "track": "c3",
+          "hold_value_end": false
+        },
+        {
+          "type": "relay_track"
+        },
+        {
+          "type": "lines"
+        }
+      ],
+      "expected": [
+        null,
+        null,
+        "c1",
+        null,
+        "c2",
+        null,
+        "c3",
+        {
+          "title": "Chapter Song 3",
+          "artist": "Chapter Artist 3",
+          "artwork": null,
+          "album": null,
+          "date": null
+        }
+      ]
+    },
+    {
+      "name": "Chapter states before the ICY text wait, and the newest shows",
+      "owner": "Rainbrook ADR 0024",
+      "source": "IcySyncTests.testChapterStatesBeforeTheIcyTextWaitAndTheNewestShows",
+      "tracks": {
+        "c1": {
+          "artist": "Chapter Artist 1",
+          "title": "Chapter Song 1",
+          "artwork": null,
+          "value": {
+            "eventGuid": "event",
+            "blockGuid": "block-1"
+          },
+          "songLine": "Show Host - Episode 12"
+        },
+        "c2": {
+          "artist": "Chapter Artist 2",
+          "title": "Chapter Song 2",
+          "artwork": null,
+          "value": {
+            "eventGuid": "event",
+            "blockGuid": "block-2"
+          },
+          "songLine": "Show Host - Episode 12"
+        },
+        "c3": {
+          "artist": "Chapter Artist 3",
+          "title": "Chapter Song 3",
+          "artwork": null,
+          "value": {
+            "eventGuid": "event",
+            "blockGuid": "block-3"
+          },
+          "songLine": "Show Host - Episode 12"
+        }
+      },
+      "steps": [
+        {
+          "type": "receive",
+          "track": "c1",
+          "hold_value_end": false
+        },
+        {
+          "type": "receive",
+          "track": "c2",
+          "hold_value_end": false
+        },
+        {
+          "type": "receive",
+          "track": "c3",
+          "hold_value_end": false
+        },
+        {
+          "type": "relay_track"
+        },
+        {
+          "type": "icy",
+          "text": "show host - episode 12",
+          "title_alone": null,
+          "segment_frame": null
+        },
+        {
+          "type": "relay_track"
+        }
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        "c3"
+      ]
+    },
+    {
+      "name": "A state with a song line does not match by artist and title",
+      "owner": "Rainbrook ADR 0024",
+      "source": "IcySyncTests.testStateWithSongLineDoesNotMatchByArtistAndTitle",
+      "tracks": {
+        "c1": {
+          "artist": "Chapter Artist 1",
+          "title": "Chapter Song 1",
+          "artwork": null,
+          "value": {
+            "eventGuid": "event",
+            "blockGuid": "block-1"
+          },
+          "songLine": "Show Host - Episode 12"
+        }
+      },
+      "steps": [
+        {
+          "type": "receive",
+          "track": "c1",
+          "hold_value_end": false
+        },
+        {
+          "type": "icy",
+          "text": "Chapter Artist 1 - Chapter Song 1",
+          "title_alone": null,
+          "segment_frame": null
+        },
+        {
+          "type": "relay_track"
+        }
+      ],
+      "expected": [
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "name": "A state with no song line matches by artist and title",
+      "owner": "Rainbrook ADR 0024",
+      "source": "IcySyncTests.testStateWithoutSongLineStillMatchesByArtistAndTitle",
+      "tracks": {
+        "plain": {
+          "artist": "Miles Davis",
+          "title": "So What",
+          "artwork": null
+        },
+        "c1": {
+          "artist": "Chapter Artist 1",
+          "title": "Chapter Song 1",
+          "artwork": null,
+          "value": {
+            "eventGuid": "event",
+            "blockGuid": "block-1"
+          },
+          "songLine": "Show Host - Episode 12"
+        }
+      },
+      "steps": [
+        {
+          "type": "receive",
+          "track": "plain",
+          "hold_value_end": false
+        },
+        {
+          "type": "receive",
+          "track": "c1",
+          "hold_value_end": false
+        },
+        {
+          "type": "icy",
+          "text": "Miles Davis - So What",
+          "title_alone": null,
+          "segment_frame": null
+        },
+        {
+          "type": "relay_track"
+        }
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        "plain"
+      ]
+    },
+    {
+      "name": "The joined ID3 text matches the song line key",
+      "owner": "Rainbrook ADR 0025",
+      "source": "IcyTitleTests.testTextJoinMatchesTheSongLineKey",
+      "tracks": {
+        "t": {
+          "artist": "Rock'n'Roll Breakheart",
+          "title": "Games",
+          "artwork": null,
+          "songLine": "Rock'n'Roll Breakheart - Games"
+        }
+      },
+      "steps": [
+        {
+          "type": "receive",
+          "track": "t",
+          "hold_value_end": false
+        },
+        {
+          "type": "icy",
+          "text": "Rock'n'Roll Breakheart - Games",
+          "title_alone": null,
+          "segment_frame": null
+        },
+        {
+          "type": "relay_track"
+        }
+      ],
+      "expected": [
+        null,
+        null,
+        "t"
+      ]
+    },
+    {
+      "name": "The title alone matches when the joined text does not",
+      "owner": "Rainbrook ADR 0027",
+      "source": "IcyTitleAloneTests.testTitleAloneMatchesWhenTheJoinedTextDoesNot",
+      "tracks": {
+        "malachi": {
+          "artist": "Malachi",
+          "title": "Working Man",
+          "artwork": null
+        }
+      },
+      "steps": [
+        {
+          "type": "receive",
+          "track": "malachi",
+          "hold_value_end": false
+        },
+        {
+          "type": "icy",
+          "text": "Behind The Sch3m3s - Malachi - Working Man",
+          "title_alone": "Malachi - Working Man",
+          "segment_frame": null
+        },
+        {
+          "type": "relay_track"
+        }
+      ],
+      "expected": [
+        null,
+        null,
+        "malachi"
+      ]
+    },
+    {
+      "name": "The joined match wins when both match",
+      "owner": "Rainbrook ADR 0027",
+      "source": "IcyTitleAloneTests.testJoinedMatchWinsWhenBothMatch",
+      "tracks": {
+        "joined": {
+          "artist": "Behind The Sch3m3s",
+          "title": "Working Man",
+          "artwork": null,
+          "songLine": "Behind The Sch3m3s - Malachi - Working Man"
+        },
+        "malachi": {
+          "artist": "Malachi",
+          "title": "Working Man",
+          "artwork": null
+        }
+      },
+      "steps": [
+        {
+          "type": "receive",
+          "track": "joined",
+          "hold_value_end": false
+        },
+        {
+          "type": "receive",
+          "track": "malachi",
+          "hold_value_end": false
+        },
+        {
+          "type": "icy",
+          "text": "Behind The Sch3m3s - Malachi - Working Man",
+          "title_alone": "Malachi - Working Man",
+          "segment_frame": null
+        },
+        {
+          "type": "relay_track"
+        }
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        "joined"
+      ]
+    },
+    {
+      "name": "No match when neither text matches",
+      "owner": "Rainbrook ADR 0027",
+      "source": "IcyTitleAloneTests.testNoMatchWhenNeitherMatches",
+      "tracks": {
+        "rods": {
+          "artist": "12 Rods",
+          "title": "Red",
+          "artwork": null
+        }
+      },
+      "steps": [
+        {
+          "type": "receive",
+          "track": "rods",
+          "hold_value_end": false
+        },
+        {
+          "type": "icy",
+          "text": "Behind The Sch3m3s - Malachi - Working Man",
+          "title_alone": "Malachi - Working Man",
+          "segment_frame": null
+        },
+        {
+          "type": "relay_track"
+        },
+        {
+          "type": "has_icy"
+        }
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        true
+      ]
+    },
+    {
+      "name": "A new ICY text with no title alone drops the old title alone",
+      "owner": "Rainbrook ADR 0027",
+      "source": "IcyTitleAloneTests.testANewIcyTextWithNoTitleAloneDropsTheOldTitleAlone",
+      "tracks": {
+        "malachi": {
+          "artist": "Malachi",
+          "title": "Working Man",
+          "artwork": null
+        }
+      },
+      "steps": [
+        {
+          "type": "receive",
+          "track": "malachi",
+          "hold_value_end": false
+        },
+        {
+          "type": "icy",
+          "text": "Behind The Sch3m3s - Malachi - Working Man",
+          "title_alone": "Malachi - Working Man",
+          "segment_frame": null
+        },
+        {
+          "type": "icy",
+          "text": "Other Show - Other Song",
+          "title_alone": null,
+          "segment_frame": null
+        },
+        {
+          "type": "relay_track"
+        }
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "name": "A reset drops the title alone",
+      "owner": "Rainbrook ADR 0027",
+      "source": "IcyTitleAloneTests.testResetIcyDropsTheTitleAlone",
+      "tracks": {
+        "malachi": {
+          "artist": "Malachi",
+          "title": "Working Man",
+          "artwork": null
+        }
+      },
+      "steps": [
+        {
+          "type": "receive",
+          "track": "malachi",
+          "hold_value_end": false
+        },
+        {
+          "type": "icy",
+          "text": "Behind The Sch3m3s - Malachi - Working Man",
+          "title_alone": "Malachi - Working Man",
+          "segment_frame": null
+        },
+        {
+          "type": "reset"
+        },
+        {
+          "type": "relay_track"
+        },
+        {
+          "type": "icy",
+          "text": "Behind The Sch3m3s - Malachi - Working Man",
+          "title_alone": null,
+          "segment_frame": null
+        },
+        {
+          "type": "relay_track"
+        }
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "name": "States with different play IDs and one song line stay in the list",
+      "owner": "Rainbrook ADR 0030",
+      "source": "IcySyncSegmentFrameTests.testStatesWithDifferentPlayIdsAndOneSongLineStayInTheList",
+      "tracks": {
+        "first": {
+          "artist": "Artist One",
+          "title": "One",
+          "artwork": null,
+          "songLine": "Show Host - Episode 12",
+          "playId": "ls-1-3"
+        },
+        "second": {
+          "artist": "Artist Two",
+          "title": "Two",
+          "artwork": null,
+          "songLine": "Show Host - Episode 12",
+          "playId": "ls-1-3-30665"
+        }
+      },
+      "steps": [
+        {
+          "type": "receive",
+          "track": "first",
+          "hold_value_end": false
+        },
+        {
+          "type": "receive",
+          "track": "second",
+          "hold_value_end": false
+        },
+        {
+          "type": "icy",
+          "text": "Show Host - Episode 12",
+          "title_alone": null,
+          "segment_frame": {
+            "play_id": "ls-1-3"
+          }
+        },
+        {
+          "type": "relay_track"
+        },
+        {
+          "type": "icy",
+          "text": "Show Host - Episode 12",
+          "title_alone": null,
+          "segment_frame": {
+            "play_id": "ls-1-3-30665"
+          }
+        },
+        {
+          "type": "relay_track"
+        }
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        "first",
+        null,
+        "second"
+      ]
+    },
+    {
+      "name": "A state with an equal play ID replaces the older state",
+      "owner": "Rainbrook ADR 0030",
+      "source": "IcySyncSegmentFrameTests.testAStateWithAnEqualPlayIdReplacesTheOlderState",
+      "tracks": {
+        "without_value": {
+          "artist": "Artist One",
+          "title": "One",
+          "artwork": null,
+          "songLine": "Show Host - Episode 12",
+          "playId": "ls-1-3"
+        },
+        "with_value": {
+          "artist": "Artist One",
+          "title": "One",
+          "artwork": null,
+          "value": {
+            "eventGuid": "event",
+            "blockGuid": "block-1"
+          },
+          "songLine": "Show Host - Episode 12",
+          "playId": "ls-1-3"
+        }
+      },
+      "steps": [
+        {
+          "type": "receive",
+          "track": "without_value",
+          "hold_value_end": false
+        },
+        {
+          "type": "icy",
+          "text": "Show Host - Episode 12",
+          "title_alone": null,
+          "segment_frame": {
+            "play_id": "ls-1-3"
+          }
+        },
+        {
+          "type": "relay_track"
+        },
+        {
+          "type": "receive",
+          "track": "with_value",
+          "hold_value_end": false
+        },
+        {
+          "type": "relay_track"
+        }
+      ],
+      "expected": [
+        null,
+        null,
+        "without_value",
+        null,
+        "with_value"
+      ]
+    },
+    {
+      "name": "An early chapter state waits for its frame",
+      "owner": "Rainbrook ADR 0030",
+      "source": "IcySyncSegmentFrameTests.testAnEarlyChapterStateWaitsForItsFrame",
+      "tracks": {
+        "first": {
+          "artist": "Artist One",
+          "title": "One",
+          "artwork": null,
+          "songLine": "Show Host - Episode 12",
+          "playId": "ls-1-3"
+        },
+        "second": {
+          "artist": "Artist Two",
+          "title": "Two",
+          "artwork": null,
+          "songLine": "Show Host - Episode 12",
+          "playId": "ls-1-3-30665"
+        }
+      },
+      "steps": [
+        {
+          "type": "receive",
+          "track": "first",
+          "hold_value_end": false
+        },
+        {
+          "type": "icy",
+          "text": "Show Host - Episode 12",
+          "title_alone": null,
+          "segment_frame": {
+            "play_id": "ls-1-3"
+          }
+        },
+        {
+          "type": "relay_track"
+        },
+        {
+          "type": "receive",
+          "track": "second",
+          "hold_value_end": false
+        },
+        {
+          "type": "relay_track"
+        },
+        {
+          "type": "icy",
+          "text": "Show Host - Episode 12",
+          "title_alone": null,
+          "segment_frame": {
+            "play_id": "ls-1-3"
+          }
+        },
+        {
+          "type": "relay_track"
+        },
+        {
+          "type": "icy",
+          "text": "Show Host - Episode 12",
+          "title_alone": null,
+          "segment_frame": {
+            "play_id": "ls-1-3-30665"
+          }
+        },
+        {
+          "type": "relay_track"
+        }
+      ],
+      "expected": [
+        null,
+        null,
+        "first",
+        null,
+        "first",
+        null,
+        "first",
+        null,
+        "second"
+      ]
+    },
+    {
+      "name": "A frame that names no held state keeps the released state",
+      "owner": "Rainbrook ADR 0030",
+      "source": "IcySyncSegmentFrameTests.testAFrameThatNamesNoHeldStateKeepsTheReleasedState",
+      "tracks": {
+        "first": {
+          "artist": "Artist One",
+          "title": "One",
+          "artwork": null,
+          "songLine": "Show Host - Episode 12",
+          "playId": "ls-1-3"
+        }
+      },
+      "steps": [
+        {
+          "type": "receive",
+          "track": "first",
+          "hold_value_end": false
+        },
+        {
+          "type": "icy",
+          "text": "Show Host - Episode 12",
+          "title_alone": null,
+          "segment_frame": {
+            "play_id": "ls-1-3"
+          }
+        },
+        {
+          "type": "icy",
+          "text": "Show Host - Episode 12",
+          "title_alone": null,
+          "segment_frame": {
+            "play_id": "ls-1-3-30665"
+          }
+        },
+        {
+          "type": "relay_track"
+        }
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        "first"
+      ]
+    },
+    {
+      "name": "A state that arrives after its frame shows when it arrives",
+      "owner": "Rainbrook ADR 0030",
+      "source": "IcySyncSegmentFrameTests.testAStateThatArrivesAfterItsFrameIsReleasedWhenItArrives",
+      "tracks": {
+        "first": {
+          "artist": "Artist One",
+          "title": "One",
+          "artwork": null,
+          "songLine": "Show Host - Episode 12",
+          "playId": "ls-1-3"
+        },
+        "second": {
+          "artist": "Artist Two",
+          "title": "Two",
+          "artwork": null,
+          "songLine": "Show Host - Episode 12",
+          "playId": "ls-1-3-30665"
+        }
+      },
+      "steps": [
+        {
+          "type": "receive",
+          "track": "first",
+          "hold_value_end": false
+        },
+        {
+          "type": "icy",
+          "text": "Show Host - Episode 12",
+          "title_alone": null,
+          "segment_frame": {
+            "play_id": "ls-1-3"
+          }
+        },
+        {
+          "type": "icy",
+          "text": "Show Host - Episode 12",
+          "title_alone": null,
+          "segment_frame": {
+            "play_id": "ls-1-3-30665"
+          }
+        },
+        {
+          "type": "receive",
+          "track": "second",
+          "hold_value_end": false
+        },
+        {
+          "type": "relay_track"
+        }
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        "second"
+      ]
+    },
+    {
+      "name": "A frame of a new track with no held state gives no relay track",
+      "owner": "Rainbrook ADR 0030",
+      "source": "IcySyncSegmentFrameTests.testAFrameOfANewTrackWithNoHeldStateGivesNoRelayTrack",
+      "tracks": {
+        "first": {
+          "artist": "Artist One",
+          "title": "One",
+          "artwork": null,
+          "songLine": "Show Host - Episode 12",
+          "playId": "ls-1-3"
+        }
+      },
+      "steps": [
+        {
+          "type": "receive",
+          "track": "first",
+          "hold_value_end": false
+        },
+        {
+          "type": "icy",
+          "text": "Show Host - Episode 12",
+          "title_alone": null,
+          "segment_frame": {
+            "play_id": "ls-1-3"
+          }
+        },
+        {
+          "type": "icy",
+          "text": "Other Artist - Other Song",
+          "title_alone": null,
+          "segment_frame": {
+            "play_id": "ls-2-4"
+          }
+        },
+        {
+          "type": "relay_track"
+        },
+        {
+          "type": "icy_track"
+        }
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        {
+          "artist": "Other Artist",
+          "title": "Other Song"
+        }
+      ]
+    },
+    {
+      "name": "A frame with no held state does not select a state with a different play ID",
+      "owner": "Rainbrook ADR 0030",
+      "source": "IcySyncSegmentFrameTests.testAFrameWithNoHeldStateDoesNotSelectAStateWithADifferentPlayId",
+      "tracks": {
+        "second": {
+          "artist": "Artist Two",
+          "title": "Two",
+          "artwork": null,
+          "songLine": "Show Host - Episode 12",
+          "playId": "ls-1-3-30665"
+        }
+      },
+      "steps": [
+        {
+          "type": "receive",
+          "track": "second",
+          "hold_value_end": false
+        },
+        {
+          "type": "icy",
+          "text": "Show Host - Episode 12",
+          "title_alone": null,
+          "segment_frame": {
+            "play_id": "ls-1-3"
+          }
+        },
+        {
+          "type": "relay_track"
+        }
+      ],
+      "expected": [
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "name": "A frame with no held state uses the ICY rule for the states with no play ID",
+      "owner": "Rainbrook ADR 0030",
+      "source": "IcySyncSegmentFrameTests.testAFrameWithNoHeldStateUsesTheIcyRuleForStatesWithNoPlayId",
+      "tracks": {
+        "older": {
+          "artist": "Artist One",
+          "title": "One",
+          "artwork": null,
+          "songLine": "Show Host - Episode 12"
+        },
+        "newer": {
+          "artist": "Artist Two",
+          "title": "Two",
+          "artwork": null,
+          "songLine": "Show Host - Episode 12"
+        }
+      },
+      "steps": [
+        {
+          "type": "receive",
+          "track": "older",
+          "hold_value_end": false
+        },
+        {
+          "type": "receive",
+          "track": "newer",
+          "hold_value_end": false
+        },
+        {
+          "type": "icy",
+          "text": "Show Host - Episode 12",
+          "title_alone": null,
+          "segment_frame": {
+            "play_id": "ls-1-3"
+          }
+        },
+        {
+          "type": "relay_track"
+        }
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        "newer"
+      ]
+    },
+    {
+      "name": "A frame with a null play ID uses the ICY rule",
+      "owner": "Rainbrook ADR 0030",
+      "source": "IcySyncSegmentFrameTests.testAFrameWithANullPlayIdUsesTheIcyRule",
+      "tracks": {
+        "first": {
+          "artist": "Artist One",
+          "title": "One",
+          "artwork": null,
+          "songLine": "Show Host - Episode 12",
+          "playId": "ls-1-3"
+        },
+        "second": {
+          "artist": "Artist Two",
+          "title": "Two",
+          "artwork": null,
+          "songLine": "Show Host - Episode 12",
+          "playId": "ls-1-3-30665"
+        }
+      },
+      "steps": [
+        {
+          "type": "receive",
+          "track": "first",
+          "hold_value_end": false
+        },
+        {
+          "type": "receive",
+          "track": "second",
+          "hold_value_end": false
+        },
+        {
+          "type": "icy",
+          "text": "Show Host - Episode 12",
+          "title_alone": null,
+          "segment_frame": {
+            "play_id": null
+          }
+        },
+        {
+          "type": "relay_track"
+        }
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        "second"
+      ]
+    },
+    {
+      "name": "A group with no frame before the first frame uses the ICY rule",
+      "owner": "Rainbrook ADR 0030",
+      "source": "IcySyncSegmentFrameTests.testAGroupWithNoFrameBeforeTheFirstFrameUsesTheIcyRule",
+      "tracks": {
+        "first": {
+          "artist": "Artist One",
+          "title": "One",
+          "artwork": null,
+          "songLine": "Show Host - Episode 12",
+          "playId": "ls-1-3"
+        },
+        "second": {
+          "artist": "Artist Two",
+          "title": "Two",
+          "artwork": null,
+          "songLine": "Show Host - Episode 12",
+          "playId": "ls-1-3-30665"
+        }
+      },
+      "steps": [
+        {
+          "type": "receive",
+          "track": "first",
+          "hold_value_end": false
+        },
+        {
+          "type": "receive",
+          "track": "second",
+          "hold_value_end": false
+        },
+        {
+          "type": "icy",
+          "text": "Show Host - Episode 12",
+          "title_alone": null,
+          "segment_frame": null
+        },
+        {
+          "type": "relay_track"
+        }
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        "second"
+      ]
+    },
+    {
+      "name": "A group with no frame after a frame keeps the released state",
+      "owner": "Rainbrook ADR 0030",
+      "source": "IcySyncSegmentFrameTests.testAGroupWithNoFrameAfterAFrameKeepsTheReleasedState",
+      "tracks": {
+        "first": {
+          "artist": "Artist One",
+          "title": "One",
+          "artwork": null,
+          "songLine": "Show Host - Episode 12",
+          "playId": "ls-1-3"
+        },
+        "second": {
+          "artist": "Artist Two",
+          "title": "Two",
+          "artwork": null,
+          "songLine": "Show Host - Episode 12",
+          "playId": "ls-1-3-30665"
+        }
+      },
+      "steps": [
+        {
+          "type": "receive",
+          "track": "first",
+          "hold_value_end": false
+        },
+        {
+          "type": "receive",
+          "track": "second",
+          "hold_value_end": false
+        },
+        {
+          "type": "icy",
+          "text": "Show Host - Episode 12",
+          "title_alone": null,
+          "segment_frame": {
+            "play_id": "ls-1-3"
+          }
+        },
+        {
+          "type": "relay_track"
+        },
+        {
+          "type": "icy",
+          "text": "Show Host - Episode 12",
+          "title_alone": null,
+          "segment_frame": null
+        },
+        {
+          "type": "relay_track"
+        }
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        "first",
+        null,
+        "first"
+      ]
+    },
+    {
+      "name": "The short segment at a track start selects no later chapter state",
+      "owner": "Rainbrook ADR 0030",
+      "source": "IcySyncSegmentFrameTests.testTheShortSegmentAtATrackStartSelectsNoLaterChapterState",
+      "tracks": {
+        "song": {
+          "artist": "A",
+          "title": "Song",
+          "artwork": null,
+          "songLine": "A - Song",
+          "playId": "ls-1-2"
+        },
+        "first": {
+          "artist": "Artist One",
+          "title": "One",
+          "artwork": null,
+          "value": {
+            "eventGuid": "event",
+            "blockGuid": "block-1"
+          },
+          "songLine": "Show Host - Episode 12",
+          "playId": "ls-5-3"
+        },
+        "second": {
+          "artist": "Artist Two",
+          "title": "Two",
+          "artwork": null,
+          "value": {
+            "eventGuid": "event",
+            "blockGuid": "block-2"
+          },
+          "songLine": "Show Host - Episode 12",
+          "playId": "ls-5-3-30665"
+        }
+      },
+      "steps": [
+        {
+          "type": "receive",
+          "track": "song",
+          "hold_value_end": false
+        },
+        {
+          "type": "icy",
+          "text": "A - Song",
+          "title_alone": null,
+          "segment_frame": {
+            "play_id": "ls-1-2"
+          }
+        },
+        {
+          "type": "relay_track"
+        },
+        {
+          "type": "receive",
+          "track": "first",
+          "hold_value_end": false
+        },
+        {
+          "type": "receive",
+          "track": "second",
+          "hold_value_end": false
+        },
+        {
+          "type": "icy",
+          "text": "Show Host - Episode 12",
+          "title_alone": null,
+          "segment_frame": null
+        },
+        {
+          "type": "relay_track"
+        },
+        {
+          "type": "icy",
+          "text": "Show Host - Episode 12",
+          "title_alone": null,
+          "segment_frame": {
+            "play_id": "ls-5-3"
+          }
+        },
+        {
+          "type": "relay_track"
+        }
+      ],
+      "expected": [
+        null,
+        null,
+        "song",
+        null,
+        null,
+        null,
+        null,
+        null,
+        "first"
+      ]
+    },
+    {
+      "name": "A state with no value sent again does not hold the value end again",
+      "owner": "Rainbrook ADR 0028",
+      "source": "IcySyncSegmentFrameTests.testAStateWithNoValueSentAgainDoesNotHoldTheValueEndAgain",
+      "tracks": {
+        "valued": {
+          "artist": "Artist One",
+          "title": "One",
+          "artwork": null,
+          "value": {
+            "eventGuid": "event",
+            "blockGuid": "block-1"
+          },
+          "songLine": "Show Host - Episode 12",
+          "playId": "ls-1-3"
+        },
+        "jingle": {
+          "artist": "Artist One",
+          "title": "One",
+          "artwork": null,
+          "songLine": "Show Host - Episode 12"
+        }
+      },
+      "steps": [
+        {
+          "type": "receive",
+          "track": "valued",
+          "hold_value_end": false
+        },
+        {
+          "type": "icy",
+          "text": "Show Host - Episode 12",
+          "title_alone": null,
+          "segment_frame": {
+            "play_id": "ls-1-3"
+          }
+        },
+        {
+          "type": "receive",
+          "track": "jingle",
+          "hold_value_end": true
+        },
+        {
+          "type": "receive",
+          "track": "jingle",
+          "hold_value_end": true
+        },
+        {
+          "type": "release",
+          "hold": 0
+        }
+      ],
+      "expected": [
+        null,
+        null,
+        {
+          "held": "show host - episode 12"
+        },
+        null,
+        true
+      ]
+    },
+    {
+      "name": "A frame uses the title alone match for the released state",
+      "owner": "Rainbrook ADR 0030",
+      "source": "IcySyncSegmentFrameTests.testAFrameUsesTheTitleAloneMatchForTheReleasedState",
+      "tracks": {
+        "t": {
+          "artist": "Malachi",
+          "title": "Working Man",
+          "artwork": null,
+          "songLine": "Malachi - Working Man",
+          "playId": "ls-1-3"
+        }
+      },
+      "steps": [
+        {
+          "type": "receive",
+          "track": "t",
+          "hold_value_end": false
+        },
+        {
+          "type": "icy",
+          "text": "Behind The Sch3m3s - Malachi - Working Man",
+          "title_alone": "Malachi - Working Man",
+          "segment_frame": {
+            "play_id": "ls-1-3"
+          }
+        },
+        {
+          "type": "relay_track"
+        },
+        {
+          "type": "icy",
+          "text": "Behind The Sch3m3s - Malachi - Working Man",
+          "title_alone": "Malachi - Working Man",
+          "segment_frame": {
+            "play_id": "ls-1-3-5000"
+          }
+        },
+        {
+          "type": "relay_track"
+        }
+      ],
+      "expected": [
+        null,
+        null,
+        "t",
+        null,
+        "t"
+      ]
+    },
+    {
+      "name": "A clear of the states gives no relay track with a frame",
+      "owner": "Rainbrook ADR 0030",
+      "source": "IcySyncSegmentFrameTests.testClearStatesGivesNoRelayTrackWithAFrame",
+      "tracks": {
+        "first": {
+          "artist": "Artist One",
+          "title": "One",
+          "artwork": null,
+          "songLine": "Show Host - Episode 12",
+          "playId": "ls-1-3"
+        }
+      },
+      "steps": [
+        {
+          "type": "receive",
+          "track": "first",
+          "hold_value_end": false
+        },
+        {
+          "type": "icy",
+          "text": "Show Host - Episode 12",
+          "title_alone": null,
+          "segment_frame": {
+            "play_id": "ls-1-3"
+          }
+        },
+        {
+          "type": "clear"
+        },
+        {
+          "type": "relay_track"
+        }
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "name": "A reset clears the frame",
+      "owner": "Rainbrook ADR 0030",
+      "source": "IcySyncSegmentFrameTests.testResetIcyClearsTheFrame",
+      "tracks": {
+        "first": {
+          "artist": "Artist One",
+          "title": "One",
+          "artwork": null,
+          "songLine": "Show Host - Episode 12",
+          "playId": "ls-1-3"
+        },
+        "second": {
+          "artist": "Artist Two",
+          "title": "Two",
+          "artwork": null,
+          "songLine": "Show Host - Episode 12",
+          "playId": "ls-1-3-30665"
+        }
+      },
+      "steps": [
+        {
+          "type": "receive",
+          "track": "first",
+          "hold_value_end": false
+        },
+        {
+          "type": "receive",
+          "track": "second",
+          "hold_value_end": false
+        },
+        {
+          "type": "icy",
+          "text": "Show Host - Episode 12",
+          "title_alone": null,
+          "segment_frame": {
+            "play_id": "ls-1-3"
+          }
+        },
+        {
+          "type": "reset"
+        },
+        {
+          "type": "icy",
+          "text": "Show Host - Episode 12",
+          "title_alone": null,
+          "segment_frame": null
+        },
+        {
+          "type": "relay_track"
+        }
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        "second"
+      ]
+    },
+    {
+      "name": "An empty ICY text during a jingle shows the station title",
+      "owner": "Rainbrook ADR 0028",
+      "source": "StationIdentityTests.testAnEmptyIcyTextDuringAJingleShowsTheStationTitle",
+      "tracks": {
+        "t": {
+          "artist": "Skatenigs",
+          "title": "PTSTD",
+          "artwork": null
+        }
+      },
+      "steps": [
+        {
+          "type": "receive",
+          "track": "t",
+          "hold_value_end": false
+        },
+        {
+          "type": "icy",
+          "text": "Skatenigs - PTSTD",
+          "title_alone": null,
+          "segment_frame": null
+        },
+        {
+          "type": "icy",
+          "text": "",
+          "title_alone": null,
+          "segment_frame": null
+        },
+        {
+          "type": "receive",
+          "track": null,
+          "hold_value_end": false
+        },
+        {
+          "type": "station_lines",
+          "station": {
+            "title": "HeyCitizen Test Stream",
+            "image": "https://music.cancelbandcamp.com/TestAlbum/test/Gigachad-Transparent-small.png"
+          },
+          "value_ended": false
+        }
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        {
+          "title": "HeyCitizen Test Stream",
+          "artist": null,
+          "artwork": null,
+          "album": null,
+          "date": null
+        }
+      ]
+    },
+    {
+      "name": "A jingle with no title shows the station lines",
+      "owner": "Rainbrook ADR 0028",
+      "source": "StationIdentityTests.testAJingleWithNoTitleShowsTheStationLines",
+      "tracks": {
+        "anni": {
+          "artist": "Anni Powell",
+          "title": "Beyond the Hills",
+          "artwork": {
+            "url": "https://example.org/anni.jpg"
+          },
+          "songLine": "Anni Powell - Beyond the Hills"
+        },
+        "anni_valued": {
+          "artist": "Anni Powell",
+          "title": "Beyond the Hills",
+          "artwork": {
+            "url": "https://example.org/anni.jpg"
+          },
+          "value": {
+            "eventGuid": "event-guid",
+            "blockGuid": "anni-block"
+          },
+          "songLine": "Anni Powell - Beyond the Hills"
+        },
+        "rods": {
+          "artist": "12 Rods",
+          "title": "Red",
+          "artwork": null,
+          "value": {
+            "eventGuid": "event-guid",
+            "blockGuid": "rods-block"
+          },
+          "songLine": "12 Rods - Red"
+        }
+      },
+      "steps": [
+        {
+          "type": "receive",
+          "track": "anni",
+          "hold_value_end": false
+        },
+        {
+          "type": "icy",
+          "text": "Anni Powell - Beyond the Hills",
+          "title_alone": null,
+          "segment_frame": null
+        },
+        {
+          "type": "value_ended",
+          "track": "relay_track"
+        },
+        {
+          "type": "receive",
+          "track": "anni_valued",
+          "hold_value_end": false
+        },
+        {
+          "type": "value_ended",
+          "track": "relay_track"
+        },
+        {
+          "type": "station_lines",
+          "station": {
+            "title": "HeyCitizen Test Stream",
+            "image": "https://music.cancelbandcamp.com/TestAlbum/test/Gigachad-Transparent-small.png"
+          },
+          "value_ended": false
+        },
+        {
+          "type": "receive",
+          "track": "anni",
+          "hold_value_end": false
+        },
+        {
+          "type": "value_ended",
+          "track": "relay_track"
+        },
+        {
+          "type": "station_lines",
+          "station": {
+            "title": "HeyCitizen Test Stream",
+            "image": "https://music.cancelbandcamp.com/TestAlbum/test/Gigachad-Transparent-small.png"
+          },
+          "value_ended": true
+        },
+        {
+          "type": "icy",
+          "text": "12 Rods - Red",
+          "title_alone": null,
+          "segment_frame": null
+        },
+        {
+          "type": "receive",
+          "track": "rods",
+          "hold_value_end": false
+        },
+        {
+          "type": "value_ended",
+          "track": "relay_track"
+        },
+        {
+          "type": "station_lines",
+          "station": {
+            "title": "HeyCitizen Test Stream",
+            "image": "https://music.cancelbandcamp.com/TestAlbum/test/Gigachad-Transparent-small.png"
+          },
+          "value_ended": false
+        }
+      ],
+      "expected": [
+        null,
+        null,
+        false,
+        null,
+        false,
+        {
+          "title": "Beyond the Hills",
+          "artist": "Anni Powell",
+          "artwork": {
+            "url": "https://example.org/anni.jpg"
+          },
+          "album": null,
+          "date": null
+        },
+        null,
+        true,
+        {
+          "title": "HeyCitizen Test Stream",
+          "artist": null,
+          "artwork": null,
+          "album": null,
+          "date": null
+        },
+        null,
+        null,
+        false,
+        {
+          "title": "Red",
+          "artist": "12 Rods",
+          "artwork": null,
+          "album": null,
+          "date": null
+        }
+      ]
+    },
+    {
+      "name": "A value block again ends the jingle state",
+      "owner": "Rainbrook ADR 0028",
+      "source": "StationIdentityTests.testAValueBlockAgainEndsTheJingleState",
+      "tracks": {
+        "anni": {
+          "artist": "Anni Powell",
+          "title": "Beyond the Hills",
+          "artwork": {
+            "url": "https://example.org/anni.jpg"
+          },
+          "songLine": "Anni Powell - Beyond the Hills"
+        },
+        "anni_valued": {
+          "artist": "Anni Powell",
+          "title": "Beyond the Hills",
+          "artwork": {
+            "url": "https://example.org/anni.jpg"
+          },
+          "value": {
+            "eventGuid": "event-guid",
+            "blockGuid": "anni-block"
+          },
+          "songLine": "Anni Powell - Beyond the Hills"
+        },
+        "anni_valued_2": {
+          "artist": "Anni Powell",
+          "title": "Beyond the Hills",
+          "artwork": {
+            "url": "https://example.org/anni.jpg"
+          },
+          "value": {
+            "eventGuid": "event-guid",
+            "blockGuid": "anni-block-2"
+          },
+          "songLine": "Anni Powell - Beyond the Hills"
+        }
+      },
+      "steps": [
+        {
+          "type": "receive",
+          "track": "anni_valued",
+          "hold_value_end": false
+        },
+        {
+          "type": "receive",
+          "track": "anni",
+          "hold_value_end": false
+        },
+        {
+          "type": "value_ended",
+          "track": "anni"
+        },
+        {
+          "type": "value_ended",
+          "track": "anni_valued"
+        },
+        {
+          "type": "receive",
+          "track": "anni_valued_2",
+          "hold_value_end": false
+        },
+        {
+          "type": "value_ended",
+          "track": "anni"
+        },
+        {
+          "type": "receive",
+          "track": "anni",
+          "hold_value_end": false
+        },
+        {
+          "type": "clear"
+        },
+        {
+          "type": "value_ended",
+          "track": "anni"
+        }
+      ],
+      "expected": [
+        null,
+        null,
+        true,
+        false,
+        null,
+        false,
+        null,
+        null,
+        false
+      ]
+    },
+    {
+      "name": "A different ICY text clears the ended value blocks",
+      "owner": "Rainbrook ADR 0028",
+      "source": "StationIdentityTests.testADifferentIcyTextClearsTheEndedValueBlocks",
+      "tracks": {
+        "anni": {
+          "artist": "Anni Powell",
+          "title": "Beyond the Hills",
+          "artwork": {
+            "url": "https://example.org/anni.jpg"
+          },
+          "songLine": "Anni Powell - Beyond the Hills"
+        },
+        "anni_valued": {
+          "artist": "Anni Powell",
+          "title": "Beyond the Hills",
+          "artwork": {
+            "url": "https://example.org/anni.jpg"
+          },
+          "value": {
+            "eventGuid": "event-guid",
+            "blockGuid": "anni-block"
+          },
+          "songLine": "Anni Powell - Beyond the Hills"
+        }
+      },
+      "steps": [
+        {
+          "type": "icy",
+          "text": "Anni Powell - Beyond the Hills",
+          "title_alone": null,
+          "segment_frame": null
+        },
+        {
+          "type": "receive",
+          "track": "anni_valued",
+          "hold_value_end": false
+        },
+        {
+          "type": "receive",
+          "track": "anni",
+          "hold_value_end": false
+        },
+        {
+          "type": "value_ended",
+          "track": "relay_track"
+        },
+        {
+          "type": "icy",
+          "text": "Anni Powell - Beyond the Hills",
+          "title_alone": null,
+          "segment_frame": null
+        },
+        {
+          "type": "value_ended",
+          "track": "relay_track"
+        },
+        {
+          "type": "icy",
+          "text": "12 Rods - Red",
+          "title_alone": null,
+          "segment_frame": null
+        },
+        {
+          "type": "icy",
+          "text": "Anni Powell - Beyond the Hills",
+          "title_alone": null,
+          "segment_frame": null
+        },
+        {
+          "type": "value_ended",
+          "track": "relay_track"
+        }
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        true,
+        null,
+        true,
+        null,
+        null,
+        false
+      ]
+    }
+  ],
+  "keys": [
+    {
+      "name": "The key of a track joins the artist and the title",
+      "owner": "Rainbrook ADR 0011",
+      "source": "IcySyncTests.testKeyOfTrackJoinsArtistAndTitle",
+      "track": {
+        "artist": "Miles Davis",
+        "title": "So What",
+        "artwork": null
+      },
+      "expected": {
+        "key": "miles davis - so what",
+        "identity": "key:miles davis - so what"
+      }
+    },
+    {
+      "name": "The key of a track with a song line is the normalized song line",
+      "owner": "Rainbrook ADR 0024",
+      "source": "IcySyncTests.testKeyOfTrackWithSongLineIsTheNormalizedSongLine",
+      "track": {
+        "artist": "Chapter Artist 1",
+        "title": "Chapter Song 1",
+        "artwork": null,
+        "value": {
+          "eventGuid": "event",
+          "blockGuid": "block-1"
+        },
+        "songLine": "Show Host - Episode 12"
+      },
+      "expected": {
+        "key": "show host - episode 12",
+        "identity": "key:show host - episode 12"
+      }
+    },
+    {
+      "name": "A state with no play ID has the key as its identity",
+      "owner": "Rainbrook ADR 0030",
+      "source": "IcySyncSegmentFrameTests.testAStateWithAPlayIdDoesNotReplaceAStateWithNoPlayIdAndTheSameKey",
+      "track": {
+        "artist": "Artist One",
+        "title": "One",
+        "artwork": null,
+        "songLine": "Show Host - Episode 12"
+      },
+      "expected": {
+        "key": "show host - episode 12",
+        "identity": "key:show host - episode 12"
+      }
+    },
+    {
+      "name": "A state with a play ID has the play ID as its identity",
+      "owner": "Rainbrook ADR 0030",
+      "source": "IcySyncSegmentFrameTests.testAStateWithAPlayIdDoesNotReplaceAStateWithNoPlayIdAndTheSameKey",
+      "track": {
+        "artist": "Artist One",
+        "title": "One",
+        "artwork": null,
+        "songLine": "Show Host - Episode 12",
+        "playId": "ls-1-3"
+      },
+      "expected": {
+        "key": "show host - episode 12",
+        "identity": "playId:ls-1-3"
+      }
+    },
+    {
+      "name": "Two states with no play ID and one key have one identity",
+      "owner": "Rainbrook ADR 0030",
+      "source": "IcySyncSegmentFrameTests.testAStateWithAPlayIdDoesNotReplaceAStateWithNoPlayIdAndTheSameKey",
+      "track": {
+        "artist": "Artist Two",
+        "title": "Two",
+        "artwork": null,
+        "songLine": "Show Host - Episode 12"
+      },
+      "expected": {
+        "key": "show host - episode 12",
+        "identity": "key:show host - episode 12"
+      }
+    }
+  ],
+  "normalize": [
+    {
+      "name": "The normalization trims and changes each run of white space to one space",
+      "owner": "Rainbrook ADR 0011",
+      "source": "IcySyncTests.testNormalizeTrimsCollapsesWhitespaceAppliesNFCAndLowercases",
+      "text": "  Miles   Davis  ",
+      "expected": "miles davis"
+    },
+    {
+      "name": "The normalization applies NFC and lowercases",
+      "owner": "Rainbrook ADR 0011",
+      "source": "IcySyncTests.testNormalizeTrimsCollapsesWhitespaceAppliesNFCAndLowercases",
+      "text": "CAFÉ",
+      "expected": "café"
+    }
+  ],
+  "capacity": [
+    {
+      "name": "The list keeps eight states",
+      "owner": "Rainbrook ADR 0030",
+      "source": "IcySyncTests.testListKeepsEightStatesAndEvictsTheOldest",
+      "expected": 8
+    }
+  ]
+}

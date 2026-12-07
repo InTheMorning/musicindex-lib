@@ -220,16 +220,17 @@ Each binding runs the case files of each subject that it exposes (R-CORE-5 item 
   `search/cases/order-key-vectors.json`. The search run covers the sections of the functions
   that the binding exports. `ffi/tests/swift/publisher/main.swift` runs
   `publisher/cases/publisher-cases.json`. `ffi/tests/swift/relay/main.swift` runs the nine
-  relay case files that the binding exposes. The CI job `ffi-swift` runs the script.
+  relay case files that the binding exposes, and `ffi/tests/swift/stream/main.swift` runs the
+  five case files of `stream/cases/`. The CI job `ffi-swift` runs the script.
 - `wasm/tests/run.sh` builds the WebAssembly binding in `target/wasm-js`.
   `wasm/tests/value_cases.test.mjs` then runs `value/cases/amounts.json`, and
   `wasm/tests/search_cases.test.mjs` runs the `example_cases` of
   `search/cases/query-text-cases.json`, in Node.js 22. The CI job `wasm-js` runs the steps.
   This test needs the `wasm32-unknown-unknown` target and `wasm-bindgen-cli`.
 - `ffi/tests/kotlin/run.sh` compiles the Kotlin binding with `kotlinc` and runs it on the JVM
-  with JNA. `ffi/tests/kotlin/value/ValueCases.kt`, `ffi/tests/kotlin/search/SearchCases.kt`
-  `ffi/tests/kotlin/publisher/PublisherCases.kt` and `ffi/tests/kotlin/relay/RelayCases.kt`
-  run the case files of the Swift test.
+  with JNA. `ffi/tests/kotlin/value/ValueCases.kt`, `ffi/tests/kotlin/search/SearchCases.kt`,
+  `ffi/tests/kotlin/publisher/PublisherCases.kt`, `ffi/tests/kotlin/relay/RelayCases.kt` and
+  `ffi/tests/kotlin/stream/StreamCases.kt` run the case files of the Swift test.
   The script pins the Kotlin compiler, JNA and org.json with their SHA-256 values. It
   downloads them one time into `target/ffi-kotlin-tools`. The CI job `ffi-kotlin` runs it on JDK 17
   ([ffi task 001](docs/tasks/ffi-task-001.md)).
@@ -269,7 +270,29 @@ uses the locale. `musicindex-wasm` does not export the subject
 [relay task 002](docs/tasks/relay-task-002.md),
 [relay task 003](docs/tasks/relay-task-003.md)).
 
-The iOS and Android targets build the crate as a static library with `cargo rustc
+`stream/` holds the crate `musicindex-stream` of musicindex ADR 0117 R-CORE-1. It takes the
+player metadata of Rainbrook. It parses the ICY text and the segment frame, and it selects the
+track lines. It gives the station identity of a dead block, and it has the ICY sync of the relay
+states. It also parses the HLS master and media playlists and gives the HLS window.
+
+The crate uses the display state and the live value payload of `musicindex-relay-client`. The
+rules are in the Rainbrook ADRs that each module names. The crate has no network call, no thread,
+no timer and no async runtime (musicindex ADR 0121 R-IO-1). The five case files in
+`stream/cases/` come from the Swift tests of Rainbrook.
+
+`musicindex-ffi` exports the subject in `ffi/src/stream.rs` for Rainbrook and the Android client
+app. The binding types keep the names of the Rainbrook Core types. `IcySync` and `HlsWindow` are
+objects with the methods of the crate types. The other functions are `icy_title_parse`,
+`icy_title_text`, `icy_title_icy_text`, `segment_frame_parse`, `track_lines_select`,
+`track_lines_now_playing_artist`, `track_lines_with_station`, `track_lines_default_title`,
+`track_lines_default_now_playing_artist`, `station_identity`, `station_identity_artwork`,
+`icy_normalize`, `icy_state_key`, `icy_state_identity`, `icy_sync_capacity`,
+`hls_master_variants`, `hls_select_variant`, `hls_target_duration` and
+`hls_window_back_seconds`. The stream quality and its maximum bandwidth stay in the app.
+`musicindex-wasm` does not export the subject
+([stream task 001](docs/tasks/stream-task-001.md)).
+
+The iOS and Android targets build `musicindex-ffi` as a static library with `cargo rustc
 --crate-type staticlib`. The Android shared library needs the Android NDK.
 
 No ADR accepts `moodbar/`, and it has no folder.
@@ -286,6 +309,7 @@ No ADR accepts `moodbar/`, and it has no folder.
 | `convert/` | The WAV to FLAC converter of musicindex ADR 0094 and the MP3 converter of musicindex ADR 0095 for HitIt and musicindex-live-publisher | No research document |
 | `publisher/` | The publisher kind, artist group and curator row crate of musicindex ADR 0117 R-CORE-1 for the website, HitIt and Rainbrook | No research document |
 | `relay-client/` | The live relay client crate of musicindex ADR 0117 R-CORE-1 for Rainbrook and the Android client app | `research_notes/client-apps/relay-events-move-brief.md` in `../musicindex-research` |
+| `stream/` | The ICY text, ICY sync and HLS playlist crate of musicindex ADR 0117 R-CORE-1 for Rainbrook and the Android client app | `research_notes/client-apps/icy-hls-text-move-brief.md` in `../musicindex-research` |
 | `ffi/` | The UniFFI binding crate of musicindex ADR 0117 for Rainbrook and the Android client app | `research_notes/client-apps/shared-client-core.md` in `../musicindex-research` |
 | `wasm/` | The WebAssembly binding crate of musicindex ADR 0117 for a web player | `research_notes/client-apps/shared-client-core.md` in `../musicindex-research` |
 | `fit/` | The browser fit check for the website and Studio, and its test in headless Chromium | No research document |

@@ -12,6 +12,7 @@
 pub mod publisher;
 pub mod relay;
 pub mod search;
+pub mod stream;
 pub mod value;
 
 uniffi::setup_scaffolding!();

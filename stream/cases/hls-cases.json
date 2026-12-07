@@ -1,0 +1,335 @@
+{
+  "variants": [
+    {
+      "name": "The live master playlist gives three variants in file order",
+      "owner": "Rainbrook ADR 0020",
+      "source": "HLSMasterPlaylistTests.testLiveMasterGivesThreeVariantsInFileOrder",
+      "text": "#EXTM3U\r\n#EXT-X-VERSION:3\r\n#EXT-X-STREAM-INF:BANDWIDTH=140800,CODECS=\"mp4a.40.2\"\r\nhttps://bastone.heycitizen.xyz/hls/aac.m3u8\r\n#EXT-X-STREAM-INF:BANDWIDTH=52800,CODECS=\"mp4a.40.2\"\r\nhttps://bastone.heycitizen.xyz/hls/aac_low.m3u8\r\n#EXT-X-STREAM-INF:BANDWIDTH=105600,CODECS=\"mp4a.40.2\"\r\nhttps://bastone.heycitizen.xyz/hls/aac_mid.m3u8\r\n",
+      "base_url": "https://bastone.heycitizen.xyz/hls/live.m3u8",
+      "expected": [
+        {
+          "bandwidth": 140800,
+          "url": "https://bastone.heycitizen.xyz/hls/aac.m3u8"
+        },
+        {
+          "bandwidth": 52800,
+          "url": "https://bastone.heycitizen.xyz/hls/aac_low.m3u8"
+        },
+        {
+          "bandwidth": 105600,
+          "url": "https://bastone.heycitizen.xyz/hls/aac_mid.m3u8"
+        }
+      ]
+    },
+    {
+      "name": "A relative URI resolves against the base URL",
+      "owner": "Rainbrook ADR 0020",
+      "source": "HLSMasterPlaylistTests.testRelativeURIResolvesAgainstBase",
+      "text": "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=52800\naac_low.m3u8\n",
+      "base_url": "https://bastone.heycitizen.xyz/hls/live.m3u8",
+      "expected": [
+        {
+          "bandwidth": 52800,
+          "url": "https://bastone.heycitizen.xyz/hls/aac_low.m3u8"
+        }
+      ]
+    },
+    {
+      "name": "A media playlist gives no variants",
+      "owner": "Rainbrook ADR 0020",
+      "source": "HLSMasterPlaylistTests.testMediaPlaylistGivesNoVariants",
+      "text": "#EXTM3U\r\n#EXT-X-VERSION:3\r\n#EXT-X-TARGETDURATION:6\r\n#EXT-X-MEDIA-SEQUENCE:1200\r\n#EXTINF:6.000,\r\naac_mid-1200.ts\r\n#EXTINF:6.000,\r\naac_mid-1201.ts",
+      "base_url": "https://bastone.heycitizen.xyz/hls/live.m3u8",
+      "expected": []
+    },
+    {
+      "name": "A stream tag with no bandwidth gives no variant",
+      "owner": "Rainbrook ADR 0020",
+      "source": "HLSMasterPlaylistTests.testStreamTagWithNoBandwidthIsSkipped",
+      "text": "#EXTM3U\r\n#EXT-X-STREAM-INF:CODECS=\"mp4a.40.2\"\r\naac.m3u8\r\n#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=50000,BANDWIDTH=52800,CODECS=\"mp4a.40.2,avc1.4d401f\"\r\naac_low.m3u8",
+      "base_url": "https://bastone.heycitizen.xyz/hls/live.m3u8",
+      "expected": [
+        {
+          "bandwidth": 52800,
+          "url": "https://bastone.heycitizen.xyz/hls/aac_low.m3u8"
+        }
+      ]
+    }
+  ],
+  "select": [
+    {
+      "name": "The high quality gives the highest bandwidth",
+      "owner": "Rainbrook ADR 0020",
+      "source": "HLSMasterPlaylistTests.testSelectWithLiveVariants",
+      "variants": [
+        {
+          "bandwidth": 140800,
+          "url": "https://bastone.heycitizen.xyz/hls/aac.m3u8"
+        },
+        {
+          "bandwidth": 52800,
+          "url": "https://bastone.heycitizen.xyz/hls/aac_low.m3u8"
+        },
+        {
+          "bandwidth": 105600,
+          "url": "https://bastone.heycitizen.xyz/hls/aac_mid.m3u8"
+        }
+      ],
+      "maximum_bandwidth": null,
+      "expected": 140800
+    },
+    {
+      "name": "The medium quality gives the highest bandwidth at or below 120000",
+      "owner": "Rainbrook ADR 0020",
+      "source": "HLSMasterPlaylistTests.testSelectWithLiveVariants",
+      "variants": [
+        {
+          "bandwidth": 140800,
+          "url": "https://bastone.heycitizen.xyz/hls/aac.m3u8"
+        },
+        {
+          "bandwidth": 52800,
+          "url": "https://bastone.heycitizen.xyz/hls/aac_low.m3u8"
+        },
+        {
+          "bandwidth": 105600,
+          "url": "https://bastone.heycitizen.xyz/hls/aac_mid.m3u8"
+        }
+      ],
+      "maximum_bandwidth": 120000,
+      "expected": 105600
+    },
+    {
+      "name": "The low quality gives the highest bandwidth at or below 64000",
+      "owner": "Rainbrook ADR 0020",
+      "source": "HLSMasterPlaylistTests.testSelectWithLiveVariants",
+      "variants": [
+        {
+          "bandwidth": 140800,
+          "url": "https://bastone.heycitizen.xyz/hls/aac.m3u8"
+        },
+        {
+          "bandwidth": 52800,
+          "url": "https://bastone.heycitizen.xyz/hls/aac_low.m3u8"
+        },
+        {
+          "bandwidth": 105600,
+          "url": "https://bastone.heycitizen.xyz/hls/aac_mid.m3u8"
+        }
+      ],
+      "maximum_bandwidth": 64000,
+      "expected": 52800
+    },
+    {
+      "name": "The medium quality with only a higher variant gives the lowest",
+      "owner": "Rainbrook ADR 0020",
+      "source": "HLSMasterPlaylistTests.testMediumWithOnlyAHigherVariantGivesTheLowest",
+      "variants": [
+        {
+          "bandwidth": 140800,
+          "url": "https://bastone.heycitizen.xyz/hls/aac.m3u8"
+        }
+      ],
+      "maximum_bandwidth": 120000,
+      "expected": 140800
+    },
+    {
+      "name": "An empty list with the high quality gives no variant",
+      "owner": "Rainbrook ADR 0020",
+      "source": "HLSMasterPlaylistTests.testEmptyListGivesNil",
+      "variants": [],
+      "maximum_bandwidth": null,
+      "expected": null
+    },
+    {
+      "name": "An empty list with the medium quality gives no variant",
+      "owner": "Rainbrook ADR 0020",
+      "source": "HLSMasterPlaylistTests.testEmptyListGivesNil",
+      "variants": [],
+      "maximum_bandwidth": 120000,
+      "expected": null
+    },
+    {
+      "name": "An empty list with the low quality gives no variant",
+      "owner": "Rainbrook ADR 0020",
+      "source": "HLSMasterPlaylistTests.testEmptyListGivesNil",
+      "variants": [],
+      "maximum_bandwidth": 64000,
+      "expected": null
+    }
+  ],
+  "target_durations": [
+    {
+      "name": "A media playlist with CR LF gives the target duration",
+      "owner": "Rainbrook ADR 0035",
+      "source": "HLSMediaPlaylistTests.testCRLFMediaPlaylistGivesTargetDuration",
+      "text": "#EXTM3U\r\n#EXT-X-TARGETDURATION:6\r\n#EXTINF:6,\r\na.ts",
+      "expected": 6
+    },
+    {
+      "name": "A playlist with no header gives no target duration",
+      "owner": "Rainbrook ADR 0035",
+      "source": "HLSMediaPlaylistTests.testMissingHeaderGivesNil",
+      "text": "#EXT-X-TARGETDURATION:6\n",
+      "expected": null
+    },
+    {
+      "name": "A playlist with no tag gives no target duration",
+      "owner": "Rainbrook ADR 0035",
+      "source": "HLSMediaPlaylistTests.testMissingTagGivesNil",
+      "text": "#EXTM3U\n#EXTINF:6,\na.ts",
+      "expected": null
+    },
+    {
+      "name": "A target duration that is not a number gives no target duration",
+      "owner": "Rainbrook ADR 0035",
+      "source": "HLSMediaPlaylistTests.testInvalidTargetDurationGivesNil",
+      "text": "#EXTM3U\n#EXT-X-TARGETDURATION:abc",
+      "expected": null
+    }
+  ],
+  "windows": [
+    {
+      "name": "The station window gives the offsets and the controls",
+      "owner": "Rainbrook ADR 0035",
+      "source": "HLSWindowTests.testStationWindowCalculatesOffsetsAndControls",
+      "start": 1000,
+      "live_edge": 1120,
+      "target_duration": 4,
+      "buffer_setting": 30,
+      "checks": [
+        {
+          "type": "length"
+        },
+        {
+          "type": "effective_offset"
+        },
+        {
+          "type": "latest_position"
+        },
+        {
+          "type": "go_live_position"
+        },
+        {
+          "type": "back_position",
+          "position": 1010
+        },
+        {
+          "type": "clamp",
+          "position": 1115
+        },
+        {
+          "type": "distance_behind",
+          "position": 1081
+        },
+        {
+          "type": "shows_go_live",
+          "position": 1081
+        },
+        {
+          "type": "distance_behind",
+          "position": 1083
+        },
+        {
+          "type": "shows_go_live",
+          "position": 1083
+        },
+        {
+          "type": "contains",
+          "position": 1000
+        },
+        {
+          "type": "contains",
+          "position": 999
+        }
+      ],
+      "expected": [
+        120,
+        30,
+        1108,
+        1090,
+        1000,
+        1108,
+        39,
+        true,
+        37,
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "name": "Three target durations set the minimum offset",
+      "owner": "Rainbrook ADR 0035",
+      "source": "HLSWindowTests.testThreeTargetDurationsSetMinimumOffset",
+      "start": 0,
+      "live_edge": 100,
+      "target_duration": 4,
+      "buffer_setting": 5,
+      "checks": [
+        {
+          "type": "effective_offset"
+        }
+      ],
+      "expected": [
+        12
+      ]
+    },
+    {
+      "name": "A short range limits the offset and the position",
+      "owner": "Rainbrook ADR 0035",
+      "source": "HLSWindowTests.testShortRangeLimitsOffsetAndPosition",
+      "start": 10,
+      "live_edge": 20,
+      "target_duration": 4,
+      "buffer_setting": 30,
+      "checks": [
+        {
+          "type": "effective_offset"
+        },
+        {
+          "type": "latest_position"
+        },
+        {
+          "type": "clamp",
+          "position": 15
+        }
+      ],
+      "expected": [
+        10,
+        10,
+        10
+      ]
+    },
+    {
+      "name": "An empty range gives no window",
+      "owner": "Rainbrook ADR 0035",
+      "source": "HLSWindowTests.testInvalidWindowInputsGiveNil",
+      "start": 1,
+      "live_edge": 1,
+      "target_duration": 4,
+      "buffer_setting": 30,
+      "expected": null
+    },
+    {
+      "name": "A target duration of zero gives no window",
+      "owner": "Rainbrook ADR 0035",
+      "source": "HLSWindowTests.testInvalidWindowInputsGiveNil",
+      "start": 0,
+      "live_edge": 10,
+      "target_duration": 0,
+      "buffer_setting": 30,
+      "expected": null
+    },
+    {
+      "name": "A start that is not a number gives no window",
+      "owner": "Rainbrook ADR 0035",
+      "source": "HLSWindowTests.testInvalidWindowInputsGiveNil",
+      "start": "NaN",
+      "live_edge": 10,
+      "target_duration": 4,
+      "buffer_setting": 30,
+      "expected": null
+    }
+  ]
+}

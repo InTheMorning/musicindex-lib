@@ -1,0 +1,20 @@
+[package]
+name = "musicindex-stream"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.93"
+license = "AGPL-3.0-only WITH AdditionRef-musicindex-app-store-permission"
+publish = false
+description = "The ICY text, the HLS text, the ICY sync and the HLS playlists of Rainbrook ADR 0011, 0020, 0024, 0025, 0027, 0028, 0030 and 0035."
+
+[dependencies]
+musicindex-relay-client = { path = "../relay-client" }
+serde_json = "1"
+unicode-normalization = "0.1"
+unicode-segmentation = "1"
+url = "2"
+
+[dev-dependencies]
+
+[lints.clippy]
+pedantic = "warn"

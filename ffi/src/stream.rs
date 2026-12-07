@@ -1,0 +1,552 @@
+//! The binding of the musicindex-stream crate (musicindex ADR 0117 R-CORE-1).
+//!
+//! The binding types keep the names of the Rainbrook Core types. No function makes a network call,
+//! starts a thread or a timer, or panics (musicindex ADR 0121 R-IO-1 and R-IO-3). The crate gives
+//! no commands, so `IcySync` has no step function (R-IO-2).
+use crate::relay::{RelayArtwork, RelayPublicationDay, RelayTrackDisplay, RelayValuePayload};
+use musicindex_relay_client::live_value::LiveValuePayload;
+use musicindex_stream::{
+    hls_master_playlist, hls_media_playlist, hls_window, icy_sync, icy_title, station_identity,
+    track_lines,
+};
+use std::sync::{Mutex, MutexGuard, PoisonError};
+
+/// The binding type for `icy_title::IcyTrack`
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct IcyTrack {
+    /// The artist, or none when the ICY text has no artist part.
+    pub artist: Option<String>,
+    /// The title.
+    pub title: String,
+}
+impl From<icy_title::IcyTrack> for IcyTrack {
+    fn from(value: icy_title::IcyTrack) -> Self {
+        Self {
+            artist: value.artist,
+            title: value.title,
+        }
+    }
+}
+impl From<IcyTrack> for icy_title::IcyTrack {
+    fn from(value: IcyTrack) -> Self {
+        Self {
+            artist: value.artist,
+            title: value.title,
+        }
+    }
+}
+
+/// The binding type for `icy_title::SegmentFrame`
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct SegmentFrame {
+    /// The play ID, or none for a null, missing or empty play ID.
+    pub play_id: Option<String>,
+}
+impl From<icy_title::SegmentFrame> for SegmentFrame {
+    fn from(value: icy_title::SegmentFrame) -> Self {
+        Self {
+            play_id: value.play_id,
+        }
+    }
+}
+impl From<SegmentFrame> for icy_title::SegmentFrame {
+    fn from(value: SegmentFrame) -> Self {
+        Self {
+            play_id: value.play_id,
+        }
+    }
+}
+
+/// The binding type for `icy_title::IcyText`
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct IcyText {
+    /// The ICY text.
+    pub text: String,
+    /// The trimmed title when the text joins an artist and a title.
+    pub title_alone: Option<String>,
+    /// The segment frame of the metadata group.
+    pub segment_frame: Option<SegmentFrame>,
+}
+impl From<icy_title::IcyText> for IcyText {
+    fn from(value: icy_title::IcyText) -> Self {
+        Self {
+            text: value.text,
+            title_alone: value.title_alone,
+            segment_frame: value.segment_frame.map(Into::into),
+        }
+    }
+}
+impl From<IcyText> for icy_title::IcyText {
+    fn from(value: IcyText) -> Self {
+        Self {
+            text: value.text,
+            title_alone: value.title_alone,
+            segment_frame: value.segment_frame.map(Into::into),
+        }
+    }
+}
+
+/// The binding type for `track_lines::TrackLines`
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct TrackLines {
+    /// The title line.
+    pub title: String,
+    /// The artist line.
+    pub artist: Option<String>,
+    /// The artwork.
+    pub artwork: Option<RelayArtwork>,
+    /// The album.
+    pub album: Option<String>,
+    /// The publication day. The app makes the date text, because the text uses the locale.
+    pub date: Option<RelayPublicationDay>,
+}
+impl From<track_lines::TrackLines> for TrackLines {
+    fn from(value: track_lines::TrackLines) -> Self {
+        Self {
+            title: value.title,
+            artist: value.artist,
+            artwork: value.artwork.map(Into::into),
+            album: value.album,
+            date: value.date.map(Into::into),
+        }
+    }
+}
+impl From<TrackLines> for track_lines::TrackLines {
+    fn from(value: TrackLines) -> Self {
+        Self {
+            title: value.title,
+            artist: value.artist,
+            artwork: value.artwork.map(Into::into),
+            album: value.album,
+            date: value.date.map(Into::into),
+        }
+    }
+}
+
+/// The binding type for `station_identity::StationIdentity`
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct StationIdentity {
+    /// The station title.
+    pub title: Option<String>,
+    /// The HTTP or HTTPS station image URL.
+    pub image: Option<String>,
+}
+impl From<station_identity::StationIdentity> for StationIdentity {
+    fn from(value: station_identity::StationIdentity) -> Self {
+        Self {
+            title: value.title,
+            image: value.image,
+        }
+    }
+}
+impl From<StationIdentity> for station_identity::StationIdentity {
+    fn from(value: StationIdentity) -> Self {
+        Self {
+            title: value.title,
+            image: value.image,
+        }
+    }
+}
+
+/// The binding type for `icy_sync::HeldValueEnd`
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct HeldValueEnd {
+    /// The song key of the held value end.
+    pub key: String,
+    /// The number that identifies the hold.
+    pub number: u64,
+}
+impl From<icy_sync::HeldValueEnd> for HeldValueEnd {
+    fn from(value: icy_sync::HeldValueEnd) -> Self {
+        Self {
+            key: value.key,
+            number: value.number,
+        }
+    }
+}
+impl From<HeldValueEnd> for icy_sync::HeldValueEnd {
+    fn from(value: HeldValueEnd) -> Self {
+        Self {
+            key: value.key,
+            number: value.number,
+        }
+    }
+}
+
+/// The binding type for `hls_master_playlist::HlsVariant`
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct HlsVariant {
+    /// The `BANDWIDTH` attribute.
+    pub bandwidth: i64,
+    /// The variant URL.
+    pub url: String,
+}
+impl From<hls_master_playlist::HlsVariant> for HlsVariant {
+    fn from(value: hls_master_playlist::HlsVariant) -> Self {
+        Self {
+            bandwidth: value.bandwidth,
+            url: value.url,
+        }
+    }
+}
+impl From<HlsVariant> for hls_master_playlist::HlsVariant {
+    fn from(value: HlsVariant) -> Self {
+        Self {
+            bandwidth: value.bandwidth,
+            url: value.url,
+        }
+    }
+}
+
+/// An invalid base URL or HLS window
+#[derive(Clone, Debug, PartialEq, uniffi::Error)]
+pub enum StreamError {
+    /// The base URL is not a valid absolute URL.
+    InvalidUrl,
+    /// The window inputs give no window (Rainbrook ADR 0035).
+    InvalidWindow,
+}
+impl std::fmt::Display for StreamError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{self:?}")
+    }
+}
+impl std::error::Error for StreamError {}
+
+/// Parses an ICY `StreamTitle` text (Rainbrook ADR 0011).
+#[uniffi::export]
+#[must_use]
+pub fn icy_title_parse(text: &str) -> Option<IcyTrack> {
+    icy_title::parse(text).map(Into::into)
+}
+/// Gives the ICY text of one metadata group (Rainbrook ADR 0025).
+#[uniffi::export]
+#[must_use]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI exposes owned strings"
+)]
+pub fn icy_title_text(
+    stream_title: Option<String>,
+    artist: Option<String>,
+    title: Option<String>,
+) -> Option<String> {
+    icy_title::text(stream_title.as_deref(), artist.as_deref(), title.as_deref())
+}
+/// Gives the ICY text and the title alone of one metadata group (Rainbrook ADR 0025 and ADR 0027).
+#[uniffi::export]
+#[must_use]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI exposes owned strings"
+)]
+pub fn icy_title_icy_text(
+    stream_title: Option<String>,
+    artist: Option<String>,
+    title: Option<String>,
+) -> Option<IcyText> {
+    icy_title::icy_text(stream_title.as_deref(), artist.as_deref(), title.as_deref())
+        .map(Into::into)
+}
+/// Parses the value of a segment frame (Rainbrook ADR 0030).
+#[uniffi::export]
+#[must_use]
+pub fn segment_frame_parse(value: &str) -> Option<SegmentFrame> {
+    icy_title::SegmentFrame::parse(value).map(Into::into)
+}
+/// Selects the lines of a relay track or an ICY track (Rainbrook ADR 0008).
+#[uniffi::export]
+#[must_use]
+pub fn track_lines_select(relay: Option<RelayTrackDisplay>, icy: Option<IcyTrack>) -> TrackLines {
+    let relay = relay.map(Into::into);
+    let icy = icy.map(Into::into);
+    track_lines::TrackLines::select(relay.as_ref(), icy.as_ref()).into()
+}
+/// Gives the Now Playing artist of the lines (Rainbrook ADR 0008).
+#[uniffi::export]
+#[must_use]
+pub fn track_lines_now_playing_artist(lines: TrackLines) -> String {
+    track_lines::TrackLines::from(lines)
+        .now_playing_artist()
+        .to_owned()
+}
+/// Gives the lines with the station title and image (Rainbrook ADR 0028).
+#[uniffi::export]
+#[must_use]
+pub fn track_lines_with_station(
+    lines: TrackLines,
+    station: Option<StationIdentity>,
+    value_ended: bool,
+) -> TrackLines {
+    let station = station.map(Into::into);
+    track_lines::TrackLines::from(lines)
+        .with_station(station.as_ref(), value_ended)
+        .into()
+}
+/// Gives the default title (Rainbrook ADR 0008).
+#[uniffi::export]
+#[must_use]
+pub fn track_lines_default_title() -> String {
+    track_lines::DEFAULT_TITLE.into()
+}
+/// Gives the default Now Playing artist (Rainbrook ADR 0008).
+#[uniffi::export]
+#[must_use]
+pub fn track_lines_default_now_playing_artist() -> String {
+    track_lines::DEFAULT_NOW_PLAYING_ARTIST.into()
+}
+/// Gives the station identity of a dead block payload (Rainbrook ADR 0028).
+#[uniffi::export]
+#[must_use]
+pub fn station_identity(payload: RelayValuePayload) -> Option<StationIdentity> {
+    station_identity::StationIdentity::from_payload(&LiveValuePayload::from(payload))
+        .map(Into::into)
+}
+/// Gives the artwork of the station image (Rainbrook ADR 0028).
+#[uniffi::export]
+#[must_use]
+pub fn station_identity_artwork(station: StationIdentity) -> Option<RelayArtwork> {
+    station_identity::StationIdentity::from(station)
+        .artwork()
+        .map(Into::into)
+}
+/// Normalizes a text for the ICY match (Rainbrook ADR 0011).
+#[uniffi::export]
+#[must_use]
+pub fn icy_normalize(text: &str) -> String {
+    icy_sync::normalize(text)
+}
+/// Gives the song key of a track (Rainbrook ADR 0011 and ADR 0024).
+#[uniffi::export]
+#[must_use]
+pub fn icy_state_key(track: RelayTrackDisplay) -> String {
+    icy_sync::key(&track.into())
+}
+/// Gives the identity of a state in the list (Rainbrook ADR 0030).
+#[uniffi::export]
+#[must_use]
+pub fn icy_state_identity(track: RelayTrackDisplay) -> String {
+    icy_sync::identity(&track.into())
+}
+/// Gives the number of states that the list keeps (Rainbrook ADR 0030).
+#[uniffi::export]
+#[must_use]
+pub fn icy_sync_capacity() -> u32 {
+    u32::try_from(icy_sync::CAPACITY).unwrap_or(u32::MAX)
+}
+/// Gives the variants of a master playlist in file order (Rainbrook ADR 0020).
+///
+/// # Errors
+/// Returns `InvalidUrl` when the base URL is not a valid absolute URL.
+#[uniffi::export]
+pub fn hls_master_variants(text: &str, base_url: &str) -> Result<Vec<HlsVariant>, StreamError> {
+    let base_url = url::Url::parse(base_url).map_err(|_| StreamError::InvalidUrl)?;
+    Ok(hls_master_playlist::variants(text, &base_url)
+        .into_iter()
+        .map(Into::into)
+        .collect())
+}
+/// Selects the variant for a maximum bandwidth, or the highest with no maximum (Rainbrook ADR 0020).
+#[uniffi::export]
+#[must_use]
+pub fn hls_select_variant(
+    maximum_bandwidth: Option<i64>,
+    variants: Vec<HlsVariant>,
+) -> Option<HlsVariant> {
+    let variants: Vec<hls_master_playlist::HlsVariant> =
+        variants.into_iter().map(Into::into).collect();
+    hls_master_playlist::select(maximum_bandwidth, &variants)
+        .cloned()
+        .map(Into::into)
+}
+/// Gives the target duration of a media playlist (Rainbrook ADR 0035).
+#[uniffi::export]
+#[must_use]
+pub fn hls_target_duration(text: &str) -> Option<i64> {
+    hls_media_playlist::target_duration(text)
+}
+/// Gives the seconds of one step back (Rainbrook ADR 0035).
+#[uniffi::export]
+#[must_use]
+pub fn hls_window_back_seconds() -> f64 {
+    hls_window::BACK_SECONDS
+}
+
+/// The seekable range of an HLS stream (Rainbrook ADR 0035)
+#[derive(Debug, uniffi::Object)]
+pub struct HlsWindow {
+    window: hls_window::HlsWindow,
+}
+
+#[uniffi::export]
+impl HlsWindow {
+    /// Makes a window
+    ///
+    /// # Errors
+    /// Returns `InvalidWindow` when the inputs give no window.
+    #[uniffi::constructor]
+    pub fn new(
+        start: f64,
+        live_edge: f64,
+        target_duration: f64,
+        buffer_setting: f64,
+    ) -> Result<Self, StreamError> {
+        hls_window::HlsWindow::new(start, live_edge, target_duration, buffer_setting)
+            .map(|window| Self { window })
+            .ok_or(StreamError::InvalidWindow)
+    }
+    /// Gives the start of the range
+    #[must_use]
+    pub fn start(&self) -> f64 {
+        self.window.start
+    }
+    /// Gives the live edge
+    #[must_use]
+    pub fn live_edge(&self) -> f64 {
+        self.window.live_edge
+    }
+    /// Gives the target duration
+    #[must_use]
+    pub fn target_duration(&self) -> f64 {
+        self.window.target_duration
+    }
+    /// Gives the buffer setting
+    #[must_use]
+    pub fn buffer_setting(&self) -> f64 {
+        self.window.buffer_setting
+    }
+    /// Gives the length of the range
+    #[must_use]
+    pub fn length(&self) -> f64 {
+        self.window.length()
+    }
+    /// Gives the offset from the live edge
+    #[must_use]
+    pub fn effective_offset(&self) -> f64 {
+        self.window.effective_offset()
+    }
+    /// Gives the latest position that the player can play
+    #[must_use]
+    pub fn latest_position(&self) -> f64 {
+        self.window.latest_position()
+    }
+    /// Keeps a position in the range
+    #[must_use]
+    pub fn clamp(&self, position: f64) -> f64 {
+        self.window.clamp(position)
+    }
+    /// Gives the position of one step back
+    #[must_use]
+    pub fn back_position(&self, position: f64) -> f64 {
+        self.window.back_position(position)
+    }
+    /// Gives the position of the Go Live control
+    #[must_use]
+    pub fn go_live_position(&self) -> f64 {
+        self.window.go_live_position()
+    }
+    /// Gives the distance behind the latest position
+    #[must_use]
+    pub fn distance_behind(&self, position: f64) -> f64 {
+        self.window.distance_behind(position)
+    }
+    /// Tells if the screen shows the Go Live control
+    #[must_use]
+    pub fn shows_go_live(&self, position: f64) -> bool {
+        self.window.shows_go_live(position)
+    }
+    /// Tells if the range contains a position
+    #[must_use]
+    pub fn contains(&self, position: f64) -> bool {
+        self.window.contains(position)
+    }
+}
+
+/// The ICY sync of the relay states (Rainbrook ADR 0011, ADR 0024, ADR 0027, ADR 0028 and ADR 0030)
+#[derive(Debug, Default, uniffi::Object)]
+pub struct IcySync {
+    sync: Mutex<icy_sync::IcySync>,
+}
+
+impl IcySync {
+    // A panic in a different call cannot leave the sync in a bad state, because each change
+    // completes before the lock ends. Thus a poisoned lock gives the value (musicindex ADR 0121
+    // R-IO-3).
+    fn sync(&self) -> MutexGuard<'_, icy_sync::IcySync> {
+        self.sync.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+}
+
+#[uniffi::export]
+impl IcySync {
+    /// Makes an empty sync
+    #[uniffi::constructor]
+    #[must_use]
+    pub fn new() -> Self {
+        Self::default()
+    }
+    /// Adds a relay state; with `hold_value_end`, gives the held value end (Rainbrook ADR 0028)
+    pub fn receive(
+        &self,
+        track: Option<RelayTrackDisplay>,
+        hold_value_end: bool,
+    ) -> Option<HeldValueEnd> {
+        self.sync()
+            .receive(track.map(Into::into), hold_value_end)
+            .map(Into::into)
+    }
+    /// Applies a held value end, and tells if it applied (Rainbrook ADR 0028)
+    pub fn release_value_end(&self, held: HeldValueEnd) -> bool {
+        self.sync().release_value_end(&held.into())
+    }
+    /// Receives the ICY text of one metadata group
+    pub fn receive_icy_text(&self, icy: IcyText) {
+        self.sync().receive_icy_text(icy.into());
+    }
+    /// Removes the states and keeps the ICY text
+    pub fn clear_states(&self) {
+        self.sync().clear_states();
+    }
+    /// Ends the ICY session and keeps the states
+    pub fn reset_icy(&self) {
+        self.sync().reset_icy();
+    }
+    /// Tells if an ICY text came after the last reset
+    #[must_use]
+    pub fn has_icy(&self) -> bool {
+        self.sync().has_icy()
+    }
+    /// Gives the selected relay state
+    #[must_use]
+    pub fn relay_track(&self) -> Option<RelayTrackDisplay> {
+        self.sync().relay_track().cloned().map(Into::into)
+    }
+    /// Gives the parsed ICY track
+    #[must_use]
+    pub fn icy_track(&self) -> Option<IcyTrack> {
+        self.sync().icy_track().cloned().map(Into::into)
+    }
+    /// Gives the lines of the selection
+    #[must_use]
+    pub fn lines(&self) -> TrackLines {
+        self.sync().lines().into()
+    }
+    /// Gives the selected state after the first ICY text, and the timed track before it
+    #[must_use]
+    pub fn track_without_icy(
+        &self,
+        timed_track: Option<RelayTrackDisplay>,
+    ) -> Option<RelayTrackDisplay> {
+        let timed_track = timed_track.map(Into::into);
+        self.sync()
+            .track_without_icy(timed_track.as_ref())
+            .cloned()
+            .map(Into::into)
+    }
+    /// Tells if the value block of the track ended (Rainbrook ADR 0028)
+    #[must_use]
+    pub fn value_ended(&self, track: Option<RelayTrackDisplay>) -> bool {
+        let track = track.map(Into::into);
+        self.sync().value_ended(track.as_ref())
+    }
+}

@@ -1,0 +1,323 @@
+{
+  "parse": [
+    {
+      "name": "A text with a separator gives the artist and the title",
+      "owner": "Rainbrook ADR 0011",
+      "source": "IcyTitleTests.testParsesWithArtistAndTitle",
+      "text": "Miles Davis - Pharaoh's Dance",
+      "expected": {
+        "artist": "Miles Davis",
+        "title": "Pharaoh's Dance"
+      }
+    },
+    {
+      "name": "A text with no separator gives the title alone",
+      "owner": "Rainbrook ADR 0011",
+      "source": "IcyTitleTests.testParsesWithoutSeparator",
+      "text": "Pharaoh's Dance",
+      "expected": {
+        "artist": null,
+        "title": "Pharaoh's Dance"
+      }
+    },
+    {
+      "name": "The first separator splits the text",
+      "owner": "Rainbrook ADR 0011",
+      "source": "IcyTitleTests.testParsesMultipleSeparators",
+      "text": "A - B - C",
+      "expected": {
+        "artist": "A",
+        "title": "B - C"
+      }
+    },
+    {
+      "name": "An empty artist part gives no artist",
+      "owner": "Rainbrook ADR 0011",
+      "source": "IcyTitleTests.testParsesEmptyArtist",
+      "text": " - Title",
+      "expected": {
+        "artist": null,
+        "title": "Title"
+      }
+    },
+    {
+      "name": "An empty title part gives the trimmed text as the title",
+      "owner": "Rainbrook ADR 0011",
+      "source": "IcyTitleTests.testParsesEmptyTitle",
+      "text": "Artist - ",
+      "expected": {
+        "artist": null,
+        "title": "Artist -"
+      }
+    },
+    {
+      "name": "A text with only white space gives no track",
+      "owner": "Rainbrook ADR 0011",
+      "source": "IcyTitleTests.testReturnsNilForEmptyText",
+      "text": "   ",
+      "expected": null
+    },
+    {
+      "name": "An empty text gives no track",
+      "owner": "Rainbrook ADR 0011",
+      "source": "IcyTitleTests.testReturnsNilForEmptyString",
+      "text": "",
+      "expected": null
+    },
+    {
+      "name": "The parse trims each part",
+      "owner": "Rainbrook ADR 0011",
+      "source": "IcyTitleTests.testTrimsWhitespaceFromParts",
+      "text": "  Artist  -  Title  ",
+      "expected": {
+        "artist": "Artist",
+        "title": "Title"
+      }
+    },
+    {
+      "name": "The parse trims a text with no separator",
+      "owner": "Rainbrook ADR 0011",
+      "source": "IcyTitleTests.testTrimsWhitespaceWhenNoSeparator",
+      "text": "  Title with spaces  ",
+      "expected": {
+        "artist": null,
+        "title": "Title with spaces"
+      }
+    }
+  ],
+  "text": [
+    {
+      "name": "A StreamTitle wins over the ID3 items",
+      "owner": "Rainbrook ADR 0025",
+      "source": "IcyTitleTests.testTextStreamTitleWinsOverID3",
+      "stream_title": "12 Rods - Red",
+      "artist": "Other",
+      "title": "Song",
+      "expected": "12 Rods - Red"
+    },
+    {
+      "name": "An empty StreamTitle is an empty ICY text",
+      "owner": "Rainbrook ADR 0025",
+      "source": "IcyTitleTests.testTextEmptyStreamTitleIsAnEmptyIcyText",
+      "stream_title": "",
+      "artist": "12 Rods",
+      "title": "Red",
+      "expected": ""
+    },
+    {
+      "name": "The text joins the artist and the title",
+      "owner": "Rainbrook ADR 0025",
+      "source": "IcyTitleTests.testTextJoinsArtistAndTitle",
+      "stream_title": null,
+      "artist": "12 Rods",
+      "title": "Red",
+      "expected": "12 Rods - Red"
+    },
+    {
+      "name": "The joined text of a chapter is the song line of the chapter state",
+      "owner": "Rainbrook ADR 0025",
+      "source": "IcyTitleTests.testTextJoinGivesTheSongLineOfAChapterState",
+      "stream_title": null,
+      "artist": "DuhLaurien and MaryKate-Ultra",
+      "title": "Homegrown Hits - Episode 157",
+      "expected": "DuhLaurien and MaryKate-Ultra - Homegrown Hits - Episode 157"
+    },
+    {
+      "name": "The text trims the items",
+      "owner": "Rainbrook ADR 0025",
+      "source": "IcyTitleTests.testTextTrimsTheItems",
+      "stream_title": null,
+      "artist": " 12 Rods ",
+      "title": " Red\n",
+      "expected": "12 Rods - Red"
+    },
+    {
+      "name": "A title with no artist is the text",
+      "owner": "Rainbrook ADR 0025",
+      "source": "IcyTitleTests.testTextTitleAloneWhenNoArtist",
+      "stream_title": null,
+      "artist": null,
+      "title": "12 Rods - Red",
+      "expected": "12 Rods - Red"
+    },
+    {
+      "name": "A title with an empty artist is the text",
+      "owner": "Rainbrook ADR 0025",
+      "source": "IcyTitleTests.testTextTitleAloneWhenArtistIsEmpty",
+      "stream_title": null,
+      "artist": "  ",
+      "title": "Red",
+      "expected": "Red"
+    },
+    {
+      "name": "An empty title gives no text",
+      "owner": "Rainbrook ADR 0025",
+      "source": "IcyTitleTests.testTextNilWhenTitleIsEmpty",
+      "stream_title": null,
+      "artist": "12 Rods",
+      "title": " ",
+      "expected": null
+    },
+    {
+      "name": "A group with no items gives no text",
+      "owner": "Rainbrook ADR 0025",
+      "source": "IcyTitleTests.testTextNilWhenNoItems",
+      "stream_title": null,
+      "artist": null,
+      "title": null,
+      "expected": null
+    },
+    {
+      "name": "A group with only an artist gives no text",
+      "owner": "Rainbrook ADR 0025",
+      "source": "IcyTitleTests.testTextNilWhenArtistOnly",
+      "stream_title": null,
+      "artist": "12 Rods",
+      "title": null,
+      "expected": null
+    }
+  ],
+  "icy_text": [
+    {
+      "name": "The joined text has the title alone",
+      "owner": "Rainbrook ADR 0027",
+      "source": "IcyTitleAloneTests.testJoinedTextCarriesTheTitleAlone",
+      "stream_title": null,
+      "artist": " Behind The Sch3m3s ",
+      "title": " Malachi - Working Man ",
+      "expected": {
+        "text": "Behind The Sch3m3s - Malachi - Working Man",
+        "title_alone": "Malachi - Working Man",
+        "segment_frame": null
+      }
+    },
+    {
+      "name": "A title with an empty artist has no title alone",
+      "owner": "Rainbrook ADR 0027",
+      "source": "IcyTitleAloneTests.testTitleWithNoArtistHasNoTitleAlone",
+      "stream_title": null,
+      "artist": "  ",
+      "title": "Red",
+      "expected": {
+        "text": "Red",
+        "title_alone": null,
+        "segment_frame": null
+      }
+    },
+    {
+      "name": "A title with no artist has no title alone",
+      "owner": "Rainbrook ADR 0027",
+      "source": "IcyTitleAloneTests.testTitleWithNoArtistHasNoTitleAlone",
+      "stream_title": null,
+      "artist": null,
+      "title": "Red",
+      "expected": {
+        "text": "Red",
+        "title_alone": null,
+        "segment_frame": null
+      }
+    },
+    {
+      "name": "A StreamTitle has no title alone",
+      "owner": "Rainbrook ADR 0027",
+      "source": "IcyTitleAloneTests.testStreamTitleHasNoTitleAlone",
+      "stream_title": "12 Rods - Red",
+      "artist": "12 Rods",
+      "title": "Red",
+      "expected": {
+        "text": "12 Rods - Red",
+        "title_alone": null,
+        "segment_frame": null
+      }
+    },
+    {
+      "name": "A group with no title gives no ICY text",
+      "owner": "Rainbrook ADR 0027",
+      "source": "IcyTitleAloneTests.testGroupWithNoTitleGivesNoIcyText",
+      "stream_title": null,
+      "artist": "12 Rods",
+      "title": " ",
+      "expected": null
+    }
+  ],
+  "segment_frames": [
+    {
+      "name": "A frame with a play ID gives the play ID",
+      "owner": "Rainbrook ADR 0030",
+      "source": "SegmentFrameTests.testAFrameWithAPlayIdGivesThePlayId",
+      "value": "{\"schema\":\"musicindex.hls/2\",\"playId\":\"ls-1795667992160-3-30665\"}",
+      "expected": {
+        "play_id": "ls-1795667992160-3-30665"
+      }
+    },
+    {
+      "name": "A null play ID gives a frame with no play ID",
+      "owner": "Rainbrook ADR 0030",
+      "source": "SegmentFrameTests.testANullMissingOrEmptyPlayIdGivesAFrameWithNoPlayId",
+      "value": "{\"schema\":\"musicindex.hls/2\",\"playId\":null}",
+      "expected": {
+        "play_id": null
+      }
+    },
+    {
+      "name": "A missing play ID gives a frame with no play ID",
+      "owner": "Rainbrook ADR 0030",
+      "source": "SegmentFrameTests.testANullMissingOrEmptyPlayIdGivesAFrameWithNoPlayId",
+      "value": "{\"schema\":\"musicindex.hls/2\"}",
+      "expected": {
+        "play_id": null
+      }
+    },
+    {
+      "name": "A empty play ID gives a frame with no play ID",
+      "owner": "Rainbrook ADR 0030",
+      "source": "SegmentFrameTests.testANullMissingOrEmptyPlayIdGivesAFrameWithNoPlayId",
+      "value": "{\"schema\":\"musicindex.hls/2\",\"playId\":\"\"}",
+      "expected": {
+        "play_id": null
+      }
+    },
+    {
+      "name": "A different schema gives no frame",
+      "owner": "Rainbrook ADR 0030",
+      "source": "SegmentFrameTests.testAnotherSchemaOrAnInvalidValueGivesNoFrame",
+      "value": "{\"schema\":\"musicindex.hls/1\",\"playId\":\"ls-1-3\"}",
+      "expected": null
+    },
+    {
+      "name": "A value with no schema gives no frame",
+      "owner": "Rainbrook ADR 0030",
+      "source": "SegmentFrameTests.testAnotherSchemaOrAnInvalidValueGivesNoFrame",
+      "value": "{\"playId\":\"ls-1-3\"}",
+      "expected": null
+    },
+    {
+      "name": "A play ID that is a number gives no frame",
+      "owner": "Rainbrook ADR 0030",
+      "source": "SegmentFrameTests.testAnotherSchemaOrAnInvalidValueGivesNoFrame",
+      "value": "{\"schema\":\"musicindex.hls/2\",\"playId\":12}",
+      "expected": null
+    },
+    {
+      "name": "A list gives no frame",
+      "owner": "Rainbrook ADR 0030",
+      "source": "SegmentFrameTests.testAnotherSchemaOrAnInvalidValueGivesNoFrame",
+      "value": "[\"musicindex.hls/2\"]",
+      "expected": null
+    },
+    {
+      "name": "A value that is not JSON gives no frame",
+      "owner": "Rainbrook ADR 0030",
+      "source": "SegmentFrameTests.testAnotherSchemaOrAnInvalidValueGivesNoFrame",
+      "value": "not json",
+      "expected": null
+    },
+    {
+      "name": "An empty value gives no frame",
+      "owner": "Rainbrook ADR 0030",
+      "source": "SegmentFrameTests.testAnotherSchemaOrAnInvalidValueGivesNoFrame",
+      "value": "",
+      "expected": null
+    }
+  ]
+}
