@@ -249,3 +249,72 @@ fn release_artists_give_the_artist_row_of_each_case() {
         assert_eq!(&actual, &case["expected"], "{owner}: {}", case["name"]);
     }
 }
+
+fn credit_json(line: &musicindex_publisher::row_text::CreditLine) -> Value {
+    serde_json::json!({ "text": line.text, "fallback": line.fallback })
+}
+
+#[test]
+fn track_credit_lines_give_the_line_of_each_case() {
+    use musicindex_publisher::row_text::track_credit_line;
+    let file = case_file();
+    for case in section(&file, "track_credit_lines") {
+        let owner = owner(case);
+        let line = track_credit_line(case["track_artist"].as_str());
+        assert_eq!(
+            &credit_json(&line),
+            &case["expected"],
+            "{owner}: {}",
+            case["name"]
+        );
+    }
+}
+
+#[test]
+fn release_credit_lines_give_the_line_of_each_case() {
+    use musicindex_publisher::row_text::release_credit_line;
+    let file = case_file();
+    for case in section(&file, "release_credit_lines") {
+        let owner = owner(case);
+        let line = release_credit_line(
+            case["release_artist"].as_str(),
+            case["release_artist_source"].as_str(),
+        );
+        assert_eq!(
+            &credit_json(&line),
+            &case["expected"],
+            "{owner}: {}",
+            case["name"]
+        );
+    }
+}
+
+#[test]
+fn search_row_type_words_give_the_word_and_the_dot_of_each_case() {
+    use musicindex_publisher::row_text::{SearchEntity, SearchRow, search_row_type_word};
+    let file = case_file();
+    for case in section(&file, "search_row_type_words") {
+        let owner = owner(case);
+        let entity = match case["entity"].as_str() {
+            Some("feed") => SearchEntity::Feed,
+            Some("track") => SearchEntity::Track,
+            Some("publisher") => SearchEntity::Publisher,
+            other => panic!("{owner}: the entity {other:?} is not feed, track or publisher"),
+        };
+        let row = SearchRow {
+            entity,
+            medium: text(&case["medium"]),
+            release_kind: text(&case["release_kind"]),
+            episode_count: case["episode_count"].as_i64(),
+            publisher: row_of(&case["row"]),
+        };
+        let playlist_links = case["playlist_links"].as_bool().expect("playlist_links");
+        let found = search_row_type_word(&row, playlist_links);
+        let actual = serde_json::json!({
+            "word": found.word,
+            "dot": found.dot.token(),
+            "hollow": found.hollow,
+        });
+        assert_eq!(&actual, &case["expected"], "{owner}: {}", case["name"]);
+    }
+}

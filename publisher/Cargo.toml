@@ -5,7 +5,7 @@ edition = "2024"
 rust-version = "1.93"
 license = "AGPL-3.0-only WITH AdditionRef-musicindex-app-store-permission"
 publish = false
-description = "The publisher kind, the artist group and the curator row of a publisher feed (musicindex ADR 0117 R-CORE-1)."
+description = "The publisher kind, the artist group, the curator row of a publisher feed and the text of a row (musicindex ADR 0117 R-CORE-1)."
 
 [dependencies]
 musicindex-search = { path = "../search" }

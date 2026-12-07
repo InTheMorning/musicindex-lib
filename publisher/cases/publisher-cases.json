@@ -1455,6 +1455,63 @@
       ]
     }
   ],
+  "release_credit_lines": [
+    {
+      "expected": {
+        "fallback": false,
+        "text": "Kiza G"
+      },
+      "name": "a release artist of the feed is the credit line",
+      "owner": "musicindex ADR 0122 R-CLIENT-3 item 2 and musicindex ADR 0067 item 78",
+      "release_artist": "Kiza G",
+      "release_artist_source": "feed",
+      "source": "musicindex search.html at 026782b artistText"
+    },
+    {
+      "expected": {
+        "fallback": false,
+        "text": "Kiza G"
+      },
+      "name": "a release artist with no source is the credit line",
+      "owner": "musicindex ADR 0122 R-CLIENT-3 item 2 and musicindex ADR 0067 item 78",
+      "release_artist": "Kiza G",
+      "release_artist_source": null,
+      "source": "musicindex search.html at 026782b artistText"
+    },
+    {
+      "expected": {
+        "fallback": true,
+        "text": "Unknown artist"
+      },
+      "name": "a release with no release artist is Unknown artist",
+      "owner": "musicindex ADR 0122 R-CLIENT-3 item 2 and musicindex ADR 0067 item 78",
+      "release_artist": null,
+      "release_artist_source": null,
+      "source": "musicindex search.html at 026782b artistText"
+    },
+    {
+      "expected": {
+        "fallback": true,
+        "text": "Unknown artist"
+      },
+      "name": "an empty release artist is Unknown artist",
+      "owner": "musicindex ADR 0122 R-CLIENT-3 item 2 and musicindex ADR 0067 item 78",
+      "release_artist": "",
+      "release_artist_source": "feed",
+      "source": "musicindex search.html at 026782b artistText"
+    },
+    {
+      "expected": {
+        "fallback": true,
+        "text": "Unknown artist"
+      },
+      "name": "a placeholder release artist is Unknown artist",
+      "owner": "musicindex ADR 0122 R-CLIENT-3 item 2 and musicindex ADR 0067 item 78",
+      "release_artist": "Untitled Artist",
+      "release_artist_source": "placeholder",
+      "source": "musicindex search.html at 026782b artistText"
+    }
+  ],
   "role_labels": [
     {
       "name": "no known role is Feed",
@@ -1473,6 +1530,532 @@
         "artist"
       ],
       "text": "Artist · Label · Sponsor"
+    }
+  ],
+  "search_row_type_words": [
+    {
+      "entity": "feed",
+      "episode_count": null,
+      "expected": {
+        "dot": "feed",
+        "hollow": false,
+        "word": "Album"
+      },
+      "medium": null,
+      "name": "a stated album is Album",
+      "owner": "musicindex ADR 0122 R-CLIENT-4 item 2 and musicindex ADR 0080 R-WORD-1",
+      "playlist_links": true,
+      "release_kind": "album",
+      "row": {},
+      "source": "musicindex search.html at 026782b releaseKind; Rainbrook BrowserSearchTests at 979d8f0 testListSortsAndReleaseTypeWords"
+    },
+    {
+      "entity": "feed",
+      "episode_count": null,
+      "expected": {
+        "dot": "feed",
+        "hollow": false,
+        "word": "EP"
+      },
+      "medium": null,
+      "name": "a stated ep is EP",
+      "owner": "musicindex ADR 0122 R-CLIENT-4 item 2 and musicindex ADR 0080 R-WORD-1",
+      "playlist_links": true,
+      "release_kind": "ep",
+      "row": {},
+      "source": "musicindex search.html at 026782b releaseKind; Rainbrook BrowserSearchTests at 979d8f0 testListSortsAndReleaseTypeWords"
+    },
+    {
+      "entity": "feed",
+      "episode_count": null,
+      "expected": {
+        "dot": "feed",
+        "hollow": false,
+        "word": "Single"
+      },
+      "medium": null,
+      "name": "a stated single is Single",
+      "owner": "musicindex ADR 0122 R-CLIENT-4 item 2 and musicindex ADR 0080 R-WORD-1",
+      "playlist_links": true,
+      "release_kind": "single",
+      "row": {},
+      "source": "musicindex search.html at 026782b releaseKind; Rainbrook BrowserSearchTests at 979d8f0 testListSortsAndReleaseTypeWords"
+    },
+    {
+      "entity": "feed",
+      "episode_count": null,
+      "expected": {
+        "dot": "feed",
+        "hollow": false,
+        "word": "Album"
+      },
+      "medium": null,
+      "name": "a stated kind is read with no case",
+      "owner": "musicindex ADR 0122 R-CLIENT-4 item 2 and musicindex ADR 0080 R-WORD-1",
+      "playlist_links": true,
+      "release_kind": "ALBUM",
+      "row": {},
+      "source": "musicindex search.html at 026782b resultLines and releaseKind"
+    },
+    {
+      "entity": "feed",
+      "episode_count": 1,
+      "expected": {
+        "dot": "feed",
+        "hollow": false,
+        "word": "Album"
+      },
+      "medium": null,
+      "name": "a stated kind wins over the track count",
+      "owner": "musicindex ADR 0122 R-CLIENT-4 item 2 and musicindex ADR 0080 R-WORD-1",
+      "playlist_links": true,
+      "release_kind": "album",
+      "row": {},
+      "source": "musicindex search.html at 026782b resultLines and releaseKind"
+    },
+    {
+      "entity": "feed",
+      "episode_count": null,
+      "expected": {
+        "dot": "feed",
+        "hollow": false,
+        "word": null
+      },
+      "medium": null,
+      "name": "unknown with no count has no type word",
+      "owner": "musicindex ADR 0122 R-CLIENT-4 item 2 and musicindex ADR 0080 R-WORD-1 item 7",
+      "playlist_links": true,
+      "release_kind": "unknown",
+      "row": {},
+      "source": "musicindex search.html at 026782b releaseKind; Rainbrook BrowserSearchTests at 979d8f0 testListSortsAndReleaseTypeWords"
+    },
+    {
+      "entity": "feed",
+      "episode_count": null,
+      "expected": {
+        "dot": "feed",
+        "hollow": false,
+        "word": null
+      },
+      "medium": null,
+      "name": "no stated kind and no count has no type word",
+      "owner": "musicindex ADR 0122 R-CLIENT-4 item 2 and musicindex ADR 0080 R-WORD-1 item 7",
+      "playlist_links": true,
+      "release_kind": null,
+      "row": {},
+      "source": "musicindex search.html at 026782b releaseKind; Rainbrook BrowserSearchTests at 979d8f0 testListSortsAndReleaseTypeWords"
+    },
+    {
+      "entity": "feed",
+      "episode_count": 1,
+      "expected": {
+        "dot": "feed",
+        "hollow": false,
+        "word": "Single"
+      },
+      "medium": null,
+      "name": "unknown with one track is Single",
+      "owner": "musicindex ADR 0122 R-CLIENT-4 item 2 and musicindex ADR 0080 R-WORD-1",
+      "playlist_links": true,
+      "release_kind": "unknown",
+      "row": {},
+      "source": "musicindex search.html at 026782b resultLines and releaseKind"
+    },
+    {
+      "entity": "feed",
+      "episode_count": 2,
+      "expected": {
+        "dot": "feed",
+        "hollow": false,
+        "word": "Album"
+      },
+      "medium": null,
+      "name": "no stated kind with two tracks is Album",
+      "owner": "musicindex ADR 0122 R-CLIENT-4 item 2 and musicindex ADR 0080 R-WORD-1",
+      "playlist_links": true,
+      "release_kind": null,
+      "row": {},
+      "source": "musicindex search.html at 026782b resultLines and releaseKind"
+    },
+    {
+      "entity": "feed",
+      "episode_count": 0,
+      "expected": {
+        "dot": "feed",
+        "hollow": false,
+        "word": "Album"
+      },
+      "medium": null,
+      "name": "no stated kind with no tracks is Album",
+      "owner": "musicindex ADR 0122 R-CLIENT-4 item 2 and musicindex ADR 0080 R-WORD-1",
+      "playlist_links": true,
+      "release_kind": null,
+      "row": {},
+      "source": "musicindex search.html at 026782b resultLines and releaseKind"
+    },
+    {
+      "entity": "feed",
+      "episode_count": 1,
+      "expected": {
+        "dot": "feed",
+        "hollow": false,
+        "word": "Single"
+      },
+      "medium": null,
+      "name": "no medium is music",
+      "owner": "musicindex ADR 0122 R-CLIENT-4 item 2 and musicindex ADR 0080 R-WORD-1",
+      "playlist_links": true,
+      "release_kind": null,
+      "row": {},
+      "source": "musicindex search.html at 026782b resultLines, feed"
+    },
+    {
+      "entity": "feed",
+      "episode_count": 1,
+      "expected": {
+        "dot": "feed",
+        "hollow": false,
+        "word": "Single"
+      },
+      "medium": "Music",
+      "name": "the medium music is read with no case",
+      "owner": "musicindex ADR 0122 R-CLIENT-4 item 2 and musicindex ADR 0080 R-WORD-1",
+      "playlist_links": true,
+      "release_kind": null,
+      "row": {},
+      "source": "musicindex search.html at 026782b resultLines and releaseKind"
+    },
+    {
+      "entity": "feed",
+      "episode_count": 1,
+      "expected": {
+        "dot": "feed",
+        "hollow": false,
+        "word": null
+      },
+      "medium": "podcast",
+      "name": "a podcast feed has no type word",
+      "owner": "musicindex ADR 0122 R-CLIENT-4 item 2 and musicindex ADR 0080 R-WORD-1",
+      "playlist_links": true,
+      "release_kind": "album",
+      "row": {},
+      "source": "musicindex search.html at 026782b resultLines and releaseKind"
+    },
+    {
+      "entity": "feed",
+      "episode_count": null,
+      "expected": {
+        "dot": "playlist",
+        "hollow": false,
+        "word": "Playlist"
+      },
+      "medium": "musicL",
+      "name": "a musicL feed is Playlist",
+      "owner": "musicindex ADR 0122 R-CLIENT-4 item 2 and musicindex ADR 0080 R-WORD-1",
+      "playlist_links": true,
+      "release_kind": null,
+      "row": {},
+      "source": "musicindex search.html at 026782b resultLines and feedRowKind; Rainbrook BrowserSearchTests at 979d8f0 testListSortsAndReleaseTypeWords"
+    },
+    {
+      "entity": "track",
+      "episode_count": null,
+      "expected": {
+        "dot": "track",
+        "hollow": false,
+        "word": "Track"
+      },
+      "medium": null,
+      "name": "a track row is Track",
+      "owner": "musicindex ADR 0122 R-CLIENT-4 item 2",
+      "playlist_links": true,
+      "release_kind": null,
+      "row": {},
+      "source": "musicindex search.html at 026782b resultLines, track; Rainbrook BrowserSearchTests at 979d8f0 testScopesAndRoleCountsUseOnePage"
+    },
+    {
+      "entity": "publisher",
+      "episode_count": null,
+      "expected": {
+        "dot": "feed",
+        "hollow": true,
+        "word": "Feed"
+      },
+      "medium": null,
+      "name": "a publisher row with no link facts is Feed with a ring, whatever its roles",
+      "owner": "musicindex ADR 0122 R-CLIENT-4 items 3 and 4 and musicindex ADR 0102 R-WORD-3 and R-WORD-7",
+      "playlist_links": true,
+      "release_kind": null,
+      "row": {
+        "agreed_roles": [
+          "artist"
+        ],
+        "title": "Title 0"
+      },
+      "source": "musicindex search.html at 026782b publisherRowKind; Rainbrook BrowserSearchTests at 979d8f0 testScopesAndRoleCountsUseOnePage"
+    },
+    {
+      "entity": "publisher",
+      "episode_count": null,
+      "expected": {
+        "dot": "artist",
+        "hollow": false,
+        "word": "Artist"
+      },
+      "medium": null,
+      "name": "an agreed artist role is Artist",
+      "owner": "musicindex ADR 0122 R-CLIENT-4 items 3 and 4 and musicindex ADR 0102 R-WORD-3 and R-WORD-7",
+      "playlist_links": true,
+      "release_kind": null,
+      "row": {
+        "agreed_roles": [
+          "artist"
+        ],
+        "title": "A",
+        "two_way_link_count": 3
+      },
+      "source": "musicindex search.html at 026782b publisherRowKind; Rainbrook BrowserSearchTests at 979d8f0 testScopesAndRoleCountsUseOnePage"
+    },
+    {
+      "entity": "publisher",
+      "episode_count": null,
+      "expected": {
+        "dot": "label",
+        "hollow": false,
+        "word": "Label"
+      },
+      "medium": null,
+      "name": "an agreed label role is Label",
+      "owner": "musicindex ADR 0122 R-CLIENT-4 items 3 and 4 and musicindex ADR 0102 R-WORD-3 and R-WORD-7",
+      "playlist_links": true,
+      "release_kind": null,
+      "row": {
+        "agreed_roles": [
+          "label"
+        ],
+        "title": "A",
+        "two_way_link_count": 3
+      },
+      "source": "musicindex search.html at 026782b publisherRowKind; Rainbrook BrowserSearchTests at 979d8f0 testScopesAndRoleCountsUseOnePage"
+    },
+    {
+      "entity": "publisher",
+      "episode_count": null,
+      "expected": {
+        "dot": "curator",
+        "hollow": false,
+        "word": "Curator"
+      },
+      "medium": null,
+      "name": "an agreed curator role is Curator",
+      "owner": "musicindex ADR 0122 R-CLIENT-4 items 3 and 4 and musicindex ADR 0102 R-WORD-3 and R-WORD-7",
+      "playlist_links": true,
+      "release_kind": null,
+      "row": {
+        "agreed_roles": [
+          "curator"
+        ],
+        "title": "A",
+        "two_way_link_count": 1
+      },
+      "source": "musicindex search.html at 026782b publisherRowKind; Rainbrook BrowserSearchTests at 979d8f0 testEmptyRolePageWithMoreHasNoCount"
+    },
+    {
+      "entity": "publisher",
+      "episode_count": null,
+      "expected": {
+        "dot": "label",
+        "hollow": false,
+        "word": "Label"
+      },
+      "medium": null,
+      "name": "the first role in the role sequence gives the word and the dot",
+      "owner": "musicindex ADR 0122 R-CLIENT-4 items 3 and 4 and musicindex ADR 0102 R-WORD-3 and R-WORD-7",
+      "playlist_links": true,
+      "release_kind": null,
+      "row": {
+        "agreed_roles": [
+          "hosting",
+          "label"
+        ],
+        "title": "A",
+        "two_way_link_count": 2
+      },
+      "source": "musicindex search.html at 026782b publisherKindFromRow and publisherRowKind"
+    },
+    {
+      "entity": "publisher",
+      "episode_count": null,
+      "expected": {
+        "dot": "hosting",
+        "hollow": false,
+        "word": "Publisher"
+      },
+      "medium": null,
+      "name": "the role hosting is Publisher",
+      "owner": "musicindex ADR 0122 R-CLIENT-4 items 3 and 4 and musicindex ADR 0102 R-WORD-3 and R-WORD-7",
+      "playlist_links": true,
+      "release_kind": null,
+      "row": {
+        "agreed_roles": [
+          "hosting"
+        ],
+        "title": "A",
+        "two_way_link_count": 2
+      },
+      "source": "musicindex search.html at 026782b publisherKindFromRow and publisherRowKind"
+    },
+    {
+      "entity": "publisher",
+      "episode_count": null,
+      "expected": {
+        "dot": "artist",
+        "hollow": true,
+        "word": "Artist"
+      },
+      "medium": null,
+      "name": "an inferred artist is Artist with a ring",
+      "owner": "musicindex ADR 0122 R-CLIENT-4 items 3 and 4 and musicindex ADR 0102 R-WORD-3 and R-WORD-7",
+      "playlist_links": true,
+      "release_kind": null,
+      "row": {
+        "agreed_roles": [],
+        "confirmed_release_artists": [
+          "Kiza G"
+        ],
+        "title": "Kiza G",
+        "two_way_link_count": 2
+      },
+      "source": "musicindex search.html at 026782b publisherKindFromRow and publisherRowKind"
+    },
+    {
+      "entity": "publisher",
+      "episode_count": null,
+      "expected": {
+        "dot": "feed",
+        "hollow": true,
+        "word": "Feed"
+      },
+      "medium": null,
+      "name": "two-way links with no role are Feed with a ring",
+      "owner": "musicindex ADR 0122 R-CLIENT-4 items 3 and 4 and musicindex ADR 0102 R-WORD-3 and R-WORD-7",
+      "playlist_links": true,
+      "release_kind": null,
+      "row": {
+        "agreed_roles": [],
+        "confirmed_release_artists": [
+          "Other"
+        ],
+        "title": "Kiza G",
+        "two_way_link_count": 2
+      },
+      "source": "musicindex search.html at 026782b publisherRowKind; Rainbrook BrowserSearchTests at 979d8f0 testScopesAndRoleCountsUseOnePage"
+    },
+    {
+      "entity": "publisher",
+      "episode_count": null,
+      "expected": {
+        "dot": "feed",
+        "hollow": true,
+        "word": "Feed"
+      },
+      "medium": null,
+      "name": "only words that are not roles are Feed with a ring",
+      "owner": "musicindex ADR 0122 R-CLIENT-4 items 3 and 4 and musicindex ADR 0102 R-WORD-3 and R-WORD-7",
+      "playlist_links": true,
+      "release_kind": null,
+      "row": {
+        "agreed_roles": [
+          "friend"
+        ],
+        "confirmed_release_artists": [],
+        "title": "A",
+        "two_way_link_count": 1
+      },
+      "source": "musicindex search.html at 026782b publisherKindFromRow and publisherRowKind"
+    },
+    {
+      "entity": "publisher",
+      "episode_count": null,
+      "expected": {
+        "dot": "feed",
+        "hollow": true,
+        "word": "Feed"
+      },
+      "medium": null,
+      "name": "a feed with no confirmed link is Feed with a ring",
+      "owner": "musicindex ADR 0122 R-CLIENT-4 items 3 and 4 and musicindex ADR 0102 R-WORD-3 and R-WORD-7",
+      "playlist_links": true,
+      "release_kind": null,
+      "row": {
+        "agreed_roles": [],
+        "title": "A",
+        "two_way_link_count": 0
+      },
+      "source": "musicindex search.html at 026782b publisherKindFromRow and publisherRowKind"
+    },
+    {
+      "entity": "publisher",
+      "episode_count": null,
+      "expected": {
+        "dot": "feed",
+        "hollow": true,
+        "word": "Feed"
+      },
+      "medium": null,
+      "name": "a feed with only confirmed playlist links is Feed with a ring",
+      "owner": "musicindex ADR 0122 R-CLIENT-4 items 3 and 4 and musicindex ADR 0102 R-WORD-3 and R-WORD-7",
+      "playlist_links": true,
+      "release_kind": null,
+      "row": {
+        "agreed_roles": [],
+        "title": "A",
+        "two_way_link_count": 0,
+        "two_way_playlist_link_count": 3
+      },
+      "source": "musicindex search.html at 026782b publisherKindFromRow and publisherRowKind"
+    }
+  ],
+  "track_credit_lines": [
+    {
+      "expected": {
+        "fallback": false,
+        "text": "Track artist"
+      },
+      "name": "a track artist is the credit line",
+      "owner": "musicindex ADR 0122 R-CLIENT-3 item 1",
+      "source": "musicindex search.html at 026782b resultLines, track; Rainbrook BrowserSearchTests at 979d8f0 hit",
+      "track_artist": "Track artist"
+    },
+    {
+      "expected": {
+        "fallback": true,
+        "text": "Unknown artist"
+      },
+      "name": "a track with no track artist is Unknown artist, not the release artist",
+      "owner": "musicindex ADR 0122 R-CLIENT-3 item 1",
+      "source": "musicindex search.html at 026782b resultLines, track",
+      "track_artist": null
+    },
+    {
+      "expected": {
+        "fallback": true,
+        "text": "Unknown artist"
+      },
+      "name": "an empty track artist is Unknown artist",
+      "owner": "musicindex ADR 0122 R-CLIENT-3 item 1",
+      "source": "musicindex search.html at 026782b resultLines, track",
+      "track_artist": ""
+    },
+    {
+      "expected": {
+        "fallback": false,
+        "text": " "
+      },
+      "name": "a track artist of white space is not empty",
+      "owner": "musicindex ADR 0122 R-CLIENT-3 item 1",
+      "source": "musicindex search.html at 026782b resultLines, track",
+      "track_artist": " "
     }
   ]
 }

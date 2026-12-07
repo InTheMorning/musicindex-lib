@@ -44,6 +44,21 @@ private fun word(found: PublisherCreditMatch): String = when (found) {
     PublisherCreditMatch.WITH -> "with"
 }
 
+private fun word(dot: RowDotColor): String = when (dot) {
+    RowDotColor.FEED -> "feed"
+    RowDotColor.PLAYLIST -> "playlist"
+    RowDotColor.TRACK -> "track"
+    RowDotColor.ARTIST -> "artist"
+    RowDotColor.LABEL -> "label"
+    RowDotColor.HOSTING -> "hosting"
+    RowDotColor.CURATOR -> "curator"
+    RowDotColor.PRODUCER -> "producer"
+    RowDotColor.HOST -> "host"
+    RowDotColor.AUTHOR -> "author"
+    RowDotColor.NETWORK -> "network"
+    RowDotColor.SPONSOR -> "sponsor"
+}
+
 private fun facts(row: JSONObject) = PublisherFacts(
     title = row.stringOrNull("title") ?: "",
     releaseArtist = row.stringOrNull("release_artist"),
@@ -59,6 +74,9 @@ private data class KindExpected(val kind: String?, val roles: List<String>, val 
 private data class CuratorExpected(
     val feedGuid: String, val label: String, val role: String?, val countText: String?, val roles: List<String>,
 )
+private data class CreditExpected(val text: String, val fallback: Boolean)
+private data class TypeWordExpected(val word: String?, val dot: String, val hollow: Boolean)
+private fun credit(json: JSONObject) = CreditExpected(json.getString("text"), json.getBoolean("fallback"))
 private data class ReleaseName(val key: String, val text: String)
 private data class ReleaseExpected(val publishers: List<String>?, val name: ReleaseName?, val noArtist: Boolean?)
 
@@ -168,6 +186,48 @@ fun main(args: Array<String>) {
             json.optJSONObject("name")?.let { ReleaseName(it.getString("key"), it.getString("text")) },
             if (json.isNull("no_artist")) null else json.getBoolean("no_artist"),
         )
+        if (actual != expected) {
+            differences += "${item.getString("owner")}: ${item.getString("name")}: $actual is not $expected"
+        }
+    }
+    for (item in file.getJSONArray("track_credit_lines").objects()) {
+        count += 1
+        val line = trackCreditLine(trackArtist = item.stringOrNull("track_artist"))
+        val actual = CreditExpected(line.text, line.fallback)
+        val expected = credit(item.getJSONObject("expected"))
+        if (actual != expected) {
+            differences += "${item.getString("owner")}: ${item.getString("name")}: $actual is not $expected"
+        }
+    }
+    for (item in file.getJSONArray("release_credit_lines").objects()) {
+        count += 1
+        val line = releaseCreditLine(
+            releaseArtist = item.stringOrNull("release_artist"),
+            releaseArtistSource = item.stringOrNull("release_artist_source"),
+        )
+        val actual = CreditExpected(line.text, line.fallback)
+        val expected = credit(item.getJSONObject("expected"))
+        if (actual != expected) {
+            differences += "${item.getString("owner")}: ${item.getString("name")}: $actual is not $expected"
+        }
+    }
+    for (item in file.getJSONArray("search_row_type_words").objects()) {
+        count += 1
+        val entity = when (item.getString("entity")) {
+            "track" -> SearchRowEntity.TRACK
+            "publisher" -> SearchRowEntity.PUBLISHER
+            else -> SearchRowEntity.FEED
+        }
+        val found = searchRowTypeWord(
+            row = SearchRowFacts(
+                entity = entity, medium = item.stringOrNull("medium"), releaseKind = item.stringOrNull("release_kind"),
+                episodeCount = item.longOrNull("episode_count"), publisher = facts(item.getJSONObject("row")),
+            ),
+            playlistLinks = item.getBoolean("playlist_links"),
+        )
+        val actual = TypeWordExpected(found.word, word(found.dot), found.hollow)
+        val json = item.getJSONObject("expected")
+        val expected = TypeWordExpected(json.stringOrNull("word"), json.getString("dot"), json.getBoolean("hollow"))
         if (actual != expected) {
             differences += "${item.getString("owner")}: ${item.getString("name")}: $actual is not $expected"
         }

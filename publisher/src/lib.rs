@@ -1,4 +1,5 @@
-//! The publisher kind, the artist group and the curator row of a publisher feed.
+//! The publisher kind, the artist group and the curator row of a publisher feed,
+//! and the text of a row.
 //!
 //! musicindex ADR 0117 R-CORE-1 puts this client logic in one crate, because the
 //! website, HitIt and Rainbrook use it. The case file `cases/publisher-cases.json`
@@ -15,6 +16,8 @@
 //!   R-ARTIST-2, ADR 0067 items 93 and 101, Stophammer ADR 0070 §4).
 //! - [`curators`]: the curator rows of the Playlists browse (musicindex ADR 0119
 //!   R-CURATOR-7 to R-CURATOR-9).
+//! - [`row_text`]: the credit line and the type word of a row (musicindex ADR
+//!   0122 R-CLIENT-3 and R-CLIENT-4).
 //!
 //! The crate has no I/O. The app reads the rows from the node and formats each
 //! date.
@@ -24,3 +27,4 @@ pub mod kind;
 pub mod names;
 pub mod release_artist;
 pub mod roles;
+pub mod row_text;

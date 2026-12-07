@@ -238,14 +238,18 @@ Each binding runs the case files of each subject that it exposes (R-CORE-5 item 
 `publisher/` holds the crate `musicindex-publisher` of musicindex ADR 0117 R-CORE-1. It gives
 the kind of a publisher feed, its artist group (musicindex ADR 0057 R-SITE-15), the artist
 row of a release (musicindex ADR 0057 R-ARTIST-2) and the curator rows of the Playlists
-browse (musicindex ADR 0119 R-CURATOR-7 to R-CURATOR-9). The
+browse (musicindex ADR 0119 R-CURATOR-7 to R-CURATOR-9). The module `row_text` gives the
+credit line and the type word of a row (musicindex ADR 0122 R-CLIENT-2 item 4, R-CLIENT-3
+and R-CLIENT-4). The
 case file `publisher/cases/publisher-cases.json` names the record of each case.
 `musicindex-ffi` exports the subject in `ffi/src/publisher.rs` for Rainbrook. The functions are
 `publisher_kind`, `artist_group`, `publisher_credit_match`, `publisher_role_label`,
-`release_artist_row` and `curator_rows`. The website and HitIt keep their own copies until each one moves to the crate
+`release_artist_row`, `curator_rows`, `track_credit_line`, `release_credit_line` and
+`search_row_type_word`. The website and HitIt keep their own copies until each one moves to the crate
 (R-CORE-6). `musicindex-wasm` does not export the subject
 ([publisher task 001](docs/tasks/publisher-task-001.md),
-[publisher task 002](docs/tasks/publisher-task-002.md)).
+[publisher task 002](docs/tasks/publisher-task-002.md),
+[publisher task 003](docs/tasks/publisher-task-003.md)).
 
 `relay-client/` holds the crate `musicindex-relay-client` of musicindex ADR 0117 R-CORE-1. It
 is the client side of the live relay of Rainbrook. It parses the event address, the live value
@@ -307,7 +311,7 @@ No ADR accepts `moodbar/`, and it has no folder.
 | `fetch-guard/` | The address test and the guarded fetch of musicindex ADR 0104 for stophammer and the lyrics index | `research_notes/music-feeds/timed-lyrics.md` in `../musicindex-research` |
 | `fetch/` | The remote item read and the enclosure download of musicindex ADR 0092 for HitIt and musicindex-live-publisher | `research_notes/music-feeds/station-import-request.md` in `../musicindex-research` |
 | `convert/` | The WAV to FLAC converter of musicindex ADR 0094 and the MP3 converter of musicindex ADR 0095 for HitIt and musicindex-live-publisher | No research document |
-| `publisher/` | The publisher kind, artist group and curator row crate of musicindex ADR 0117 R-CORE-1 for the website, HitIt and Rainbrook | No research document |
+| `publisher/` | The publisher kind, artist group, curator row and row text crate of musicindex ADR 0117 R-CORE-1 for the website, HitIt and Rainbrook | `research_notes/client-apps/row-rules-scope-brief.md` in `../musicindex-research` (row text) |
 | `relay-client/` | The live relay client crate of musicindex ADR 0117 R-CORE-1 for Rainbrook and the Android client app | `research_notes/client-apps/relay-events-move-brief.md` in `../musicindex-research` |
 | `stream/` | The ICY text, ICY sync and HLS playlist crate of musicindex ADR 0117 R-CORE-1 for Rainbrook and the Android client app | `research_notes/client-apps/icy-hls-text-move-brief.md` in `../musicindex-research` |
 | `ffi/` | The UniFFI binding crate of musicindex ADR 0117 for Rainbrook and the Android client app | `research_notes/client-apps/shared-client-core.md` in `../musicindex-research` |

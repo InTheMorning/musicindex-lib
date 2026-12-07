@@ -11,6 +11,47 @@ struct CaseFile: Decodable {
     let curators: [CuratorCase]
     let role_labels: [LabelCase]
     let release_artists: [ReleaseCase]
+    let track_credit_lines: [TrackCreditCase]
+    let release_credit_lines: [ReleaseCreditCase]
+    let search_row_type_words: [TypeWordCase]
+}
+
+struct CreditExpected: Decodable, Equatable {
+    let text: String
+    let fallback: Bool
+}
+
+struct TrackCreditCase: Decodable {
+    let name: String
+    let owner: String
+    let track_artist: String?
+    let expected: CreditExpected
+}
+
+struct ReleaseCreditCase: Decodable {
+    let name: String
+    let owner: String
+    let release_artist: String?
+    let release_artist_source: String?
+    let expected: CreditExpected
+}
+
+struct TypeWordExpected: Decodable, Equatable {
+    let word: String?
+    let dot: String
+    let hollow: Bool
+}
+
+struct TypeWordCase: Decodable {
+    let name: String
+    let owner: String
+    let entity: String
+    let medium: String?
+    let release_kind: String?
+    let episode_count: Int64?
+    let playlist_links: Bool
+    let row: Row
+    let expected: TypeWordExpected
 }
 
 struct NameCase: Decodable {
@@ -159,6 +200,31 @@ func word(_ found: PublisherCreditMatch) -> String {
     }
 }
 
+func word(_ dot: RowDotColor) -> String {
+    switch dot {
+    case .feed: return "feed"
+    case .playlist: return "playlist"
+    case .track: return "track"
+    case .artist: return "artist"
+    case .label: return "label"
+    case .hosting: return "hosting"
+    case .curator: return "curator"
+    case .producer: return "producer"
+    case .host: return "host"
+    case .author: return "author"
+    case .network: return "network"
+    case .sponsor: return "sponsor"
+    }
+}
+
+func entity(_ text: String) -> SearchRowEntity {
+    switch text {
+    case "track": return .track
+    case "publisher": return .publisher
+    default: return .feed
+    }
+}
+
 func facts(_ row: Row) -> PublisherFacts {
     PublisherFacts(
         title: row.title ?? "",
@@ -262,6 +328,39 @@ for item in file.release_artists {
     case .name(let key, let text): actual = ReleaseExpected(publishers: nil, name: ReleaseName(key: key, text: text), no_artist: nil)
     case .noArtist: actual = ReleaseExpected(publishers: nil, name: nil, no_artist: true)
     }
+    if actual != item.expected {
+        differences.append("\(item.owner): \(item.name): \(actual) is not \(item.expected)")
+    }
+}
+
+for item in file.track_credit_lines {
+    count += 1
+    let line = trackCreditLine(trackArtist: item.track_artist)
+    let actual = CreditExpected(text: line.text, fallback: line.fallback)
+    if actual != item.expected {
+        differences.append("\(item.owner): \(item.name): \(actual) is not \(item.expected)")
+    }
+}
+
+for item in file.release_credit_lines {
+    count += 1
+    let line = releaseCreditLine(releaseArtist: item.release_artist, releaseArtistSource: item.release_artist_source)
+    let actual = CreditExpected(text: line.text, fallback: line.fallback)
+    if actual != item.expected {
+        differences.append("\(item.owner): \(item.name): \(actual) is not \(item.expected)")
+    }
+}
+
+for item in file.search_row_type_words {
+    count += 1
+    let found = searchRowTypeWord(
+        row: SearchRowFacts(
+            entity: entity(item.entity), medium: item.medium, releaseKind: item.release_kind,
+            episodeCount: item.episode_count, publisher: facts(item.row)
+        ),
+        playlistLinks: item.playlist_links
+    )
+    let actual = TypeWordExpected(word: found.word, dot: word(found.dot), hollow: found.hollow)
     if actual != item.expected {
         differences.append("\(item.owner): \(item.name): \(actual) is not \(item.expected)")
     }

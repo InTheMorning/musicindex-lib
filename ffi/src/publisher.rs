@@ -1,6 +1,6 @@
 //! The publisher subject: the crate `musicindex-publisher` (musicindex ADR 0057
 //! R-SITE-15, ADR 0067 items 79 and 80, and ADR 0119 R-CURATOR-7 to
-//! R-CURATOR-9).
+//! R-CURATOR-9), and the row text of ADR 0122 R-CLIENT-2 item 4.
 //!
 //! Each type copies a crate type, because UniFFI cannot export a type of a
 //! different crate. Each function calls the crate, so the rules have one copy.
@@ -11,6 +11,7 @@ use musicindex_publisher::curators::{
 use musicindex_publisher::kind::{self, ArtistGroup, ArtistRowKind, Kind, PublisherRow};
 use musicindex_publisher::names;
 use musicindex_publisher::roles::{self, KnownRole};
+use musicindex_publisher::row_text::{self, RowDot, SearchEntity, SearchRow};
 
 /// One known role, in the sequence of musicindex ADR 0081 R-CURATOR-1.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
@@ -424,5 +425,171 @@ pub fn release_artist_row(
         ReleaseArtist::Publishers(feed_guids) => ReleaseArtistRow::Publishers { feed_guids },
         ReleaseArtist::Name { key, text } => ReleaseArtistRow::Name { key, text },
         ReleaseArtist::NoArtist => ReleaseArtistRow::NoArtist,
+    }
+}
+
+/// The credit line of a row (musicindex ADR 0122 R-CLIENT-3).
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct RowCreditLine {
+    /// The text of the line.
+    pub text: String,
+    /// `true` when the text is "Unknown artist". The app shows it in its muted
+    /// color.
+    pub fallback: bool,
+}
+
+impl From<row_text::CreditLine> for RowCreditLine {
+    fn from(line: row_text::CreditLine) -> Self {
+        Self {
+            text: line.text,
+            fallback: line.fallback,
+        }
+    }
+}
+
+/// Gives the credit line of a track row: the track artist, else "Unknown
+/// artist". The release artist is not a replacement.
+#[uniffi::export]
+#[must_use]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI gives an optional text by value"
+)]
+pub fn track_credit_line(track_artist: Option<String>) -> RowCreditLine {
+    row_text::track_credit_line(track_artist.as_deref()).into()
+}
+
+/// Gives the credit line of a release row: the release artist, else "Unknown
+/// artist". A release artist with the source `placeholder` is not a name.
+#[uniffi::export]
+#[must_use]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI gives an optional text by value"
+)]
+pub fn release_credit_line(
+    release_artist: Option<String>,
+    release_artist_source: Option<String>,
+) -> RowCreditLine {
+    row_text::release_credit_line(release_artist.as_deref(), release_artist_source.as_deref())
+        .into()
+}
+
+/// The entity type of a search row.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum SearchRowEntity {
+    /// A feed row: a release or a playlist.
+    Feed,
+    /// A track row.
+    Track,
+    /// A publisher feed row.
+    Publisher,
+}
+
+/// The entity color of the dot of a row. Each value has the name of a key of
+/// the `entity` colors in `tokens/tokens.json` of musicindex-assets.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum RowDotColor {
+    /// `feed`: a release, or a publisher feed with no known role.
+    Feed,
+    /// `playlist`.
+    Playlist,
+    /// `track`.
+    Track,
+    /// `artist`.
+    Artist,
+    /// `label`.
+    Label,
+    /// `hosting`.
+    Hosting,
+    /// `curator`.
+    Curator,
+    /// `producer`.
+    Producer,
+    /// `host`.
+    Host,
+    /// `author`.
+    Author,
+    /// `network`.
+    Network,
+    /// `sponsor`.
+    Sponsor,
+}
+
+impl From<RowDot> for RowDotColor {
+    fn from(dot: RowDot) -> Self {
+        match dot {
+            RowDot::Feed => Self::Feed,
+            RowDot::Playlist => Self::Playlist,
+            RowDot::Track => Self::Track,
+            RowDot::Role(role) => match role {
+                KnownRole::Artist => Self::Artist,
+                KnownRole::Label => Self::Label,
+                KnownRole::Hosting => Self::Hosting,
+                KnownRole::Curator => Self::Curator,
+                KnownRole::Producer => Self::Producer,
+                KnownRole::Host => Self::Host,
+                KnownRole::Author => Self::Author,
+                KnownRole::Network => Self::Network,
+                KnownRole::Sponsor => Self::Sponsor,
+            },
+        }
+    }
+}
+
+/// The facts of a search row that give its type word.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct SearchRowFacts {
+    /// The entity type of the row.
+    pub entity: SearchRowEntity,
+    /// The medium of a feed row: `medium`, else `raw_medium`. `None` or an empty
+    /// text is `music`.
+    pub medium: Option<String>,
+    /// The release kind that the feed states.
+    pub release_kind: Option<String>,
+    /// The track count of a feed row (`episode_count`).
+    pub episode_count: Option<i64>,
+    /// The link facts of a publisher row. The function reads them only for a
+    /// publisher row.
+    pub publisher: PublisherFacts,
+}
+
+/// The type word and the dot of a search row.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct SearchRowTypeWord {
+    /// The type word. `None` is a row with no type word, and the app shows no
+    /// other word in its place.
+    pub word: Option<String>,
+    /// The entity color of the dot.
+    pub dot: RowDotColor,
+    /// `true` when nothing confirms the role, so the dot is a ring.
+    pub hollow: bool,
+}
+
+/// Gives the type word and the dot of a search row. The word comes from the
+/// item, not from the search scope. `playlist_links` is `true` when the node
+/// states the capability `playlist_links`.
+#[uniffi::export]
+#[must_use]
+pub fn search_row_type_word(row: SearchRowFacts, playlist_links: bool) -> SearchRowTypeWord {
+    let entity = match row.entity {
+        SearchRowEntity::Feed => SearchEntity::Feed,
+        SearchRowEntity::Track => SearchEntity::Track,
+        SearchRowEntity::Publisher => SearchEntity::Publisher,
+    };
+    let found = row_text::search_row_type_word(
+        &SearchRow {
+            entity,
+            medium: row.medium,
+            release_kind: row.release_kind,
+            episode_count: row.episode_count,
+            publisher: row.publisher.into(),
+        },
+        playlist_links,
+    );
+    SearchRowTypeWord {
+        word: found.word,
+        dot: found.dot.into(),
+        hollow: found.hollow,
     }
 }
