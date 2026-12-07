@@ -14,7 +14,7 @@ musicindex-value = { path = "../value" }
 reqwest = { version = "0.13", features = ["blocking", "brotli", "deflate", "gzip"] }
 serde_json = "1"
 sha2 = "0.10"
-stophammer-parser = { git = "https://github.com/InTheMorning/stophammer-parser", rev = "72a823886de00afde17d759c031a3b305e343b8a", default-features = false }
+stophammer-parser = { git = "https://github.com/InTheMorning/stophammer-parser", rev = "f3de2e2a08ee34f3d9264c2d3a1900bc2788751e", default-features = false }
 tempfile = "3"
 
 [dev-dependencies]

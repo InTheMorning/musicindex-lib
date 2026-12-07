@@ -117,16 +117,14 @@ fn no_prefix_of_a_case_feed_panics() {
     }
 }
 
-/// A duration that overflows in the parser at `72a8238` does not make the
-/// function panic (musicindex ADR 0121 R-IO-3). A build with no overflow check
-/// accepts the feed, so the test accepts both results.
+/// A duration that overflows gives no duration, no error and no panic
+/// (musicindex ADR 0121 R-IO-3).
 #[test]
-fn an_overflow_in_the_parser_does_not_panic() {
+fn a_duration_that_overflows_gives_no_duration() {
     let text = r#"<rss xmlns:podcast="https://podcastindex.org/namespace/1.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"><channel><title>T</title><podcast:medium>music</podcast:medium><item><title>S</title><enclosure url="https://example.com/s.mp3" type="audio/mpeg"/><itunes:duration>9223372036854775807:00</itunes:duration></item></channel></rss>"#;
-    match parse_private_feed(text, "https://example.com/feed.xml") {
-        Ok(feed) => assert_eq!(feed.items.len(), 1),
-        Err(error) => assert!(matches!(error, PrivateFeedError::Unreadable { .. })),
-    }
+    let feed = parse_private_feed(text, "https://example.com/feed.xml").expect("the feed is good");
+    assert_eq!(feed.items.len(), 1);
+    assert_eq!(feed.items[0].duration_secs, None);
 }
 
 /// The function gives the recipient texts with no change, because a payment

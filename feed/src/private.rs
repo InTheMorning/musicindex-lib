@@ -50,10 +50,8 @@ pub struct PrivateItem {
     pub guid: Option<String>,
     /// The title of the item, or `None`.
     pub title: Option<String>,
-    /// The `itunes:author` of the item, or `None`. At `72a8238` the parser
-    /// gives the RSS `author` when the item has no `itunes:author`. ADR 0124
-    /// R-PRIVATE-4 item 3 needs only `itunes:author`, so this case stays open
-    /// until the parser gives the two values separately (feed task 001).
+    /// The `itunes:author` of the item, or `None`. The RSS `author` of the item
+    /// is not a replacement (ADR 0124 R-PRIVATE-4 item 3).
     pub author: Option<String>,
     /// The description of the item with no HTML, or `None`.
     pub description: Option<String>,
@@ -167,7 +165,9 @@ impl std::error::Error for PrivateFeedError {}
 /// - [`PrivateFeedError::NoAudioEnclosure`] when no item has an audio
 ///   enclosure.
 pub fn parse_private_feed(text: &str, url: &str) -> Result<PrivateFeed, PrivateFeedError> {
-    let feed = read_without_panic(text)?;
+    let feed = crate::read_values(text).map_err(|error| PrivateFeedError::Unreadable {
+        message: error.to_string(),
+    })?;
     let medium = non_empty(feed.raw_medium.as_deref()).ok_or(PrivateFeedError::NoMedium)?;
     let items: Vec<PrivateItem> = feed
         .tracks
@@ -190,28 +190,11 @@ pub fn parse_private_feed(text: &str, url: &str) -> Result<PrivateFeed, PrivateF
     })
 }
 
-/// Reads the text with the parser. A panic of the parser becomes
-/// [`PrivateFeedError::Unreadable`], because a panic must not go to the app
-/// (musicindex ADR 0121 R-IO-3). At `72a8238` the duration parse of the parser
-/// can overflow in a build with overflow checks, for example with the
-/// `itunes:duration` `9223372036854775807:00`.
-fn read_without_panic(text: &str) -> Result<FeedValues, PrivateFeedError> {
-    match std::panic::catch_unwind(|| crate::read_values(text)) {
-        Ok(Ok(feed)) => Ok(feed),
-        Ok(Err(error)) => Err(PrivateFeedError::Unreadable {
-            message: error.to_string(),
-        }),
-        Err(_) => Err(PrivateFeedError::Unreadable {
-            message: "the parser stopped on this text".to_owned(),
-        }),
-    }
-}
-
 fn private_item(feed: &FeedValues, track: &IngestTrackData<Option<String>>) -> Option<PrivateItem> {
     Some(PrivateItem {
         guid: non_empty(track.track_guid.as_deref()),
         title: non_empty(track.title.as_deref()),
-        author: non_empty(track.author_name.as_deref()),
+        author: non_empty(track.itunes_author_name.as_deref()),
         description: non_empty(track.description.as_deref()),
         pub_date: track.pub_date,
         duration_secs: track.duration_secs,

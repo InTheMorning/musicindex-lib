@@ -137,6 +137,61 @@
       }
     },
     {
+      "name": "an item with an RSS author and no itunes:author gives no author",
+      "owner": "musicindex ADR 0124 R-PRIVATE-4 item 3",
+      "source": "feed task 001 Open Item 2, stophammer-parser f3de2e2 itunes_author_name",
+      "url": "https://example.com/talk.xml",
+      "feed": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<rss version=\"2.0\" xmlns:podcast=\"https://podcastindex.org/namespace/1.0\" xmlns:itunes=\"http://www.itunes.com/dtds/podcast-1.0.dtd\">\n<channel>\n<title>Talk Show</title><podcast:medium>podcast</podcast:medium><item><guid isPermaLink=\"false\">e1</guid><title>Episode One</title><author>host@example.com (Host Name)</author><enclosure url=\"https://example.com/e1.mp3\" type=\"audio/mpeg\" length=\"1000\"/></item><item><guid isPermaLink=\"false\">e2</guid><title>Episode Two</title><author>host@example.com (Host Name)</author><itunes:author>Guest Name</itunes:author><enclosure url=\"https://example.com/e2.mp3\" type=\"audio/mpeg\" length=\"2000\"/></item>\n</channel>\n</rss>\n",
+      "expected": {
+        "feed": {
+          "url": "https://example.com/talk.xml",
+          "feed_guid": null,
+          "title": "Talk Show",
+          "medium": "podcast",
+          "author": null,
+          "description": null,
+          "image_url": null,
+          "value_blocks": [],
+          "items": [
+            {
+              "guid": "e1",
+              "title": "Episode One",
+              "author": null,
+              "description": null,
+              "pub_date": null,
+              "duration_secs": null,
+              "track_number": null,
+              "season": null,
+              "enclosure": {
+                "url": "https://example.com/e1.mp3",
+                "mime_type": "audio/mpeg",
+                "bytes": 1000
+              },
+              "image_url": null,
+              "value_blocks": []
+            },
+            {
+              "guid": "e2",
+              "title": "Episode Two",
+              "author": "Guest Name",
+              "description": null,
+              "pub_date": null,
+              "duration_secs": null,
+              "track_number": null,
+              "season": null,
+              "enclosure": {
+                "url": "https://example.com/e2.mp3",
+                "mime_type": "audio/mpeg",
+                "bytes": 2000
+              },
+              "image_url": null,
+              "value_blocks": []
+            }
+          ]
+        }
+      }
+    },
+    {
       "name": "a feed with no medium tag gives the error no_medium",
       "owner": "musicindex ADR 0124 R-PRIVATE-1 item 4 and R-PRIVATE-5 item 1",
       "source": "musicindex-research research_notes/client-apps/private-feed-parse-brief.md at bcdd0a6",
