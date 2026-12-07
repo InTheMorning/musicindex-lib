@@ -4,6 +4,7 @@ use musicindex_relay_client::{
     engine_io::{self, EngineIoPacket, SocketIoPacket},
     event::{self, Form},
     event_stream::*,
+    live_item,
     live_value::{self, DestinationKind, LiveValuePayload},
     socket_io::*,
     song_keys::{Action, SocketIoSongKeys},
@@ -421,4 +422,51 @@ fn remote_value_display_cases() {
 #[test]
 fn display_timing_cases() {
     run("display-timing-cases.json", display_case);
+}
+fn selected(found: Option<live_item::SelectedLiveValue>) -> Value {
+    found.map_or(Value::Null, |v| {
+        let protocol = match v.protocol {
+            live_item::LiveValueProtocol::MusicIndex => "musicindex",
+            live_item::LiveValueProtocol::SocketIo => "socket.io",
+        };
+        json!({"uri": v.uri, "protocol": protocol})
+    })
+}
+fn document(result: Result<live_item::LiveItemDocument, live_item::DocumentError>) -> Value {
+    use live_item::DocumentError as E;
+    match result {
+        Ok(d) => json!({
+            "event_id": d.event_id, "metadata_url": d.metadata_url,
+            "remote_value_url": d.remote_value_url, "events_url": d.events_url,
+            "socket_io_url": d.socket_io_url, "display_url": d.display_url,
+            "display_events_url": d.display_events_url,
+        }),
+        Err(E::DocumentUrl) => json!({"error": "document_url", "field": null}),
+        Err(E::Json) => json!({"error": "json", "field": null}),
+        Err(E::Protocol) => json!({"error": "protocol", "field": null}),
+        Err(E::Version) => json!({"error": "version", "field": null}),
+        Err(E::Field(name)) => json!({"error": "field", "field": name}),
+    }
+}
+#[test]
+fn live_item_cases() {
+    run("live-item-cases.json", |section, c| match section {
+        "selections" => {
+            let values: Vec<_> = c["values"]
+                .as_array()
+                .expect("values")
+                .iter()
+                .map(|v| live_item::LiveValueTag {
+                    uri: s(v, "uri").to_owned(),
+                    protocol: s(v, "protocol").to_owned(),
+                })
+                .collect();
+            selected(live_item::select_live_value(&values))
+        }
+        "documents" => document(live_item::parse_live_item_document(
+            s(c, "body"),
+            s(c, "document_url"),
+        )),
+        other => panic!("unknown section {other}"),
+    });
 }

@@ -219,7 +219,7 @@ Each binding runs the case files of each subject that it exposes (R-CORE-5 item 
   `ffi/tests/swift/search/main.swift` on `search/cases/query-text-cases.json` and
   `search/cases/order-key-vectors.json`. The search run covers the sections of the functions
   that the binding exports. `ffi/tests/swift/publisher/main.swift` runs
-  `publisher/cases/publisher-cases.json`. `ffi/tests/swift/relay/main.swift` runs the nine
+  `publisher/cases/publisher-cases.json`. `ffi/tests/swift/relay/main.swift` runs the ten
   relay case files that the binding exposes, and `ffi/tests/swift/stream/main.swift` runs the
   five case files of `stream/cases/`. The CI job `ffi-swift` runs the script.
 - `wasm/tests/run.sh` builds the WebAssembly binding in `target/wasm-js`.
@@ -255,24 +255,28 @@ case file `publisher/cases/publisher-cases.json` names the record of each case.
 is the client side of the live relay of Rainbrook. It parses the event address, the live value
 payload, the display payload and the SSE and Engine.IO frames, and it has the two relay clients.
 It also gives the display delay of a streamed display state. The rules are in
-the Rainbrook ADRs that each module names.
+the Rainbrook ADRs that each module names. The module `live_item` selects the live value of a
+live item and parses the `musicindex` discovery document (Studio ADR 0323 item 4, relay ADR
+0015 R-MI-2 and R-MI-3).
 
 Each client is a state machine with a step function: the app gives one input, and the machine
 gives a list of commands. The crate has no network call, no timer and no async runtime
-(musicindex ADR 0121 R-IO-1). The eleven case files in `relay-client/cases/` come from the Swift tests of Rainbrook. The SSE and
-Engine.IO case files run only in the Rust test.
+(musicindex ADR 0121 R-IO-1). Eleven of the twelve case files in `relay-client/cases/` come from the Swift tests of Rainbrook.
+`live-item-cases.json` comes from Studio ADR 0323 and relay ADR 0015. The SSE and Engine.IO
+case files run only in the Rust test.
 
 `musicindex-ffi` exports the subject in `ffi/src/relay.rs` for Rainbrook and the Android client
 app. Each client is an object with the method `handle`, and `SocketIoSongKeys` is an object
 with the methods of the crate type. The functions are `parse_relay_event`, `relay_artwork_url`,
 `relay_event_change`, `decode_live_value`, `decode_metadata_snapshot`, `payable_destination`,
-`on_demand_payload`, `decode_track_display`, `relay_support_link`, `relay_block_type`, `relay_song_key`, `remote_value_track`
-and `display_delay_milliseconds`. The date text of a publication day stays in the app, because it
+`on_demand_payload`, `decode_track_display`, `relay_support_link`, `relay_block_type`, `relay_song_key`, `remote_value_track`,
+`display_delay_milliseconds`, `select_live_value` and `parse_live_item_document`. The date text of a publication day stays in the app, because it
 uses the locale. `musicindex-wasm` does not export the subject
 ([relay client plan](docs/plans/relay-client-plan.md),
 [relay task 001](docs/tasks/relay-task-001.md),
 [relay task 002](docs/tasks/relay-task-002.md),
-[relay task 003](docs/tasks/relay-task-003.md)).
+[relay task 003](docs/tasks/relay-task-003.md),
+[relay task 004](docs/tasks/relay-task-004.md)).
 
 `stream/` holds the crate `musicindex-stream` of musicindex ADR 0117 R-CORE-1. It takes the
 player metadata of Rainbrook. It parses the ICY text and the segment frame, and it selects the

@@ -1,0 +1,417 @@
+{
+  "selections": [
+    {
+      "name": "the Studio sequence selects the musicindex value",
+      "owner": "Studio ADR 0323 item 4",
+      "source": "Studio ADR 0323 items 2 and 4 (musicindex-studio fb510ee)",
+      "values": [
+        {
+          "uri": "https://api.musicindex.org/event?event_id=DFnUwDM1mzcljaF4pI9Q6w",
+          "protocol": "socket.io"
+        },
+        {
+          "uri": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+          "protocol": "musicindex"
+        }
+      ],
+      "expected": {
+        "uri": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+        "protocol": "musicindex"
+      }
+    },
+    {
+      "name": "only a socket.io value selects it",
+      "owner": "Studio ADR 0323 item 4",
+      "source": "Studio ADR 0323 items 2 and 4 (musicindex-studio fb510ee)",
+      "values": [
+        {
+          "uri": "https://api.musicindex.org/event?event_id=DFnUwDM1mzcljaF4pI9Q6w",
+          "protocol": "socket.io"
+        }
+      ],
+      "expected": {
+        "uri": "https://api.musicindex.org/event?event_id=DFnUwDM1mzcljaF4pI9Q6w",
+        "protocol": "socket.io"
+      }
+    },
+    {
+      "name": "only a musicindex value selects it",
+      "owner": "Studio ADR 0323 item 4",
+      "source": "Studio ADR 0323 items 2 and 4 (musicindex-studio fb510ee)",
+      "values": [
+        {
+          "uri": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+          "protocol": "musicindex"
+        }
+      ],
+      "expected": {
+        "uri": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+        "protocol": "musicindex"
+      }
+    },
+    {
+      "name": "no value selects nothing",
+      "owner": "Studio ADR 0323 item 4",
+      "source": "Studio ADR 0323 items 2 and 4 (musicindex-studio fb510ee)",
+      "values": [],
+      "expected": null
+    },
+    {
+      "name": "only an other protocol selects nothing",
+      "owner": "Studio ADR 0323 item 4",
+      "source": "Studio ADR 0323 items 2 and 4 (musicindex-studio fb510ee)",
+      "values": [
+        {
+          "uri": "https://example.org/hook",
+          "protocol": "webhook"
+        }
+      ],
+      "expected": null
+    },
+    {
+      "name": "the first musicindex value wins",
+      "owner": "Studio ADR 0323 item 4",
+      "source": "Studio ADR 0323 items 2 and 4 (musicindex-studio fb510ee)",
+      "values": [
+        {
+          "uri": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+          "protocol": "musicindex"
+        },
+        {
+          "uri": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6wx",
+          "protocol": "musicindex"
+        }
+      ],
+      "expected": {
+        "uri": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+        "protocol": "musicindex"
+      }
+    },
+    {
+      "name": "the first socket.io value wins",
+      "owner": "Studio ADR 0323 item 4",
+      "source": "Studio ADR 0323 items 2 and 4 (musicindex-studio fb510ee)",
+      "values": [
+        {
+          "uri": "https://api.musicindex.org/event?event_id=DFnUwDM1mzcljaF4pI9Q6w",
+          "protocol": "socket.io"
+        },
+        {
+          "uri": "https://api.musicindex.org/event?event_id=DFnUwDM1mzcljaF4pI9Q6wx",
+          "protocol": "socket.io"
+        }
+      ],
+      "expected": {
+        "uri": "https://api.musicindex.org/event?event_id=DFnUwDM1mzcljaF4pI9Q6w",
+        "protocol": "socket.io"
+      }
+    },
+    {
+      "name": "a musicindex value after an other protocol is selected",
+      "owner": "Studio ADR 0323 item 4",
+      "source": "Studio ADR 0323 items 2 and 4 (musicindex-studio fb510ee)",
+      "values": [
+        {
+          "uri": "https://example.org/hook",
+          "protocol": "webhook"
+        },
+        {
+          "uri": "https://api.musicindex.org/event?event_id=DFnUwDM1mzcljaF4pI9Q6w",
+          "protocol": "socket.io"
+        },
+        {
+          "uri": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+          "protocol": "musicindex"
+        }
+      ],
+      "expected": {
+        "uri": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+        "protocol": "musicindex"
+      }
+    },
+    {
+      "name": "the protocol is read with no case and no end spaces",
+      "owner": "Studio ADR 0323 item 4",
+      "source": "Studio ADR 0323 items 2 and 4 (musicindex-studio fb510ee)",
+      "values": [
+        {
+          "uri": "https://api.musicindex.org/event?event_id=DFnUwDM1mzcljaF4pI9Q6w",
+          "protocol": "socket.io"
+        },
+        {
+          "uri": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+          "protocol": " MusicIndex "
+        }
+      ],
+      "expected": {
+        "uri": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+        "protocol": "musicindex"
+      }
+    },
+    {
+      "name": "a musicindex value with an empty uri is not a value",
+      "owner": "Studio ADR 0323 item 4",
+      "source": "Studio ADR 0323 items 2 and 4 (musicindex-studio fb510ee)",
+      "values": [
+        {
+          "uri": " ",
+          "protocol": "musicindex"
+        },
+        {
+          "uri": "https://api.musicindex.org/event?event_id=DFnUwDM1mzcljaF4pI9Q6w",
+          "protocol": "socket.io"
+        }
+      ],
+      "expected": {
+        "uri": "https://api.musicindex.org/event?event_id=DFnUwDM1mzcljaF4pI9Q6w",
+        "protocol": "socket.io"
+      }
+    }
+  ],
+  "documents": [
+    {
+      "name": "a live event gives each URL against the document URL",
+      "owner": "relay ADR 0015 R-MI-2",
+      "source": "relay ADR 0015 R-MI-2 (musicindex-live-relay 0f8b5f5)",
+      "body": "{\"protocol\": \"musicindex\", \"version\": 1, \"event_id\": \"DFnUwDM1mzcljaF4pI9Q6w\", \"metadata_url\": \"/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/metadata\", \"remote_value_url\": \"/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/remoteValue\", \"events_url\": \"/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/events\", \"socket_io_url\": \"/event?event_id=DFnUwDM1mzcljaF4pI9Q6w\"}",
+      "document_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "expected": {
+        "event_id": "DFnUwDM1mzcljaF4pI9Q6w",
+        "metadata_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/metadata",
+        "remote_value_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/remoteValue",
+        "events_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/events",
+        "socket_io_url": "https://api.musicindex.org/event?event_id=DFnUwDM1mzcljaF4pI9Q6w",
+        "display_url": null,
+        "display_events_url": null
+      }
+    },
+    {
+      "name": "a reserved event also gives the display URLs",
+      "owner": "relay ADR 0015 R-MI-2",
+      "source": "relay ADR 0015 R-MI-2 (musicindex-live-relay 0f8b5f5)",
+      "body": "{\"protocol\": \"musicindex\", \"version\": 1, \"event_id\": \"DFnUwDM1mzcljaF4pI9Q6w\", \"metadata_url\": \"/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/metadata\", \"remote_value_url\": \"/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/remoteValue\", \"events_url\": \"/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/events\", \"socket_io_url\": \"/event?event_id=DFnUwDM1mzcljaF4pI9Q6w\", \"display_url\": \"/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/display\", \"display_events_url\": \"/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/display/events\"}",
+      "document_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "expected": {
+        "event_id": "DFnUwDM1mzcljaF4pI9Q6w",
+        "metadata_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/metadata",
+        "remote_value_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/remoteValue",
+        "events_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/events",
+        "socket_io_url": "https://api.musicindex.org/event?event_id=DFnUwDM1mzcljaF4pI9Q6w",
+        "display_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/display",
+        "display_events_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/display/events"
+      }
+    },
+    {
+      "name": "null display URLs are no display URLs",
+      "owner": "relay ADR 0015 R-MI-2",
+      "source": "relay ADR 0015 R-MI-2 (musicindex-live-relay 0f8b5f5)",
+      "body": "{\"protocol\": \"musicindex\", \"version\": 1, \"event_id\": \"DFnUwDM1mzcljaF4pI9Q6w\", \"metadata_url\": \"/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/metadata\", \"remote_value_url\": \"/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/remoteValue\", \"events_url\": \"/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/events\", \"socket_io_url\": \"/event?event_id=DFnUwDM1mzcljaF4pI9Q6w\", \"display_url\": null, \"display_events_url\": null}",
+      "document_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "expected": {
+        "event_id": "DFnUwDM1mzcljaF4pI9Q6w",
+        "metadata_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/metadata",
+        "remote_value_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/remoteValue",
+        "events_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/events",
+        "socket_io_url": "https://api.musicindex.org/event?event_id=DFnUwDM1mzcljaF4pI9Q6w",
+        "display_url": null,
+        "display_events_url": null
+      }
+    },
+    {
+      "name": "a field that the client does not know is ignored",
+      "owner": "relay ADR 0015 R-MI-3",
+      "source": "relay ADR 0015 R-MI-2 (musicindex-live-relay 0f8b5f5)",
+      "body": "{\"protocol\": \"musicindex\", \"version\": 1, \"event_id\": \"DFnUwDM1mzcljaF4pI9Q6w\", \"metadata_url\": \"/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/metadata\", \"remote_value_url\": \"/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/remoteValue\", \"events_url\": \"/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/events\", \"socket_io_url\": \"/event?event_id=DFnUwDM1mzcljaF4pI9Q6w\", \"hls_url\": \"/v1/x\"}",
+      "document_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "expected": {
+        "event_id": "DFnUwDM1mzcljaF4pI9Q6w",
+        "metadata_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/metadata",
+        "remote_value_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/remoteValue",
+        "events_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/events",
+        "socket_io_url": "https://api.musicindex.org/event?event_id=DFnUwDM1mzcljaF4pI9Q6w",
+        "display_url": null,
+        "display_events_url": null
+      }
+    },
+    {
+      "name": "the origin keeps its port",
+      "owner": "relay ADR 0015 R-MI-2",
+      "source": "relay ADR 0015 R-MI-2 (musicindex-live-relay 0f8b5f5)",
+      "body": "{\"protocol\": \"musicindex\", \"version\": 1, \"event_id\": \"DFnUwDM1mzcljaF4pI9Q6w\", \"metadata_url\": \"/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/metadata\", \"remote_value_url\": \"/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/remoteValue\", \"events_url\": \"/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/events\", \"socket_io_url\": \"/event?event_id=DFnUwDM1mzcljaF4pI9Q6w\"}",
+      "document_url": "https://relay.example.org:8443/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "expected": {
+        "event_id": "DFnUwDM1mzcljaF4pI9Q6w",
+        "metadata_url": "https://relay.example.org:8443/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/metadata",
+        "remote_value_url": "https://relay.example.org:8443/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/remoteValue",
+        "events_url": "https://relay.example.org:8443/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/events",
+        "socket_io_url": "https://relay.example.org:8443/event?event_id=DFnUwDM1mzcljaF4pI9Q6w",
+        "display_url": null,
+        "display_events_url": null
+      }
+    },
+    {
+      "name": "a reference with no first slash merges with the document path",
+      "owner": "relay ADR 0015 R-MI-2",
+      "source": "relay ADR 0015 R-MI-2 (musicindex-live-relay 0f8b5f5)",
+      "body": "{\"protocol\": \"musicindex\", \"version\": 1, \"event_id\": \"DFnUwDM1mzcljaF4pI9Q6w\", \"metadata_url\": \"metadata\", \"remote_value_url\": \"/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/remoteValue\", \"events_url\": \"/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/events\", \"socket_io_url\": \"/event?event_id=DFnUwDM1mzcljaF4pI9Q6w\"}",
+      "document_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "expected": {
+        "event_id": "DFnUwDM1mzcljaF4pI9Q6w",
+        "metadata_url": "https://api.musicindex.org/v1/liveitems/metadata",
+        "remote_value_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/remoteValue",
+        "events_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/events",
+        "socket_io_url": "https://api.musicindex.org/event?event_id=DFnUwDM1mzcljaF4pI9Q6w",
+        "display_url": null,
+        "display_events_url": null
+      }
+    },
+    {
+      "name": "an absolute HTTPS reference stays",
+      "owner": "relay ADR 0015 R-MI-2",
+      "source": "relay ADR 0015 R-MI-2 (musicindex-live-relay 0f8b5f5)",
+      "body": "{\"protocol\": \"musicindex\", \"version\": 1, \"event_id\": \"DFnUwDM1mzcljaF4pI9Q6w\", \"metadata_url\": \"/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/metadata\", \"remote_value_url\": \"/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/remoteValue\", \"events_url\": \"https://other.example.org/e\", \"socket_io_url\": \"/event?event_id=DFnUwDM1mzcljaF4pI9Q6w\"}",
+      "document_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "expected": {
+        "event_id": "DFnUwDM1mzcljaF4pI9Q6w",
+        "metadata_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/metadata",
+        "remote_value_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/remoteValue",
+        "events_url": "https://other.example.org/e",
+        "socket_io_url": "https://api.musicindex.org/event?event_id=DFnUwDM1mzcljaF4pI9Q6w",
+        "display_url": null,
+        "display_events_url": null
+      }
+    },
+    {
+      "name": "a version other than 1 is an error",
+      "owner": "relay ADR 0015 R-MI-3",
+      "source": "relay ADR 0015 R-MI-2 (musicindex-live-relay 0f8b5f5)",
+      "body": "{\"protocol\": \"musicindex\", \"version\": 2, \"event_id\": \"DFnUwDM1mzcljaF4pI9Q6w\", \"metadata_url\": \"/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/metadata\", \"remote_value_url\": \"/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/remoteValue\", \"events_url\": \"/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/events\", \"socket_io_url\": \"/event?event_id=DFnUwDM1mzcljaF4pI9Q6w\"}",
+      "document_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "expected": {
+        "error": "version",
+        "field": null
+      }
+    },
+    {
+      "name": "a version that is not a number is an error",
+      "owner": "relay ADR 0015 R-MI-2",
+      "source": "relay ADR 0015 R-MI-2 (musicindex-live-relay 0f8b5f5)",
+      "body": "{\"protocol\": \"musicindex\", \"version\": \"1\", \"event_id\": \"DFnUwDM1mzcljaF4pI9Q6w\", \"metadata_url\": \"/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/metadata\", \"remote_value_url\": \"/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/remoteValue\", \"events_url\": \"/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/events\", \"socket_io_url\": \"/event?event_id=DFnUwDM1mzcljaF4pI9Q6w\"}",
+      "document_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "expected": {
+        "error": "field",
+        "field": "version"
+      }
+    },
+    {
+      "name": "an other protocol is an error",
+      "owner": "relay ADR 0015 R-MI-2",
+      "source": "relay ADR 0015 R-MI-2 (musicindex-live-relay 0f8b5f5)",
+      "body": "{\"protocol\": \"socket.io\", \"version\": 1, \"event_id\": \"DFnUwDM1mzcljaF4pI9Q6w\", \"metadata_url\": \"/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/metadata\", \"remote_value_url\": \"/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/remoteValue\", \"events_url\": \"/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/events\", \"socket_io_url\": \"/event?event_id=DFnUwDM1mzcljaF4pI9Q6w\"}",
+      "document_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "expected": {
+        "error": "protocol",
+        "field": null
+      }
+    },
+    {
+      "name": "a missing URL is an error",
+      "owner": "relay ADR 0015 R-MI-2",
+      "source": "relay ADR 0015 R-MI-2 (musicindex-live-relay 0f8b5f5)",
+      "body": "{\"protocol\": \"musicindex\", \"version\": 1, \"event_id\": \"DFnUwDM1mzcljaF4pI9Q6w\", \"remote_value_url\": \"/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/remoteValue\", \"events_url\": \"/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/events\", \"socket_io_url\": \"/event?event_id=DFnUwDM1mzcljaF4pI9Q6w\"}",
+      "document_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "expected": {
+        "error": "field",
+        "field": "metadata_url"
+      }
+    },
+    {
+      "name": "an empty URL is an error",
+      "owner": "relay ADR 0015 R-MI-2",
+      "source": "relay ADR 0015 R-MI-2 (musicindex-live-relay 0f8b5f5)",
+      "body": "{\"protocol\": \"musicindex\", \"version\": 1, \"event_id\": \"DFnUwDM1mzcljaF4pI9Q6w\", \"metadata_url\": \"/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/metadata\", \"remote_value_url\": \"\", \"events_url\": \"/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/events\", \"socket_io_url\": \"/event?event_id=DFnUwDM1mzcljaF4pI9Q6w\"}",
+      "document_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "expected": {
+        "error": "field",
+        "field": "remote_value_url"
+      }
+    },
+    {
+      "name": "a display URL that is not a text is an error",
+      "owner": "relay ADR 0015 R-MI-2",
+      "source": "relay ADR 0015 R-MI-2 (musicindex-live-relay 0f8b5f5)",
+      "body": "{\"protocol\": \"musicindex\", \"version\": 1, \"event_id\": \"DFnUwDM1mzcljaF4pI9Q6w\", \"metadata_url\": \"/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/metadata\", \"remote_value_url\": \"/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/remoteValue\", \"events_url\": \"/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/events\", \"socket_io_url\": \"/event?event_id=DFnUwDM1mzcljaF4pI9Q6w\", \"display_url\": 5}",
+      "document_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "expected": {
+        "error": "field",
+        "field": "display_url"
+      }
+    },
+    {
+      "name": "an HTTP reference is an error",
+      "owner": "relay ADR 0015 R-MI-2",
+      "source": "relay ADR 0015 R-MI-2 (musicindex-live-relay 0f8b5f5)",
+      "body": "{\"protocol\": \"musicindex\", \"version\": 1, \"event_id\": \"DFnUwDM1mzcljaF4pI9Q6w\", \"metadata_url\": \"/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/metadata\", \"remote_value_url\": \"/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/remoteValue\", \"events_url\": \"/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/events\", \"socket_io_url\": \"http://api.musicindex.org/event\"}",
+      "document_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "expected": {
+        "error": "field",
+        "field": "socket_io_url"
+      }
+    },
+    {
+      "name": "a missing event id is an error",
+      "owner": "relay ADR 0015 R-MI-2",
+      "source": "relay ADR 0015 R-MI-2 (musicindex-live-relay 0f8b5f5)",
+      "body": "{\"protocol\": \"musicindex\", \"version\": 1, \"metadata_url\": \"/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/metadata\", \"remote_value_url\": \"/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/remoteValue\", \"events_url\": \"/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/events\", \"socket_io_url\": \"/event?event_id=DFnUwDM1mzcljaF4pI9Q6w\"}",
+      "document_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "expected": {
+        "error": "field",
+        "field": "event_id"
+      }
+    },
+    {
+      "name": "a body that is not JSON is an error",
+      "owner": "relay ADR 0015 R-MI-2",
+      "source": "relay ADR 0015 R-MI-2 (musicindex-live-relay 0f8b5f5)",
+      "body": "event_not_found",
+      "document_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "expected": {
+        "error": "json",
+        "field": null
+      }
+    },
+    {
+      "name": "a JSON list is an error",
+      "owner": "relay ADR 0015 R-MI-2",
+      "source": "relay ADR 0015 R-MI-2 (musicindex-live-relay 0f8b5f5)",
+      "body": "[]",
+      "document_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "expected": {
+        "error": "json",
+        "field": null
+      }
+    },
+    {
+      "name": "an HTTP document URL is an error",
+      "owner": "relay ADR 0015 R-MI-2",
+      "source": "relay ADR 0015 R-MI-2 (musicindex-live-relay 0f8b5f5)",
+      "body": "{\"protocol\": \"musicindex\", \"version\": 1, \"event_id\": \"DFnUwDM1mzcljaF4pI9Q6w\", \"metadata_url\": \"/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/metadata\", \"remote_value_url\": \"/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/remoteValue\", \"events_url\": \"/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/events\", \"socket_io_url\": \"/event?event_id=DFnUwDM1mzcljaF4pI9Q6w\"}",
+      "document_url": "http://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "expected": {
+        "error": "document_url",
+        "field": null
+      }
+    },
+    {
+      "name": "a relative document URL is an error",
+      "owner": "relay ADR 0015 R-MI-2",
+      "source": "relay ADR 0015 R-MI-2 (musicindex-live-relay 0f8b5f5)",
+      "body": "{\"protocol\": \"musicindex\", \"version\": 1, \"event_id\": \"DFnUwDM1mzcljaF4pI9Q6w\", \"metadata_url\": \"/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/metadata\", \"remote_value_url\": \"/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/remoteValue\", \"events_url\": \"/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/events\", \"socket_io_url\": \"/event?event_id=DFnUwDM1mzcljaF4pI9Q6w\"}",
+      "document_url": "/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "expected": {
+        "error": "document_url",
+        "field": null
+      }
+    }
+  ]
+}

@@ -236,13 +236,33 @@ func apply(_ section: String, _ c: Object) throws -> Any {
             default: fatalError("Unknown song key input")
             }
         }
+    case "selections":
+        let values = (c["values"] as! [Object]).map { LiveValueTag(uri: text($0, "uri"), protocol: text($0, "protocol")) }
+        guard let found = selectLiveValue(values: values) else { return null }
+        return ["uri": found.uri, "protocol": found.protocol == .musicIndex ? "musicindex" : "socket.io"]
+    case "documents":
+        do {
+            let d = try parseLiveItemDocument(body: text(c, "body"), documentUrl: text(c, "document_url"))
+            return ["event_id": d.eventId, "metadata_url": d.metadataUrl, "remote_value_url": d.remoteValueUrl,
+                    "events_url": d.eventsUrl, "socket_io_url": d.socketIoUrl,
+                    "display_url": nullable(d.displayUrl), "display_events_url": nullable(d.displayEventsUrl)]
+        } catch let error as LiveItemDocumentError {
+            switch error {
+            case .DocumentUrl: return ["error": "document_url", "field": null]
+            case .Json: return ["error": "json", "field": null]
+            case .OtherProtocol: return ["error": "protocol", "field": null]
+            case .OtherVersion: return ["error": "version", "field": null]
+            case .Field(let name): return ["error": "field", "field": name]
+            }
+        }
     default: fatalError("Unknown section: \(section)")
     }
 }
 
 let files = ["track-display-cases.json": ["tracks", "support_links"], "remote-value-display-cases.json": ["remote_tracks", "block_types", "selected_keys", "default_selection"], "display-timing-cases.json": ["delays"], "relay-event-cases.json": ["addresses", "artwork"], "relay-event-change-cases.json": ["changes"],
              "live-value-cases.json": ["live", "metadata", "on_demand"], "song-key-cases.json": ["keys"],
-             "event-stream-client-cases.json": ["clients"], "socket-io-client-cases.json": ["clients"]]
+             "event-stream-client-cases.json": ["clients"], "socket-io-client-cases.json": ["clients"],
+             "live-item-cases.json": ["documents", "selections"]]
 precondition(CommandLine.arguments.count == 2, "Supply the relay case directory")
 var differences: [String] = []
 for file in files.keys.sorted() {

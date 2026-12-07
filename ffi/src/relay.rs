@@ -1317,3 +1317,127 @@ mod tests {
         keys.reset();
     }
 }
+
+use musicindex_relay_client::live_item;
+
+/// One `podcast:liveValue` of a live item
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct LiveValueTag {
+    /// The `uri` attribute.
+    pub uri: String,
+    /// The `protocol` attribute.
+    pub protocol: String,
+}
+
+/// The protocol of a selected live value
+#[derive(Clone, Copy, Debug, PartialEq, uniffi::Enum)]
+pub enum LiveValueProtocol {
+    /// `musicindex`: the `uri` gives a discovery document.
+    MusicIndex,
+    /// `socket.io`: the `uri` is a Socket.IO address.
+    SocketIo,
+}
+
+/// The live value that the client uses
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct SelectedLiveValue {
+    /// The `uri` of the value, as the feed gives it.
+    pub uri: String,
+    /// The protocol of the value.
+    pub protocol: LiveValueProtocol,
+}
+
+/// Selects the live value of a live item (Studio ADR 0323 item 4)
+#[uniffi::export]
+#[must_use]
+pub fn select_live_value(values: Vec<LiveValueTag>) -> Option<SelectedLiveValue> {
+    let values: Vec<_> = values
+        .into_iter()
+        .map(|v| live_item::LiveValueTag {
+            uri: v.uri,
+            protocol: v.protocol,
+        })
+        .collect();
+    live_item::select_live_value(&values).map(|v| SelectedLiveValue {
+        uri: v.uri,
+        protocol: match v.protocol {
+            live_item::LiveValueProtocol::MusicIndex => LiveValueProtocol::MusicIndex,
+            live_item::LiveValueProtocol::SocketIo => LiveValueProtocol::SocketIo,
+        },
+    })
+}
+
+/// The resolved URLs of a `musicindex` discovery document (relay ADR 0015 R-MI-2)
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct LiveItemDocument {
+    /// The event id.
+    pub event_id: String,
+    /// The latest snapshot.
+    pub metadata_url: String,
+    /// The current `remoteValue`.
+    pub remote_value_url: String,
+    /// The SSE stream.
+    pub events_url: String,
+    /// The Socket.IO address.
+    pub socket_io_url: String,
+    /// The display snapshot of a reserved event.
+    pub display_url: Option<String>,
+    /// The display stream of a reserved event.
+    pub display_events_url: Option<String>,
+}
+
+/// An error of a discovery document
+#[derive(Clone, Debug, PartialEq, uniffi::Error)]
+pub enum LiveItemDocumentError {
+    /// The document URL is not an absolute HTTPS URL.
+    DocumentUrl,
+    /// The body is not a JSON object.
+    Json,
+    /// The field `protocol` is not `musicindex`.
+    OtherProtocol,
+    /// The field `version` is a number other than 1.
+    OtherVersion,
+    /// A field is missing or not valid.
+    Field {
+        /// The name of the field.
+        name: String,
+    },
+}
+impl std::fmt::Display for LiveItemDocumentError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{self:?}")
+    }
+}
+impl std::error::Error for LiveItemDocumentError {}
+
+/// Parses a `musicindex` discovery document (relay ADR 0015 R-MI-2 and R-MI-3)
+///
+/// `document_url` is the URL of the response after each redirect.
+///
+/// # Errors
+/// Returns the document error kind from the crate.
+#[uniffi::export]
+pub fn parse_live_item_document(
+    body: &str,
+    document_url: &str,
+) -> Result<LiveItemDocument, LiveItemDocumentError> {
+    live_item::parse_live_item_document(body, document_url)
+        .map(|d| LiveItemDocument {
+            event_id: d.event_id,
+            metadata_url: d.metadata_url,
+            remote_value_url: d.remote_value_url,
+            events_url: d.events_url,
+            socket_io_url: d.socket_io_url,
+            display_url: d.display_url,
+            display_events_url: d.display_events_url,
+        })
+        .map_err(|e| match e {
+            live_item::DocumentError::DocumentUrl => LiveItemDocumentError::DocumentUrl,
+            live_item::DocumentError::Json => LiveItemDocumentError::Json,
+            live_item::DocumentError::Protocol => LiveItemDocumentError::OtherProtocol,
+            live_item::DocumentError::Version => LiveItemDocumentError::OtherVersion,
+            live_item::DocumentError::Field(name) => LiveItemDocumentError::Field {
+                name: name.to_owned(),
+            },
+        })
+}

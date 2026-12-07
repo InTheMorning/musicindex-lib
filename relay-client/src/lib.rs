@@ -10,6 +10,9 @@ pub mod engine_io;
 pub mod event;
 /// Snapshot and SSE client state (Rainbrook ADR 0008 and ADR 0018).
 pub mod event_stream;
+/// The live value of a live item and its discovery document (Studio ADR 0323 item 4,
+/// relay ADR 0015).
+pub mod live_item;
 /// Live value payloads (Rainbrook ADR 0012).
 pub mod live_value;
 /// Remote display payloads (Rainbrook ADR 0032 and ADR 0038).

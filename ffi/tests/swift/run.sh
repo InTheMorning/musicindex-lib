@@ -5,7 +5,7 @@
 # search/main.swift runs
 # search/cases/query-text-cases.json and search/cases/order-key-vectors.json.
 # publisher/main.swift runs publisher/cases/publisher-cases.json.
-# relay/main.swift runs the six case files of relay-client/cases that the binding
+# relay/main.swift runs the ten case files of relay-client/cases that the binding
 # exposes. The SSE and Engine.IO case files run only in the Rust test.
 # stream/main.swift runs the five case files of stream/cases.
 set -euo pipefail

@@ -184,6 +184,25 @@ private fun apply(section: String, c: JSONObject): Any = when (section) {
             else -> error("Unknown song key input")
         } })
     }
+    "selections" -> selectLiveValue(c.getJSONArray("values").objects().map { LiveValueTag(it.text("uri"), it.text("protocol")) })
+        ?.let { obj("uri" to it.uri, "protocol" to when (it.protocol) {
+            LiveValueProtocol.MUSIC_INDEX -> "musicindex"
+            LiveValueProtocol.SOCKET_IO -> "socket.io"
+        }) } ?: JSONObject.NULL
+    "documents" -> try {
+        val d = parseLiveItemDocument(c.text("body"), c.text("document_url"))
+        obj("event_id" to d.eventId, "metadata_url" to d.metadataUrl, "remote_value_url" to d.remoteValueUrl,
+            "events_url" to d.eventsUrl, "socket_io_url" to d.socketIoUrl,
+            "display_url" to d.displayUrl, "display_events_url" to d.displayEventsUrl)
+    } catch (e: LiveItemDocumentException) {
+        when (e) {
+            is LiveItemDocumentException.DocumentUrl -> obj("error" to "document_url", "field" to null)
+            is LiveItemDocumentException.Json -> obj("error" to "json", "field" to null)
+            is LiveItemDocumentException.OtherProtocol -> obj("error" to "protocol", "field" to null)
+            is LiveItemDocumentException.OtherVersion -> obj("error" to "version", "field" to null)
+            is LiveItemDocumentException.Field -> obj("error" to "field", "field" to e.name)
+        }
+    }
     else -> error("Unknown section: $section")
 }
 
@@ -196,6 +215,7 @@ fun main(args: Array<String>) {
         "relay-event-cases.json" to setOf("addresses", "artwork"), "relay-event-change-cases.json" to setOf("changes"),
         "live-value-cases.json" to setOf("live", "metadata", "on_demand"), "song-key-cases.json" to setOf("keys"),
         "event-stream-client-cases.json" to setOf("clients"), "socket-io-client-cases.json" to setOf("clients"),
+        "live-item-cases.json" to setOf("selections", "documents"),
     )
     val differences = mutableListOf<String>()
     for ((file, required) in files.toSortedMap()) {
