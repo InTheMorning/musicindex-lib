@@ -388,6 +388,10 @@ fn display_case(section: &str, c: &Value) -> Value {
                 }
             ))
         }
+        "default_selection" => {
+            let d = LiveBlockSelection::default();
+            json!({"music":d.music,"chapter":d.chapter,"podcast":d.podcast,"other":d.other})
+        }
         "delays" => {
             let value = c["buffered_ahead"].as_f64().unwrap_or_else(|| {
                 match c["buffered_ahead"].as_str() {

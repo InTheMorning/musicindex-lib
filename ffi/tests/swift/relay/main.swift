@@ -166,6 +166,9 @@ func apply(_ section: String, _ c: Object) throws -> Any {
         return relaySongKey(track: track, blockType: type, selection: RelayBlockSelection(
             music: selection["music"] as! Bool, chapter: selection["chapter"] as! Bool,
             podcast: selection["podcast"] as! Bool, other: selection["other"] as! Bool))
+    case "default_selection":
+        let d = RelayBlockSelection()
+        return ["music": d.music, "chapter": d.chapter, "podcast": d.podcast, "other": d.other]
     case "delays":
         let value = (c["buffered_ahead"] as? NSNumber)?.doubleValue ?? (c["buffered_ahead"] as? String == "NaN" ? .nan : .infinity)
         return displayDelayMilliseconds(bufferedAhead: value)
@@ -234,7 +237,7 @@ func apply(_ section: String, _ c: Object) throws -> Any {
     }
 }
 
-let files = ["track-display-cases.json": ["tracks"], "remote-value-display-cases.json": ["remote_tracks", "block_types", "selected_keys"], "display-timing-cases.json": ["delays"], "relay-event-cases.json": ["addresses", "artwork"], "relay-event-change-cases.json": ["changes"],
+let files = ["track-display-cases.json": ["tracks"], "remote-value-display-cases.json": ["remote_tracks", "block_types", "selected_keys", "default_selection"], "display-timing-cases.json": ["delays"], "relay-event-cases.json": ["addresses", "artwork"], "relay-event-change-cases.json": ["changes"],
              "live-value-cases.json": ["live", "metadata", "on_demand"], "song-key-cases.json": ["keys"],
              "event-stream-client-cases.json": ["clients"], "socket-io-client-cases.json": ["clients"]]
 precondition(CommandLine.arguments.count == 2, "Supply the relay case directory")

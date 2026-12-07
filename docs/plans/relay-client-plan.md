@@ -157,6 +157,8 @@ tests of each app stay.
   day stays in the app, because it uses the locale.
 - `relay_block_type(payload)`, `relay_song_key(track, block_type, selection)` and `remote_value_track(payload)`
   keep the rules of `RemoteValueDisplay.swift`.
+  The fields of `RelayBlockSelection` have defaults. Thus a new record with no arguments gives the default
+  selection, music only (Rainbrook ADR 0038). The app does not keep a copy of the default.
 - `display_delay_milliseconds(buffered_ahead)` gives the display delay in whole milliseconds, with a maximum of
   60 seconds.
 

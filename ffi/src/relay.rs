@@ -1078,6 +1078,9 @@ pub enum RelayBlockType {
 }
 
 /// The block types selected for auto-boost (Rainbrook ADR 0038).
+///
+/// The field defaults are the default selection: music only. In Swift and Kotlin, a new record
+/// with no arguments gives that selection.
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 #[expect(
     clippy::struct_excessive_bools,
@@ -1085,12 +1088,16 @@ pub enum RelayBlockType {
 )]
 pub struct RelayBlockSelection {
     /// Selects music (Rainbrook ADR 0038).
+    #[uniffi(default = true)]
     pub music: bool,
     /// Selects chapters (Rainbrook ADR 0038).
+    #[uniffi(default = false)]
     pub chapter: bool,
     /// Selects podcasts (Rainbrook ADR 0038).
+    #[uniffi(default = false)]
     pub podcast: bool,
     /// Selects other blocks (Rainbrook ADR 0038).
+    #[uniffi(default = false)]
     pub other: bool,
 }
 impl From<track_display::Artwork> for RelayArtwork {

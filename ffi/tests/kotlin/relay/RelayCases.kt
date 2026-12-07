@@ -124,6 +124,9 @@ private fun apply(section: String, c: JSONObject): Any = when (section) {
         val v = c.getJSONObject("selection")
         relaySongKey(track, type, RelayBlockSelection(v.getBoolean("music"),v.getBoolean("chapter"),v.getBoolean("podcast"),v.getBoolean("other")))
     }
+    "default_selection" -> RelayBlockSelection().let {
+        obj("music" to it.music, "chapter" to it.chapter, "podcast" to it.podcast, "other" to it.other)
+    }
     "delays" -> displayDelayMilliseconds(when (val v = c.get("buffered_ahead")) {
         is Number -> v.toDouble()
         "NaN" -> Double.NaN
@@ -186,7 +189,7 @@ fun main(args: Array<String>) {
     check(args.size == 1) { "Supply the relay case directory" }
     val files = mapOf(
         "track-display-cases.json" to setOf("tracks"),
-        "remote-value-display-cases.json" to setOf("remote_tracks", "block_types", "selected_keys"),
+        "remote-value-display-cases.json" to setOf("remote_tracks", "block_types", "selected_keys", "default_selection"),
         "display-timing-cases.json" to setOf("delays"),
         "relay-event-cases.json" to setOf("addresses", "artwork"), "relay-event-change-cases.json" to setOf("changes"),
         "live-value-cases.json" to setOf("live", "metadata", "on_demand"), "song-key-cases.json" to setOf("keys"),

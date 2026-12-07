@@ -379,5 +379,18 @@
         "other": true
       }
     }
+  ],
+  "default_selection": [
+    {
+      "name": "testLiveBlockDefaultsAndStoredValues",
+      "owner": "Rainbrook ADR 0038",
+      "source": "testLiveBlockDefaultsAndStoredValues",
+      "expected": {
+        "music": true,
+        "chapter": false,
+        "podcast": false,
+        "other": false
+      }
+    }
   ]
 }
