@@ -1,0 +1,16 @@
+//! The Nostr Wallet Connect (NIP-47) messages of the client apps (musicindex ADR 0117
+//! R-CORE-1).
+//!
+//! The crate parses the NWC URI, reads the wallet information event, makes the signed request
+//! event and reads the response event. The keys, the ciphers, the event and the signature come
+//! from `nostr`. The crate makes no network call, starts no timer and keeps no state (musicindex
+//! ADR 0121 R-IO-1). The app keeps the relay connection and the time limit of each request.
+
+mod uri;
+mod wallet;
+
+pub use uri::{Connection, UriError};
+pub use wallet::{
+    Cipher, MessageError, RequestEvent, Response, TlvRecord, WalletInfo, WalletRequest,
+    request_event, response, wallet_info,
+};

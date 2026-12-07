@@ -1,0 +1,1014 @@
+{
+  "uris": [
+    {
+      "name": "one relay, uppercase key and secret",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 1",
+      "source": "Rainbrook d3523b9 NWCConnectionTests.testParsesValidURIWithOneRelayAndLowercasesValues",
+      "uri": "nostr+walletconnect://ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789?relay=wss://relay.example.com&secret=123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0",
+      "expected": {
+        "wallet_public_key": "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789",
+        "relays": [
+          "wss://relay.example.com"
+        ],
+        "lud16": null,
+        "uri": "nostr+walletconnect://abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789?relay=wss%3A%2F%2Frelay.example.com&secret=123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0"
+      }
+    },
+    {
+      "name": "two relays in sequence",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 1",
+      "source": "Rainbrook d3523b9 NWCConnectionTests.testParsesValidURIWithTwoRelaysInSequence",
+      "uri": "nostr+walletconnect://abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789?relay=wss://relay-one.example.com&relay=wss://relay-two.example.com&secret=123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0",
+      "expected": {
+        "wallet_public_key": "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789",
+        "relays": [
+          "wss://relay-one.example.com",
+          "wss://relay-two.example.com"
+        ],
+        "lud16": null,
+        "uri": "nostr+walletconnect://abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789?relay=wss%3A%2F%2Frelay-one.example.com&relay=wss%3A%2F%2Frelay-two.example.com&secret=123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0"
+      }
+    },
+    {
+      "name": "percent-encoded relay",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 1",
+      "source": "Rainbrook d3523b9 NWCConnectionTests.testParsesPercentEncodedRelay",
+      "uri": "nostr+walletconnect://abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789?relay=wss%3A%2F%2Frelay.example.com&secret=123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0",
+      "expected": {
+        "wallet_public_key": "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789",
+        "relays": [
+          "wss://relay.example.com"
+        ],
+        "lud16": null,
+        "uri": "nostr+walletconnect://abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789?relay=wss%3A%2F%2Frelay.example.com&secret=123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0"
+      }
+    },
+    {
+      "name": "https scheme",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 1",
+      "source": "Rainbrook d3523b9 NWCConnectionTests.testRejectsWrongScheme",
+      "uri": "https://abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789?relay=wss://relay.example.com&secret=123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0",
+      "expected": {
+        "error": "scheme"
+      }
+    },
+    {
+      "name": "short wallet key",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 1",
+      "source": "Rainbrook d3523b9 NWCConnectionTests.testRejectsShortPublicKey",
+      "uri": "nostr+walletconnect://abcdef0123456789abcdef0123456789abcdef0123456789abcdef012345678?relay=wss://relay.example.com&secret=123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0",
+      "expected": {
+        "error": "public_key"
+      }
+    },
+    {
+      "name": "no relay",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 1",
+      "source": "Rainbrook d3523b9 NWCConnectionTests.testRejectsMissingRelay",
+      "uri": "nostr+walletconnect://abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789?secret=123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0",
+      "expected": {
+        "error": "relay"
+      }
+    },
+    {
+      "name": "ws relay",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 1",
+      "source": "Rainbrook d3523b9 NWCConnectionTests.testRejectsInsecureRelay",
+      "uri": "nostr+walletconnect://abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789?relay=ws://relay.example.com&secret=123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0",
+      "expected": {
+        "error": "relay"
+      }
+    },
+    {
+      "name": "no secret",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 1",
+      "source": "Rainbrook d3523b9 NWCConnectionTests.testRejectsMissingSecret",
+      "uri": "nostr+walletconnect://abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789?relay=wss://relay.example.com",
+      "expected": {
+        "error": "secret"
+      }
+    },
+    {
+      "name": "zero secret",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 1",
+      "source": "Rainbrook d3523b9 NWCConnectionTests.testRejectsZeroSecret",
+      "uri": "nostr+walletconnect://abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000000",
+      "expected": {
+        "error": "secret"
+      }
+    },
+    {
+      "name": "lud16 and two relays",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 1",
+      "source": "Rainbrook d3523b9 NWCConnectionTests.testRoundTripsThroughTheCanonicalURI",
+      "uri": "nostr+walletconnect://abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789?relay=wss://relay-one.example.com&relay=wss://relay-two.example.com&secret=123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0&lud16=user@example.com",
+      "expected": {
+        "wallet_public_key": "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789",
+        "relays": [
+          "wss://relay-one.example.com",
+          "wss://relay-two.example.com"
+        ],
+        "lud16": "user@example.com",
+        "uri": "nostr+walletconnect://abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789?relay=wss%3A%2F%2Frelay-one.example.com&relay=wss%3A%2F%2Frelay-two.example.com&secret=123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0&lud16=user%40example.com"
+      }
+    },
+    {
+      "name": "relay with its own query",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 1",
+      "source": "Rainbrook d3523b9 NWCConnectionTests.testRoundTripsARelayWithItsOwnQuery",
+      "uri": "nostr+walletconnect://bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb?relay=wss%3A%2F%2Frelay.example.com%2Fv1%3Ftoken%3Da%26b%3Dc&secret=1111111111111111111111111111111111111111111111111111111111111111",
+      "expected": {
+        "wallet_public_key": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "relays": [
+          "wss://relay.example.com/v1?token=a&b=c"
+        ],
+        "lud16": null,
+        "uri": "nostr+walletconnect://bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb?relay=wss%3A%2F%2Frelay.example.com%2Fv1%3Ftoken%3Da%26b%3Dc&secret=1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    },
+    {
+      "name": "white space at the ends",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 1",
+      "source": "Rainbrook d3523b9 NWCConnection.swift init: trimmingCharacters",
+      "uri": "  \nnostr+walletconnect://abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789?relay=wss://relay.example.com&secret=123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0 \t",
+      "expected": {
+        "wallet_public_key": "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789",
+        "relays": [
+          "wss://relay.example.com"
+        ],
+        "lud16": null,
+        "uri": "nostr+walletconnect://abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789?relay=wss%3A%2F%2Frelay.example.com&secret=123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0"
+      }
+    },
+    {
+      "name": "uppercase scheme",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 1",
+      "source": "Rainbrook d3523b9 NWCConnection.swift init: scheme lowercased",
+      "uri": "NOSTR+WalletConnect://abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789?relay=wss://relay.example.com&secret=123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0",
+      "expected": {
+        "wallet_public_key": "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789",
+        "relays": [
+          "wss://relay.example.com"
+        ],
+        "lud16": null,
+        "uri": "nostr+walletconnect://abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789?relay=wss%3A%2F%2Frelay.example.com&secret=123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0"
+      }
+    },
+    {
+      "name": "empty lud16",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 1",
+      "source": "Rainbrook d3523b9 NWCConnection.swift init: lud16 isEmpty",
+      "uri": "nostr+walletconnect://abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789?relay=wss://relay.example.com&secret=123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0&lud16=",
+      "expected": {
+        "wallet_public_key": "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789",
+        "relays": [
+          "wss://relay.example.com"
+        ],
+        "lud16": null,
+        "uri": "nostr+walletconnect://abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789?relay=wss%3A%2F%2Frelay.example.com&secret=123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0"
+      }
+    },
+    {
+      "name": "lud16 with a plus sign",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 1",
+      "source": "Rainbrook d3523b9 NWCConnection.swift init: queryItems",
+      "uri": "nostr+walletconnect://abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789?relay=wss://relay.example.com&secret=123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0&lud16=user+tip@example.com",
+      "expected": {
+        "wallet_public_key": "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789",
+        "relays": [
+          "wss://relay.example.com"
+        ],
+        "lud16": "user+tip@example.com",
+        "uri": "nostr+walletconnect://abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789?relay=wss%3A%2F%2Frelay.example.com&secret=123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0&lud16=user%2Btip%40example.com"
+      }
+    },
+    {
+      "name": "relay with no host",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 1",
+      "source": "Rainbrook d3523b9 NWCConnection.swift init: relayHost",
+      "uri": "nostr+walletconnect://abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789?relay=wss://&secret=123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0",
+      "expected": {
+        "error": "relay"
+      }
+    },
+    {
+      "name": "one relay of two not valid",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 1",
+      "source": "Rainbrook d3523b9 NWCConnection.swift init: each relay",
+      "uri": "nostr+walletconnect://abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789?relay=wss://relay.example.com&relay=ws://relay.example.com&secret=123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0",
+      "expected": {
+        "error": "relay"
+      }
+    },
+    {
+      "name": "relay with no value",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 1",
+      "source": "Rainbrook d3523b9 NWCConnection.swift init: item.value",
+      "uri": "nostr+walletconnect://abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789?relay&secret=123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0",
+      "expected": {
+        "error": "relay"
+      }
+    },
+    {
+      "name": "wallet key not hexadecimal",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 1",
+      "source": "Rainbrook d3523b9 NWCConnection.swift hex",
+      "uri": "nostr+walletconnect://gbcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789?relay=wss://relay.example.com&secret=123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0",
+      "expected": {
+        "error": "public_key"
+      }
+    },
+    {
+      "name": "wallet key that is not a point",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 1",
+      "source": "Rainbrook d3523b9 NWCConnection.swift hex: no check of the curve",
+      "uri": "nostr+walletconnect://0000000000000000000000000000000000000000000000000000000000000005?relay=wss://relay.example.com&secret=123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0",
+      "expected": {
+        "wallet_public_key": "0000000000000000000000000000000000000000000000000000000000000005",
+        "relays": [
+          "wss://relay.example.com"
+        ],
+        "lud16": null,
+        "uri": "nostr+walletconnect://0000000000000000000000000000000000000000000000000000000000000005?relay=wss%3A%2F%2Frelay.example.com&secret=123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0"
+      }
+    },
+    {
+      "name": "secret of the curve order or more",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 1",
+      "source": "musicindex-lib: ADR 0123 R-NWC-2 item 1: a secret that nostr cannot read",
+      "uri": "nostr+walletconnect://abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789?relay=wss://relay.example.com&secret=ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "expected": {
+        "error": "secret"
+      }
+    },
+    {
+      "name": "no scheme",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 1",
+      "source": "Rainbrook d3523b9 NWCConnection.swift init: URLComponents",
+      "uri": "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789?relay=wss://relay.example.com&secret=123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0",
+      "expected": {
+        "error": "scheme"
+      }
+    }
+  ],
+  "wallet_infos": [
+    {
+      "name": "nip44_v2 listed",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 2",
+      "source": "Rainbrook d3523b9 NWCClientTests.testGetInfoWithNIP44WalletGivesAliasMethodsAndEncryption",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "event": "{\"content\": \"get_info pay_invoice pay_keysend\", \"created_at\": 1700000000, \"id\": \"1cca0f4d0d1ecd05f34a8fffc84604145d8858cd13a3eaec3be3fc9992228391\", \"kind\": 13194, \"pubkey\": \"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\", \"sig\": \"10afbe6d369249367b171845a1afb6466b5b371a880b05d862661905756ac2621db02ba227d3d8e6dea5c17f78391ef8afcac8aa4febb1d71e3c2494fbab1818\", \"tags\": [[\"encryption\", \"nip44_v2 nip04\"]]}",
+      "expected": {
+        "methods": [
+          "get_info",
+          "pay_invoice",
+          "pay_keysend"
+        ],
+        "cipher": "nip44_v2"
+      }
+    },
+    {
+      "name": "no encryption tag",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 2",
+      "source": "Rainbrook d3523b9 NWCClientTests.testGetInfoWithNoEncryptionTagUsesNIP04",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "event": "{\"content\": \"get_info pay_invoice\", \"created_at\": 1700000000, \"id\": \"18e2ba8b383de92a5bdb8e343054751af477d6b614ae75bd562920970ca5e55d\", \"kind\": 13194, \"pubkey\": \"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\", \"sig\": \"0803a8154397d865197bf0d671e765e6834177073a6efe7ae51f0719bc78c6f42d7391b17b49ccfef604585aca749b0dddbdf44b28d65e242649619b4aa0975c\", \"tags\": []}",
+      "expected": {
+        "methods": [
+          "get_info",
+          "pay_invoice"
+        ],
+        "cipher": "nip04"
+      }
+    },
+    {
+      "name": "only nip04 listed",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 2",
+      "source": "Rainbrook d3523b9 NWCClient.swift readWalletInfo",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "event": "{\"content\": \"pay_invoice\", \"created_at\": 1700000000, \"id\": \"be58af991905de7f0f77915ee68de5b9e0a0e0c173917bf341053e86b841a13e\", \"kind\": 13194, \"pubkey\": \"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\", \"sig\": \"b37d786f5ac366fa6f4a63cf43ab88fd7732a6c351934c4fe6f664333a0f24573118d521d2e44bc74beba15d646958de47e4e0af00d4b4dcdcfcd955f434a95f\", \"tags\": [[\"encryption\", \"nip04\"]]}",
+      "expected": {
+        "methods": [
+          "pay_invoice"
+        ],
+        "cipher": "nip04"
+      }
+    },
+    {
+      "name": "no known cipher",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 2",
+      "source": "Rainbrook d3523b9 NWCClient.swift readWalletInfo",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "event": "{\"content\": \"get_info\", \"created_at\": 1700000000, \"id\": \"30e4d19767735e2b81af3a71611502450e2007aad9f97780cba8fc9afcf4c47f\", \"kind\": 13194, \"pubkey\": \"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\", \"sig\": \"db36135771cbfcdd96b0fe0efbc3eff1088977705a05ac06d63c892eadd189ad069c072ef4263720ed424613d57b39df47ba064dd2bfc0c1be78f933794c0d07\", \"tags\": [[\"encryption\", \"nip44_v1 other\"]]}",
+      "expected": {
+        "error": "unsupported_encryption"
+      }
+    },
+    {
+      "name": "encryption tag with no value",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 2",
+      "source": "Rainbrook d3523b9 NWCClient.swift encryptionNames",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "event": "{\"content\": \"get_info\", \"created_at\": 1700000000, \"id\": \"8f673658405bffd4be90453057cd815d6be0402ba5ab890164da223c364ae5c5\", \"kind\": 13194, \"pubkey\": \"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\", \"sig\": \"c8bd915ec4a1b8eeb45b0e6258183737745eb01b766b17f690c9cb90bb23a24b455533c8d4d1d51d9d68edc720ec7a52321b49a47098f5393ff4c82103ce47d7\", \"tags\": [[\"encryption\"]]}",
+      "expected": {
+        "methods": [
+          "get_info"
+        ],
+        "cipher": "nip04"
+      }
+    },
+    {
+      "name": "nip44_v2 listed second",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 2",
+      "source": "Rainbrook d3523b9 NWCClient.swift readWalletInfo",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "event": "{\"content\": \"get_info\", \"created_at\": 1700000000, \"id\": \"76b4efb160ab8d43435f61150f275f12a8e82da4cb5b6ddf6691d35d1506a031\", \"kind\": 13194, \"pubkey\": \"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\", \"sig\": \"477e936f5571600c4bbc5f09b856721deb08f65e85403776b1d957618947c8954cffdba77237db393289796516b00267a45e1f2f2fb884bd7b22e2bf5f50b816\", \"tags\": [[\"encryption\", \"nip04 nip44_v2\"]]}",
+      "expected": {
+        "methods": [
+          "get_info"
+        ],
+        "cipher": "nip44_v2"
+      }
+    },
+    {
+      "name": "double and last spaces in the content",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 2",
+      "source": "Rainbrook d3523b9 NWCClient.swift readWalletInfo: split separator",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "event": "{\"content\": \"get_info  pay_invoice \", \"created_at\": 1700000000, \"id\": \"7c0c8cdfd56a9483a0e5bcfeeea3a317483713c2853712eee602201876a3e86c\", \"kind\": 13194, \"pubkey\": \"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\", \"sig\": \"e636ecceb10368063f448df27d450d6e30fe7d8d5d6212b2edd9fddc75dd1a24d07a630007a651cc717ced32c2ab35cf30c69655996a0e9653b58033eb158bc9\", \"tags\": []}",
+      "expected": {
+        "methods": [
+          "get_info",
+          "pay_invoice"
+        ],
+        "cipher": "nip04"
+      }
+    },
+    {
+      "name": "signature of a different event",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 2",
+      "source": "Rainbrook d3523b9 NWCClient.swift readWalletInfo: isValid",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "event": "{\"content\": \"get_info\", \"created_at\": 1700000000, \"id\": \"017c5e3bcf6f0cfd277c6f75789152ad49057504d4f8e84e97ced43f8a012262\", \"kind\": 13194, \"pubkey\": \"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\", \"sig\": \"0803a8154397d865197bf0d671e765e6834177073a6efe7ae51f0719bc78c6f42d7391b17b49ccfef604585aca749b0dddbdf44b28d65e242649619b4aa0975c\", \"tags\": [[\"encryption\", \"nip44_v2\"]]}",
+      "expected": {
+        "error": "invalid_event"
+      }
+    },
+    {
+      "name": "event of a different key",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 2",
+      "source": "Rainbrook d3523b9 NWCClient.swift readWalletInfo: pubkey",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "event": "{\"content\": \"get_info\", \"created_at\": 1700000000, \"id\": \"06a858901d9ad65c376ebf6ac1704041a55073b2eda3417cdee3ded27de19f2d\", \"kind\": 13194, \"pubkey\": \"5cbdf0646e5db4eaa398f365f2ea7a0e3d419b7e0330e39ce92bddedcac4f9bc\", \"sig\": \"ef73b5a944817e706cddf23c76e1be245c99de7be59034ca4a5a43e343e42bef99184b307b16b466b6a0ff93077d2033d63d472fbb50c38e7ddb0d3fbfabbe2c\", \"tags\": [[\"encryption\", \"nip44_v2\"]]}",
+      "expected": {
+        "error": "invalid_event"
+      }
+    },
+    {
+      "name": "event of kind 1",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 2",
+      "source": "Rainbrook d3523b9 NWCClient.swift readWalletInfo: filter kinds 13194",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "event": "{\"content\": \"get_info\", \"created_at\": 1700000000, \"id\": \"4f1169e4e9a7bff91add46e2bd3064ae0ec43061d29780952fde35dcc442ce4f\", \"kind\": 1, \"pubkey\": \"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\", \"sig\": \"4a9e173c4c68926b6a945df5b4cbc0dae729e8bca34e47a0f835f80637bfaf71a839d92bb9ff77b924a957a3f632c0f22ada1789baf0d0c70e04f2d0a1e37a64\", \"tags\": [[\"encryption\", \"nip44_v2\"]]}",
+      "expected": {
+        "error": "invalid_event"
+      }
+    },
+    {
+      "name": "text that is not JSON",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 2",
+      "source": "Rainbrook d3523b9 NWCClient.swift readWalletInfo",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "event": "not json",
+      "expected": {
+        "error": "invalid_event"
+      }
+    },
+    {
+      "name": "URI with no relay",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 2",
+      "source": "musicindex-lib: ADR 0123 R-NWC-2 item 1",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "event": "{\"content\": \"get_info pay_invoice pay_keysend\", \"created_at\": 1700000000, \"id\": \"1cca0f4d0d1ecd05f34a8fffc84604145d8858cd13a3eaec3be3fc9992228391\", \"kind\": 13194, \"pubkey\": \"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\", \"sig\": \"10afbe6d369249367b171845a1afb6466b5b371a880b05d862661905756ac2621db02ba227d3d8e6dea5c17f78391ef8afcac8aa4febb1d71e3c2494fbab1818\", \"tags\": [[\"encryption\", \"nip44_v2 nip04\"]]}",
+      "expected": {
+        "error": "relay"
+      }
+    }
+  ],
+  "requests": [
+    {
+      "name": "get_info with nip44_v2",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 3",
+      "source": "Rainbrook d3523b9 NWCClient.swift requestGetInfo",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "info": {
+        "methods": [
+          "get_info",
+          "pay_invoice",
+          "pay_keysend"
+        ],
+        "cipher": "nip44_v2"
+      },
+      "request": {
+        "method": "get_info"
+      },
+      "created_at": 1700000050,
+      "expected": {
+        "kind": 23194,
+        "pubkey": "2f8bde4d1a07209355b4a7250a5c5128e88b84bddc619ab7cba8d569b240efe4",
+        "tags": [
+          [
+            "p",
+            "f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9"
+          ],
+          [
+            "encryption",
+            "nip44_v2"
+          ]
+        ],
+        "created_at": 1700000050,
+        "content": "{\"method\":\"get_info\",\"params\":{}}"
+      }
+    },
+    {
+      "name": "get_info that the wallet does not list",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 3",
+      "source": "Rainbrook d3523b9 NWCClient.swift requestGetInfo",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "info": {
+        "methods": [
+          "pay_invoice"
+        ],
+        "cipher": "nip04"
+      },
+      "request": {
+        "method": "get_info"
+      },
+      "created_at": 1700000050,
+      "expected": {
+        "kind": 23194,
+        "pubkey": "2f8bde4d1a07209355b4a7250a5c5128e88b84bddc619ab7cba8d569b240efe4",
+        "tags": [
+          [
+            "p",
+            "f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9"
+          ]
+        ],
+        "created_at": 1700000050,
+        "content": "{\"method\":\"get_info\",\"params\":{}}"
+      }
+    },
+    {
+      "name": "pay_invoice with nip04",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 3",
+      "source": "Rainbrook d3523b9 NWCClientTests.testPayInvoiceContentHasTheInvoice",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "info": {
+        "methods": [
+          "pay_invoice"
+        ],
+        "cipher": "nip04"
+      },
+      "request": {
+        "method": "pay_invoice",
+        "invoice": "lnbc210n1ptestinvoice"
+      },
+      "created_at": 1700000050,
+      "expected": {
+        "kind": 23194,
+        "pubkey": "2f8bde4d1a07209355b4a7250a5c5128e88b84bddc619ab7cba8d569b240efe4",
+        "tags": [
+          [
+            "p",
+            "f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9"
+          ]
+        ],
+        "created_at": 1700000050,
+        "content": "{\"method\":\"pay_invoice\",\"params\":{\"invoice\":\"lnbc210n1ptestinvoice\"}}"
+      }
+    },
+    {
+      "name": "pay_keysend with two TLV records",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 3",
+      "source": "Rainbrook d3523b9 NWCClientTests.testPayTwoKeysendPaymentsGivesTwoPaidAndSendsTheExactContent",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "info": {
+        "methods": [
+          "get_info",
+          "pay_invoice",
+          "pay_keysend"
+        ],
+        "cipher": "nip44_v2"
+      },
+      "request": {
+        "method": "pay_keysend",
+        "amount_msat": 21000,
+        "pubkey": "02abababababababababababababababababababababababababababababababab",
+        "tlv_records": [
+          {
+            "type": 7629169,
+            "value": "7b7d"
+          },
+          {
+            "type": 696969,
+            "value": "6162"
+          }
+        ]
+      },
+      "created_at": 1700000050,
+      "expected": {
+        "kind": 23194,
+        "pubkey": "2f8bde4d1a07209355b4a7250a5c5128e88b84bddc619ab7cba8d569b240efe4",
+        "tags": [
+          [
+            "p",
+            "f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9"
+          ],
+          [
+            "encryption",
+            "nip44_v2"
+          ]
+        ],
+        "created_at": 1700000050,
+        "content": "{\"method\":\"pay_keysend\",\"params\":{\"amount\":21000,\"pubkey\":\"02abababababababababababababababababababababababababababababababab\",\"tlv_records\":[{\"type\":7629169,\"value\":\"7b7d\"},{\"type\":696969,\"value\":\"6162\"}]}}"
+      }
+    },
+    {
+      "name": "pay_keysend with no TLV record",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 3",
+      "source": "Rainbrook d3523b9 NWCClientTests.testPayTwoKeysendPaymentsGivesTwoPaidAndSendsTheExactContent",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "info": {
+        "methods": [
+          "get_info",
+          "pay_invoice",
+          "pay_keysend"
+        ],
+        "cipher": "nip44_v2"
+      },
+      "request": {
+        "method": "pay_keysend",
+        "amount_msat": 1000,
+        "pubkey": "02abababababababababababababababababababababababababababababababab",
+        "tlv_records": []
+      },
+      "created_at": 0,
+      "expected": {
+        "kind": 23194,
+        "pubkey": "2f8bde4d1a07209355b4a7250a5c5128e88b84bddc619ab7cba8d569b240efe4",
+        "tags": [
+          [
+            "p",
+            "f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9"
+          ],
+          [
+            "encryption",
+            "nip44_v2"
+          ]
+        ],
+        "created_at": 0,
+        "content": "{\"method\":\"pay_keysend\",\"params\":{\"amount\":1000,\"pubkey\":\"02abababababababababababababababababababababababababababababababab\"}}"
+      }
+    },
+    {
+      "name": "pay_keysend that the wallet does not list",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 3",
+      "source": "Rainbrook d3523b9 NWCClientTests.testWalletWithoutPayKeysendGivesUnsupportedAndReceivesNoKeysendRequest",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "info": {
+        "methods": [
+          "get_info",
+          "pay_invoice"
+        ],
+        "cipher": "nip44_v2"
+      },
+      "request": {
+        "method": "pay_keysend",
+        "amount_msat": 1000,
+        "pubkey": "02abababababababababababababababababababababababababababababababab",
+        "tlv_records": []
+      },
+      "created_at": 1700000050,
+      "expected": {
+        "error": "unsupported"
+      }
+    },
+    {
+      "name": "pay_invoice that the wallet does not list",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 3",
+      "source": "Rainbrook d3523b9 NWCClient.swift sendPayments: methods contains",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "info": {
+        "methods": [
+          "get_info",
+          "pay_keysend"
+        ],
+        "cipher": "nip04"
+      },
+      "request": {
+        "method": "pay_invoice",
+        "invoice": "lnbc10n1ptest"
+      },
+      "created_at": 1700000050,
+      "expected": {
+        "error": "unsupported"
+      }
+    },
+    {
+      "name": "wallet key that is not a point",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 3",
+      "source": "musicindex-lib: ADR 0123 R-NWC-2 item 3: the crate makes no event",
+      "uri": "nostr+walletconnect://0000000000000000000000000000000000000000000000000000000000000005?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "info": {
+        "methods": [
+          "get_info",
+          "pay_invoice",
+          "pay_keysend"
+        ],
+        "cipher": "nip44_v2"
+      },
+      "request": {
+        "method": "get_info"
+      },
+      "created_at": 1700000050,
+      "expected": {
+        "error": "encrypt"
+      }
+    }
+  ],
+  "responses": [
+    {
+      "name": "get_info result",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 4",
+      "source": "Rainbrook d3523b9 NWCClientTests.testGetInfoWithNIP44WalletGivesAliasMethodsAndEncryption",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "info": {
+        "methods": [
+          "get_info",
+          "pay_invoice",
+          "pay_keysend"
+        ],
+        "cipher": "nip44_v2"
+      },
+      "request_event_id": "1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f",
+      "event": "{\"content\": \"Ai56YXEXgExDm0OUR15BUT54OJQBIdUWpxDzXW4EKrDozlUd6vbPhaLqithFRvl2J29ki9XNeQNN6d0+0GH23MyNOGvM+dSuQMXOy22PRTmzVBg++6a5SP5G4MLByaD7hUc9WCpXAmQvow1Kdp7eam6i3Jcq+u9RTuy+9jdNocjzlBBcdIFjRG7O92xpVWzkwic8413suNhAXBsRFhv2Yg0YrA==\", \"created_at\": 1700000100, \"id\": \"25e583e7dfeb5d1e3c8579acbb6cd47fdef38d655b25c2f7303739bb6540c90a\", \"kind\": 23195, \"pubkey\": \"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\", \"sig\": \"5a178749ed8ca46154700548c45f93dc9f1e3aae1ad5786218aa03453af83244734403d58b6141a049dfafb8272f16a313aec4d30a95f51f40264255fb7d4451\", \"tags\": [[\"p\", \"2f8bde4d1a07209355b4a7250a5c5128e88b84bddc619ab7cba8d569b240efe4\"], [\"e\", \"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"]]}",
+      "expected": {
+        "outcome": "success",
+        "alias": "Test wallet",
+        "methods": [
+          "get_info",
+          "pay_invoice"
+        ]
+      }
+    },
+    {
+      "name": "get_info result with no methods",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 4",
+      "source": "Rainbrook d3523b9 NWCClient.swift decodeResponse: methods ?? info.methods",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "info": {
+        "methods": [
+          "get_info",
+          "pay_invoice",
+          "pay_keysend"
+        ],
+        "cipher": "nip44_v2"
+      },
+      "request_event_id": "1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f",
+      "event": "{\"content\": \"Ag34ocSvY6vpuBbkSO14XlGyXiLmBoZdmIxmxirT/oQu5YtQgDwZNpTN4bTcmwqnRKzJwN3eiDknrhqQw/tYQIt2SwEDKS87Ly+t+wBaT60GXk+1Fj9HA8oAM1te0XkTOPm3TyMxXwdZ0oP371KHV667gQOBcKW1okLoON6fU47brQg=\", \"created_at\": 1700000100, \"id\": \"9ca2ebea52ad44386ea6825535395e3827abe046e130803698d59898f06fad25\", \"kind\": 23195, \"pubkey\": \"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\", \"sig\": \"62d8d3162aa9d1a88949f9df12f3dc230213a9e7af99ae5bcd1db26c80517df80285a3f960826915a2495b4fa2bbce2fa05aa5d5ac7338e3a59a07ebf2a2dfcb\", \"tags\": [[\"p\", \"2f8bde4d1a07209355b4a7250a5c5128e88b84bddc619ab7cba8d569b240efe4\"], [\"e\", \"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"]]}",
+      "expected": {
+        "outcome": "success",
+        "alias": "Test wallet",
+        "methods": [
+          "get_info",
+          "pay_invoice",
+          "pay_keysend"
+        ]
+      }
+    },
+    {
+      "name": "methods with a number",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 4",
+      "source": "Rainbrook d3523b9 NWCClient.swift decodeResponse: methods as [String]",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "info": {
+        "methods": [
+          "get_info",
+          "pay_invoice",
+          "pay_keysend"
+        ],
+        "cipher": "nip44_v2"
+      },
+      "request_event_id": "1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f",
+      "event": "{\"content\": \"AmIB7NXlllNBywGwE6KdVU+bUQpLz9e7aehnQXUD3ih6Pui9ZVAi4YfO7BFWc5TwitfvalVqoVSm6xJulIc5yMcMUQ2Z1MhqQVDJKBe32GmShTebCe2uFMcQ9mNY99vHhevZ2qyfyIVaBa0f+rCuFuxCTGXgdTNa27G/x5Yg/TWB3a8=\", \"created_at\": 1700000100, \"id\": \"b1bd6be5d654b2ab663fdef6f60c04da7b3e66d056d9d22ed7b6693e660023cb\", \"kind\": 23195, \"pubkey\": \"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\", \"sig\": \"015fac84907902bf8ba45a0b80beffbdf4c3b19838f1f3160c73e725b2104dfe9cd2f8da5a26f66359d4777715a31d53e4ef57154b3ff3998d712a7b6845019e\", \"tags\": [[\"p\", \"2f8bde4d1a07209355b4a7250a5c5128e88b84bddc619ab7cba8d569b240efe4\"], [\"e\", \"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"]]}",
+      "expected": {
+        "outcome": "success",
+        "alias": null,
+        "methods": [
+          "get_info",
+          "pay_invoice",
+          "pay_keysend"
+        ]
+      }
+    },
+    {
+      "name": "wallet error",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 4",
+      "source": "Rainbrook d3523b9 NWCClientTests.testWalletErrorResponseThrowsWalletError",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "info": {
+        "methods": [
+          "get_info",
+          "pay_invoice",
+          "pay_keysend"
+        ],
+        "cipher": "nip44_v2"
+      },
+      "request_event_id": "1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f",
+      "event": "{\"content\": \"As+pz0oRZf9Aik41oCpCnqYKVFqJIfFBUyBHaidHW3ykb1uI6EAbXxrhQJxw7XSLumRNQzcg3Ajt8Q6lsa64YcjHKX+1f2zeWNMP3aK4nbBylnmIQR+hLWR9lUxy9I3EjJI0nC6+aHosaB7pew/FwViFKkl1nBynWgbNxePSzTbFN23Ri+KOTA424PrtvVdz/vlVuzshF/ZbYuBPle4fphVCTCbSXW9AIOo/ilt0psOnzGJ25NmumQS3WdcW3CjdOcVd\", \"created_at\": 1700000100, \"id\": \"f642827370ec3fbe6aa2e5a587f207634ee812b3408ab3bfaf7e9ae3903c9e9a\", \"kind\": 23195, \"pubkey\": \"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\", \"sig\": \"010501753be0801d664e5804f05c18fa1c7468cc10dbc7da795fc047dd8a1daca571a477951332af47f8865e0e786c50cf09fd3c6a56faf054823c6f09c61410\", \"tags\": [[\"p\", \"2f8bde4d1a07209355b4a7250a5c5128e88b84bddc619ab7cba8d569b240efe4\"], [\"e\", \"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"]]}",
+      "expected": {
+        "outcome": "wallet_error",
+        "code": "INSUFFICIENT_BALANCE",
+        "message": "The balance is too low."
+      }
+    },
+    {
+      "name": "wallet error with no message",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 4",
+      "source": "Rainbrook d3523b9 NWCClient.swift decodeResponse: message ?? empty",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "info": {
+        "methods": [
+          "get_info",
+          "pay_invoice",
+          "pay_keysend"
+        ],
+        "cipher": "nip44_v2"
+      },
+      "request_event_id": "1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f",
+      "event": "{\"content\": \"As8e8r/Xm0SbcyNPOl4er5EeKUCymLNA1d/Xx6XzmsDIO5FQf/MF5/xeWyc7Nt6tIcXB6BBXiAL7dYGoEXI9FutQfkbKR4l2vfGep3ZTS5qM2SRS+03MeAWHHCcex82+UwqI\", \"created_at\": 1700000100, \"id\": \"7cb05b46077a9f1dc6a08708bf1faf3bec9619d8c014e6c060c5e78681319d3f\", \"kind\": 23195, \"pubkey\": \"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\", \"sig\": \"0f6f5fd90e549fc6f77ff731c96532349118247ac335f7f2db2d6b72cef87a02b87eef9577a4e50273657b3c9ae0db1e8f2558bc31aa0994b5430c2d02ca3db1\", \"tags\": [[\"p\", \"2f8bde4d1a07209355b4a7250a5c5128e88b84bddc619ab7cba8d569b240efe4\"], [\"e\", \"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"]]}",
+      "expected": {
+        "outcome": "wallet_error",
+        "code": "OTHER",
+        "message": ""
+      }
+    },
+    {
+      "name": "error and result",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 4",
+      "source": "Rainbrook d3523b9 NWCClient.swift decodeResponse: error first",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "info": {
+        "methods": [
+          "get_info",
+          "pay_invoice",
+          "pay_keysend"
+        ],
+        "cipher": "nip44_v2"
+      },
+      "request_event_id": "1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f",
+      "event": "{\"content\": \"Aixbs5dAhJ10nuKQgDH6lykXm08/5cvAqccROyKMFUcgZzSH6WiECd725a1azXtlJBkBa2sPrN3pqsmOHRIZh9n8ENqvA5Nr4W0V3Ra2sAvbtTzbM/2ac2Nl7jkGaExhThblIQVTzpByTbqyhHnZKAVjyDszgNLS7+uGESA1Aswi0lU=\", \"created_at\": 1700000100, \"id\": \"f67c6e0bb1a8fd3e77b435e6f1f53b5ac44969d388b61bb3cf29a81652acaeba\", \"kind\": 23195, \"pubkey\": \"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\", \"sig\": \"f48864a4189ae22c9333bef90dacef4825f4a6abddc365155f5cd2ccfa8156eb549c72f668cb8dec9fe02c43d2f2446102cda6de742fe8699bf89080d3b21476\", \"tags\": [[\"p\", \"2f8bde4d1a07209355b4a7250a5c5128e88b84bddc619ab7cba8d569b240efe4\"], [\"e\", \"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"]]}",
+      "expected": {
+        "outcome": "wallet_error",
+        "code": "OTHER",
+        "message": "x"
+      }
+    },
+    {
+      "name": "payment result",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 4",
+      "source": "Rainbrook d3523b9 NWCClient.swift paymentOutcome",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "info": {
+        "methods": [
+          "get_info",
+          "pay_invoice",
+          "pay_keysend"
+        ],
+        "cipher": "nip44_v2"
+      },
+      "request_event_id": "1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f",
+      "event": "{\"content\": \"AuJ/GFZD/SCklLypZuzP7iDjwyuqwYHFYYC/W7s8TQ1I+FHR5kffrR29c9r/F272nmDLzjL9dZhUdynrv9PD2It1dRinluZ2dVPHzowiTh47/f3BhRS4PTSRYyt6DVnLzK6OcyzwAF8F0zGWrPPFlPlYLWun3m+Ah/eHY1VW1feEKf4TskzvtvHr637nSmH1lhEWJeOWdsLMXc4crsKdzLApAvEu9kuqbHs7aHuS3j1YO5++l+5ZUuePLVtyl/Z4jTf8\", \"created_at\": 1700000100, \"id\": \"650214840b1e4e11f157cf04666ca2cb3cdc5400e7b28343f50d291dcfbb674c\", \"kind\": 23195, \"pubkey\": \"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\", \"sig\": \"6791a00e43e9fdd6de71a26a97b3028a70449bc7783b224a2e6bf19cbd27f55cf5a40de21d4713e38f8ca7eb72e8428fe02898dc0874662699708ae957c6200d\", \"tags\": [[\"p\", \"2f8bde4d1a07209355b4a7250a5c5128e88b84bddc619ab7cba8d569b240efe4\"], [\"e\", \"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"]]}",
+      "expected": {
+        "outcome": "success",
+        "alias": null,
+        "methods": [
+          "get_info",
+          "pay_invoice",
+          "pay_keysend"
+        ]
+      }
+    },
+    {
+      "name": "payment result with nip04",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 4",
+      "source": "Rainbrook d3523b9 NWCClient.swift paymentOutcome",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "info": {
+        "methods": [
+          "pay_invoice"
+        ],
+        "cipher": "nip04"
+      },
+      "request_event_id": "1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f",
+      "event": "{\"content\": \"s64qD5EBEkiOw4yLQt1op0lc2Bniq0XgoBljWgvJxjfj5PEs1AVDT0o8g+AtXZFNMu/psb55aCRlzt03nVBIrA==?iv=iz1w0w5iKN8rvgxq+GvmJA==\", \"created_at\": 1700000100, \"id\": \"2d2992be8bc0326539079a61073f5087ce1db06a8e38be8bfa880e5f7e0c84e5\", \"kind\": 23195, \"pubkey\": \"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\", \"sig\": \"964fd479527c25fb1cc78efb5b63e657d3bf2b09f1dd01d51509218faa45531acbc83a35b2cd52409d4af13bf1a17fbe89e46b5c438f443dab4a7012ddb6c365\", \"tags\": [[\"p\", \"2f8bde4d1a07209355b4a7250a5c5128e88b84bddc619ab7cba8d569b240efe4\"], [\"e\", \"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"]]}",
+      "expected": {
+        "outcome": "success",
+        "alias": null,
+        "methods": [
+          "pay_invoice"
+        ]
+      }
+    },
+    {
+      "name": "no result and no error",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 4",
+      "source": "Rainbrook d3523b9 NWCClient.swift paymentOutcome",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "info": {
+        "methods": [
+          "get_info",
+          "pay_invoice",
+          "pay_keysend"
+        ],
+        "cipher": "nip44_v2"
+      },
+      "request_event_id": "1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f",
+      "event": "{\"content\": \"AhdHgSbuKg0wH8zy6V4IoNcUWw135C9yzbhIXAialdSXkN1ODp4LKdE6Jl+SirZxALrzkk8hger/utCElP35/S3I9luofcg5TIfBlUWMAnZ4xyjRV+x5kzEOMenK2rJhMSPe\", \"created_at\": 1700000100, \"id\": \"376ac573f6832950ec34e1211b21b418210b7e083f89e31af1fa64be0f0a1529\", \"kind\": 23195, \"pubkey\": \"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\", \"sig\": \"c68fb500518e8b1c7c075035b77e273b709ce6d94171cb8d0aa37474efd4226f75a69126c259fa12e63450eb7de0a1de8cec7798aa80889b95056930b9848823\", \"tags\": [[\"p\", \"2f8bde4d1a07209355b4a7250a5c5128e88b84bddc619ab7cba8d569b240efe4\"], [\"e\", \"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"]]}",
+      "expected": {
+        "outcome": "invalid_response"
+      }
+    },
+    {
+      "name": "result that is text",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 4",
+      "source": "Rainbrook d3523b9 NWCClient.swift paymentOutcome: result is object",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "info": {
+        "methods": [
+          "get_info",
+          "pay_invoice",
+          "pay_keysend"
+        ],
+        "cipher": "nip44_v2"
+      },
+      "request_event_id": "1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f",
+      "event": "{\"content\": \"AqtsFMDApoQfiXY+G4zsnz86MRk1U03YUNWvwggXErxdvysqUs5vt0bzpeTzlCZPDEljQeyEyOvDnXrcpc1iQBBBO5Me267BVQeJ2cRKBG2hil4yXN46D5Zrkq4wTFl0+VhX\", \"created_at\": 1700000100, \"id\": \"34f99e49934c236dc31084be3f972541c1e7fa48542542491f3c8c3b7989528b\", \"kind\": 23195, \"pubkey\": \"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\", \"sig\": \"512396b1f49914d50a7183db2382ac261eb9aaded1e889943735cad6c4c3b2451418a84b4099dc347919e85c19d4049d7801206205ade3e704ba50af48882feb\", \"tags\": [[\"p\", \"2f8bde4d1a07209355b4a7250a5c5128e88b84bddc619ab7cba8d569b240efe4\"], [\"e\", \"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"]]}",
+      "expected": {
+        "outcome": "invalid_response"
+      }
+    },
+    {
+      "name": "content that is a JSON list",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 4",
+      "source": "Rainbrook d3523b9 NWCClient.swift decryptResponseObject",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "info": {
+        "methods": [
+          "get_info",
+          "pay_invoice",
+          "pay_keysend"
+        ],
+        "cipher": "nip44_v2"
+      },
+      "request_event_id": "1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f",
+      "event": "{\"content\": \"Ap1zjUvb6669FJ2AS72A3wwHT4zHwdgijR2SxM2EPwPvNzfdPyaFFmd6uC6yxjA/0r0VkNgXZnC6DghCPYROr+st/BT2nNDFUwSz7jnMLYFHzohTklVNMS+5TZ/CAeeMDTHX\", \"created_at\": 1700000100, \"id\": \"31176095cca8dd94255fc317c46847f21e031c0fc1dba23d5f91681af3193c48\", \"kind\": 23195, \"pubkey\": \"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\", \"sig\": \"cd3e49b7eb7f1af962b2c5c3879cde093e3fad8db13dcb5a7f75bf0ca59166cee8089aa67a47a3c7259a6fc6d7ee5a47ada279a12ef0db9a8e1be0b53b8bc66b\", \"tags\": [[\"p\", \"2f8bde4d1a07209355b4a7250a5c5128e88b84bddc619ab7cba8d569b240efe4\"], [\"e\", \"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"]]}",
+      "expected": {
+        "outcome": "invalid_response"
+      }
+    },
+    {
+      "name": "content of a different cipher",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 4",
+      "source": "Rainbrook d3523b9 NWCClient.swift decryptResponseObject",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "info": {
+        "methods": [
+          "get_info",
+          "pay_invoice",
+          "pay_keysend"
+        ],
+        "cipher": "nip44_v2"
+      },
+      "request_event_id": "1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f",
+      "event": "{\"content\": \"38RKssSU0FCUJp/mQ/Co0w==?iv=VzYrqvzo1nPWnnYLI2CDAQ==\", \"created_at\": 1700000100, \"id\": \"ff7f34da19271bca84bac36a5c7a603697b51d7ef11bf65593fb8eb55c6a792c\", \"kind\": 23195, \"pubkey\": \"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\", \"sig\": \"5fda1eff8d0b5ca21056571e0659e5a156d41929ba093fab5539ee5b56a1f338120db6e512c11537e3825b85169583e76d80f5da79bbd8bc69c2b212728e138a\", \"tags\": [[\"p\", \"2f8bde4d1a07209355b4a7250a5c5128e88b84bddc619ab7cba8d569b240efe4\"], [\"e\", \"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"]]}",
+      "expected": {
+        "outcome": "invalid_response"
+      }
+    },
+    {
+      "name": "signature of a different event",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 4",
+      "source": "Rainbrook d3523b9 NWCClientTests.testWrongSignatureResponseIsIgnoredAndTimesOut",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "info": {
+        "methods": [
+          "get_info",
+          "pay_invoice",
+          "pay_keysend"
+        ],
+        "cipher": "nip44_v2"
+      },
+      "request_event_id": "1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f",
+      "event": "{\"content\": \"AhwaqHmuw4LYm4OyR2/s6CK0jPw0bnMutT89QjW+MaU/oa9shHT9XBWN4wCX/xCDa+3IsHFHrXNNGkWL7hUOGxySXlqny1sBM+koPS1dWWRaYreW7SNef4vwqw8VPFm0Mimb\", \"created_at\": 1700000100, \"id\": \"3589de8f029c81c16f58e83be0aa0fae63e356a6f612ba822b9d079929cfdf87\", \"kind\": 23195, \"pubkey\": \"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\", \"sig\": \"5a178749ed8ca46154700548c45f93dc9f1e3aae1ad5786218aa03453af83244734403d58b6141a049dfafb8272f16a313aec4d30a95f51f40264255fb7d4451\", \"tags\": [[\"p\", \"2f8bde4d1a07209355b4a7250a5c5128e88b84bddc619ab7cba8d569b240efe4\"], [\"e\", \"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"]]}",
+      "expected": {
+        "outcome": "not_for_request"
+      }
+    },
+    {
+      "name": "event of a different key",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 4",
+      "source": "Rainbrook d3523b9 NWCClientTests.testForgedResponseFromADifferentKeyIsIgnored",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "info": {
+        "methods": [
+          "get_info",
+          "pay_invoice",
+          "pay_keysend"
+        ],
+        "cipher": "nip44_v2"
+      },
+      "request_event_id": "1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f",
+      "event": "{\"content\": \"Avlx5+lpn0nIuoK195y7KobTBAQ8CuhIRs3+fcocxXemCpUN9xxdJT1cHFBoE4tKYF0ZbDjjVu6wBvZxE22h+dBV5MDZvIk3c6SyMCAZZer+iz9nNyPIogSYc3IuX7mmm6Yq\", \"created_at\": 1700000100, \"id\": \"3419f46baaf07882c8bb3c69b5b55c5daead255d96f7df4133ae9738864564f9\", \"kind\": 23195, \"pubkey\": \"5cbdf0646e5db4eaa398f365f2ea7a0e3d419b7e0330e39ce92bddedcac4f9bc\", \"sig\": \"55ce4976429c6f5200e5ec6c5639c781719693a7aadd1b7a1738673c3b8d69ce764e762949f964ba396cc4040b341591f142e4f7fbf0da736a8181c1f0da3b24\", \"tags\": [[\"e\", \"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"]]}",
+      "expected": {
+        "outcome": "not_for_request"
+      }
+    },
+    {
+      "name": "no e tag",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 4",
+      "source": "Rainbrook d3523b9 NWCClient.swift readPaymentOutcome: e tag",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "info": {
+        "methods": [
+          "get_info",
+          "pay_invoice",
+          "pay_keysend"
+        ],
+        "cipher": "nip44_v2"
+      },
+      "request_event_id": "1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f",
+      "event": "{\"content\": \"AnXuz7APBM8hjObhZlplU9L4kiZpL1Szu2MREDr/OU/yScB40trI6TQf5faIsmXJA4Kbb0bx/x78q6ugmNgQupfjxN2mk28h9NhTQuIyEmBWpchIxilbtxa4xGyRDJd7C6y2\", \"created_at\": 1700000100, \"id\": \"04141534bcddd8ca959385653d4fbf54fae7617d8e4e4d842bbb963381125c17\", \"kind\": 23195, \"pubkey\": \"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\", \"sig\": \"5e69728598ff64c014669ebf0d225ced7d7510a7035d4c97589638b62dc4f66c43f55e485beef5807bf3d3154a9f0d3b917d20aa9bc9dff4c666803ecc381ff2\", \"tags\": [[\"p\", \"2f8bde4d1a07209355b4a7250a5c5128e88b84bddc619ab7cba8d569b240efe4\"]]}",
+      "expected": {
+        "outcome": "not_for_request"
+      }
+    },
+    {
+      "name": "e tag of a different request",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 4",
+      "source": "Rainbrook d3523b9 NWCClient.swift readPaymentOutcome: e tag",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "info": {
+        "methods": [
+          "get_info",
+          "pay_invoice",
+          "pay_keysend"
+        ],
+        "cipher": "nip44_v2"
+      },
+      "request_event_id": "1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f",
+      "event": "{\"content\": \"AslTMNv8d9+Hz0CwkY3U7KP/S7BNHzSsqjRtHCE2V2fkQR8o7ELtcxzP+bkpOgSc4VSDzxKNsWPR9voyiLk9TKVzOqgwq5LsNVLXImgfshzqwpAIokbOsgOlKaBjLhXnF0TW\", \"created_at\": 1700000100, \"id\": \"be7b3edffc044073b3822757a0d7f782a4e60dae845756b5f7bd23e3658c65c2\", \"kind\": 23195, \"pubkey\": \"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\", \"sig\": \"eec70ffdfb381570d45cf3c7bac28529b43d6241500bc0e9b3f594ec5bde8f4e6ff57aae1d8e4a436050ef1053fefa202a3f3831cee48000dbc79f53ff724ed1\", \"tags\": [[\"p\", \"2f8bde4d1a07209355b4a7250a5c5128e88b84bddc619ab7cba8d569b240efe4\"], [\"e\", \"2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e\"]]}",
+      "expected": {
+        "outcome": "not_for_request"
+      }
+    },
+    {
+      "name": "event of kind 23194",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 4",
+      "source": "Rainbrook d3523b9 NWCClient.swift sendRequest: filter kinds 23195",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "info": {
+        "methods": [
+          "get_info",
+          "pay_invoice",
+          "pay_keysend"
+        ],
+        "cipher": "nip44_v2"
+      },
+      "request_event_id": "1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f",
+      "event": "{\"content\": \"AqZ1RNu0wN6WklMbGJLyu9jvZfVH0qXIwm85eU3e9l1xNXmZBKfSoFXtVhNh9+Ljtf93rVk9PEsuKbUtzhVJTruxJXOpUHsvLs+biMpOuvTyjepH60DWelEoFbemi+oH61zR\", \"created_at\": 1700000100, \"id\": \"0576441825923c508473ec9d80781a87f72f7756fa8a602025dbe0b89c6ecd7f\", \"kind\": 23194, \"pubkey\": \"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\", \"sig\": \"16950030ac570c6c4df049b933cf4453baab08a39b4482ee4587b313c8ec4a9fc4931422717b578760858c450fdef482aa7a8865af2515cee8b663137fee7b99\", \"tags\": [[\"e\", \"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"]]}",
+      "expected": {
+        "outcome": "not_for_request"
+      }
+    },
+    {
+      "name": "e tag compared with the request id",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 4",
+      "source": "Rainbrook d3523b9 NWCClient.swift readPaymentOutcome: e tag",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "info": {
+        "methods": [
+          "get_info",
+          "pay_invoice",
+          "pay_keysend"
+        ],
+        "cipher": "nip44_v2"
+      },
+      "request_event_id": "2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e",
+      "event": "{\"content\": \"Ai56YXEXgExDm0OUR15BUT54OJQBIdUWpxDzXW4EKrDozlUd6vbPhaLqithFRvl2J29ki9XNeQNN6d0+0GH23MyNOGvM+dSuQMXOy22PRTmzVBg++6a5SP5G4MLByaD7hUc9WCpXAmQvow1Kdp7eam6i3Jcq+u9RTuy+9jdNocjzlBBcdIFjRG7O92xpVWzkwic8413suNhAXBsRFhv2Yg0YrA==\", \"created_at\": 1700000100, \"id\": \"25e583e7dfeb5d1e3c8579acbb6cd47fdef38d655b25c2f7303739bb6540c90a\", \"kind\": 23195, \"pubkey\": \"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\", \"sig\": \"5a178749ed8ca46154700548c45f93dc9f1e3aae1ad5786218aa03453af83244734403d58b6141a049dfafb8272f16a313aec4d30a95f51f40264255fb7d4451\", \"tags\": [[\"p\", \"2f8bde4d1a07209355b4a7250a5c5128e88b84bddc619ab7cba8d569b240efe4\"], [\"e\", \"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"]]}",
+      "expected": {
+        "outcome": "not_for_request"
+      }
+    }
+  ]
+}

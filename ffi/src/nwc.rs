@@ -1,0 +1,278 @@
+//! The NWC subject: the crate `musicindex-nwc` (musicindex ADR 0123 R-NWC-2).
+//!
+//! Each function takes the canonical URI or the URI of the user, and parses it again. Thus the
+//! binding keeps no state and gives no separate secret (ADR 0123 "What This Record Leaves Open"
+//! item 4). Each type copies a crate type, because UniFFI cannot export a type of a different
+//! crate. Each function calls the crate, so the rules have one copy.
+
+use musicindex_nwc::{
+    self as nwc, Cipher, Connection, MessageError, Response, TlvRecord, UriError, WalletInfo,
+    WalletRequest,
+};
+
+/// A parsed NWC URI.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct NwcConnection {
+    /// The wallet key: 64 lowercase hexadecimal characters.
+    pub wallet_public_key: String,
+    /// The relays, in the sequence of the URI.
+    pub relays: Vec<String>,
+    /// The Lightning address of the URI, if it has one.
+    pub lud16: Option<String>,
+    /// The canonical URI for storage. It holds the secret.
+    pub uri: String,
+}
+
+/// The cipher of the content of a request and its response.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum NwcCipher {
+    /// `nip44_v2`.
+    Nip44V2,
+    /// `nip04`.
+    Nip04,
+}
+
+/// The methods and the cipher of a wallet, from its information event.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct NwcWalletInfo {
+    /// The methods that the wallet lists.
+    pub methods: Vec<String>,
+    /// The cipher that the client uses.
+    pub cipher: NwcCipher,
+}
+
+/// One TLV record of a keysend payment.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct NwcTlvRecord {
+    /// The type of the record.
+    pub tlv_type: u64,
+    /// The value as hexadecimal text.
+    pub value: String,
+}
+
+/// One request to the wallet.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum NwcRequest {
+    /// `get_info`.
+    GetInfo,
+    /// `pay_invoice`.
+    PayInvoice {
+        /// The BOLT 11 invoice.
+        invoice: String,
+    },
+    /// `pay_keysend`.
+    PayKeysend {
+        /// The amount in millisatoshis.
+        amount_msat: u64,
+        /// The node key of the receiver.
+        pubkey: String,
+        /// The TLV records, in their sequence.
+        tlv_records: Vec<NwcTlvRecord>,
+    },
+}
+
+/// A signed request event.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct NwcRequestEvent {
+    /// The event id. The response refers to it.
+    pub event_id: String,
+    /// The event as JSON, for the relay message `["EVENT", event]`.
+    pub event_json: String,
+}
+
+/// What a relay event means for one request.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum NwcResponse {
+    /// The event is not the response. The app continues to wait.
+    NotForRequest,
+    /// The wallet sent a `result` object. For a payment, the payment is paid.
+    Success {
+        /// The `alias` of a `get_info` result.
+        alias: Option<String>,
+        /// The methods of a `get_info` result, else the methods of the wallet information.
+        methods: Vec<String>,
+    },
+    /// The wallet sent an `error` object.
+    WalletError {
+        /// The `code`, or an empty text.
+        code: String,
+        /// The `message`, or an empty text.
+        message: String,
+    },
+    /// The content is not a valid NIP-47 response.
+    InvalidResponse,
+}
+
+/// An error of the NWC functions.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Error)]
+pub enum NwcError {
+    /// The URI does not have the scheme `nostr+walletconnect`.
+    Scheme,
+    /// The wallet key of the URI is not 64 hexadecimal characters.
+    PublicKey,
+    /// The URI has no relay, or a relay is not a `wss` URL with a host.
+    Relay,
+    /// The secret of the URI is not correct.
+    Secret,
+    /// The wallet information event is not valid or not from the wallet key.
+    InvalidEvent,
+    /// The wallet lists no cipher that the client can use.
+    UnsupportedEncryption,
+    /// The wallet does not list the method of the payment.
+    Unsupported,
+    /// The content could not be encrypted.
+    Encrypt,
+}
+
+impl std::fmt::Display for NwcError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{self:?}")
+    }
+}
+
+impl std::error::Error for NwcError {}
+
+impl From<UriError> for NwcError {
+    fn from(error: UriError) -> Self {
+        match error {
+            UriError::Scheme => Self::Scheme,
+            UriError::PublicKey => Self::PublicKey,
+            UriError::Relay => Self::Relay,
+            UriError::Secret => Self::Secret,
+        }
+    }
+}
+
+impl From<MessageError> for NwcError {
+    fn from(error: MessageError) -> Self {
+        match error {
+            MessageError::InvalidEvent => Self::InvalidEvent,
+            MessageError::UnsupportedEncryption => Self::UnsupportedEncryption,
+            MessageError::Unsupported => Self::Unsupported,
+            MessageError::Encrypt => Self::Encrypt,
+        }
+    }
+}
+
+impl From<Cipher> for NwcCipher {
+    fn from(cipher: Cipher) -> Self {
+        match cipher {
+            Cipher::Nip44V2 => Self::Nip44V2,
+            Cipher::Nip04 => Self::Nip04,
+        }
+    }
+}
+
+impl From<NwcWalletInfo> for WalletInfo {
+    fn from(info: NwcWalletInfo) -> Self {
+        Self {
+            methods: info.methods,
+            cipher: match info.cipher {
+                NwcCipher::Nip44V2 => Cipher::Nip44V2,
+                NwcCipher::Nip04 => Cipher::Nip04,
+            },
+        }
+    }
+}
+
+impl From<NwcRequest> for WalletRequest {
+    fn from(request: NwcRequest) -> Self {
+        match request {
+            NwcRequest::GetInfo => Self::GetInfo,
+            NwcRequest::PayInvoice { invoice } => Self::PayInvoice { invoice },
+            NwcRequest::PayKeysend {
+                amount_msat,
+                pubkey,
+                tlv_records,
+            } => Self::PayKeysend {
+                amount_msat,
+                pubkey,
+                tlv_records: tlv_records
+                    .into_iter()
+                    .map(|record| TlvRecord {
+                        tlv_type: record.tlv_type,
+                        value: record.value,
+                    })
+                    .collect(),
+            },
+        }
+    }
+}
+
+/// Parses an NWC URI (ADR 0123 R-NWC-2 item 1)
+///
+/// # Errors
+/// Returns the part of the URI that is not correct: `Scheme`, `PublicKey`, `Relay` or `Secret`.
+#[uniffi::export]
+pub fn parse_nwc_uri(uri: &str) -> Result<NwcConnection, NwcError> {
+    let connection = Connection::parse(uri)?;
+    Ok(NwcConnection {
+        wallet_public_key: connection.wallet_public_key().to_owned(),
+        relays: connection.relays().to_vec(),
+        lud16: connection.lud16().map(String::from),
+        uri: connection.uri().to_owned(),
+    })
+}
+
+/// Reads the wallet information event of kind 13194 (ADR 0123 R-NWC-2 item 2)
+///
+/// # Errors
+/// Returns a URI error, `InvalidEvent` or `UnsupportedEncryption`.
+#[uniffi::export]
+pub fn nwc_wallet_info(uri: &str, event_json: &str) -> Result<NwcWalletInfo, NwcError> {
+    let info = nwc::wallet_info(&Connection::parse(uri)?, event_json)?;
+    Ok(NwcWalletInfo {
+        methods: info.methods,
+        cipher: info.cipher.into(),
+    })
+}
+
+/// Makes the signed request event of kind 23194 (ADR 0123 R-NWC-2 item 3)
+///
+/// `created_at` is the time of the event in seconds since 1970.
+///
+/// # Errors
+/// Returns a URI error, `Unsupported` or `Encrypt`.
+#[uniffi::export]
+pub fn nwc_request_event(
+    uri: &str,
+    info: NwcWalletInfo,
+    request: NwcRequest,
+    created_at: u64,
+) -> Result<NwcRequestEvent, NwcError> {
+    let event = nwc::request_event(
+        &Connection::parse(uri)?,
+        &info.into(),
+        &request.into(),
+        created_at,
+    )?;
+    Ok(NwcRequestEvent {
+        event_id: event.event_id,
+        event_json: event.event_json,
+    })
+}
+
+/// Reads a relay event for one request (ADR 0123 R-NWC-2 item 4)
+///
+/// # Errors
+/// Returns a URI error.
+#[uniffi::export]
+pub fn nwc_response(
+    uri: &str,
+    info: NwcWalletInfo,
+    request_event_id: &str,
+    event_json: &str,
+) -> Result<NwcResponse, NwcError> {
+    let response = nwc::response(
+        &Connection::parse(uri)?,
+        &info.into(),
+        request_event_id,
+        event_json,
+    );
+    Ok(match response {
+        Response::NotForRequest => NwcResponse::NotForRequest,
+        Response::Success { alias, methods } => NwcResponse::Success { alias, methods },
+        Response::WalletError { code, message } => NwcResponse::WalletError { code, message },
+        Response::InvalidResponse => NwcResponse::InvalidResponse,
+    })
+}

@@ -1,0 +1,157 @@
+// Runs nwc/cases/nwc-cases.json through the Swift binding of musicindex-ffi
+// (musicindex ADR 0117 R-CORE-5 item 2 and ADR 0123 R-NWC-2). ffi/tests/swift/run.sh
+// compiles and runs this file. A difference is a defect. Correct the crate, or
+// change the case with the record that the case names in "owner".
+//
+// The runner cannot decrypt a request event, so it does not compare the "content"
+// of a request. The Rust test compares it.
+import Foundation
+import CoreFoundation
+
+typealias Object = [String: Any]
+let null = NSNull()
+func nullable<T>(_ value: T?) -> Any { value.map { $0 as Any } ?? null }
+func text(_ value: Object, _ key: String) -> String { value[key] as! String }
+func number(_ value: Object, _ key: String) -> UInt64 { (value[key] as! NSNumber).uint64Value }
+func equal(_ actual: Any, _ expected: Any) -> Bool {
+    if actual is NSNull { return expected is NSNull }
+    if let left = actual as? Object, let right = expected as? Object {
+        return Set(left.keys) == Set(right.keys) && left.allSatisfy { equal($0.value, right[$0.key]!) }
+    }
+    if let left = actual as? [Any], let right = expected as? [Any] {
+        return left.count == right.count && zip(left, right).allSatisfy { equal($0.0, $0.1) }
+    }
+    if let left = actual as? NSNumber, let right = expected as? NSNumber {
+        let leftIsBool = CFGetTypeID(left) == CFBooleanGetTypeID()
+        let rightIsBool = CFGetTypeID(right) == CFBooleanGetTypeID()
+        return leftIsBool == rightIsBool && left == right
+    }
+    if let left = actual as? String, let right = expected as? String { return left == right }
+    return false
+}
+
+func word(_ error: NwcError) -> String {
+    switch error {
+    case .Scheme: return "scheme"
+    case .PublicKey: return "public_key"
+    case .Relay: return "relay"
+    case .Secret: return "secret"
+    case .InvalidEvent: return "invalid_event"
+    case .UnsupportedEncryption: return "unsupported_encryption"
+    case .Unsupported: return "unsupported"
+    case .Encrypt: return "encrypt"
+    }
+}
+func word(_ cipher: NwcCipher) -> String {
+    switch cipher {
+    case .nip44V2: return "nip44_v2"
+    case .nip04: return "nip04"
+    }
+}
+func info(_ value: Object) -> NwcWalletInfo {
+    NwcWalletInfo(methods: value["methods"] as! [String], cipher: text(value, "cipher") == "nip44_v2" ? .nip44V2 : .nip04)
+}
+func request(_ value: Object) -> NwcRequest {
+    switch text(value, "method") {
+    case "get_info": return .getInfo
+    case "pay_invoice": return .payInvoice(invoice: text(value, "invoice"))
+    default:
+        let records = (value["tlv_records"] as! [Object]).map { NwcTlvRecord(tlvType: number($0, "type"), value: text($0, "value")) }
+        return .payKeysend(amountMsat: number(value, "amount_msat"), pubkey: text(value, "pubkey"), tlvRecords: records)
+    }
+}
+func isEventId(_ value: String) -> Bool {
+    value.count == 64 && value.allSatisfy { "0123456789abcdef".contains($0) }
+}
+
+@MainActor func uriCase(_ c: Object, _ label: String) -> Any {
+    do {
+        let connection = try parseNwcUri(uri: text(c, "uri"))
+        if try parseNwcUri(uri: connection.uri) != connection {
+            differences.append("\(label): the canonical URI does not give an equal value")
+        }
+        return ["wallet_public_key": connection.walletPublicKey, "relays": connection.relays,
+                "lud16": nullable(connection.lud16), "uri": connection.uri]
+    } catch let error as NwcError {
+        return ["error": word(error)]
+    } catch {
+        return ["error": "\(error)"]
+    }
+}
+func walletInfoCase(_ c: Object) -> Any {
+    do {
+        let found = try nwcWalletInfo(uri: text(c, "uri"), eventJson: text(c, "event"))
+        return ["methods": found.methods, "cipher": word(found.cipher)]
+    } catch let error as NwcError {
+        return ["error": word(error)]
+    } catch {
+        return ["error": "\(error)"]
+    }
+}
+@MainActor func requestCase(_ c: Object, _ label: String) -> Any {
+    do {
+        let made = try nwcRequestEvent(uri: text(c, "uri"), info: info(c["info"] as! Object),
+                                       request: request(c["request"] as! Object), createdAt: number(c, "created_at"))
+        let event = try JSONSerialization.jsonObject(with: Data(made.eventJson.utf8)) as! Object
+        if text(event, "id") != made.eventId || !isEventId(made.eventId) {
+            differences.append("\(label): the event id \(made.eventId) is not the id of the event")
+        }
+        return ["kind": event["kind"]!, "pubkey": event["pubkey"]!, "tags": event["tags"]!, "created_at": event["created_at"]!]
+    } catch let error as NwcError {
+        return ["error": word(error)]
+    } catch {
+        return ["error": "\(error)"]
+    }
+}
+func responseCase(_ c: Object) -> Any {
+    do {
+        let found = try nwcResponse(uri: text(c, "uri"), info: info(c["info"] as! Object),
+                                    requestEventId: text(c, "request_event_id"), eventJson: text(c, "event"))
+        switch found {
+        case .notForRequest: return ["outcome": "not_for_request"]
+        case .success(let alias, let methods): return ["outcome": "success", "alias": nullable(alias), "methods": methods]
+        case .walletError(let code, let message): return ["outcome": "wallet_error", "code": code, "message": message]
+        case .invalidResponse: return ["outcome": "invalid_response"]
+        }
+    } catch let error as NwcError {
+        return ["error": word(error)]
+    } catch {
+        return ["error": "\(error)"]
+    }
+}
+
+precondition(CommandLine.arguments.count == 2, "Supply nwc/cases/nwc-cases.json")
+var differences: [String] = []
+let data = try Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1]))
+let sections = try JSONSerialization.jsonObject(with: data) as! Object
+precondition(Set(sections.keys) == ["uris", "wallet_infos", "requests", "responses"], "The sections differ")
+var count = 0
+for section in sections.keys.sorted() {
+    let cases = sections[section] as! [Object]
+    precondition(!cases.isEmpty, "The section is empty: \(section)")
+    for c in cases {
+        count += 1
+        for key in ["name", "owner", "source"] { precondition(!text(c, key).isEmpty) }
+        let label = "\(text(c, "owner")): \(text(c, "name"))"
+        var expected = c["expected"] as! Object
+        let actual: Any
+        switch section {
+        case "uris": actual = uriCase(c, label)
+        case "wallet_infos": actual = walletInfoCase(c)
+        case "requests":
+            actual = requestCase(c, label)
+            expected["content"] = nil
+        default: actual = responseCase(c)
+        }
+        if !equal(actual, expected) {
+            differences.append("\(label): \(actual) differs from \(expected)")
+        }
+    }
+}
+
+if differences.isEmpty {
+    print("Swift binding: \(count) cases of nwc-cases.json pass.")
+} else {
+    differences.forEach { print($0) }
+    exit(1)
+}

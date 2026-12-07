@@ -1,0 +1,19 @@
+[package]
+name = "musicindex-nwc"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.93"
+license = "AGPL-3.0-only WITH AdditionRef-musicindex-app-store-permission"
+publish = false
+description = "The Nostr Wallet Connect (NIP-47) messages of the client apps, with no network call (musicindex ADR 0117 R-CORE-1)."
+
+[dependencies]
+# No network crate: the app keeps the relay connection (musicindex ADR 0121 R-IO-1).
+# Studio uses the same minor version of nostr.
+nostr = { version = "0.45", default-features = false, features = ["std", "os-rng", "nip47"] }
+percent-encoding = "2"
+serde_json = "1"
+url = "2"
+
+[lints.clippy]
+pedantic = "warn"

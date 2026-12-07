@@ -221,7 +221,8 @@ Each binding runs the case files of each subject that it exposes (R-CORE-5 item 
   that the binding exports. `ffi/tests/swift/publisher/main.swift` runs
   `publisher/cases/publisher-cases.json`. `ffi/tests/swift/relay/main.swift` runs the ten
   relay case files that the binding exposes, and `ffi/tests/swift/stream/main.swift` runs the
-  five case files of `stream/cases/`. The CI job `ffi-swift` runs the script.
+  five case files of `stream/cases/`. `ffi/tests/swift/nwc/main.swift` runs
+  `nwc/cases/nwc-cases.json`. The CI job `ffi-swift` runs the script.
 - `wasm/tests/run.sh` builds the WebAssembly binding in `target/wasm-js`.
   `wasm/tests/value_cases.test.mjs` then runs `value/cases/amounts.json`, and
   `wasm/tests/search_cases.test.mjs` runs the `example_cases` of
@@ -230,7 +231,8 @@ Each binding runs the case files of each subject that it exposes (R-CORE-5 item 
 - `ffi/tests/kotlin/run.sh` compiles the Kotlin binding with `kotlinc` and runs it on the JVM
   with JNA. `ffi/tests/kotlin/value/ValueCases.kt`, `ffi/tests/kotlin/search/SearchCases.kt`,
   `ffi/tests/kotlin/publisher/PublisherCases.kt`, `ffi/tests/kotlin/relay/RelayCases.kt` and
-  `ffi/tests/kotlin/stream/StreamCases.kt` run the case files of the Swift test.
+  `ffi/tests/kotlin/stream/StreamCases.kt` and `ffi/tests/kotlin/nwc/NwcCases.kt` run the case
+  files of the Swift test.
   The script pins the Kotlin compiler, JNA and org.json with their SHA-256 values. It
   downloads them one time into `target/ffi-kotlin-tools`. The CI job `ffi-kotlin` runs it on JDK 17
   ([ffi task 001](docs/tasks/ffi-task-001.md)).
@@ -301,6 +303,21 @@ objects with the methods of the crate types. The other functions are `icy_title_
 `musicindex-wasm` does not export the subject
 ([stream task 001](docs/tasks/stream-task-001.md)).
 
+`nwc/` holds the crate `musicindex-nwc` of musicindex ADR 0123 R-NWC-1. It holds the Nostr
+Wallet Connect (NIP-47) messages of the client apps. It parses the NWC URI, reads the wallet
+information event, makes the signed request event and reads the response event (R-NWC-2).
+
+The keys, the ciphers, the event and the signature come from `nostr` 0.45 with the features `std`,
+`os-rng` and `nip47`. Studio uses the same minor version of `nostr` (R-NWC-1 item 3). The crate
+has no network call, no timer and no store (musicindex ADR 0121 R-IO-1). The app keeps the relay
+connection, the time limit of each request and the store of the URI (R-NWC-3). The cases in
+`nwc/cases/nwc-cases.json` come from the Swift tests of Rainbrook.
+
+`musicindex-ffi` exports the subject in `ffi/src/nwc.rs` for Rainbrook and the Android client
+app. The functions are `parse_nwc_uri`, `nwc_wallet_info`, `nwc_request_event` and
+`nwc_response`. Each function takes the URI and parses it again, so the binding keeps no state.
+`musicindex-wasm` does not export the subject ([nwc task 001](docs/tasks/nwc-task-001.md)).
+
 The iOS and Android targets build `musicindex-ffi` as a static library with `cargo rustc
 --crate-type staticlib`. The Android shared library needs the Android NDK.
 
@@ -319,6 +336,7 @@ No ADR accepts `moodbar/`, and it has no folder.
 | `publisher/` | The publisher kind, artist group, curator row and row text crate of musicindex ADR 0117 R-CORE-1 for the website, HitIt and Rainbrook | `research_notes/client-apps/row-rules-scope-brief.md` in `../musicindex-research` (row text) |
 | `relay-client/` | The live relay client crate of musicindex ADR 0117 R-CORE-1 for Rainbrook and the Android client app | `research_notes/client-apps/relay-events-move-brief.md` in `../musicindex-research` |
 | `stream/` | The ICY text, ICY sync and HLS playlist crate of musicindex ADR 0117 R-CORE-1 for Rainbrook and the Android client app | `research_notes/client-apps/icy-hls-text-move-brief.md` in `../musicindex-research` |
+| `nwc/` | The NWC (NIP-47) message crate of musicindex ADR 0123 for Rainbrook and the Android client app | `research_notes/client-apps/nwc-shared-crate-comparison.md` in `../musicindex-research` |
 | `ffi/` | The UniFFI binding crate of musicindex ADR 0117 for Rainbrook and the Android client app | `research_notes/client-apps/shared-client-core.md` in `../musicindex-research` |
 | `wasm/` | The WebAssembly binding crate of musicindex ADR 0117 for a web player | `research_notes/client-apps/shared-client-core.md` in `../musicindex-research` |
 | `fit/` | The browser fit check for the website and Studio, and its test in headless Chromium | No research document |

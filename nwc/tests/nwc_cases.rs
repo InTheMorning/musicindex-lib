@@ -1,0 +1,205 @@
+//! The NWC cases (musicindex ADR 0123 R-NWC-2). The sources are the Rainbrook tests at d3523b9.
+use musicindex_nwc::{
+    Cipher, Connection, MessageError, Response, TlvRecord, UriError, WalletInfo, WalletRequest,
+    request_event, response, wallet_info,
+};
+use nostr::event::{Event, Tag};
+use nostr::key::SecretKey;
+use nostr::nips::nip47::Nip47Ciphers;
+use serde_json::{Value, json};
+use std::{fs, path::Path};
+
+/// The secret of the wallet key in the cases: the number 3.
+const WALLET_SECRET: &str = "0000000000000000000000000000000000000000000000000000000000000003";
+
+fn s<'a>(v: &'a Value, key: &str) -> &'a str {
+    v[key].as_str().expect("text field")
+}
+
+fn uri_error(e: UriError) -> &'static str {
+    match e {
+        UriError::Scheme => "scheme",
+        UriError::PublicKey => "public_key",
+        UriError::Relay => "relay",
+        UriError::Secret => "secret",
+    }
+}
+
+fn message_error(e: MessageError) -> &'static str {
+    match e {
+        MessageError::InvalidEvent => "invalid_event",
+        MessageError::UnsupportedEncryption => "unsupported_encryption",
+        MessageError::Unsupported => "unsupported",
+        MessageError::Encrypt => "encrypt",
+    }
+}
+
+fn cipher_name(c: Cipher) -> &'static str {
+    match c {
+        Cipher::Nip44V2 => "nip44_v2",
+        Cipher::Nip04 => "nip04",
+    }
+}
+
+fn info(v: &Value) -> WalletInfo {
+    WalletInfo {
+        methods: v["methods"]
+            .as_array()
+            .expect("methods")
+            .iter()
+            .map(|m| m.as_str().expect("method").to_owned())
+            .collect(),
+        cipher: match s(v, "cipher") {
+            "nip44_v2" => Cipher::Nip44V2,
+            _ => Cipher::Nip04,
+        },
+    }
+}
+
+fn request(v: &Value) -> WalletRequest {
+    match s(v, "method") {
+        "get_info" => WalletRequest::GetInfo,
+        "pay_invoice" => WalletRequest::PayInvoice {
+            invoice: s(v, "invoice").to_owned(),
+        },
+        _ => WalletRequest::PayKeysend {
+            amount_msat: v["amount_msat"].as_u64().expect("amount"),
+            pubkey: s(v, "pubkey").to_owned(),
+            tlv_records: v["tlv_records"]
+                .as_array()
+                .expect("records")
+                .iter()
+                .map(|r| TlvRecord {
+                    tlv_type: r["type"].as_u64().expect("type"),
+                    value: s(r, "value").to_owned(),
+                })
+                .collect(),
+        },
+    }
+}
+
+fn connection(case: &Value) -> Result<Connection, Value> {
+    Connection::parse(s(case, "uri")).map_err(|e| json!({ "error": uri_error(e) }))
+}
+
+fn uri_case(case: &Value) -> Value {
+    match connection(case) {
+        Err(error) => error,
+        Ok(c) => {
+            assert_eq!(
+                Connection::parse(c.uri()).as_ref(),
+                Ok(&c),
+                "the canonical URI gives an equal value"
+            );
+            let secret = c.uri().split("secret=").nth(1).expect("secret");
+            assert!(
+                !format!("{c:?}").contains(&secret[..64]),
+                "Debug hides the secret"
+            );
+            json!({
+                "wallet_public_key": c.wallet_public_key(),
+                "relays": c.relays(),
+                "lud16": c.lud16(),
+                "uri": c.uri(),
+            })
+        }
+    }
+}
+
+fn wallet_info_case(case: &Value) -> Value {
+    let c = match connection(case) {
+        Ok(c) => c,
+        Err(error) => return error,
+    };
+    match wallet_info(&c, s(case, "event")) {
+        Ok(i) => json!({ "methods": i.methods, "cipher": cipher_name(i.cipher) }),
+        Err(e) => json!({ "error": message_error(e) }),
+    }
+}
+
+fn request_case(case: &Value) -> Value {
+    let c = connection(case).expect("the URI of a request case is valid");
+    let made = match request_event(
+        &c,
+        &info(&case["info"]),
+        &request(&case["request"]),
+        case["created_at"].as_u64().expect("created_at"),
+    ) {
+        Ok(made) => made,
+        Err(e) => return json!({ "error": message_error(e) }),
+    };
+    let event = Event::from_json(&made.event_json).expect("event JSON");
+    assert!(event.verify().is_ok(), "the id and the signature are valid");
+    assert_eq!(event.id.to_hex(), made.event_id);
+    let wallet = SecretKey::from_hex(WALLET_SECRET).expect("secret");
+    let ciphers = match s(&case["info"], "cipher") {
+        "nip44_v2" => Nip47Ciphers::NIP44V2,
+        _ => Nip47Ciphers::NIP04,
+    };
+    let content = ciphers
+        .decrypt(&wallet, &event.pubkey, &event.content)
+        .expect("the wallet decrypts the content");
+    let tags: Vec<&[String]> = event.tags.iter().map(Tag::as_slice).collect();
+    json!({
+        "kind": event.kind.as_u16(),
+        "pubkey": event.pubkey.to_hex(),
+        "tags": tags,
+        "created_at": event.created_at.as_secs(),
+        "content": content,
+    })
+}
+
+fn response_case(case: &Value) -> Value {
+    let c = connection(case).expect("the URI of a response case is valid");
+    match response(
+        &c,
+        &info(&case["info"]),
+        s(case, "request_event_id"),
+        s(case, "event"),
+    ) {
+        Response::NotForRequest => json!({ "outcome": "not_for_request" }),
+        Response::Success { alias, methods } => {
+            json!({ "outcome": "success", "alias": alias, "methods": methods })
+        }
+        Response::WalletError { code, message } => {
+            json!({ "outcome": "wallet_error", "code": code, "message": message })
+        }
+        Response::InvalidResponse => json!({ "outcome": "invalid_response" }),
+    }
+}
+
+#[test]
+fn nwc_cases() {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("cases/nwc-cases.json");
+    let file: Value =
+        serde_json::from_str(&fs::read_to_string(path).expect("case file reads")).expect("JSON");
+    let sections = file.as_object().expect("sections");
+    assert_eq!(sections.len(), 4, "the file has four sections");
+    let mut differences = Vec::new();
+    let mut count = 0;
+    for (section, cases) in sections {
+        let cases = cases.as_array().expect("a section is a list");
+        assert!(!cases.is_empty(), "{section} is empty");
+        for case in cases {
+            count += 1;
+            for key in ["name", "owner", "source"] {
+                assert!(!s(case, key).is_empty(), "{key} is empty");
+            }
+            let actual = match section.as_str() {
+                "uris" => uri_case(case),
+                "wallet_infos" => wallet_info_case(case),
+                "requests" => request_case(case),
+                "responses" => response_case(case),
+                other => panic!("unknown section {other}"),
+            };
+            if actual != case["expected"] {
+                differences.push(format!(
+                    "{section} {}: expected {}, got {}",
+                    case["name"], case["expected"], actual
+                ));
+            }
+        }
+    }
+    println!("Rust: {count} cases of nwc-cases.json");
+    assert!(differences.is_empty(), "{}", differences.join("\n"));
+}
