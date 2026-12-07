@@ -232,6 +232,15 @@ fun main(args: Array<String>) {
             differences += "${item.getString("owner")}: ${item.getString("name")}: $actual is not $expected"
         }
     }
+
+    for (item in file.getJSONArray("release_type_words").objects()) {
+        count += 1
+        val actual = releaseTypeWord(releaseKind = item.stringOrNull("release_kind"), trackCount = item.longOrNull("track_count"))
+        val expected = item.stringOrNull("expected")
+        if (actual != expected) {
+            differences += "${item.getString("owner")}: ${item.getString("name")}: $actual is not $expected"
+        }
+    }
     if (differences.isEmpty()) {
         println("Kotlin binding: $count cases of publisher-cases.json pass.")
     } else {

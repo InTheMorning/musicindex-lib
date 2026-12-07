@@ -180,17 +180,34 @@ fn feed_type_word(row: &SearchRow) -> TypeWord {
     if !medium.eq_ignore_ascii_case("music") {
         return TypeWord::filled(None, RowDot::Feed);
     }
-    let stated = row.release_kind.as_deref();
-    let of_one = ReleaseKind::resolve(stated, 1);
-    // A stated kind gives the same kind for each count. Else the kind needs a
-    // count, and a count below zero is a count that no kind holds.
-    let kind = if of_one == ReleaseKind::resolve(stated, 2) {
+    TypeWord::filled(
+        release_type_word(row.release_kind.as_deref(), row.episode_count),
+        RowDot::Feed,
+    )
+}
+
+/// Gives the type word of a release: "Album", "EP" or "Single" (musicindex ADR
+/// 0122 R-CLIENT-2, ADR 0080 R-WORD-1). A search row, a release page and a
+/// Library release use it.
+///
+/// `release_kind` is the kind that the feed states. A stated kind wins. Else the
+/// track count gives the kind (`ReleaseKind::resolve`). With no stated kind and
+/// no count, the release has no type word. A count below zero is a count that no
+/// kind holds, so it gives "Album".
+#[must_use]
+pub fn release_type_word(
+    release_kind: Option<&str>,
+    track_count: Option<i64>,
+) -> Option<&'static str> {
+    let of_one = ReleaseKind::resolve(release_kind, 1);
+    // A stated kind gives the same kind for each count.
+    let kind = if of_one == ReleaseKind::resolve(release_kind, 2) {
         Some(of_one)
     } else {
-        row.episode_count
-            .map(|count| ReleaseKind::resolve(stated, usize::try_from(count).unwrap_or(0)))
+        track_count
+            .map(|count| ReleaseKind::resolve(release_kind, usize::try_from(count).unwrap_or(0)))
     };
-    TypeWord::filled(kind.map(ReleaseKind::label), RowDot::Feed)
+    kind.map(ReleaseKind::label)
 }
 
 /// The first word of the label of a publisher feed, from the kind of

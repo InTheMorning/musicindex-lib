@@ -318,3 +318,19 @@ fn search_row_type_words_give_the_word_and_the_dot_of_each_case() {
         assert_eq!(&actual, &case["expected"], "{owner}: {}", case["name"]);
     }
 }
+
+#[test]
+fn release_type_words_give_the_word_of_each_case() {
+    use musicindex_publisher::row_text::release_type_word;
+    let file = case_file();
+    for case in section(&file, "release_type_words") {
+        let owner = owner(case);
+        let word = release_type_word(case["release_kind"].as_str(), case["track_count"].as_i64());
+        assert_eq!(
+            &serde_json::json!(word),
+            &case["expected"],
+            "{owner}: {}",
+            case["name"]
+        );
+    }
+}

@@ -14,6 +14,15 @@ struct CaseFile: Decodable {
     let track_credit_lines: [TrackCreditCase]
     let release_credit_lines: [ReleaseCreditCase]
     let search_row_type_words: [TypeWordCase]
+    let release_type_words: [ReleaseTypeWordCase]
+}
+
+struct ReleaseTypeWordCase: Decodable {
+    let name: String
+    let owner: String
+    let release_kind: String?
+    let track_count: Int64?
+    let expected: String?
 }
 
 struct CreditExpected: Decodable, Equatable {
@@ -363,6 +372,14 @@ for item in file.search_row_type_words {
     let actual = TypeWordExpected(word: found.word, dot: word(found.dot), hollow: found.hollow)
     if actual != item.expected {
         differences.append("\(item.owner): \(item.name): \(actual) is not \(item.expected)")
+    }
+}
+
+for item in file.release_type_words {
+    count += 1
+    let actual = releaseTypeWord(releaseKind: item.release_kind, trackCount: item.track_count)
+    if actual != item.expected {
+        differences.append("\(item.owner): \(item.name): \(actual ?? "nil") is not \(item.expected ?? "nil")")
     }
 }
 

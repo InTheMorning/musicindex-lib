@@ -2057,5 +2057,111 @@
       "source": "musicindex search.html at 026782b resultLines, track",
       "track_artist": " "
     }
+  ],
+  "release_type_words": [
+    {
+      "name": "a stated album is Album",
+      "owner": "musicindex ADR 0122 R-CLIENT-2",
+      "source": "Rainbrook PageHeader.swift ReleaseTypeWord and BrowserContext.swift at the orchestrator brief of 2026-12-07; musicindex search.html at 026782b releaseKind",
+      "release_kind": "album",
+      "track_count": 1,
+      "expected": "Album"
+    },
+    {
+      "name": "a stated ep is EP",
+      "owner": "musicindex ADR 0122 R-CLIENT-2",
+      "source": "Rainbrook PageHeader.swift ReleaseTypeWord and BrowserContext.swift at the orchestrator brief of 2026-12-07; musicindex search.html at 026782b releaseKind",
+      "release_kind": "ep",
+      "track_count": 12,
+      "expected": "EP"
+    },
+    {
+      "name": "a stated single is Single",
+      "owner": "musicindex ADR 0122 R-CLIENT-2",
+      "source": "Rainbrook PageHeader.swift ReleaseTypeWord and BrowserContext.swift at the orchestrator brief of 2026-12-07; musicindex search.html at 026782b releaseKind",
+      "release_kind": "single",
+      "track_count": 9,
+      "expected": "Single"
+    },
+    {
+      "name": "a stated kind is read with no case and no end spaces",
+      "owner": "musicindex ADR 0122 R-CLIENT-2",
+      "source": "Rainbrook PageHeader.swift ReleaseTypeWord and BrowserContext.swift at the orchestrator brief of 2026-12-07; musicindex search.html at 026782b releaseKind",
+      "release_kind": " ALBUM ",
+      "track_count": null,
+      "expected": "Album"
+    },
+    {
+      "name": "a stated kind with no count keeps its word",
+      "owner": "musicindex ADR 0122 R-CLIENT-2",
+      "source": "Rainbrook PageHeader.swift ReleaseTypeWord and BrowserContext.swift at the orchestrator brief of 2026-12-07; musicindex search.html at 026782b releaseKind",
+      "release_kind": "ep",
+      "track_count": null,
+      "expected": "EP"
+    },
+    {
+      "name": "no stated kind with one track is Single",
+      "owner": "musicindex ADR 0122 R-CLIENT-2",
+      "source": "Rainbrook PageHeader.swift ReleaseTypeWord and BrowserContext.swift at the orchestrator brief of 2026-12-07; musicindex search.html at 026782b releaseKind",
+      "release_kind": null,
+      "track_count": 1,
+      "expected": "Single"
+    },
+    {
+      "name": "no stated kind with two tracks is Album",
+      "owner": "musicindex ADR 0122 R-CLIENT-2",
+      "source": "Rainbrook PageHeader.swift ReleaseTypeWord and BrowserContext.swift at the orchestrator brief of 2026-12-07; musicindex search.html at 026782b releaseKind",
+      "release_kind": null,
+      "track_count": 2,
+      "expected": "Album"
+    },
+    {
+      "name": "no stated kind with no tracks is Album",
+      "owner": "musicindex ADR 0122 R-CLIENT-2",
+      "source": "Rainbrook PageHeader.swift ReleaseTypeWord and BrowserContext.swift at the orchestrator brief of 2026-12-07; musicindex search.html at 026782b releaseKind",
+      "release_kind": null,
+      "track_count": 0,
+      "expected": "Album"
+    },
+    {
+      "name": "a count below zero is Album",
+      "owner": "musicindex ADR 0122 R-CLIENT-2",
+      "source": "Rainbrook PageHeader.swift ReleaseTypeWord and BrowserContext.swift at the orchestrator brief of 2026-12-07; musicindex search.html at 026782b releaseKind",
+      "release_kind": null,
+      "track_count": -1,
+      "expected": "Album"
+    },
+    {
+      "name": "unknown with one track is Single",
+      "owner": "musicindex ADR 0122 R-CLIENT-2",
+      "source": "Rainbrook PageHeader.swift ReleaseTypeWord and BrowserContext.swift at the orchestrator brief of 2026-12-07; musicindex search.html at 026782b releaseKind",
+      "release_kind": "unknown",
+      "track_count": 1,
+      "expected": "Single"
+    },
+    {
+      "name": "an empty kind with three tracks is Album",
+      "owner": "musicindex ADR 0122 R-CLIENT-2",
+      "source": "Rainbrook PageHeader.swift ReleaseTypeWord and BrowserContext.swift at the orchestrator brief of 2026-12-07; musicindex search.html at 026782b releaseKind",
+      "release_kind": "",
+      "track_count": 3,
+      "expected": "Album"
+    },
+    {
+      "name": "no stated kind and no count has no type word",
+      "owner": "musicindex ADR 0122 R-CLIENT-2, ADR 0080 R-WORD-1 items 2 and 7",
+      "source": "Rainbrook PageHeader.swift ReleaseTypeWord and BrowserContext.swift at the orchestrator brief of 2026-12-07; musicindex search.html at 026782b releaseKind",
+      "release_kind": null,
+      "track_count": null,
+      "expected": null
+    },
+    {
+      "name": "unknown with no count has no type word",
+      "owner": "musicindex ADR 0122 R-CLIENT-2, ADR 0080 R-WORD-1 items 2 and 7",
+      "source": "Rainbrook PageHeader.swift ReleaseTypeWord and BrowserContext.swift at the orchestrator brief of 2026-12-07; musicindex search.html at 026782b releaseKind",
+      "release_kind": "unknown",
+      "track_count": null,
+      "expected": null
+    }
   ]
 }

@@ -240,16 +240,17 @@ the kind of a publisher feed, its artist group (musicindex ADR 0057 R-SITE-15), 
 row of a release (musicindex ADR 0057 R-ARTIST-2) and the curator rows of the Playlists
 browse (musicindex ADR 0119 R-CURATOR-7 to R-CURATOR-9). The module `row_text` gives the
 credit line and the type word of a row (musicindex ADR 0122 R-CLIENT-2 item 4, R-CLIENT-3
-and R-CLIENT-4). The
-case file `publisher/cases/publisher-cases.json` names the record of each case.
+and R-CLIENT-4), and the type word of a release for a search row, a release page and a Library
+release (R-CLIENT-2). The case file `publisher/cases/publisher-cases.json` names the record of each case.
 `musicindex-ffi` exports the subject in `ffi/src/publisher.rs` for Rainbrook. The functions are
 `publisher_kind`, `artist_group`, `publisher_credit_match`, `publisher_role_label`,
-`release_artist_row`, `curator_rows`, `track_credit_line`, `release_credit_line` and
-`search_row_type_word`. The website and HitIt keep their own copies until each one moves to the crate
+`release_artist_row`, `curator_rows`, `track_credit_line`, `release_credit_line`,
+`search_row_type_word` and `release_type_word`. The website and HitIt keep their own copies until each one moves to the crate
 (R-CORE-6). `musicindex-wasm` does not export the subject
 ([publisher task 001](docs/tasks/publisher-task-001.md),
 [publisher task 002](docs/tasks/publisher-task-002.md),
-[publisher task 003](docs/tasks/publisher-task-003.md)).
+[publisher task 003](docs/tasks/publisher-task-003.md),
+[publisher task 004](docs/tasks/publisher-task-004.md)).
 
 `relay-client/` holds the crate `musicindex-relay-client` of musicindex ADR 0117 R-CORE-1. It
 is the client side of the live relay of Rainbrook. It parses the event address, the live value

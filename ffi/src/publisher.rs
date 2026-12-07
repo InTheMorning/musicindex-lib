@@ -593,3 +593,17 @@ pub fn search_row_type_word(row: SearchRowFacts, playlist_links: bool) -> Search
         hollow: found.hollow,
     }
 }
+
+/// Gives the type word of a release: "Album", "EP" or "Single". A stated kind
+/// wins, else the track count gives the kind. With no stated kind and no count,
+/// the release has no type word. A search row, a release page and a Library
+/// release use it.
+#[uniffi::export]
+#[must_use]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI gives an optional text by value"
+)]
+pub fn release_type_word(release_kind: Option<String>, track_count: Option<i64>) -> Option<String> {
+    row_text::release_type_word(release_kind.as_deref(), track_count).map(str::to_owned)
+}
