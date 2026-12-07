@@ -1080,7 +1080,7 @@
       "title": "東京 Band"
     }
   ],
-  "note": "The case file of the publisher subject (musicindex ADR 0117 R-CORE-5). The crate musicindex-publisher and each binding give each expected value. Each case names the record that owns its rule. Change a case only with that record.",
+  "note": "The case file of the publisher subject (musicindex ADR 0117 R-CORE-5). The crate musicindex-publisher and each binding give each expected value. Each case names the record that owns its rule. Change a case only with that record. A case with no medium field gives the medium null, which uses the music words.",
   "release_artists": [
     {
       "expected": {
@@ -1510,6 +1510,60 @@
       "release_artist": "Untitled Artist",
       "release_artist_source": "placeholder",
       "source": "musicindex search.html at 026782b artistText"
+    },
+    {
+      "name": "a private music feed keeps the release artist",
+      "owner": "musicindex ADR 0124 R-PRIVATE-4 items 2 and 3",
+      "source": "musicindex ADR 0124 R-PRIVATE-4 and ADR 0087 R-WORD-11 item 3",
+      "medium": "music",
+      "release_artist": "Kiza G",
+      "release_artist_source": "feed",
+      "expected": {
+        "text": "Kiza G",
+        "fallback": false
+      }
+    },
+    {
+      "name": "a private music feed with no release artist is Unknown artist",
+      "owner": "musicindex ADR 0124 R-PRIVATE-4 items 2 and 3",
+      "source": "musicindex ADR 0124 R-PRIVATE-4 and ADR 0087 R-WORD-11 item 3",
+      "medium": "music",
+      "release_artist": null,
+      "release_artist_source": null,
+      "expected": {
+        "text": "Unknown artist",
+        "fallback": true
+      }
+    },
+    {
+      "name": "a show of a podcast feed gives the channel itunes:author",
+      "owner": "musicindex ADR 0124 R-PRIVATE-4 items 2 and 3 and feed task 001",
+      "source": "musicindex ADR 0124 R-PRIVATE-4 and ADR 0087 R-WORD-11 item 3",
+      "medium": "podcast",
+      "release_artist": "Host name",
+      "release_artist_source": "feed",
+      "expected": {
+        "text": "Host name",
+        "fallback": false
+      }
+    },
+    {
+      "name": "a show with no itunes:author has no credit line",
+      "owner": "musicindex ADR 0124 R-PRIVATE-4 items 2 and 3 and feed task 001",
+      "source": "musicindex ADR 0124 R-PRIVATE-4 and ADR 0087 R-WORD-11 item 3",
+      "medium": "podcast",
+      "release_artist": null,
+      "release_artist_source": null,
+      "expected": null
+    },
+    {
+      "name": "a show with a placeholder artist has no credit line",
+      "owner": "musicindex ADR 0124 R-PRIVATE-4 items 2 and 3 and feed task 001",
+      "source": "musicindex ADR 0124 R-PRIVATE-4 and ADR 0087 R-WORD-11 item 3",
+      "medium": "podcast",
+      "release_artist": "Untitled Artist",
+      "release_artist_source": "placeholder",
+      "expected": null
     }
   ],
   "role_labels": [
@@ -2056,6 +2110,85 @@
       "owner": "musicindex ADR 0122 R-CLIENT-3 item 1",
       "source": "musicindex search.html at 026782b resultLines, track",
       "track_artist": " "
+    },
+    {
+      "name": "a private music feed keeps the track artist",
+      "owner": "musicindex ADR 0124 R-PRIVATE-4 items 2 and 3",
+      "source": "musicindex ADR 0124 R-PRIVATE-4 and ADR 0087 R-WORD-11 item 3",
+      "medium": "music",
+      "track_artist": "Track artist",
+      "expected": {
+        "text": "Track artist",
+        "fallback": false
+      }
+    },
+    {
+      "name": "a private music feed with no track artist is Unknown artist",
+      "owner": "musicindex ADR 0124 R-PRIVATE-4 items 2 and 3",
+      "source": "musicindex ADR 0124 R-PRIVATE-4 and ADR 0087 R-WORD-11 item 3",
+      "medium": "music",
+      "track_artist": null,
+      "expected": {
+        "text": "Unknown artist",
+        "fallback": true
+      }
+    },
+    {
+      "name": "the medium musicL uses the music words",
+      "owner": "musicindex ADR 0124 R-PRIVATE-4 items 2 and 3",
+      "source": "musicindex ADR 0124 R-PRIVATE-4 and ADR 0087 R-WORD-11 item 3",
+      "medium": "musicL",
+      "track_artist": null,
+      "expected": {
+        "text": "Unknown artist",
+        "fallback": true
+      }
+    },
+    {
+      "name": "an episode of a podcast feed gives its itunes:author",
+      "owner": "musicindex ADR 0124 R-PRIVATE-4 items 2 and 3",
+      "source": "musicindex ADR 0124 R-PRIVATE-4 and ADR 0087 R-WORD-11 item 3",
+      "medium": "podcast",
+      "track_artist": "Host name",
+      "expected": {
+        "text": "Host name",
+        "fallback": false
+      }
+    },
+    {
+      "name": "an episode with no itunes:author has no credit line",
+      "owner": "musicindex ADR 0124 R-PRIVATE-4 items 2 and 3",
+      "source": "musicindex ADR 0124 R-PRIVATE-4 and ADR 0087 R-WORD-11 item 3",
+      "medium": "podcast",
+      "track_artist": null,
+      "expected": null
+    },
+    {
+      "name": "an episode with an empty itunes:author has no credit line",
+      "owner": "musicindex ADR 0124 R-PRIVATE-4 items 2 and 3",
+      "source": "musicindex ADR 0124 R-PRIVATE-4 and ADR 0087 R-WORD-11 item 3",
+      "medium": "podcast",
+      "track_artist": "",
+      "expected": null
+    },
+    {
+      "name": "the medium audiobook uses the podcast words",
+      "owner": "musicindex ADR 0124 R-PRIVATE-4 items 2 and 3",
+      "source": "musicindex ADR 0124 R-PRIVATE-4 and ADR 0087 R-WORD-11 item 3",
+      "medium": "audiobook",
+      "track_artist": null,
+      "expected": null
+    },
+    {
+      "name": "an empty medium uses the music words",
+      "owner": "musicindex ADR 0087 R-WORD-11 item 5",
+      "source": "musicindex ADR 0124 R-PRIVATE-4 and ADR 0087 R-WORD-11 item 3",
+      "medium": "",
+      "track_artist": null,
+      "expected": {
+        "text": "Unknown artist",
+        "fallback": true
+      }
     }
   ],
   "release_type_words": [
@@ -2162,6 +2295,95 @@
       "release_kind": "unknown",
       "track_count": null,
       "expected": null
+    },
+    {
+      "name": "a private music feed keeps the release word",
+      "owner": "musicindex ADR 0124 R-PRIVATE-4 items 2 and 3",
+      "source": "musicindex ADR 0124 R-PRIVATE-4 and ADR 0087 R-WORD-11 item 3",
+      "medium": "music",
+      "release_kind": null,
+      "track_count": 12,
+      "expected": "Album"
+    },
+    {
+      "name": "the medium musicL keeps the release word",
+      "owner": "musicindex ADR 0124 R-PRIVATE-4 items 2 and 3",
+      "source": "musicindex ADR 0124 R-PRIVATE-4 and ADR 0087 R-WORD-11 item 3",
+      "medium": "musicL",
+      "release_kind": "single",
+      "track_count": null,
+      "expected": "Single"
+    },
+    {
+      "name": "a podcast feed is Show",
+      "owner": "musicindex ADR 0124 R-PRIVATE-4 items 2 and 3",
+      "source": "musicindex ADR 0124 R-PRIVATE-4 and ADR 0087 R-WORD-11 item 3",
+      "medium": "podcast",
+      "release_kind": "album",
+      "track_count": 40,
+      "expected": "Show"
+    },
+    {
+      "name": "a podcast feed with no kind and no count is Show",
+      "owner": "musicindex ADR 0124 R-PRIVATE-4 items 2 and 3",
+      "source": "musicindex ADR 0124 R-PRIVATE-4 and ADR 0087 R-WORD-11 item 3",
+      "medium": "podcast",
+      "release_kind": null,
+      "track_count": null,
+      "expected": "Show"
+    },
+    {
+      "name": "the medium is read with no case and no end spaces",
+      "owner": "musicindex ADR 0124 R-PRIVATE-4 items 2 and 3",
+      "source": "musicindex ADR 0124 R-PRIVATE-4 and ADR 0087 R-WORD-11 item 3",
+      "medium": " Music ",
+      "release_kind": null,
+      "track_count": 1,
+      "expected": "Single"
+    }
+  ],
+  "item_type_words": [
+    {
+      "name": "no medium is Track",
+      "owner": "musicindex ADR 0087 R-WORD-11 item 5",
+      "source": "musicindex ADR 0124 R-PRIVATE-4 and ADR 0087 R-WORD-11 item 3",
+      "medium": null,
+      "expected": "Track"
+    },
+    {
+      "name": "an empty medium is Track",
+      "owner": "musicindex ADR 0087 R-WORD-11 item 5",
+      "source": "musicindex ADR 0124 R-PRIVATE-4 and ADR 0087 R-WORD-11 item 3",
+      "medium": "",
+      "expected": "Track"
+    },
+    {
+      "name": "the medium music is Track",
+      "owner": "musicindex ADR 0124 R-PRIVATE-4 items 2 and 3",
+      "source": "musicindex ADR 0124 R-PRIVATE-4 and ADR 0087 R-WORD-11 item 3",
+      "medium": "music",
+      "expected": "Track"
+    },
+    {
+      "name": "the medium musicL is Track",
+      "owner": "musicindex ADR 0124 R-PRIVATE-4 items 2 and 3",
+      "source": "musicindex ADR 0124 R-PRIVATE-4 and ADR 0087 R-WORD-11 item 3",
+      "medium": "MUSICL",
+      "expected": "Track"
+    },
+    {
+      "name": "the medium podcast is Episode",
+      "owner": "musicindex ADR 0124 R-PRIVATE-4 items 2 and 3",
+      "source": "musicindex ADR 0124 R-PRIVATE-4 and ADR 0087 R-WORD-11 item 3",
+      "medium": "podcast",
+      "expected": "Episode"
+    },
+    {
+      "name": "the medium video is Episode",
+      "owner": "musicindex ADR 0124 R-PRIVATE-4 items 2 and 3",
+      "source": "musicindex ADR 0124 R-PRIVATE-4 and ADR 0087 R-WORD-11 item 3",
+      "medium": "video",
+      "expected": "Episode"
     }
   ]
 }

@@ -15,11 +15,20 @@ struct CaseFile: Decodable {
     let release_credit_lines: [ReleaseCreditCase]
     let search_row_type_words: [TypeWordCase]
     let release_type_words: [ReleaseTypeWordCase]
+    let item_type_words: [ItemTypeWordCase]
+}
+
+struct ItemTypeWordCase: Decodable {
+    let name: String
+    let owner: String
+    let medium: String?
+    let expected: String
 }
 
 struct ReleaseTypeWordCase: Decodable {
     let name: String
     let owner: String
+    let medium: String?
     let release_kind: String?
     let track_count: Int64?
     let expected: String?
@@ -33,16 +42,18 @@ struct CreditExpected: Decodable, Equatable {
 struct TrackCreditCase: Decodable {
     let name: String
     let owner: String
+    let medium: String?
     let track_artist: String?
-    let expected: CreditExpected
+    let expected: CreditExpected?
 }
 
 struct ReleaseCreditCase: Decodable {
     let name: String
     let owner: String
+    let medium: String?
     let release_artist: String?
     let release_artist_source: String?
-    let expected: CreditExpected
+    let expected: CreditExpected?
 }
 
 struct TypeWordExpected: Decodable, Equatable {
@@ -344,19 +355,21 @@ for item in file.release_artists {
 
 for item in file.track_credit_lines {
     count += 1
-    let line = trackCreditLine(trackArtist: item.track_artist)
-    let actual = CreditExpected(text: line.text, fallback: line.fallback)
+    let line = trackCreditLine(medium: item.medium, trackArtist: item.track_artist)
+    let actual = line.map { CreditExpected(text: $0.text, fallback: $0.fallback) }
     if actual != item.expected {
-        differences.append("\(item.owner): \(item.name): \(actual) is not \(item.expected)")
+        differences.append("\(item.owner): \(item.name): \(String(describing: actual)) is not \(String(describing: item.expected))")
     }
 }
 
 for item in file.release_credit_lines {
     count += 1
-    let line = releaseCreditLine(releaseArtist: item.release_artist, releaseArtistSource: item.release_artist_source)
-    let actual = CreditExpected(text: line.text, fallback: line.fallback)
+    let line = releaseCreditLine(
+        medium: item.medium, releaseArtist: item.release_artist, releaseArtistSource: item.release_artist_source
+    )
+    let actual = line.map { CreditExpected(text: $0.text, fallback: $0.fallback) }
     if actual != item.expected {
-        differences.append("\(item.owner): \(item.name): \(actual) is not \(item.expected)")
+        differences.append("\(item.owner): \(item.name): \(String(describing: actual)) is not \(String(describing: item.expected))")
     }
 }
 
@@ -377,9 +390,17 @@ for item in file.search_row_type_words {
 
 for item in file.release_type_words {
     count += 1
-    let actual = releaseTypeWord(releaseKind: item.release_kind, trackCount: item.track_count)
+    let actual = releaseTypeWord(medium: item.medium, releaseKind: item.release_kind, trackCount: item.track_count)
     if actual != item.expected {
         differences.append("\(item.owner): \(item.name): \(actual ?? "nil") is not \(item.expected ?? "nil")")
+    }
+}
+
+for item in file.item_type_words {
+    count += 1
+    let actual = itemTypeWord(medium: item.medium)
+    if actual != item.expected {
+        differences.append("\(item.owner): \(item.name): \(actual) is not \(item.expected)")
     }
 }
 

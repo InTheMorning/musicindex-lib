@@ -192,9 +192,9 @@ fun main(args: Array<String>) {
     }
     for (item in file.getJSONArray("track_credit_lines").objects()) {
         count += 1
-        val line = trackCreditLine(trackArtist = item.stringOrNull("track_artist"))
-        val actual = CreditExpected(line.text, line.fallback)
-        val expected = credit(item.getJSONObject("expected"))
+        val line = trackCreditLine(medium = item.stringOrNull("medium"), trackArtist = item.stringOrNull("track_artist"))
+        val actual = line?.let { CreditExpected(it.text, it.fallback) }
+        val expected = item.optJSONObject("expected")?.let(::credit)
         if (actual != expected) {
             differences += "${item.getString("owner")}: ${item.getString("name")}: $actual is not $expected"
         }
@@ -202,11 +202,12 @@ fun main(args: Array<String>) {
     for (item in file.getJSONArray("release_credit_lines").objects()) {
         count += 1
         val line = releaseCreditLine(
+            medium = item.stringOrNull("medium"),
             releaseArtist = item.stringOrNull("release_artist"),
             releaseArtistSource = item.stringOrNull("release_artist_source"),
         )
-        val actual = CreditExpected(line.text, line.fallback)
-        val expected = credit(item.getJSONObject("expected"))
+        val actual = line?.let { CreditExpected(it.text, it.fallback) }
+        val expected = item.optJSONObject("expected")?.let(::credit)
         if (actual != expected) {
             differences += "${item.getString("owner")}: ${item.getString("name")}: $actual is not $expected"
         }
@@ -235,8 +236,20 @@ fun main(args: Array<String>) {
 
     for (item in file.getJSONArray("release_type_words").objects()) {
         count += 1
-        val actual = releaseTypeWord(releaseKind = item.stringOrNull("release_kind"), trackCount = item.longOrNull("track_count"))
+        val actual = releaseTypeWord(
+            medium = item.stringOrNull("medium"),
+            releaseKind = item.stringOrNull("release_kind"),
+            trackCount = item.longOrNull("track_count"),
+        )
         val expected = item.stringOrNull("expected")
+        if (actual != expected) {
+            differences += "${item.getString("owner")}: ${item.getString("name")}: $actual is not $expected"
+        }
+    }
+    for (item in file.getJSONArray("item_type_words").objects()) {
+        count += 1
+        val actual = itemTypeWord(medium = item.stringOrNull("medium"))
+        val expected = item.getString("expected")
         if (actual != expected) {
             differences += "${item.getString("owner")}: ${item.getString("name")}: $actual is not $expected"
         }

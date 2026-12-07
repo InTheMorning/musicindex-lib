@@ -260,9 +260,9 @@ fn track_credit_lines_give_the_line_of_each_case() {
     let file = case_file();
     for case in section(&file, "track_credit_lines") {
         let owner = owner(case);
-        let line = track_credit_line(case["track_artist"].as_str());
+        let line = track_credit_line(case["medium"].as_str(), case["track_artist"].as_str());
         assert_eq!(
-            &credit_json(&line),
+            &line.as_ref().map_or(Value::Null, credit_json),
             &case["expected"],
             "{owner}: {}",
             case["name"]
@@ -277,11 +277,12 @@ fn release_credit_lines_give_the_line_of_each_case() {
     for case in section(&file, "release_credit_lines") {
         let owner = owner(case);
         let line = release_credit_line(
+            case["medium"].as_str(),
             case["release_artist"].as_str(),
             case["release_artist_source"].as_str(),
         );
         assert_eq!(
-            &credit_json(&line),
+            &line.as_ref().map_or(Value::Null, credit_json),
             &case["expected"],
             "{owner}: {}",
             case["name"]
@@ -325,7 +326,27 @@ fn release_type_words_give_the_word_of_each_case() {
     let file = case_file();
     for case in section(&file, "release_type_words") {
         let owner = owner(case);
-        let word = release_type_word(case["release_kind"].as_str(), case["track_count"].as_i64());
+        let word = release_type_word(
+            case["medium"].as_str(),
+            case["release_kind"].as_str(),
+            case["track_count"].as_i64(),
+        );
+        assert_eq!(
+            &serde_json::json!(word),
+            &case["expected"],
+            "{owner}: {}",
+            case["name"]
+        );
+    }
+}
+
+#[test]
+fn item_type_words_give_the_word_of_each_case() {
+    use musicindex_publisher::row_text::item_type_word;
+    let file = case_file();
+    for case in section(&file, "item_type_words") {
+        let owner = owner(case);
+        let word = item_type_word(case["medium"].as_str());
         assert_eq!(
             &serde_json::json!(word),
             &case["expected"],

@@ -447,20 +447,28 @@ impl From<row_text::CreditLine> for RowCreditLine {
     }
 }
 
-/// Gives the credit line of a track row: the track artist, else "Unknown
-/// artist". The release artist is not a replacement.
+/// Gives the credit line of a track row or an episode row. `medium` is the
+/// medium of the feed. With the music words, the line is the track artist, else
+/// "Unknown artist". For a feed that is not music, the line is the
+/// `itunes:author` value, or no line.
 #[uniffi::export]
 #[must_use]
 #[expect(
     clippy::needless_pass_by_value,
     reason = "UniFFI gives an optional text by value"
 )]
-pub fn track_credit_line(track_artist: Option<String>) -> RowCreditLine {
-    row_text::track_credit_line(track_artist.as_deref()).into()
+pub fn track_credit_line(
+    medium: Option<String>,
+    track_artist: Option<String>,
+) -> Option<RowCreditLine> {
+    row_text::track_credit_line(medium.as_deref(), track_artist.as_deref()).map(Into::into)
 }
 
-/// Gives the credit line of a release row: the release artist, else "Unknown
-/// artist". A release artist with the source `placeholder` is not a name.
+/// Gives the credit line of a release row or a show row. `medium` is the medium
+/// of the feed. With the music words, the line is the release artist, else
+/// "Unknown artist". For a feed that is not music, the line is the
+/// `itunes:author` value of the channel, or no line. A release artist with the
+/// source `placeholder` is not a name.
 #[uniffi::export]
 #[must_use]
 #[expect(
@@ -468,11 +476,28 @@ pub fn track_credit_line(track_artist: Option<String>) -> RowCreditLine {
     reason = "UniFFI gives an optional text by value"
 )]
 pub fn release_credit_line(
+    medium: Option<String>,
     release_artist: Option<String>,
     release_artist_source: Option<String>,
-) -> RowCreditLine {
-    row_text::release_credit_line(release_artist.as_deref(), release_artist_source.as_deref())
-        .into()
+) -> Option<RowCreditLine> {
+    row_text::release_credit_line(
+        medium.as_deref(),
+        release_artist.as_deref(),
+        release_artist_source.as_deref(),
+    )
+    .map(Into::into)
+}
+
+/// Gives the type word of an item row: "Track" for a music feed, else
+/// "Episode". `medium` is the medium of the feed.
+#[uniffi::export]
+#[must_use]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI gives an optional text by value"
+)]
+pub fn item_type_word(medium: Option<String>) -> String {
+    row_text::item_type_word(medium.as_deref()).to_owned()
 }
 
 /// The entity type of a search row.
@@ -597,13 +622,19 @@ pub fn search_row_type_word(row: SearchRowFacts, playlist_links: bool) -> Search
 /// Gives the type word of a release: "Album", "EP" or "Single". A stated kind
 /// wins, else the track count gives the kind. With no stated kind and no count,
 /// the release has no type word. A search row, a release page and a Library
-/// release use it.
+/// release use it. `medium` is the medium of the feed. A feed that is not music
+/// gets "Show".
 #[uniffi::export]
 #[must_use]
 #[expect(
     clippy::needless_pass_by_value,
     reason = "UniFFI gives an optional text by value"
 )]
-pub fn release_type_word(release_kind: Option<String>, track_count: Option<i64>) -> Option<String> {
-    row_text::release_type_word(release_kind.as_deref(), track_count).map(str::to_owned)
+pub fn release_type_word(
+    medium: Option<String>,
+    release_kind: Option<String>,
+    track_count: Option<i64>,
+) -> Option<String> {
+    row_text::release_type_word(medium.as_deref(), release_kind.as_deref(), track_count)
+        .map(str::to_owned)
 }

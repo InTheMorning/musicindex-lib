@@ -1,6 +1,12 @@
 //! The credit line and the type word of a row (musicindex ADR 0122 R-CLIENT-2 item
 //! 4, R-CLIENT-3 and R-CLIENT-4).
 //!
+//! The functions of a Library row take the medium of the feed (musicindex ADR
+//! 0124 R-PRIVATE-4 items 2 and 3). A feed with the medium `music` or `musicL`
+//! uses the music words. A feed with each other medium uses the podcast words of
+//! musicindex ADR 0087 R-WORD-11 item 3. No medium, or an empty medium, is the
+//! music words (R-WORD-11 item 5).
+//!
 //! The client apps call these functions, so a row shows the same text in each app
 //! and on the site. The sources are `resultLines`, `artistText`, `releaseKind` and
 //! `publisherRowKind` in `search.html` of the site. Where the site and ADR 0122 do
@@ -23,6 +29,23 @@ const PLAYLIST_WORD: &str = "Playlist";
 /// The type word of a track row (musicindex ADR 0122 R-CLIENT-4 item 2).
 const TRACK_WORD: &str = "Track";
 
+/// The word of a feed that is not music (musicindex ADR 0087 R-WORD-11 item 3).
+pub const SHOW_WORD: &str = "Show";
+
+/// The word of an item of a feed that is not music (musicindex ADR 0087
+/// R-WORD-11 item 3).
+pub const EPISODE_WORD: &str = "Episode";
+
+/// `true` when the feed uses the music words: the medium `music` or `musicL`,
+/// no medium or an empty medium (musicindex ADR 0087 R-WORD-11 items 3 and 5).
+fn uses_music_words(medium: Option<&str>) -> bool {
+    medium.map(str::trim).is_none_or(|medium| {
+        medium.is_empty()
+            || medium.eq_ignore_ascii_case("music")
+            || medium.eq_ignore_ascii_case("musicL")
+    })
+}
+
 /// The credit line of a row.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CreditLine {
@@ -34,6 +57,17 @@ pub struct CreditLine {
 }
 
 impl CreditLine {
+    /// The line of a feed that is not music: the `itunes:author` value, or no
+    /// line. It never is [`UNKNOWN_ARTIST`] (ADR 0124 R-PRIVATE-4 item 3).
+    fn of_author(author: Option<&str>) -> Option<Self> {
+        author
+            .filter(|author| !author.is_empty())
+            .map(|author| Self {
+                text: author.to_owned(),
+                fallback: false,
+            })
+    }
+
     fn of(artist: Option<&str>) -> Self {
         match artist.filter(|artist| !artist.is_empty()) {
             Some(artist) => Self {
@@ -48,22 +82,55 @@ impl CreditLine {
     }
 }
 
-/// Gives the credit line of a track row: the track artist, else
-/// [`UNKNOWN_ARTIST`]. The release artist is not a replacement (R-CLIENT-3 item 1).
+/// Gives the credit line of a track row or an episode row. `medium` is the
+/// medium of the feed.
+///
+/// With the music words, the line is the track artist, else [`UNKNOWN_ARTIST`].
+/// The release artist is not a replacement (R-CLIENT-3 item 1). For a feed that
+/// is not music, `track_artist` is the `itunes:author` of the item, and an item
+/// with no author has no line (ADR 0124 R-PRIVATE-4 item 3).
 #[must_use]
-pub fn track_credit_line(track_artist: Option<&str>) -> CreditLine {
-    CreditLine::of(track_artist)
+pub fn track_credit_line(medium: Option<&str>, track_artist: Option<&str>) -> Option<CreditLine> {
+    if uses_music_words(medium) {
+        Some(CreditLine::of(track_artist))
+    } else {
+        CreditLine::of_author(track_artist)
+    }
 }
 
-/// Gives the credit line of a release row: the release artist, else
+/// Gives the credit line of a release row or a show row. `medium` is the medium
+/// of the feed.
+///
+/// With the music words, the line is the release artist, else
 /// [`UNKNOWN_ARTIST`]. A release artist with the source `placeholder` is not a
-/// name of the feed (R-CLIENT-3 item 2, musicindex ADR 0067 item 78).
+/// name of the feed (R-CLIENT-3 item 2, musicindex ADR 0067 item 78). For a feed
+/// that is not music, `release_artist` is the `itunes:author` of the channel, and
+/// a show with no author has no line. The source `placeholder` also gives no line.
+/// This follows the episode row of ADR 0124 R-PRIVATE-4 item 3 (feed task 001).
 #[must_use]
 pub fn release_credit_line(
+    medium: Option<&str>,
     release_artist: Option<&str>,
     release_artist_source: Option<&str>,
-) -> CreditLine {
-    CreditLine::of(release_artist.filter(|_| release_artist_source != Some("placeholder")))
+) -> Option<CreditLine> {
+    let artist = release_artist.filter(|_| release_artist_source != Some("placeholder"));
+    if uses_music_words(medium) {
+        Some(CreditLine::of(artist))
+    } else {
+        CreditLine::of_author(artist)
+    }
+}
+
+/// Gives the type word of an item row: "Track" with the music words, else
+/// "Episode" (musicindex ADR 0087 R-WORD-11 item 3, ADR 0124 R-PRIVATE-4).
+/// `medium` is the medium of the feed.
+#[must_use]
+pub fn item_type_word(medium: Option<&str>) -> &'static str {
+    if uses_music_words(medium) {
+        TRACK_WORD
+    } else {
+        EPISODE_WORD
+    }
 }
 
 /// The entity type of a search row.
@@ -181,14 +248,15 @@ fn feed_type_word(row: &SearchRow) -> TypeWord {
         return TypeWord::filled(None, RowDot::Feed);
     }
     TypeWord::filled(
-        release_type_word(row.release_kind.as_deref(), row.episode_count),
+        release_type_word(Some(medium), row.release_kind.as_deref(), row.episode_count),
         RowDot::Feed,
     )
 }
 
 /// Gives the type word of a release: "Album", "EP" or "Single" (musicindex ADR
 /// 0122 R-CLIENT-2, ADR 0080 R-WORD-1). A search row, a release page and a
-/// Library release use it.
+/// Library release use it. `medium` is the medium of the feed. A feed that is not
+/// music gets [`SHOW_WORD`] (ADR 0124 R-PRIVATE-4 item 3).
 ///
 /// `release_kind` is the kind that the feed states. A stated kind wins. Else the
 /// track count gives the kind (`ReleaseKind::resolve`). With no stated kind and
@@ -196,9 +264,13 @@ fn feed_type_word(row: &SearchRow) -> TypeWord {
 /// kind holds, so it gives "Album".
 #[must_use]
 pub fn release_type_word(
+    medium: Option<&str>,
     release_kind: Option<&str>,
     track_count: Option<i64>,
 ) -> Option<&'static str> {
+    if !uses_music_words(medium) {
+        return Some(SHOW_WORD);
+    }
     let of_one = ReleaseKind::resolve(release_kind, 1);
     // A stated kind gives the same kind for each count.
     let kind = if of_one == ReleaseKind::resolve(release_kind, 2) {
