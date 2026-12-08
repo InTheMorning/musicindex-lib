@@ -385,7 +385,7 @@
       ]
     },
     {
-      "name": "Default 200 {}",
+      "name": "A body with no capabilities gives the default",
       "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
       "source": "Rainbrook a20ed59",
       "steps": [
@@ -410,8 +410,8 @@
       ]
     },
     {
-      "name": "Default 200 {'capabilities': ['search_medium'], 'include_params': {}}",
-      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "name": "A body with only capabilities and include_params gives the options",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-2",
       "source": "Rainbrook a20ed59",
       "steps": [
         {
@@ -430,7 +430,7 @@
             "url": "https://node.example/v1/node/capabilities",
             "list": {
               "send_exclusions_only": false,
-              "search_medium": false,
+              "search_medium": true,
               "search_role_filter": false,
               "playlist_links": false
             },
@@ -456,6 +456,168 @@
             "list": {
               "send_exclusions_only": false,
               "search_medium": false,
+              "search_role_filter": false,
+              "playlist_links": false
+            },
+            "link_facts": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "A body with only capabilities gives the options",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-2",
+      "source": "Orchestrator decision of 2026-12-08: a node with an older document keeps its options",
+      "steps": [
+        {
+          "event": {
+            "type": "node_options",
+            "status": 200,
+            "body": {
+              "capabilities": [
+                "search_medium",
+                "search_role_filter"
+              ]
+            }
+          },
+          "effects": [],
+          "view": {
+            "url": "https://node.example/v1/node/capabilities",
+            "list": {
+              "send_exclusions_only": false,
+              "search_medium": true,
+              "search_role_filter": true,
+              "playlist_links": false
+            },
+            "link_facts": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "A body with no node_pubkey and no search_filters gives the options",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-2",
+      "source": "Orchestrator decision of 2026-12-08: a node with an older document keeps its options",
+      "steps": [
+        {
+          "event": {
+            "type": "node_options",
+            "status": 200,
+            "body": {
+              "api_version": "1",
+              "capabilities": [
+                "search_exclusion_only",
+                "playlist_links"
+              ],
+              "entity_types": [],
+              "include_params": {
+                "feed_list": [
+                  "link_facts"
+                ]
+              },
+              "medium_groups": []
+            }
+          },
+          "effects": [],
+          "view": {
+            "url": "https://node.example/v1/node/capabilities",
+            "list": {
+              "send_exclusions_only": true,
+              "search_medium": false,
+              "search_role_filter": false,
+              "playlist_links": true
+            },
+            "link_facts": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Capabilities that are not a list of strings give the default",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-2",
+      "source": "Orchestrator decision of 2026-12-08: a node with an older document keeps its options",
+      "steps": [
+        {
+          "event": {
+            "type": "node_options",
+            "status": 200,
+            "body": {
+              "capabilities": [
+                "search_medium",
+                1
+              ],
+              "include_params": {
+                "feed_list": [
+                  "link_facts"
+                ]
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "url": "https://node.example/v1/node/capabilities",
+            "list": {
+              "send_exclusions_only": false,
+              "search_medium": false,
+              "search_role_filter": false,
+              "playlist_links": false
+            },
+            "link_facts": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Capabilities as a text give the default",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-2",
+      "source": "Orchestrator decision of 2026-12-08: a node with an older document keeps its options",
+      "steps": [
+        {
+          "event": {
+            "type": "node_options",
+            "status": 200,
+            "body": {
+              "capabilities": "search_medium"
+            }
+          },
+          "effects": [],
+          "view": {
+            "url": "https://node.example/v1/node/capabilities",
+            "list": {
+              "send_exclusions_only": false,
+              "search_medium": false,
+              "search_role_filter": false,
+              "playlist_links": false
+            },
+            "link_facts": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "A feed_list that is not a list of strings gives no link facts",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-2",
+      "source": "Orchestrator decision of 2026-12-08: a node with an older document keeps its options",
+      "steps": [
+        {
+          "event": {
+            "type": "node_options",
+            "status": 200,
+            "body": {
+              "capabilities": [
+                "search_medium"
+              ],
+              "include_params": {
+                "feed_list": "link_facts"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "url": "https://node.example/v1/node/capabilities",
+            "list": {
+              "send_exclusions_only": false,
+              "search_medium": true,
               "search_role_filter": false,
               "playlist_links": false
             },

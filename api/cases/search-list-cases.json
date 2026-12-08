@@ -4546,6 +4546,162 @@
           "sort": "z_to_a"
         }
       ]
+    },
+    {
+      "name": "a publisher with no agreed artist role shows in All and not in the scope Artists",
+      "owner": "musicindex ADR 0125",
+      "source": "Android report of 2026-12-08 for the text rain; BrowserSearch.swift line 106 of Rainbrook ad915ba; Stophammer ADR 0068 §5",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "text": "rain"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/search?type=feed&q=rain"
+            },
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/search?type=track&q=rain"
+            },
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/search?type=publisher&q=rain&include=link_facts"
+            }
+          ],
+          "view": {
+            "releases": {
+              "state": "loading"
+            },
+            "tracks": {
+              "state": "loading"
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "api_version": "v1",
+                "node_pubkey": "node-pubkey"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "tracks": {
+              "state": "loading"
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "api_version": "v1",
+                "node_pubkey": "node-pubkey"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [
+                {
+                  "entity_type": "publisher",
+                  "entity_id": "q1",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "Rain Artist",
+                  "stated_rels": [
+                    "artist"
+                  ],
+                  "agreed_roles": [],
+                  "two_way_link_count": 0,
+                  "first_named_count": 0
+                },
+                {
+                  "entity_type": "publisher",
+                  "entity_id": "q2",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "Rainy Day Band"
+                }
+              ],
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "api_version": "v1",
+                "node_pubkey": "node-pubkey"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {},
+          "publishers": [
+            "publisher::q1",
+            "publisher::q2"
+          ],
+          "all": {
+            "publishers": [
+              "publisher::q1",
+              "publisher::q2"
+            ]
+          }
+        }
+      ],
+      "expected_rows": {}
     }
   ]
 }

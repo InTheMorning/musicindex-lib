@@ -2,7 +2,10 @@
 //!
 //! The app sends the request from [`node_options_url`] and gives the status and
 //! body to [`node_options`]. With no response, it gives status `0` and no bytes.
-//! A body that cannot parse as [`CapabilitiesResponse`] gives the default.
+//! The function reads only `capabilities` and `include_params.feed_list`. A node
+//! that does not have another field of [`CapabilitiesResponse`] still gives its
+//! options. The default applies only when `capabilities` is not a list of
+//! strings.
 //!
 //! # Examples
 //!
@@ -13,7 +16,11 @@
 //! assert_eq!(node_options_url("https://node.example/path"),
 //!     "https://node.example/v1/node/capabilities");
 //! ```
-use crate::{SearchListOptions, generated::CapabilitiesResponse, url::url};
+use serde_json::Value;
+
+#[cfg(doc)]
+use crate::generated::CapabilitiesResponse;
+use crate::{SearchListOptions, url::url};
 
 /// The options that a node supports
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
@@ -36,10 +43,13 @@ pub fn node_options(status: u16, body: &[u8]) -> NodeOptions {
     if status != 200 {
         return NodeOptions::default();
     }
-    let Ok(value) = serde_json::from_slice::<CapabilitiesResponse>(body) else {
+    let Ok(value) = serde_json::from_slice::<Value>(body) else {
         return NodeOptions::default();
     };
-    let has = |name: &str| value.capabilities.iter().any(|value| value == name);
+    let Some(capabilities) = strings(&value["capabilities"]) else {
+        return NodeOptions::default();
+    };
+    let has = |name: &str| capabilities.contains(&name);
     NodeOptions {
         list: SearchListOptions {
             plan: musicindex_search::plan::PlanOptions {
@@ -49,9 +59,13 @@ pub fn node_options(status: u16, body: &[u8]) -> NodeOptions {
             },
             playlist_links: has("playlist_links"),
         },
-        link_facts: value
-            .include_params
-            .get("feed_list")
-            .is_some_and(|values| values.iter().any(|value| value == "link_facts")),
+        link_facts: strings(&value["include_params"]["feed_list"])
+            .is_some_and(|values| values.contains(&"link_facts")),
     }
+}
+
+/// Gives the strings of a JSON list, or `None` when the value is not a list of
+/// strings.
+fn strings(value: &Value) -> Option<Vec<&str>> {
+    value.as_array()?.iter().map(Value::as_str).collect()
 }

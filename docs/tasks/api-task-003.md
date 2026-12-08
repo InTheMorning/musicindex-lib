@@ -90,7 +90,7 @@ Do not change `api/openapi/openapi.json` or `STOPHAMMER_REVISION`.
 The node options keep no state, so they are two functions (R-VIEW-1 item 3).
 
 - `node_options_url(base_url: &str) -> String` gives the URL of `GET /v1/node/capabilities`.
-- `node_options(status: u16, body: &[u8]) -> NodeOptions` reads the body as the generated `CapabilitiesResponse`.
+- `node_options(status: u16, body: &[u8]) -> NodeOptions` reads `capabilities` and `include_params.feed_list` of the body. See the Lib Choices.
 - `NodeOptions` has the fields `list: SearchListOptions` and `link_facts: bool`. It has `Default`.
 - The names `search_exclusion_only`, `search_medium` and `search_role_filter` in `capabilities` set the fields
   `send_exclusions_only`, `search_medium` and `search_role_filter` of `PlanOptions`. The name `playlist_links` sets
@@ -180,8 +180,10 @@ Visual: none in this task.
   no row for a private key (ADR 0124 R-PRIVATE-3 item 4), so the list does not fail.
 - The subtitle of a recent feed row comes from `release_credit_line`. Rainbrook shows `release_artist` with no
   fallback. ADR 0122 R-CLIENT-2 and R-CLIENT-3 own the row text.
-- A capabilities body that does not have each required field of the document gives no option. Rainbrook reads only
-  `capabilities` and `include_params`. R-API-3 owns the types.
+- `node_options` reads only `capabilities` and `include_params.feed_list`, as Rainbrook does. A body that does not
+  have another field of `CapabilitiesResponse` still gives its options. The default applies only when `capabilities`
+  is not a list of strings. Operator choice (orchestrator, 2026-12-08): a community node or an older node can lack a
+  newer field, and Rainbrook keeps the medium and role filters for that node (R-VIEW-2).
 
 ## Shown Error Texts
 
