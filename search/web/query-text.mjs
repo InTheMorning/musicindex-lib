@@ -994,6 +994,24 @@ export function createQueryText(overrides = {}) {
     return { edit: null, rows: [], names: null, error };
   };
 
+  // The text and the cursor after the app applies `choice` at the UTF-16 offset
+  // `cursor`, or null when the cursor has no field list range (musicindex ADR 0117
+  // R-CORE-1). `choice` is a row of fieldListRows, or `{ name }` for a name row. A
+  // field row writes its token. A value row writes the value word and a space. A
+  // name gets quoteFieldValue and a space. The crate has the same function.
+  const applyFieldRow = (text, cursor, choice) => {
+    const { edit } = fieldListRows(text, cursor, 'present');
+    if (edit === null) return null;
+    let replacement;
+    if (choice.name !== undefined) replacement = `${quoteFieldValue(choice.name)} `;
+    else if (choice.value !== undefined) replacement = `${choice.value} `;
+    else replacement = choice.field;
+    return {
+      text: text.slice(0, edit.start) + replacement + text.slice(edit.end),
+      cursor: edit.start + replacement.length,
+    };
+  };
+
   // The note of the terms and their plan, or null when the Index part has no note
   // (musicindex ADR 0118 R-QUERY-8). `library` is `present` or `absent`. The first
   // field error comes first. An app with a Library gets no note for a query of
@@ -1068,5 +1086,5 @@ export function createQueryText(overrides = {}) {
   const exampleQueries = (options = {}) => exampleQueryList
     .filter((text) => plan(parse(text), options).skip === undefined);
 
-  return { parse, scope, indexQ, runnable, plan, releaseKind, fieldListRows, searchNote, scopeNote, exampleQueries };
+  return { parse, scope, indexQ, runnable, plan, releaseKind, fieldListRows, applyFieldRow, searchNote, scopeNote, exampleQueries };
 }

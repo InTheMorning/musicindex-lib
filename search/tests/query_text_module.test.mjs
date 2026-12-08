@@ -23,6 +23,7 @@ import {
 const moduleUrl = new URL('../web/query-text.mjs', import.meta.url);
 const file = JSON.parse(readFileSync(new URL('../cases/query-text-cases.json', import.meta.url), 'utf8'));
 const {
+  apply_cases: applyCases,
   cases,
   cursor_cases: cursorCases,
   example_cases: exampleCases,
@@ -167,6 +168,28 @@ test('musicindex ADR 0118 R-QUERY-7: the module gives each cursor case', () => {
       actual,
       expected,
       `musicindex ADR 0118 R-QUERY-7: ${JSON.stringify({ text, before, library })}. Correct fieldListRows.`,
+    );
+  }
+});
+
+test('musicindex ADR 0117 R-CORE-1: the module applies each field list row', () => {
+  assert.ok(applyCases.length > 0);
+  const queryText = createQueryText();
+  for (const expected of applyCases) {
+    const { text, before, choice } = expected;
+    assert.ok(text.startsWith(before));
+    let row = choice;
+    if (choice.name === undefined) {
+      row = queryText.fieldListRows(text, before.length, 'present').rows
+        .find((item) => item.field === choice.field && item.value === choice.value);
+      assert.ok(row, `musicindex ADR 0117 R-CORE-1: ${JSON.stringify(expected)} has no field list row. Correct the case.`);
+    }
+    const result = queryText.applyFieldRow(text, before.length, row);
+    const edit = result === null ? null : { text: result.text, before: result.text.slice(0, result.cursor) };
+    assert.deepEqual(
+      edit,
+      expected.edit,
+      `musicindex ADR 0117 R-CORE-1: ${JSON.stringify({ text, before, choice })}. Correct applyFieldRow.`,
     );
   }
 });

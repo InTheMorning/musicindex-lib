@@ -29,6 +29,10 @@ options of the app (R-QUERY-21). `field_list_rows_with` and `fieldListRows` take
 plan options, so a field that the node cannot search shows no row. After each change of the
 example list, run `deno run --allow-net search/scripts/examples-give-rows.mjs`. It checks that
 each example gives rows on the live node ([search task 001](docs/tasks/search-task-001.md)).
+`apply_field_row` of the crate and the binding, and `applyFieldRow` of the module, apply a
+field list row to the text (musicindex ADR 0117 R-CORE-1,
+[search task 003](docs/tasks/search-task-003.md)). The copy of the website does not have
+`applyFieldRow` yet.
 
 The crate and the module also read the field `host:` of musicindex ADR 0062. They give the
 host match function of its rule R-QUERY-16. HitIt pins a commit with this change, and the

@@ -22,13 +22,15 @@ Move the text edit of the search field panel into the crate `musicindex-search` 
   quotes. The parser reads it back as the same value. Swift also quotes such a name.
 - Operator choice (round trip): the Rust test reads back each applied name. The binding exports no parser of a field
   value, so the Swift and Kotlin runners compare the text and the cursor only.
-- Open: the module `search/web/query-text.mjs` has no apply function. No website screen uses one now.
+- Operator choice (website): the orchestrator asked on 2026-12-08 for `applyFieldRow` in `search/web/query-text.mjs`,
+  because the website field panel has its own quote rule. The website session moves to the function.
 
 ## Files
 
 - Read: Rainbrook `Core/SearchFields.swift` at a20ed59.
 - Change: `search/src/field_list.rs`, `search/cases/query-text-cases.json`, `search/tests/query_text_cases.rs`,
-  `ffi/src/search.rs`, `ffi/tests/swift/search/main.swift`, `ffi/tests/kotlin/search/SearchCases.kt`.
+  `ffi/src/search.rs`, `ffi/tests/swift/search/main.swift`, `ffi/tests/kotlin/search/SearchCases.kt`,
+  `search/web/query-text.mjs`, `search/tests/query_text_module.test.mjs`.
 
 ## Base components
 
@@ -40,15 +42,18 @@ Move the text edit of the search field panel into the crate `musicindex-search` 
 | Case file | extend | search/cases/query-text-cases.json | Adds `apply_cases`. |
 | Swift runner | extend | ffi/tests/swift/search/main.swift | Runs `apply_cases`. |
 | Kotlin runner | extend | ffi/tests/kotlin/search/SearchCases.kt | Runs `apply_cases`. |
+| JavaScript module | extend | search/web/query-text.mjs | Adds `applyFieldRow` on `fieldListRows`. |
+| Module test | extend | search/tests/query_text_module.test.mjs | Runs `apply_cases`. |
 
 ## Acceptance Criteria
 
-Mechanical, proved by `cargo test -p musicindex-search`, `ffi/tests/swift/run.sh` and `ffi/tests/kotlin/run.sh`:
+Mechanical, proved by `cargo test -p musicindex-search`, `ffi/tests/swift/run.sh`, `ffi/tests/kotlin/run.sh` and
+`deno test -A search/tests/query_text_module.test.mjs`:
 
 1. `apply_cases` has a field row, a value row and a name.
 2. The names include a space, a quote, a backslash, an accent and an emoji.
 3. One case has the cursor in the middle of the text.
 4. The parser reads back each applied name as the same text value.
-5. The crate, the Swift binding and the Kotlin binding give each apply case.
+5. The crate, the Swift binding, the Kotlin binding and the module give each apply case.
 
 Visual: none.
