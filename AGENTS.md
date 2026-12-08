@@ -238,7 +238,8 @@ Each binding runs the case files of each subject that it exposes (R-CORE-5 item 
   relay case files that the binding exposes, and `ffi/tests/swift/stream/main.swift` runs the
   five case files of `stream/cases/`. `ffi/tests/swift/nwc/main.swift` runs
   `nwc/cases/nwc-cases.json`. `ffi/tests/swift/feed/main.swift` runs
-  `feed/cases/private-feed-cases.json`. The CI job `ffi-swift` runs the script.
+  `feed/cases/private-feed-cases.json`. `ffi/tests/swift/api/main.swift` runs
+  `api/cases/search-list-cases.json`. The CI job `ffi-swift` runs the script.
 - `wasm/tests/run.sh` builds the WebAssembly binding in `target/wasm-js`.
   `wasm/tests/value_cases.test.mjs` then runs `value/cases/amounts.json`, and
   `wasm/tests/search_cases.test.mjs` runs the `example_cases` of
@@ -247,8 +248,9 @@ Each binding runs the case files of each subject that it exposes (R-CORE-5 item 
 - `ffi/tests/kotlin/run.sh` compiles the Kotlin binding with `kotlinc` and runs it on the JVM
   with JNA. `ffi/tests/kotlin/value/ValueCases.kt`, `ffi/tests/kotlin/search/SearchCases.kt`,
   `ffi/tests/kotlin/publisher/PublisherCases.kt`, `ffi/tests/kotlin/relay/RelayCases.kt` and
-  `ffi/tests/kotlin/stream/StreamCases.kt`, `ffi/tests/kotlin/nwc/NwcCases.kt` and
-  `ffi/tests/kotlin/feed/FeedCases.kt` run the case files of the Swift test.
+  `ffi/tests/kotlin/stream/StreamCases.kt`, `ffi/tests/kotlin/nwc/NwcCases.kt`,
+  `ffi/tests/kotlin/feed/FeedCases.kt` and `ffi/tests/kotlin/api/ApiCases.kt` run the case
+  files of the Swift test.
   The script pins the Kotlin compiler, JNA and org.json with their SHA-256 values. It
   downloads them one time into `target/ffi-kotlin-tools`. The CI job `ffi-kotlin` runs it on JDK 17
   ([ffi task 001](docs/tasks/ffi-task-001.md)).
@@ -341,6 +343,27 @@ Rainbrook and the Android client app. The error `Unreadable` has the field `deta
 the Kotlin exception has a field `message`. `musicindex-wasm` does not export the subject
 ([feed task 001](docs/tasks/feed-task-001.md)).
 
+`api/` holds the crate `musicindex-api` of musicindex ADR 0125 R-API-1. It is the client of
+the musicindex API in the view model form (R-VIEW-1). `SearchList` holds one search screen. The
+app gives an event to `SearchList::update` and does each effect that it gets: it sends a request
+or it starts a timer. `SearchList::view` gives the four scopes and their rows.
+
+The crate holds the route, the paging, the 429 pause, the join of equal requests and the list state. It has no
+network call, no clock and no timer (musicindex ADR 0121 R-IO-1). The case file is
+`api/cases/search-list-cases.json`. The choices of the crate are in
+[api task 001](docs/tasks/api-task-001.md). No app uses the crate at this time.
+
+The response types in `api/src/generated.rs` come from the stophammer OpenAPI document. The copy
+of the document is `api/openapi/openapi.json`, and the first line of `generated.rs` names its
+revision. `api-codegen/` holds the tool crate `musicindex-api-codegen`, which writes the file with
+`typify` (R-API-3). After a change of the document, run `cargo run -p musicindex-api-codegen`. The
+test `api-codegen/tests/generated_is_current.rs` fails when the file is not current. No app build
+runs the tool.
+
+`musicindex-ffi` exports the search list in `ffi/src/api.rs` for Rainbrook and the Android client
+app. `SearchList` is an object with the methods `update` and `view`. `musicindex-wasm` does not
+export the subject.
+
 The iOS and Android targets build `musicindex-ffi` as a static library with `cargo rustc
 --crate-type staticlib`. The Android shared library needs the Android NDK.
 
@@ -361,6 +384,7 @@ No ADR accepts `moodbar/`, and it has no folder.
 | `relay-client/` | The live relay client crate of musicindex ADR 0117 R-CORE-1 for Rainbrook and the Android client app | `research_notes/client-apps/relay-events-move-brief.md` in `../musicindex-research` |
 | `stream/` | The ICY text, ICY sync and HLS playlist crate of musicindex ADR 0117 R-CORE-1 for Rainbrook and the Android client app | `research_notes/client-apps/icy-hls-text-move-brief.md` in `../musicindex-research` |
 | `nwc/` | The NWC (NIP-47) message crate of musicindex ADR 0123 for Rainbrook and the Android client app | `research_notes/client-apps/nwc-shared-crate-comparison.md` in `../musicindex-research` |
+| `api/` and `api-codegen/` | The search list of the musicindex API client of musicindex ADR 0125 for Rainbrook and the Android client app, and the tool that writes its types | `research_notes/client-apps/api-search-list-brief.md` in `../musicindex-research` |
 | `ffi/` | The UniFFI binding crate of musicindex ADR 0117 for Rainbrook and the Android client app | `research_notes/client-apps/shared-client-core.md` in `../musicindex-research` |
 | `wasm/` | The WebAssembly binding crate of musicindex ADR 0117 for a web player | `research_notes/client-apps/shared-client-core.md` in `../musicindex-research` |
 | `fit/` | The browser fit check for the website and Studio, and its test in headless Chromium | No research document |

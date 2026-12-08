@@ -1,0 +1,161 @@
+// Runs api/cases/search-list-cases.json through the Swift binding of musicindex-ffi
+// (musicindex ADR 0117 R-CORE-5 item 2 and ADR 0125 §How This Decision Is Checked).
+// ffi/tests/swift/run.sh compiles and runs this file. A difference is a defect.
+// Correct the crate, or change the case with the record that the case names in "owner".
+import Foundation
+import CoreFoundation
+
+typealias Object = [String: Any]
+let null = NSNull()
+func nullable<T>(_ value: T?) -> Any { value.map { $0 as Any } ?? null }
+func text(_ value: Object, _ key: String) -> String { value[key] as! String }
+func number(_ value: Object, _ key: String) -> UInt64 { (value[key] as! NSNumber).uint64Value }
+func flag(_ value: Object, _ key: String) -> Bool { (value[key] as? NSNumber)?.boolValue ?? false }
+func equal(_ actual: Any, _ expected: Any) -> Bool {
+    if actual is NSNull { return expected is NSNull }
+    if let left = actual as? Object, let right = expected as? Object {
+        return Set(left.keys) == Set(right.keys) && left.allSatisfy { equal($0.value, right[$0.key]!) }
+    }
+    if let left = actual as? [Any], let right = expected as? [Any] {
+        return left.count == right.count && zip(left, right).allSatisfy { equal($0.0, $0.1) }
+    }
+    if let left = actual as? Bool, let right = expected as? NSNumber {
+        return CFGetTypeID(right) == CFBooleanGetTypeID() && left == right.boolValue
+    }
+    if let left = actual as? Int64, let right = expected as? NSNumber {
+        return CFGetTypeID(right) != CFBooleanGetTypeID() && left == right.int64Value
+    }
+    if let left = actual as? String, let right = expected as? String { return left == right }
+    return false
+}
+
+let scopes: [(String, SearchListScope)] = [
+    ("releases", .releases), ("tracks", .tracks), ("artists", .artists), ("labels", .labels),
+]
+func scope(_ name: String) -> SearchListScope { scopes.first { $0.0 == name }!.1 }
+
+func event(_ value: Object) -> SearchListEvent {
+    switch text(value, "type") {
+    case "open": return .open(text: text(value, "text"))
+    case "load_more": return .loadMore(scope: scope(text(value, "scope")))
+    case "response":
+        let body: Data
+        if let given = value["body"] {
+            body = try! JSONSerialization.data(withJSONObject: given)
+        } else {
+            body = Data(text(value, "body_text").utf8)
+        }
+        return .response(request: number(value, "request"), status: UInt16(number(value, "status")),
+                         retryAfter: value["retry_after"] as? String, body: body, nowMs: number(value, "now_ms"))
+    case "network_failed": return .networkFailed(request: number(value, "request"))
+    case "clock": return .clock(nowMs: number(value, "now_ms"))
+    case "closed": return .closed
+    case "app_paused": return .appPaused
+    case "app_resumed": return .appResumed(nowMs: number(value, "now_ms"))
+    default: fatalError("unknown event \(value)")
+    }
+}
+func effect(_ effect: SearchListEffect) -> Object {
+    switch effect {
+    case .send(let request, let url): return ["type": "send", "request": Int64(request), "url": url]
+    case .wakeAt(let atMs): return ["type": "wake_at", "at_ms": Int64(atMs)]
+    }
+}
+func state(_ state: SearchListScopeState) -> String {
+    switch state {
+    case .idle: return "idle"
+    case .loading: return "loading"
+    case .paused(let untilMs): return "paused:\(untilMs)"
+    case .failed(let text): return "failed:\(text)"
+    }
+}
+func row(_ row: SearchListRow) -> Object {
+    let target: Object
+    switch row.target {
+    case .release(let feedGuid, let title): target = ["kind": "release", "feed_guid": feedGuid, "title": title]
+    case .playlist(let feedGuid, let title): target = ["kind": "playlist", "feed_guid": feedGuid, "title": title]
+    case .curator(let feedGuid, let name): target = ["kind": "curator", "feed_guid": feedGuid, "name": name]
+    case .artistPublisher(let feedGuid, let name):
+        target = ["kind": "artist_publisher", "feed_guid": feedGuid, "name": name]
+    }
+    return ["entity": "\(row.entity)", "entity_id": row.entityId, "feed_guid": nullable(row.feedGuid),
+            "feed_title": nullable(row.feedTitle), "title": row.title, "type_word": nullable(row.typeWord),
+            "dot": "\(row.dot)", "hollow": row.hollow, "subtitle": nullable(row.subtitle),
+            "subtitle_is_fallback": row.subtitleIsFallback, "image_url": nullable(row.imageUrl),
+            "pub_date": nullable(row.pubDate), "duration_secs": nullable(row.durationSecs), "target": target]
+}
+func actualView(_ view: SearchListView) -> Object {
+    var result: Object = [:]
+    for (key, value) in scopes {
+        let scope = view.scopes.first { $0.scope == value }!
+        result[key] = ["rows": scope.rows.map { $0.id }, "state": state(scope.state), "has_more": scope.hasMore,
+                       "can_load_more": scope.canLoadMore,
+                       "note": scope.note.map { ["title": $0.title, "text": $0.text] as Object } ?? null] as Object
+    }
+    return ["scopes": result, "publishers": view.publishers.map { $0.id }]
+}
+func expectedView(_ step: Object) -> Object {
+    var result: Object = [:]
+    let given = step["view"] as! Object
+    for (key, _) in scopes {
+        var scope: Object = ["rows": [Any](), "state": "idle", "has_more": false, "can_load_more": false, "note": null]
+        for (name, value) in (given[key] as? Object) ?? [:] {
+            precondition(scope[name] != nil, "unknown scope key \(name)")
+            scope[name] = value
+        }
+        result[key] = scope
+    }
+    return ["scopes": result, "publishers": step["publishers"] ?? [Any]()]
+}
+
+precondition(CommandLine.arguments.count == 2, "Supply api/cases/search-list-cases.json")
+var differences: [String] = []
+let data = try Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1]))
+let file = try JSONSerialization.jsonObject(with: data) as! Object
+let baseUrl = text(file, "base_url")
+let cases = file["cases"] as! [Object]
+precondition(!cases.isEmpty, "The case list is empty")
+var stepCount = 0
+for c in cases {
+    for key in ["name", "owner", "source"] { precondition(!text(c, key).isEmpty) }
+    let label = "\(text(c, "owner")): \(text(c, "name"))"
+    let given = (c["options"] as? Object) ?? [:]
+    let options = SearchListOptions(
+        plan: SearchPlanOptions(sendExclusionsOnly: flag(given, "send_exclusions_only"),
+                                searchMedium: flag(given, "search_medium"),
+                                searchRoleFilter: flag(given, "search_role_filter")),
+        playlistLinks: flag(given, "playlist_links"))
+    let expectedRows = (c["expected_rows"] as? Object) ?? [:]
+    var rowsSeen = Set<String>()
+    let list = SearchList(baseUrl: baseUrl, options: options)
+    for (index, step) in (c["steps"] as! [Object]).enumerated() {
+        stepCount += 1
+        let effects = list.update(event: event(step["event"] as! Object)).map(effect)
+        if !equal(effects, step["effects"]!) {
+            differences.append("\(label) step \(index): effects \(effects) differ from \(step["effects"]!)")
+        }
+        let view = list.view()
+        let actual = actualView(view)
+        let expected = expectedView(step)
+        if !equal(actual, expected) {
+            differences.append("\(label) step \(index): view \(actual) differs from \(expected)")
+        }
+        for shown in view.scopes.flatMap({ $0.rows }) + view.publishers {
+            guard let expectedRow = expectedRows[shown.id] else { continue }
+            rowsSeen.insert(shown.id)
+            if !equal(row(shown), expectedRow) {
+                differences.append("\(label) step \(index): row \(row(shown)) differs from \(expectedRow)")
+            }
+        }
+    }
+    for id in expectedRows.keys where !rowsSeen.contains(id) {
+        differences.append("\(label): the row \(id) never shows")
+    }
+}
+
+if differences.isEmpty {
+    print("Swift binding: \(cases.count) cases (\(stepCount) steps) of search-list-cases.json pass.")
+} else {
+    differences.forEach { print($0) }
+    exit(1)
+}

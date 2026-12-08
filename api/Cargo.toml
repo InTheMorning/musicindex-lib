@@ -1,0 +1,20 @@
+[package]
+name = "musicindex-api"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.93"
+license = "AGPL-3.0-only WITH AdditionRef-musicindex-app-store-permission"
+publish = false
+description = "The musicindex API client in the view model form: the routes, the generated types, the paging, the 429 pause and the list state, with no network call (musicindex ADR 0125 R-API-1)."
+
+[dependencies]
+musicindex-publisher = { path = "../publisher" }
+musicindex-search = { path = "../search" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[dev-dependencies]
+serde_json = "1"
+
+[lints.clippy]
+pedantic = "warn"

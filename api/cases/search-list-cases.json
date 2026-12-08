@@ -1,0 +1,3162 @@
+{
+  "owner": "musicindex ADR 0125",
+  "source": "musicindex-research research_notes/client-apps/api-search-list-brief.md at 5db9e48",
+  "base_url": "https://node.example",
+  "format": "Each step gives an event, the expected effects and the expected view. A scope that the view does not name is idle and empty with no note. A scope key that is absent has its default: rows [], state idle, has_more false, can_load_more false, note null. The state is idle, loading, paused:UNTIL_MS or failed:TEXT. publishers is the publisher row IDs, default []. expected_rows gives the full row for an ID each time the row shows.",
+  "cases": [
+    {
+      "name": "one page of each request gives the rows of each scope",
+      "owner": "musicindex ADR 0125",
+      "source": "ADR 0125 §How This Decision Is Checked: one page; BrowserSearch.row of Rainbrook ad915ba",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "text": "rain"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/search?type=feed&q=rain"
+            },
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/search?type=track&q=rain"
+            },
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/search?type=publisher&q=rain&include=link_facts"
+            }
+          ],
+          "view": {
+            "releases": {
+              "state": "loading"
+            },
+            "tracks": {
+              "state": "loading"
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [
+                {
+                  "entity_type": "feed",
+                  "entity_id": "f1",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "Rain Songs",
+                  "release_kind": "album",
+                  "release_artist": "Ana",
+                  "feed_image_url": "https://img.example/f1.jpg",
+                  "pub_date": 1700000000
+                },
+                {
+                  "entity_type": "feed",
+                  "entity_id": "f9",
+                  "quality_score": 0,
+                  "rank": 1.0
+                }
+              ],
+              "pagination": {
+                "has_more": false
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f1"
+              ]
+            },
+            "tracks": {
+              "state": "loading"
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [
+                {
+                  "entity_type": "track",
+                  "entity_id": "t1",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "feed_guid": "f1",
+                  "title": "Drizzle",
+                  "feed_title": "Rain Songs",
+                  "duration_secs": 185,
+                  "track_image_url": "https://img.example/t1.jpg",
+                  "feed_image_url": "https://img.example/f1.jpg"
+                },
+                {
+                  "entity_type": "track",
+                  "entity_id": "t9",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "Lost"
+                }
+              ],
+              "pagination": {
+                "has_more": false
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f1"
+              ]
+            },
+            "tracks": {
+              "rows": [
+                "track:f1:t1"
+              ]
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [
+                {
+                  "entity_type": "publisher",
+                  "entity_id": "p1",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "Ana",
+                  "agreed_roles": [
+                    "artist"
+                  ],
+                  "two_way_link_count": 3,
+                  "confirmed_release_artists": [
+                    "Ana"
+                  ]
+                },
+                {
+                  "entity_type": "publisher",
+                  "entity_id": "p2",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "Rain Records",
+                  "agreed_roles": [
+                    "label"
+                  ],
+                  "two_way_link_count": 2,
+                  "confirmed_release_artists": [
+                    "Ana"
+                  ]
+                },
+                {
+                  "entity_type": "publisher",
+                  "entity_id": "p3",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "Rain Feed",
+                  "two_way_link_count": 0
+                }
+              ],
+              "pagination": {
+                "has_more": false
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f1"
+              ]
+            },
+            "tracks": {
+              "rows": [
+                "track:f1:t1"
+              ]
+            },
+            "artists": {
+              "rows": [
+                "publisher::p1"
+              ]
+            },
+            "labels": {
+              "rows": [
+                "publisher::p2"
+              ]
+            }
+          },
+          "publishers": [
+            "publisher::p1",
+            "publisher::p2",
+            "publisher::p3"
+          ]
+        }
+      ],
+      "expected_rows": {
+        "feed::f1": {
+          "entity": "feed",
+          "entity_id": "f1",
+          "feed_guid": null,
+          "feed_title": null,
+          "title": "Rain Songs",
+          "type_word": "Album",
+          "dot": "feed",
+          "hollow": false,
+          "subtitle": "Ana",
+          "subtitle_is_fallback": false,
+          "image_url": "https://img.example/f1.jpg",
+          "pub_date": 1700000000,
+          "duration_secs": null,
+          "target": {
+            "kind": "release",
+            "feed_guid": "f1",
+            "title": "Rain Songs"
+          }
+        },
+        "track:f1:t1": {
+          "entity": "track",
+          "entity_id": "t1",
+          "feed_guid": "f1",
+          "feed_title": "Rain Songs",
+          "title": "Drizzle",
+          "type_word": "Track",
+          "dot": "track",
+          "hollow": false,
+          "subtitle": "Unknown artist",
+          "subtitle_is_fallback": true,
+          "image_url": "https://img.example/t1.jpg",
+          "pub_date": null,
+          "duration_secs": 185,
+          "target": {
+            "kind": "release",
+            "feed_guid": "f1",
+            "title": "Rain Songs"
+          }
+        },
+        "publisher::p1": {
+          "entity": "publisher",
+          "entity_id": "p1",
+          "feed_guid": null,
+          "feed_title": null,
+          "title": "Ana",
+          "type_word": "Artist",
+          "dot": "artist",
+          "hollow": false,
+          "subtitle": null,
+          "subtitle_is_fallback": false,
+          "image_url": null,
+          "pub_date": null,
+          "duration_secs": null,
+          "target": {
+            "kind": "artist_publisher",
+            "feed_guid": "p1",
+            "name": "Ana"
+          }
+        },
+        "publisher::p3": {
+          "entity": "publisher",
+          "entity_id": "p3",
+          "feed_guid": null,
+          "feed_title": null,
+          "title": "Rain Feed",
+          "type_word": "Feed",
+          "dot": "feed",
+          "hollow": true,
+          "subtitle": null,
+          "subtitle_is_fallback": false,
+          "image_url": null,
+          "pub_date": null,
+          "duration_secs": null,
+          "target": {
+            "kind": "artist_publisher",
+            "feed_guid": "p3",
+            "name": "Rain Feed"
+          }
+        }
+      }
+    },
+    {
+      "name": "a new page adds rows, and the IDs of the earlier rows do not change",
+      "owner": "musicindex ADR 0125",
+      "source": "ADR 0125 §How This Decision Is Checked: a load of more pages, the same IDs after a new page; R-VIEW-3 item 1",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "text": "rain"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/search?type=feed&q=rain"
+            },
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/search?type=track&q=rain"
+            },
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/search?type=publisher&q=rain&include=link_facts"
+            }
+          ],
+          "view": {
+            "releases": {
+              "state": "loading"
+            },
+            "tracks": {
+              "state": "loading"
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "state": "loading"
+            },
+            "tracks": {},
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "state": "loading"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [
+                {
+                  "entity_type": "feed",
+                  "entity_id": "f1",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "Release 1"
+                },
+                {
+                  "entity_type": "feed",
+                  "entity_id": "f2",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "Release 2"
+                }
+              ],
+              "pagination": {
+                "has_more": true,
+                "cursor": "c2"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f1",
+                "feed::f2"
+              ],
+              "has_more": true,
+              "can_load_more": true
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "load_more",
+            "scope": "releases"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 4,
+              "url": "https://node.example/v1/search?type=feed&q=rain&cursor=c2"
+            }
+          ],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f1",
+                "feed::f2"
+              ],
+              "state": "loading",
+              "has_more": true
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "load_more",
+            "scope": "releases"
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f1",
+                "feed::f2"
+              ],
+              "state": "loading",
+              "has_more": true
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 4,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [
+                {
+                  "entity_type": "feed",
+                  "entity_id": "f2",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "Release 2"
+                },
+                {
+                  "entity_type": "feed",
+                  "entity_id": "f3",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "Release 3"
+                }
+              ],
+              "pagination": {
+                "has_more": false
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f1",
+                "feed::f2",
+                "feed::f3"
+              ]
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "load_more",
+            "scope": "releases"
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f1",
+                "feed::f2",
+                "feed::f3"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "the list reads a maximum of 10 pages of one request",
+      "owner": "musicindex ADR 0125",
+      "source": "MusicIndexClient.all of Rainbrook ad915ba: a maximum of 10 pages",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "text": "rain"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/search?type=feed&q=rain"
+            },
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/search?type=track&q=rain"
+            },
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/search?type=publisher&q=rain&include=link_facts"
+            }
+          ],
+          "view": {
+            "releases": {
+              "state": "loading"
+            },
+            "tracks": {
+              "state": "loading"
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "state": "loading"
+            },
+            "tracks": {},
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "state": "loading"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [
+                {
+                  "entity_type": "feed",
+                  "entity_id": "f1",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "Release 1"
+                }
+              ],
+              "pagination": {
+                "has_more": true,
+                "cursor": "c2"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f1"
+              ],
+              "has_more": true,
+              "can_load_more": true
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "load_more",
+            "scope": "releases"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 4,
+              "url": "https://node.example/v1/search?type=feed&q=rain&cursor=c2"
+            }
+          ],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f1"
+              ],
+              "state": "loading",
+              "has_more": true
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 4,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [
+                {
+                  "entity_type": "feed",
+                  "entity_id": "f2",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "Release 2"
+                }
+              ],
+              "pagination": {
+                "has_more": true,
+                "cursor": "c3"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f1",
+                "feed::f2"
+              ],
+              "has_more": true,
+              "can_load_more": true
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "load_more",
+            "scope": "releases"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 5,
+              "url": "https://node.example/v1/search?type=feed&q=rain&cursor=c3"
+            }
+          ],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f1",
+                "feed::f2"
+              ],
+              "state": "loading",
+              "has_more": true
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 5,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [
+                {
+                  "entity_type": "feed",
+                  "entity_id": "f3",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "Release 3"
+                }
+              ],
+              "pagination": {
+                "has_more": true,
+                "cursor": "c4"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f1",
+                "feed::f2",
+                "feed::f3"
+              ],
+              "has_more": true,
+              "can_load_more": true
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "load_more",
+            "scope": "releases"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 6,
+              "url": "https://node.example/v1/search?type=feed&q=rain&cursor=c4"
+            }
+          ],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f1",
+                "feed::f2",
+                "feed::f3"
+              ],
+              "state": "loading",
+              "has_more": true
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 6,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [
+                {
+                  "entity_type": "feed",
+                  "entity_id": "f4",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "Release 4"
+                }
+              ],
+              "pagination": {
+                "has_more": true,
+                "cursor": "c5"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f1",
+                "feed::f2",
+                "feed::f3",
+                "feed::f4"
+              ],
+              "has_more": true,
+              "can_load_more": true
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "load_more",
+            "scope": "releases"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 7,
+              "url": "https://node.example/v1/search?type=feed&q=rain&cursor=c5"
+            }
+          ],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f1",
+                "feed::f2",
+                "feed::f3",
+                "feed::f4"
+              ],
+              "state": "loading",
+              "has_more": true
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 7,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [
+                {
+                  "entity_type": "feed",
+                  "entity_id": "f5",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "Release 5"
+                }
+              ],
+              "pagination": {
+                "has_more": true,
+                "cursor": "c6"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f1",
+                "feed::f2",
+                "feed::f3",
+                "feed::f4",
+                "feed::f5"
+              ],
+              "has_more": true,
+              "can_load_more": true
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "load_more",
+            "scope": "releases"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 8,
+              "url": "https://node.example/v1/search?type=feed&q=rain&cursor=c6"
+            }
+          ],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f1",
+                "feed::f2",
+                "feed::f3",
+                "feed::f4",
+                "feed::f5"
+              ],
+              "state": "loading",
+              "has_more": true
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 8,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [
+                {
+                  "entity_type": "feed",
+                  "entity_id": "f6",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "Release 6"
+                }
+              ],
+              "pagination": {
+                "has_more": true,
+                "cursor": "c7"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f1",
+                "feed::f2",
+                "feed::f3",
+                "feed::f4",
+                "feed::f5",
+                "feed::f6"
+              ],
+              "has_more": true,
+              "can_load_more": true
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "load_more",
+            "scope": "releases"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 9,
+              "url": "https://node.example/v1/search?type=feed&q=rain&cursor=c7"
+            }
+          ],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f1",
+                "feed::f2",
+                "feed::f3",
+                "feed::f4",
+                "feed::f5",
+                "feed::f6"
+              ],
+              "state": "loading",
+              "has_more": true
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 9,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [
+                {
+                  "entity_type": "feed",
+                  "entity_id": "f7",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "Release 7"
+                }
+              ],
+              "pagination": {
+                "has_more": true,
+                "cursor": "c8"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f1",
+                "feed::f2",
+                "feed::f3",
+                "feed::f4",
+                "feed::f5",
+                "feed::f6",
+                "feed::f7"
+              ],
+              "has_more": true,
+              "can_load_more": true
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "load_more",
+            "scope": "releases"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 10,
+              "url": "https://node.example/v1/search?type=feed&q=rain&cursor=c8"
+            }
+          ],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f1",
+                "feed::f2",
+                "feed::f3",
+                "feed::f4",
+                "feed::f5",
+                "feed::f6",
+                "feed::f7"
+              ],
+              "state": "loading",
+              "has_more": true
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 10,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [
+                {
+                  "entity_type": "feed",
+                  "entity_id": "f8",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "Release 8"
+                }
+              ],
+              "pagination": {
+                "has_more": true,
+                "cursor": "c9"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f1",
+                "feed::f2",
+                "feed::f3",
+                "feed::f4",
+                "feed::f5",
+                "feed::f6",
+                "feed::f7",
+                "feed::f8"
+              ],
+              "has_more": true,
+              "can_load_more": true
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "load_more",
+            "scope": "releases"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 11,
+              "url": "https://node.example/v1/search?type=feed&q=rain&cursor=c9"
+            }
+          ],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f1",
+                "feed::f2",
+                "feed::f3",
+                "feed::f4",
+                "feed::f5",
+                "feed::f6",
+                "feed::f7",
+                "feed::f8"
+              ],
+              "state": "loading",
+              "has_more": true
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 11,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [
+                {
+                  "entity_type": "feed",
+                  "entity_id": "f9",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "Release 9"
+                }
+              ],
+              "pagination": {
+                "has_more": true,
+                "cursor": "c10"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f1",
+                "feed::f2",
+                "feed::f3",
+                "feed::f4",
+                "feed::f5",
+                "feed::f6",
+                "feed::f7",
+                "feed::f8",
+                "feed::f9"
+              ],
+              "has_more": true,
+              "can_load_more": true
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "load_more",
+            "scope": "releases"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 12,
+              "url": "https://node.example/v1/search?type=feed&q=rain&cursor=c10"
+            }
+          ],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f1",
+                "feed::f2",
+                "feed::f3",
+                "feed::f4",
+                "feed::f5",
+                "feed::f6",
+                "feed::f7",
+                "feed::f8",
+                "feed::f9"
+              ],
+              "state": "loading",
+              "has_more": true
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 12,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [
+                {
+                  "entity_type": "feed",
+                  "entity_id": "f10",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "Release 10"
+                }
+              ],
+              "pagination": {
+                "has_more": true,
+                "cursor": "c11"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f1",
+                "feed::f2",
+                "feed::f3",
+                "feed::f4",
+                "feed::f5",
+                "feed::f6",
+                "feed::f7",
+                "feed::f8",
+                "feed::f9",
+                "feed::f10"
+              ],
+              "has_more": true,
+              "can_load_more": false
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "load_more",
+            "scope": "releases"
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f1",
+                "feed::f2",
+                "feed::f3",
+                "feed::f4",
+                "feed::f5",
+                "feed::f6",
+                "feed::f7",
+                "feed::f8",
+                "feed::f9",
+                "feed::f10"
+              ],
+              "has_more": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a 429 with a valid Retry-After pauses each request until that time",
+      "owner": "musicindex ADR 0125",
+      "source": "ADR 0125 §How This Decision Is Checked: a 429 with a valid Retry-After; RetryAfter of Rainbrook ad915ba",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "text": "rain"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/search?type=feed&q=rain"
+            },
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/search?type=track&q=rain"
+            },
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/search?type=publisher&q=rain&include=link_facts"
+            }
+          ],
+          "view": {
+            "releases": {
+              "state": "loading"
+            },
+            "tracks": {
+              "state": "loading"
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 429,
+            "retry_after": " 5 ",
+            "body_text": "",
+            "now_ms": 1000
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 6000
+            }
+          ],
+          "view": {
+            "releases": {
+              "state": "paused:6000"
+            },
+            "tracks": {
+              "state": "loading"
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "state": "paused:6000"
+            },
+            "tracks": {},
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "state": "paused:6000"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 3000
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 6000
+            }
+          ],
+          "view": {
+            "releases": {
+              "state": "paused:6000"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 6000
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 4,
+              "url": "https://node.example/v1/search?type=feed&q=rain"
+            }
+          ],
+          "view": {
+            "releases": {
+              "state": "loading"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 4,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [
+                {
+                  "entity_type": "feed",
+                  "entity_id": "f1",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "Rain Songs",
+                  "release_kind": "album",
+                  "release_artist": "Ana",
+                  "feed_image_url": "https://img.example/f1.jpg",
+                  "pub_date": 1700000000
+                }
+              ],
+              "pagination": {
+                "has_more": false
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f1"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a 429 with a missing or an invalid Retry-After pauses for 30 seconds",
+      "owner": "musicindex ADR 0125",
+      "source": "ADR 0125 §How This Decision Is Checked: a 429 with a missing value; RetryAfter of Rainbrook ad915ba",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "text": "rain"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/search?type=feed&q=rain"
+            },
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/search?type=track&q=rain"
+            },
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/search?type=publisher&q=rain&include=link_facts"
+            }
+          ],
+          "view": {
+            "releases": {
+              "state": "loading"
+            },
+            "tracks": {
+              "state": "loading"
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 429,
+            "retry_after": null,
+            "body_text": "",
+            "now_ms": 1000
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 31000
+            }
+          ],
+          "view": {
+            "releases": {
+              "state": "paused:31000"
+            },
+            "tracks": {
+              "state": "loading"
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 429,
+            "retry_after": "soon",
+            "body_text": "",
+            "now_ms": 2000
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 32000
+            }
+          ],
+          "view": {
+            "releases": {
+              "state": "paused:32000"
+            },
+            "tracks": {
+              "state": "paused:32000"
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "state": "paused:32000"
+            },
+            "tracks": {
+              "state": "paused:32000"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "load_more",
+            "scope": "artists"
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "state": "paused:32000"
+            },
+            "tracks": {
+              "state": "paused:32000"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 31000
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 32000
+            }
+          ],
+          "view": {
+            "releases": {
+              "state": "paused:32000"
+            },
+            "tracks": {
+              "state": "paused:32000"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 32000
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 4,
+              "url": "https://node.example/v1/search?type=feed&q=rain"
+            },
+            {
+              "type": "send",
+              "request": 5,
+              "url": "https://node.example/v1/search?type=track&q=rain"
+            }
+          ],
+          "view": {
+            "releases": {
+              "state": "loading"
+            },
+            "tracks": {
+              "state": "loading"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "the list ignores a response after the screen closed",
+      "owner": "musicindex ADR 0125",
+      "source": "ADR 0125 §How This Decision Is Checked: a response after closed; R-VIEW-3 item 2",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "text": "rain"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/search?type=feed&q=rain"
+            },
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/search?type=track&q=rain"
+            },
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/search?type=publisher&q=rain&include=link_facts"
+            }
+          ],
+          "view": {
+            "releases": {
+              "state": "loading"
+            },
+            "tracks": {
+              "state": "loading"
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "closed"
+          },
+          "effects": [],
+          "view": {}
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [
+                {
+                  "entity_type": "feed",
+                  "entity_id": "f1",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "Rain Songs",
+                  "release_kind": "album",
+                  "release_artist": "Ana",
+                  "feed_image_url": "https://img.example/f1.jpg",
+                  "pub_date": 1700000000
+                }
+              ],
+              "pagination": {
+                "has_more": false
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {}
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 429,
+            "retry_after": "5",
+            "body_text": "",
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {}
+        },
+        {
+          "event": {
+            "type": "open",
+            "text": "rain"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 4,
+              "url": "https://node.example/v1/search?type=feed&q=rain"
+            },
+            {
+              "type": "send",
+              "request": 5,
+              "url": "https://node.example/v1/search?type=track&q=rain"
+            },
+            {
+              "type": "send",
+              "request": 6,
+              "url": "https://node.example/v1/search?type=publisher&q=rain&include=link_facts"
+            }
+          ],
+          "view": {
+            "releases": {
+              "state": "loading"
+            },
+            "tracks": {
+              "state": "loading"
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [
+                {
+                  "entity_type": "publisher",
+                  "entity_id": "p1",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "Ana",
+                  "agreed_roles": [
+                    "artist"
+                  ],
+                  "two_way_link_count": 3,
+                  "confirmed_release_artists": [
+                    "Ana"
+                  ]
+                }
+              ],
+              "pagination": {
+                "has_more": false
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "state": "loading"
+            },
+            "tracks": {
+              "state": "loading"
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "after app paused the list sends no new request until app resumed",
+      "owner": "musicindex ADR 0125",
+      "source": "ADR 0125 §How This Decision Is Checked: a pause and a resume; R-VIEW-3 item 3",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "text": "rain"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/search?type=feed&q=rain"
+            },
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/search?type=track&q=rain"
+            },
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/search?type=publisher&q=rain&include=link_facts"
+            }
+          ],
+          "view": {
+            "releases": {
+              "state": "loading"
+            },
+            "tracks": {
+              "state": "loading"
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "app_paused"
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "state": "loading"
+            },
+            "tracks": {
+              "state": "loading"
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [
+                {
+                  "entity_type": "feed",
+                  "entity_id": "f1",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "Release 1"
+                }
+              ],
+              "pagination": {
+                "has_more": true,
+                "cursor": "c2"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f1"
+              ],
+              "has_more": true,
+              "can_load_more": true
+            },
+            "tracks": {
+              "state": "loading"
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "load_more",
+            "scope": "releases"
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f1"
+              ],
+              "state": "loading",
+              "has_more": true
+            },
+            "tracks": {
+              "state": "loading"
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "text": "snow"
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "state": "loading"
+            },
+            "tracks": {
+              "state": "loading"
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "app_resumed",
+            "now_ms": 0
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 4,
+              "url": "https://node.example/v1/search?type=feed&q=snow"
+            },
+            {
+              "type": "send",
+              "request": 5,
+              "url": "https://node.example/v1/search?type=track&q=snow"
+            },
+            {
+              "type": "send",
+              "request": 6,
+              "url": "https://node.example/v1/search?type=publisher&q=snow&include=link_facts"
+            }
+          ],
+          "view": {
+            "releases": {
+              "state": "loading"
+            },
+            "tracks": {
+              "state": "loading"
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "an equal open or an equal load joins the open request",
+      "owner": "musicindex ADR 0125",
+      "source": "ADR 0125 §How This Decision Is Checked: two equal opens; R-API-1 the join",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "text": "rain"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/search?type=feed&q=rain"
+            },
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/search?type=track&q=rain"
+            },
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/search?type=publisher&q=rain&include=link_facts"
+            }
+          ],
+          "view": {
+            "releases": {
+              "state": "loading"
+            },
+            "tracks": {
+              "state": "loading"
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "text": "rain"
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "state": "loading"
+            },
+            "tracks": {
+              "state": "loading"
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "network_failed",
+            "request": 1
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "state": "failed:musicindex is not available",
+              "can_load_more": true
+            },
+            "tracks": {
+              "state": "loading"
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "text": "rain"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 4,
+              "url": "https://node.example/v1/search?type=feed&q=rain"
+            }
+          ],
+          "view": {
+            "releases": {
+              "state": "loading"
+            },
+            "tracks": {
+              "state": "loading"
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 4,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "releases": {},
+            "tracks": {
+              "state": "loading"
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "releases": {},
+            "tracks": {},
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [
+                {
+                  "entity_type": "publisher",
+                  "entity_id": "p1",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "Ana",
+                  "agreed_roles": [
+                    "artist"
+                  ],
+                  "two_way_link_count": 3,
+                  "confirmed_release_artists": [
+                    "Ana"
+                  ]
+                },
+                {
+                  "entity_type": "publisher",
+                  "entity_id": "p2",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "Rain Records",
+                  "agreed_roles": [
+                    "label"
+                  ],
+                  "two_way_link_count": 2,
+                  "confirmed_release_artists": [
+                    "Ana"
+                  ]
+                }
+              ],
+              "pagination": {
+                "has_more": true,
+                "cursor": "p2"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "artists": {
+              "rows": [
+                "publisher::p1"
+              ],
+              "has_more": true,
+              "can_load_more": true
+            },
+            "labels": {
+              "rows": [
+                "publisher::p2"
+              ],
+              "has_more": true,
+              "can_load_more": true
+            }
+          },
+          "publishers": [
+            "publisher::p1",
+            "publisher::p2"
+          ]
+        },
+        {
+          "event": {
+            "type": "load_more",
+            "scope": "artists"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 5,
+              "url": "https://node.example/v1/search?type=publisher&q=rain&include=link_facts&cursor=p2"
+            }
+          ],
+          "view": {
+            "artists": {
+              "rows": [
+                "publisher::p1"
+              ],
+              "state": "loading",
+              "has_more": true
+            },
+            "labels": {
+              "rows": [
+                "publisher::p2"
+              ],
+              "state": "loading",
+              "has_more": true
+            }
+          },
+          "publishers": [
+            "publisher::p1",
+            "publisher::p2"
+          ]
+        },
+        {
+          "event": {
+            "type": "load_more",
+            "scope": "labels"
+          },
+          "effects": [],
+          "view": {
+            "artists": {
+              "rows": [
+                "publisher::p1"
+              ],
+              "state": "loading",
+              "has_more": true
+            },
+            "labels": {
+              "rows": [
+                "publisher::p2"
+              ],
+              "state": "loading",
+              "has_more": true
+            }
+          },
+          "publishers": [
+            "publisher::p1",
+            "publisher::p2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a body that is not valid or an unexpected status fails the scope",
+      "owner": "musicindex ADR 0125",
+      "source": "ADR 0125 §How This Decision Is Checked: a body that is not valid",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "text": "rain"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/search?type=feed&q=rain"
+            },
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/search?type=track&q=rain"
+            },
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/search?type=publisher&q=rain&include=link_facts"
+            }
+          ],
+          "view": {
+            "releases": {
+              "state": "loading"
+            },
+            "tracks": {
+              "state": "loading"
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "retry_after": null,
+            "body_text": "not json",
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "state": "failed:musicindex is not available",
+              "can_load_more": true
+            },
+            "tracks": {
+              "state": "loading"
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": []
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "state": "failed:musicindex is not available",
+              "can_load_more": true
+            },
+            "tracks": {
+              "state": "failed:musicindex is not available",
+              "can_load_more": true
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 503,
+            "retry_after": null,
+            "body_text": "",
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "state": "failed:musicindex is not available",
+              "can_load_more": true
+            },
+            "tracks": {
+              "state": "failed:musicindex is not available",
+              "can_load_more": true
+            },
+            "artists": {
+              "state": "failed:musicindex is not available",
+              "can_load_more": true
+            },
+            "labels": {
+              "state": "failed:musicindex is not available",
+              "can_load_more": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a 400 fails the scope with its own text",
+      "owner": "musicindex ADR 0125",
+      "source": "Rainbrook ad915ba: MusicIndexError.status; the 400 body of stophammer openapi.json ddd788f",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "text": "rain"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/search?type=feed&q=rain"
+            },
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/search?type=track&q=rain"
+            },
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/search?type=publisher&q=rain&include=link_facts"
+            }
+          ],
+          "view": {
+            "releases": {
+              "state": "loading"
+            },
+            "tracks": {
+              "state": "loading"
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 400,
+            "retry_after": null,
+            "body_text": "{\"error\":\"bad filter\",\"code\":\"unknown_filter\"}",
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "state": "failed:musicindex cannot run this search",
+              "can_load_more": true
+            },
+            "tracks": {
+              "state": "loading"
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a network failure fails the scope, and a load sends the failed page again",
+      "owner": "musicindex ADR 0125",
+      "source": "ADR 0125 §How This Decision Is Checked: a network failure",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "text": "rain"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/search?type=feed&q=rain"
+            },
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/search?type=track&q=rain"
+            },
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/search?type=publisher&q=rain&include=link_facts"
+            }
+          ],
+          "view": {
+            "releases": {
+              "state": "loading"
+            },
+            "tracks": {
+              "state": "loading"
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "state": "loading"
+            },
+            "tracks": {},
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "state": "loading"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [
+                {
+                  "entity_type": "feed",
+                  "entity_id": "f1",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "Release 1"
+                }
+              ],
+              "pagination": {
+                "has_more": true,
+                "cursor": "c2"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f1"
+              ],
+              "has_more": true,
+              "can_load_more": true
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "load_more",
+            "scope": "releases"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 4,
+              "url": "https://node.example/v1/search?type=feed&q=rain&cursor=c2"
+            }
+          ],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f1"
+              ],
+              "state": "loading",
+              "has_more": true
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "network_failed",
+            "request": 4
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f1"
+              ],
+              "state": "failed:musicindex is not available",
+              "has_more": true,
+              "can_load_more": true
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "network_failed",
+            "request": 4
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f1"
+              ],
+              "state": "failed:musicindex is not available",
+              "has_more": true,
+              "can_load_more": true
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "load_more",
+            "scope": "releases"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 5,
+              "url": "https://node.example/v1/search?type=feed&q=rain&cursor=c2"
+            }
+          ],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f1"
+              ],
+              "state": "loading",
+              "has_more": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a response of an earlier text is ignored",
+      "owner": "musicindex ADR 0125",
+      "source": "ADR 0121 R-IO-2 item 3: the token of an operation that is not open",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "text": "rain"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/search?type=feed&q=rain"
+            },
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/search?type=track&q=rain"
+            },
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/search?type=publisher&q=rain&include=link_facts"
+            }
+          ],
+          "view": {
+            "releases": {
+              "state": "loading"
+            },
+            "tracks": {
+              "state": "loading"
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "text": "snow"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 4,
+              "url": "https://node.example/v1/search?type=feed&q=snow"
+            },
+            {
+              "type": "send",
+              "request": 5,
+              "url": "https://node.example/v1/search?type=track&q=snow"
+            },
+            {
+              "type": "send",
+              "request": 6,
+              "url": "https://node.example/v1/search?type=publisher&q=snow&include=link_facts"
+            }
+          ],
+          "view": {
+            "releases": {
+              "state": "loading"
+            },
+            "tracks": {
+              "state": "loading"
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [
+                {
+                  "entity_type": "feed",
+                  "entity_id": "f1",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "Rain Songs",
+                  "release_kind": "album",
+                  "release_artist": "Ana",
+                  "feed_image_url": "https://img.example/f1.jpg",
+                  "pub_date": 1700000000
+                }
+              ],
+              "pagination": {
+                "has_more": false
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "state": "loading"
+            },
+            "tracks": {
+              "state": "loading"
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "network_failed",
+            "request": 2
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "state": "loading"
+            },
+            "tracks": {
+              "state": "loading"
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a text that sends no request gives the note to each scope",
+      "owner": "musicindex ADR 0125",
+      "source": "musicindex ADR 0118 R-QUERY-8; BrowserSearch.search of Rainbrook ad915ba",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "text": "is:ready"
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "note": {
+                "title": "This search uses a Library field",
+                "text": "Remove is:, playlist:, has: or in:library to search Music Index."
+              }
+            },
+            "tracks": {
+              "note": {
+                "title": "This search uses a Library field",
+                "text": "Remove is:, playlist:, has: or in:library to search Music Index."
+              }
+            },
+            "artists": {
+              "note": {
+                "title": "This search uses a Library field",
+                "text": "Remove is:, playlist:, has: or in:library to search Music Index."
+              }
+            },
+            "labels": {
+              "note": {
+                "title": "This search uses a Library field",
+                "text": "Remove is:, playlist:, has: or in:library to search Music Index."
+              }
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "load_more",
+            "scope": "releases"
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "note": {
+                "title": "This search uses a Library field",
+                "text": "Remove is:, playlist:, has: or in:library to search Music Index."
+              }
+            },
+            "tracks": {
+              "note": {
+                "title": "This search uses a Library field",
+                "text": "Remove is:, playlist:, has: or in:library to search Music Index."
+              }
+            },
+            "artists": {
+              "note": {
+                "title": "This search uses a Library field",
+                "text": "Remove is:, playlist:, has: or in:library to search Music Index."
+              }
+            },
+            "labels": {
+              "note": {
+                "title": "This search uses a Library field",
+                "text": "Remove is:, playlist:, has: or in:library to search Music Index."
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a scope that gets no request gives the scope note",
+      "owner": "musicindex ADR 0125",
+      "source": "musicindex ADR 0118 R-QUERY-8: scope_note; BrowserSearch.search of Rainbrook ad915ba",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "text": "rain duration:>5m"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/search?type=track&q=rain&min_duration=301"
+            }
+          ],
+          "view": {
+            "releases": {
+              "note": {
+                "title": "duration: does not apply to releases",
+                "text": "Remove the field to search releases."
+              }
+            },
+            "tracks": {
+              "state": "loading"
+            },
+            "artists": {
+              "note": {
+                "title": "duration: does not apply to artists and labels",
+                "text": "Remove the field to search artists and labels."
+              }
+            },
+            "labels": {
+              "note": {
+                "title": "duration: does not apply to artists and labels",
+                "text": "Remove the field to search artists and labels."
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "an open in a 429 pause gives the wake time again",
+      "owner": "musicindex ADR 0125",
+      "source": "ADR 0125 R-VIEW-3 item 2 and R-API-1; the app can stop its timer when the screen closes",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "text": "rain"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/search?type=feed&q=rain"
+            },
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/search?type=track&q=rain"
+            },
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/search?type=publisher&q=rain&include=link_facts"
+            }
+          ],
+          "view": {
+            "releases": {
+              "state": "loading"
+            },
+            "tracks": {
+              "state": "loading"
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 429,
+            "retry_after": "5",
+            "body_text": "",
+            "now_ms": 1000
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 6000
+            }
+          ],
+          "view": {
+            "releases": {
+              "state": "paused:6000"
+            },
+            "tracks": {
+              "state": "loading"
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "closed"
+          },
+          "effects": [],
+          "view": {}
+        },
+        {
+          "event": {
+            "type": "open",
+            "text": "rain"
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 6000
+            }
+          ],
+          "view": {
+            "releases": {
+              "state": "paused:6000"
+            },
+            "tracks": {
+              "state": "paused:6000"
+            },
+            "artists": {
+              "state": "paused:6000"
+            },
+            "labels": {
+              "state": "paused:6000"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false
+              }
+            },
+            "now_ms": 2000
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "state": "paused:6000"
+            },
+            "tracks": {
+              "state": "paused:6000"
+            },
+            "artists": {
+              "state": "paused:6000"
+            },
+            "labels": {
+              "state": "paused:6000"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 6000
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 4,
+              "url": "https://node.example/v1/search?type=feed&q=rain"
+            },
+            {
+              "type": "send",
+              "request": 5,
+              "url": "https://node.example/v1/search?type=track&q=rain"
+            },
+            {
+              "type": "send",
+              "request": 6,
+              "url": "https://node.example/v1/search?type=publisher&q=rain&include=link_facts"
+            }
+          ],
+          "view": {
+            "releases": {
+              "state": "loading"
+            },
+            "tracks": {
+              "state": "loading"
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

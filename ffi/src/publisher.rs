@@ -511,6 +511,16 @@ pub enum SearchRowEntity {
     Publisher,
 }
 
+impl From<SearchEntity> for SearchRowEntity {
+    fn from(entity: SearchEntity) -> Self {
+        match entity {
+            SearchEntity::Feed => Self::Feed,
+            SearchEntity::Track => Self::Track,
+            SearchEntity::Publisher => Self::Publisher,
+        }
+    }
+}
+
 /// The entity color of the dot of a row. Each value has the name of a key of
 /// the `entity` colors in `tokens/tokens.json` of musicindex-assets.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
