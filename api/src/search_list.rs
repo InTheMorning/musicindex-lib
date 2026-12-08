@@ -1,13 +1,15 @@
 //! The search list of the API client (musicindex ADR 0125 R-API-2).
 //!
 //! One [`SearchList`] holds one search screen: the feed, the track and the
-//! publisher request of one text, and the scopes Releases, Tracks, Artists and
-//! Labels. The app gives each event to [`SearchList::update`], does each effect
-//! and shows [`SearchList::view`] (R-VIEW-1).
+//! publisher request of one text, the scopes Releases, Tracks, Artists and
+//! Labels, the scope "All" and the sort of the rows. The app gives each event
+//! to [`SearchList::update`], does each effect and shows [`SearchList::view`]
+//! (R-VIEW-1).
 //!
 //! The sources are `BrowserSearch.swift` and `MusicIndexAPI.swift` of Rainbrook
 //! at `ad915ba`. The module has no I/O.
 
+use std::cmp::Ordering;
 use std::collections::HashSet;
 
 use musicindex_publisher::kind::PublisherRow;
@@ -16,6 +18,7 @@ use musicindex_publisher::row_text::{
     RowDot, SearchEntity, SearchRow, release_credit_line, search_row_type_word, track_credit_line,
 };
 use musicindex_search::field_list::Library;
+use musicindex_search::name_order::order_key;
 use musicindex_search::note::{SearchNote, scope_note, search_note_with};
 use musicindex_search::plan::{IndexEntity, IndexSearchPlan, IndexSearchRequest, PlanOptions};
 use musicindex_search::query::SearchQuery;
@@ -81,6 +84,66 @@ impl SearchScope {
     }
 }
 
+/// The number of rows of each group of the scope "All" (`BrowserSearch.allRowLimit`).
+pub const ALL_ROW_LIMIT: usize = 5;
+
+/// The sort of the rows of each scope (`BrowserSearch.Sort` of Rainbrook).
+#[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
+pub enum SearchSort {
+    /// The sequence of the node.
+    #[default]
+    Relevance,
+    /// The title from A to Z, by [`order_key`].
+    AToZ,
+    /// The title from Z to A, by [`order_key`].
+    ZToA,
+    /// The newest `pub_date` first. A row with no date is last.
+    Newest,
+    /// The oldest `pub_date` first. A row with no date is last.
+    Oldest,
+}
+
+impl SearchSort {
+    /// The sorts in the sequence of the sort menu.
+    pub const ALL: [SearchSort; 5] = [
+        Self::Relevance,
+        Self::AToZ,
+        Self::ZToA,
+        Self::Newest,
+        Self::Oldest,
+    ];
+
+    /// Gives `rows` in this sort. Rows that are equal in the sort keep their
+    /// sequence.
+    fn sorted(self, mut rows: Vec<SearchListRow>) -> Vec<SearchListRow> {
+        match self {
+            Self::Relevance => {}
+            Self::AToZ | Self::ZToA => {
+                let mut keyed: Vec<(String, SearchListRow)> = rows
+                    .into_iter()
+                    .map(|row| (order_key(&row.title), row))
+                    .collect();
+                if self == Self::AToZ {
+                    keyed.sort_by(|left, right| left.0.cmp(&right.0));
+                } else {
+                    keyed.sort_by(|left, right| right.0.cmp(&left.0));
+                }
+                rows = keyed.into_iter().map(|(_, row)| row).collect();
+            }
+            Self::Newest | Self::Oldest => {
+                rows.sort_by(|left, right| match (left.pub_date, right.pub_date) {
+                    (Some(left), Some(right)) if self == Self::Newest => right.cmp(&left),
+                    (Some(left), Some(right)) => left.cmp(&right),
+                    (Some(_), None) => Ordering::Less,
+                    (None, Some(_)) => Ordering::Greater,
+                    (None, None) => Ordering::Equal,
+                });
+            }
+        }
+        rows
+    }
+}
+
 /// An event that the app gives to [`SearchList::update`]. Each time is the
 /// milliseconds of one monotonic clock of the app (R-VIEW-1 item 4).
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -111,6 +174,9 @@ pub enum SearchListEvent {
     AppPaused,
     /// The app came back from the background.
     AppResumed { now_ms: u64 },
+    /// The person selects `sort` in the sort menu. The sort stays for each
+    /// subsequent search of the list.
+    Sort { sort: SearchSort },
 }
 
 /// An effect that the app does after [`SearchList::update`].
@@ -191,7 +257,7 @@ pub enum ScopeState {
 pub struct SearchScopeView {
     /// The scope.
     pub scope: SearchScope,
-    /// The rows in the sequence of the node.
+    /// The rows in the sort of the list.
     pub rows: Vec<SearchListRow>,
     /// The load state.
     pub state: ScopeState,
@@ -204,14 +270,34 @@ pub struct SearchScopeView {
     pub note: Option<SearchNote>,
 }
 
+/// The view of the scope "All": the first rows of each group in the sort of
+/// the list (`BrowserSearch.shown(.all)` of Rainbrook).
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct SearchAllView {
+    /// The first [`ALL_ROW_LIMIT`] rows of the scope Releases.
+    pub releases: Vec<SearchListRow>,
+    /// The first [`ALL_ROW_LIMIT`] rows of the scope Tracks.
+    pub tracks: Vec<SearchListRow>,
+    /// The first [`ALL_ROW_LIMIT`] publisher rows, also a row with no artist or
+    /// label role. The app shows them in the section "Artists and labels".
+    pub publishers: Vec<SearchListRow>,
+    /// The note of the text (musicindex ADR 0118 R-QUERY-8). A scope note does
+    /// not apply to "All".
+    pub note: Option<SearchNote>,
+}
+
 /// The view of the search list.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct SearchListView {
     /// The scopes in the sequence of [`SearchScope::ALL`].
     pub scopes: Vec<SearchScopeView>,
     /// Each publisher row in the sequence of the node, also a row with no
-    /// artist or label role. The scope "All" of the app uses them.
+    /// artist or label role.
     pub publishers: Vec<SearchListRow>,
+    /// The scope "All".
+    pub all: SearchAllView,
+    /// The sort of the rows.
+    pub sort: SearchSort,
 }
 
 /// The state of the request of one entity type.
@@ -295,6 +381,8 @@ impl EntityList {
 #[derive(Debug)]
 struct OpenSearch {
     text: String,
+    /// The note of the text.
+    note: Option<SearchNote>,
     /// The note of each scope.
     notes: Vec<(SearchScope, Option<SearchNote>)>,
     entities: [EntityList; 3],
@@ -310,6 +398,7 @@ pub struct SearchList {
     /// The end of the 429 pause. It applies to each search of the list.
     paused_until: Option<u64>,
     app_paused: bool,
+    sort: SearchSort,
 }
 
 impl SearchList {
@@ -324,6 +413,7 @@ impl SearchList {
             next_request: 1,
             paused_until: None,
             app_paused: false,
+            sort: SearchSort::Relevance,
         }
     }
 
@@ -379,6 +469,10 @@ impl SearchList {
                 self.app_paused = false;
                 self.clock(now_ms, &mut effects);
             }
+            SearchListEvent::Sort { sort } => {
+                self.sort = sort;
+                return effects;
+            }
         }
         self.send_waiting(&mut effects);
         effects
@@ -387,7 +481,7 @@ impl SearchList {
     /// Gives the view of the list.
     #[must_use]
     pub fn view(&self) -> SearchListView {
-        let scopes = SearchScope::ALL
+        let scopes: Vec<SearchScopeView> = SearchScope::ALL
             .into_iter()
             .map(|scope| self.scope_view(scope))
             .collect();
@@ -396,7 +490,30 @@ impl SearchList {
             .as_ref()
             .map(|search| search.entities[2].rows.clone())
             .unwrap_or_default();
-        SearchListView { scopes, publishers }
+        let all = self.all_view(&scopes, &publishers);
+        SearchListView {
+            scopes,
+            publishers,
+            all,
+            sort: self.sort,
+        }
+    }
+
+    fn all_view(&self, scopes: &[SearchScopeView], publishers: &[SearchListRow]) -> SearchAllView {
+        let first = |rows: &[SearchListRow]| rows.iter().take(ALL_ROW_LIMIT).cloned().collect();
+        let scope_rows = |scope: SearchScope| {
+            scopes
+                .iter()
+                .find(|view| view.scope == scope)
+                .map(|view| first(&view.rows))
+                .unwrap_or_default()
+        };
+        SearchAllView {
+            releases: scope_rows(SearchScope::Releases),
+            tracks: scope_rows(SearchScope::Tracks),
+            publishers: first(&self.sort.sorted(publishers.to_vec())),
+            note: self.search.as_ref().and_then(|search| search.note.clone()),
+        }
     }
 
     fn open(&mut self, text: String) {
@@ -440,6 +557,7 @@ impl SearchList {
             .collect();
         self.search = Some(OpenSearch {
             text,
+            note,
             notes,
             entities,
         });
@@ -592,13 +710,14 @@ impl SearchList {
             SearchScope::Labels => Some("label"),
             SearchScope::Releases | SearchScope::Tracks => None,
         };
-        let rows = entity
+        let rows: Vec<SearchListRow> = entity
             .rows
             .iter()
             .zip(&entity.roles)
             .filter(|(_, roles)| role.is_none_or(|role| roles.iter().any(|value| value == role)))
             .map(|(row, _)| row.clone())
             .collect();
+        let rows = self.sort.sorted(rows);
         let state = match &entity.load {
             Load::Idle => ScopeState::Idle,
             Load::Sending { .. } => ScopeState::Loading,

@@ -2,7 +2,7 @@
   "owner": "musicindex ADR 0125",
   "source": "musicindex-research research_notes/client-apps/api-search-list-brief.md at 5db9e48",
   "base_url": "https://node.example",
-  "format": "Each step gives an event, the expected effects and the expected view. A scope that the view does not name is idle and empty with no note. A scope key that is absent has its default: rows [], state idle, has_more false, can_load_more false, note null. The state is idle, loading, paused:UNTIL_MS or failed:TEXT. publishers is the publisher row IDs, default []. expected_rows gives the full row for an ID each time the row shows.",
+  "format": "Each step gives an event, the expected effects and the expected view. A scope that the view does not name is idle and empty with no note. A scope key that is absent has its default: rows [], state idle, has_more false, can_load_more false, note null. The state is idle, loading, paused:UNTIL_MS or failed:TEXT. publishers is the publisher row IDs in the sequence of the node, default []. all is the view of the scope All: releases, tracks and publishers are row IDs, default [], and note defaults to null. sort is relevance, a_to_z, z_to_a, newest or oldest, default relevance. expected_rows gives the full row for an ID each time the row shows.",
   "cases": [
     {
       "name": "one page of each request gives the rows of each scope",
@@ -94,6 +94,11 @@
             "labels": {
               "state": "loading"
             }
+          },
+          "all": {
+            "releases": [
+              "feed::f1"
+            ]
           }
         },
         {
@@ -148,6 +153,14 @@
             "labels": {
               "state": "loading"
             }
+          },
+          "all": {
+            "releases": [
+              "feed::f1"
+            ],
+            "tracks": [
+              "track:f1:t1"
+            ]
           }
         },
         {
@@ -228,7 +241,20 @@
             "publisher::p1",
             "publisher::p2",
             "publisher::p3"
-          ]
+          ],
+          "all": {
+            "releases": [
+              "feed::f1"
+            ],
+            "tracks": [
+              "track:f1:t1"
+            ],
+            "publishers": [
+              "publisher::p1",
+              "publisher::p2",
+              "publisher::p3"
+            ]
+          }
         }
       ],
       "expected_rows": {
@@ -445,6 +471,12 @@
               "has_more": true,
               "can_load_more": true
             }
+          },
+          "all": {
+            "releases": [
+              "feed::f1",
+              "feed::f2"
+            ]
           }
         },
         {
@@ -468,6 +500,12 @@
               "state": "loading",
               "has_more": true
             }
+          },
+          "all": {
+            "releases": [
+              "feed::f1",
+              "feed::f2"
+            ]
           }
         },
         {
@@ -485,6 +523,12 @@
               "state": "loading",
               "has_more": true
             }
+          },
+          "all": {
+            "releases": [
+              "feed::f1",
+              "feed::f2"
+            ]
           }
         },
         {
@@ -525,6 +569,13 @@
                 "feed::f3"
               ]
             }
+          },
+          "all": {
+            "releases": [
+              "feed::f1",
+              "feed::f2",
+              "feed::f3"
+            ]
           }
         },
         {
@@ -541,6 +592,13 @@
                 "feed::f3"
               ]
             }
+          },
+          "all": {
+            "releases": [
+              "feed::f1",
+              "feed::f2",
+              "feed::f3"
+            ]
           }
         }
       ]
@@ -668,6 +726,11 @@
               "has_more": true,
               "can_load_more": true
             }
+          },
+          "all": {
+            "releases": [
+              "feed::f1"
+            ]
           }
         },
         {
@@ -690,6 +753,11 @@
               "state": "loading",
               "has_more": true
             }
+          },
+          "all": {
+            "releases": [
+              "feed::f1"
+            ]
           }
         },
         {
@@ -725,6 +793,12 @@
               "has_more": true,
               "can_load_more": true
             }
+          },
+          "all": {
+            "releases": [
+              "feed::f1",
+              "feed::f2"
+            ]
           }
         },
         {
@@ -748,6 +822,12 @@
               "state": "loading",
               "has_more": true
             }
+          },
+          "all": {
+            "releases": [
+              "feed::f1",
+              "feed::f2"
+            ]
           }
         },
         {
@@ -784,6 +864,13 @@
               "has_more": true,
               "can_load_more": true
             }
+          },
+          "all": {
+            "releases": [
+              "feed::f1",
+              "feed::f2",
+              "feed::f3"
+            ]
           }
         },
         {
@@ -808,6 +895,13 @@
               "state": "loading",
               "has_more": true
             }
+          },
+          "all": {
+            "releases": [
+              "feed::f1",
+              "feed::f2",
+              "feed::f3"
+            ]
           }
         },
         {
@@ -845,6 +939,14 @@
               "has_more": true,
               "can_load_more": true
             }
+          },
+          "all": {
+            "releases": [
+              "feed::f1",
+              "feed::f2",
+              "feed::f3",
+              "feed::f4"
+            ]
           }
         },
         {
@@ -870,6 +972,14 @@
               "state": "loading",
               "has_more": true
             }
+          },
+          "all": {
+            "releases": [
+              "feed::f1",
+              "feed::f2",
+              "feed::f3",
+              "feed::f4"
+            ]
           }
         },
         {
@@ -908,6 +1018,15 @@
               "has_more": true,
               "can_load_more": true
             }
+          },
+          "all": {
+            "releases": [
+              "feed::f1",
+              "feed::f2",
+              "feed::f3",
+              "feed::f4",
+              "feed::f5"
+            ]
           }
         },
         {
@@ -934,6 +1053,15 @@
               "state": "loading",
               "has_more": true
             }
+          },
+          "all": {
+            "releases": [
+              "feed::f1",
+              "feed::f2",
+              "feed::f3",
+              "feed::f4",
+              "feed::f5"
+            ]
           }
         },
         {
@@ -973,6 +1101,15 @@
               "has_more": true,
               "can_load_more": true
             }
+          },
+          "all": {
+            "releases": [
+              "feed::f1",
+              "feed::f2",
+              "feed::f3",
+              "feed::f4",
+              "feed::f5"
+            ]
           }
         },
         {
@@ -1000,6 +1137,15 @@
               "state": "loading",
               "has_more": true
             }
+          },
+          "all": {
+            "releases": [
+              "feed::f1",
+              "feed::f2",
+              "feed::f3",
+              "feed::f4",
+              "feed::f5"
+            ]
           }
         },
         {
@@ -1040,6 +1186,15 @@
               "has_more": true,
               "can_load_more": true
             }
+          },
+          "all": {
+            "releases": [
+              "feed::f1",
+              "feed::f2",
+              "feed::f3",
+              "feed::f4",
+              "feed::f5"
+            ]
           }
         },
         {
@@ -1068,6 +1223,15 @@
               "state": "loading",
               "has_more": true
             }
+          },
+          "all": {
+            "releases": [
+              "feed::f1",
+              "feed::f2",
+              "feed::f3",
+              "feed::f4",
+              "feed::f5"
+            ]
           }
         },
         {
@@ -1109,6 +1273,15 @@
               "has_more": true,
               "can_load_more": true
             }
+          },
+          "all": {
+            "releases": [
+              "feed::f1",
+              "feed::f2",
+              "feed::f3",
+              "feed::f4",
+              "feed::f5"
+            ]
           }
         },
         {
@@ -1138,6 +1311,15 @@
               "state": "loading",
               "has_more": true
             }
+          },
+          "all": {
+            "releases": [
+              "feed::f1",
+              "feed::f2",
+              "feed::f3",
+              "feed::f4",
+              "feed::f5"
+            ]
           }
         },
         {
@@ -1180,6 +1362,15 @@
               "has_more": true,
               "can_load_more": true
             }
+          },
+          "all": {
+            "releases": [
+              "feed::f1",
+              "feed::f2",
+              "feed::f3",
+              "feed::f4",
+              "feed::f5"
+            ]
           }
         },
         {
@@ -1210,6 +1401,15 @@
               "state": "loading",
               "has_more": true
             }
+          },
+          "all": {
+            "releases": [
+              "feed::f1",
+              "feed::f2",
+              "feed::f3",
+              "feed::f4",
+              "feed::f5"
+            ]
           }
         },
         {
@@ -1253,6 +1453,15 @@
               "has_more": true,
               "can_load_more": false
             }
+          },
+          "all": {
+            "releases": [
+              "feed::f1",
+              "feed::f2",
+              "feed::f3",
+              "feed::f4",
+              "feed::f5"
+            ]
           }
         },
         {
@@ -1277,6 +1486,15 @@
               ],
               "has_more": true
             }
+          },
+          "all": {
+            "releases": [
+              "feed::f1",
+              "feed::f2",
+              "feed::f3",
+              "feed::f4",
+              "feed::f5"
+            ]
           }
         }
       ]
@@ -1470,6 +1688,11 @@
                 "feed::f1"
               ]
             }
+          },
+          "all": {
+            "releases": [
+              "feed::f1"
+            ]
           }
         }
       ]
@@ -1940,6 +2163,11 @@
             "labels": {
               "state": "loading"
             }
+          },
+          "all": {
+            "releases": [
+              "feed::f1"
+            ]
           }
         },
         {
@@ -1965,6 +2193,11 @@
             "labels": {
               "state": "loading"
             }
+          },
+          "all": {
+            "releases": [
+              "feed::f1"
+            ]
           }
         },
         {
@@ -2257,7 +2490,13 @@
           "publishers": [
             "publisher::p1",
             "publisher::p2"
-          ]
+          ],
+          "all": {
+            "publishers": [
+              "publisher::p1",
+              "publisher::p2"
+            ]
+          }
         },
         {
           "event": {
@@ -2290,7 +2529,13 @@
           "publishers": [
             "publisher::p1",
             "publisher::p2"
-          ]
+          ],
+          "all": {
+            "publishers": [
+              "publisher::p1",
+              "publisher::p2"
+            ]
+          }
         },
         {
           "event": {
@@ -2317,7 +2562,13 @@
           "publishers": [
             "publisher::p1",
             "publisher::p2"
-          ]
+          ],
+          "all": {
+            "publishers": [
+              "publisher::p1",
+              "publisher::p2"
+            ]
+          }
         }
       ]
     },
@@ -2642,6 +2893,11 @@
               "has_more": true,
               "can_load_more": true
             }
+          },
+          "all": {
+            "releases": [
+              "feed::f1"
+            ]
           }
         },
         {
@@ -2664,6 +2920,11 @@
               "state": "loading",
               "has_more": true
             }
+          },
+          "all": {
+            "releases": [
+              "feed::f1"
+            ]
           }
         },
         {
@@ -2681,6 +2942,11 @@
               "has_more": true,
               "can_load_more": true
             }
+          },
+          "all": {
+            "releases": [
+              "feed::f1"
+            ]
           }
         },
         {
@@ -2698,6 +2964,11 @@
               "has_more": true,
               "can_load_more": true
             }
+          },
+          "all": {
+            "releases": [
+              "feed::f1"
+            ]
           }
         },
         {
@@ -2720,6 +2991,11 @@
               "state": "loading",
               "has_more": true
             }
+          },
+          "all": {
+            "releases": [
+              "feed::f1"
+            ]
           }
         }
       ]
@@ -2904,6 +3180,12 @@
                 "text": "Remove is:, playlist:, has: or in:library to search Music Index."
               }
             }
+          },
+          "all": {
+            "note": {
+              "title": "This search uses a Library field",
+              "text": "Remove is:, playlist:, has: or in:library to search Music Index."
+            }
           }
         },
         {
@@ -2936,6 +3218,12 @@
                 "title": "This search uses a Library field",
                 "text": "Remove is:, playlist:, has: or in:library to search Music Index."
               }
+            }
+          },
+          "all": {
+            "note": {
+              "title": "This search uses a Library field",
+              "text": "Remove is:, playlist:, has: or in:library to search Music Index."
             }
           }
         }
@@ -3155,6 +3443,947 @@
               "state": "loading"
             }
           }
+        }
+      ]
+    },
+    {
+      "name": "the sort orders the rows of each scope, and equal rows keep their sequence",
+      "owner": "musicindex ADR 0125",
+      "source": "BrowserSearch.Sort and ListOrder.sorted of Rainbrook ad915ba; musicindex-search order_key (Stophammer ADR 0090)",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "text": "rain"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/search?type=feed&q=rain"
+            },
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/search?type=track&q=rain"
+            },
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/search?type=publisher&q=rain&include=link_facts"
+            }
+          ],
+          "view": {
+            "releases": {
+              "state": "loading"
+            },
+            "tracks": {
+              "state": "loading"
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [
+                {
+                  "entity_type": "feed",
+                  "entity_id": "f1",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "track 10",
+                  "pub_date": 300
+                },
+                {
+                  "entity_type": "feed",
+                  "entity_id": "f2",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "Éclair"
+                },
+                {
+                  "entity_type": "feed",
+                  "entity_id": "f3",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "track 2",
+                  "pub_date": 100
+                },
+                {
+                  "entity_type": "feed",
+                  "entity_id": "f4",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "echo",
+                  "pub_date": 300
+                },
+                {
+                  "entity_type": "feed",
+                  "entity_id": "f5",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "Echo",
+                  "pub_date": 200
+                }
+              ],
+              "pagination": {
+                "has_more": false
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f1",
+                "feed::f2",
+                "feed::f3",
+                "feed::f4",
+                "feed::f5"
+              ]
+            },
+            "tracks": {
+              "state": "loading"
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          },
+          "all": {
+            "releases": [
+              "feed::f1",
+              "feed::f2",
+              "feed::f3",
+              "feed::f4",
+              "feed::f5"
+            ]
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f1",
+                "feed::f2",
+                "feed::f3",
+                "feed::f4",
+                "feed::f5"
+              ]
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          },
+          "all": {
+            "releases": [
+              "feed::f1",
+              "feed::f2",
+              "feed::f3",
+              "feed::f4",
+              "feed::f5"
+            ]
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f1",
+                "feed::f2",
+                "feed::f3",
+                "feed::f4",
+                "feed::f5"
+              ]
+            }
+          },
+          "all": {
+            "releases": [
+              "feed::f1",
+              "feed::f2",
+              "feed::f3",
+              "feed::f4",
+              "feed::f5"
+            ]
+          }
+        },
+        {
+          "event": {
+            "type": "sort",
+            "sort": "a_to_z"
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f4",
+                "feed::f5",
+                "feed::f2",
+                "feed::f3",
+                "feed::f1"
+              ]
+            }
+          },
+          "all": {
+            "releases": [
+              "feed::f4",
+              "feed::f5",
+              "feed::f2",
+              "feed::f3",
+              "feed::f1"
+            ]
+          },
+          "sort": "a_to_z"
+        },
+        {
+          "event": {
+            "type": "sort",
+            "sort": "z_to_a"
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f1",
+                "feed::f3",
+                "feed::f2",
+                "feed::f4",
+                "feed::f5"
+              ]
+            }
+          },
+          "all": {
+            "releases": [
+              "feed::f1",
+              "feed::f3",
+              "feed::f2",
+              "feed::f4",
+              "feed::f5"
+            ]
+          },
+          "sort": "z_to_a"
+        },
+        {
+          "event": {
+            "type": "sort",
+            "sort": "newest"
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f1",
+                "feed::f4",
+                "feed::f5",
+                "feed::f3",
+                "feed::f2"
+              ]
+            }
+          },
+          "all": {
+            "releases": [
+              "feed::f1",
+              "feed::f4",
+              "feed::f5",
+              "feed::f3",
+              "feed::f2"
+            ]
+          },
+          "sort": "newest"
+        },
+        {
+          "event": {
+            "type": "sort",
+            "sort": "oldest"
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f3",
+                "feed::f5",
+                "feed::f1",
+                "feed::f4",
+                "feed::f2"
+              ]
+            }
+          },
+          "all": {
+            "releases": [
+              "feed::f3",
+              "feed::f5",
+              "feed::f1",
+              "feed::f4",
+              "feed::f2"
+            ]
+          },
+          "sort": "oldest"
+        },
+        {
+          "event": {
+            "type": "open",
+            "text": "snow"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 4,
+              "url": "https://node.example/v1/search?type=feed&q=snow"
+            },
+            {
+              "type": "send",
+              "request": 5,
+              "url": "https://node.example/v1/search?type=track&q=snow"
+            },
+            {
+              "type": "send",
+              "request": 6,
+              "url": "https://node.example/v1/search?type=publisher&q=snow&include=link_facts"
+            }
+          ],
+          "view": {
+            "releases": {
+              "state": "loading"
+            },
+            "tracks": {
+              "state": "loading"
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          },
+          "sort": "oldest"
+        },
+        {
+          "event": {
+            "type": "sort",
+            "sort": "relevance"
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "state": "loading"
+            },
+            "tracks": {
+              "state": "loading"
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          }
+        }
+      ],
+      "expected_rows": {
+        "feed::f2": {
+          "entity": "feed",
+          "entity_id": "f2",
+          "feed_guid": null,
+          "feed_title": null,
+          "title": "Éclair",
+          "type_word": null,
+          "dot": "feed",
+          "hollow": false,
+          "subtitle": "Unknown artist",
+          "subtitle_is_fallback": true,
+          "image_url": null,
+          "pub_date": null,
+          "duration_secs": null,
+          "target": {
+            "kind": "release",
+            "feed_guid": "f2",
+            "title": "Éclair"
+          }
+        }
+      }
+    },
+    {
+      "name": "the scope All gives the first five rows of each group in the sort",
+      "owner": "musicindex ADR 0125",
+      "source": "BrowserSearch.shown(.all) and allRowLimit of Rainbrook ad915ba; BrowserSearch.Sort and ListOrder.sorted of Rainbrook ad915ba; musicindex-search order_key (Stophammer ADR 0090)",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "text": "rain"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/search?type=feed&q=rain"
+            },
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/search?type=track&q=rain"
+            },
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/search?type=publisher&q=rain&include=link_facts"
+            }
+          ],
+          "view": {
+            "releases": {
+              "state": "loading"
+            },
+            "tracks": {
+              "state": "loading"
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [
+                {
+                  "entity_type": "feed",
+                  "entity_id": "f1",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "Gamma",
+                  "pub_date": 1
+                },
+                {
+                  "entity_type": "feed",
+                  "entity_id": "f2",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "Alpha",
+                  "pub_date": 2
+                },
+                {
+                  "entity_type": "feed",
+                  "entity_id": "f3",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "Delta",
+                  "pub_date": 3
+                },
+                {
+                  "entity_type": "feed",
+                  "entity_id": "f4",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "Beta",
+                  "pub_date": 4
+                },
+                {
+                  "entity_type": "feed",
+                  "entity_id": "f5",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "Zeta",
+                  "pub_date": 5
+                },
+                {
+                  "entity_type": "feed",
+                  "entity_id": "f6",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "Epsilon",
+                  "pub_date": 6
+                },
+                {
+                  "entity_type": "feed",
+                  "entity_id": "f7",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "Eta",
+                  "pub_date": 7
+                }
+              ],
+              "pagination": {
+                "has_more": false
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f1",
+                "feed::f2",
+                "feed::f3",
+                "feed::f4",
+                "feed::f5",
+                "feed::f6",
+                "feed::f7"
+              ]
+            },
+            "tracks": {
+              "state": "loading"
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          },
+          "all": {
+            "releases": [
+              "feed::f1",
+              "feed::f2",
+              "feed::f3",
+              "feed::f4",
+              "feed::f5"
+            ]
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [
+                {
+                  "entity_type": "track",
+                  "entity_id": "t1",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "feed_guid": "f1",
+                  "title": "Rain"
+                },
+                {
+                  "entity_type": "track",
+                  "entity_id": "t2",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "feed_guid": "f1",
+                  "title": "Mist"
+                }
+              ],
+              "pagination": {
+                "has_more": false
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f1",
+                "feed::f2",
+                "feed::f3",
+                "feed::f4",
+                "feed::f5",
+                "feed::f6",
+                "feed::f7"
+              ]
+            },
+            "tracks": {
+              "rows": [
+                "track:f1:t1",
+                "track:f1:t2"
+              ]
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          },
+          "all": {
+            "releases": [
+              "feed::f1",
+              "feed::f2",
+              "feed::f3",
+              "feed::f4",
+              "feed::f5"
+            ],
+            "tracks": [
+              "track:f1:t1",
+              "track:f1:t2"
+            ]
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [
+                {
+                  "entity_type": "publisher",
+                  "entity_id": "p1",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "Ana",
+                  "agreed_roles": [
+                    "artist"
+                  ]
+                },
+                {
+                  "entity_type": "publisher",
+                  "entity_id": "p2",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "Bo",
+                  "agreed_roles": [
+                    "artist"
+                  ]
+                },
+                {
+                  "entity_type": "publisher",
+                  "entity_id": "p3",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "Cy",
+                  "agreed_roles": [
+                    "artist"
+                  ]
+                },
+                {
+                  "entity_type": "publisher",
+                  "entity_id": "p4",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "Di",
+                  "agreed_roles": [
+                    "artist"
+                  ]
+                },
+                {
+                  "entity_type": "publisher",
+                  "entity_id": "p5",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "Ed",
+                  "agreed_roles": [
+                    "artist"
+                  ]
+                },
+                {
+                  "entity_type": "publisher",
+                  "entity_id": "p6",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "Rain Feed"
+                }
+              ],
+              "pagination": {
+                "has_more": false
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f1",
+                "feed::f2",
+                "feed::f3",
+                "feed::f4",
+                "feed::f5",
+                "feed::f6",
+                "feed::f7"
+              ]
+            },
+            "tracks": {
+              "rows": [
+                "track:f1:t1",
+                "track:f1:t2"
+              ]
+            },
+            "artists": {
+              "rows": [
+                "publisher::p1",
+                "publisher::p2",
+                "publisher::p3",
+                "publisher::p4",
+                "publisher::p5"
+              ]
+            }
+          },
+          "publishers": [
+            "publisher::p1",
+            "publisher::p2",
+            "publisher::p3",
+            "publisher::p4",
+            "publisher::p5",
+            "publisher::p6"
+          ],
+          "all": {
+            "releases": [
+              "feed::f1",
+              "feed::f2",
+              "feed::f3",
+              "feed::f4",
+              "feed::f5"
+            ],
+            "tracks": [
+              "track:f1:t1",
+              "track:f1:t2"
+            ],
+            "publishers": [
+              "publisher::p1",
+              "publisher::p2",
+              "publisher::p3",
+              "publisher::p4",
+              "publisher::p5"
+            ]
+          }
+        },
+        {
+          "event": {
+            "type": "sort",
+            "sort": "newest"
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f7",
+                "feed::f6",
+                "feed::f5",
+                "feed::f4",
+                "feed::f3",
+                "feed::f2",
+                "feed::f1"
+              ]
+            },
+            "tracks": {
+              "rows": [
+                "track:f1:t1",
+                "track:f1:t2"
+              ]
+            },
+            "artists": {
+              "rows": [
+                "publisher::p1",
+                "publisher::p2",
+                "publisher::p3",
+                "publisher::p4",
+                "publisher::p5"
+              ]
+            }
+          },
+          "publishers": [
+            "publisher::p1",
+            "publisher::p2",
+            "publisher::p3",
+            "publisher::p4",
+            "publisher::p5",
+            "publisher::p6"
+          ],
+          "all": {
+            "releases": [
+              "feed::f7",
+              "feed::f6",
+              "feed::f5",
+              "feed::f4",
+              "feed::f3"
+            ],
+            "tracks": [
+              "track:f1:t1",
+              "track:f1:t2"
+            ],
+            "publishers": [
+              "publisher::p1",
+              "publisher::p2",
+              "publisher::p3",
+              "publisher::p4",
+              "publisher::p5"
+            ]
+          },
+          "sort": "newest"
+        },
+        {
+          "event": {
+            "type": "sort",
+            "sort": "a_to_z"
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f2",
+                "feed::f4",
+                "feed::f3",
+                "feed::f6",
+                "feed::f7",
+                "feed::f1",
+                "feed::f5"
+              ]
+            },
+            "tracks": {
+              "rows": [
+                "track:f1:t2",
+                "track:f1:t1"
+              ]
+            },
+            "artists": {
+              "rows": [
+                "publisher::p1",
+                "publisher::p2",
+                "publisher::p3",
+                "publisher::p4",
+                "publisher::p5"
+              ]
+            }
+          },
+          "publishers": [
+            "publisher::p1",
+            "publisher::p2",
+            "publisher::p3",
+            "publisher::p4",
+            "publisher::p5",
+            "publisher::p6"
+          ],
+          "all": {
+            "releases": [
+              "feed::f2",
+              "feed::f4",
+              "feed::f3",
+              "feed::f6",
+              "feed::f7"
+            ],
+            "tracks": [
+              "track:f1:t2",
+              "track:f1:t1"
+            ],
+            "publishers": [
+              "publisher::p1",
+              "publisher::p2",
+              "publisher::p3",
+              "publisher::p4",
+              "publisher::p5"
+            ]
+          },
+          "sort": "a_to_z"
+        },
+        {
+          "event": {
+            "type": "sort",
+            "sort": "z_to_a"
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f5",
+                "feed::f1",
+                "feed::f7",
+                "feed::f6",
+                "feed::f3",
+                "feed::f4",
+                "feed::f2"
+              ]
+            },
+            "tracks": {
+              "rows": [
+                "track:f1:t1",
+                "track:f1:t2"
+              ]
+            },
+            "artists": {
+              "rows": [
+                "publisher::p5",
+                "publisher::p4",
+                "publisher::p3",
+                "publisher::p2",
+                "publisher::p1"
+              ]
+            }
+          },
+          "publishers": [
+            "publisher::p1",
+            "publisher::p2",
+            "publisher::p3",
+            "publisher::p4",
+            "publisher::p5",
+            "publisher::p6"
+          ],
+          "all": {
+            "releases": [
+              "feed::f5",
+              "feed::f1",
+              "feed::f7",
+              "feed::f6",
+              "feed::f3"
+            ],
+            "tracks": [
+              "track:f1:t1",
+              "track:f1:t2"
+            ],
+            "publishers": [
+              "publisher::p6",
+              "publisher::p5",
+              "publisher::p4",
+              "publisher::p3",
+              "publisher::p2"
+            ]
+          },
+          "sort": "z_to_a"
         }
       ]
     }

@@ -34,6 +34,9 @@ let scopes: [(String, SearchListScope)] = [
 ]
 func scope(_ name: String) -> SearchListScope { scopes.first { $0.0 == name }!.1 }
 
+let sorts: [(String, SearchListSort)] = [
+    ("relevance", .relevance), ("a_to_z", .aToZ), ("z_to_a", .zToA), ("newest", .newest), ("oldest", .oldest),
+]
 func event(_ value: Object) -> SearchListEvent {
     switch text(value, "type") {
     case "open": return .open(text: text(value, "text"))
@@ -52,6 +55,7 @@ func event(_ value: Object) -> SearchListEvent {
     case "closed": return .closed
     case "app_paused": return .appPaused
     case "app_resumed": return .appResumed(nowMs: number(value, "now_ms"))
+    case "sort": return .sort(sort: sorts.first { $0.0 == text(value, "sort") }!.1)
     default: fatalError("unknown event \(value)")
     }
 }
@@ -92,7 +96,13 @@ func actualView(_ view: SearchListView) -> Object {
                        "can_load_more": scope.canLoadMore,
                        "note": scope.note.map { ["title": $0.title, "text": $0.text] as Object } ?? null] as Object
     }
-    return ["scopes": result, "publishers": view.publishers.map { $0.id }]
+    let all: Object = [
+        "releases": view.all.releases.map { $0.id }, "tracks": view.all.tracks.map { $0.id },
+        "publishers": view.all.publishers.map { $0.id },
+        "note": view.all.note.map { ["title": $0.title, "text": $0.text] as Object } ?? null,
+    ]
+    return ["scopes": result, "publishers": view.publishers.map { $0.id }, "all": all,
+            "sort": sorts.first { $0.1 == view.sort }!.0]
 }
 func expectedView(_ step: Object) -> Object {
     var result: Object = [:]
@@ -105,7 +115,13 @@ func expectedView(_ step: Object) -> Object {
         }
         result[key] = scope
     }
-    return ["scopes": result, "publishers": step["publishers"] ?? [Any]()]
+    var all: Object = ["releases": [Any](), "tracks": [Any](), "publishers": [Any](), "note": null]
+    for (name, value) in (step["all"] as? Object) ?? [:] {
+        precondition(all[name] != nil, "unknown all key \(name)")
+        all[name] = value
+    }
+    return ["scopes": result, "publishers": step["publishers"] ?? [Any](), "all": all,
+            "sort": step["sort"] ?? "relevance"]
 }
 
 precondition(CommandLine.arguments.count == 2, "Supply api/cases/search-list-cases.json")
@@ -140,7 +156,8 @@ for c in cases {
         if !equal(actual, expected) {
             differences.append("\(label) step \(index): view \(actual) differs from \(expected)")
         }
-        for shown in view.scopes.flatMap({ $0.rows }) + view.publishers {
+        let allRows = view.all.releases + view.all.tracks + view.all.publishers
+        for shown in view.scopes.flatMap({ $0.rows }) + view.publishers + allRows {
             guard let expectedRow = expectedRows[shown.id] else { continue }
             rowsSeen.insert(shown.id)
             if !equal(row(shown), expectedRow) {

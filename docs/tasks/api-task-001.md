@@ -94,8 +94,7 @@ timers and shows the view.
 - An "Open" in a 429 pause gives the wake time again, because the app can stop its timer when the screen closes.
 - The page limit is 10 pages for each request, as `MusicIndexClient.all` (line 534). The view gives `has_more` (the
   node has more rows) and `can_load_more` (the crate sends a request for "load more").
-- The sort of the rows and the scope "All" stay in Rainbrook in this step. `ListOrder` is Swift code, and the brief
-  gives no sort event. This item is open.
+- The sort of the rows and the scope "All" are in [api task 002](api-task-002.md).
 
 ## Error Texts
 
@@ -144,6 +143,7 @@ pause gives the wake time again" covers it.
 
 ## Open Items
 
-1. The sort of the search rows and the scope "All" (Lib Choices, last item).
+1. Closed: the orchestrator moved the sort and the scope "All" into the crate on 2026-12-08
+   ([api task 002](api-task-002.md)).
 2. The inline `200` schema of `GET /v1/search` in stophammer has no `required` list. With `required` for `data` and
    `pagination`, the generated type has no `Option` for them.

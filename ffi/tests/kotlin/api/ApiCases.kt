@@ -34,6 +34,10 @@ private val scopes = listOf(
 )
 private fun scope(name: String) = scopes.first { it.first == name }.second
 
+private val sorts = listOf(
+    "relevance" to SearchListSort.RELEVANCE, "a_to_z" to SearchListSort.A_TO_Z, "z_to_a" to SearchListSort.Z_TO_A,
+    "newest" to SearchListSort.NEWEST, "oldest" to SearchListSort.OLDEST,
+)
 private fun event(value: JSONObject): SearchListEvent = when (value.text("type")) {
     "open" -> SearchListEvent.Open(value.text("text"))
     "load_more" -> SearchListEvent.LoadMore(scope(value.text("scope")))
@@ -48,6 +52,7 @@ private fun event(value: JSONObject): SearchListEvent = when (value.text("type")
     "closed" -> SearchListEvent.Closed
     "app_paused" -> SearchListEvent.AppPaused
     "app_resumed" -> SearchListEvent.AppResumed(value.getLong("now_ms").toULong())
+    "sort" -> SearchListEvent.Sort(sorts.first { it.first == value.text("sort") }.second)
     else -> error("unknown event $value")
 }
 private fun effect(effect: SearchListEffect): JSONObject = when (effect) {
@@ -86,7 +91,13 @@ private fun actualView(view: SearchListView): JSONObject {
             "note" to scope.note?.let { obj("title" to it.title, "text" to it.text) },
         ))
     }
-    return obj("scopes" to result, "publishers" to JSONArray(view.publishers.map { it.id }))
+    val all = obj(
+        "releases" to JSONArray(view.all.releases.map { it.id }), "tracks" to JSONArray(view.all.tracks.map { it.id }),
+        "publishers" to JSONArray(view.all.publishers.map { it.id }),
+        "note" to view.all.note?.let { obj("title" to it.title, "text" to it.text) },
+    )
+    return obj("scopes" to result, "publishers" to JSONArray(view.publishers.map { it.id }), "all" to all,
+        "sort" to sorts.first { it.second == view.sort }.first)
 }
 private fun expectedView(step: JSONObject): JSONObject {
     val result = JSONObject()
@@ -101,7 +112,14 @@ private fun expectedView(step: JSONObject): JSONObject {
         }
         result.put(key, scope)
     }
-    return obj("scopes" to result, "publishers" to (step.optJSONArray("publishers") ?: JSONArray()))
+    val all = obj("releases" to JSONArray(), "tracks" to JSONArray(), "publishers" to JSONArray(), "note" to null)
+    val givenAll = step.optJSONObject("all") ?: JSONObject()
+    for (name in givenAll.keySet()) {
+        check(all.has(name)) { "unknown all key $name" }
+        all.put(name, givenAll.get(name))
+    }
+    return obj("scopes" to result, "publishers" to (step.optJSONArray("publishers") ?: JSONArray()), "all" to all,
+        "sort" to step.optString("sort", "relevance"))
 }
 
 fun main(args: Array<String>) {
@@ -136,7 +154,8 @@ fun main(args: Array<String>) {
             if (json(actual) != json(expected)) {
                 differences += "$label step $index: view $actual differs from $expected"
             }
-            for (shown in view.scopes.flatMap { it.rows } + view.publishers) {
+            val allRows = view.all.releases + view.all.tracks + view.all.publishers
+            for (shown in view.scopes.flatMap { it.rows } + view.publishers + allRows) {
                 if (!expectedRows.has(shown.id)) continue
                 rowsSeen += shown.id
                 val expectedRow = expectedRows.getJSONObject(shown.id)

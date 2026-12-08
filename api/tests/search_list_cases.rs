@@ -5,7 +5,7 @@
 
 use musicindex_api::{
     RowTarget, ScopeState, SearchList, SearchListEffect, SearchListEvent, SearchListOptions,
-    SearchListRow, SearchListView, SearchScope,
+    SearchListRow, SearchListView, SearchScope, SearchSort,
 };
 use musicindex_publisher::row_text::SearchEntity;
 use musicindex_search::plan::PlanOptions;
@@ -33,6 +33,25 @@ fn scope(name: &str) -> SearchScope {
         .iter()
         .find(|(key, _)| *key == name)
         .map_or_else(|| panic!("unknown scope {name}"), |(_, scope)| *scope)
+}
+
+const SORTS: [(&str, SearchSort); 5] = [
+    ("relevance", SearchSort::Relevance),
+    ("a_to_z", SearchSort::AToZ),
+    ("z_to_a", SearchSort::ZToA),
+    ("newest", SearchSort::Newest),
+    ("oldest", SearchSort::Oldest),
+];
+
+fn sort_name(sort: SearchSort) -> &'static str {
+    SORTS
+        .iter()
+        .find(|(_, value)| *value == sort)
+        .map_or_else(|| panic!("unknown sort {sort:?}"), |(name, _)| *name)
+}
+
+fn ids(rows: &[SearchListRow]) -> Vec<String> {
+    rows.iter().map(|row| row.id.clone()).collect()
 }
 
 fn event(value: &Value) -> SearchListEvent {
@@ -68,6 +87,15 @@ fn event(value: &Value) -> SearchListEvent {
         "app_resumed" => SearchListEvent::AppResumed {
             now_ms: number(value, "now_ms"),
         },
+        "sort" => {
+            let name = value["sort"].as_str().expect("sort");
+            SearchListEvent::Sort {
+                sort: SORTS
+                    .iter()
+                    .find(|(key, _)| *key == name)
+                    .map_or_else(|| panic!("unknown sort {name}"), |(_, sort)| *sort),
+            }
+        }
         other => panic!("unknown event {other}"),
     }
 }
@@ -152,8 +180,22 @@ fn actual_view(view: &SearchListView) -> Value {
             }),
         );
     }
-    let publishers: Vec<_> = view.publishers.iter().map(|row| row.id.clone()).collect();
-    json!({ "scopes": scopes, "publishers": publishers })
+    let all_note = view
+        .all
+        .note
+        .as_ref()
+        .map(|note| json!({ "title": note.title, "text": note.text }));
+    json!({
+        "scopes": scopes,
+        "publishers": ids(&view.publishers),
+        "all": {
+            "releases": ids(&view.all.releases),
+            "tracks": ids(&view.all.tracks),
+            "publishers": ids(&view.all.publishers),
+            "note": all_note,
+        },
+        "sort": sort_name(view.sort),
+    })
 }
 
 /// The expected view of a step, with each default.
@@ -171,7 +213,17 @@ fn expected_view(step: &Value) -> Value {
         scopes.insert(key.to_owned(), scope);
     }
     let publishers = step.get("publishers").cloned().unwrap_or_else(|| json!([]));
-    json!({ "scopes": scopes, "publishers": publishers })
+    let mut all = json!({ "releases": [], "tracks": [], "publishers": [], "note": null });
+    let given = step.get("all").cloned().unwrap_or_else(|| json!({}));
+    for (name, value) in given.as_object().expect("all is an object") {
+        assert!(all.get(name).is_some(), "unknown all key {name}");
+        all[name] = value.clone();
+    }
+    let sort = step
+        .get("sort")
+        .cloned()
+        .unwrap_or_else(|| json!("relevance"));
+    json!({ "scopes": scopes, "publishers": publishers, "all": all, "sort": sort })
 }
 
 #[test]
@@ -223,7 +275,10 @@ fn search_list_cases() {
                 .scopes
                 .iter()
                 .flat_map(|scope| &scope.rows)
-                .chain(&view.publishers);
+                .chain(&view.publishers)
+                .chain(&view.all.releases)
+                .chain(&view.all.tracks)
+                .chain(&view.all.publishers);
             for shown_row in shown {
                 if let Some(expected_row) = expected_rows.and_then(|rows| rows.get(&shown_row.id)) {
                     rows_seen.push(shown_row.id.clone());

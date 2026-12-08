@@ -346,12 +346,13 @@ the Kotlin exception has a field `message`. `musicindex-wasm` does not export th
 `api/` holds the crate `musicindex-api` of musicindex ADR 0125 R-API-1. It is the client of
 the musicindex API in the view model form (R-VIEW-1). `SearchList` holds one search screen. The
 app gives an event to `SearchList::update` and does each effect that it gets: it sends a request
-or it starts a timer. `SearchList::view` gives the four scopes and their rows.
+or it starts a timer. `SearchList::view` gives the four scopes and their rows, the scope "All" and the sort. The event
+`Sort` sets the sort of the rows.
 
 The crate holds the route, the paging, the 429 pause, the join of equal requests and the list state. It has no
 network call, no clock and no timer (musicindex ADR 0121 R-IO-1). The case file is
 `api/cases/search-list-cases.json`. The choices of the crate are in
-[api task 001](docs/tasks/api-task-001.md). No app uses the crate at this time.
+[api task 001](docs/tasks/api-task-001.md) and [api task 002](docs/tasks/api-task-002.md). No app uses the crate at this time.
 
 The response types in `api/src/generated.rs` come from the stophammer OpenAPI document. The copy
 of the document is `api/openapi/openapi.json`, and the first line of `generated.rs` names its

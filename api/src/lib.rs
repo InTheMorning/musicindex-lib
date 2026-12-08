@@ -17,6 +17,7 @@ pub mod search_list;
 mod url;
 
 pub use search_list::{
-    RowTarget, ScopeState, SearchList, SearchListEffect, SearchListEvent, SearchListOptions,
-    SearchListRow, SearchListView, SearchScope, SearchScopeView,
+    ALL_ROW_LIMIT, RowTarget, ScopeState, SearchAllView, SearchList, SearchListEffect,
+    SearchListEvent, SearchListOptions, SearchListRow, SearchListView, SearchScope,
+    SearchScopeView, SearchSort,
 };

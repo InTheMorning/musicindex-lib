@@ -61,6 +61,45 @@ impl From<api::SearchScope> for SearchListScope {
     }
 }
 
+/// The sort of the rows of each scope.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum SearchListSort {
+    /// The sequence of the node.
+    Relevance,
+    /// The title from A to Z.
+    AToZ,
+    /// The title from Z to A.
+    ZToA,
+    /// The newest date first. A row with no date is last.
+    Newest,
+    /// The oldest date first. A row with no date is last.
+    Oldest,
+}
+
+impl From<SearchListSort> for api::SearchSort {
+    fn from(sort: SearchListSort) -> Self {
+        match sort {
+            SearchListSort::Relevance => Self::Relevance,
+            SearchListSort::AToZ => Self::AToZ,
+            SearchListSort::ZToA => Self::ZToA,
+            SearchListSort::Newest => Self::Newest,
+            SearchListSort::Oldest => Self::Oldest,
+        }
+    }
+}
+
+impl From<api::SearchSort> for SearchListSort {
+    fn from(sort: api::SearchSort) -> Self {
+        match sort {
+            api::SearchSort::Relevance => Self::Relevance,
+            api::SearchSort::AToZ => Self::AToZ,
+            api::SearchSort::ZToA => Self::ZToA,
+            api::SearchSort::Newest => Self::Newest,
+            api::SearchSort::Oldest => Self::Oldest,
+        }
+    }
+}
+
 /// An event that the app gives to [`SearchList::update`]. Each time is the
 /// milliseconds of one monotonic clock of the app.
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
@@ -87,6 +126,8 @@ pub enum SearchListEvent {
     AppPaused,
     /// The app came back from the background.
     AppResumed { now_ms: u64 },
+    /// The person selects `sort`. The sort stays for each later search.
+    Sort { sort: SearchListSort },
 }
 
 impl From<SearchListEvent> for api::SearchListEvent {
@@ -114,6 +155,7 @@ impl From<SearchListEvent> for api::SearchListEvent {
             SearchListEvent::Closed => Self::Closed,
             SearchListEvent::AppPaused => Self::AppPaused,
             SearchListEvent::AppResumed { now_ms } => Self::AppResumed { now_ms },
+            SearchListEvent::Sort { sort } => Self::Sort { sort: sort.into() },
         }
     }
 }
@@ -248,7 +290,7 @@ impl From<api::ScopeState> for SearchListScopeState {
 pub struct SearchListScopeView {
     /// The scope.
     pub scope: SearchListScope,
-    /// The rows in the sequence of the node.
+    /// The rows in the sort of the list.
     pub rows: Vec<SearchListRow>,
     /// The load state.
     pub state: SearchListScopeState,
@@ -260,6 +302,30 @@ pub struct SearchListScopeView {
     pub note: Option<SearchNote>,
 }
 
+/// The view of the scope "All": the first five rows of each group in the sort.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct SearchListAllView {
+    /// The first rows of the scope Releases.
+    pub releases: Vec<SearchListRow>,
+    /// The first rows of the scope Tracks.
+    pub tracks: Vec<SearchListRow>,
+    /// The first publisher rows, for the section "Artists and labels".
+    pub publishers: Vec<SearchListRow>,
+    /// The note of the text.
+    pub note: Option<SearchNote>,
+}
+
+impl From<api::SearchAllView> for SearchListAllView {
+    fn from(view: api::SearchAllView) -> Self {
+        Self {
+            releases: view.releases.into_iter().map(Into::into).collect(),
+            tracks: view.tracks.into_iter().map(Into::into).collect(),
+            publishers: view.publishers.into_iter().map(Into::into).collect(),
+            note: view.note.map(Into::into),
+        }
+    }
+}
+
 /// The view of the search list.
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct SearchListView {
@@ -267,6 +333,10 @@ pub struct SearchListView {
     pub scopes: Vec<SearchListScopeView>,
     /// Each publisher row in the sequence of the node.
     pub publishers: Vec<SearchListRow>,
+    /// The scope "All".
+    pub all: SearchListAllView,
+    /// The sort of the rows.
+    pub sort: SearchListSort,
 }
 
 impl From<api::SearchListView> for SearchListView {
@@ -285,6 +355,8 @@ impl From<api::SearchListView> for SearchListView {
                 })
                 .collect(),
             publishers: view.publishers.into_iter().map(Into::into).collect(),
+            all: view.all.into(),
+            sort: view.sort.into(),
         }
     }
 }
