@@ -482,10 +482,37 @@ pub struct RecentFeedRow {
     pub image_url: Option<String>,
     /// The release date in Unix seconds.
     pub release_date: Option<i64>,
-    /// The credit line, else the release artist.
+    /// The credit line, or `None` when the row has no credit line.
     pub subtitle: Option<String>,
     /// The credit line is a fallback.
     pub subtitle_is_fallback: bool,
+    /// The publisher feed that confirms the link of this feed, or `None`.
+    pub confirmed_publisher: Option<PublisherLink>,
+    /// The publisher feed that this feed names with no confirmation, or `None`.
+    pub unconfirmed_publisher: Option<PublisherLink>,
+}
+
+/// The binding form of `musicindex_api::PublisherLink`.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct PublisherLink {
+    /// The GUID of the publisher feed.
+    pub feed_guid: String,
+    /// The title of the publisher feed, or `None`.
+    pub title: Option<String>,
+    /// The role of the link, or `None`.
+    pub role: Option<String>,
+    /// The role agreement of the two feeds, or `None`.
+    pub role_agreement: Option<String>,
+}
+impl From<api::PublisherLink> for PublisherLink {
+    fn from(value: api::PublisherLink) -> Self {
+        Self {
+            feed_guid: value.feed_guid,
+            title: value.title,
+            role: value.role,
+            role_agreement: value.role_agreement,
+        }
+    }
 }
 impl From<api::RecentFeedRow> for RecentFeedRow {
     fn from(value: api::RecentFeedRow) -> Self {
@@ -497,6 +524,8 @@ impl From<api::RecentFeedRow> for RecentFeedRow {
             release_date: value.release_date,
             subtitle: value.subtitle,
             subtitle_is_fallback: value.subtitle_is_fallback,
+            confirmed_publisher: value.confirmed_publisher.map(PublisherLink::from),
+            unconfirmed_publisher: value.unconfirmed_publisher.map(PublisherLink::from),
         }
     }
 }

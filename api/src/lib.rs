@@ -32,7 +32,8 @@ pub use artist_names::{
 };
 pub use node_options::{NodeOptions, node_options, node_options_url};
 pub use recent_feeds::{
-    RecentFeedRow, RecentFeedsEvent, RecentFeedsList, RecentFeedsQuery, RecentFeedsView,
+    PublisherLink, RecentFeedRow, RecentFeedsEvent, RecentFeedsList, RecentFeedsQuery,
+    RecentFeedsView,
 };
 
 pub mod live_tab;

@@ -226,7 +226,13 @@ func recentView(_ view: RecentFeedsView) -> Object {
         "id": row.id, "feed_guid": row.feedGuid, "title": row.title,
         "image_url": nullable(row.imageUrl), "release_date": nullable(row.releaseDate),
         "subtitle": nullable(row.subtitle), "subtitle_is_fallback": row.subtitleIsFallback,
+        "confirmed_publisher": link(row.confirmedPublisher), "unconfirmed_publisher": link(row.unconfirmedPublisher),
     ] as Object }, "state": state(view.state), "has_more": view.hasMore, "can_load_more": view.canLoadMore]
+}
+func link(_ link: PublisherLink?) -> Any {
+    guard let link else { return null }
+    return ["feed_guid": link.feedGuid, "title": nullable(link.title), "role": nullable(link.role),
+            "role_agreement": nullable(link.roleAgreement)] as Object
 }
 func namesView(_ view: ArtistNamesView) -> Object {
     ["rows": view.rows.map { row in [

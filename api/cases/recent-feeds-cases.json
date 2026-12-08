@@ -217,7 +217,9 @@
                 "image_url": null,
                 "release_date": null,
                 "subtitle": "Unknown artist",
-                "subtitle_is_fallback": true
+                "subtitle_is_fallback": true,
+                "confirmed_publisher": null,
+                "unconfirmed_publisher": null
               }
             ],
             "state": "idle",
@@ -245,7 +247,9 @@
                 "image_url": null,
                 "release_date": null,
                 "subtitle": "Unknown artist",
-                "subtitle_is_fallback": true
+                "subtitle_is_fallback": true,
+                "confirmed_publisher": null,
+                "unconfirmed_publisher": null
               }
             ],
             "state": "loading",
@@ -306,7 +310,9 @@
                 "image_url": null,
                 "release_date": null,
                 "subtitle": "Unknown artist",
-                "subtitle_is_fallback": true
+                "subtitle_is_fallback": true,
+                "confirmed_publisher": null,
+                "unconfirmed_publisher": null
               },
               {
                 "id": "b",
@@ -315,7 +321,9 @@
                 "image_url": "https://img.example/b",
                 "release_date": 42,
                 "subtitle": "Artist",
-                "subtitle_is_fallback": false
+                "subtitle_is_fallback": false,
+                "confirmed_publisher": null,
+                "unconfirmed_publisher": null
               }
             ],
             "state": "idle",
@@ -338,7 +346,9 @@
                 "image_url": null,
                 "release_date": null,
                 "subtitle": "Unknown artist",
-                "subtitle_is_fallback": true
+                "subtitle_is_fallback": true,
+                "confirmed_publisher": null,
+                "unconfirmed_publisher": null
               },
               {
                 "id": "b",
@@ -347,7 +357,9 @@
                 "image_url": "https://img.example/b",
                 "release_date": 42,
                 "subtitle": "Artist",
-                "subtitle_is_fallback": false
+                "subtitle_is_fallback": false,
+                "confirmed_publisher": null,
+                "unconfirmed_publisher": null
               }
             ],
             "state": "idle",
@@ -369,7 +381,9 @@
                 "image_url": null,
                 "release_date": null,
                 "subtitle": "Unknown artist",
-                "subtitle_is_fallback": true
+                "subtitle_is_fallback": true,
+                "confirmed_publisher": null,
+                "unconfirmed_publisher": null
               },
               {
                 "id": "b",
@@ -378,7 +392,9 @@
                 "image_url": "https://img.example/b",
                 "release_date": 42,
                 "subtitle": "Artist",
-                "subtitle_is_fallback": false
+                "subtitle_is_fallback": false,
+                "confirmed_publisher": null,
+                "unconfirmed_publisher": null
               }
             ],
             "state": "idle",
@@ -968,7 +984,9 @@
                 "image_url": null,
                 "release_date": null,
                 "subtitle": "Unknown artist",
-                "subtitle_is_fallback": true
+                "subtitle_is_fallback": true,
+                "confirmed_publisher": null,
+                "unconfirmed_publisher": null
               },
               {
                 "id": "b",
@@ -977,7 +995,9 @@
                 "image_url": null,
                 "release_date": null,
                 "subtitle": null,
-                "subtitle_is_fallback": false
+                "subtitle_is_fallback": false,
+                "confirmed_publisher": null,
+                "unconfirmed_publisher": null
               },
               {
                 "id": "c",
@@ -986,7 +1006,9 @@
                 "image_url": null,
                 "release_date": null,
                 "subtitle": "Author",
-                "subtitle_is_fallback": false
+                "subtitle_is_fallback": false,
+                "confirmed_publisher": null,
+                "unconfirmed_publisher": null
               },
               {
                 "id": "d",
@@ -995,7 +1017,9 @@
                 "image_url": null,
                 "release_date": null,
                 "subtitle": null,
-                "subtitle_is_fallback": false
+                "subtitle_is_fallback": false,
+                "confirmed_publisher": null,
+                "unconfirmed_publisher": null
               }
             ],
             "state": "idle",
@@ -2407,7 +2431,9 @@
                 "image_url": null,
                 "release_date": null,
                 "subtitle": "Unknown artist",
-                "subtitle_is_fallback": true
+                "subtitle_is_fallback": true,
+                "confirmed_publisher": null,
+                "unconfirmed_publisher": null
               }
             ],
             "state": "idle",
@@ -2435,7 +2461,9 @@
                 "image_url": null,
                 "release_date": null,
                 "subtitle": "Unknown artist",
-                "subtitle_is_fallback": true
+                "subtitle_is_fallback": true,
+                "confirmed_publisher": null,
+                "unconfirmed_publisher": null
               }
             ],
             "state": "loading",
@@ -2462,7 +2490,9 @@
                 "image_url": null,
                 "release_date": null,
                 "subtitle": "Unknown artist",
-                "subtitle_is_fallback": true
+                "subtitle_is_fallback": true,
+                "confirmed_publisher": null,
+                "unconfirmed_publisher": null
               }
             ],
             "state": "failed:musicindex is not available",
@@ -2490,7 +2520,9 @@
                 "image_url": null,
                 "release_date": null,
                 "subtitle": "Unknown artist",
-                "subtitle_is_fallback": true
+                "subtitle_is_fallback": true,
+                "confirmed_publisher": null,
+                "unconfirmed_publisher": null
               }
             ],
             "state": "loading",
@@ -2543,7 +2575,9 @@
                 "image_url": null,
                 "release_date": null,
                 "subtitle": "Unknown artist",
-                "subtitle_is_fallback": true
+                "subtitle_is_fallback": true,
+                "confirmed_publisher": null,
+                "unconfirmed_publisher": null
               }
             ],
             "state": "paused:30000",
@@ -2572,7 +2606,9 @@
                 "image_url": null,
                 "release_date": null,
                 "subtitle": "Unknown artist",
-                "subtitle_is_fallback": true
+                "subtitle_is_fallback": true,
+                "confirmed_publisher": null,
+                "unconfirmed_publisher": null
               }
             ],
             "state": "loading",
@@ -2610,7 +2646,9 @@
                 "image_url": null,
                 "release_date": null,
                 "subtitle": "Unknown artist",
-                "subtitle_is_fallback": true
+                "subtitle_is_fallback": true,
+                "confirmed_publisher": null,
+                "unconfirmed_publisher": null
               }
             ],
             "state": "idle",
@@ -2632,7 +2670,9 @@
                 "image_url": null,
                 "release_date": null,
                 "subtitle": "Unknown artist",
-                "subtitle_is_fallback": true
+                "subtitle_is_fallback": true,
+                "confirmed_publisher": null,
+                "unconfirmed_publisher": null
               }
             ],
             "state": "idle",
@@ -2688,6 +2728,171 @@
           "effects": [],
           "view": {
             "rows": [],
+            "state": "idle",
+            "has_more": false,
+            "can_load_more": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Publisher links",
+      "owner": "musicindex ADR 0125 R-API-2",
+      "source": "Rainbrook a20ed59 PlaylistPublisherLink",
+      "note": "Row a has a confirmed link, row b has a confirmed link with no optional field, row c has an unconfirmed link, and row d has no link. An unconfirmed link has no role and no role agreement.",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "query": {}
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/recent"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [
+                {
+                  "feed_guid": "a",
+                  "title": "a",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/a",
+                  "updated_at": 0,
+                  "confirmed_publisher": {
+                    "feed_guid": "p1",
+                    "title": "Label One",
+                    "role": "label",
+                    "role_agreement": "both"
+                  }
+                },
+                {
+                  "feed_guid": "b",
+                  "title": "b",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/b",
+                  "updated_at": 0,
+                  "confirmed_publisher": {
+                    "feed_guid": "p2"
+                  }
+                },
+                {
+                  "feed_guid": "c",
+                  "title": "c",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/c",
+                  "updated_at": 0,
+                  "unconfirmed_publisher": {
+                    "feed_guid": "p3",
+                    "title": "Curator"
+                  }
+                },
+                {
+                  "feed_guid": "d",
+                  "title": "d",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/d",
+                  "updated_at": 0
+                }
+              ],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "rows": [
+              {
+                "id": "a",
+                "feed_guid": "a",
+                "title": "a",
+                "image_url": null,
+                "release_date": null,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true,
+                "confirmed_publisher": {
+                  "feed_guid": "p1",
+                  "title": "Label One",
+                  "role": "label",
+                  "role_agreement": "both"
+                },
+                "unconfirmed_publisher": null
+              },
+              {
+                "id": "b",
+                "feed_guid": "b",
+                "title": "b",
+                "image_url": null,
+                "release_date": null,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true,
+                "confirmed_publisher": {
+                  "feed_guid": "p2",
+                  "title": null,
+                  "role": null,
+                  "role_agreement": null
+                },
+                "unconfirmed_publisher": null
+              },
+              {
+                "id": "c",
+                "feed_guid": "c",
+                "title": "c",
+                "image_url": null,
+                "release_date": null,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true,
+                "confirmed_publisher": null,
+                "unconfirmed_publisher": {
+                  "feed_guid": "p3",
+                  "title": "Curator",
+                  "role": null,
+                  "role_agreement": null
+                }
+              },
+              {
+                "id": "d",
+                "feed_guid": "d",
+                "title": "d",
+                "image_url": null,
+                "release_date": null,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true,
+                "confirmed_publisher": null,
+                "unconfirmed_publisher": null
+              }
+            ],
             "state": "idle",
             "has_more": false,
             "can_load_more": false

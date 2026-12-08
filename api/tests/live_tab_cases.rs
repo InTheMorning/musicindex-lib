@@ -1,7 +1,9 @@
 //! Runs the Live tab cases through the Rust API.
 mod common;
 use common::{body, document, effect, state};
-use musicindex_api::{LiveTabEvent, LiveTabList, LiveTabRow, LiveTabSection, RecentFeedRow};
+use musicindex_api::{
+    LiveTabEvent, LiveTabList, LiveTabRow, LiveTabSection, PublisherLink, RecentFeedRow,
+};
 use serde_json::{Value, json};
 
 fn event(value: &Value) -> LiveTabEvent {
@@ -67,7 +69,12 @@ fn row(r: &LiveTabRow) -> Value {
 }
 fn release(r: &RecentFeedRow) -> Value {
     json!({"id":r.id,"feed_guid":r.feed_guid,"title":r.title,"image_url":r.image_url,
-        "release_date":r.release_date,"subtitle":r.subtitle,"subtitle_is_fallback":r.subtitle_is_fallback})
+        "release_date":r.release_date,"subtitle":r.subtitle,"subtitle_is_fallback":r.subtitle_is_fallback,
+        "confirmed_publisher":r.confirmed_publisher.as_ref().map(link),
+        "unconfirmed_publisher":r.unconfirmed_publisher.as_ref().map(link)})
+}
+fn link(link: &PublisherLink) -> Value {
+    json!({"feed_guid":link.feed_guid,"title":link.title,"role":link.role,"role_agreement":link.role_agreement})
 }
 #[test]
 fn cases() {

@@ -1,7 +1,7 @@
 //! Runs the recent-feeds cases through the Rust API.
 mod common;
 use common::{body, document, effect, state};
-use musicindex_api::{RecentFeedsEvent, RecentFeedsList, RecentFeedsQuery};
+use musicindex_api::{PublisherLink, RecentFeedsEvent, RecentFeedsList, RecentFeedsQuery};
 use serde_json::{Value, json};
 fn event(value: &Value) -> RecentFeedsEvent {
     match value["type"].as_str().expect("type") {
@@ -57,9 +57,14 @@ fn cases() {
             let rows: Vec<_> = view.rows.iter().map(|row| json!({
                 "id": row.id, "feed_guid": row.feed_guid, "title": row.title, "image_url": row.image_url,
                 "release_date": row.release_date, "subtitle": row.subtitle, "subtitle_is_fallback": row.subtitle_is_fallback,
+                "confirmed_publisher": row.confirmed_publisher.as_ref().map(link),
+                "unconfirmed_publisher": row.unconfirmed_publisher.as_ref().map(link),
             })).collect();
             let actual = json!({"rows": rows, "state": state(&view.state), "has_more": view.has_more, "can_load_more": view.can_load_more});
             assert_eq!(actual, step["view"], "{} step {index} view", case["name"]);
         }
     }
+}
+fn link(link: &PublisherLink) -> Value {
+    json!({"feed_guid": link.feed_guid, "title": link.title, "role": link.role, "role_agreement": link.role_agreement})
 }

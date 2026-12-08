@@ -14,7 +14,7 @@
 //! assert!(matches!(&effects[0], ListEffect::Send { request: 1, url }
 //!     if url == "https://node.example/v1/feeds/recent"));
 //! ```
-use crate::generated::RecentFeedsPage;
+use crate::generated::{ConfirmedPublisher, RecentFeedsPage, UnconfirmedPublisher};
 use crate::request::{PagedRequest, Requests, Response};
 use crate::url::url;
 use crate::{ListEffect, ListState, UNAVAILABLE_TEXT};
@@ -49,6 +49,43 @@ pub struct RecentFeedRow {
     pub subtitle: Option<String>,
     /// The credit line is a fallback.
     pub subtitle_is_fallback: bool,
+    /// The publisher feed that confirms the link of this feed, or `None`.
+    pub confirmed_publisher: Option<PublisherLink>,
+    /// The publisher feed that this feed names with no confirmation, or `None`.
+    pub unconfirmed_publisher: Option<PublisherLink>,
+}
+
+/// A link from a feed to a publisher feed (musicindex ADR 0125 R-API-2)
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct PublisherLink {
+    /// The GUID of the publisher feed.
+    pub feed_guid: String,
+    /// The title of the publisher feed, or `None`.
+    pub title: Option<String>,
+    /// The role of the link, or `None`.
+    pub role: Option<String>,
+    /// The role agreement of the two feeds, or `None`.
+    pub role_agreement: Option<String>,
+}
+impl From<ConfirmedPublisher> for PublisherLink {
+    fn from(value: ConfirmedPublisher) -> Self {
+        Self {
+            feed_guid: value.feed_guid,
+            title: value.title,
+            role: value.role,
+            role_agreement: value.role_agreement,
+        }
+    }
+}
+impl From<UnconfirmedPublisher> for PublisherLink {
+    fn from(value: UnconfirmedPublisher) -> Self {
+        Self {
+            feed_guid: value.feed_guid,
+            title: value.title,
+            role: None,
+            role_agreement: None,
+        }
+    }
 }
 
 /// An event for the recent feeds list
@@ -168,6 +205,8 @@ impl RecentFeedsQueryState {
                     release_date: item.release_date,
                     subtitle_is_fallback: credit.as_ref().is_some_and(|line| line.fallback),
                     subtitle: credit.map(|line| line.text),
+                    confirmed_publisher: item.confirmed_publisher.map(PublisherLink::from),
+                    unconfirmed_publisher: item.unconfirmed_publisher.map(PublisherLink::from),
                 });
             }
         }

@@ -221,8 +221,12 @@ private fun recentView(view: RecentFeedsView) = obj(
         "id" to row.id, "feed_guid" to row.feedGuid, "title" to row.title,
         "image_url" to row.imageUrl, "release_date" to row.releaseDate,
         "subtitle" to row.subtitle, "subtitle_is_fallback" to row.subtitleIsFallback,
+        "confirmed_publisher" to link(row.confirmedPublisher), "unconfirmed_publisher" to link(row.unconfirmedPublisher),
     ) }), "state" to state(view.state), "has_more" to view.hasMore, "can_load_more" to view.canLoadMore,
 )
+private fun link(link: PublisherLink?): Any? = link?.let {
+    obj("feed_guid" to it.feedGuid, "title" to it.title, "role" to it.role, "role_agreement" to it.roleAgreement)
+}
 private fun namesView(view: ArtistNamesView) = obj(
     "rows" to JSONArray(view.rows.map { row -> obj(
         "id" to row.id, "name" to row.name, "feed_guid" to row.feedGuid, "image_url" to row.imageUrl,
