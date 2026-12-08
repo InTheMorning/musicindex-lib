@@ -68,6 +68,10 @@ macro_rules! page {
 page!(SearchPage, crate::generated::SearchResponseItem);
 page!(RecentFeedsPage, crate::generated::FeedResponse);
 page!(ArtistNamesPage, crate::generated::ArtistNameRow);
+page!(
+    crate::generated::LiveItemsPage,
+    crate::generated::LiveItemListResponse
+);
 
 #[derive(Debug)]
 pub(crate) struct PagedRequest {
@@ -159,6 +163,9 @@ impl Default for Requests {
     }
 }
 impl Requests {
+    pub(crate) fn app_is_active(&self) -> bool {
+        !self.app_paused
+    }
     pub(crate) fn pause_app(&mut self) {
         self.app_paused = true;
     }

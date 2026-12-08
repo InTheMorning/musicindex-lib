@@ -11,7 +11,7 @@
 # stream/StreamCases.kt runs the five case files of stream/cases.
 # nwc/NwcCases.kt runs nwc/cases/nwc-cases.json.
 # feed/FeedCases.kt runs feed/cases/private-feed-cases.json.
-# api/ApiCases.kt runs the four case files in api/cases.
+# api/ApiCases.kt runs the five case files in api/cases.
 #
 # The script downloads the Kotlin compiler, JNA and org.json one time into
 # target/ffi-kotlin-tools, and examines the SHA-256 of each file. The CI job
@@ -92,4 +92,5 @@ run musicindex.ffi.kotlin.stream.StreamCasesKt stream/cases
 run musicindex.ffi.kotlin.nwc.NwcCasesKt nwc/cases/nwc-cases.json
 run musicindex.ffi.kotlin.feed.FeedCasesKt feed/cases/private-feed-cases.json
 run musicindex.ffi.kotlin.api.ApiCasesKt api/cases/search-list-cases.json \
-    api/cases/node-options-cases.json api/cases/recent-feeds-cases.json api/cases/artist-names-cases.json
+    api/cases/node-options-cases.json api/cases/recent-feeds-cases.json api/cases/artist-names-cases.json \
+    api/cases/live-tab-cases.json

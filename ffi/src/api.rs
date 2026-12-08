@@ -743,3 +743,221 @@ pub fn node_options_url(base_url: &str) -> String {
 pub fn node_options(status: u16, body: Vec<u8>) -> NodeOptions {
     api::node_options(status, &body).into()
 }
+
+/// A section of live items
+#[derive(Clone, Copy, Debug, Eq, PartialEq, uniffi::Enum)]
+pub enum LiveTabSection {
+    /// Items that are live now.
+    LiveNow,
+    /// Items that start soon.
+    StartingSoon,
+    /// Items that ended recently.
+    RecentlyLive,
+}
+
+/// One live item of the tab
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct LiveTabRow {
+    /// The live item GUID.
+    pub id: String,
+    /// The section of the row.
+    pub section: LiveTabSection,
+    /// The feed GUID.
+    pub feed_guid: String,
+    /// The item title.
+    pub title: String,
+    /// The feed title.
+    pub feed_title: Option<String>,
+    /// The feed image URL with a scheme.
+    pub image_url: Option<String>,
+    /// The scheduled start in Unix seconds.
+    pub scheduled_start: Option<i64>,
+    /// The scheduled end in Unix seconds.
+    pub scheduled_end: Option<i64>,
+    /// The enclosure URL with a scheme.
+    pub stream_url: Option<String>,
+    /// The live values in feed sequence.
+    pub live_values: Vec<crate::relay::LiveValueTag>,
+    /// `true` for a row of Live Now.
+    pub shows_live_dot: bool,
+    /// `true` when the row has a stream URL.
+    pub can_play: bool,
+}
+
+/// An event for the Live tab
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Enum)]
+pub enum LiveTabEvent {
+    /// Opens the tab with the current follows and the two app clocks.
+    Open {
+        feeds: Vec<String>,
+        artist_keys: Vec<String>,
+        now_ms: u64,
+        unix_secs: i64,
+    },
+    /// Changes the follows and gives the two app clocks.
+    Follows {
+        feeds: Vec<String>,
+        artist_keys: Vec<String>,
+        now_ms: u64,
+        unix_secs: i64,
+    },
+    /// The HTTP response of an open request.
+    Response {
+        request: u64,
+        status: u16,
+        retry_after: Option<String>,
+        body: Vec<u8>,
+        now_ms: u64,
+    },
+    /// The request gave no HTTP response.
+    NetworkFailed { request: u64 },
+    /// Gives the two app clocks.
+    Clock { now_ms: u64, unix_secs: i64 },
+    /// Closes the tab and stops its read.
+    Closed,
+    /// Stops new requests until the app resumes.
+    AppPaused,
+    /// Resumes requests and gives the two app clocks.
+    AppResumed { now_ms: u64, unix_secs: i64 },
+}
+
+/// The rows and state of the Live tab
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct LiveTabView {
+    /// Items that are live now.
+    pub live_now: Vec<LiveTabRow>,
+    /// Items with the earliest scheduled start first.
+    pub starting_soon: Vec<LiveTabRow>,
+    /// Items with the newest end first.
+    pub recently_live: Vec<LiveTabRow>,
+    /// The newest releases from followed artists.
+    pub new_releases: Vec<RecentFeedRow>,
+    /// The read state.
+    pub state: ListState,
+    /// The start time of the last completed read.
+    pub read_at_ms: Option<u64>,
+}
+
+impl From<api::LiveTabSection> for LiveTabSection {
+    fn from(value: api::LiveTabSection) -> Self {
+        match value {
+            api::LiveTabSection::LiveNow => Self::LiveNow,
+            api::LiveTabSection::StartingSoon => Self::StartingSoon,
+            api::LiveTabSection::RecentlyLive => Self::RecentlyLive,
+        }
+    }
+}
+impl From<LiveTabEvent> for api::LiveTabEvent {
+    fn from(value: LiveTabEvent) -> Self {
+        match value {
+            LiveTabEvent::Open {
+                feeds,
+                artist_keys,
+                now_ms,
+                unix_secs,
+            } => Self::Open {
+                feeds,
+                artist_keys,
+                now_ms,
+                unix_secs,
+            },
+            LiveTabEvent::Follows {
+                feeds,
+                artist_keys,
+                now_ms,
+                unix_secs,
+            } => Self::Follows {
+                feeds,
+                artist_keys,
+                now_ms,
+                unix_secs,
+            },
+            LiveTabEvent::Response {
+                request,
+                status,
+                retry_after,
+                body,
+                now_ms,
+            } => Self::Response {
+                request,
+                status,
+                retry_after,
+                body,
+                now_ms,
+            },
+            LiveTabEvent::NetworkFailed { request } => Self::NetworkFailed { request },
+            LiveTabEvent::Clock { now_ms, unix_secs } => Self::Clock { now_ms, unix_secs },
+            LiveTabEvent::Closed => Self::Closed,
+            LiveTabEvent::AppPaused => Self::AppPaused,
+            LiveTabEvent::AppResumed { now_ms, unix_secs } => {
+                Self::AppResumed { now_ms, unix_secs }
+            }
+        }
+    }
+}
+impl From<api::LiveTabRow> for LiveTabRow {
+    fn from(value: api::LiveTabRow) -> Self {
+        Self {
+            id: value.id,
+            section: value.section.into(),
+            feed_guid: value.feed_guid,
+            title: value.title,
+            feed_title: value.feed_title,
+            image_url: value.image_url,
+            scheduled_start: value.scheduled_start,
+            scheduled_end: value.scheduled_end,
+            stream_url: value.stream_url,
+            shows_live_dot: value.shows_live_dot,
+            can_play: value.can_play,
+            live_values: value
+                .live_values
+                .into_iter()
+                .map(|v| crate::relay::LiveValueTag {
+                    uri: v.uri,
+                    protocol: v.protocol,
+                })
+                .collect(),
+        }
+    }
+}
+impl From<api::LiveTabView> for LiveTabView {
+    fn from(value: api::LiveTabView) -> Self {
+        Self {
+            live_now: value.live_now.into_iter().map(Into::into).collect(),
+            starting_soon: value.starting_soon.into_iter().map(Into::into).collect(),
+            recently_live: value.recently_live.into_iter().map(Into::into).collect(),
+            new_releases: value.new_releases.into_iter().map(Into::into).collect(),
+            state: value.state.into(),
+            read_at_ms: value.read_at_ms,
+        }
+    }
+}
+/// The binding of the Live tab list
+#[derive(Debug, uniffi::Object)]
+pub struct LiveTabList {
+    list: Mutex<api::LiveTabList>,
+}
+#[uniffi::export]
+impl LiveTabList {
+    /// Makes a tab with no completed read
+    #[uniffi::constructor]
+    #[must_use]
+    pub fn new(base_url: &str) -> Self {
+        Self {
+            list: Mutex::new(api::LiveTabList::new(base_url)),
+        }
+    }
+    /// Applies one event and gives the effects for the app
+    pub fn update(&self, event: LiveTabEvent) -> Vec<ListEffect> {
+        crate::lock(&self.list)
+            .update(event.into())
+            .into_iter()
+            .map(Into::into)
+            .collect()
+    }
+    /// Gives the rows and state of the tab
+    #[must_use]
+    pub fn view(&self) -> LiveTabView {
+        crate::lock(&self.list).view().into()
+    }
+}

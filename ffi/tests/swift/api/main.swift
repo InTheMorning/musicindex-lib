@@ -124,7 +124,7 @@ func expectedView(_ step: Object) -> Object {
             "sort": step["sort"] ?? "relevance"]
 }
 
-precondition(CommandLine.arguments.count == 5, "Supply api/cases/search-list-cases.json")
+precondition(CommandLine.arguments.count == 6, "Give the five API case files.")
 var differences: [String] = []
 let data = try Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1]))
 let file = try JSONSerialization.jsonObject(with: data) as! Object
@@ -241,6 +241,7 @@ for path in CommandLine.arguments.dropFirst(2) {
     for c in cases {
         let recent = RecentFeedsList(baseUrl: base)
         let names = ArtistNamesList(baseUrl: base)
+        let live = LiveTabList(baseUrl: base)
         for (index, step) in (c["steps"] as! [Object]).enumerated() {
             let event = step["event"] as! Object
             let actual: Object
@@ -251,6 +252,9 @@ for path in CommandLine.arguments.dropFirst(2) {
             } else if path.contains("recent-feeds") {
                 effects = recent.update(event: recentEvent(event)).map(effect)
                 actual = recentView(recent.view())
+            } else if path.contains("live-tab") {
+                effects = live.update(event: liveEvent(event)).map(effect)
+                actual = liveView(live.view())
             } else {
                 effects = names.update(event: namesEvent(event)).map(effect)
                 actual = namesView(names.view())
@@ -261,4 +265,40 @@ for path in CommandLine.arguments.dropFirst(2) {
         }
     }
     print("Swift binding: \(cases.count) cases (\(count) steps) of \(path) pass.")
+}
+
+func liveEvent(_ value: Object) -> LiveTabEvent {
+    let now = (value["now_ms"] as? NSNumber)?.uint64Value ?? 0
+    let unix = (value["unix_secs"] as? NSNumber)?.int64Value ?? 0
+    switch text(value, "type") {
+    case "open": return .open(feeds: value["feeds"] as! [String], artistKeys: value["artist_keys"] as! [String], nowMs: now, unixSecs: unix)
+    case "follows": return .follows(feeds: value["feeds"] as! [String], artistKeys: value["artist_keys"] as! [String], nowMs: now, unixSecs: unix)
+    case "response": return .response(request: number(value, "request"), status: UInt16(number(value, "status")),
+        retryAfter: value["retry_after"] as? String, body: body(value), nowMs: now)
+    case "network_failed": return .networkFailed(request: number(value, "request"))
+    case "clock": return .clock(nowMs: now, unixSecs: unix)
+    case "app_resumed": return .appResumed(nowMs: now, unixSecs: unix)
+    case "app_paused": return .appPaused
+    case "closed": return .closed
+    default: fatalError("unknown event")
+    }
+}
+func liveRow(_ row: LiveTabRow) -> Object {
+    let section: String
+    switch row.section {
+    case .liveNow: section = "live_now"
+    case .startingSoon: section = "starting_soon"
+    case .recentlyLive: section = "recently_live"
+    }
+    return ["id": row.id, "section": section, "feed_guid": row.feedGuid, "title": row.title,
+        "feed_title": nullable(row.feedTitle), "image_url": nullable(row.imageUrl),
+        "scheduled_start": nullable(row.scheduledStart), "scheduled_end": nullable(row.scheduledEnd),
+        "stream_url": nullable(row.streamUrl), "shows_live_dot": row.showsLiveDot, "can_play": row.canPlay,
+        "live_values": row.liveValues.map { ["uri": $0.uri, "protocol": $0.protocol] as Object }]
+}
+func liveView(_ view: LiveTabView) -> Object {
+    let releases = recentView(RecentFeedsView(rows: view.newReleases, state: .idle, hasMore: false, canLoadMore: false))["rows"]!
+    return ["live_now": view.liveNow.map(liveRow), "starting_soon": view.startingSoon.map(liveRow),
+        "recently_live": view.recentlyLive.map(liveRow), "new_releases": releases,
+        "state": state(view.state), "read_at_ms": nullable(view.readAtMs.map { Int64($0) })]
 }

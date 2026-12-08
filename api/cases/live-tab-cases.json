@@ -1,0 +1,5906 @@
+{
+  "owner": "musicindex ADR 0125 R-VIEW-1",
+  "source": "Rainbrook a20ed59",
+  "base_url": "https://node.example/old?x=1#top",
+  "format": "Each step gives an event, effects and the complete view.",
+  "cases": [
+    {
+      "name": "No follows and the refresh time",
+      "owner": "musicindex ADR 0125 R-VIEW-1 and Rainbrook ADR 0037",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "feeds": [],
+            "artist_keys": [],
+            "now_ms": 100,
+            "unix_secs": 1000000
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 60100
+            }
+          ],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "idle",
+            "read_at_ms": 100
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 60099,
+            "unix_secs": 1000000
+          },
+          "effects": [],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "idle",
+            "read_at_ms": 100
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 60100,
+            "unix_secs": 1000000
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 120100
+            }
+          ],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "idle",
+            "read_at_ms": 60100
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "feeds": [],
+            "artist_keys": [],
+            "now_ms": 60200,
+            "unix_secs": 1000000
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 120100
+            }
+          ],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "idle",
+            "read_at_ms": 60100
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sections filter follows and remove equal IDs",
+      "owner": "musicindex ADR 0125 R-VIEW-1 and Rainbrook ADR 0037",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "feeds": [
+              "f"
+            ],
+            "artist_keys": [],
+            "now_ms": 100,
+            "unix_secs": 1000000
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/live-items?view=now"
+            },
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/live-items?view=upcoming"
+            },
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/live-items?view=all&status=ended"
+            }
+          ],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 110,
+            "body": {
+              "data": [
+                {
+                  "live_item_guid": "a",
+                  "feed_guid": "f",
+                  "title": "a",
+                  "status": "live",
+                  "confirming_relay": false,
+                  "in_now_view": true,
+                  "in_upcoming_view": false,
+                  "link_scheme_added": false,
+                  "alternate_enclosures": [],
+                  "live_values": []
+                },
+                {
+                  "live_item_guid": "a",
+                  "feed_guid": "f",
+                  "title": "ignored",
+                  "status": "live",
+                  "confirming_relay": false,
+                  "in_now_view": true,
+                  "in_upcoming_view": false,
+                  "link_scheme_added": false,
+                  "alternate_enclosures": [],
+                  "live_values": []
+                },
+                {
+                  "live_item_guid": "outside",
+                  "feed_guid": "other",
+                  "title": "outside",
+                  "status": "live",
+                  "confirming_relay": false,
+                  "in_now_view": true,
+                  "in_upcoming_view": false,
+                  "link_scheme_added": false,
+                  "alternate_enclosures": [],
+                  "live_values": []
+                }
+              ],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "live_now": [
+              {
+                "id": "a",
+                "section": "live_now",
+                "feed_guid": "f",
+                "title": "a",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": true,
+                "can_play": false
+              }
+            ],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "now_ms": 110,
+            "body": {
+              "data": [
+                {
+                  "live_item_guid": "b",
+                  "feed_guid": "f",
+                  "title": "b",
+                  "status": "live",
+                  "confirming_relay": false,
+                  "in_now_view": true,
+                  "in_upcoming_view": false,
+                  "link_scheme_added": false,
+                  "alternate_enclosures": [],
+                  "live_values": []
+                }
+              ],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "live_now": [
+              {
+                "id": "a",
+                "section": "live_now",
+                "feed_guid": "f",
+                "title": "a",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": true,
+                "can_play": false
+              }
+            ],
+            "starting_soon": [
+              {
+                "id": "b",
+                "section": "starting_soon",
+                "feed_guid": "f",
+                "title": "b",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": false,
+                "can_play": false
+              }
+            ],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "now_ms": 110,
+            "body": {
+              "data": [
+                {
+                  "live_item_guid": "c",
+                  "feed_guid": "f",
+                  "title": "c",
+                  "status": "live",
+                  "confirming_relay": false,
+                  "in_now_view": true,
+                  "in_upcoming_view": false,
+                  "link_scheme_added": false,
+                  "alternate_enclosures": [],
+                  "live_values": [],
+                  "scheduled_end": 999999
+                }
+              ],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 60100
+            }
+          ],
+          "view": {
+            "live_now": [
+              {
+                "id": "a",
+                "section": "live_now",
+                "feed_guid": "f",
+                "title": "a",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": true,
+                "can_play": false
+              }
+            ],
+            "starting_soon": [
+              {
+                "id": "b",
+                "section": "starting_soon",
+                "feed_guid": "f",
+                "title": "b",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": false,
+                "can_play": false
+              }
+            ],
+            "recently_live": [
+              {
+                "id": "c",
+                "section": "recently_live",
+                "feed_guid": "f",
+                "title": "c",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": 999999,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": false,
+                "can_play": false
+              }
+            ],
+            "new_releases": [],
+            "state": "idle",
+            "read_at_ms": 100
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stable sorts and the seven day edge",
+      "owner": "musicindex ADR 0125 R-VIEW-1 and Rainbrook ADR 0037",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "feeds": [
+              "f"
+            ],
+            "artist_keys": [],
+            "now_ms": 100,
+            "unix_secs": 1000000
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/live-items?view=now"
+            },
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/live-items?view=upcoming"
+            },
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/live-items?view=all&status=ended"
+            }
+          ],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 110,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "now_ms": 110,
+            "body": {
+              "data": [
+                {
+                  "live_item_guid": "late",
+                  "feed_guid": "f",
+                  "title": "late",
+                  "status": "live",
+                  "confirming_relay": false,
+                  "in_now_view": true,
+                  "in_upcoming_view": false,
+                  "link_scheme_added": false,
+                  "alternate_enclosures": [],
+                  "live_values": [],
+                  "scheduled_start": 30
+                },
+                {
+                  "live_item_guid": "tie1",
+                  "feed_guid": "f",
+                  "title": "tie1",
+                  "status": "live",
+                  "confirming_relay": false,
+                  "in_now_view": true,
+                  "in_upcoming_view": false,
+                  "link_scheme_added": false,
+                  "alternate_enclosures": [],
+                  "live_values": [],
+                  "scheduled_start": 10
+                },
+                {
+                  "live_item_guid": "none",
+                  "feed_guid": "f",
+                  "title": "none",
+                  "status": "live",
+                  "confirming_relay": false,
+                  "in_now_view": true,
+                  "in_upcoming_view": false,
+                  "link_scheme_added": false,
+                  "alternate_enclosures": [],
+                  "live_values": []
+                },
+                {
+                  "live_item_guid": "tie2",
+                  "feed_guid": "f",
+                  "title": "tie2",
+                  "status": "live",
+                  "confirming_relay": false,
+                  "in_now_view": true,
+                  "in_upcoming_view": false,
+                  "link_scheme_added": false,
+                  "alternate_enclosures": [],
+                  "live_values": [],
+                  "scheduled_start": 10
+                }
+              ],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "live_now": [],
+            "starting_soon": [
+              {
+                "id": "tie1",
+                "section": "starting_soon",
+                "feed_guid": "f",
+                "title": "tie1",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": 10,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": false,
+                "can_play": false
+              },
+              {
+                "id": "tie2",
+                "section": "starting_soon",
+                "feed_guid": "f",
+                "title": "tie2",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": 10,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": false,
+                "can_play": false
+              },
+              {
+                "id": "late",
+                "section": "starting_soon",
+                "feed_guid": "f",
+                "title": "late",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": 30,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": false,
+                "can_play": false
+              },
+              {
+                "id": "none",
+                "section": "starting_soon",
+                "feed_guid": "f",
+                "title": "none",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": false,
+                "can_play": false
+              }
+            ],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "now_ms": 110,
+            "body": {
+              "data": [
+                {
+                  "live_item_guid": "edge-in",
+                  "feed_guid": "f",
+                  "title": "edge-in",
+                  "status": "live",
+                  "confirming_relay": false,
+                  "in_now_view": true,
+                  "in_upcoming_view": false,
+                  "link_scheme_added": false,
+                  "alternate_enclosures": [],
+                  "live_values": [],
+                  "scheduled_end": 395201
+                },
+                {
+                  "live_item_guid": "edge-out",
+                  "feed_guid": "f",
+                  "title": "edge-out",
+                  "status": "live",
+                  "confirming_relay": false,
+                  "in_now_view": true,
+                  "in_upcoming_view": false,
+                  "link_scheme_added": false,
+                  "alternate_enclosures": [],
+                  "live_values": [],
+                  "scheduled_end": 395200
+                },
+                {
+                  "live_item_guid": "none",
+                  "feed_guid": "f",
+                  "title": "none",
+                  "status": "live",
+                  "confirming_relay": false,
+                  "in_now_view": true,
+                  "in_upcoming_view": false,
+                  "link_scheme_added": false,
+                  "alternate_enclosures": [],
+                  "live_values": []
+                },
+                {
+                  "live_item_guid": "tie1",
+                  "feed_guid": "f",
+                  "title": "tie1",
+                  "status": "live",
+                  "confirming_relay": false,
+                  "in_now_view": true,
+                  "in_upcoming_view": false,
+                  "link_scheme_added": false,
+                  "alternate_enclosures": [],
+                  "live_values": [],
+                  "scheduled_end": 999999
+                },
+                {
+                  "live_item_guid": "tie2",
+                  "feed_guid": "f",
+                  "title": "tie2",
+                  "status": "live",
+                  "confirming_relay": false,
+                  "in_now_view": true,
+                  "in_upcoming_view": false,
+                  "link_scheme_added": false,
+                  "alternate_enclosures": [],
+                  "live_values": [],
+                  "scheduled_start": 999999
+                }
+              ],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 60100
+            }
+          ],
+          "view": {
+            "live_now": [],
+            "starting_soon": [
+              {
+                "id": "tie1",
+                "section": "starting_soon",
+                "feed_guid": "f",
+                "title": "tie1",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": 10,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": false,
+                "can_play": false
+              },
+              {
+                "id": "tie2",
+                "section": "starting_soon",
+                "feed_guid": "f",
+                "title": "tie2",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": 10,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": false,
+                "can_play": false
+              },
+              {
+                "id": "late",
+                "section": "starting_soon",
+                "feed_guid": "f",
+                "title": "late",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": 30,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": false,
+                "can_play": false
+              },
+              {
+                "id": "none",
+                "section": "starting_soon",
+                "feed_guid": "f",
+                "title": "none",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": false,
+                "can_play": false
+              }
+            ],
+            "recently_live": [
+              {
+                "id": "tie1",
+                "section": "recently_live",
+                "feed_guid": "f",
+                "title": "tie1",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": 999999,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": false,
+                "can_play": false
+              },
+              {
+                "id": "tie2",
+                "section": "recently_live",
+                "feed_guid": "f",
+                "title": "tie2",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": 999999,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": false,
+                "can_play": false
+              },
+              {
+                "id": "edge-in",
+                "section": "recently_live",
+                "feed_guid": "f",
+                "title": "edge-in",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": 395201,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": false,
+                "can_play": false
+              }
+            ],
+            "new_releases": [],
+            "state": "idle",
+            "read_at_ms": 100
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ten pages and no early section rows",
+      "owner": "musicindex ADR 0125 R-VIEW-1 and Rainbrook ADR 0037",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "feeds": [
+              "f"
+            ],
+            "artist_keys": [],
+            "now_ms": 100,
+            "unix_secs": 1000000
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/live-items?view=now"
+            },
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/live-items?view=upcoming"
+            },
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/live-items?view=all&status=ended"
+            }
+          ],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "now_ms": 110,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "now_ms": 110,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 110,
+            "body": {
+              "data": [
+                {
+                  "live_item_guid": "0",
+                  "feed_guid": "f",
+                  "title": "0",
+                  "status": "live",
+                  "confirming_relay": false,
+                  "in_now_view": true,
+                  "in_upcoming_view": false,
+                  "link_scheme_added": false,
+                  "alternate_enclosures": [],
+                  "live_values": []
+                }
+              ],
+              "pagination": {
+                "has_more": true,
+                "cursor": "next /",
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 4,
+              "url": "https://node.example/v1/live-items?view=now&cursor=next%20%2F"
+            }
+          ],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 4,
+            "status": 200,
+            "now_ms": 110,
+            "body": {
+              "data": [
+                {
+                  "live_item_guid": "1",
+                  "feed_guid": "f",
+                  "title": "1",
+                  "status": "live",
+                  "confirming_relay": false,
+                  "in_now_view": true,
+                  "in_upcoming_view": false,
+                  "link_scheme_added": false,
+                  "alternate_enclosures": [],
+                  "live_values": []
+                }
+              ],
+              "pagination": {
+                "has_more": true,
+                "cursor": "next /",
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 5,
+              "url": "https://node.example/v1/live-items?view=now&cursor=next%20%2F"
+            }
+          ],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 5,
+            "status": 200,
+            "now_ms": 110,
+            "body": {
+              "data": [
+                {
+                  "live_item_guid": "2",
+                  "feed_guid": "f",
+                  "title": "2",
+                  "status": "live",
+                  "confirming_relay": false,
+                  "in_now_view": true,
+                  "in_upcoming_view": false,
+                  "link_scheme_added": false,
+                  "alternate_enclosures": [],
+                  "live_values": []
+                }
+              ],
+              "pagination": {
+                "has_more": true,
+                "cursor": "next /",
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 6,
+              "url": "https://node.example/v1/live-items?view=now&cursor=next%20%2F"
+            }
+          ],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 6,
+            "status": 200,
+            "now_ms": 110,
+            "body": {
+              "data": [
+                {
+                  "live_item_guid": "3",
+                  "feed_guid": "f",
+                  "title": "3",
+                  "status": "live",
+                  "confirming_relay": false,
+                  "in_now_view": true,
+                  "in_upcoming_view": false,
+                  "link_scheme_added": false,
+                  "alternate_enclosures": [],
+                  "live_values": []
+                }
+              ],
+              "pagination": {
+                "has_more": true,
+                "cursor": "next /",
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 7,
+              "url": "https://node.example/v1/live-items?view=now&cursor=next%20%2F"
+            }
+          ],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 7,
+            "status": 200,
+            "now_ms": 110,
+            "body": {
+              "data": [
+                {
+                  "live_item_guid": "4",
+                  "feed_guid": "f",
+                  "title": "4",
+                  "status": "live",
+                  "confirming_relay": false,
+                  "in_now_view": true,
+                  "in_upcoming_view": false,
+                  "link_scheme_added": false,
+                  "alternate_enclosures": [],
+                  "live_values": []
+                }
+              ],
+              "pagination": {
+                "has_more": true,
+                "cursor": "next /",
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 8,
+              "url": "https://node.example/v1/live-items?view=now&cursor=next%20%2F"
+            }
+          ],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 8,
+            "status": 200,
+            "now_ms": 110,
+            "body": {
+              "data": [
+                {
+                  "live_item_guid": "5",
+                  "feed_guid": "f",
+                  "title": "5",
+                  "status": "live",
+                  "confirming_relay": false,
+                  "in_now_view": true,
+                  "in_upcoming_view": false,
+                  "link_scheme_added": false,
+                  "alternate_enclosures": [],
+                  "live_values": []
+                }
+              ],
+              "pagination": {
+                "has_more": true,
+                "cursor": "next /",
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 9,
+              "url": "https://node.example/v1/live-items?view=now&cursor=next%20%2F"
+            }
+          ],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 9,
+            "status": 200,
+            "now_ms": 110,
+            "body": {
+              "data": [
+                {
+                  "live_item_guid": "6",
+                  "feed_guid": "f",
+                  "title": "6",
+                  "status": "live",
+                  "confirming_relay": false,
+                  "in_now_view": true,
+                  "in_upcoming_view": false,
+                  "link_scheme_added": false,
+                  "alternate_enclosures": [],
+                  "live_values": []
+                }
+              ],
+              "pagination": {
+                "has_more": true,
+                "cursor": "next /",
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 10,
+              "url": "https://node.example/v1/live-items?view=now&cursor=next%20%2F"
+            }
+          ],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 10,
+            "status": 200,
+            "now_ms": 110,
+            "body": {
+              "data": [
+                {
+                  "live_item_guid": "7",
+                  "feed_guid": "f",
+                  "title": "7",
+                  "status": "live",
+                  "confirming_relay": false,
+                  "in_now_view": true,
+                  "in_upcoming_view": false,
+                  "link_scheme_added": false,
+                  "alternate_enclosures": [],
+                  "live_values": []
+                }
+              ],
+              "pagination": {
+                "has_more": true,
+                "cursor": "next /",
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 11,
+              "url": "https://node.example/v1/live-items?view=now&cursor=next%20%2F"
+            }
+          ],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 11,
+            "status": 200,
+            "now_ms": 110,
+            "body": {
+              "data": [
+                {
+                  "live_item_guid": "8",
+                  "feed_guid": "f",
+                  "title": "8",
+                  "status": "live",
+                  "confirming_relay": false,
+                  "in_now_view": true,
+                  "in_upcoming_view": false,
+                  "link_scheme_added": false,
+                  "alternate_enclosures": [],
+                  "live_values": []
+                }
+              ],
+              "pagination": {
+                "has_more": true,
+                "cursor": "next /",
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 12,
+              "url": "https://node.example/v1/live-items?view=now&cursor=next%20%2F"
+            }
+          ],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 12,
+            "status": 200,
+            "now_ms": 110,
+            "body": {
+              "data": [
+                {
+                  "live_item_guid": "9",
+                  "feed_guid": "f",
+                  "title": "9",
+                  "status": "live",
+                  "confirming_relay": false,
+                  "in_now_view": true,
+                  "in_upcoming_view": false,
+                  "link_scheme_added": false,
+                  "alternate_enclosures": [],
+                  "live_values": []
+                }
+              ],
+              "pagination": {
+                "has_more": true,
+                "cursor": "next /",
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 60100
+            }
+          ],
+          "view": {
+            "live_now": [
+              {
+                "id": "0",
+                "section": "live_now",
+                "feed_guid": "f",
+                "title": "0",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": true,
+                "can_play": false
+              },
+              {
+                "id": "1",
+                "section": "live_now",
+                "feed_guid": "f",
+                "title": "1",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": true,
+                "can_play": false
+              },
+              {
+                "id": "2",
+                "section": "live_now",
+                "feed_guid": "f",
+                "title": "2",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": true,
+                "can_play": false
+              },
+              {
+                "id": "3",
+                "section": "live_now",
+                "feed_guid": "f",
+                "title": "3",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": true,
+                "can_play": false
+              },
+              {
+                "id": "4",
+                "section": "live_now",
+                "feed_guid": "f",
+                "title": "4",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": true,
+                "can_play": false
+              },
+              {
+                "id": "5",
+                "section": "live_now",
+                "feed_guid": "f",
+                "title": "5",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": true,
+                "can_play": false
+              },
+              {
+                "id": "6",
+                "section": "live_now",
+                "feed_guid": "f",
+                "title": "6",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": true,
+                "can_play": false
+              },
+              {
+                "id": "7",
+                "section": "live_now",
+                "feed_guid": "f",
+                "title": "7",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": true,
+                "can_play": false
+              },
+              {
+                "id": "8",
+                "section": "live_now",
+                "feed_guid": "f",
+                "title": "8",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": true,
+                "can_play": false
+              },
+              {
+                "id": "9",
+                "section": "live_now",
+                "feed_guid": "f",
+                "title": "9",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": true,
+                "can_play": false
+              }
+            ],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "idle",
+            "read_at_ms": 100
+          }
+        }
+      ]
+    },
+    {
+      "name": "Failure keeps the earlier section after a partial page",
+      "owner": "musicindex ADR 0125 R-VIEW-1 and Rainbrook ADR 0037",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "feeds": [
+              "f"
+            ],
+            "artist_keys": [],
+            "now_ms": 100,
+            "unix_secs": 1000000
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/live-items?view=now"
+            },
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/live-items?view=upcoming"
+            },
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/live-items?view=all&status=ended"
+            }
+          ],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 110,
+            "body": {
+              "data": [
+                {
+                  "live_item_guid": "a",
+                  "feed_guid": "f",
+                  "title": "a",
+                  "status": "live",
+                  "confirming_relay": false,
+                  "in_now_view": true,
+                  "in_upcoming_view": false,
+                  "link_scheme_added": false,
+                  "alternate_enclosures": [],
+                  "live_values": []
+                }
+              ],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "live_now": [
+              {
+                "id": "a",
+                "section": "live_now",
+                "feed_guid": "f",
+                "title": "a",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": true,
+                "can_play": false
+              }
+            ],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "now_ms": 110,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "live_now": [
+              {
+                "id": "a",
+                "section": "live_now",
+                "feed_guid": "f",
+                "title": "a",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": true,
+                "can_play": false
+              }
+            ],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "now_ms": 110,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 60100
+            }
+          ],
+          "view": {
+            "live_now": [
+              {
+                "id": "a",
+                "section": "live_now",
+                "feed_guid": "f",
+                "title": "a",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": true,
+                "can_play": false
+              }
+            ],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "idle",
+            "read_at_ms": 100
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 60099,
+            "unix_secs": 1000000
+          },
+          "effects": [],
+          "view": {
+            "live_now": [
+              {
+                "id": "a",
+                "section": "live_now",
+                "feed_guid": "f",
+                "title": "a",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": true,
+                "can_play": false
+              }
+            ],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "idle",
+            "read_at_ms": 100
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 60100,
+            "unix_secs": 1000000
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 4,
+              "url": "https://node.example/v1/live-items?view=now"
+            },
+            {
+              "type": "send",
+              "request": 5,
+              "url": "https://node.example/v1/live-items?view=upcoming"
+            },
+            {
+              "type": "send",
+              "request": 6,
+              "url": "https://node.example/v1/live-items?view=all&status=ended"
+            }
+          ],
+          "view": {
+            "live_now": [
+              {
+                "id": "a",
+                "section": "live_now",
+                "feed_guid": "f",
+                "title": "a",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": true,
+                "can_play": false
+              }
+            ],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": 100
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 4,
+            "status": 200,
+            "now_ms": 60110,
+            "body": {
+              "data": [
+                {
+                  "live_item_guid": "new",
+                  "feed_guid": "f",
+                  "title": "new",
+                  "status": "live",
+                  "confirming_relay": false,
+                  "in_now_view": true,
+                  "in_upcoming_view": false,
+                  "link_scheme_added": false,
+                  "alternate_enclosures": [],
+                  "live_values": []
+                }
+              ],
+              "pagination": {
+                "has_more": true,
+                "cursor": "x",
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 7,
+              "url": "https://node.example/v1/live-items?view=now&cursor=x"
+            }
+          ],
+          "view": {
+            "live_now": [
+              {
+                "id": "a",
+                "section": "live_now",
+                "feed_guid": "f",
+                "title": "a",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": true,
+                "can_play": false
+              }
+            ],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": 100
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 7,
+            "status": 500,
+            "now_ms": 60120,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "live_now": [
+              {
+                "id": "a",
+                "section": "live_now",
+                "feed_guid": "f",
+                "title": "a",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": true,
+                "can_play": false
+              }
+            ],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": 100
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 5,
+            "status": 200,
+            "now_ms": 60120,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "live_now": [
+              {
+                "id": "a",
+                "section": "live_now",
+                "feed_guid": "f",
+                "title": "a",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": true,
+                "can_play": false
+              }
+            ],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": 100
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 6,
+            "status": 200,
+            "now_ms": 60120,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 120100
+            }
+          ],
+          "view": {
+            "live_now": [
+              {
+                "id": "a",
+                "section": "live_now",
+                "feed_guid": "f",
+                "title": "a",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": true,
+                "can_play": false
+              }
+            ],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "failed:musicindex is not available",
+            "read_at_ms": 60100
+          }
+        }
+      ]
+    },
+    {
+      "name": "Artist merge sequence dates limit and private keys",
+      "owner": "musicindex ADR 0125 R-VIEW-1 and Rainbrook ADR 0037",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "feeds": [],
+            "artist_keys": [
+              "name:É & /",
+              "private:hidden",
+              "name:second"
+            ],
+            "now_ms": 100,
+            "unix_secs": 1000000
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/recent?artist_key=name%3A%C3%89%20%26%20%2F"
+            },
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/feeds/recent?artist_key=name%3Asecond"
+            }
+          ],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 110,
+            "body": {
+              "data": [
+                {
+                  "feed_guid": "dup",
+                  "title": "dup",
+                  "release_date": 10,
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/dup",
+                  "updated_at": 0
+                },
+                {
+                  "feed_guid": "r0",
+                  "title": "r0",
+                  "release_date": 0,
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/r0",
+                  "updated_at": 0
+                },
+                {
+                  "feed_guid": "r1",
+                  "title": "r1",
+                  "release_date": 1,
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/r1",
+                  "updated_at": 0
+                },
+                {
+                  "feed_guid": "r2",
+                  "title": "r2",
+                  "release_date": 2,
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/r2",
+                  "updated_at": 0
+                },
+                {
+                  "feed_guid": "r3",
+                  "title": "r3",
+                  "release_date": 3,
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/r3",
+                  "updated_at": 0
+                },
+                {
+                  "feed_guid": "r4",
+                  "title": "r4",
+                  "release_date": 4,
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/r4",
+                  "updated_at": 0
+                },
+                {
+                  "feed_guid": "r5",
+                  "title": "r5",
+                  "release_date": 5,
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/r5",
+                  "updated_at": 0
+                },
+                {
+                  "feed_guid": "r6",
+                  "title": "r6",
+                  "release_date": 6,
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/r6",
+                  "updated_at": 0
+                },
+                {
+                  "feed_guid": "r7",
+                  "title": "r7",
+                  "release_date": 7,
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/r7",
+                  "updated_at": 0
+                },
+                {
+                  "feed_guid": "r8",
+                  "title": "r8",
+                  "release_date": 8,
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/r8",
+                  "updated_at": 0
+                },
+                {
+                  "feed_guid": "r9",
+                  "title": "r9",
+                  "release_date": 9,
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/r9",
+                  "updated_at": 0
+                },
+                {
+                  "feed_guid": "r10",
+                  "title": "r10",
+                  "release_date": 10,
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/r10",
+                  "updated_at": 0
+                },
+                {
+                  "feed_guid": "r11",
+                  "title": "r11",
+                  "release_date": 11,
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/r11",
+                  "updated_at": 0
+                },
+                {
+                  "feed_guid": "r12",
+                  "title": "r12",
+                  "release_date": 12,
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/r12",
+                  "updated_at": 0
+                },
+                {
+                  "feed_guid": "r13",
+                  "title": "r13",
+                  "release_date": 13,
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/r13",
+                  "updated_at": 0
+                },
+                {
+                  "feed_guid": "r14",
+                  "title": "r14",
+                  "release_date": 14,
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/r14",
+                  "updated_at": 0
+                },
+                {
+                  "feed_guid": "r15",
+                  "title": "r15",
+                  "release_date": 15,
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/r15",
+                  "updated_at": 0
+                },
+                {
+                  "feed_guid": "r16",
+                  "title": "r16",
+                  "release_date": 16,
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/r16",
+                  "updated_at": 0
+                },
+                {
+                  "feed_guid": "r17",
+                  "title": "r17",
+                  "release_date": 17,
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/r17",
+                  "updated_at": 0
+                },
+                {
+                  "feed_guid": "r18",
+                  "title": "r18",
+                  "release_date": 18,
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/r18",
+                  "updated_at": 0
+                },
+                {
+                  "feed_guid": "r19",
+                  "title": "r19",
+                  "release_date": 19,
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/r19",
+                  "updated_at": 0
+                },
+                {
+                  "feed_guid": "r20",
+                  "title": "r20",
+                  "release_date": 20,
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/r20",
+                  "updated_at": 0
+                },
+                {
+                  "feed_guid": "r21",
+                  "title": "r21",
+                  "release_date": 21,
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/r21",
+                  "updated_at": 0
+                },
+                {
+                  "feed_guid": "undated",
+                  "title": "undated",
+                  "release_date": null,
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/undated",
+                  "updated_at": 0
+                }
+              ],
+              "pagination": {
+                "has_more": true,
+                "cursor": "unused",
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "now_ms": 110,
+            "body": {
+              "data": [
+                {
+                  "feed_guid": "dup",
+                  "title": "changed",
+                  "release_date": 999,
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/dup",
+                  "updated_at": 0
+                },
+                {
+                  "feed_guid": "latest",
+                  "title": "latest",
+                  "release_date": 100,
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/latest",
+                  "updated_at": 0
+                }
+              ],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 60100
+            }
+          ],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [
+              {
+                "id": "latest",
+                "feed_guid": "latest",
+                "title": "latest",
+                "image_url": null,
+                "release_date": 100,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r21",
+                "feed_guid": "r21",
+                "title": "r21",
+                "image_url": null,
+                "release_date": 21,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r20",
+                "feed_guid": "r20",
+                "title": "r20",
+                "image_url": null,
+                "release_date": 20,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r19",
+                "feed_guid": "r19",
+                "title": "r19",
+                "image_url": null,
+                "release_date": 19,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r18",
+                "feed_guid": "r18",
+                "title": "r18",
+                "image_url": null,
+                "release_date": 18,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r17",
+                "feed_guid": "r17",
+                "title": "r17",
+                "image_url": null,
+                "release_date": 17,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r16",
+                "feed_guid": "r16",
+                "title": "r16",
+                "image_url": null,
+                "release_date": 16,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r15",
+                "feed_guid": "r15",
+                "title": "r15",
+                "image_url": null,
+                "release_date": 15,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r14",
+                "feed_guid": "r14",
+                "title": "r14",
+                "image_url": null,
+                "release_date": 14,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r13",
+                "feed_guid": "r13",
+                "title": "r13",
+                "image_url": null,
+                "release_date": 13,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r12",
+                "feed_guid": "r12",
+                "title": "r12",
+                "image_url": null,
+                "release_date": 12,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r11",
+                "feed_guid": "r11",
+                "title": "r11",
+                "image_url": null,
+                "release_date": 11,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "dup",
+                "feed_guid": "dup",
+                "title": "dup",
+                "image_url": null,
+                "release_date": 10,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r10",
+                "feed_guid": "r10",
+                "title": "r10",
+                "image_url": null,
+                "release_date": 10,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r9",
+                "feed_guid": "r9",
+                "title": "r9",
+                "image_url": null,
+                "release_date": 9,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r8",
+                "feed_guid": "r8",
+                "title": "r8",
+                "image_url": null,
+                "release_date": 8,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r7",
+                "feed_guid": "r7",
+                "title": "r7",
+                "image_url": null,
+                "release_date": 7,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r6",
+                "feed_guid": "r6",
+                "title": "r6",
+                "image_url": null,
+                "release_date": 6,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r5",
+                "feed_guid": "r5",
+                "title": "r5",
+                "image_url": null,
+                "release_date": 5,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r4",
+                "feed_guid": "r4",
+                "title": "r4",
+                "image_url": null,
+                "release_date": 4,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              }
+            ],
+            "state": "idle",
+            "read_at_ms": 100
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 60100,
+            "unix_secs": 1000000
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/feeds/recent?artist_key=name%3A%C3%89%20%26%20%2F"
+            },
+            {
+              "type": "send",
+              "request": 4,
+              "url": "https://node.example/v1/feeds/recent?artist_key=name%3Asecond"
+            }
+          ],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [
+              {
+                "id": "latest",
+                "feed_guid": "latest",
+                "title": "latest",
+                "image_url": null,
+                "release_date": 100,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r21",
+                "feed_guid": "r21",
+                "title": "r21",
+                "image_url": null,
+                "release_date": 21,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r20",
+                "feed_guid": "r20",
+                "title": "r20",
+                "image_url": null,
+                "release_date": 20,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r19",
+                "feed_guid": "r19",
+                "title": "r19",
+                "image_url": null,
+                "release_date": 19,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r18",
+                "feed_guid": "r18",
+                "title": "r18",
+                "image_url": null,
+                "release_date": 18,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r17",
+                "feed_guid": "r17",
+                "title": "r17",
+                "image_url": null,
+                "release_date": 17,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r16",
+                "feed_guid": "r16",
+                "title": "r16",
+                "image_url": null,
+                "release_date": 16,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r15",
+                "feed_guid": "r15",
+                "title": "r15",
+                "image_url": null,
+                "release_date": 15,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r14",
+                "feed_guid": "r14",
+                "title": "r14",
+                "image_url": null,
+                "release_date": 14,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r13",
+                "feed_guid": "r13",
+                "title": "r13",
+                "image_url": null,
+                "release_date": 13,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r12",
+                "feed_guid": "r12",
+                "title": "r12",
+                "image_url": null,
+                "release_date": 12,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r11",
+                "feed_guid": "r11",
+                "title": "r11",
+                "image_url": null,
+                "release_date": 11,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "dup",
+                "feed_guid": "dup",
+                "title": "dup",
+                "image_url": null,
+                "release_date": 10,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r10",
+                "feed_guid": "r10",
+                "title": "r10",
+                "image_url": null,
+                "release_date": 10,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r9",
+                "feed_guid": "r9",
+                "title": "r9",
+                "image_url": null,
+                "release_date": 9,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r8",
+                "feed_guid": "r8",
+                "title": "r8",
+                "image_url": null,
+                "release_date": 8,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r7",
+                "feed_guid": "r7",
+                "title": "r7",
+                "image_url": null,
+                "release_date": 7,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r6",
+                "feed_guid": "r6",
+                "title": "r6",
+                "image_url": null,
+                "release_date": 6,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r5",
+                "feed_guid": "r5",
+                "title": "r5",
+                "image_url": null,
+                "release_date": 5,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r4",
+                "feed_guid": "r4",
+                "title": "r4",
+                "image_url": null,
+                "release_date": 4,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              }
+            ],
+            "state": "loading",
+            "read_at_ms": 100
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "now_ms": 60110,
+            "body": {
+              "data": [
+                {
+                  "feed_guid": "replacement",
+                  "title": "replacement",
+                  "release_date": 900,
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/replacement",
+                  "updated_at": 0
+                }
+              ],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [
+              {
+                "id": "latest",
+                "feed_guid": "latest",
+                "title": "latest",
+                "image_url": null,
+                "release_date": 100,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r21",
+                "feed_guid": "r21",
+                "title": "r21",
+                "image_url": null,
+                "release_date": 21,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r20",
+                "feed_guid": "r20",
+                "title": "r20",
+                "image_url": null,
+                "release_date": 20,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r19",
+                "feed_guid": "r19",
+                "title": "r19",
+                "image_url": null,
+                "release_date": 19,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r18",
+                "feed_guid": "r18",
+                "title": "r18",
+                "image_url": null,
+                "release_date": 18,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r17",
+                "feed_guid": "r17",
+                "title": "r17",
+                "image_url": null,
+                "release_date": 17,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r16",
+                "feed_guid": "r16",
+                "title": "r16",
+                "image_url": null,
+                "release_date": 16,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r15",
+                "feed_guid": "r15",
+                "title": "r15",
+                "image_url": null,
+                "release_date": 15,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r14",
+                "feed_guid": "r14",
+                "title": "r14",
+                "image_url": null,
+                "release_date": 14,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r13",
+                "feed_guid": "r13",
+                "title": "r13",
+                "image_url": null,
+                "release_date": 13,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r12",
+                "feed_guid": "r12",
+                "title": "r12",
+                "image_url": null,
+                "release_date": 12,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r11",
+                "feed_guid": "r11",
+                "title": "r11",
+                "image_url": null,
+                "release_date": 11,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "dup",
+                "feed_guid": "dup",
+                "title": "dup",
+                "image_url": null,
+                "release_date": 10,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r10",
+                "feed_guid": "r10",
+                "title": "r10",
+                "image_url": null,
+                "release_date": 10,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r9",
+                "feed_guid": "r9",
+                "title": "r9",
+                "image_url": null,
+                "release_date": 9,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r8",
+                "feed_guid": "r8",
+                "title": "r8",
+                "image_url": null,
+                "release_date": 8,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r7",
+                "feed_guid": "r7",
+                "title": "r7",
+                "image_url": null,
+                "release_date": 7,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r6",
+                "feed_guid": "r6",
+                "title": "r6",
+                "image_url": null,
+                "release_date": 6,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r5",
+                "feed_guid": "r5",
+                "title": "r5",
+                "image_url": null,
+                "release_date": 5,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r4",
+                "feed_guid": "r4",
+                "title": "r4",
+                "image_url": null,
+                "release_date": 4,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              }
+            ],
+            "state": "loading",
+            "read_at_ms": 100
+          }
+        },
+        {
+          "event": {
+            "type": "network_failed",
+            "request": 4
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 120100
+            }
+          ],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [
+              {
+                "id": "latest",
+                "feed_guid": "latest",
+                "title": "latest",
+                "image_url": null,
+                "release_date": 100,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r21",
+                "feed_guid": "r21",
+                "title": "r21",
+                "image_url": null,
+                "release_date": 21,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r20",
+                "feed_guid": "r20",
+                "title": "r20",
+                "image_url": null,
+                "release_date": 20,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r19",
+                "feed_guid": "r19",
+                "title": "r19",
+                "image_url": null,
+                "release_date": 19,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r18",
+                "feed_guid": "r18",
+                "title": "r18",
+                "image_url": null,
+                "release_date": 18,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r17",
+                "feed_guid": "r17",
+                "title": "r17",
+                "image_url": null,
+                "release_date": 17,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r16",
+                "feed_guid": "r16",
+                "title": "r16",
+                "image_url": null,
+                "release_date": 16,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r15",
+                "feed_guid": "r15",
+                "title": "r15",
+                "image_url": null,
+                "release_date": 15,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r14",
+                "feed_guid": "r14",
+                "title": "r14",
+                "image_url": null,
+                "release_date": 14,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r13",
+                "feed_guid": "r13",
+                "title": "r13",
+                "image_url": null,
+                "release_date": 13,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r12",
+                "feed_guid": "r12",
+                "title": "r12",
+                "image_url": null,
+                "release_date": 12,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r11",
+                "feed_guid": "r11",
+                "title": "r11",
+                "image_url": null,
+                "release_date": 11,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "dup",
+                "feed_guid": "dup",
+                "title": "dup",
+                "image_url": null,
+                "release_date": 10,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r10",
+                "feed_guid": "r10",
+                "title": "r10",
+                "image_url": null,
+                "release_date": 10,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r9",
+                "feed_guid": "r9",
+                "title": "r9",
+                "image_url": null,
+                "release_date": 9,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r8",
+                "feed_guid": "r8",
+                "title": "r8",
+                "image_url": null,
+                "release_date": 8,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r7",
+                "feed_guid": "r7",
+                "title": "r7",
+                "image_url": null,
+                "release_date": 7,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r6",
+                "feed_guid": "r6",
+                "title": "r6",
+                "image_url": null,
+                "release_date": 6,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r5",
+                "feed_guid": "r5",
+                "title": "r5",
+                "image_url": null,
+                "release_date": 5,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "r4",
+                "feed_guid": "r4",
+                "title": "r4",
+                "image_url": null,
+                "release_date": 4,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              }
+            ],
+            "state": "failed:musicindex is not available",
+            "read_at_ms": 60100
+          }
+        }
+      ]
+    },
+    {
+      "name": "Artist duplicates keep the first row before sorting",
+      "owner": "musicindex ADR 0125 R-VIEW-1 and Rainbrook ADR 0037",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "feeds": [],
+            "artist_keys": [
+              "a",
+              "b"
+            ],
+            "now_ms": 100,
+            "unix_secs": 1000000
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/recent?artist_key=a"
+            },
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/feeds/recent?artist_key=b"
+            }
+          ],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "now_ms": 110,
+            "body": {
+              "data": [
+                {
+                  "feed_guid": "dup",
+                  "title": "dup",
+                  "release_date": 999,
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/dup",
+                  "updated_at": 0
+                },
+                {
+                  "feed_guid": "equal-b",
+                  "title": "equal-b",
+                  "release_date": 10,
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/equal-b",
+                  "updated_at": 0
+                }
+              ],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 110,
+            "body": {
+              "data": [
+                {
+                  "feed_guid": "dup",
+                  "title": "dup",
+                  "release_date": 10,
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/dup",
+                  "updated_at": 0
+                },
+                {
+                  "feed_guid": "equal-a",
+                  "title": "equal-a",
+                  "release_date": 10,
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/equal-a",
+                  "updated_at": 0
+                },
+                {
+                  "feed_guid": "none",
+                  "title": "none",
+                  "release_date": null,
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/none",
+                  "updated_at": 0
+                }
+              ],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 60100
+            }
+          ],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [
+              {
+                "id": "dup",
+                "feed_guid": "dup",
+                "title": "dup",
+                "image_url": null,
+                "release_date": 10,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "equal-a",
+                "feed_guid": "equal-a",
+                "title": "equal-a",
+                "image_url": null,
+                "release_date": 10,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "equal-b",
+                "feed_guid": "equal-b",
+                "title": "equal-b",
+                "image_url": null,
+                "release_date": 10,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "none",
+                "feed_guid": "none",
+                "title": "none",
+                "image_url": null,
+                "release_date": null,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              }
+            ],
+            "state": "idle",
+            "read_at_ms": 100
+          }
+        }
+      ]
+    },
+    {
+      "name": "Private artist keys give no request",
+      "owner": "musicindex ADR 0125 R-VIEW-1 and Rainbrook ADR 0037",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "feeds": [],
+            "artist_keys": [
+              "private:key"
+            ],
+            "now_ms": 100,
+            "unix_secs": 1000000
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 60100
+            }
+          ],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "idle",
+            "read_at_ms": 100
+          }
+        }
+      ]
+    },
+    {
+      "name": "Follows change during a read and filter rows at once",
+      "owner": "musicindex ADR 0125 R-VIEW-1 and Rainbrook ADR 0037",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "feeds": [
+              "f"
+            ],
+            "artist_keys": [],
+            "now_ms": 100,
+            "unix_secs": 1000000
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/live-items?view=now"
+            },
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/live-items?view=upcoming"
+            },
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/live-items?view=all&status=ended"
+            }
+          ],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 110,
+            "body": {
+              "data": [
+                {
+                  "live_item_guid": "a",
+                  "feed_guid": "f",
+                  "title": "a",
+                  "status": "live",
+                  "confirming_relay": false,
+                  "in_now_view": true,
+                  "in_upcoming_view": false,
+                  "link_scheme_added": false,
+                  "alternate_enclosures": [],
+                  "live_values": []
+                }
+              ],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "live_now": [
+              {
+                "id": "a",
+                "section": "live_now",
+                "feed_guid": "f",
+                "title": "a",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": true,
+                "can_play": false
+              }
+            ],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "follows",
+            "feeds": [
+              "g"
+            ],
+            "artist_keys": [],
+            "now_ms": 120,
+            "unix_secs": 1000000
+          },
+          "effects": [],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "follows",
+            "feeds": [
+              "h"
+            ],
+            "artist_keys": [],
+            "now_ms": 130,
+            "unix_secs": 1000000
+          },
+          "effects": [],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "now_ms": 110,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "now_ms": 140,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 60100
+            },
+            {
+              "type": "send",
+              "request": 4,
+              "url": "https://node.example/v1/live-items?view=now"
+            },
+            {
+              "type": "send",
+              "request": 5,
+              "url": "https://node.example/v1/live-items?view=upcoming"
+            },
+            {
+              "type": "send",
+              "request": 6,
+              "url": "https://node.example/v1/live-items?view=all&status=ended"
+            }
+          ],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": 100
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 4,
+            "status": 200,
+            "now_ms": 150,
+            "body": {
+              "data": [
+                {
+                  "live_item_guid": "h",
+                  "feed_guid": "h",
+                  "title": "h",
+                  "status": "live",
+                  "confirming_relay": false,
+                  "in_now_view": true,
+                  "in_upcoming_view": false,
+                  "link_scheme_added": false,
+                  "alternate_enclosures": [],
+                  "live_values": []
+                }
+              ],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "live_now": [
+              {
+                "id": "h",
+                "section": "live_now",
+                "feed_guid": "h",
+                "title": "h",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": true,
+                "can_play": false
+              }
+            ],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": 100
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 5,
+            "status": 200,
+            "now_ms": 150,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "live_now": [
+              {
+                "id": "h",
+                "section": "live_now",
+                "feed_guid": "h",
+                "title": "h",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": true,
+                "can_play": false
+              }
+            ],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": 100
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 6,
+            "status": 200,
+            "now_ms": 150,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 60140
+            }
+          ],
+          "view": {
+            "live_now": [
+              {
+                "id": "h",
+                "section": "live_now",
+                "feed_guid": "h",
+                "title": "h",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": true,
+                "can_play": false
+              }
+            ],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "idle",
+            "read_at_ms": 140
+          }
+        }
+      ]
+    },
+    {
+      "name": "Closed keeps rows and ignores late responses",
+      "owner": "musicindex ADR 0125 R-VIEW-1 and Rainbrook ADR 0037",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "feeds": [
+              "f"
+            ],
+            "artist_keys": [],
+            "now_ms": 100,
+            "unix_secs": 1000000
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/live-items?view=now"
+            },
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/live-items?view=upcoming"
+            },
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/live-items?view=all&status=ended"
+            }
+          ],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 110,
+            "body": {
+              "data": [
+                {
+                  "live_item_guid": "a",
+                  "feed_guid": "f",
+                  "title": "a",
+                  "status": "live",
+                  "confirming_relay": false,
+                  "in_now_view": true,
+                  "in_upcoming_view": false,
+                  "link_scheme_added": false,
+                  "alternate_enclosures": [],
+                  "live_values": []
+                }
+              ],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "live_now": [
+              {
+                "id": "a",
+                "section": "live_now",
+                "feed_guid": "f",
+                "title": "a",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": true,
+                "can_play": false
+              }
+            ],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "now_ms": 110,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "live_now": [
+              {
+                "id": "a",
+                "section": "live_now",
+                "feed_guid": "f",
+                "title": "a",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": true,
+                "can_play": false
+              }
+            ],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "now_ms": 110,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 60100
+            }
+          ],
+          "view": {
+            "live_now": [
+              {
+                "id": "a",
+                "section": "live_now",
+                "feed_guid": "f",
+                "title": "a",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": true,
+                "can_play": false
+              }
+            ],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "idle",
+            "read_at_ms": 100
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 60100,
+            "unix_secs": 1000000
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 4,
+              "url": "https://node.example/v1/live-items?view=now"
+            },
+            {
+              "type": "send",
+              "request": 5,
+              "url": "https://node.example/v1/live-items?view=upcoming"
+            },
+            {
+              "type": "send",
+              "request": 6,
+              "url": "https://node.example/v1/live-items?view=all&status=ended"
+            }
+          ],
+          "view": {
+            "live_now": [
+              {
+                "id": "a",
+                "section": "live_now",
+                "feed_guid": "f",
+                "title": "a",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": true,
+                "can_play": false
+              }
+            ],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": 100
+          }
+        },
+        {
+          "event": {
+            "type": "closed"
+          },
+          "effects": [],
+          "view": {
+            "live_now": [
+              {
+                "id": "a",
+                "section": "live_now",
+                "feed_guid": "f",
+                "title": "a",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": true,
+                "can_play": false
+              }
+            ],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "idle",
+            "read_at_ms": 100
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 4,
+            "status": 200,
+            "now_ms": 60120,
+            "body": {
+              "data": [
+                {
+                  "live_item_guid": "late",
+                  "feed_guid": "f",
+                  "title": "late",
+                  "status": "live",
+                  "confirming_relay": false,
+                  "in_now_view": true,
+                  "in_upcoming_view": false,
+                  "link_scheme_added": false,
+                  "alternate_enclosures": [],
+                  "live_values": []
+                }
+              ],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "live_now": [
+              {
+                "id": "a",
+                "section": "live_now",
+                "feed_guid": "f",
+                "title": "a",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": true,
+                "can_play": false
+              }
+            ],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "idle",
+            "read_at_ms": 100
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "feeds": [
+              "f"
+            ],
+            "artist_keys": [],
+            "now_ms": 60130,
+            "unix_secs": 1000000
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 7,
+              "url": "https://node.example/v1/live-items?view=now"
+            },
+            {
+              "type": "send",
+              "request": 8,
+              "url": "https://node.example/v1/live-items?view=upcoming"
+            },
+            {
+              "type": "send",
+              "request": 9,
+              "url": "https://node.example/v1/live-items?view=all&status=ended"
+            }
+          ],
+          "view": {
+            "live_now": [
+              {
+                "id": "a",
+                "section": "live_now",
+                "feed_guid": "f",
+                "title": "a",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": true,
+                "can_play": false
+              }
+            ],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": 100
+          }
+        }
+      ]
+    },
+    {
+      "name": "Open restores the refresh wake before the due time",
+      "owner": "musicindex ADR 0125 R-VIEW-1 and Rainbrook ADR 0037",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "feeds": [],
+            "artist_keys": [],
+            "now_ms": 100,
+            "unix_secs": 1000000
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 60100
+            }
+          ],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "idle",
+            "read_at_ms": 100
+          }
+        },
+        {
+          "event": {
+            "type": "closed"
+          },
+          "effects": [],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "idle",
+            "read_at_ms": 100
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "feeds": [],
+            "artist_keys": [],
+            "now_ms": 200,
+            "unix_secs": 1000000
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 60100
+            }
+          ],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "idle",
+            "read_at_ms": 100
+          }
+        }
+      ]
+    },
+    {
+      "name": "App pause accepts responses and waits to send the next page",
+      "owner": "musicindex ADR 0125 R-VIEW-1 and Rainbrook ADR 0037",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "feeds": [
+              "f"
+            ],
+            "artist_keys": [],
+            "now_ms": 100,
+            "unix_secs": 1000000
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/live-items?view=now"
+            },
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/live-items?view=upcoming"
+            },
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/live-items?view=all&status=ended"
+            }
+          ],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "app_paused"
+          },
+          "effects": [],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 110,
+            "body": {
+              "data": [
+                {
+                  "live_item_guid": "a",
+                  "feed_guid": "f",
+                  "title": "a",
+                  "status": "live",
+                  "confirming_relay": false,
+                  "in_now_view": true,
+                  "in_upcoming_view": false,
+                  "link_scheme_added": false,
+                  "alternate_enclosures": [],
+                  "live_values": []
+                }
+              ],
+              "pagination": {
+                "has_more": true,
+                "cursor": "next",
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "now_ms": 110,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "now_ms": 110,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 70000,
+            "unix_secs": 1000000
+          },
+          "effects": [],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "app_resumed",
+            "now_ms": 70010,
+            "unix_secs": 1000000
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 4,
+              "url": "https://node.example/v1/live-items?view=now&cursor=next"
+            }
+          ],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 4,
+            "status": 200,
+            "now_ms": 70020,
+            "body": {
+              "data": [
+                {
+                  "live_item_guid": "b",
+                  "feed_guid": "f",
+                  "title": "b",
+                  "status": "live",
+                  "confirming_relay": false,
+                  "in_now_view": true,
+                  "in_upcoming_view": false,
+                  "link_scheme_added": false,
+                  "alternate_enclosures": [],
+                  "live_values": []
+                }
+              ],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 60100
+            }
+          ],
+          "view": {
+            "live_now": [
+              {
+                "id": "a",
+                "section": "live_now",
+                "feed_guid": "f",
+                "title": "a",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": true,
+                "can_play": false
+              },
+              {
+                "id": "b",
+                "section": "live_now",
+                "feed_guid": "f",
+                "title": "b",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": true,
+                "can_play": false
+              }
+            ],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "idle",
+            "read_at_ms": 100
+          }
+        }
+      ]
+    },
+    {
+      "name": "App pause before open defers the read",
+      "owner": "musicindex ADR 0125 R-VIEW-1 and Rainbrook ADR 0037",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "app_paused"
+          },
+          "effects": [],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "idle",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "feeds": [
+              "f"
+            ],
+            "artist_keys": [],
+            "now_ms": 100,
+            "unix_secs": 1000000
+          },
+          "effects": [],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "app_resumed",
+            "now_ms": 200,
+            "unix_secs": 1000000
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/live-items?view=now"
+            },
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/live-items?view=upcoming"
+            },
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/live-items?view=all&status=ended"
+            }
+          ],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "Shared 429 pause and app resume",
+      "owner": "musicindex ADR 0125 R-VIEW-1 and Rainbrook ADR 0037",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "feeds": [
+              "f"
+            ],
+            "artist_keys": [
+              "artist"
+            ],
+            "now_ms": 100,
+            "unix_secs": 1000000
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/live-items?view=now"
+            },
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/live-items?view=upcoming"
+            },
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/live-items?view=all&status=ended"
+            },
+            {
+              "type": "send",
+              "request": 4,
+              "url": "https://node.example/v1/feeds/recent?artist_key=artist"
+            }
+          ],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 429,
+            "now_ms": 200,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            },
+            "retry_after": "2"
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 2200
+            }
+          ],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "paused:2200",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "now_ms": 210,
+            "body": {
+              "data": [
+                {
+                  "live_item_guid": "soon",
+                  "feed_guid": "f",
+                  "title": "soon",
+                  "status": "live",
+                  "confirming_relay": false,
+                  "in_now_view": true,
+                  "in_upcoming_view": false,
+                  "link_scheme_added": false,
+                  "alternate_enclosures": [],
+                  "live_values": []
+                }
+              ],
+              "pagination": {
+                "has_more": true,
+                "cursor": "x",
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "paused:2200",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "now_ms": 210,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "paused:2200",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 4,
+            "status": 200,
+            "now_ms": 210,
+            "body": {
+              "data": [
+                {
+                  "feed_guid": "release",
+                  "title": "release",
+                  "release_date": 3,
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/release",
+                  "updated_at": 0
+                }
+              ],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "paused:2200",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 2199,
+            "unix_secs": 1000000
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 2200
+            }
+          ],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "paused:2200",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "app_paused"
+          },
+          "effects": [],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "paused:2200",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 2200,
+            "unix_secs": 1000000
+          },
+          "effects": [],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "app_resumed",
+            "now_ms": 2300,
+            "unix_secs": 1000000
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 5,
+              "url": "https://node.example/v1/live-items?view=now"
+            },
+            {
+              "type": "send",
+              "request": 6,
+              "url": "https://node.example/v1/live-items?view=upcoming&cursor=x"
+            }
+          ],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 5,
+            "status": 200,
+            "now_ms": 2310,
+            "body": {
+              "data": [
+                {
+                  "live_item_guid": "a",
+                  "feed_guid": "f",
+                  "title": "a",
+                  "status": "live",
+                  "confirming_relay": false,
+                  "in_now_view": true,
+                  "in_upcoming_view": false,
+                  "link_scheme_added": false,
+                  "alternate_enclosures": [],
+                  "live_values": []
+                }
+              ],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "live_now": [
+              {
+                "id": "a",
+                "section": "live_now",
+                "feed_guid": "f",
+                "title": "a",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": true,
+                "can_play": false
+              }
+            ],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 6,
+            "status": 200,
+            "now_ms": 2320,
+            "body": {
+              "data": [
+                {
+                  "live_item_guid": "later",
+                  "feed_guid": "f",
+                  "title": "later",
+                  "status": "live",
+                  "confirming_relay": false,
+                  "in_now_view": true,
+                  "in_upcoming_view": false,
+                  "link_scheme_added": false,
+                  "alternate_enclosures": [],
+                  "live_values": []
+                }
+              ],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 60100
+            }
+          ],
+          "view": {
+            "live_now": [
+              {
+                "id": "a",
+                "section": "live_now",
+                "feed_guid": "f",
+                "title": "a",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": true,
+                "can_play": false
+              }
+            ],
+            "starting_soon": [
+              {
+                "id": "soon",
+                "section": "starting_soon",
+                "feed_guid": "f",
+                "title": "soon",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": false,
+                "can_play": false
+              },
+              {
+                "id": "later",
+                "section": "starting_soon",
+                "feed_guid": "f",
+                "title": "later",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": false,
+                "can_play": false
+              }
+            ],
+            "recently_live": [],
+            "new_releases": [
+              {
+                "id": "release",
+                "feed_guid": "release",
+                "title": "release",
+                "image_url": null,
+                "release_date": 3,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              }
+            ],
+            "state": "idle",
+            "read_at_ms": 100
+          }
+        }
+      ]
+    },
+    {
+      "name": "Closed and reopened during a 429 pause restores its wake",
+      "owner": "musicindex ADR 0125 R-VIEW-1 and Rainbrook ADR 0037",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "feeds": [
+              "f"
+            ],
+            "artist_keys": [],
+            "now_ms": 100,
+            "unix_secs": 1000000
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/live-items?view=now"
+            },
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/live-items?view=upcoming"
+            },
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/live-items?view=all&status=ended"
+            }
+          ],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 429,
+            "now_ms": 200,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            },
+            "retry_after": "2"
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 2200
+            }
+          ],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "paused:2200",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "closed"
+          },
+          "effects": [],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "idle",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "feeds": [
+              "f"
+            ],
+            "artist_keys": [],
+            "now_ms": 300,
+            "unix_secs": 1000000
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 2200
+            }
+          ],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "paused:2200",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "now_ms": 400,
+            "body": {
+              "data": [
+                {
+                  "live_item_guid": "old",
+                  "feed_guid": "f",
+                  "title": "old",
+                  "status": "live",
+                  "confirming_relay": false,
+                  "in_now_view": true,
+                  "in_upcoming_view": false,
+                  "link_scheme_added": false,
+                  "alternate_enclosures": [],
+                  "live_values": []
+                }
+              ],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "paused:2200",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 2200,
+            "unix_secs": 1000000
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 4,
+              "url": "https://node.example/v1/live-items?view=now"
+            },
+            {
+              "type": "send",
+              "request": 5,
+              "url": "https://node.example/v1/live-items?view=upcoming"
+            },
+            {
+              "type": "send",
+              "request": 6,
+              "url": "https://node.example/v1/live-items?view=all&status=ended"
+            }
+          ],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 4,
+            "status": 200,
+            "now_ms": 2210,
+            "body": {
+              "data": [
+                {
+                  "live_item_guid": "a",
+                  "feed_guid": "f",
+                  "title": "a",
+                  "status": "live",
+                  "confirming_relay": false,
+                  "in_now_view": true,
+                  "in_upcoming_view": false,
+                  "link_scheme_added": false,
+                  "alternate_enclosures": [],
+                  "live_values": []
+                }
+              ],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "live_now": [
+              {
+                "id": "a",
+                "section": "live_now",
+                "feed_guid": "f",
+                "title": "a",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": true,
+                "can_play": false
+              }
+            ],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 5,
+            "status": 200,
+            "now_ms": 2210,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "live_now": [
+              {
+                "id": "a",
+                "section": "live_now",
+                "feed_guid": "f",
+                "title": "a",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": true,
+                "can_play": false
+              }
+            ],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 6,
+            "status": 200,
+            "now_ms": 2210,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 60300
+            }
+          ],
+          "view": {
+            "live_now": [
+              {
+                "id": "a",
+                "section": "live_now",
+                "feed_guid": "f",
+                "title": "a",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": true,
+                "can_play": false
+              }
+            ],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "idle",
+            "read_at_ms": 300
+          }
+        }
+      ]
+    },
+    {
+      "name": "Row fields and RFC scheme characters",
+      "owner": "musicindex ADR 0125 R-VIEW-1 and Rainbrook ADR 0037",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "feeds": [
+              "f"
+            ],
+            "artist_keys": [],
+            "now_ms": 100,
+            "unix_secs": 1000000
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/live-items?view=now"
+            },
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/live-items?view=upcoming"
+            },
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/live-items?view=all&status=ended"
+            }
+          ],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 110,
+            "body": {
+              "data": [
+                {
+                  "live_item_guid": "full",
+                  "feed_guid": "f",
+                  "title": "full",
+                  "status": "live",
+                  "confirming_relay": false,
+                  "in_now_view": true,
+                  "in_upcoming_view": false,
+                  "link_scheme_added": false,
+                  "alternate_enclosures": [],
+                  "live_values": [
+                    {
+                      "uri": "node",
+                      "protocol": null
+                    },
+                    {
+                      "uri": "https://relay",
+                      "protocol": "musicindex"
+                    }
+                  ],
+                  "feed_title": "Feed",
+                  "feed_image_url": "custom+v1-2.3:image",
+                  "enclosure_url": "a:stream"
+                },
+                {
+                  "live_item_guid": "digit",
+                  "feed_guid": "f",
+                  "title": "digit",
+                  "status": "live",
+                  "confirming_relay": false,
+                  "in_now_view": true,
+                  "in_upcoming_view": false,
+                  "link_scheme_added": false,
+                  "alternate_enclosures": [],
+                  "live_values": [],
+                  "feed_image_url": "1bad:x",
+                  "enclosure_url": "relative"
+                },
+                {
+                  "live_item_guid": "space",
+                  "feed_guid": "f",
+                  "title": "space",
+                  "status": "live",
+                  "confirming_relay": false,
+                  "in_now_view": true,
+                  "in_upcoming_view": false,
+                  "link_scheme_added": false,
+                  "alternate_enclosures": [],
+                  "live_values": [],
+                  "feed_image_url": "bad scheme:x",
+                  "enclosure_url": ":empty"
+                },
+                {
+                  "live_item_guid": "unicode",
+                  "feed_guid": "f",
+                  "title": "unicode",
+                  "status": "live",
+                  "confirming_relay": false,
+                  "in_now_view": true,
+                  "in_upcoming_view": false,
+                  "link_scheme_added": false,
+                  "alternate_enclosures": [],
+                  "live_values": [],
+                  "feed_image_url": "é:x",
+                  "enclosure_url": "/path:x"
+                }
+              ],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "live_now": [
+              {
+                "id": "full",
+                "section": "live_now",
+                "feed_guid": "f",
+                "title": "full",
+                "feed_title": "Feed",
+                "image_url": "custom+v1-2.3:image",
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": "a:stream",
+                "live_values": [
+                  {
+                    "uri": "node",
+                    "protocol": ""
+                  },
+                  {
+                    "uri": "https://relay",
+                    "protocol": "musicindex"
+                  }
+                ],
+                "shows_live_dot": true,
+                "can_play": true
+              },
+              {
+                "id": "digit",
+                "section": "live_now",
+                "feed_guid": "f",
+                "title": "digit",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": true,
+                "can_play": false
+              },
+              {
+                "id": "space",
+                "section": "live_now",
+                "feed_guid": "f",
+                "title": "space",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": true,
+                "can_play": false
+              },
+              {
+                "id": "unicode",
+                "section": "live_now",
+                "feed_guid": "f",
+                "title": "unicode",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": true,
+                "can_play": false
+              }
+            ],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "now_ms": 110,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "live_now": [
+              {
+                "id": "full",
+                "section": "live_now",
+                "feed_guid": "f",
+                "title": "full",
+                "feed_title": "Feed",
+                "image_url": "custom+v1-2.3:image",
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": "a:stream",
+                "live_values": [
+                  {
+                    "uri": "node",
+                    "protocol": ""
+                  },
+                  {
+                    "uri": "https://relay",
+                    "protocol": "musicindex"
+                  }
+                ],
+                "shows_live_dot": true,
+                "can_play": true
+              },
+              {
+                "id": "digit",
+                "section": "live_now",
+                "feed_guid": "f",
+                "title": "digit",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": true,
+                "can_play": false
+              },
+              {
+                "id": "space",
+                "section": "live_now",
+                "feed_guid": "f",
+                "title": "space",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": true,
+                "can_play": false
+              },
+              {
+                "id": "unicode",
+                "section": "live_now",
+                "feed_guid": "f",
+                "title": "unicode",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": true,
+                "can_play": false
+              }
+            ],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "now_ms": 110,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 60100
+            }
+          ],
+          "view": {
+            "live_now": [
+              {
+                "id": "full",
+                "section": "live_now",
+                "feed_guid": "f",
+                "title": "full",
+                "feed_title": "Feed",
+                "image_url": "custom+v1-2.3:image",
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": "a:stream",
+                "live_values": [
+                  {
+                    "uri": "node",
+                    "protocol": ""
+                  },
+                  {
+                    "uri": "https://relay",
+                    "protocol": "musicindex"
+                  }
+                ],
+                "shows_live_dot": true,
+                "can_play": true
+              },
+              {
+                "id": "digit",
+                "section": "live_now",
+                "feed_guid": "f",
+                "title": "digit",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": true,
+                "can_play": false
+              },
+              {
+                "id": "space",
+                "section": "live_now",
+                "feed_guid": "f",
+                "title": "space",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": true,
+                "can_play": false
+              },
+              {
+                "id": "unicode",
+                "section": "live_now",
+                "feed_guid": "f",
+                "title": "unicode",
+                "feed_title": null,
+                "image_url": null,
+                "scheduled_start": null,
+                "scheduled_end": null,
+                "stream_url": null,
+                "live_values": [],
+                "shows_live_dot": true,
+                "can_play": false
+              }
+            ],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "idle",
+            "read_at_ms": 100
+          }
+        }
+      ]
+    },
+    {
+      "name": "HTTP 400 gives the unavailable state",
+      "owner": "musicindex ADR 0125 R-VIEW-1 and Rainbrook ADR 0037",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "feeds": [],
+            "artist_keys": [
+              "a"
+            ],
+            "now_ms": 100,
+            "unix_secs": 1000000
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/recent?artist_key=a"
+            }
+          ],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 400,
+            "now_ms": 110,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 60100
+            }
+          ],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "failed:musicindex is not available",
+            "read_at_ms": 100
+          }
+        }
+      ]
+    },
+    {
+      "name": "HTTP 503 gives the unavailable state",
+      "owner": "musicindex ADR 0125 R-VIEW-1 and Rainbrook ADR 0037",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "feeds": [],
+            "artist_keys": [
+              "a"
+            ],
+            "now_ms": 100,
+            "unix_secs": 1000000
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/recent?artist_key=a"
+            }
+          ],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 503,
+            "now_ms": 110,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 60100
+            }
+          ],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "failed:musicindex is not available",
+            "read_at_ms": 100
+          }
+        }
+      ]
+    },
+    {
+      "name": "Malformed JSON gives the unavailable state",
+      "owner": "musicindex ADR 0125 R-VIEW-1 and Rainbrook ADR 0037",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "feeds": [],
+            "artist_keys": [
+              "a"
+            ],
+            "now_ms": 100,
+            "unix_secs": 1000000
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/recent?artist_key=a"
+            }
+          ],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "loading",
+            "read_at_ms": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 110,
+            "body_text": "{"
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 60100
+            }
+          ],
+          "view": {
+            "live_now": [],
+            "starting_soon": [],
+            "recently_live": [],
+            "new_releases": [],
+            "state": "failed:musicindex is not available",
+            "read_at_ms": 100
+          }
+        }
+      ]
+    }
+  ]
+}

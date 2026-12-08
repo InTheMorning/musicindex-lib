@@ -123,7 +123,7 @@ private fun expectedView(step: JSONObject): JSONObject {
 }
 
 fun main(args: Array<String>) {
-    check(args.size == 4) { "Supply api/cases/search-list-cases.json" }
+    check(args.size == 5) { "Give the five API case files." }
     val file = JSONObject(File(args[0]).readText())
     val baseUrl = file.text("base_url")
     val cases = file.getJSONArray("cases").objects()
@@ -236,6 +236,7 @@ private fun runListCases(path: String) {
     for (c in cases) {
         val recent = RecentFeedsList(base)
         val names = ArtistNamesList(base)
+        val live = LiveTabList(base)
         for ((index, step) in c.getJSONArray("steps").objects().withIndex()) {
             val event = step.getJSONObject("event")
             val effects: JSONArray
@@ -246,6 +247,9 @@ private fun runListCases(path: String) {
             } else if (path.contains("recent-feeds")) {
                 effects = JSONArray(recent.update(recentEvent(event)).map { effect(it) })
                 actual = recentView(recent.view())
+            } else if (path.contains("live-tab")) {
+                effects = JSONArray(live.update(liveEvent(event)).map { effect(it) })
+                actual = liveView(live.view())
             } else {
                 effects = JSONArray(names.update(namesEvent(event)).map { effect(it) })
                 actual = namesView(names.view())
@@ -261,3 +265,38 @@ private fun runListCases(path: String) {
     }
     println("Kotlin binding: ${cases.size} cases ($count steps) of $path pass.")
 }
+
+private fun liveEvent(value: JSONObject): LiveTabEvent {
+    val now = value.optLong("now_ms", 0).toULong()
+    val unix = value.optLong("unix_secs", 0)
+    fun strings(key: String) = value.getJSONArray(key).let { rows -> (0 until rows.length()).map { rows.getString(it) } }
+    return when (value.text("type")) {
+        "open" -> LiveTabEvent.Open(strings("feeds"), strings("artist_keys"), now, unix)
+        "follows" -> LiveTabEvent.Follows(strings("feeds"), strings("artist_keys"), now, unix)
+        "response" -> LiveTabEvent.Response(value.getLong("request").toULong(), value.getInt("status").toUShort(),
+            if (value.isNull("retry_after")) null else value.text("retry_after"), body(value), now)
+        "network_failed" -> LiveTabEvent.NetworkFailed(value.getLong("request").toULong())
+        "clock" -> LiveTabEvent.Clock(now, unix)
+        "app_resumed" -> LiveTabEvent.AppResumed(now, unix)
+        "app_paused" -> LiveTabEvent.AppPaused
+        "closed" -> LiveTabEvent.Closed
+        else -> error("unknown event")
+    }
+}
+private fun liveRow(row: LiveTabRow): JSONObject = obj(
+    "id" to row.id, "section" to when (row.section) {
+        LiveTabSection.LIVE_NOW -> "live_now"
+        LiveTabSection.STARTING_SOON -> "starting_soon"
+        LiveTabSection.RECENTLY_LIVE -> "recently_live"
+    }, "feed_guid" to row.feedGuid, "title" to row.title, "feed_title" to row.feedTitle,
+    "image_url" to row.imageUrl, "scheduled_start" to row.scheduledStart, "scheduled_end" to row.scheduledEnd,
+    "stream_url" to row.streamUrl, "shows_live_dot" to row.showsLiveDot, "can_play" to row.canPlay,
+    "live_values" to JSONArray(row.liveValues.map { obj("uri" to it.uri, "protocol" to it.protocol) }),
+)
+private fun liveView(view: LiveTabView) = obj(
+    "live_now" to JSONArray(view.liveNow.map { liveRow(it) }),
+    "starting_soon" to JSONArray(view.startingSoon.map { liveRow(it) }),
+    "recently_live" to JSONArray(view.recentlyLive.map { liveRow(it) }),
+    "new_releases" to recentView(RecentFeedsView(view.newReleases, ListState.Idle, false, false)).getJSONArray("rows"),
+    "state" to state(view.state), "read_at_ms" to view.readAtMs?.toLong(),
+)

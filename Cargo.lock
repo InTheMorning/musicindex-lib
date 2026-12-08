@@ -1723,6 +1723,7 @@ name = "musicindex-api"
 version = "0.1.0"
 dependencies = [
  "musicindex-publisher",
+ "musicindex-relay-client",
  "musicindex-search",
  "serde",
  "serde_json",

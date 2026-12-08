@@ -34,3 +34,9 @@ pub use node_options::{NodeOptions, node_options, node_options_url};
 pub use recent_feeds::{
     RecentFeedRow, RecentFeedsEvent, RecentFeedsList, RecentFeedsQuery, RecentFeedsView,
 };
+
+pub mod live_tab;
+pub use live_tab::{
+    LiveTabEvent, LiveTabList, LiveTabRow, LiveTabSection, LiveTabView, NEW_RELEASE_COUNT,
+    READ_INTERVAL_MS, RECENTLY_LIVE_SECS,
+};
