@@ -8,13 +8,15 @@
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Write};
 use std::net::TcpListener;
+use std::ops::ControlFlow;
 use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::Duration;
 
 use musicindex_fetch::{
-    DownloadError, FeedDocument, FeedError, FeedReader, MAX_IMAGE_URL_CHARS, ReaderConfig,
-    RemoteItemRef, ResolveError, download_enclosure, image_url, song_list, track_mp3_url,
+    DownloadError, FeedDocument, FeedError, FeedReader, MAX_IMAGE_URL_CHARS, Progress,
+    ReaderConfig, RemoteItemRef, ResolveError, download_enclosure, download_enclosure_observed,
+    enclosure_client, image_url, song_list, track_mp3_url,
 };
 use musicindex_tags::SplitTarget;
 use serde_json::json;
@@ -26,6 +28,9 @@ struct Answer {
     body: Vec<u8>,
     /// The `Content-Length` to send. `None` sends the length of `body`.
     length: Option<usize>,
+    /// Send a `Content-Length` header. With `false`, the close of the
+    /// connection ends the body.
+    send_length: bool,
     /// The `Content-Encoding` to send. `None` sends no header.
     encoding: Option<&'static str>,
     /// The `Location` to send. `None` sends no header.
@@ -37,6 +42,7 @@ fn ok(body: impl Into<Vec<u8>>) -> Answer {
         status: 200,
         body: body.into(),
         length: None,
+        send_length: true,
         encoding: None,
         location: None,
     }
@@ -79,6 +85,7 @@ fn status(status: u16) -> Answer {
         status,
         body: Vec::new(),
         length: None,
+        send_length: true,
         encoding: None,
         location: None,
     }
@@ -289,10 +296,17 @@ fn start_on(listener: TcpListener, answers: HashMap<&'static str, Answer>) -> Se
                 .as_ref()
                 .map(|location| format!("Location: {location}\r\n"))
                 .unwrap_or_default();
+            let length = if answer.send_length {
+                format!(
+                    "Content-Length: {}\r\n",
+                    answer.length.unwrap_or(answer.body.len())
+                )
+            } else {
+                String::new()
+            };
             let head = format!(
-                "HTTP/1.1 {} X\r\nContent-Length: {}\r\n{encoding}{location}Connection: close\r\n\r\n",
-                answer.status,
-                answer.length.unwrap_or(answer.body.len())
+                "HTTP/1.1 {} X\r\n{length}{encoding}{location}Connection: close\r\n\r\n",
+                answer.status
             );
             let _ = stream.write_all(head.as_bytes());
             let _ = stream.write_all(&answer.body);
@@ -474,6 +488,138 @@ fn a_good_download_gives_the_sha256_hash() {
     );
     assert_eq!(download.bytes, audio.len() as u64);
     assert_eq!(std::fs::read(&path).expect("read the file"), audio);
+}
+
+/// A body of more than two read buffers.
+fn long_audio() -> Vec<u8> {
+    (0..200_000_u32).map(|index| (index % 251) as u8).collect()
+}
+
+/// Downloads `url` with an observer that continues, and gives each progress.
+fn observed_progress(url: &str, path: &std::path::Path) -> Vec<Progress> {
+    let client = enclosure_client("test").expect("make the client");
+    let mut seen = Vec::new();
+    download_enclosure_observed(&client, url, path, &mut |progress| {
+        seen.push(progress);
+        ControlFlow::Continue(())
+    })
+    .expect("download");
+    seen
+}
+
+/// Asserts that `seen` starts at 0, grows after each write, ends at `total`
+/// and has `length` in each value.
+fn assert_progress(seen: &[Progress], total: u64, length: Option<u64>) {
+    assert!(
+        seen.len() >= 3,
+        "musicindex ADR 0126 R-LIBRARY-2: a call before the first read and after each write: {seen:?}"
+    );
+    assert_eq!(
+        seen[0].received, 0,
+        "the first call is before the first read"
+    );
+    assert!(
+        seen.windows(2)
+            .all(|pair| pair[0].received < pair[1].received),
+        "musicindex ADR 0126 R-LIBRARY-2: each write adds bytes: {seen:?}"
+    );
+    assert_eq!(seen.last().map(|progress| progress.received), Some(total));
+    assert!(
+        seen.iter().all(|progress| progress.length == length),
+        "musicindex ADR 0126 R-LIBRARY-2: the length is the Content-Length: {seen:?}"
+    );
+}
+
+/// R-LIBRARY-2: the progress gives the bytes in the file and the
+/// `Content-Length`.
+#[test]
+fn a_download_gives_its_progress_with_a_length() {
+    let audio = long_audio();
+    let server = Server::start(HashMap::from([("/audio/long.mp3", ok(audio.clone()))]));
+    let folder = tempfile::TempDir::new().expect("temporary folder");
+    let path = folder.path().join("long.mp3");
+    let seen = observed_progress(&server.url("/audio/long.mp3"), &path);
+    assert_progress(&seen, audio.len() as u64, Some(audio.len() as u64));
+    assert_eq!(std::fs::read(&path).expect("read the file"), audio);
+}
+
+/// R-LIBRARY-2: with no `Content-Length`, the length is `None`.
+#[test]
+fn a_download_gives_its_progress_with_no_length() {
+    let audio = long_audio();
+    let server = Server::start(HashMap::from([(
+        "/audio/long.mp3",
+        Answer {
+            send_length: false,
+            ..ok(audio.clone())
+        },
+    )]));
+    let folder = tempfile::TempDir::new().expect("temporary folder");
+    let path = folder.path().join("long.mp3");
+    let seen = observed_progress(&server.url("/audio/long.mp3"), &path);
+    assert_progress(&seen, audio.len() as u64, None);
+    assert_eq!(std::fs::read(&path).expect("read the file"), audio);
+}
+
+/// Downloads to a folder that has an old file at the path, with an observer
+/// that stops at call `stop_at`. Asserts the stop, the old file and no
+/// temporary file, and gives the number of calls.
+fn assert_stop_keeps_the_old_file(stop_at: usize) -> usize {
+    let server = Server::start(HashMap::from([("/audio/long.mp3", ok(long_audio()))]));
+    let folder = tempfile::TempDir::new().expect("temporary folder");
+    let path = folder.path().join("long.mp3");
+    std::fs::write(&path, b"old file").expect("write the old file");
+    let client = enclosure_client("test").expect("make the client");
+    let mut calls = 0;
+    let result =
+        download_enclosure_observed(&client, &server.url("/audio/long.mp3"), &path, &mut |_| {
+            calls += 1;
+            if calls == stop_at {
+                ControlFlow::Break(())
+            } else {
+                ControlFlow::Continue(())
+            }
+        });
+    assert!(
+        matches!(result, Err(DownloadError::Stopped)),
+        "musicindex ADR 0126 R-LIBRARY-2: a stop gives Stopped, not {result:?}"
+    );
+    assert_eq!(
+        std::fs::read(&path).expect("read the old file"),
+        b"old file",
+        "musicindex ADR 0126 R-LIBRARY-2: a stop keeps the file that was at the path"
+    );
+    let names: Vec<_> = std::fs::read_dir(folder.path())
+        .expect("read the folder")
+        .map(|entry| entry.expect("entry").file_name())
+        .collect();
+    assert_eq!(
+        names,
+        ["long.mp3"],
+        "musicindex ADR 0126 R-LIBRARY-2: a stop removes the temporary file"
+    );
+    calls
+}
+
+/// R-LIBRARY-2: a stop after the first write stops the read, removes the
+/// temporary file and keeps the file that was at the path.
+#[test]
+fn a_stop_after_a_write_keeps_the_old_file() {
+    assert_eq!(
+        assert_stop_keeps_the_old_file(2),
+        2,
+        "no call after the stop"
+    );
+}
+
+/// R-LIBRARY-2: a stop before the first read gives the same result.
+#[test]
+fn a_stop_before_the_first_read_keeps_the_old_file() {
+    assert_eq!(
+        assert_stop_keeps_the_old_file(1),
+        1,
+        "no call after the stop"
+    );
 }
 
 /// An episode feed with a remote split, a remote split with no `itemGuid`

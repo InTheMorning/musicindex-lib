@@ -19,6 +19,8 @@
 //!   routes of musicindex ADR 0101 R-TAG-6.
 //! - [`download_enclosure`] writes one URL to one path through a temporary
 //!   file, and gives the SHA-256 hash.
+//! - [`download_enclosure_observed`] gives the progress of a download, and
+//!   stops it when the observer asks (musicindex ADR 0126 R-LIBRARY-2).
 //!
 //! `musicindex-tags` has no dependency on `stophammer-parser` (R-STATION-2
 //! item 2). This crate holds the change from the parser types to the tag
@@ -30,7 +32,10 @@ mod resolve;
 mod routes;
 mod splits;
 
-pub use download::{Download, DownloadError, download_enclosure, download_enclosure_with};
+pub use download::{
+    Download, DownloadError, Progress, download_enclosure, download_enclosure_observed,
+    download_enclosure_with, enclosure_client,
+};
 pub use musicindex_feed::{MAX_IMAGE_URL_CHARS, image_url};
 pub use reader::{
     DEFAULT_MUSICINDEX_BASE_URL, FeedDocument, FeedError, FeedReader, FetchDocument, HostThrottled,
