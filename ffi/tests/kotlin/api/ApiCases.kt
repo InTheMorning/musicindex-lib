@@ -55,15 +55,15 @@ private fun event(value: JSONObject): SearchListEvent = when (value.text("type")
     "sort" -> SearchListEvent.Sort(sorts.first { it.first == value.text("sort") }.second)
     else -> error("unknown event $value")
 }
-private fun effect(effect: SearchListEffect): JSONObject = when (effect) {
-    is SearchListEffect.Send -> obj("type" to "send", "request" to effect.request.toLong(), "url" to effect.url)
-    is SearchListEffect.WakeAt -> obj("type" to "wake_at", "at_ms" to effect.atMs.toLong())
+private fun effect(effect: ListEffect): JSONObject = when (effect) {
+    is ListEffect.Send -> obj("type" to "send", "request" to effect.request.toLong(), "url" to effect.url)
+    is ListEffect.WakeAt -> obj("type" to "wake_at", "at_ms" to effect.atMs.toLong())
 }
-private fun state(state: SearchListScopeState): String = when (state) {
-    is SearchListScopeState.Idle -> "idle"
-    is SearchListScopeState.Loading -> "loading"
-    is SearchListScopeState.Paused -> "paused:${state.untilMs}"
-    is SearchListScopeState.Failed -> "failed:${state.text}"
+private fun state(state: ListState): String = when (state) {
+    is ListState.Idle -> "idle"
+    is ListState.Loading -> "loading"
+    is ListState.Paused -> "paused:${state.untilMs}"
+    is ListState.Failed -> "failed:${state.text}"
 }
 private fun row(row: SearchListRow): JSONObject {
     val target = when (val t = row.target) {
@@ -123,7 +123,7 @@ private fun expectedView(step: JSONObject): JSONObject {
 }
 
 fun main(args: Array<String>) {
-    check(args.size == 1) { "Supply api/cases/search-list-cases.json" }
+    check(args.size == 4) { "Supply api/cases/search-list-cases.json" }
     val file = JSONObject(File(args[0]).readText())
     val baseUrl = file.text("base_url")
     val cases = file.getJSONArray("cases").objects()
@@ -174,4 +174,90 @@ fun main(args: Array<String>) {
         differences.forEach { println(it) }
         exitProcess(1)
     }
+    args.drop(1).forEach { runListCases(it) }
+
+}
+
+
+private fun body(value: JSONObject): ByteArray =
+    if (value.has("body")) value.get("body").toString().toByteArray() else value.text("body_text").toByteArray()
+private fun nodeView(value: NodeOptions, base: String) = obj(
+    "url" to nodeOptionsUrl(base), "list" to obj(
+        "send_exclusions_only" to value.list.plan.sendExclusionsOnly,
+        "search_medium" to value.list.plan.searchMedium,
+        "search_role_filter" to value.list.plan.searchRoleFilter,
+        "playlist_links" to value.list.playlistLinks,
+    ), "link_facts" to value.linkFacts,
+)
+private fun recentEvent(value: JSONObject): RecentFeedsEvent = when (value.text("type")) {
+    "open" -> value.getJSONObject("query").let { query -> RecentFeedsEvent.Open(RecentFeedsQuery(
+        if (query.isNull("artist_key")) null else query.text("artist_key"),
+        if (query.isNull("medium")) null else query.text("medium"),
+        if (query.isNull("limit")) null else query.getInt("limit").toUInt(),
+    )) }
+    "load_more" -> RecentFeedsEvent.LoadMore
+    "response" -> RecentFeedsEvent.Response(value.getLong("request").toULong(), value.getInt("status").toUShort(),
+        if (value.isNull("retry_after")) null else value.text("retry_after"), body(value), value.getLong("now_ms").toULong())
+    "network_failed" -> RecentFeedsEvent.NetworkFailed(value.getLong("request").toULong())
+    "clock" -> RecentFeedsEvent.Clock(value.getLong("now_ms").toULong())
+    "closed" -> RecentFeedsEvent.Closed
+    "app_paused" -> RecentFeedsEvent.AppPaused
+    "app_resumed" -> RecentFeedsEvent.AppResumed(value.getLong("now_ms").toULong())
+    else -> error("unknown event")
+}
+private fun namesEvent(value: JSONObject): ArtistNamesEvent = when (value.text("type")) {
+    "open" -> ArtistNamesEvent.Open(value.text("prefix"))
+    "response" -> ArtistNamesEvent.Response(value.getLong("request").toULong(), value.getInt("status").toUShort(),
+        if (value.isNull("retry_after")) null else value.text("retry_after"), body(value), value.getLong("now_ms").toULong())
+    "network_failed" -> ArtistNamesEvent.NetworkFailed(value.getLong("request").toULong())
+    "clock" -> ArtistNamesEvent.Clock(value.getLong("now_ms").toULong())
+    "closed" -> ArtistNamesEvent.Closed
+    "app_paused" -> ArtistNamesEvent.AppPaused
+    "app_resumed" -> ArtistNamesEvent.AppResumed(value.getLong("now_ms").toULong())
+    else -> error("unknown event")
+}
+private fun recentView(view: RecentFeedsView) = obj(
+    "rows" to JSONArray(view.rows.map { row -> obj(
+        "id" to row.id, "feed_guid" to row.feedGuid, "title" to row.title,
+        "image_url" to row.imageUrl, "release_date" to row.releaseDate,
+        "subtitle" to row.subtitle, "subtitle_is_fallback" to row.subtitleIsFallback,
+    ) }), "state" to state(view.state), "has_more" to view.hasMore, "can_load_more" to view.canLoadMore,
+)
+private fun namesView(view: ArtistNamesView) = obj(
+    "rows" to JSONArray(view.rows.map { row -> obj(
+        "id" to row.id, "name" to row.name, "feed_guid" to row.feedGuid, "image_url" to row.imageUrl,
+    ) }), "state" to state(view.state),
+)
+private fun runListCases(path: String) {
+    val file = JSONObject(File(path).readText())
+    val base = file.text("base_url")
+    val cases = file.getJSONArray("cases").objects()
+    var count = 0
+    for (c in cases) {
+        val recent = RecentFeedsList(base)
+        val names = ArtistNamesList(base)
+        for ((index, step) in c.getJSONArray("steps").objects().withIndex()) {
+            val event = step.getJSONObject("event")
+            val effects: JSONArray
+            val actual: JSONObject
+            if (path.contains("node-options")) {
+                effects = JSONArray()
+                actual = nodeView(nodeOptions(event.getInt("status").toUShort(), body(event)), base)
+            } else if (path.contains("recent-feeds")) {
+                effects = JSONArray(recent.update(recentEvent(event)).map { effect(it) })
+                actual = recentView(recent.view())
+            } else {
+                effects = JSONArray(names.update(namesEvent(event)).map { effect(it) })
+                actual = namesView(names.view())
+            }
+            check(json(effects) == json(step.getJSONArray("effects"))) {
+                "$path ${c.text("name")} step $index: effects $effects"
+            }
+            check(json(actual) == json(step.getJSONObject("view"))) {
+                "$path ${c.text("name")} step $index: view $actual"
+            }
+            count += 1
+        }
+    }
+    println("Kotlin binding: ${cases.size} cases ($count steps) of $path pass.")
 }

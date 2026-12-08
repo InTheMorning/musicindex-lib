@@ -1,0 +1,2699 @@
+{
+  "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+  "source": "Rainbrook a20ed59",
+  "base_url": "https://node.example/old?x=1#top",
+  "format": "Each step gives an event, effects and the complete view.",
+  "cases": [
+    {
+      "name": "URL {}",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "query": {}
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/recent"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": false,
+            "can_load_more": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "URL {'artist_key': 'name:É & /'}",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "query": {
+              "artist_key": "name:É & /"
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/recent?artist_key=name%3A%C3%89%20%26%20%2F"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": false,
+            "can_load_more": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "URL {'medium': 'music,musicL'}",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "query": {
+              "medium": "music,musicL"
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/recent?medium=music%2CmusicL"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": false,
+            "can_load_more": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "URL {'limit': 8}",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "query": {
+              "limit": 8
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/recent?limit=8"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": false,
+            "can_load_more": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "URL {'artist_key': 'a', 'medium': 'music', 'limit': 2}",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "query": {
+              "artist_key": "a",
+              "medium": "music",
+              "limit": 2
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/recent?artist_key=a&medium=music&limit=2"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": false,
+            "can_load_more": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pages keep the first row of each GUID",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "query": {}
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/recent"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [
+                {
+                  "feed_guid": "a",
+                  "title": "a",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/a",
+                  "updated_at": 0
+                },
+                {
+                  "feed_guid": "a",
+                  "title": "Changed",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/a",
+                  "updated_at": 0
+                }
+              ],
+              "pagination": {
+                "has_more": true,
+                "cursor": "next /",
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "rows": [
+              {
+                "id": "a",
+                "feed_guid": "a",
+                "title": "a",
+                "image_url": null,
+                "release_date": null,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              }
+            ],
+            "state": "idle",
+            "has_more": true,
+            "can_load_more": true
+          }
+        },
+        {
+          "event": {
+            "type": "load_more"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/feeds/recent?cursor=next%20%2F"
+            }
+          ],
+          "view": {
+            "rows": [
+              {
+                "id": "a",
+                "feed_guid": "a",
+                "title": "a",
+                "image_url": null,
+                "release_date": null,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              }
+            ],
+            "state": "loading",
+            "has_more": true,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [
+                {
+                  "feed_guid": "a",
+                  "title": "Again",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/a",
+                  "updated_at": 0
+                },
+                {
+                  "feed_guid": "b",
+                  "title": "b",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/b",
+                  "updated_at": 0,
+                  "release_artist": "Artist",
+                  "release_artist_source": "itunes_author",
+                  "image_url": "https://img.example/b",
+                  "release_date": 42
+                }
+              ],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "rows": [
+              {
+                "id": "a",
+                "feed_guid": "a",
+                "title": "a",
+                "image_url": null,
+                "release_date": null,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "b",
+                "feed_guid": "b",
+                "title": "b",
+                "image_url": "https://img.example/b",
+                "release_date": 42,
+                "subtitle": "Artist",
+                "subtitle_is_fallback": false
+              }
+            ],
+            "state": "idle",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "query": {}
+          },
+          "effects": [],
+          "view": {
+            "rows": [
+              {
+                "id": "a",
+                "feed_guid": "a",
+                "title": "a",
+                "image_url": null,
+                "release_date": null,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "b",
+                "feed_guid": "b",
+                "title": "b",
+                "image_url": "https://img.example/b",
+                "release_date": 42,
+                "subtitle": "Artist",
+                "subtitle_is_fallback": false
+              }
+            ],
+            "state": "idle",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "load_more"
+          },
+          "effects": [],
+          "view": {
+            "rows": [
+              {
+                "id": "a",
+                "feed_guid": "a",
+                "title": "a",
+                "image_url": null,
+                "release_date": null,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "b",
+                "feed_guid": "b",
+                "title": "b",
+                "image_url": "https://img.example/b",
+                "release_date": 42,
+                "subtitle": "Artist",
+                "subtitle_is_fallback": false
+              }
+            ],
+            "state": "idle",
+            "has_more": false,
+            "can_load_more": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ten page limit",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "query": {}
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/recent"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": true,
+                "cursor": "1",
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "idle",
+            "has_more": true,
+            "can_load_more": true
+          }
+        },
+        {
+          "event": {
+            "type": "load_more"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/feeds/recent?cursor=1"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": true,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": true,
+                "cursor": "2",
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "idle",
+            "has_more": true,
+            "can_load_more": true
+          }
+        },
+        {
+          "event": {
+            "type": "load_more"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/feeds/recent?cursor=2"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": true,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": true,
+                "cursor": "3",
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "idle",
+            "has_more": true,
+            "can_load_more": true
+          }
+        },
+        {
+          "event": {
+            "type": "load_more"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 4,
+              "url": "https://node.example/v1/feeds/recent?cursor=3"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": true,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 4,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": true,
+                "cursor": "4",
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "idle",
+            "has_more": true,
+            "can_load_more": true
+          }
+        },
+        {
+          "event": {
+            "type": "load_more"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 5,
+              "url": "https://node.example/v1/feeds/recent?cursor=4"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": true,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 5,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": true,
+                "cursor": "5",
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "idle",
+            "has_more": true,
+            "can_load_more": true
+          }
+        },
+        {
+          "event": {
+            "type": "load_more"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 6,
+              "url": "https://node.example/v1/feeds/recent?cursor=5"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": true,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 6,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": true,
+                "cursor": "6",
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "idle",
+            "has_more": true,
+            "can_load_more": true
+          }
+        },
+        {
+          "event": {
+            "type": "load_more"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 7,
+              "url": "https://node.example/v1/feeds/recent?cursor=6"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": true,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 7,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": true,
+                "cursor": "7",
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "idle",
+            "has_more": true,
+            "can_load_more": true
+          }
+        },
+        {
+          "event": {
+            "type": "load_more"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 8,
+              "url": "https://node.example/v1/feeds/recent?cursor=7"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": true,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 8,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": true,
+                "cursor": "8",
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "idle",
+            "has_more": true,
+            "can_load_more": true
+          }
+        },
+        {
+          "event": {
+            "type": "load_more"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 9,
+              "url": "https://node.example/v1/feeds/recent?cursor=8"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": true,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 9,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": true,
+                "cursor": "9",
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "idle",
+            "has_more": true,
+            "can_load_more": true
+          }
+        },
+        {
+          "event": {
+            "type": "load_more"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 10,
+              "url": "https://node.example/v1/feeds/recent?cursor=9"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": true,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 10,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": true,
+                "cursor": "10",
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "idle",
+            "has_more": true,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "load_more"
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "idle",
+            "has_more": true,
+            "can_load_more": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Credit lines use the medium and source",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "query": {}
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/recent"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [
+                {
+                  "feed_guid": "a",
+                  "title": "a",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/a",
+                  "updated_at": 0,
+                  "release_artist": "Unknown",
+                  "release_artist_source": "placeholder"
+                },
+                {
+                  "feed_guid": "b",
+                  "title": "b",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/b",
+                  "updated_at": 0,
+                  "raw_medium": "podcast"
+                },
+                {
+                  "feed_guid": "c",
+                  "title": "c",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/c",
+                  "updated_at": 0,
+                  "raw_medium": "podcast",
+                  "release_artist": "Author",
+                  "release_artist_source": "itunes_author"
+                },
+                {
+                  "feed_guid": "d",
+                  "title": "d",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/d",
+                  "updated_at": 0,
+                  "raw_medium": "podcast",
+                  "release_artist": "Raw",
+                  "release_artist_source": "placeholder"
+                }
+              ],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "rows": [
+              {
+                "id": "a",
+                "feed_guid": "a",
+                "title": "a",
+                "image_url": null,
+                "release_date": null,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              },
+              {
+                "id": "b",
+                "feed_guid": "b",
+                "title": "b",
+                "image_url": null,
+                "release_date": null,
+                "subtitle": null,
+                "subtitle_is_fallback": false
+              },
+              {
+                "id": "c",
+                "feed_guid": "c",
+                "title": "c",
+                "image_url": null,
+                "release_date": null,
+                "subtitle": "Author",
+                "subtitle_is_fallback": false
+              },
+              {
+                "id": "d",
+                "feed_guid": "d",
+                "title": "d",
+                "image_url": null,
+                "release_date": null,
+                "subtitle": null,
+                "subtitle_is_fallback": false
+              }
+            ],
+            "state": "idle",
+            "has_more": false,
+            "can_load_more": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Private artist sends no request",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "query": {
+              "artist_key": "private:abc"
+            }
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "idle",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "load_more"
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "idle",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "query": {}
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/recent"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": false,
+            "can_load_more": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Failure and retry 400",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "query": {}
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/recent"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 400,
+            "retry_after": null,
+            "body": {},
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "failed:musicindex is not available",
+            "has_more": false,
+            "can_load_more": true
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "query": {}
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/feeds/recent"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "network_failed",
+            "request": 1
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "network_failed",
+            "request": 2
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "failed:musicindex is not available",
+            "has_more": false,
+            "can_load_more": true
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "query": {}
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/feeds/recent"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "idle",
+            "has_more": false,
+            "can_load_more": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Failure and retry 503",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "query": {}
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/recent"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 503,
+            "retry_after": null,
+            "body": {},
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "failed:musicindex is not available",
+            "has_more": false,
+            "can_load_more": true
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "query": {}
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/feeds/recent"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "network_failed",
+            "request": 1
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "network_failed",
+            "request": 2
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "failed:musicindex is not available",
+            "has_more": false,
+            "can_load_more": true
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "query": {}
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/feeds/recent"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "idle",
+            "has_more": false,
+            "can_load_more": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Failure and retry 200",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "query": {}
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/recent"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "retry_after": null,
+            "body": {},
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "failed:musicindex is not available",
+            "has_more": false,
+            "can_load_more": true
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "query": {}
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/feeds/recent"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "network_failed",
+            "request": 1
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "network_failed",
+            "request": 2
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "failed:musicindex is not available",
+            "has_more": false,
+            "can_load_more": true
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "query": {}
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/feeds/recent"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "idle",
+            "has_more": false,
+            "can_load_more": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid response text",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "query": {}
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/recent"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "retry_after": null,
+            "body_text": "{",
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "failed:musicindex is not available",
+            "has_more": false,
+            "can_load_more": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "429 pause 2",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "query": {}
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/recent"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 429,
+            "retry_after": "2",
+            "body": {},
+            "now_ms": 100
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 2100
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "paused:2100",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "query": {}
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 2100
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "paused:2100",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 99
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 2100
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "paused:2100",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 2100
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/feeds/recent"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "idle",
+            "has_more": false,
+            "can_load_more": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "429 pause None",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "query": {}
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/recent"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 429,
+            "retry_after": null,
+            "body": {},
+            "now_ms": 100
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 30100
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "paused:30100",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "query": {}
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 30100
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "paused:30100",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 99
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 30100
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "paused:30100",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 30100
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/feeds/recent"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "idle",
+            "has_more": false,
+            "can_load_more": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "429 pause -1",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "query": {}
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/recent"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 429,
+            "retry_after": "-1",
+            "body": {},
+            "now_ms": 100
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 100
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "paused:100",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "query": {}
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 100
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "paused:100",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 99
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 100
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "paused:100",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 100
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/feeds/recent"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "idle",
+            "has_more": false,
+            "can_load_more": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pause before open and resume",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "app_paused"
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "idle",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "query": {}
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 100
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "app_resumed",
+            "now_ms": 100
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/recent"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "query": {}
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "app_paused"
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 429,
+            "retry_after": "1",
+            "body": {},
+            "now_ms": 100
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 1100
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "paused:1100",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 1100
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "app_resumed",
+            "now_ms": 1100
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/feeds/recent"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": false,
+            "can_load_more": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "New query and closed ignore late results",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "query": {}
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/recent"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "query": {
+              "artist_key": "b"
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/feeds/recent?artist_key=b"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [
+                {
+                  "feed_guid": "late",
+                  "title": "late",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/late",
+                  "updated_at": 0
+                }
+              ],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "network_failed",
+            "request": 1
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "closed"
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "idle",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [
+                {
+                  "feed_guid": "late",
+                  "title": "late",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/late",
+                  "updated_at": 0
+                }
+              ],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "idle",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "network_failed",
+            "request": 2
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "idle",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "query": {
+              "artist_key": "b"
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/feeds/recent?artist_key=b"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": false,
+            "can_load_more": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Open after closed retains the node pause",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "query": {}
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/recent"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 429,
+            "retry_after": "2",
+            "body": {},
+            "now_ms": 0
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 2000
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "paused:2000",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "closed"
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "idle",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "query": {}
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 2000
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "paused:2000",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "app_resumed",
+            "now_ms": 100
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 2000
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "paused:2000",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 2000
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/feeds/recent"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": false,
+            "can_load_more": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "A failed second page keeps rows and retries its cursor",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "query": {
+              "artist_key": "a",
+              "medium": "music",
+              "limit": 2
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/recent?artist_key=a&medium=music&limit=2"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [
+                {
+                  "feed_guid": "a",
+                  "title": "a",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/a",
+                  "updated_at": 0
+                }
+              ],
+              "pagination": {
+                "has_more": true,
+                "cursor": "next",
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "rows": [
+              {
+                "id": "a",
+                "feed_guid": "a",
+                "title": "a",
+                "image_url": null,
+                "release_date": null,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              }
+            ],
+            "state": "idle",
+            "has_more": true,
+            "can_load_more": true
+          }
+        },
+        {
+          "event": {
+            "type": "load_more"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/feeds/recent?artist_key=a&medium=music&limit=2&cursor=next"
+            }
+          ],
+          "view": {
+            "rows": [
+              {
+                "id": "a",
+                "feed_guid": "a",
+                "title": "a",
+                "image_url": null,
+                "release_date": null,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              }
+            ],
+            "state": "loading",
+            "has_more": true,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 503,
+            "retry_after": null,
+            "body": {},
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "rows": [
+              {
+                "id": "a",
+                "feed_guid": "a",
+                "title": "a",
+                "image_url": null,
+                "release_date": null,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              }
+            ],
+            "state": "failed:musicindex is not available",
+            "has_more": true,
+            "can_load_more": true
+          }
+        },
+        {
+          "event": {
+            "type": "load_more"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/feeds/recent?artist_key=a&medium=music&limit=2&cursor=next"
+            }
+          ],
+          "view": {
+            "rows": [
+              {
+                "id": "a",
+                "feed_guid": "a",
+                "title": "a",
+                "image_url": null,
+                "release_date": null,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              }
+            ],
+            "state": "loading",
+            "has_more": true,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 429,
+            "retry_after": null,
+            "body": {
+              "data": [
+                {
+                  "feed_guid": "a",
+                  "title": "a",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/a",
+                  "updated_at": 0
+                }
+              ],
+              "pagination": {
+                "has_more": true,
+                "cursor": "end",
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 30000
+            }
+          ],
+          "view": {
+            "rows": [
+              {
+                "id": "a",
+                "feed_guid": "a",
+                "title": "a",
+                "image_url": null,
+                "release_date": null,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              }
+            ],
+            "state": "paused:30000",
+            "has_more": true,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 30000
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 4,
+              "url": "https://node.example/v1/feeds/recent?artist_key=a&medium=music&limit=2&cursor=next"
+            }
+          ],
+          "view": {
+            "rows": [
+              {
+                "id": "a",
+                "feed_guid": "a",
+                "title": "a",
+                "image_url": null,
+                "release_date": null,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              }
+            ],
+            "state": "loading",
+            "has_more": true,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 4,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": true,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "rows": [
+              {
+                "id": "a",
+                "feed_guid": "a",
+                "title": "a",
+                "image_url": null,
+                "release_date": null,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              }
+            ],
+            "state": "idle",
+            "has_more": true,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "load_more"
+          },
+          "effects": [],
+          "view": {
+            "rows": [
+              {
+                "id": "a",
+                "feed_guid": "a",
+                "title": "a",
+                "image_url": null,
+                "release_date": null,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true
+              }
+            ],
+            "state": "idle",
+            "has_more": true,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "query": {
+              "artist_key": "private:a"
+            }
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "idle",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 4,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [
+                {
+                  "feed_guid": "late",
+                  "title": "late",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/late",
+                  "updated_at": 0
+                }
+              ],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "idle",
+            "has_more": false,
+            "can_load_more": false
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -59,13 +59,13 @@ func event(_ value: Object) -> SearchListEvent {
     default: fatalError("unknown event \(value)")
     }
 }
-func effect(_ effect: SearchListEffect) -> Object {
+func effect(_ effect: ListEffect) -> Object {
     switch effect {
     case .send(let request, let url): return ["type": "send", "request": Int64(request), "url": url]
     case .wakeAt(let atMs): return ["type": "wake_at", "at_ms": Int64(atMs)]
     }
 }
-func state(_ state: SearchListScopeState) -> String {
+func state(_ state: ListState) -> String {
     switch state {
     case .idle: return "idle"
     case .loading: return "loading"
@@ -124,7 +124,7 @@ func expectedView(_ step: Object) -> Object {
             "sort": step["sort"] ?? "relevance"]
 }
 
-precondition(CommandLine.arguments.count == 2, "Supply api/cases/search-list-cases.json")
+precondition(CommandLine.arguments.count == 5, "Supply api/cases/search-list-cases.json")
 var differences: [String] = []
 let data = try Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1]))
 let file = try JSONSerialization.jsonObject(with: data) as! Object
@@ -175,4 +175,90 @@ if differences.isEmpty {
 } else {
     differences.forEach { print($0) }
     exit(1)
+}
+
+
+// Run each new list through the binding with complete row comparisons.
+func body(_ value: Object) -> Data {
+    if let given = value["body"] { return try! JSONSerialization.data(withJSONObject: given) }
+    return Data(text(value, "body_text").utf8)
+}
+func nodeView(_ value: NodeOptions, _ base: String) -> Object {
+    ["url": nodeOptionsUrl(baseUrl: base), "list": [
+        "send_exclusions_only": value.list.plan.sendExclusionsOnly,
+        "search_medium": value.list.plan.searchMedium,
+        "search_role_filter": value.list.plan.searchRoleFilter,
+        "playlist_links": value.list.playlistLinks,
+    ] as Object, "link_facts": value.linkFacts]
+}
+func recentEvent(_ value: Object) -> RecentFeedsEvent {
+    switch text(value, "type") {
+    case "open":
+        let query = value["query"] as! Object
+        return .open(query: RecentFeedsQuery(artistKey: query["artist_key"] as? String,
+            medium: query["medium"] as? String, limit: (query["limit"] as? NSNumber).map { $0.uint32Value }))
+    case "load_more": return .loadMore
+    case "response": return .response(request: number(value, "request"), status: UInt16(number(value, "status")),
+        retryAfter: value["retry_after"] as? String, body: body(value), nowMs: number(value, "now_ms"))
+    case "network_failed": return .networkFailed(request: number(value, "request"))
+    case "clock": return .clock(nowMs: number(value, "now_ms"))
+    case "closed": return .closed
+    case "app_paused": return .appPaused
+    case "app_resumed": return .appResumed(nowMs: number(value, "now_ms"))
+    default: fatalError("unknown event")
+    }
+}
+func namesEvent(_ value: Object) -> ArtistNamesEvent {
+    switch text(value, "type") {
+    case "open": return .open(prefix: text(value, "prefix"))
+    case "response": return .response(request: number(value, "request"), status: UInt16(number(value, "status")),
+        retryAfter: value["retry_after"] as? String, body: body(value), nowMs: number(value, "now_ms"))
+    case "network_failed": return .networkFailed(request: number(value, "request"))
+    case "clock": return .clock(nowMs: number(value, "now_ms"))
+    case "closed": return .closed
+    case "app_paused": return .appPaused
+    case "app_resumed": return .appResumed(nowMs: number(value, "now_ms"))
+    default: fatalError("unknown event")
+    }
+}
+func recentView(_ view: RecentFeedsView) -> Object {
+    ["rows": view.rows.map { row in [
+        "id": row.id, "feed_guid": row.feedGuid, "title": row.title,
+        "image_url": nullable(row.imageUrl), "release_date": nullable(row.releaseDate),
+        "subtitle": nullable(row.subtitle), "subtitle_is_fallback": row.subtitleIsFallback,
+    ] as Object }, "state": state(view.state), "has_more": view.hasMore, "can_load_more": view.canLoadMore]
+}
+func namesView(_ view: ArtistNamesView) -> Object {
+    ["rows": view.rows.map { row in [
+        "id": row.id, "name": row.name, "feed_guid": nullable(row.feedGuid), "image_url": nullable(row.imageUrl),
+    ] as Object }, "state": state(view.state)]
+}
+for path in CommandLine.arguments.dropFirst(2) {
+    let file = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: path))) as! Object
+    let base = text(file, "base_url")
+    let cases = file["cases"] as! [Object]
+    var count = 0
+    for c in cases {
+        let recent = RecentFeedsList(baseUrl: base)
+        let names = ArtistNamesList(baseUrl: base)
+        for (index, step) in (c["steps"] as! [Object]).enumerated() {
+            let event = step["event"] as! Object
+            let actual: Object
+            let effects: [Object]
+            if path.contains("node-options") {
+                effects = []
+                actual = nodeView(nodeOptions(status: UInt16(number(event, "status")), body: body(event)), base)
+            } else if path.contains("recent-feeds") {
+                effects = recent.update(event: recentEvent(event)).map(effect)
+                actual = recentView(recent.view())
+            } else {
+                effects = names.update(event: namesEvent(event)).map(effect)
+                actual = namesView(names.view())
+            }
+            precondition(equal(effects, step["effects"]!), "\(path) \(text(c, "name")) step \(index): effects \(effects)")
+            precondition(equal(actual, step["view"]!), "\(path) \(text(c, "name")) step \(index): view \(actual)")
+            count += 1
+        }
+    }
+    print("Swift binding: \(cases.count) cases (\(count) steps) of \(path) pass.")
 }

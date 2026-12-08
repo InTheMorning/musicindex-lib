@@ -1,0 +1,65 @@
+//! Runs the recent-feeds cases through the Rust API.
+mod common;
+use common::{body, document, effect, state};
+use musicindex_api::{RecentFeedsEvent, RecentFeedsList, RecentFeedsQuery};
+use serde_json::{Value, json};
+fn event(value: &Value) -> RecentFeedsEvent {
+    match value["type"].as_str().expect("type") {
+        "open" => RecentFeedsEvent::Open {
+            query: RecentFeedsQuery {
+                artist_key: value["query"]["artist_key"].as_str().map(str::to_owned),
+                medium: value["query"]["medium"].as_str().map(str::to_owned),
+                limit: value["query"]["limit"]
+                    .as_u64()
+                    .map(|value| u32::try_from(value).expect("limit")),
+            },
+        },
+        "load_more" => RecentFeedsEvent::LoadMore,
+        "response" => RecentFeedsEvent::Response {
+            request: value["request"].as_u64().expect("request"),
+            status: u16::try_from(value["status"].as_u64().expect("status")).expect("status"),
+            retry_after: value["retry_after"].as_str().map(str::to_owned),
+            body: body(value),
+            now_ms: value["now_ms"].as_u64().expect("now_ms"),
+        },
+        "network_failed" => RecentFeedsEvent::NetworkFailed {
+            request: value["request"].as_u64().expect("request"),
+        },
+        "clock" => RecentFeedsEvent::Clock {
+            now_ms: value["now_ms"].as_u64().expect("now_ms"),
+        },
+        "closed" => RecentFeedsEvent::Closed,
+        "app_paused" => RecentFeedsEvent::AppPaused,
+        "app_resumed" => RecentFeedsEvent::AppResumed {
+            now_ms: value["now_ms"].as_u64().expect("now_ms"),
+        },
+        other => panic!("unknown event {other}"),
+    }
+}
+#[test]
+fn cases() {
+    let document = document("recent-feeds");
+    for case in document["cases"].as_array().expect("cases") {
+        let mut list = RecentFeedsList::new(document["base_url"].as_str().expect("base_url"));
+        for (index, step) in case["steps"].as_array().expect("steps").iter().enumerate() {
+            let effects: Vec<_> = list
+                .update(event(&step["event"]))
+                .iter()
+                .map(effect)
+                .collect();
+            assert_eq!(
+                json!(effects),
+                step["effects"],
+                "{} step {index} effects",
+                case["name"]
+            );
+            let view = list.view();
+            let rows: Vec<_> = view.rows.iter().map(|row| json!({
+                "id": row.id, "feed_guid": row.feed_guid, "title": row.title, "image_url": row.image_url,
+                "release_date": row.release_date, "subtitle": row.subtitle, "subtitle_is_fallback": row.subtitle_is_fallback,
+            })).collect();
+            let actual = json!({"rows": rows, "state": state(&view.state), "has_more": view.has_more, "can_load_more": view.can_load_more});
+            assert_eq!(actual, step["view"], "{} step {index} view", case["name"]);
+        }
+    }
+}

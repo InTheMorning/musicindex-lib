@@ -1,0 +1,468 @@
+{
+  "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+  "source": "Rainbrook a20ed59",
+  "base_url": "https://node.example/old?x=1#top",
+  "format": "Each step gives an event, effects and the complete view.",
+  "cases": [
+    {
+      "name": "Capabilities []",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "node_options",
+            "status": 200,
+            "body": {
+              "api_version": "1",
+              "capabilities": [],
+              "entity_types": [],
+              "include_params": {},
+              "medium_groups": [],
+              "node_pubkey": "node",
+              "search_filters": {}
+            }
+          },
+          "effects": [],
+          "view": {
+            "url": "https://node.example/v1/node/capabilities",
+            "list": {
+              "send_exclusions_only": false,
+              "search_medium": false,
+              "search_role_filter": false,
+              "playlist_links": false
+            },
+            "link_facts": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Capabilities ['search_exclusion_only']",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "node_options",
+            "status": 200,
+            "body": {
+              "api_version": "1",
+              "capabilities": [
+                "search_exclusion_only"
+              ],
+              "entity_types": [],
+              "include_params": {},
+              "medium_groups": [],
+              "node_pubkey": "node",
+              "search_filters": {}
+            }
+          },
+          "effects": [],
+          "view": {
+            "url": "https://node.example/v1/node/capabilities",
+            "list": {
+              "send_exclusions_only": true,
+              "search_medium": false,
+              "search_role_filter": false,
+              "playlist_links": false
+            },
+            "link_facts": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Capabilities ['search_medium']",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "node_options",
+            "status": 200,
+            "body": {
+              "api_version": "1",
+              "capabilities": [
+                "search_medium"
+              ],
+              "entity_types": [],
+              "include_params": {},
+              "medium_groups": [],
+              "node_pubkey": "node",
+              "search_filters": {}
+            }
+          },
+          "effects": [],
+          "view": {
+            "url": "https://node.example/v1/node/capabilities",
+            "list": {
+              "send_exclusions_only": false,
+              "search_medium": true,
+              "search_role_filter": false,
+              "playlist_links": false
+            },
+            "link_facts": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Capabilities ['search_role_filter']",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "node_options",
+            "status": 200,
+            "body": {
+              "api_version": "1",
+              "capabilities": [
+                "search_role_filter"
+              ],
+              "entity_types": [],
+              "include_params": {},
+              "medium_groups": [],
+              "node_pubkey": "node",
+              "search_filters": {}
+            }
+          },
+          "effects": [],
+          "view": {
+            "url": "https://node.example/v1/node/capabilities",
+            "list": {
+              "send_exclusions_only": false,
+              "search_medium": false,
+              "search_role_filter": true,
+              "playlist_links": false
+            },
+            "link_facts": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Capabilities ['playlist_links']",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "node_options",
+            "status": 200,
+            "body": {
+              "api_version": "1",
+              "capabilities": [
+                "playlist_links"
+              ],
+              "entity_types": [],
+              "include_params": {},
+              "medium_groups": [],
+              "node_pubkey": "node",
+              "search_filters": {}
+            }
+          },
+          "effects": [],
+          "view": {
+            "url": "https://node.example/v1/node/capabilities",
+            "list": {
+              "send_exclusions_only": false,
+              "search_medium": false,
+              "search_role_filter": false,
+              "playlist_links": true
+            },
+            "link_facts": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Capabilities ['search_exclusion_only', 'search_medium', 'search_role_filter', 'playlist_links']",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "node_options",
+            "status": 200,
+            "body": {
+              "api_version": "1",
+              "capabilities": [
+                "search_exclusion_only",
+                "search_medium",
+                "search_role_filter",
+                "playlist_links"
+              ],
+              "entity_types": [],
+              "include_params": {},
+              "medium_groups": [],
+              "node_pubkey": "node",
+              "search_filters": {}
+            }
+          },
+          "effects": [],
+          "view": {
+            "url": "https://node.example/v1/node/capabilities",
+            "list": {
+              "send_exclusions_only": true,
+              "search_medium": true,
+              "search_role_filter": true,
+              "playlist_links": true
+            },
+            "link_facts": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Capabilities ['unknown']",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "node_options",
+            "status": 200,
+            "body": {
+              "api_version": "1",
+              "capabilities": [
+                "unknown"
+              ],
+              "entity_types": [],
+              "include_params": {},
+              "medium_groups": [],
+              "node_pubkey": "node",
+              "search_filters": {}
+            }
+          },
+          "effects": [],
+          "view": {
+            "url": "https://node.example/v1/node/capabilities",
+            "list": {
+              "send_exclusions_only": false,
+              "search_medium": false,
+              "search_role_filter": false,
+              "playlist_links": false
+            },
+            "link_facts": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Feed list link facts",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "node_options",
+            "status": 200,
+            "body": {
+              "api_version": "1",
+              "capabilities": [],
+              "entity_types": [],
+              "include_params": {
+                "feed_list": [
+                  "link_facts"
+                ]
+              },
+              "medium_groups": [],
+              "node_pubkey": "node",
+              "search_filters": {}
+            }
+          },
+          "effects": [],
+          "view": {
+            "url": "https://node.example/v1/node/capabilities",
+            "list": {
+              "send_exclusions_only": false,
+              "search_medium": false,
+              "search_role_filter": false,
+              "playlist_links": false
+            },
+            "link_facts": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Other link facts do not set the option",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "node_options",
+            "status": 200,
+            "body": {
+              "api_version": "1",
+              "capabilities": [],
+              "entity_types": [],
+              "include_params": {
+                "search": [
+                  "link_facts"
+                ]
+              },
+              "medium_groups": [],
+              "node_pubkey": "node",
+              "search_filters": {}
+            }
+          },
+          "effects": [],
+          "view": {
+            "url": "https://node.example/v1/node/capabilities",
+            "list": {
+              "send_exclusions_only": false,
+              "search_medium": false,
+              "search_role_filter": false,
+              "playlist_links": false
+            },
+            "link_facts": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Default 503 {'api_version': '1', 'capabilities': ['search_medium'], 'entity_types': [], 'include_params': {}, 'medium_groups': [], 'node_pubkey': 'node', 'search_filters': {}}",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "node_options",
+            "status": 503,
+            "body": {
+              "api_version": "1",
+              "capabilities": [
+                "search_medium"
+              ],
+              "entity_types": [],
+              "include_params": {},
+              "medium_groups": [],
+              "node_pubkey": "node",
+              "search_filters": {}
+            }
+          },
+          "effects": [],
+          "view": {
+            "url": "https://node.example/v1/node/capabilities",
+            "list": {
+              "send_exclusions_only": false,
+              "search_medium": false,
+              "search_role_filter": false,
+              "playlist_links": false
+            },
+            "link_facts": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Default 0 {}",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "node_options",
+            "status": 0,
+            "body_text": ""
+          },
+          "effects": [],
+          "view": {
+            "url": "https://node.example/v1/node/capabilities",
+            "list": {
+              "send_exclusions_only": false,
+              "search_medium": false,
+              "search_role_filter": false,
+              "playlist_links": false
+            },
+            "link_facts": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Default 200 {}",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "node_options",
+            "status": 200,
+            "body": {}
+          },
+          "effects": [],
+          "view": {
+            "url": "https://node.example/v1/node/capabilities",
+            "list": {
+              "send_exclusions_only": false,
+              "search_medium": false,
+              "search_role_filter": false,
+              "playlist_links": false
+            },
+            "link_facts": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Default 200 {'capabilities': ['search_medium'], 'include_params': {}}",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "node_options",
+            "status": 200,
+            "body": {
+              "capabilities": [
+                "search_medium"
+              ],
+              "include_params": {}
+            }
+          },
+          "effects": [],
+          "view": {
+            "url": "https://node.example/v1/node/capabilities",
+            "list": {
+              "send_exclusions_only": false,
+              "search_medium": false,
+              "search_role_filter": false,
+              "playlist_links": false
+            },
+            "link_facts": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid JSON",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "node_options",
+            "status": 200,
+            "body_text": "{"
+          },
+          "effects": [],
+          "view": {
+            "url": "https://node.example/v1/node/capabilities",
+            "list": {
+              "send_exclusions_only": false,
+              "search_medium": false,
+              "search_role_filter": false,
+              "playlist_links": false
+            },
+            "link_facts": false
+          }
+        }
+      ]
+    }
+  ]
+}

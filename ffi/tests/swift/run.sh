@@ -10,7 +10,7 @@
 # stream/main.swift runs the five case files of stream/cases.
 # nwc/main.swift runs nwc/cases/nwc-cases.json.
 # feed/main.swift runs feed/cases/private-feed-cases.json.
-# api/main.swift runs api/cases/search-list-cases.json.
+# api/main.swift runs the four case files in api/cases.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/../../.." && pwd)"
@@ -46,4 +46,5 @@ done
 "$out/stream-cases" stream/cases
 "$out/nwc-cases" nwc/cases/nwc-cases.json
 "$out/feed-cases" feed/cases/private-feed-cases.json
-"$out/api-cases" api/cases/search-list-cases.json
+"$out/api-cases" api/cases/search-list-cases.json \
+    api/cases/node-options-cases.json api/cases/recent-feeds-cases.json api/cases/artist-names-cases.json

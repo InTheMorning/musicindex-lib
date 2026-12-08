@@ -101,6 +101,13 @@ Absent on a `name` row. ADR 0071 §2.*/
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub two_way_playlist_link_count: ::std::option::Option<i64>,
 }
+///`ArtistNamesPage`
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+pub struct ArtistNamesPage {
+    pub data: ::std::vec::Vec<ArtistNameRow>,
+    pub meta: ResponseMeta,
+    pub pagination: Pagination,
+}
 ///`ArtistTrackItem`
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 pub struct ArtistTrackItem {
@@ -951,6 +958,13 @@ identifier, with no scheme, is given as it is.*/
     pub status: ::std::string::String,
     pub title: ::std::string::String,
 }
+///`LiveItemsPage`
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+pub struct LiveItemsPage {
+    pub data: ::std::vec::Vec<LiveItemListResponse>,
+    pub meta: ResponseMeta,
+    pub pagination: Pagination,
+}
 ///One readable live value (ADR 0125 section 4)
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 pub struct LiveValueResponse {
@@ -1457,6 +1471,13 @@ pub struct PublisherTrackSummary {
     pub track_image_url: ::std::option::Option<::std::string::String>,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub track_number: ::std::option::Option<i64>,
+}
+///`RecentFeedsPage`
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+pub struct RecentFeedsPage {
+    pub data: ::std::vec::Vec<FeedResponse>,
+    pub meta: ResponseMeta,
+    pub pagination: Pagination,
 }
 ///Response from `POST /sync/register` on the primary.
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]

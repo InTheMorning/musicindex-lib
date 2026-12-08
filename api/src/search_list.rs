@@ -25,13 +25,8 @@ use musicindex_search::query::SearchQuery;
 use musicindex_search::request::index_filter_pairs;
 
 use crate::generated::{SearchPage, SearchResponseItem};
-use crate::paging::{PAGE_LIMIT, retry_after_secs};
+use crate::request::{ListEffect, ListState, PagedRequest, Requests, Response, UNAVAILABLE_TEXT};
 use crate::url::url;
-
-/// The text of a scope with a failed request: a network failure, a status that
-/// is not `200`, `400` or `429`, or a body that is not valid. The glossary of
-/// musicindex ADR 0087 needs a row for it.
-pub const UNAVAILABLE_TEXT: &str = "musicindex is not available";
 
 /// The text of a scope with a `400` response. The glossary of musicindex ADR
 /// 0087 needs a row for it.
@@ -165,7 +160,7 @@ pub enum SearchListEvent {
     },
     /// The request `request` gave no HTTP response.
     NetworkFailed { request: u64 },
-    /// The time of a [`SearchListEffect::WakeAt`] came.
+    /// The time of a [`ListEffect::WakeAt`] came.
     Clock { now_ms: u64 },
     /// The screen closed. The list ignores each later response (R-VIEW-3 item 2).
     Closed,
@@ -177,16 +172,6 @@ pub enum SearchListEvent {
     /// The person selects `sort` in the sort menu. The sort stays for each
     /// subsequent search of the list.
     Sort { sort: SearchSort },
-}
-
-/// An effect that the app does after [`SearchList::update`].
-#[derive(Clone, Debug, Eq, PartialEq)]
-pub enum SearchListEffect {
-    /// Send `GET url`, and give the result as [`SearchListEvent::Response`] or
-    /// [`SearchListEvent::NetworkFailed`] with `request`.
-    Send { request: u64, url: String },
-    /// Give [`SearchListEvent::Clock`] at `at_ms` or later.
-    WakeAt { at_ms: u64 },
 }
 
 /// The screen that a row opens.
@@ -239,19 +224,6 @@ pub struct SearchListRow {
     pub target: RowTarget,
 }
 
-/// The load state of a scope.
-#[derive(Clone, Debug, Eq, PartialEq)]
-pub enum ScopeState {
-    /// No request of the scope is open.
-    Idle,
-    /// A request of the scope is open, or it waits for the app to resume.
-    Loading,
-    /// The request of the scope waits for the 429 pause to end at `until_ms`.
-    Paused { until_ms: u64 },
-    /// The last request of the scope failed. `text` is the text to show.
-    Failed { text: String },
-}
-
 /// The view of one scope.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct SearchScopeView {
@@ -260,7 +232,7 @@ pub struct SearchScopeView {
     /// The rows in the sort of the list.
     pub rows: Vec<SearchListRow>,
     /// The load state.
-    pub state: ScopeState,
+    pub state: ListState,
     /// `true` when the node has more rows for the request of the scope.
     pub has_more: bool,
     /// `true` when [`SearchListEvent::LoadMore`] sends a request.
@@ -300,36 +272,13 @@ pub struct SearchListView {
     pub sort: SearchSort,
 }
 
-/// The state of the request of one entity type.
-#[derive(Clone, Debug, Eq, PartialEq)]
-enum Load {
-    Idle,
-    /// The request `request` for the page `cursor` is open.
-    Sending {
-        request: u64,
-        cursor: Option<String>,
-    },
-    /// The request for the page `cursor` waits for the 429 pause or for the app
-    /// to resume.
-    Waiting {
-        cursor: Option<String>,
-    },
-    Failed {
-        text: &'static str,
-        cursor: Option<String>,
-    },
-}
-
 /// The request of one entity type and its rows.
 #[derive(Debug)]
 struct EntityList {
     entity: IndexEntity,
     /// The request of the entity, or `None` when the plan sends it no request.
     request: Option<IndexSearchRequest>,
-    load: Load,
-    pages: u32,
-    has_more: bool,
-    next_cursor: Option<String>,
+    page: PagedRequest,
     rows: Vec<SearchListRow>,
     /// The agreed roles of each row of a publisher request, by index in `rows`.
     roles: Vec<Vec<String>>,
@@ -338,29 +287,13 @@ struct EntityList {
 
 impl EntityList {
     fn new(entity: IndexEntity, request: Option<IndexSearchRequest>) -> Self {
-        let load = if request.is_some() {
-            Load::Waiting { cursor: None }
-        } else {
-            Load::Idle
-        };
         Self {
             entity,
+            page: PagedRequest::new(request.is_some()),
             request,
-            load,
-            pages: 0,
-            has_more: false,
-            next_cursor: None,
             rows: Vec::new(),
             roles: Vec::new(),
             ids: HashSet::new(),
-        }
-    }
-
-    fn can_load_more(&self) -> bool {
-        match self.load {
-            Load::Failed { .. } => true,
-            Load::Idle => self.has_more && self.next_cursor.is_some() && self.pages < PAGE_LIMIT,
-            Load::Sending { .. } | Load::Waiting { .. } => false,
         }
     }
 
@@ -394,10 +327,7 @@ pub struct SearchList {
     base_url: String,
     options: SearchListOptions,
     search: Option<OpenSearch>,
-    next_request: u64,
-    /// The end of the 429 pause. It applies to each search of the list.
-    paused_until: Option<u64>,
-    app_paused: bool,
+    requests: Requests,
     sort: SearchSort,
 }
 
@@ -410,24 +340,20 @@ impl SearchList {
             base_url: base_url.to_owned(),
             options,
             search: None,
-            next_request: 1,
-            paused_until: None,
-            app_paused: false,
+            requests: Requests::default(),
             sort: SearchSort::Relevance,
         }
     }
 
     /// Changes the state for `event`, and gives the effects for the app to do.
-    pub fn update(&mut self, event: SearchListEvent) -> Vec<SearchListEffect> {
+    pub fn update(&mut self, event: SearchListEvent) -> Vec<ListEffect> {
         let mut effects = Vec::new();
         match event {
             SearchListEvent::Open { text } => {
                 self.open(text);
                 // The app can stop its timer when the screen closes, so a new
                 // open in a 429 pause gives the wake time again.
-                if let Some(until) = self.paused_until.filter(|_| self.has_waiting()) {
-                    effects.push(SearchListEffect::WakeAt { at_ms: until });
-                }
+                self.requests.wake(self.has_waiting(), &mut effects);
             }
             SearchListEvent::LoadMore { scope } => self.load_more(scope),
             SearchListEvent::Response {
@@ -448,26 +374,31 @@ impl SearchList {
                 return effects;
             }
             SearchListEvent::NetworkFailed { request } => {
-                if let Some(entity) = self.sending(request) {
-                    entity.load = Load::Failed {
-                        text: UNAVAILABLE_TEXT,
-                        cursor: sent_cursor(&entity.load),
-                    };
+                if let Some(search) = &mut self.search
+                    && let Some(entity) = search
+                        .entities
+                        .iter_mut()
+                        .find(|entity| entity.page.sending(request))
+                {
+                    entity.page.fail(UNAVAILABLE_TEXT);
                 }
                 return effects;
             }
-            SearchListEvent::Clock { now_ms } => self.clock(now_ms, &mut effects),
+            SearchListEvent::Clock { now_ms } => {
+                self.requests
+                    .clock(now_ms, self.has_waiting(), &mut effects);
+            }
             SearchListEvent::Closed => {
                 self.search = None;
                 return effects;
             }
             SearchListEvent::AppPaused => {
-                self.app_paused = true;
+                self.requests.pause_app();
                 return effects;
             }
             SearchListEvent::AppResumed { now_ms } => {
-                self.app_paused = false;
-                self.clock(now_ms, &mut effects);
+                self.requests
+                    .resume(now_ms, self.has_waiting(), &mut effects);
             }
             SearchListEvent::Sort { sort } => {
                 self.sort = sort;
@@ -519,11 +450,7 @@ impl SearchList {
     fn open(&mut self, text: String) {
         if let Some(search) = self.search.as_mut().filter(|search| search.text == text) {
             for entity in &mut search.entities {
-                if let Load::Failed { cursor, .. } = &entity.load {
-                    entity.load = Load::Waiting {
-                        cursor: cursor.clone(),
-                    };
-                }
+                entity.page.retry();
             }
             return;
         }
@@ -568,14 +495,7 @@ impl SearchList {
             return;
         };
         let entity = &mut search.entities[scope.entity_index()];
-        if !entity.can_load_more() {
-            return;
-        }
-        let cursor = match &entity.load {
-            Load::Failed { cursor, .. } => cursor.clone(),
-            _ => entity.next_cursor.clone(),
-        };
-        entity.load = Load::Waiting { cursor };
+        entity.page.load_more();
     }
 
     fn response(
@@ -585,110 +505,52 @@ impl SearchList {
         retry_after: Option<&str>,
         body: &[u8],
         now_ms: u64,
-        effects: &mut Vec<SearchListEffect>,
+        effects: &mut Vec<ListEffect>,
     ) {
-        let options = self.options;
-        let Some(entity) = self.sending(request) else {
+        let Some(search) = &mut self.search else {
             return;
         };
-        let cursor = sent_cursor(&entity.load);
-        match status {
-            200 => match serde_json::from_slice::<SearchPage>(body) {
-                Ok(SearchPage {
-                    data, pagination, ..
-                }) => {
-                    entity.add_page(data, options);
-                    entity.pages += 1;
-                    entity.has_more = pagination.has_more;
-                    entity.next_cursor = pagination.cursor;
-                    entity.load = Load::Idle;
-                }
-                Err(_) => {
-                    entity.load = Load::Failed {
-                        text: UNAVAILABLE_TEXT,
-                        cursor,
-                    };
-                }
+        let Some(entity) = search
+            .entities
+            .iter_mut()
+            .find(|entity| entity.page.sending(request))
+        else {
+            return;
+        };
+        if let Some(rows) = self.requests.response::<SearchPage>(
+            &mut entity.page,
+            Response {
+                status,
+                retry_after,
+                body,
+                now_ms,
             },
-            429 => {
-                entity.load = Load::Waiting { cursor };
-                let until =
-                    now_ms.saturating_add(retry_after_secs(retry_after).saturating_mul(1000));
-                let until = self
-                    .paused_until
-                    .map_or(until, |current| current.max(until));
-                self.paused_until = Some(until);
-                effects.push(SearchListEffect::WakeAt { at_ms: until });
-            }
-            400 => {
-                entity.load = Load::Failed {
-                    text: CANNOT_RUN_TEXT,
-                    cursor,
-                };
-            }
-            _ => {
-                entity.load = Load::Failed {
-                    text: UNAVAILABLE_TEXT,
-                    cursor,
-                };
-            }
-        }
-    }
-
-    /// Ends the 429 pause at or after its time, else gives the wake time again.
-    fn clock(&mut self, now_ms: u64, effects: &mut Vec<SearchListEffect>) {
-        if let Some(until) = self.paused_until {
-            if now_ms >= until {
-                self.paused_until = None;
-            } else if self.has_waiting() {
-                effects.push(SearchListEffect::WakeAt { at_ms: until });
-            }
+            CANNOT_RUN_TEXT,
+            effects,
+        ) {
+            entity.add_page(rows, self.options);
         }
     }
 
     fn has_waiting(&self) -> bool {
-        self.search.as_ref().is_some_and(|search| {
-            search
-                .entities
-                .iter()
-                .any(|entity| matches!(entity.load, Load::Waiting { .. }))
-        })
+        self.search
+            .as_ref()
+            .is_some_and(|search| search.entities.iter().any(|entity| entity.page.waiting()))
     }
 
-    /// Sends each waiting request when no pause applies.
-    fn send_waiting(&mut self, effects: &mut Vec<SearchListEffect>) {
-        if self.app_paused || self.paused_until.is_some() {
-            return;
-        }
-        let Some(search) = self.search.as_mut() else {
+    fn send_waiting(&mut self, effects: &mut Vec<ListEffect>) {
+        let Some(search) = &mut self.search else {
             return;
         };
         for entity in &mut search.entities {
-            let Load::Waiting { cursor } = &entity.load else {
-                continue;
-            };
-            let Some(request) = &entity.request else {
-                continue;
-            };
-            let cursor = cursor.clone();
-            let id = self.next_request;
-            self.next_request += 1;
-            effects.push(SearchListEffect::Send {
-                request: id,
-                url: search_url(&self.base_url, entity.entity, request, cursor.as_deref()),
-            });
-            entity.load = Load::Sending {
-                request: id,
-                cursor,
-            };
+            if let Some(request) = &entity.request {
+                self.requests.send(
+                    &mut entity.page,
+                    |cursor| search_url(&self.base_url, entity.entity, request, cursor),
+                    effects,
+                );
+            }
         }
-    }
-
-    /// The entity with the open request `request`.
-    fn sending(&mut self, request: u64) -> Option<&mut EntityList> {
-        self.search.as_mut()?.entities.iter_mut().find(
-            |entity| matches!(entity.load, Load::Sending { request: open, .. } if open == request),
-        )
     }
 
     fn scope_view(&self, scope: SearchScope) -> SearchScopeView {
@@ -696,7 +558,7 @@ impl SearchList {
             return SearchScopeView {
                 scope,
                 rows: Vec::new(),
-                state: ScopeState::Idle,
+                state: ListState::Idle,
                 has_more: false,
                 can_load_more: false,
                 note: None,
@@ -716,17 +578,7 @@ impl SearchList {
             .map(|(row, _)| row.clone())
             .collect();
         let rows = self.sort.sorted(rows);
-        let state = match &entity.load {
-            Load::Idle => ScopeState::Idle,
-            Load::Sending { .. } => ScopeState::Loading,
-            Load::Waiting { .. } => match self.paused_until {
-                Some(until_ms) => ScopeState::Paused { until_ms },
-                None => ScopeState::Loading,
-            },
-            Load::Failed { text, .. } => ScopeState::Failed {
-                text: (*text).to_owned(),
-            },
-        };
+        let state = self.requests.state(&entity.page);
         let note = search
             .notes
             .iter()
@@ -736,18 +588,10 @@ impl SearchList {
             scope,
             rows,
             state,
-            has_more: entity.has_more,
-            can_load_more: entity.can_load_more(),
+            has_more: entity.page.has_more,
+            can_load_more: entity.page.can_load_more(),
             note,
         }
-    }
-}
-
-/// The cursor of the open request in `load`.
-fn sent_cursor(load: &Load) -> Option<String> {
-    match load {
-        Load::Sending { cursor, .. } => cursor.clone(),
-        _ => None,
     }
 }
 

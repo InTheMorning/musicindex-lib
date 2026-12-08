@@ -162,18 +162,18 @@ impl From<SearchListEvent> for api::SearchListEvent {
 
 /// An effect that the app does after [`SearchList::update`].
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
-pub enum SearchListEffect {
+pub enum ListEffect {
     /// Send `GET url`, and give the result with `request`.
     Send { request: u64, url: String },
     /// Give the clock event at `at_ms` or later.
     WakeAt { at_ms: u64 },
 }
 
-impl From<api::SearchListEffect> for SearchListEffect {
-    fn from(effect: api::SearchListEffect) -> Self {
+impl From<api::ListEffect> for ListEffect {
+    fn from(effect: api::ListEffect) -> Self {
         match effect {
-            api::SearchListEffect::Send { request, url } => Self::Send { request, url },
-            api::SearchListEffect::WakeAt { at_ms } => Self::WakeAt { at_ms },
+            api::ListEffect::Send { request, url } => Self::Send { request, url },
+            api::ListEffect::WakeAt { at_ms } => Self::WakeAt { at_ms },
         }
     }
 }
@@ -263,7 +263,7 @@ impl From<api::SearchListRow> for SearchListRow {
 
 /// The load state of a scope.
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
-pub enum SearchListScopeState {
+pub enum ListState {
     /// No request of the scope is open.
     Idle,
     /// A request of the scope is open, or it waits for the app to resume.
@@ -274,13 +274,13 @@ pub enum SearchListScopeState {
     Failed { text: String },
 }
 
-impl From<api::ScopeState> for SearchListScopeState {
-    fn from(state: api::ScopeState) -> Self {
+impl From<api::ListState> for ListState {
+    fn from(state: api::ListState) -> Self {
         match state {
-            api::ScopeState::Idle => Self::Idle,
-            api::ScopeState::Loading => Self::Loading,
-            api::ScopeState::Paused { until_ms } => Self::Paused { until_ms },
-            api::ScopeState::Failed { text } => Self::Failed { text },
+            api::ListState::Idle => Self::Idle,
+            api::ListState::Loading => Self::Loading,
+            api::ListState::Paused { until_ms } => Self::Paused { until_ms },
+            api::ListState::Failed { text } => Self::Failed { text },
         }
     }
 }
@@ -293,7 +293,7 @@ pub struct SearchListScopeView {
     /// The rows in the sort of the list.
     pub rows: Vec<SearchListRow>,
     /// The load state.
-    pub state: SearchListScopeState,
+    pub state: ListState,
     /// `true` when the node has more rows for the request of the scope.
     pub has_more: bool,
     /// `true` when a load event sends a request.
@@ -379,7 +379,7 @@ impl SearchList {
     }
 
     /// Changes the state for `event`, and gives the effects for the app to do.
-    pub fn update(&self, event: SearchListEvent) -> Vec<SearchListEffect> {
+    pub fn update(&self, event: SearchListEvent) -> Vec<ListEffect> {
         crate::lock(&self.list)
             .update(event.into())
             .into_iter()
@@ -408,4 +408,338 @@ mod tests {
         assert_eq!(effects.len(), 3);
         assert_eq!(list.view().scopes.len(), 4);
     }
+}
+
+impl From<api::SearchListOptions> for SearchListOptions {
+    fn from(value: api::SearchListOptions) -> Self {
+        Self {
+            plan: SearchPlanOptions {
+                send_exclusions_only: value.plan.send_exclusions_only,
+                search_medium: value.plan.search_medium,
+                search_role_filter: value.plan.search_role_filter,
+            },
+            playlist_links: value.playlist_links,
+        }
+    }
+}
+
+/// The binding form of `musicindex_api::NodeOptions`.
+#[derive(Clone, Debug, Default, PartialEq, Eq, uniffi::Record)]
+pub struct NodeOptions {
+    /// The options of the lists.
+    pub list: SearchListOptions,
+    /// The node supports feed list link facts.
+    pub link_facts: bool,
+}
+impl From<api::NodeOptions> for NodeOptions {
+    fn from(value: api::NodeOptions) -> Self {
+        Self {
+            list: value.list.into(),
+            link_facts: value.link_facts,
+        }
+    }
+}
+
+/// The binding form of `musicindex_api::RecentFeedsQuery`.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct RecentFeedsQuery {
+    /// The artist key, or `None`.
+    pub artist_key: Option<String>,
+    /// The medium filter, or `None`.
+    pub medium: Option<String>,
+    /// The number of rows per page, or `None`.
+    pub limit: Option<u32>,
+}
+impl From<api::RecentFeedsQuery> for RecentFeedsQuery {
+    fn from(value: api::RecentFeedsQuery) -> Self {
+        Self {
+            artist_key: value.artist_key,
+            medium: value.medium,
+            limit: value.limit,
+        }
+    }
+}
+impl From<RecentFeedsQuery> for api::RecentFeedsQuery {
+    fn from(value: RecentFeedsQuery) -> Self {
+        Self {
+            artist_key: value.artist_key,
+            medium: value.medium,
+            limit: value.limit,
+        }
+    }
+}
+
+/// The binding form of `musicindex_api::RecentFeedRow`.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct RecentFeedRow {
+    /// The stable feed GUID.
+    pub id: String,
+    /// The feed GUID.
+    pub feed_guid: String,
+    /// The feed title.
+    pub title: String,
+    /// The feed image URL.
+    pub image_url: Option<String>,
+    /// The release date in Unix seconds.
+    pub release_date: Option<i64>,
+    /// The credit line, else the release artist.
+    pub subtitle: Option<String>,
+    /// The credit line is a fallback.
+    pub subtitle_is_fallback: bool,
+}
+impl From<api::RecentFeedRow> for RecentFeedRow {
+    fn from(value: api::RecentFeedRow) -> Self {
+        Self {
+            id: value.id,
+            feed_guid: value.feed_guid,
+            title: value.title,
+            image_url: value.image_url,
+            release_date: value.release_date,
+            subtitle: value.subtitle,
+            subtitle_is_fallback: value.subtitle_is_fallback,
+        }
+    }
+}
+
+/// The binding form of `musicindex_api::RecentFeedsView`.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct RecentFeedsView {
+    /// The rows in the sequence of the node.
+    pub rows: Vec<RecentFeedRow>,
+    /// The request state.
+    pub state: ListState,
+    /// The node has more rows.
+    pub has_more: bool,
+    /// A load event can get the next page.
+    pub can_load_more: bool,
+}
+impl From<api::RecentFeedsView> for RecentFeedsView {
+    fn from(value: api::RecentFeedsView) -> Self {
+        Self {
+            rows: value.rows.into_iter().map(Into::into).collect(),
+            state: value.state.into(),
+            has_more: value.has_more,
+            can_load_more: value.can_load_more,
+        }
+    }
+}
+
+/// An event for the recent feeds binding.
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Enum)]
+pub enum RecentFeedsEvent {
+    /// Opens the list, or retries a failed request with the same parameters.
+    Open { query: RecentFeedsQuery },
+    /// Requests the next page, or retries a failed request.
+    LoadMore,
+    /// The HTTP response of an open request.
+    Response {
+        request: u64,
+        status: u16,
+        retry_after: Option<String>,
+        body: Vec<u8>,
+        now_ms: u64,
+    },
+    /// The request gave no HTTP response.
+    NetworkFailed { request: u64 },
+    /// The time of a wake effect came.
+    Clock { now_ms: u64 },
+    /// The screen closed.
+    Closed,
+    /// The app went to the background.
+    AppPaused,
+    /// The app came back from the background.
+    AppResumed { now_ms: u64 },
+}
+impl From<RecentFeedsEvent> for api::RecentFeedsEvent {
+    fn from(event: RecentFeedsEvent) -> Self {
+        match event {
+            RecentFeedsEvent::Open { query } => Self::Open {
+                query: query.into(),
+            },
+            RecentFeedsEvent::LoadMore => Self::LoadMore,
+            RecentFeedsEvent::Response {
+                request,
+                status,
+                retry_after,
+                body,
+                now_ms,
+            } => Self::Response {
+                request,
+                status,
+                retry_after,
+                body,
+                now_ms,
+            },
+            RecentFeedsEvent::NetworkFailed { request } => Self::NetworkFailed { request },
+            RecentFeedsEvent::Clock { now_ms } => Self::Clock { now_ms },
+            RecentFeedsEvent::AppResumed { now_ms } => Self::AppResumed { now_ms },
+            RecentFeedsEvent::Closed => Self::Closed,
+            RecentFeedsEvent::AppPaused => Self::AppPaused,
+        }
+    }
+}
+
+/// The binding of the recent feeds list
+#[derive(Debug, uniffi::Object)]
+pub struct RecentFeedsList {
+    list: Mutex<api::RecentFeedsList>,
+}
+#[uniffi::export]
+impl RecentFeedsList {
+    /// Makes a list with no open query
+    #[uniffi::constructor]
+    #[must_use]
+    pub fn new(base_url: &str) -> Self {
+        Self {
+            list: Mutex::new(api::RecentFeedsList::new(base_url)),
+        }
+    }
+    /// Applies one event and gives the effects for the app
+    pub fn update(&self, event: RecentFeedsEvent) -> Vec<ListEffect> {
+        crate::lock(&self.list)
+            .update(event.into())
+            .into_iter()
+            .map(Into::into)
+            .collect()
+    }
+    /// Gives the rows and state of the list
+    #[must_use]
+    pub fn view(&self) -> RecentFeedsView {
+        crate::lock(&self.list).view().into()
+    }
+}
+
+/// The binding form of `musicindex_api::ArtistNameListRow`.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct ArtistNameListRow {
+    /// The stable ID, in the form `kind:key`.
+    pub id: String,
+    /// The artist name.
+    pub name: String,
+    /// The publisher feed GUID, or `None`.
+    pub feed_guid: Option<String>,
+    /// The publisher image URL, or `None`.
+    pub image_url: Option<String>,
+}
+impl From<api::ArtistNameListRow> for ArtistNameListRow {
+    fn from(value: api::ArtistNameListRow) -> Self {
+        Self {
+            id: value.id,
+            name: value.name,
+            feed_guid: value.feed_guid,
+            image_url: value.image_url,
+        }
+    }
+}
+
+/// The binding form of `musicindex_api::ArtistNamesView`.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct ArtistNamesView {
+    /// The rows in the sequence of the node.
+    pub rows: Vec<ArtistNameListRow>,
+    /// The request state.
+    pub state: ListState,
+}
+impl From<api::ArtistNamesView> for ArtistNamesView {
+    fn from(value: api::ArtistNamesView) -> Self {
+        Self {
+            rows: value.rows.into_iter().map(Into::into).collect(),
+            state: value.state.into(),
+        }
+    }
+}
+
+/// An event for the artist names binding.
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Enum)]
+pub enum ArtistNamesEvent {
+    /// Opens the list, or retries a failed request with the same parameters.
+    Open { prefix: String },
+    /// The HTTP response of an open request.
+    Response {
+        request: u64,
+        status: u16,
+        retry_after: Option<String>,
+        body: Vec<u8>,
+        now_ms: u64,
+    },
+    /// The request gave no HTTP response.
+    NetworkFailed { request: u64 },
+    /// The time of a wake effect came.
+    Clock { now_ms: u64 },
+    /// The screen closed.
+    Closed,
+    /// The app went to the background.
+    AppPaused,
+    /// The app came back from the background.
+    AppResumed { now_ms: u64 },
+}
+impl From<ArtistNamesEvent> for api::ArtistNamesEvent {
+    fn from(event: ArtistNamesEvent) -> Self {
+        match event {
+            ArtistNamesEvent::Open { prefix } => Self::Open { prefix },
+            ArtistNamesEvent::Response {
+                request,
+                status,
+                retry_after,
+                body,
+                now_ms,
+            } => Self::Response {
+                request,
+                status,
+                retry_after,
+                body,
+                now_ms,
+            },
+            ArtistNamesEvent::NetworkFailed { request } => Self::NetworkFailed { request },
+            ArtistNamesEvent::Clock { now_ms } => Self::Clock { now_ms },
+            ArtistNamesEvent::AppResumed { now_ms } => Self::AppResumed { now_ms },
+            ArtistNamesEvent::Closed => Self::Closed,
+            ArtistNamesEvent::AppPaused => Self::AppPaused,
+        }
+    }
+}
+
+/// The binding of the artist names list
+#[derive(Debug, uniffi::Object)]
+pub struct ArtistNamesList {
+    list: Mutex<api::ArtistNamesList>,
+}
+#[uniffi::export]
+impl ArtistNamesList {
+    /// Makes a list with no open query
+    #[uniffi::constructor]
+    #[must_use]
+    pub fn new(base_url: &str) -> Self {
+        Self {
+            list: Mutex::new(api::ArtistNamesList::new(base_url)),
+        }
+    }
+    /// Applies one event and gives the effects for the app
+    pub fn update(&self, event: ArtistNamesEvent) -> Vec<ListEffect> {
+        crate::lock(&self.list)
+            .update(event.into())
+            .into_iter()
+            .map(Into::into)
+            .collect()
+    }
+    /// Gives the rows and state of the list
+    #[must_use]
+    pub fn view(&self) -> ArtistNamesView {
+        crate::lock(&self.list).view().into()
+    }
+}
+
+/// Gives the capabilities URL of the node
+#[uniffi::export]
+#[must_use]
+pub fn node_options_url(base_url: &str) -> String {
+    api::node_options_url(base_url)
+}
+
+/// Reads node options, or gives the default after a failure
+#[uniffi::export]
+#[must_use]
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned bytes")]
+pub fn node_options(status: u16, body: Vec<u8>) -> NodeOptions {
+    api::node_options(status, &body).into()
 }

@@ -3,7 +3,7 @@
 //! The crate holds the routes, the types, the paging, the 429 pause, the join
 //! of equal requests and the list state (R-API-1). It makes no network call and
 //! reads no clock (musicindex ADR 0121 R-IO-1). The app sends each request of a
-//! [`SearchListEffect::Send`], runs the timer of a [`SearchListEffect::WakeAt`]
+//! [`ListEffect::Send`], runs the timer of a [`ListEffect::WakeAt`]
 //! and gives each result back as an event.
 //!
 //! [`generated`] holds the response types. `musicindex-api-codegen` writes it
@@ -17,7 +17,20 @@ pub mod search_list;
 mod url;
 
 pub use search_list::{
-    ALL_ROW_LIMIT, RowTarget, ScopeState, SearchAllView, SearchList, SearchListEffect,
-    SearchListEvent, SearchListOptions, SearchListRow, SearchListView, SearchScope,
-    SearchScopeView, SearchSort,
+    ALL_ROW_LIMIT, RowTarget, SearchAllView, SearchList, SearchListEvent, SearchListOptions,
+    SearchListRow, SearchListView, SearchScope, SearchScopeView, SearchSort,
+};
+
+mod request;
+pub use request::{ListEffect, ListState, UNAVAILABLE_TEXT};
+
+pub mod artist_names;
+pub mod node_options;
+pub mod recent_feeds;
+pub use artist_names::{
+    ArtistNameListRow, ArtistNamesEvent, ArtistNamesList, ArtistNamesView, NAME_ROW_LIMIT,
+};
+pub use node_options::{NodeOptions, node_options, node_options_url};
+pub use recent_feeds::{
+    RecentFeedRow, RecentFeedsEvent, RecentFeedsList, RecentFeedsQuery, RecentFeedsView,
 };

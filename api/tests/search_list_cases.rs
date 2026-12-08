@@ -3,9 +3,12 @@
 //! same file. A difference is a defect: correct the crate, or change the case
 //! with the record that its "owner" names.
 
+mod common;
+use common::{body, effect, state};
+
 use musicindex_api::{
-    RowTarget, ScopeState, SearchList, SearchListEffect, SearchListEvent, SearchListOptions,
-    SearchListRow, SearchListView, SearchScope, SearchSort,
+    RowTarget, SearchList, SearchListEvent, SearchListOptions, SearchListRow, SearchListView,
+    SearchScope, SearchSort,
 };
 use musicindex_publisher::row_text::SearchEntity;
 use musicindex_search::plan::PlanOptions;
@@ -66,14 +69,7 @@ fn event(value: &Value) -> SearchListEvent {
             request: number(value, "request"),
             status: u16::try_from(number(value, "status")).expect("status"),
             retry_after: value["retry_after"].as_str().map(str::to_owned),
-            body: match value.get("body") {
-                Some(body) => body.to_string().into_bytes(),
-                None => value["body_text"]
-                    .as_str()
-                    .expect("body_text")
-                    .as_bytes()
-                    .to_vec(),
-            },
+            body: body(value),
             now_ms: number(value, "now_ms"),
         },
         "network_failed" => SearchListEvent::NetworkFailed {
@@ -97,24 +93,6 @@ fn event(value: &Value) -> SearchListEvent {
             }
         }
         other => panic!("unknown event {other}"),
-    }
-}
-
-fn effect(effect: &SearchListEffect) -> Value {
-    match effect {
-        SearchListEffect::Send { request, url } => {
-            json!({ "type": "send", "request": request, "url": url })
-        }
-        SearchListEffect::WakeAt { at_ms } => json!({ "type": "wake_at", "at_ms": at_ms }),
-    }
-}
-
-fn state(state: &ScopeState) -> String {
-    match state {
-        ScopeState::Idle => "idle".to_owned(),
-        ScopeState::Loading => "loading".to_owned(),
-        ScopeState::Paused { until_ms } => format!("paused:{until_ms}"),
-        ScopeState::Failed { text } => format!("failed:{text}"),
     }
 }
 
@@ -228,9 +206,7 @@ fn expected_view(step: &Value) -> Value {
 
 #[test]
 fn search_list_cases() {
-    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/cases/search-list-cases.json");
-    let document: Value =
-        serde_json::from_str(&std::fs::read_to_string(path).expect("the case file")).expect("JSON");
+    let document = common::document("search-list");
     let base_url = document["base_url"].as_str().expect("base_url");
     let cases = document["cases"].as_array().expect("cases");
     assert!(!cases.is_empty(), "the case list is empty");

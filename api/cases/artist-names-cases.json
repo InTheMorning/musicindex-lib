@@ -1,0 +1,1467 @@
+{
+  "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+  "source": "Rainbrook a20ed59",
+  "base_url": "https://node.example/old?x=1#top",
+  "format": "Each step gives an event, effects and the complete view.",
+  "cases": [
+    {
+      "name": "Accents capitals filter duplicates and node sequence",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "prefix": "  ÉC  "
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/artist-names?from=ec"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [
+                {
+                  "kind": "name",
+                  "key": "x",
+                  "name": "Eclectic",
+                  "sort_name": "eclectic"
+                },
+                {
+                  "kind": "name",
+                  "key": "e",
+                  "name": "Écho",
+                  "sort_name": "écho"
+                },
+                {
+                  "kind": "name",
+                  "key": "e",
+                  "name": "Changed",
+                  "sort_name": "écho"
+                },
+                {
+                  "kind": "publisher",
+                  "key": "pub",
+                  "name": "École",
+                  "sort_name": "école",
+                  "feed_guid": "pub",
+                  "image_url": "https://img.example/a"
+                },
+                {
+                  "kind": "name",
+                  "key": "z",
+                  "name": "Zulu",
+                  "sort_name": "zulu"
+                }
+              ],
+              "pagination": {
+                "has_more": true,
+                "cursor": "next",
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "rows": [
+              {
+                "id": "name:e",
+                "name": "Écho",
+                "feed_guid": null,
+                "image_url": null
+              },
+              {
+                "id": "publisher:pub",
+                "name": "École",
+                "feed_guid": "pub",
+                "image_url": "https://img.example/a"
+              }
+            ],
+            "state": "idle"
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "prefix": "  ÉC  "
+          },
+          "effects": [],
+          "view": {
+            "rows": [
+              {
+                "id": "name:e",
+                "name": "Écho",
+                "feed_guid": null,
+                "image_url": null
+              },
+              {
+                "id": "publisher:pub",
+                "name": "École",
+                "feed_guid": "pub",
+                "image_url": "https://img.example/a"
+              }
+            ],
+            "state": "idle"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Eight names at most",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "prefix": "A"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/artist-names?from=a"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [
+                {
+                  "kind": "name",
+                  "key": "0",
+                  "name": "Artist 0",
+                  "sort_name": "artist 0"
+                },
+                {
+                  "kind": "name",
+                  "key": "1",
+                  "name": "Artist 1",
+                  "sort_name": "artist 1"
+                },
+                {
+                  "kind": "name",
+                  "key": "2",
+                  "name": "Artist 2",
+                  "sort_name": "artist 2"
+                },
+                {
+                  "kind": "name",
+                  "key": "3",
+                  "name": "Artist 3",
+                  "sort_name": "artist 3"
+                },
+                {
+                  "kind": "name",
+                  "key": "4",
+                  "name": "Artist 4",
+                  "sort_name": "artist 4"
+                },
+                {
+                  "kind": "name",
+                  "key": "5",
+                  "name": "Artist 5",
+                  "sort_name": "artist 5"
+                },
+                {
+                  "kind": "name",
+                  "key": "6",
+                  "name": "Artist 6",
+                  "sort_name": "artist 6"
+                },
+                {
+                  "kind": "name",
+                  "key": "7",
+                  "name": "Artist 7",
+                  "sort_name": "artist 7"
+                },
+                {
+                  "kind": "name",
+                  "key": "8",
+                  "name": "Artist 8",
+                  "sort_name": "artist 8"
+                },
+                {
+                  "kind": "name",
+                  "key": "9",
+                  "name": "Artist 9",
+                  "sort_name": "artist 9"
+                },
+                {
+                  "kind": "name",
+                  "key": "10",
+                  "name": "Artist 10",
+                  "sort_name": "artist 10"
+                },
+                {
+                  "kind": "name",
+                  "key": "11",
+                  "name": "Artist 11",
+                  "sort_name": "artist 11"
+                }
+              ],
+              "pagination": {
+                "has_more": true,
+                "cursor": "next",
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "rows": [
+              {
+                "id": "name:0",
+                "name": "Artist 0",
+                "feed_guid": null,
+                "image_url": null
+              },
+              {
+                "id": "name:1",
+                "name": "Artist 1",
+                "feed_guid": null,
+                "image_url": null
+              },
+              {
+                "id": "name:2",
+                "name": "Artist 2",
+                "feed_guid": null,
+                "image_url": null
+              },
+              {
+                "id": "name:3",
+                "name": "Artist 3",
+                "feed_guid": null,
+                "image_url": null
+              },
+              {
+                "id": "name:4",
+                "name": "Artist 4",
+                "feed_guid": null,
+                "image_url": null
+              },
+              {
+                "id": "name:5",
+                "name": "Artist 5",
+                "feed_guid": null,
+                "image_url": null
+              },
+              {
+                "id": "name:6",
+                "name": "Artist 6",
+                "feed_guid": null,
+                "image_url": null
+              },
+              {
+                "id": "name:7",
+                "name": "Artist 7",
+                "feed_guid": null,
+                "image_url": null
+              }
+            ],
+            "state": "idle"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Empty prefix keeps the from parameter",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "prefix": ""
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/artist-names?from="
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Failure and retry 400",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "prefix": "a"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/artist-names?from=a"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 400,
+            "retry_after": null,
+            "body": {},
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "failed:musicindex is not available"
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "prefix": "a"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/artist-names?from=a"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "network_failed",
+            "request": 1
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "network_failed",
+            "request": 2
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "failed:musicindex is not available"
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "prefix": "a"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/artist-names?from=a"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "idle"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Failure and retry 503",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "prefix": "a"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/artist-names?from=a"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 503,
+            "retry_after": null,
+            "body": {},
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "failed:musicindex is not available"
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "prefix": "a"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/artist-names?from=a"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "network_failed",
+            "request": 1
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "network_failed",
+            "request": 2
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "failed:musicindex is not available"
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "prefix": "a"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/artist-names?from=a"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "idle"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Failure and retry 200",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "prefix": "a"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/artist-names?from=a"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "retry_after": null,
+            "body": {},
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "failed:musicindex is not available"
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "prefix": "a"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/artist-names?from=a"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "network_failed",
+            "request": 1
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "network_failed",
+            "request": 2
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "failed:musicindex is not available"
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "prefix": "a"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/artist-names?from=a"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "idle"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid response text",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "prefix": "a"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/artist-names?from=a"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "retry_after": null,
+            "body_text": "{",
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "failed:musicindex is not available"
+          }
+        }
+      ]
+    },
+    {
+      "name": "429 pause 2",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "prefix": "a"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/artist-names?from=a"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 429,
+            "retry_after": "2",
+            "body": {},
+            "now_ms": 100
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 2100
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "paused:2100"
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "prefix": "a"
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 2100
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "paused:2100"
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 99
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 2100
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "paused:2100"
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 2100
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/artist-names?from=a"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "idle"
+          }
+        }
+      ]
+    },
+    {
+      "name": "429 pause None",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "prefix": "a"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/artist-names?from=a"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 429,
+            "retry_after": null,
+            "body": {},
+            "now_ms": 100
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 30100
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "paused:30100"
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "prefix": "a"
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 30100
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "paused:30100"
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 99
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 30100
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "paused:30100"
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 30100
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/artist-names?from=a"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "idle"
+          }
+        }
+      ]
+    },
+    {
+      "name": "429 pause -1",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "prefix": "a"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/artist-names?from=a"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 429,
+            "retry_after": "-1",
+            "body": {},
+            "now_ms": 100
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 100
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "paused:100"
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "prefix": "a"
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 100
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "paused:100"
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 99
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 100
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "paused:100"
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 100
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/artist-names?from=a"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "idle"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pause before open and resume",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "app_paused"
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "idle"
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "prefix": "a"
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 100
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "app_resumed",
+            "now_ms": 100
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/artist-names?from=a"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "prefix": "a"
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "app_paused"
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 429,
+            "retry_after": "1",
+            "body": {},
+            "now_ms": 100
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 1100
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "paused:1100"
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 1100
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "app_resumed",
+            "now_ms": 1100
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/artist-names?from=a"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading"
+          }
+        }
+      ]
+    },
+    {
+      "name": "New query and closed ignore late results",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "prefix": "a"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/artist-names?from=a"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "prefix": "b"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/artist-names?from=b"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [
+                {
+                  "kind": "name",
+                  "key": "late",
+                  "name": "Before",
+                  "sort_name": "before"
+                }
+              ],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "network_failed",
+            "request": 1
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "closed"
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "idle"
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [
+                {
+                  "kind": "name",
+                  "key": "late",
+                  "name": "Before",
+                  "sort_name": "before"
+                }
+              ],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "idle"
+          }
+        },
+        {
+          "event": {
+            "type": "network_failed",
+            "request": 2
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "idle"
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "prefix": "b"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/artist-names?from=b"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Open after closed retains the node pause",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "prefix": "a"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/artist-names?from=a"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 429,
+            "retry_after": "2",
+            "body": {},
+            "now_ms": 0
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 2000
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "paused:2000"
+          }
+        },
+        {
+          "event": {
+            "type": "closed"
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "idle"
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "prefix": "a"
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 2000
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "paused:2000"
+          }
+        },
+        {
+          "event": {
+            "type": "app_resumed",
+            "now_ms": 100
+          },
+          "effects": [
+            {
+              "type": "wake_at",
+              "at_ms": 2000
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "paused:2000"
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 2000
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/artist-names?from=a"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading"
+          }
+        }
+      ]
+    }
+  ]
+}
