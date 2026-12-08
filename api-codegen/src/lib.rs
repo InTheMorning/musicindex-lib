@@ -14,7 +14,7 @@ use std::collections::BTreeMap;
 use serde_json::Value;
 
 /// The stophammer revision of `api/openapi/openapi.json`.
-pub const STOPHAMMER_REVISION: &str = "ddd788f29d40e80faba1db3755641a438f616191";
+pub const STOPHAMMER_REVISION: &str = "5dcde7ec2ebf3ba07a77030b7cfc06bd816b0577";
 
 /// The path of the copy of the document, from the workspace folder.
 pub const DOCUMENT_PATH: &str = "api/openapi/openapi.json";

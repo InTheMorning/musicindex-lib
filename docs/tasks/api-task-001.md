@@ -17,7 +17,7 @@ timers and shows the view.
 
 - The new crate `musicindex-api` in `api/` gives the step function `SearchList::update` and the view
   `SearchList::view`.
-- The response types come from the stophammer OpenAPI document at `ddd788f`. The generated Rust is
+- The response types come from the stophammer OpenAPI document at `5dcde7e`. The generated Rust is
   `api/src/generated.rs`. The tool crate `musicindex-api-codegen` in `api-codegen/` writes it, and its test fails
   when the file is not current.
 - `musicindex-ffi` exports the list. The Rust test and the Swift and Kotlin runners run the case file
@@ -65,8 +65,8 @@ timers and shows the view.
   `#/components/schemas/` reference to `#/definitions/`, and it removes `propertyNames`, because `typify` reads only
   a string key of a map.
 - A field that the document does not mark as required is an `Option` or an empty list. The inline schema of
-  `/v1/search` has no `required` list, so `pagination` is an `Option`. The crate treats a `200` body with no
-  `pagination` as a body that is not valid.
+  `/v1/search` marks `data`, `pagination` and `meta` as required, so the generated type has no `Option` for them. A
+  `200` body with no `pagination` does not parse, and the crate treats it as a body that is not valid.
 - The copy of the document is `api/openapi/openapi.json`. The revision is the constant `STOPHAMMER_REVISION` of the
   tool crate and the first line of `api/src/generated.rs`.
 - The check of R-API-3 is the test `api-codegen/tests/generated_is_current.rs`. `cargo test --workspace` runs it in
@@ -145,5 +145,5 @@ pause gives the wake time again" covers it.
 
 1. Closed: the orchestrator moved the sort and the scope "All" into the crate on 2026-12-08
    ([api task 002](api-task-002.md)).
-2. The inline `200` schema of `GET /v1/search` in stophammer has no `required` list. With `required` for `data` and
-   `pagination`, the generated type has no `Option` for them.
+2. Closed: stophammer `5dcde7e` marks `data`, `pagination` and `meta` as required in the `200` schema of each query
+   envelope. The generated type has no `Option` for them.

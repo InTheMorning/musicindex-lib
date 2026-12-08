@@ -64,5 +64,7 @@ Visual: none in this task.
 
 ## Open Items
 
-1. `order_key` and `localizedStandardCompare` can give a different sequence for punctuation and for some letters
-   of other scripts. For a usual title, the two give the same sequence.
+1. Closed: the orchestrator accepted the sort by `order_key` on 2026-12-08. `order_key` and
+   `localizedStandardCompare` can give a different sequence for punctuation and for some letters of other scripts.
+   The sort stays because the two apps then give the same sequence, and the suite name order of Stophammer ADR 0090 is the
+   durable rule.

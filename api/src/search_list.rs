@@ -595,9 +595,7 @@ impl SearchList {
         match status {
             200 => match serde_json::from_slice::<SearchPage>(body) {
                 Ok(SearchPage {
-                    data,
-                    pagination: Some(pagination),
-                    ..
+                    data, pagination, ..
                 }) => {
                     entity.add_page(data, options);
                     entity.pages += 1;
@@ -605,7 +603,7 @@ impl SearchList {
                     entity.next_cursor = pagination.cursor;
                     entity.load = Load::Idle;
                 }
-                _ => {
+                Err(_) => {
                     entity.load = Load::Failed {
                         text: UNAVAILABLE_TEXT,
                         cursor,
