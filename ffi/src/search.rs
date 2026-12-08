@@ -7,13 +7,15 @@
 //! changes each position (Rainbrook ADR 0042 item 14).
 
 use musicindex_search::examples;
-use musicindex_search::field_list::{self, FieldListRow, Library};
+use musicindex_search::field_list::{self, FieldListChoice, FieldListRow, Library};
 use musicindex_search::name_order;
 use musicindex_search::note::{self, SearchNote as CrateNote};
 use musicindex_search::plan::{
     IndexEntity, IndexSearchPlan, IndexSearchRequest, IndexSkip, PlanOptions,
 };
-use musicindex_search::query::{FieldValueKind, FixedValueInfo, QueryFieldInfo, SearchQuery};
+use musicindex_search::query::{
+    FieldValueKind, FixedValueInfo, QUERY_FIELDS, QueryFieldInfo, SearchQuery,
+};
 use musicindex_search::request::index_filter_pairs;
 
 /// The options of a plan. The crate does not read the node, so the app gives
@@ -431,6 +433,72 @@ pub fn field_list_rows(
         }),
         error: result.error,
     }
+}
+
+/// A row that the listener selects in the field list.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum SearchFieldChoice {
+    /// A row of [`SearchFieldList::rows`].
+    Row { row: SearchFieldListRow },
+    /// A name that the app gives for [`SearchFieldList::names`].
+    Name { name: String },
+}
+
+/// The text and the cursor after the app applies a row.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct SearchTextEdit {
+    /// The new text.
+    pub text: String,
+    /// The new cursor, in UTF-16 code units.
+    pub cursor: u32,
+}
+
+/// The crate row of a row of the binding, or `None` when its field token or its
+/// value word is not in the field table.
+fn crate_row(row: &SearchFieldListRow) -> Option<FieldListRow> {
+    let token = match row {
+        SearchFieldListRow::Field { field } => &field.token,
+        SearchFieldListRow::Value { token, .. } => token,
+    };
+    let info = QUERY_FIELDS.iter().find(|info| info.token == token)?;
+    match row {
+        SearchFieldListRow::Field { .. } => Some(FieldListRow::Field(info)),
+        SearchFieldListRow::Value { value, .. } => Some(FieldListRow::Value {
+            field: info.name,
+            value: info
+                .name
+                .fixed_values()
+                .iter()
+                .find(|fixed| fixed.word == value.word)?,
+        }),
+    }
+}
+
+/// Replaces the edit range of the field list for `text` and the UTF-16
+/// position `cursor` with the text of `choice` (musicindex ADR 0117 R-CORE-1,
+/// ADR 0042 item 17). `None` when the list has no edit range, or when the row
+/// is not in the field table. The crate function `field_list::apply_field_row`
+/// gives the rules.
+#[uniffi::export]
+#[must_use]
+pub fn apply_field_row(
+    text: &str,
+    cursor: u32,
+    choice: SearchFieldChoice,
+) -> Option<SearchTextEdit> {
+    let offset = byte_offset(text, cursor);
+    let edit = match choice {
+        SearchFieldChoice::Row { row } => {
+            field_list::apply_field_row(text, offset, FieldListChoice::Row(crate_row(&row)?))
+        }
+        SearchFieldChoice::Name { name } => {
+            field_list::apply_field_row(text, offset, FieldListChoice::Name(&name))
+        }
+    }?;
+    Some(SearchTextEdit {
+        cursor: utf16_offset(&edit.text, edit.cursor),
+        text: edit.text,
+    })
 }
 
 /// The example queries whose plan with `options` sends an Index request, in the

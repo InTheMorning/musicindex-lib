@@ -88,9 +88,23 @@ struct ExampleCase: Decodable {
     let examples: [String]
 }
 
+struct ChoiceJSON: Decodable {
+    let field: String?
+    let value: String?
+    let name: String?
+}
+
+struct ApplyCase: Decodable {
+    let text: String
+    let before: String
+    let choice: ChoiceJSON
+    let edit: EditJSON?
+}
+
 struct CaseFile: Decodable {
     let cases: [PlanCase]
     let cursor_cases: [CursorCase]
+    let apply_cases: [ApplyCase]
     let note_cases: [NoteCase]
     let scope_note_cases: [ScopeNoteCase]
     let example_cases: [ExampleCase]
@@ -203,6 +217,35 @@ for item in file.cursor_cases {
     }
 }
 
+// A field row or a value row comes from the field list of the same text, as in
+// an app. The read back of each name is in the Rust runner, where the parser is.
+for item in file.apply_cases {
+    let cursor = UInt32(item.before.utf16.count)
+    let choice: SearchFieldChoice
+    if let name = item.choice.name {
+        choice = .name(name: name)
+    } else {
+        let rows = fieldListRows(
+            text: item.text, cursor: cursor, library: .present, options: options(nil)
+        ).rows
+        guard let row = rows.first(where: { row in
+            switch row {
+            case let .field(field): return item.choice.value == nil && field.token == item.choice.field
+            case let .value(token, value): return token == item.choice.field && value.word == item.choice.value
+            }
+        }) else {
+            differences.append("apply of \(item.text): the field list has no row \(item.choice)")
+            continue
+        }
+        choice = .row(row: row)
+    }
+    let result = applyFieldRow(text: item.text, cursor: cursor, choice: choice)
+    let edit = result.map { EditJSON(before: units($0.text, 0, $0.cursor), text: $0.text) }
+    if edit != item.edit {
+        differences.append("apply of \(item.text) at \(item.before)\n  binding: \(String(describing: result))")
+    }
+}
+
 for item in file.note_cases {
     let note = noteJSON(searchNote(text: item.text, options: options(item.options), library: library(item.library)))
     if note != item.note {
@@ -232,9 +275,9 @@ for vector in vectorFile.vectors {
     }
 }
 
-let total = file.cases.count + file.cursor_cases.count + file.note_cases.count + file.scope_note_cases.count
+let total = file.cases.count + file.cursor_cases.count + file.apply_cases.count + file.note_cases.count + file.scope_note_cases.count
     + file.example_cases.count + vectorFile.vectors.count
-let sections = [file.cases.count, file.cursor_cases.count, file.note_cases.count, file.scope_note_cases.count,
+let sections = [file.cases.count, file.cursor_cases.count, file.apply_cases.count, file.note_cases.count, file.scope_note_cases.count,
                 file.example_cases.count, vectorFile.vectors.count]
 if sections.contains(0) || !differences.isEmpty {
     print("musicindex ADR 0117 R-CORE-5: \(differences.count) of \(total) search cases differ in Swift.")

@@ -86,6 +86,7 @@ fun main(args: Array<String>) {
     val vectors = JSONObject(File(args[1]).readText()).getJSONArray("vectors").objects()
     val cases = file.getJSONArray("cases").objects()
     val cursors = file.getJSONArray("cursor_cases").objects()
+    val applies = file.getJSONArray("apply_cases").objects()
     val notes = file.getJSONArray("note_cases").objects()
     val scopes = file.getJSONArray("scope_note_cases").objects()
     val examples = file.getJSONArray("example_cases").objects()
@@ -118,6 +119,36 @@ fun main(args: Array<String>) {
             differences += "field list of $text at $before\n  binding: $result"
         }
     }
+    // A field row or a value row comes from the field list of the same text, as in
+    // an app. The read back of each name is in the Rust runner, where the parser is.
+    for (item in applies) {
+        val text = item.getString("text")
+        val before = item.getString("before")
+        val cursor = before.length.toUInt()
+        val given = item.getJSONObject("choice")
+        val choice = if (given.has("name")) {
+            SearchFieldChoice.Name(given.getString("name"))
+        } else {
+            val field = given.getString("field")
+            val value = given.stringOrNull("value")
+            val row = fieldListRows(text = text, cursor = cursor, library = SearchLibrary.PRESENT, options = options(null))
+                .rows.firstOrNull {
+                    when (it) {
+                        is SearchFieldListRow.Field -> value == null && it.field.token == field
+                        is SearchFieldListRow.Value -> it.token == field && it.value.word == value
+                    }
+                }
+            if (row == null) {
+                differences += "apply of $text: the field list has no row $given"
+                continue
+            }
+            SearchFieldChoice.Row(row)
+        }
+        val result = applyFieldRow(text = text, cursor = cursor, choice = choice)
+        val edit = result?.let { EditJSON(units(it.text, 0u, it.cursor), it.text) }
+        val expectedEdit = item.optJSONObject("edit")?.let { EditJSON(it.getString("before"), it.getString("text")) }
+        if (edit != expectedEdit) differences += "apply of $text at $before\n  binding: $result"
+    }
     for (item in notes) {
         val text = item.getString("text")
         val actual = note(searchNote(
@@ -147,7 +178,7 @@ fun main(args: Array<String>) {
             differences += "keys of ${vector.getString("note")}\n  binding: $sort and $order"
         }
     }
-    val sections = listOf(cases.size, cursors.size, notes.size, scopes.size, examples.size, vectors.size)
+    val sections = listOf(cases.size, cursors.size, applies.size, notes.size, scopes.size, examples.size, vectors.size)
     val total = sections.sum()
     if (sections.contains(0) || differences.isNotEmpty()) {
         println("musicindex ADR 0117 R-CORE-5: ${differences.size} of $total search cases differ in Kotlin.")

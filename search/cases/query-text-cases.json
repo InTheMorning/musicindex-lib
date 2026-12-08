@@ -19843,5 +19843,233 @@
       },
       "text": "love -role:label"
     }
+  ],
+  "apply_cases": [
+    {
+      "text": "art",
+      "before": "art",
+      "choice": {
+        "field": "artist:"
+      },
+      "edit": {
+        "text": "artist:",
+        "before": "artist:"
+      }
+    },
+    {
+      "text": "rain ar kind:album",
+      "before": "rain ar",
+      "choice": {
+        "field": "artist:"
+      },
+      "edit": {
+        "text": "rain artist: kind:album",
+        "before": "rain artist:"
+      },
+      "note": "A cursor in the middle of the text."
+    },
+    {
+      "text": "kind:al",
+      "before": "kind:al",
+      "choice": {
+        "field": "kind:",
+        "value": "album"
+      },
+      "edit": {
+        "text": "kind:album ",
+        "before": "kind:album "
+      }
+    },
+    {
+      "text": "kind:al rain",
+      "before": "kind:al",
+      "choice": {
+        "field": "kind:",
+        "value": "album"
+      },
+      "edit": {
+        "text": "kind:album  rain",
+        "before": "kind:album "
+      },
+      "note": "The value range excludes the field token (ADR 0042 item 17)."
+    },
+    {
+      "text": "artist:an",
+      "before": "artist:an",
+      "choice": {
+        "name": "Ana"
+      },
+      "edit": {
+        "text": "artist:Ana ",
+        "before": "artist:Ana "
+      },
+      "read_back": {
+        "field": "artist:",
+        "value": "Ana"
+      }
+    },
+    {
+      "text": "artist:an",
+      "before": "artist:an",
+      "choice": {
+        "name": "Ana Lu"
+      },
+      "edit": {
+        "text": "artist:\"Ana Lu\" ",
+        "before": "artist:\"Ana Lu\" "
+      },
+      "read_back": {
+        "field": "artist:",
+        "value": "Ana Lu"
+      }
+    },
+    {
+      "text": "artist:the",
+      "before": "artist:the",
+      "choice": {
+        "name": "The \"Rain\" Band"
+      },
+      "edit": {
+        "text": "artist:\"The \\\"Rain\\\" Band\" ",
+        "before": "artist:\"The \\\"Rain\\\" Band\" "
+      },
+      "read_back": {
+        "field": "artist:",
+        "value": "The \"Rain\" Band"
+      }
+    },
+    {
+      "text": "artist:ac",
+      "before": "artist:ac",
+      "choice": {
+        "name": "AC\\DC"
+      },
+      "edit": {
+        "text": "artist:AC\\DC ",
+        "before": "artist:AC\\DC "
+      },
+      "read_back": {
+        "field": "artist:",
+        "value": "AC\\DC"
+      },
+      "note": "A backslash outside quotes is a plain character, so the name needs no quotes."
+    },
+    {
+      "text": "artist:a",
+      "before": "artist:a",
+      "choice": {
+        "name": "A \\ B"
+      },
+      "edit": {
+        "text": "artist:\"A \\\\ B\" ",
+        "before": "artist:\"A \\\\ B\" "
+      },
+      "read_back": {
+        "field": "artist:",
+        "value": "A \\ B"
+      }
+    },
+    {
+      "text": "artist:em",
+      "before": "artist:em",
+      "choice": {
+        "name": "Émile Noël"
+      },
+      "edit": {
+        "text": "artist:\"Émile Noël\" ",
+        "before": "artist:\"Émile Noël\" "
+      },
+      "read_back": {
+        "field": "artist:",
+        "value": "Émile Noël"
+      }
+    },
+    {
+      "text": "artist:",
+      "before": "artist:",
+      "choice": {
+        "name": "🌧 Rain"
+      },
+      "edit": {
+        "text": "artist:\"🌧 Rain\" ",
+        "before": "artist:\"🌧 Rain\" "
+      },
+      "read_back": {
+        "field": "artist:",
+        "value": "🌧 Rain"
+      },
+      "note": "The new cursor counts the surrogate pair as two UTF-16 units."
+    },
+    {
+      "text": "rain artist:an kind:album",
+      "before": "rain artist:an",
+      "choice": {
+        "name": "Ana Lu"
+      },
+      "edit": {
+        "text": "rain artist:\"Ana Lu\"  kind:album",
+        "before": "rain artist:\"Ana Lu\" "
+      },
+      "read_back": {
+        "field": "artist:",
+        "value": "Ana Lu"
+      },
+      "note": "A cursor in the middle of the text."
+    },
+    {
+      "text": "artist:\"ana l",
+      "before": "artist:\"ana l",
+      "choice": {
+        "name": "Ana Lu"
+      },
+      "edit": {
+        "text": "artist:\"Ana Lu\" ",
+        "before": "artist:\"Ana Lu\" "
+      },
+      "read_back": {
+        "field": "artist:",
+        "value": "Ana Lu"
+      },
+      "note": "The range includes the typed quote."
+    },
+    {
+      "text": "release:ra",
+      "before": "release:ra",
+      "choice": {
+        "name": "Rain, Again"
+      },
+      "edit": {
+        "text": "release:\"Rain, Again\" ",
+        "before": "release:\"Rain, Again\" "
+      },
+      "read_back": {
+        "field": "release:",
+        "value": "Rain, Again"
+      }
+    },
+    {
+      "text": "artist:ac",
+      "before": "artist:ac",
+      "choice": {
+        "name": "AC:DC"
+      },
+      "edit": {
+        "text": "artist:AC:DC ",
+        "before": "artist:AC:DC "
+      },
+      "read_back": {
+        "field": "artist:",
+        "value": "AC:DC"
+      }
+    },
+    {
+      "text": "\"rain",
+      "before": "\"ra",
+      "choice": {
+        "name": "Ana"
+      },
+      "edit": null,
+      "note": "A cursor in a phrase has no edit range."
+    }
   ]
 }

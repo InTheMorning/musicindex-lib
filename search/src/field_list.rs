@@ -14,7 +14,7 @@ use std::ops::Range;
 use crate::plan::PlanOptions;
 use crate::query::{
     CursorPartial, FieldValueState, FixedValueInfo, QueryFieldInfo, QueryFieldName, SearchQuery,
-    TermKind, cursor_term, fields_with_prefix, unquote_field_value_prefix,
+    TermKind, cursor_term, fields_with_prefix, quote_field_value, unquote_field_value_prefix,
 };
 
 /// Whether the app has a Library (musicindex ADR 0118 R-QUERY-7 item 3).
@@ -166,6 +166,62 @@ pub fn field_list_rows_with(
             ..FieldListRows::default()
         },
     }
+}
+
+/// A row that the listener selects in the field list.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum FieldListChoice<'a> {
+    /// A row of [`FieldListRows::rows`].
+    Row(FieldListRow),
+    /// A name that the app gives for a [`NameRequest`].
+    Name(&'a str),
+}
+
+/// The text and the cursor after the app applies a row.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct FieldTextEdit {
+    /// The new text.
+    pub text: String,
+    /// The byte offset of the new cursor, after the replacement.
+    pub cursor: usize,
+}
+
+/// Replaces the edit range of the field list for `text` and the byte offset
+/// `cursor` with the text of `choice` (musicindex ADR 0117 R-CORE-1, ADR 0042
+/// item 17).
+///
+/// A field row writes its token. A value row writes its word and a space, and
+/// the range of a value does not include the field token. A name writes
+/// [`quote_field_value`] of the name and a space, so the parser reads the same
+/// name. The new cursor is after the replacement. The function gives `None` when
+/// the list has no edit range, as [`FieldListRows::edit`] gives it. The range
+/// does not change with the Library or the options of the plan.
+///
+/// # Examples
+///
+/// ```
+/// use musicindex_search::field_list::{FieldListChoice, apply_field_row};
+///
+/// let edit = apply_field_row("artist:ana", 10, FieldListChoice::Name("Ana Lu")).unwrap();
+/// assert_eq!(edit.text, "artist:\"Ana Lu\" ");
+/// assert_eq!(edit.cursor, edit.text.len());
+/// ```
+#[must_use]
+pub fn apply_field_row(
+    text: &str,
+    cursor: usize,
+    choice: FieldListChoice<'_>,
+) -> Option<FieldTextEdit> {
+    let range = field_list_rows_with(text, cursor, Library::Present, PlanOptions::default()).edit?;
+    let replacement = match choice {
+        FieldListChoice::Row(FieldListRow::Field(info)) => info.token.to_owned(),
+        FieldListChoice::Row(FieldListRow::Value { value, .. }) => format!("{} ", value.word),
+        FieldListChoice::Name(name) => format!("{} ", quote_field_value(name)),
+    };
+    let cursor = range.start + replacement.len();
+    let mut text = text.to_owned();
+    text.replace_range(range, &replacement);
+    Some(FieldTextEdit { text, cursor })
 }
 
 /// The message of the field term that holds the cursor or ends at it, when its

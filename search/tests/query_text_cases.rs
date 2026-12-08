@@ -7,7 +7,9 @@ use std::fs;
 use std::path::Path;
 
 use musicindex_search::examples::{EXAMPLE_QUERIES, example_queries};
-use musicindex_search::field_list::{FieldListRow, Library, field_list_rows_with};
+use musicindex_search::field_list::{
+    FieldListChoice, FieldListRow, Library, apply_field_row, field_list_rows_with,
+};
 use musicindex_search::host::{host_keeps_row, host_matches};
 use musicindex_search::kind::ReleaseKind;
 use musicindex_search::note::{scope_note, search_note_with};
@@ -658,4 +660,87 @@ fn stophammer_adr_0123_and_0124_each_request_of_the_case_file_keeps_the_node_rul
          Correct the plan so that it gives a skip or drops the parameter, and change the case: \
          {differences:#?}"
     );
+}
+
+/// The row of an apply case: a field token, a field token and a value word, or a
+/// name.
+fn choice_of(choice: &Value) -> FieldListChoice<'_> {
+    if let Some(name) = choice["name"].as_str() {
+        return FieldListChoice::Name(name);
+    }
+    let token = choice["field"]
+        .as_str()
+        .expect("a choice has a field or a name");
+    let info = QUERY_FIELDS
+        .iter()
+        .find(|info| info.token == token)
+        .expect("the field is in the table");
+    match choice["value"].as_str() {
+        None => FieldListChoice::Row(FieldListRow::Field(info)),
+        Some(word) => FieldListChoice::Row(FieldListRow::Value {
+            field: info.name,
+            value: info
+                .name
+                .fixed_values()
+                .iter()
+                .find(|value| value.word == word)
+                .expect("the value is a fixed value of the field"),
+        }),
+    }
+}
+
+#[test]
+fn adr_0117_r_core_1_the_crate_applies_each_field_list_row() {
+    let file = case_file();
+    let cases = file["apply_cases"]
+        .as_array()
+        .expect("the file has apply cases");
+    assert!(!cases.is_empty());
+    for case in cases {
+        let text = case["text"].as_str().expect("a case has a text");
+        let before = case["before"]
+            .as_str()
+            .expect("a case has the text before the cursor");
+        let edit = apply_field_row(text, before.len(), choice_of(&case["choice"]));
+        let actual = edit
+            .as_ref()
+            .map(|edit| json!({ "text": edit.text, "before": &edit.text[..edit.cursor] }));
+        assert_eq!(
+            actual.unwrap_or(Value::Null),
+            case["edit"],
+            "musicindex ADR 0117 R-CORE-1 and ADR 0042 item 17: the apply of {case} differs. \
+             Correct field_list::apply_field_row, or change the case with the ADR that owns the rule."
+        );
+        let Some(read_back) = case.get("read_back") else {
+            continue;
+        };
+        let edit = edit.expect("a read back case has an edit");
+        // The replacement ends in a space, so the applied term ends one byte
+        // before the new cursor.
+        let query = SearchQuery::parse(&edit.text);
+        let term = query
+            .terms()
+            .iter()
+            .find(|term| term.span.end + 1 == edit.cursor)
+            .expect("a term ends before the new cursor");
+        let TermKind::Field(field) = &term.kind else {
+            panic!("the applied term of {case} is not a field");
+        };
+        assert_eq!(
+            (field.name.info().token, &field.value),
+            (
+                read_back["field"]
+                    .as_str()
+                    .expect("a read back has a field"),
+                &FieldValueState::Valid(FieldValue::Text(
+                    read_back["value"]
+                        .as_str()
+                        .expect("a read back has a value")
+                        .to_owned()
+                ))
+            ),
+            "musicindex ADR 0117 R-CORE-1: the parser must read the applied name of {case} as \
+             the same value. Correct field_list::apply_field_row or query::quote_field_value."
+        );
+    }
 }
