@@ -4706,7 +4706,7 @@
     {
       "name": "a publisher that the name match gives as an artist shows in the scope Artists",
       "owner": "musicindex ADR 0085 R-SCOPE-1",
-      "source": "Defect correction of 2026-12-09: android report for the text rain at lib c4a73f0; GET /v1/search?type=publisher&q=rain&include=link_facts of api.musicindex.org; musicindex ADR 0050 R-SITE-12 item 1; ADR 0067 item 79; the subtitle: musicindex ADR 0067 item 78, ADR 0122 R-CLIENT-3 items 2 and 3 (defect correction of 2026-12-09)",
+      "source": "Defect correction of 2026-12-09: android report for the text rain at lib c4a73f0; GET /v1/search?type=publisher&q=rain&include=link_facts of api.musicindex.org; musicindex ADR 0050 R-SITE-12 item 1; ADR 0067 item 79; the subtitle: a publisher row is not a release row, so ADR 0122 R-CLIENT-3 item 2 does not apply, and ADR 0067 item 78 gives no name (android review of lib 0a477bf, 2026-12-09)",
       "steps": [
         {
           "event": {
@@ -4883,8 +4883,8 @@
           "type_word": "Artist",
           "dot": "artist",
           "hollow": true,
-          "subtitle": "Unknown artist",
-          "subtitle_is_fallback": true,
+          "subtitle": null,
+          "subtitle_is_fallback": false,
           "image_url": null,
           "pub_date": null,
           "duration_secs": null,
@@ -4903,8 +4903,8 @@
           "type_word": "Feed",
           "dot": "feed",
           "hollow": true,
-          "subtitle": "Unknown artist",
-          "subtitle_is_fallback": true,
+          "subtitle": null,
+          "subtitle_is_fallback": false,
           "image_url": null,
           "pub_date": null,
           "duration_secs": null,
@@ -4912,6 +4912,199 @@
             "kind": "artist_publisher",
             "feed_guid": "r2",
             "name": "Rain Collective"
+          }
+        }
+      }
+    },
+    {
+      "name": "a playlist row with a placeholder release artist has no subtitle",
+      "owner": "musicindex ADR 0122 R-CLIENT-3",
+      "source": "Defect correction of 2026-12-09: android review of lib 0a477bf; a playlist row is not a release row, so ADR 0122 R-CLIENT-3 item 2 does not apply, and ADR 0067 item 78 gives no name",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "text": "rain"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/search?type=feed&q=rain"
+            },
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/search?type=track&q=rain"
+            },
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/search?type=publisher&q=rain&include=link_facts"
+            }
+          ],
+          "view": {
+            "releases": {
+              "state": "loading"
+            },
+            "tracks": {
+              "state": "loading"
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [
+                {
+                  "entity_type": "feed",
+                  "entity_id": "p1",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "Rain Mix",
+                  "medium": "musicL",
+                  "release_artist": "Unknown Artist",
+                  "release_artist_source": "placeholder"
+                }
+              ],
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "api_version": "v1",
+                "node_pubkey": "node-pubkey"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::p1"
+              ]
+            },
+            "tracks": {
+              "state": "loading"
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          },
+          "all": {
+            "releases": [
+              "feed::p1"
+            ]
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "api_version": "v1",
+                "node_pubkey": "node-pubkey"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            },
+            "releases": {
+              "rows": [
+                "feed::p1"
+              ]
+            }
+          },
+          "all": {
+            "releases": [
+              "feed::p1"
+            ]
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "api_version": "v1",
+                "node_pubkey": "node-pubkey"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "artists": {
+              "rows": []
+            },
+            "releases": {
+              "rows": [
+                "feed::p1"
+              ]
+            }
+          },
+          "publishers": [],
+          "all": {
+            "releases": [
+              "feed::p1"
+            ],
+            "publishers": []
+          }
+        }
+      ],
+      "expected_rows": {
+        "feed::p1": {
+          "entity": "feed",
+          "entity_id": "p1",
+          "feed_guid": null,
+          "feed_title": null,
+          "title": "Rain Mix",
+          "type_word": "Playlist",
+          "dot": "playlist",
+          "hollow": false,
+          "subtitle": null,
+          "subtitle_is_fallback": false,
+          "image_url": null,
+          "pub_date": null,
+          "duration_secs": null,
+          "target": {
+            "kind": "playlist",
+            "feed_guid": "p1",
+            "title": "Rain Mix"
           }
         }
       }

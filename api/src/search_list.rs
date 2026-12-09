@@ -760,17 +760,17 @@ fn list_row(item: &SearchResponseItem, options: SearchListOptions) -> Option<Sea
             None,
         ),
     };
-    // A row with no credit line of its own shows the release artist that the
-    // node gives. The source `placeholder` and an empty text give "Unknown
-    // artist" as a fallback (musicindex ADR 0067 item 78, ADR 0122 R-CLIENT-3
-    // items 2 and 3). A row with no release artist has no subtitle.
+    // A playlist row and a publisher row have no credit line of their own. They
+    // are not release rows, so the "Unknown artist" fallback of musicindex ADR
+    // 0122 R-CLIENT-3 item 2 does not apply to them. Such a row shows the
+    // release artist of the node only when it is a name: an empty text or the
+    // source `placeholder` gives no subtitle (ADR 0067 item 78).
     let credit = credit.or_else(|| {
-        item.release_artist.as_ref()?;
-        release_credit_line(
-            Some("music"),
-            item.release_artist.as_deref(),
-            item.release_artist_source.as_deref(),
-        )
+        item.release_artist
+            .as_deref()
+            .filter(|artist| !artist.is_empty())
+            .filter(|_| item.release_artist_source.as_deref() != Some("placeholder"))
+            .and_then(|artist| release_credit_line(Some("music"), Some(artist), None))
     });
     let is_track = entity == SearchEntity::Track;
     Some(SearchListRow {
