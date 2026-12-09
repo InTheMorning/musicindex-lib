@@ -43,4 +43,4 @@ pub use live_tab::{
 };
 
 pub mod list_filter;
-pub use list_filter::{FilterState, ListFilter, list_filter_params};
+pub use list_filter::{FilterState, ListFilter, filtered_request, list_filter_params};

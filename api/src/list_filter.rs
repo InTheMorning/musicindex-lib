@@ -44,10 +44,14 @@ impl FilterState {
     pub(crate) fn blocks(&self) -> bool {
         matches!(self, Self::NoRow | Self::TooManyExclusions { .. })
     }
-    /// Gives the worst state of `states` (ADR 0128 R-QUERY-26 item 5). A
-    /// `Partial` result holds each missing token of each `Partial` state, one
-    /// time, so the note names each field that a request did not apply.
-    pub(crate) fn worst(states: impl IntoIterator<Item = Self>) -> Option<Self> {
+    /// Gives the worst state of `states`, for a screen that sends more than one
+    /// catalog request (musicindex ADR 0128 R-QUERY-26 item 5). The sequence
+    /// from the worst state is `NoRow`, `TooManyExclusions`, `Partial`, `Full`
+    /// and `Off`. A `Partial` result holds each missing token of each `Partial`
+    /// state, one time, so the note names each field that a request did not
+    /// apply. No state gives `None`.
+    #[must_use]
+    pub fn worst(states: impl IntoIterator<Item = Self>) -> Option<Self> {
         let states: Vec<Self> = states.into_iter().collect();
         let worst = states.iter().max_by_key(|state| state.rank())?.clone();
         if !matches!(worst, Self::Partial { .. }) {
@@ -80,7 +84,14 @@ impl FilterState {
     }
 }
 
-pub(crate) fn filtered_request(
+/// Adds the saved filter of `filter` to the filter of one catalog request
+/// (musicindex ADR 0128 R-QUERY-25 and R-QUERY-26). `fields` are the parameter
+/// names that the route takes, from [`ListFilter::fields`]. The result is the
+/// state of the request and the filter to send. `None` is a request that the
+/// app does not send: the state is then `NoRow` or `TooManyExclusions`. No
+/// filter, or an empty one, gives `Off` and the filter of the request.
+#[must_use]
+pub fn filtered_request(
     request: &IndexFilters,
     filter: Option<&ListFilter>,
     fields: &std::collections::BTreeSet<&str>,
