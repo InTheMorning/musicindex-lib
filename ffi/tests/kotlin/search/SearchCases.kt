@@ -193,10 +193,35 @@ fun main(args: Array<String>) {
         val ids = libraryMatch(text = text, items = matchItems)
         if (ids != item.getJSONArray("ids").strings()) differences += "library match of $text\n  binding: $ids"
     }
+    val saved = JSONObject(File(args[3]).readText())
+    val savedItems = saved.getJSONArray("items").objects().map { item -> SearchLibraryItem(
+        id = item.getString("id"), title = item.getString("title"), artist = item.getString("artist"),
+        releaseTitle = item.getString("release_title"), feedHost = item.stringOrNull("feed_host"),
+        releaseKind = item.stringOrNull("kind")?.let { when (it) {
+            "album" -> ReleaseKind.ALBUM; "ep" -> ReleaseKind.EP; "single" -> ReleaseKind.SINGLE; else -> error("kind")
+        } },
+        releaseDate = if (item.isNull("release_date")) null else item.getLong("release_date"),
+        durationSecs = if (item.isNull("duration_secs")) null else item.getInt("duration_secs").toUInt(),
+    ) }
+    val savedChecks = saved.getJSONArray("check_cases").objects()
+    val savedLibrary = saved.getJSONArray("library_cases").objects()
+    for (item in savedChecks) {
+        val result = savedFilterCheck(item.getString("text"))
+        if (result.errors != item.getJSONArray("errors").strings() || result.warnings != item.getJSONArray("warnings").strings()) {
+            differences += "saved filter check of $item: $result"
+        }
+    }
+    for (item in savedLibrary) {
+        val result = libraryFilter(item.getString("text"), savedItems)
+        if (result.ids != item.getJSONArray("ids").strings() || result.missing != item.getJSONArray("missing").strings()) {
+            differences += "saved Library filter of $item: $result"
+        }
+    }
+    check(savedChecks.isNotEmpty() && savedLibrary.isNotEmpty())
     val sections = listOf(
         cases.size, cursors.size, applies.size, notes.size, scopes.size, examples.size, vectors.size, matches.size,
     )
-    val total = sections.sum()
+    val total = sections.sum() + savedChecks.size + savedLibrary.size
     if (sections.contains(0) || differences.isNotEmpty()) {
         println("musicindex ADR 0117 R-CORE-5: ${differences.size} of $total search cases differ in Kotlin.")
         println(differences.joinToString("\n"))

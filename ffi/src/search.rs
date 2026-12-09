@@ -526,6 +526,18 @@ pub struct SearchLibraryItem {
     pub artist: String,
     /// The release title of a track. It is empty for a release.
     pub release_title: String,
+    /// The host of the feed URL.
+    #[uniffi(default = None)]
+    pub feed_host: Option<String>,
+    /// The release kind.
+    #[uniffi(default = None)]
+    pub release_kind: Option<ReleaseKind>,
+    /// The release date in Unix seconds.
+    #[uniffi(default = None)]
+    pub release_date: Option<i64>,
+    /// The track duration in seconds.
+    #[uniffi(default = None)]
+    pub duration_secs: Option<u32>,
 }
 
 /// The ids of the Library rows that match the query text, in the sequence of
@@ -536,15 +548,7 @@ pub struct SearchLibraryItem {
 #[uniffi::export]
 #[must_use]
 pub fn library_match(text: &str, items: Vec<SearchLibraryItem>) -> Vec<String> {
-    let items: Vec<LibraryItem> = items
-        .into_iter()
-        .map(|item| LibraryItem {
-            id: item.id,
-            title: item.title,
-            artist: item.artist,
-            release_title: item.release_title,
-        })
-        .collect();
+    let items: Vec<LibraryItem> = items.into_iter().map(Into::into).collect();
     library_match::library_match(&SearchQuery::parse(text), &items)
         .into_iter()
         .map(str::to_owned)
@@ -586,5 +590,92 @@ mod tests {
         assert_eq!(byte_offset(text, 99), 7);
         assert_eq!(utf16_offset(text, 5), 3);
         assert_eq!(utf16_offset(text, 7), 4);
+    }
+}
+
+/// The release kind of a Library row
+#[derive(Clone, Copy, Debug, Eq, PartialEq, uniffi::Enum)]
+pub enum ReleaseKind {
+    Album,
+    Ep,
+    Single,
+}
+impl From<ReleaseKind> for musicindex_search::kind::ReleaseKind {
+    fn from(value: ReleaseKind) -> Self {
+        match value {
+            ReleaseKind::Album => Self::Album,
+            ReleaseKind::Ep => Self::Ep,
+            ReleaseKind::Single => Self::Single,
+        }
+    }
+}
+impl From<SearchLibraryItem> for LibraryItem {
+    fn from(item: SearchLibraryItem) -> Self {
+        Self {
+            id: item.id,
+            title: item.title,
+            artist: item.artist,
+            release_title: item.release_title,
+            feed_host: item.feed_host,
+            kind: item.release_kind.map(Into::into),
+            release_date: item.release_date,
+            duration_secs: item.duration_secs,
+        }
+    }
+}
+
+/// The errors and warnings of a saved filter
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+pub struct SavedFilterCheck {
+    pub errors: Vec<String>,
+    pub warnings: Vec<String>,
+}
+
+/// Checks the saved filter text for the settings field (musicindex ADR 0128
+/// R-QUERY-24). The app saves the text only when it has no error.
+#[uniffi::export]
+#[must_use]
+pub fn saved_filter_check(text: &str) -> SavedFilterCheck {
+    match musicindex_search::saved_filter::SavedFilter::parse(text) {
+        Ok(filter) => SavedFilterCheck {
+            errors: Vec::new(),
+            warnings: filter
+                .warnings()
+                .iter()
+                .map(musicindex_search::saved_filter::SavedFilterWarning::message)
+                .collect(),
+        },
+        Err(errors) => SavedFilterCheck {
+            errors: errors
+                .iter()
+                .map(musicindex_search::saved_filter::SavedFilterError::message)
+                .collect(),
+            warnings: Vec::new(),
+        },
+    }
+}
+
+/// The kept Library IDs and the fields that did not apply
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+pub struct LibraryFilterResult {
+    pub ids: Vec<String>,
+    pub missing: Vec<String>,
+}
+
+/// Applies a saved filter to Library rows in their input sequence (musicindex
+/// ADR 0128 R-QUERY-27). `missing` gives the fields that the function did not
+/// apply.
+#[uniffi::export]
+#[must_use]
+pub fn library_filter(text: &str, items: Vec<SearchLibraryItem>) -> LibraryFilterResult {
+    let filter = musicindex_search::saved_filter::SavedFilter::parse(text).unwrap_or_default();
+    LibraryFilterResult {
+        missing: filter.library_missing(),
+        ids: items
+            .into_iter()
+            .map(LibraryItem::from)
+            .filter(|item| filter.keeps_library_row(item))
+            .map(|item| item.id)
+            .collect(),
     }
 }

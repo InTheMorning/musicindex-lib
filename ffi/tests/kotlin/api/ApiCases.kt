@@ -123,7 +123,7 @@ private fun expectedView(step: JSONObject): JSONObject {
 }
 
 fun main(args: Array<String>) {
-    check(args.size == 5) { "Give the five API case files." }
+    check(args.size == 6) { "Give the six API case files." }
     val file = JSONObject(File(args[0]).readText())
     val baseUrl = file.text("base_url")
     val cases = file.getJSONArray("cases").objects()
@@ -174,7 +174,8 @@ fun main(args: Array<String>) {
         differences.forEach { println(it) }
         exitProcess(1)
     }
-    args.drop(1).forEach { runListCases(it) }
+    args.drop(1).dropLast(1).forEach { runListCases(it) }
+    runFilterCases(args.last())
 
 }
 
@@ -301,6 +302,117 @@ private fun liveView(view: LiveTabView) = obj(
     "live_now" to JSONArray(view.liveNow.map { liveRow(it) }),
     "starting_soon" to JSONArray(view.startingSoon.map { liveRow(it) }),
     "recently_live" to JSONArray(view.recentlyLive.map { liveRow(it) }),
-    "new_releases" to recentView(RecentFeedsView(view.newReleases, ListState.Idle, false, false)).getJSONArray("rows"),
+    "new_releases" to recentView(RecentFeedsView(FilterState.Off, view.newReleases, ListState.Idle, false, false)).getJSONArray("rows"),
     "state" to state(view.state), "read_at_ms" to view.readAtMs?.toLong(),
 )
+
+private fun filterState(value: FilterState): String = when (value) {
+    FilterState.Off -> "off"
+    FilterState.Full -> "full"
+    is FilterState.Partial -> "partial"
+    FilterState.NoRow -> "no_row"
+    is FilterState.TooManyExclusions -> "too_many_exclusions"
+}
+private fun filterRoute(key: String): ListRoute = when (key) {
+    "feeds/recent" -> ListRoute.FEEDS_RECENT
+    "feeds/by-name" -> ListRoute.FEEDS_BY_NAME
+    "feeds/playlist-publishers" -> ListRoute.PLAYLIST_PUBLISHERS
+    "artist-names" -> ListRoute.ARTIST_NAMES
+    "live-items" -> ListRoute.LIVE_ITEMS
+    else -> error("route")
+}
+private fun filterFields(value: JSONObject) = nodeOptions(200u, value.toString().toByteArray()).filterFields
+private fun runFilterCases(path: String) {
+    val file = JSONObject(File(path).readText())
+    val fields = filterFields(file.getJSONObject("capabilities"))
+    for (item in file.getJSONArray("param_cases").objects()) {
+        val supported = item.optJSONObject("capabilities")?.let { filterFields(it) } ?: fields
+        val result = listFilterParams(ListFilter(item.text("text"), supported), filterRoute(item.text("route")),
+            if (item.isNull("medium")) null else item.text("medium"))
+        check(filterState(result.state) == item.text("state")) { "filter state: $item" }
+        check(json(JSONArray(result.params.map { listOf(it.name, it.value) })) == json(item.getJSONArray("params"))) { "filter params: $item" }
+        val missing = (result.state as? FilterState.Partial)?.missing ?: emptyList()
+        check(json(JSONArray(missing)) == json(item.getJSONArray("missing"))) { "filter missing: $item" }
+        (result.state as? FilterState.Partial)?.let {
+            check(it.note.startsWith("This list does not apply ") && it.note.endsWith(" of the saved filter"))
+        }
+    }
+    val staleBody = """{"data":[],"pagination":{"has_more":false,"cursor":null}}""".toByteArray()
+    for (item in file.getJSONArray("list_cases").objects()) {
+        val recent = RecentFeedsList("https://node.example")
+        val names = ArtistNamesList("https://node.example")
+        val live = LiveTabList("https://node.example")
+        val search = SearchList("https://node.example", SearchListOptions(SearchPlanOptions(false, false, false), false))
+        for (step in item.getJSONArray("steps").objects()) {
+            val event = step.getJSONObject("event")
+            val kind = event.text("type")
+            val filter = ListFilter(event.optString("text", ""), fields)
+            val request = event.optLong("request", 0).toULong()
+            val responseBody = event.optJSONObject("body")?.toString()?.toByteArray() ?: staleBody
+            val status: UShort = if (kind == "stale") 429u else 200u
+            val expectedRows = step.getInt("rows")
+            val effects: List<ListEffect>
+            val applied: FilterState
+            when (item.text("list")) {
+                "recent" -> {
+                    val action = when (kind) {
+                        "load_more" -> RecentFeedsEvent.LoadMore
+                        "open" -> RecentFeedsEvent.Open(RecentFeedsQuery(null, null, null))
+                        "filter" -> RecentFeedsEvent.Filter(filter)
+                        else -> RecentFeedsEvent.Response(request, status, null, responseBody, 0u)
+                    }
+                    effects = recent.update(action)
+                    val view = recent.view()
+                    check(view.rows.size == expectedRows)
+                    applied = view.filter
+                }
+                "names" -> {
+                    val action = when (kind) {
+                        "open" -> ArtistNamesEvent.Open("rain")
+                        "filter" -> ArtistNamesEvent.Filter(filter)
+                        else -> ArtistNamesEvent.Response(request, status, null, responseBody, 0u)
+                    }
+                    effects = names.update(action)
+                    val view = names.view()
+                    check(view.rows.size == expectedRows)
+                    applied = view.filter
+                }
+                "live" -> {
+                    val action = when (kind) {
+                        "open" -> LiveTabEvent.Open(listOf("feed"), listOf("artist"), 0u, 0)
+                        "filter" -> LiveTabEvent.Filter(filter)
+                        else -> LiveTabEvent.Response(request, status, null, responseBody, 0u)
+                    }
+                    effects = live.update(action)
+                    val view = live.view()
+                    check(view.liveNow.size + view.startingSoon.size + view.recentlyLive.size + view.newReleases.size == expectedRows)
+                    applied = view.filter
+                }
+                else -> {
+                    val action = when (kind) {
+                        "open" -> SearchListEvent.Open(event.optString("text", if (item.text("list") == "search_empty") "" else "rain"))
+                        "filter" -> SearchListEvent.Filter(filter)
+                        else -> SearchListEvent.Response(request, status, null, responseBody, 0u)
+                    }
+                    effects = search.update(action)
+                    val view = search.view()
+                    check(view.scopes.sumOf { it.rows.size } == expectedRows)
+                    step.optJSONArray("scope_filters")?.let { states ->
+                        check(view.scopes.map { filterState(it.filter) } == (0 until states.length()).map { states.getString(it) })
+                    }
+                    if (filterState(view.filter) in listOf("no_row", "too_many_exclusions")) {
+                        check(view.scopes.all { state(it.state) == "idle" })
+                    }
+                    applied = view.filter
+                }
+            }
+            val sent = JSONArray(effects.map { when (it) {
+                is ListEffect.Send -> obj("request" to it.request.toLong(), "url" to it.url)
+                is ListEffect.WakeAt -> obj("wake" to it.atMs.toLong())
+            } })
+            check(json(sent) == json(step.getJSONArray("sends"))) { "saved filter effects: $sent" }
+            check(filterState(applied) == step.text("state")) { "saved filter state: $step" }
+        }
+    }
+    println("Kotlin binding: list-filter-cases.json passes.")
+}

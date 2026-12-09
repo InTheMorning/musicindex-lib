@@ -1,0 +1,865 @@
+{
+  "owner": "musicindex ADR 0128",
+  "capabilities": {
+    "capabilities": [
+      "search_exclusion_only",
+      "search_medium",
+      "search_role_filter",
+      "list_filters"
+    ],
+    "search_filters": {
+      "feed": [
+        "artist",
+        "not_artist",
+        "title",
+        "not_title",
+        "release",
+        "not_release",
+        "not_q",
+        "kind",
+        "tracks",
+        "min_tracks",
+        "max_tracks",
+        "after",
+        "before",
+        "host",
+        "not_host"
+      ],
+      "track": [
+        "artist",
+        "not_artist",
+        "title",
+        "not_title",
+        "release",
+        "not_release",
+        "not_q",
+        "kind",
+        "tracks",
+        "min_tracks",
+        "max_tracks",
+        "after",
+        "before",
+        "min_duration",
+        "max_duration",
+        "host",
+        "not_host"
+      ],
+      "publisher": [
+        "artist",
+        "not_artist",
+        "title",
+        "not_title",
+        "not_q",
+        "host",
+        "not_host",
+        "role",
+        "not_role"
+      ]
+    },
+    "list_filters": {
+      "feeds/recent": {
+        "feed": [
+          "artist",
+          "not_artist",
+          "title",
+          "not_title",
+          "release",
+          "not_release",
+          "not_q",
+          "kind",
+          "tracks",
+          "min_tracks",
+          "max_tracks",
+          "after",
+          "before",
+          "host",
+          "not_host"
+        ],
+        "publisher": [
+          "artist",
+          "not_artist",
+          "title",
+          "not_title",
+          "not_q",
+          "host",
+          "not_host",
+          "role",
+          "not_role"
+        ]
+      },
+      "feeds/by-name": {
+        "feed": [
+          "artist",
+          "not_artist",
+          "title",
+          "not_title",
+          "release",
+          "not_release",
+          "not_q",
+          "kind",
+          "tracks",
+          "min_tracks",
+          "max_tracks",
+          "after",
+          "before",
+          "host",
+          "not_host"
+        ],
+        "publisher": [
+          "artist",
+          "not_artist",
+          "title",
+          "not_title",
+          "not_q",
+          "host",
+          "not_host",
+          "role",
+          "not_role"
+        ]
+      },
+      "feeds/playlist-publishers": {
+        "publisher": [
+          "artist",
+          "not_artist",
+          "title",
+          "not_title",
+          "not_q",
+          "host",
+          "not_host",
+          "role",
+          "not_role"
+        ]
+      },
+      "live-items": {
+        "feed": [
+          "artist",
+          "not_artist",
+          "title",
+          "not_title",
+          "release",
+          "not_release",
+          "not_q",
+          "kind",
+          "tracks",
+          "min_tracks",
+          "max_tracks",
+          "after",
+          "before",
+          "host",
+          "not_host"
+        ]
+      },
+      "artist-names": {
+        "feed": [
+          "artist",
+          "not_artist",
+          "title",
+          "not_title",
+          "not_q",
+          "host",
+          "not_host"
+        ],
+        "publisher": [
+          "artist",
+          "not_artist",
+          "title",
+          "not_title",
+          "not_q",
+          "host",
+          "not_host"
+        ]
+      }
+    }
+  },
+  "check_cases": [
+    {
+      "text": "",
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "text": "  \t\n",
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "text": "-host:wavlake",
+      "errors": [],
+      "warnings": [
+        "Use a full host name for wavlake, for example wavlake.com"
+      ]
+    },
+    {
+      "text": "-host:wavlake.com",
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "text": "-host:[::1]",
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "text": "host:localhost",
+      "errors": [],
+      "warnings": [
+        "Use a full host name for localhost, for example wavlake.com"
+      ]
+    },
+    {
+      "text": "rain",
+      "errors": [
+        "The saved filter cannot use the word or phrase rain without -"
+      ],
+      "warnings": []
+    },
+    {
+      "text": "\"late rain\"",
+      "errors": [
+        "The saved filter cannot use the word or phrase late rain without -"
+      ],
+      "warnings": []
+    },
+    {
+      "text": "in:index",
+      "errors": [
+        "The saved filter cannot use in:"
+      ],
+      "warnings": []
+    },
+    {
+      "text": "is:ready",
+      "errors": [
+        "The saved filter cannot use is:"
+      ],
+      "warnings": []
+    },
+    {
+      "text": "playlist:rain",
+      "errors": [
+        "The saved filter cannot use playlist:"
+      ],
+      "warnings": []
+    },
+    {
+      "text": "has:split",
+      "errors": [
+        "The saved filter cannot use has:"
+      ],
+      "warnings": []
+    },
+    {
+      "text": "kind:playlist",
+      "errors": [
+        "The saved filter cannot use kind:playlist"
+      ],
+      "warnings": []
+    },
+    {
+      "text": "-kind:album",
+      "errors": [
+        "The saved filter cannot exclude kind:"
+      ],
+      "warnings": []
+    },
+    {
+      "text": "-after:2026-01",
+      "errors": [
+        "The saved filter cannot exclude after:"
+      ],
+      "warnings": []
+    },
+    {
+      "text": "-before:2026-01",
+      "errors": [
+        "The saved filter cannot exclude before:"
+      ],
+      "warnings": []
+    },
+    {
+      "text": "-duration:>5m",
+      "errors": [
+        "The saved filter cannot exclude duration:"
+      ],
+      "warnings": []
+    },
+    {
+      "text": "kind:album kind:single",
+      "errors": [
+        "The kind: terms have no common kind"
+      ],
+      "warnings": []
+    },
+    {
+      "text": "kind:ep",
+      "errors": [
+        "The kind: terms give no catalog filter"
+      ],
+      "warnings": []
+    },
+    {
+      "text": "host:https://wavlake.com",
+      "errors": [
+        "host: needs a host name with no scheme, path, port or user"
+      ],
+      "warnings": []
+    },
+    {
+      "text": "duration:bad",
+      "errors": [
+        "duration: needs a comparison or a range, for example 3m..5m"
+      ],
+      "warnings": []
+    },
+    {
+      "text": "role:bad",
+      "errors": [
+        "role: cannot read bad. Use one of these values: artist, label, curator"
+      ],
+      "warnings": []
+    },
+    {
+      "text": "rain in:index kind:playlist -duration:>5m",
+      "errors": [
+        "The saved filter cannot use the word or phrase rain without -",
+        "The saved filter cannot use in:",
+        "The saved filter cannot use kind:playlist",
+        "The saved filter cannot exclude duration:"
+      ],
+      "warnings": []
+    },
+    {
+      "text": "-x0 -x1 -x2 -x3 -x4 -x5 -x6 -x7 -x8 -x9 -x10",
+      "errors": [
+        "Music Index takes up to 10 exclusions"
+      ],
+      "warnings": []
+    },
+    {
+      "text": "kind:ep rain",
+      "errors": [
+        "The kind: terms give no catalog filter",
+        "The saved filter cannot use the word or phrase rain without -"
+      ],
+      "warnings": []
+    },
+    {
+      "text": "is:bad -kind:playlist",
+      "errors": [
+        "is: cannot read bad. Use one of these values: downloaded, partial, ready, removed",
+        "The saved filter cannot use kind:playlist"
+      ],
+      "warnings": []
+    }
+  ],
+  "items": [
+    {
+      "id": "a",
+      "title": "Café Rain",
+      "artist": "Beyoncé",
+      "release_title": "Blue Sky",
+      "feed_host": "feeds.wavlake.com",
+      "kind": "album",
+      "release_date": 1767225600,
+      "duration_secs": 300
+    },
+    {
+      "id": "b",
+      "title": "Night Remix",
+      "artist": "Other",
+      "release_title": "Dawn",
+      "feed_host": "example.org",
+      "kind": "single",
+      "release_date": 1735689600,
+      "duration_secs": 120
+    },
+    {
+      "id": "c",
+      "title": "Unknown",
+      "artist": "",
+      "release_title": "",
+      "feed_host": null,
+      "kind": null,
+      "release_date": null,
+      "duration_secs": null
+    }
+  ],
+  "library_cases": [
+    {
+      "text": "",
+      "ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "missing": []
+    },
+    {
+      "text": "-host:wavlake.com",
+      "ids": [
+        "b",
+        "c"
+      ],
+      "missing": []
+    },
+    {
+      "text": "host:wavlake.com",
+      "ids": [
+        "a"
+      ],
+      "missing": []
+    },
+    {
+      "text": "artist:beyonce",
+      "ids": [
+        "a"
+      ],
+      "missing": []
+    },
+    {
+      "text": "title:cafe",
+      "ids": [
+        "a"
+      ],
+      "missing": []
+    },
+    {
+      "text": "release:blue",
+      "ids": [
+        "a"
+      ],
+      "missing": []
+    },
+    {
+      "text": "-artist:beyonce",
+      "ids": [
+        "b",
+        "c"
+      ],
+      "missing": []
+    },
+    {
+      "text": "-title:remix",
+      "ids": [
+        "a",
+        "c"
+      ],
+      "missing": []
+    },
+    {
+      "text": "-release:dawn",
+      "ids": [
+        "a",
+        "c"
+      ],
+      "missing": []
+    },
+    {
+      "text": "-remix",
+      "ids": [
+        "a",
+        "c"
+      ],
+      "missing": []
+    },
+    {
+      "text": "-\"blue sky\"",
+      "ids": [
+        "b",
+        "c"
+      ],
+      "missing": []
+    },
+    {
+      "text": "kind:album",
+      "ids": [
+        "a"
+      ],
+      "missing": []
+    },
+    {
+      "text": "kind:single",
+      "ids": [
+        "b"
+      ],
+      "missing": []
+    },
+    {
+      "text": "after:2026-01-01",
+      "ids": [
+        "a"
+      ],
+      "missing": []
+    },
+    {
+      "text": "before:2025-12-31",
+      "ids": [
+        "b"
+      ],
+      "missing": []
+    },
+    {
+      "text": "duration:3m..5m",
+      "ids": [
+        "a"
+      ],
+      "missing": []
+    },
+    {
+      "text": "duration:<3m",
+      "ids": [
+        "b"
+      ],
+      "missing": []
+    },
+    {
+      "text": "role:curator",
+      "ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "missing": [
+        "role:"
+      ]
+    },
+    {
+      "text": "-role:artist",
+      "ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "missing": [
+        "-role:"
+      ]
+    },
+    {
+      "text": "role:artist -role:label",
+      "ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "missing": [
+        "role:",
+        "-role:"
+      ]
+    },
+    {
+      "text": "rain",
+      "ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "missing": []
+    }
+  ],
+  "merge_cases": [
+    {
+      "request": "artist:Blue title:Rain release:Sky",
+      "saved": "artist:Green title:Night release:Light",
+      "result": "send",
+      "params": [
+        [
+          "artist",
+          "Blue Green"
+        ],
+        [
+          "title",
+          "Rain Night"
+        ],
+        [
+          "release",
+          "Sky Light"
+        ]
+      ],
+      "missing": []
+    },
+    {
+      "request": "kind:album,single",
+      "saved": "kind:album",
+      "result": "send",
+      "params": [
+        [
+          "kind",
+          "unknown"
+        ],
+        [
+          "min_tracks",
+          "2"
+        ]
+      ],
+      "missing": []
+    },
+    {
+      "request": "kind:single",
+      "saved": "kind:album",
+      "result": "no_row"
+    },
+    {
+      "request": "after:2025-01 before:2027-12 duration:1m..9m",
+      "saved": "after:2026-01 before:2026-12 duration:3m..5m",
+      "result": "send",
+      "params": [
+        [
+          "after",
+          "2026-01-01"
+        ],
+        [
+          "before",
+          "2026-12-31"
+        ],
+        [
+          "min_duration",
+          "180"
+        ],
+        [
+          "max_duration",
+          "300"
+        ]
+      ],
+      "missing": []
+    },
+    {
+      "request": "host:wavlake.com",
+      "saved": "host:feeds.wavlake.com",
+      "result": "send",
+      "params": [
+        [
+          "host",
+          "feeds.wavlake.com"
+        ]
+      ],
+      "missing": []
+    },
+    {
+      "request": "host:feeds.wavlake.com",
+      "saved": "host:wavlake.com",
+      "result": "send",
+      "params": [
+        [
+          "host",
+          "feeds.wavlake.com"
+        ]
+      ],
+      "missing": []
+    },
+    {
+      "request": "host:example.org",
+      "saved": "host:wavlake.com",
+      "result": "no_row"
+    },
+    {
+      "request": "host:bücher.de",
+      "saved": "host:xn--bcher-kva.de",
+      "result": "send",
+      "params": [
+        [
+          "host",
+          "bücher.de"
+        ]
+      ],
+      "missing": [
+        "host:"
+      ]
+    },
+    {
+      "request": "role:artist",
+      "saved": "role:artist",
+      "result": "send",
+      "params": [
+        [
+          "role",
+          "artist"
+        ]
+      ],
+      "missing": []
+    },
+    {
+      "request": "role:artist",
+      "saved": "role:curator",
+      "result": "send",
+      "params": [
+        [
+          "role",
+          "artist"
+        ]
+      ],
+      "missing": [
+        "role:"
+      ]
+    },
+    {
+      "request": "-remix -host:example.org",
+      "saved": "-remix -live -host:example.org",
+      "result": "send",
+      "params": [
+        [
+          "not_host",
+          "example.org"
+        ],
+        [
+          "not_q",
+          "remix"
+        ],
+        [
+          "not_q",
+          "live"
+        ]
+      ],
+      "missing": []
+    },
+    {
+      "request": "-x0 -x1 -x2 -x3 -x4 -x5",
+      "saved": "-y0 -y1 -y2 -y3 -y4",
+      "result": "too_many_exclusions"
+    },
+    {
+      "request": "",
+      "saved": "duration:>5m",
+      "result": "send",
+      "params": [],
+      "missing": [
+        "duration:"
+      ],
+      "fields": [
+        "artist",
+        "not_artist",
+        "title",
+        "not_title",
+        "release",
+        "not_release",
+        "not_q",
+        "kind",
+        "tracks",
+        "min_tracks",
+        "max_tracks",
+        "after",
+        "before",
+        "host",
+        "not_host"
+      ]
+    },
+    {
+      "request": "",
+      "saved": "kind:album",
+      "result": "send",
+      "params": [],
+      "missing": [
+        "kind:"
+      ],
+      "fields": [
+        "kind"
+      ]
+    },
+    {
+      "request": "",
+      "saved": "kind:album",
+      "result": "send",
+      "params": [
+        [
+          "kind",
+          "unknown"
+        ],
+        [
+          "min_tracks",
+          "2"
+        ]
+      ],
+      "missing": [],
+      "fields": [
+        "kind",
+        "min_tracks"
+      ]
+    },
+    {
+      "request": "",
+      "saved": "duration:3m..5m",
+      "result": "send",
+      "params": [],
+      "missing": [
+        "duration:"
+      ],
+      "fields": [
+        "min_duration"
+      ]
+    },
+    {
+      "request": "",
+      "saved": "artist:a -artist:b kind:album -remix duration:>5m",
+      "result": "send",
+      "params": [],
+      "missing": [
+        "artist:",
+        "-artist:",
+        "-remix",
+        "kind:",
+        "duration:"
+      ],
+      "fields": []
+    },
+    {
+      "request": "kind:album,ep",
+      "saved": "kind:single,ep",
+      "result": "no_row"
+    },
+    {
+      "request": "after:2026-01",
+      "saved": "before:2025-12",
+      "result": "no_row"
+    },
+    {
+      "request": "duration:>5m",
+      "saved": "duration:<3m",
+      "result": "no_row"
+    },
+    {
+      "request": "-artist:rain -title:night -release:dawn -role:label",
+      "saved": "-artist:rain -title:night -release:dawn -role:label",
+      "result": "send",
+      "params": [
+        [
+          "not_artist",
+          "rain"
+        ],
+        [
+          "not_title",
+          "night"
+        ],
+        [
+          "not_release",
+          "dawn"
+        ],
+        [
+          "not_role",
+          "label"
+        ]
+      ],
+      "missing": []
+    },
+    {
+      "request": "host:feeds.wavlake.com",
+      "saved": "-host:wavlake.com",
+      "result": "no_row"
+    },
+    {
+      "request": "host:wavlake.com",
+      "saved": "-host:feeds.wavlake.com",
+      "result": "send",
+      "params": [
+        [
+          "host",
+          "wavlake.com"
+        ],
+        [
+          "not_host",
+          "feeds.wavlake.com"
+        ]
+      ],
+      "missing": []
+    }
+  ],
+  "capabilities_source": "Stophammer ADR 0126 item 61 at d41c51e. The list_filters and search_filters values are equal to the example of GET /v1/node/capabilities in stophammer docs/openapi.json at 5e623ce."
+}

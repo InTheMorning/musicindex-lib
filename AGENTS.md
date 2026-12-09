@@ -42,6 +42,18 @@ phrase reads the title, the artist and the release title of a row, but `title:`,
 is `search/cases/library-match-cases.json`, and the JavaScript module has no copy
 ([search task 004](docs/tasks/search-task-004.md)). No app uses the function at this time.
 
+The module `saved_filter` of the crate applies one saved filter, for example
+`-host:wavlake.com`, to each catalog request (musicindex ADR 0128 R-QUERY-24 to R-QUERY-27,
+[search task 005](docs/tasks/search-task-005.md)). `SavedFilter::parse` refuses each term that
+the shared filter of Stophammer ADR 0126 cannot take. `apply_saved_filter` merges the saved
+filter with the filter of a request, and sends only the fields that the capabilities answer
+lists for the route. A field that does not go gives the state "not fully filtered" with its
+token. `keeps_library_row` applies the saved filter to a Library row. The four lists of
+`musicindex-api` take the event `Filter` and give the state `filter` in their view. The case
+files are `search/cases/saved-filter-cases.json` and `api/cases/list-filter-cases.json`, with a
+recorded capabilities answer, because the Stophammer code is not deployed. No app uses the
+saved filter at this time.
+
 The crate and the module also read the field `host:` of musicindex ADR 0062. They give the
 host match function of its rule R-QUERY-16. HitIt pins a commit with this change, and the
 copy of the website has it. Studio pins a commit from before this change.
@@ -231,8 +243,9 @@ rule of its own (R-CORE-1). `musicindex-ffi` also exports `short_address` of
 
 `musicindex-ffi` also exports the search subject of `musicindex-search` in `ffi/src/search.rs`
 for Rainbrook (Rainbrook ADR 0042 items 13 and 14). The functions are `search_plan`,
-`search_note`, `scope_note`, `field_list_rows`, `example_queries`, `sort_key`, `order_key` and
-`library_match`.
+`search_note`, `scope_note`, `field_list_rows`, `example_queries`, `sort_key`, `order_key`,
+`library_match`, `saved_filter_check` and `library_filter`. `ffi/src/api.rs` also exports
+`list_filter_params` for the routes that the crate does not build.
 `field_list_rows` takes the plan options.
 Each function reads the query text again, so the binding keeps no state. Each text position
 at the binding is in UTF-16 code units, and the module changes it to the byte offset of the

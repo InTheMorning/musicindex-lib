@@ -24,17 +24,25 @@ pub struct LibraryItem {
     pub artist: String,
     /// The release title of a track. It is empty for a release.
     pub release_title: String,
+    /// The host of the feed URL, when known.
+    pub feed_host: Option<String>,
+    /// The release kind, when known.
+    pub kind: Option<crate::kind::ReleaseKind>,
+    /// The release date in Unix seconds, when known.
+    pub release_date: Option<i64>,
+    /// The track duration in seconds, when known.
+    pub duration_secs: Option<u32>,
 }
 
 /// The fields of one row in the fold of [`fold_marks`].
-struct FoldedItem {
+pub(crate) struct FoldedItem {
     title: String,
     artist: String,
     release_title: String,
 }
 
 impl FoldedItem {
-    fn new(item: &LibraryItem) -> Self {
+    pub(crate) fn new(item: &LibraryItem) -> Self {
         Self {
             title: fold_marks(&item.title),
             artist: fold_marks(&item.artist),
@@ -67,7 +75,7 @@ impl FoldedItem {
 }
 
 /// The fields of a row that one term reads.
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
 enum TermPart {
     /// A word or a phrase reads the title, the artist and the release title.
     Any,
@@ -77,7 +85,8 @@ enum TermPart {
 }
 
 /// One term that the match applies: the fields, the folded text and the `-`.
-struct TextTerm {
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub(crate) struct TextTerm {
     part: TermPart,
     needle: String,
     excluded: bool,
@@ -87,7 +96,7 @@ impl TextTerm {
     /// The text term of a query term. A word or a phrase with no alphanumeric
     /// character, a field that is not correct and each field other than
     /// `title:`, `artist:` and `release:` give `None`.
-    fn of(term: &QueryTerm) -> Option<Self> {
+    pub(crate) fn of(term: &QueryTerm) -> Option<Self> {
         let (part, text) = match &term.kind {
             TermKind::Word(text) | TermKind::Phrase(text) => (TermPart::Any, text),
             TermKind::Field(field) => {
@@ -114,7 +123,7 @@ impl TextTerm {
         })
     }
 
-    fn keeps(&self, item: &FoldedItem) -> bool {
+    pub(crate) fn keeps(&self, item: &FoldedItem) -> bool {
         item.contains(self.part, &self.needle) != self.excluded
     }
 }
@@ -167,6 +176,7 @@ mod tests {
             title: title.to_owned(),
             artist: artist.to_owned(),
             release_title: release_title.to_owned(),
+            ..LibraryItem::default()
         }
     }
 

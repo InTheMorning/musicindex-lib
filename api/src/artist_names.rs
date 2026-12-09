@@ -14,6 +14,10 @@
 //! assert!(matches!(&effects[0], ListEffect::Send { url, .. }
 //!     if url.ends_with("/v1/artist-names?from=echo")));
 //! ```
+use crate::list_filter::optional_params;
+use crate::{FilterState, ListFilter};
+use musicindex_search::saved_filter::ListRoute;
+
 use crate::generated::ArtistNamesPage;
 use crate::request::{PagedRequest, Requests, Response};
 use crate::url::url;
@@ -40,6 +44,8 @@ pub struct ArtistNameListRow {
 /// An event for the artist names list
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum ArtistNamesEvent {
+    /// Changes the saved filter and opens the first page again.
+    Filter { filter: Option<ListFilter> },
     /// Opens the list, or retries a failed request with the same parameters.
     Open { prefix: String },
     /// The HTTP response of an open request.
@@ -65,6 +71,8 @@ pub enum ArtistNamesEvent {
 /// The view of the artist names list
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ArtistNamesView {
+    /// The state of the saved filter.
+    pub filter: FilterState,
     /// The rows in the sequence of the node.
     pub rows: Vec<ArtistNameListRow>,
     /// The request state.
@@ -74,16 +82,21 @@ pub struct ArtistNamesView {
 /// The rows and request of one open artist names query.
 #[derive(Debug)]
 pub(crate) struct ArtistNamesQueryState {
+    filter: FilterState,
+    filter_params: Vec<(&'static str, String)>,
     prefix: String,
     pub(crate) page: PagedRequest,
     rows: Vec<ArtistNameListRow>,
     ids: HashSet<String>,
 }
 impl ArtistNamesQueryState {
-    pub(crate) fn new(prefix: String) -> Self {
+    pub(crate) fn with_filter(prefix: String, saved: Option<&ListFilter>) -> Self {
+        let (filter, filter_params) = optional_params(saved, ListRoute::ArtistNames, None);
         Self {
+            filter: filter.clone(),
+            filter_params,
             prefix,
-            page: PagedRequest::new(true),
+            page: PagedRequest::new(!filter.blocks()),
             rows: Vec::new(),
             ids: HashSet::new(),
         }
@@ -94,15 +107,11 @@ impl ArtistNamesQueryState {
         requests: &mut Requests,
         effects: &mut Vec<ListEffect>,
     ) {
+        let mut pairs = vec![("from", order_key(&self.prefix))];
+        pairs.extend(self.filter_params.clone());
         requests.send(
             &mut self.page,
-            |_| {
-                url(
-                    base,
-                    "/v1/artist-names",
-                    &[("from", order_key(&self.prefix))],
-                )
-            },
+            |_| url(base, "/v1/artist-names", &pairs),
             effects,
         );
     }
@@ -140,6 +149,7 @@ impl ArtistNamesQueryState {
     }
     pub(crate) fn view(&self, requests: &Requests) -> ArtistNamesView {
         ArtistNamesView {
+            filter: self.filter.clone(),
             rows: self.rows.clone(),
             state: requests.state(&self.page),
         }
@@ -149,6 +159,7 @@ impl ArtistNamesQueryState {
 /// One artist names list with its own request state
 #[derive(Debug)]
 pub struct ArtistNamesList {
+    filter: Option<ListFilter>,
     base_url: String,
     open: Option<ArtistNamesQueryState>,
     requests: Requests,
@@ -158,6 +169,7 @@ impl ArtistNamesList {
     #[must_use]
     pub fn new(base_url: &str) -> Self {
         Self {
+            filter: None,
             base_url: base_url.to_owned(),
             open: None,
             requests: Requests::default(),
@@ -168,11 +180,24 @@ impl ArtistNamesList {
     pub fn update(&mut self, event: ArtistNamesEvent) -> Vec<ListEffect> {
         let mut effects = Vec::new();
         match event {
+            ArtistNamesEvent::Filter { filter } => {
+                self.filter = filter;
+                if let Some(open) = self.open.take() {
+                    self.open = Some(ArtistNamesQueryState::with_filter(
+                        open.prefix,
+                        self.filter.as_ref(),
+                    ));
+                }
+                self.requests.wake(self.waiting(), &mut effects);
+            }
             ArtistNamesEvent::Open { prefix } => {
                 if let Some(open) = self.open.as_mut().filter(|open| open.prefix == prefix) {
                     open.page.retry();
                 } else {
-                    self.open = Some(ArtistNamesQueryState::new(prefix));
+                    self.open = Some(ArtistNamesQueryState::with_filter(
+                        prefix,
+                        self.filter.as_ref(),
+                    ));
                 }
                 self.requests.wake(self.waiting(), &mut effects);
             }
@@ -232,6 +257,7 @@ impl ArtistNamesList {
     pub fn view(&self) -> ArtistNamesView {
         self.open.as_ref().map_or_else(
             || ArtistNamesView {
+                filter: optional_params(self.filter.as_ref(), ListRoute::ArtistNames, None).0,
                 rows: Vec::new(),
                 state: ListState::Idle,
             },

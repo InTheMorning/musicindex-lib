@@ -87,7 +87,7 @@ run() {
 }
 run musicindex.ffi.kotlin.value.ValueCasesKt value/cases/amounts.json value/tests/short_address.json
 run musicindex.ffi.kotlin.search.SearchCasesKt search/cases/query-text-cases.json search/cases/order-key-vectors.json \
-    search/cases/library-match-cases.json
+    search/cases/library-match-cases.json search/cases/saved-filter-cases.json
 run musicindex.ffi.kotlin.publisher.PublisherCasesKt publisher/cases/publisher-cases.json
 run musicindex.ffi.kotlin.relay.RelayCasesKt relay-client/cases
 run musicindex.ffi.kotlin.stream.StreamCasesKt stream/cases
@@ -95,4 +95,4 @@ run musicindex.ffi.kotlin.nwc.NwcCasesKt nwc/cases/nwc-cases.json
 run musicindex.ffi.kotlin.feed.FeedCasesKt feed/cases/private-feed-cases.json
 run musicindex.ffi.kotlin.api.ApiCasesKt api/cases/search-list-cases.json \
     api/cases/node-options-cases.json api/cases/recent-feeds-cases.json api/cases/artist-names-cases.json \
-    api/cases/live-tab-cases.json
+    api/cases/live-tab-cases.json api/cases/list-filter-cases.json

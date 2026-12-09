@@ -2,10 +2,9 @@
 //!
 //! The app sends the request from [`node_options_url`] and gives the status and
 //! body to [`node_options`]. With no response, it gives status `0` and no bytes.
-//! The function reads only `capabilities` and `include_params.feed_list`. A node
-//! that does not have another field of [`CapabilitiesResponse`] still gives its
-//! options. The default applies only when `capabilities` is not a list of
-//! strings.
+//! The function reads `capabilities`, `include_params.feed_list`, `search_filters` and `list_filters`.
+//! A node with no other field of [`CapabilitiesResponse`] gives its options.
+//! A missing `capabilities` list gives the default list options.
 //!
 //! # Examples
 //!
@@ -23,12 +22,14 @@ use crate::generated::CapabilitiesResponse;
 use crate::{SearchListOptions, url::url};
 
 /// The options that a node supports
-#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct NodeOptions {
     /// The options of the lists.
     pub list: SearchListOptions,
     /// The node supports feed list link facts.
     pub link_facts: bool,
+    /// The filter parameters of each route and row type.
+    pub filter_fields: musicindex_search::saved_filter::FilterFields,
 }
 
 /// Gives the capabilities URL of the node
@@ -46,11 +47,16 @@ pub fn node_options(status: u16, body: &[u8]) -> NodeOptions {
     let Ok(value) = serde_json::from_slice::<Value>(body) else {
         return NodeOptions::default();
     };
+    let filter_fields = musicindex_search::saved_filter::FilterFields::from_capabilities(&value);
     let Some(capabilities) = strings(&value["capabilities"]) else {
-        return NodeOptions::default();
+        return NodeOptions {
+            filter_fields,
+            ..NodeOptions::default()
+        };
     };
     let has = |name: &str| capabilities.contains(&name);
     NodeOptions {
+        filter_fields,
         list: SearchListOptions {
             plan: musicindex_search::plan::PlanOptions {
                 send_exclusions_only: has("search_exclusion_only"),

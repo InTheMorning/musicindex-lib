@@ -304,8 +304,56 @@ for item in matchFile.cases {
     }
 }
 
+struct SavedCheckCase: Decodable {
+    let text: String
+    let errors: [String]
+    let warnings: [String]
+}
+struct SavedLibraryItem: Decodable {
+    let id: String
+    let title: String
+    let artist: String
+    let release_title: String
+    let feed_host: String?
+    let kind: String?
+    let release_date: Int64?
+    let duration_secs: UInt32?
+}
+struct SavedLibraryCase: Decodable {
+    let text: String
+    let ids: [String]
+    let missing: [String]
+}
+struct SavedFile: Decodable {
+    let check_cases: [SavedCheckCase]
+    let items: [SavedLibraryItem]
+    let library_cases: [SavedLibraryCase]
+}
+let savedFile = try JSONDecoder().decode(SavedFile.self,
+    from: Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[4])))
+let savedItems = savedFile.items.map { item in
+    let kind: ReleaseKind? = item.kind.map { value in
+        switch value { case "album": return .album; case "ep": return .ep; case "single": return .single; default: fatalError("kind") }
+    }
+    return SearchLibraryItem(id: item.id, title: item.title, artist: item.artist, releaseTitle: item.release_title,
+        feedHost: item.feed_host, releaseKind: kind, releaseDate: item.release_date, durationSecs: item.duration_secs)
+}
+for item in savedFile.check_cases {
+    let result = savedFilterCheck(text: item.text)
+    if result.errors != item.errors || result.warnings != item.warnings {
+        differences.append("saved filter check of \(item.text): \(result)")
+    }
+}
+for item in savedFile.library_cases {
+    let result = libraryFilter(text: item.text, items: savedItems)
+    if result.ids != item.ids || result.missing != item.missing {
+        differences.append("saved Library filter of \(item.text): \(result)")
+    }
+}
+precondition(!savedFile.check_cases.isEmpty && !savedFile.library_cases.isEmpty)
+
 let total = file.cases.count + file.cursor_cases.count + file.apply_cases.count + file.note_cases.count + file.scope_note_cases.count
-    + file.example_cases.count + vectorFile.vectors.count + matchFile.cases.count
+    + file.example_cases.count + vectorFile.vectors.count + matchFile.cases.count + savedFile.check_cases.count + savedFile.library_cases.count
 let sections = [file.cases.count, file.cursor_cases.count, file.apply_cases.count, file.note_cases.count, file.scope_note_cases.count,
                 file.example_cases.count, vectorFile.vectors.count, matchFile.cases.count]
 if sections.contains(0) || !differences.isEmpty {

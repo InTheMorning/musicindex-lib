@@ -14,6 +14,10 @@
 //! assert!(matches!(&effects[0], ListEffect::Send { request: 1, url }
 //!     if url == "https://node.example/v1/feeds/recent"));
 //! ```
+use crate::list_filter::optional_params;
+use crate::{FilterState, ListFilter};
+use musicindex_search::saved_filter::ListRoute;
+
 use crate::generated::{ConfirmedPublisher, RecentFeedsPage, UnconfirmedPublisher};
 use crate::request::{PagedRequest, Requests, Response};
 use crate::url::url;
@@ -91,6 +95,8 @@ impl From<UnconfirmedPublisher> for PublisherLink {
 /// An event for the recent feeds list
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum RecentFeedsEvent {
+    /// Changes the saved filter and opens the first page again.
+    Filter { filter: Option<ListFilter> },
     /// Opens the list, or retries a failed request with the same parameters.
     Open { query: RecentFeedsQuery },
     /// Requests the next page, or retries a failed request.
@@ -118,6 +124,8 @@ pub enum RecentFeedsEvent {
 /// The view of the recent feeds list
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct RecentFeedsView {
+    /// The state of the saved filter.
+    pub filter: FilterState,
     /// The rows in the sequence of the node.
     pub rows: Vec<RecentFeedRow>,
     /// The request state.
@@ -131,20 +139,26 @@ pub struct RecentFeedsView {
 /// The rows and request of one open recent feeds query.
 #[derive(Debug)]
 pub(crate) struct RecentFeedsQueryState {
+    filter: FilterState,
+    filter_params: Vec<(&'static str, String)>,
     query: RecentFeedsQuery,
     pub(crate) page: PagedRequest,
     rows: Vec<RecentFeedRow>,
     ids: HashSet<String>,
 }
 impl RecentFeedsQueryState {
-    pub(crate) fn new(query: RecentFeedsQuery) -> Self {
+    pub(crate) fn with_filter(query: RecentFeedsQuery, saved: Option<&ListFilter>) -> Self {
+        let (filter, filter_params) =
+            optional_params(saved, ListRoute::FeedsRecent, query.medium.as_deref());
         let enabled = !query
             .artist_key
             .as_deref()
             .is_some_and(|key| key.starts_with("private:"));
         Self {
+            filter: filter.clone(),
+            filter_params,
             query,
-            page: PagedRequest::new(enabled),
+            page: PagedRequest::new(enabled && !filter.blocks()),
             rows: Vec::new(),
             ids: HashSet::new(),
         }
@@ -165,6 +179,7 @@ impl RecentFeedsQueryState {
         if let Some(value) = self.query.limit {
             pairs.push(("limit", value.to_string()));
         }
+        pairs.extend(self.filter_params.clone());
         requests.send(
             &mut self.page,
             |cursor| {
@@ -213,6 +228,7 @@ impl RecentFeedsQueryState {
     }
     pub(crate) fn view(&self, requests: &Requests) -> RecentFeedsView {
         RecentFeedsView {
+            filter: self.filter.clone(),
             rows: self.rows.clone(),
             state: requests.state(&self.page),
             has_more: self.page.has_more,
@@ -224,6 +240,7 @@ impl RecentFeedsQueryState {
 /// One recent feeds list with its own request state
 #[derive(Debug)]
 pub struct RecentFeedsList {
+    filter: Option<ListFilter>,
     base_url: String,
     open: Option<RecentFeedsQueryState>,
     requests: Requests,
@@ -233,6 +250,7 @@ impl RecentFeedsList {
     #[must_use]
     pub fn new(base_url: &str) -> Self {
         Self {
+            filter: None,
             base_url: base_url.to_owned(),
             open: None,
             requests: Requests::default(),
@@ -243,11 +261,24 @@ impl RecentFeedsList {
     pub fn update(&mut self, event: RecentFeedsEvent) -> Vec<ListEffect> {
         let mut effects = Vec::new();
         match event {
+            RecentFeedsEvent::Filter { filter } => {
+                self.filter = filter;
+                if let Some(open) = self.open.take() {
+                    self.open = Some(RecentFeedsQueryState::with_filter(
+                        open.query,
+                        self.filter.as_ref(),
+                    ));
+                }
+                self.requests.wake(self.waiting(), &mut effects);
+            }
             RecentFeedsEvent::Open { query } => {
                 if let Some(open) = self.open.as_mut().filter(|open| open.query == query) {
                     open.page.retry();
                 } else {
-                    self.open = Some(RecentFeedsQueryState::new(query));
+                    self.open = Some(RecentFeedsQueryState::with_filter(
+                        query,
+                        self.filter.as_ref(),
+                    ));
                 }
                 self.requests.wake(self.waiting(), &mut effects);
             }
@@ -312,6 +343,7 @@ impl RecentFeedsList {
     pub fn view(&self) -> RecentFeedsView {
         self.open.as_ref().map_or_else(
             || RecentFeedsView {
+                filter: optional_params(self.filter.as_ref(), ListRoute::FeedsRecent, None).0,
                 rows: Vec::new(),
                 state: ListState::Idle,
                 has_more: false,

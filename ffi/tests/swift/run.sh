@@ -42,7 +42,7 @@ for subject in value search publisher relay stream nwc feed api; do
 done
 "$out/value-cases" value/cases/amounts.json value/tests/short_address.json
 "$out/search-cases" search/cases/query-text-cases.json search/cases/order-key-vectors.json \
-    search/cases/library-match-cases.json
+    search/cases/library-match-cases.json search/cases/saved-filter-cases.json
 "$out/publisher-cases" publisher/cases/publisher-cases.json
 "$out/relay-cases" relay-client/cases
 "$out/stream-cases" stream/cases
@@ -50,4 +50,4 @@ done
 "$out/feed-cases" feed/cases/private-feed-cases.json
 "$out/api-cases" api/cases/search-list-cases.json \
     api/cases/node-options-cases.json api/cases/recent-feeds-cases.json api/cases/artist-names-cases.json \
-    api/cases/live-tab-cases.json
+    api/cases/live-tab-cases.json api/cases/list-filter-cases.json

@@ -1,0 +1,140 @@
+//! The filter state of a catalog list (musicindex ADR 0128 R-QUERY-26).
+
+use musicindex_search::note::EXCLUSION_LIMIT_TITLE;
+use musicindex_search::plan::IndexFilters;
+use musicindex_search::request::index_filter_pairs;
+use musicindex_search::saved_filter::{
+    FilterFields, FilteredRequest, ListRoute, SavedFilter, apply_saved_filter,
+    not_fully_filtered_note,
+};
+
+/// A saved filter and the fields of its node
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct ListFilter {
+    /// The parsed saved text.
+    pub saved: SavedFilter,
+    /// The supported parameters of the node.
+    pub fields: FilterFields,
+}
+
+/// The applied filter state of a list
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub enum FilterState {
+    #[default]
+    /// The list has no saved filter.
+    Off,
+    /// Each saved field applies to the list.
+    Full,
+    /// Some saved fields do not apply to the list.
+    Partial { missing: Vec<String>, note: String },
+    /// No row can match the filters.
+    NoRow,
+    /// The merged request has more than ten exclusions.
+    TooManyExclusions { note: String },
+}
+impl FilterState {
+    pub(crate) fn unrequested(filter: Option<&ListFilter>) -> Self {
+        if filter.is_some_and(|filter| !filter.saved.is_empty()) {
+            Self::Full
+        } else {
+            Self::Off
+        }
+    }
+
+    pub(crate) fn blocks(&self) -> bool {
+        matches!(self, Self::NoRow | Self::TooManyExclusions { .. })
+    }
+    /// Gives the worst state of `states` (ADR 0128 R-QUERY-26 item 5). A
+    /// `Partial` result holds each missing token of each `Partial` state, one
+    /// time, so the note names each field that a request did not apply.
+    pub(crate) fn worst(states: impl IntoIterator<Item = Self>) -> Option<Self> {
+        let states: Vec<Self> = states.into_iter().collect();
+        let worst = states.iter().max_by_key(|state| state.rank())?.clone();
+        if !matches!(worst, Self::Partial { .. }) {
+            return Some(worst);
+        }
+        let mut tokens: Vec<String> = Vec::new();
+        for state in states {
+            if let Self::Partial { missing, .. } = state {
+                for token in missing {
+                    if !tokens.contains(&token) {
+                        tokens.push(token);
+                    }
+                }
+            }
+        }
+        Some(Self::Partial {
+            note: not_fully_filtered_note(&tokens),
+            missing: tokens,
+        })
+    }
+
+    fn rank(&self) -> u8 {
+        match self {
+            Self::NoRow => 4,
+            Self::TooManyExclusions { .. } => 3,
+            Self::Partial { .. } => 2,
+            Self::Full => 1,
+            Self::Off => 0,
+        }
+    }
+}
+
+pub(crate) fn filtered_request(
+    request: &IndexFilters,
+    filter: Option<&ListFilter>,
+    fields: &std::collections::BTreeSet<&str>,
+) -> (FilterState, Option<IndexFilters>) {
+    let Some(filter) = filter.filter(|filter| !filter.saved.is_empty()) else {
+        return (FilterState::Off, Some(request.clone()));
+    };
+    match apply_saved_filter(request, &filter.saved, fields) {
+        FilteredRequest::Send { filters, missing } => {
+            let state = if missing.is_empty() {
+                FilterState::Full
+            } else {
+                FilterState::Partial {
+                    note: not_fully_filtered_note(&missing),
+                    missing,
+                }
+            };
+            (state, Some(filters))
+        }
+        FilteredRequest::NoRow => (FilterState::NoRow, None),
+        FilteredRequest::TooManyExclusions => (
+            FilterState::TooManyExclusions {
+                note: EXCLUSION_LIMIT_TITLE.into(),
+            },
+            None,
+        ),
+    }
+}
+
+/// Gives the state and parameters of a filter on a list route
+#[must_use]
+pub fn list_filter_params(
+    filter: &ListFilter,
+    route: ListRoute,
+    medium: Option<&str>,
+) -> (FilterState, Vec<(&'static str, String)>) {
+    let (state, filters) = filtered_request(
+        &IndexFilters::default(),
+        Some(filter),
+        &filter.fields.list_fields(route, medium),
+    );
+    (
+        state,
+        filters.as_ref().map(index_filter_pairs).unwrap_or_default(),
+    )
+}
+
+pub(crate) fn optional_params(
+    filter: Option<&ListFilter>,
+    route: ListRoute,
+    medium: Option<&str>,
+) -> (FilterState, Vec<(&'static str, String)>) {
+    filter.map_or_else(
+        || (FilterState::Off, Vec::new()),
+        |filter| list_filter_params(filter, route, medium),
+    )
+}

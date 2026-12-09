@@ -124,7 +124,7 @@ func expectedView(_ step: Object) -> Object {
             "sort": step["sort"] ?? "relevance"]
 }
 
-precondition(CommandLine.arguments.count == 6, "Give the five API case files.")
+precondition(CommandLine.arguments.count == 7, "Give the six API case files.")
 var differences: [String] = []
 let data = try Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1]))
 let file = try JSONSerialization.jsonObject(with: data) as! Object
@@ -239,7 +239,7 @@ func namesView(_ view: ArtistNamesView) -> Object {
         "id": row.id, "name": row.name, "feed_guid": nullable(row.feedGuid), "image_url": nullable(row.imageUrl),
     ] as Object }, "state": state(view.state)]
 }
-for path in CommandLine.arguments.dropFirst(2) {
+for path in CommandLine.arguments.dropFirst(2).dropLast() {
     let file = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: path))) as! Object
     let base = text(file, "base_url")
     let cases = file["cases"] as! [Object]
@@ -303,8 +303,111 @@ func liveRow(_ row: LiveTabRow) -> Object {
         "live_values": row.liveValues.map { ["uri": $0.uri, "protocol": $0.protocol] as Object }]
 }
 func liveView(_ view: LiveTabView) -> Object {
-    let releases = recentView(RecentFeedsView(rows: view.newReleases, state: .idle, hasMore: false, canLoadMore: false))["rows"]!
+    let releases = recentView(RecentFeedsView(filter: .off, rows: view.newReleases, state: .idle, hasMore: false, canLoadMore: false))["rows"]!
     return ["live_now": view.liveNow.map(liveRow), "starting_soon": view.startingSoon.map(liveRow),
         "recently_live": view.recentlyLive.map(liveRow), "new_releases": releases,
         "state": state(view.state), "read_at_ms": nullable(view.readAtMs.map { Int64($0) })]
 }
+
+func filterState(_ value: FilterState) -> String {
+    switch value {
+    case .off: return "off"
+    case .full: return "full"
+    case .partial: return "partial"
+    case .noRow: return "no_row"
+    case .tooManyExclusions: return "too_many_exclusions"
+    }
+}
+func filterRoute(_ key: String) -> ListRoute {
+    switch key {
+    case "feeds/recent": return .feedsRecent
+    case "feeds/by-name": return .feedsByName
+    case "feeds/playlist-publishers": return .playlistPublishers
+    case "artist-names": return .artistNames
+    case "live-items": return .liveItems
+    default: fatalError("route")
+    }
+}
+let filterPath = CommandLine.arguments.last!
+let filterFile = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: filterPath))) as! Object
+func filterFields(_ value: Object) -> FilterFields {
+    nodeOptions(status: 200, body: try! JSONSerialization.data(withJSONObject: value)).filterFields
+}
+let fields = filterFields(filterFile["capabilities"] as! Object)
+for item in filterFile["param_cases"] as! [Object] {
+    let supported = (item["capabilities"] as? Object).map(filterFields) ?? fields
+    let result = listFilterParams(filter: ListFilter(text: text(item, "text"), fields: supported),
+        route: filterRoute(text(item, "route")), medium: item["medium"] as? String)
+    precondition(filterState(result.state) == text(item, "state"), "filter state: \(item)")
+    precondition(result.params.map { [$0.name, $0.value] } == item["params"] as! [[String]], "filter params: \(item)")
+    let missing: [String]
+    if case .partial(let tokens, let note) = result.state {
+        missing = tokens
+        precondition(note.hasPrefix("This list does not apply ") && note.hasSuffix(" of the saved filter"))
+    } else { missing = [] }
+    precondition(missing == item["missing"] as! [String])
+}
+let staleBody = Data("{\"data\":[],\"pagination\":{\"has_more\":false,\"cursor\":null}}".utf8)
+for item in filterFile["list_cases"] as! [Object] {
+    let recent = RecentFeedsList(baseUrl: "https://node.example")
+    let names = ArtistNamesList(baseUrl: "https://node.example")
+    let live = LiveTabList(baseUrl: "https://node.example")
+    let search = SearchList(baseUrl: "https://node.example", options: SearchListOptions(
+        plan: SearchPlanOptions(sendExclusionsOnly: false, searchMedium: false, searchRoleFilter: false), playlistLinks: false))
+    for step in item["steps"] as! [Object] {
+        let event = step["event"] as! Object
+        let kind = text(event, "type")
+        let filter = ListFilter(text: event["text"] as? String ?? "", fields: fields)
+        let request = (event["request"] as? NSNumber)?.uint64Value ?? 0
+        let responseBody = event["body"].map { try! JSONSerialization.data(withJSONObject: $0) } ?? staleBody
+        let status: UInt16 = kind == "stale" ? 429 : 200
+        let expectedRows = (step["rows"] as! NSNumber).intValue
+        let effects: [ListEffect]
+        let applied: FilterState
+        switch text(item, "list") {
+        case "recent":
+            let event: RecentFeedsEvent = kind == "load_more" ? .loadMore : kind == "open" ? .open(query: RecentFeedsQuery(artistKey: nil, medium: nil, limit: nil))
+                : kind == "filter" ? .filter(filter: filter) : .response(request: request, status: status, retryAfter: nil, body: responseBody, nowMs: 0)
+            effects = recent.update(event: event)
+            let view = recent.view()
+            precondition(view.rows.count == expectedRows)
+            applied = view.filter
+        case "names":
+            let event: ArtistNamesEvent = kind == "open" ? .open(prefix: "rain") : kind == "filter" ? .filter(filter: filter)
+                : .response(request: request, status: status, retryAfter: nil, body: responseBody, nowMs: 0)
+            effects = names.update(event: event)
+            let view = names.view()
+            precondition(view.rows.count == expectedRows)
+            applied = view.filter
+        case "live":
+            let event: LiveTabEvent = kind == "open" ? .open(feeds: ["feed"], artistKeys: ["artist"], nowMs: 0, unixSecs: 0)
+                : kind == "filter" ? .filter(filter: filter) : .response(request: request, status: status, retryAfter: nil, body: responseBody, nowMs: 0)
+            effects = live.update(event: event)
+            let view = live.view()
+            precondition(view.liveNow.count + view.startingSoon.count + view.recentlyLive.count + view.newReleases.count == expectedRows)
+            applied = view.filter
+        default:
+            let event: SearchListEvent = kind == "open" ? .open(text: event["text"] as? String ?? (text(item, "list") == "search_empty" ? "" : "rain"))
+                : kind == "filter" ? .filter(filter: filter) : .response(request: request, status: status, retryAfter: nil, body: responseBody, nowMs: 0)
+            effects = search.update(event: event)
+            let view = search.view()
+            precondition(view.scopes.reduce(0) { $0 + $1.rows.count } == expectedRows)
+            if let states = step["scope_filters"] as? [String] {
+                precondition(view.scopes.map { filterState($0.filter) } == states)
+            }
+            if filterState(view.filter) == "no_row" || filterState(view.filter) == "too_many_exclusions" {
+                precondition(view.scopes.allSatisfy { state($0.state) == "idle" })
+            }
+            applied = view.filter
+        }
+        let sent: [Object] = effects.map {
+            switch $0 {
+            case .send(let request, let url): return ["request": Int64(request), "url": url]
+            case .wakeAt(let at): return ["wake": Int64(at)]
+            }
+        }
+        precondition(equal(sent, step["sends"]!), "saved filter effects: \(sent)")
+        precondition(filterState(applied) == text(step, "state"), "saved filter state: \(step)")
+    }
+}
+print("Swift binding: list-filter-cases.json passes.")

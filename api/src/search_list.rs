@@ -24,6 +24,9 @@ use musicindex_search::plan::{IndexEntity, IndexSearchPlan, IndexSearchRequest, 
 use musicindex_search::query::SearchQuery;
 use musicindex_search::request::index_filter_pairs;
 
+use crate::list_filter::filtered_request;
+use crate::{FilterState, ListFilter};
+
 use crate::generated::{SearchPage, SearchResponseItem};
 use crate::request::{ListEffect, ListState, PagedRequest, Requests, Response, UNAVAILABLE_TEXT};
 use crate::url::url;
@@ -143,6 +146,8 @@ impl SearchSort {
 /// milliseconds of one monotonic clock of the app (R-VIEW-1 item 4).
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum SearchListEvent {
+    /// Changes the saved filter and opens the first page again.
+    Filter { filter: Option<ListFilter> },
     /// The person searches for `text`. The same text as the open search sends
     /// again only the requests that failed.
     Open { text: String },
@@ -227,6 +232,8 @@ pub struct SearchListRow {
 /// The view of one scope.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct SearchScopeView {
+    /// The state of the saved filter.
+    pub filter: FilterState,
     /// The scope.
     pub scope: SearchScope,
     /// The rows in the sort of the list.
@@ -246,6 +253,8 @@ pub struct SearchScopeView {
 /// the list (`BrowserSearch.shown(.all)` of Rainbrook).
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct SearchAllView {
+    /// The state of the saved filter.
+    pub filter: FilterState,
     /// The first [`ALL_ROW_LIMIT`] rows of the scope Releases.
     pub releases: Vec<SearchListRow>,
     /// The first [`ALL_ROW_LIMIT`] rows of the scope Tracks.
@@ -261,6 +270,8 @@ pub struct SearchAllView {
 /// The view of the search list.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct SearchListView {
+    /// The state of the saved filter.
+    pub filter: FilterState,
     /// The scopes in the sequence of [`SearchScope::ALL`].
     pub scopes: Vec<SearchScopeView>,
     /// Each publisher row in the sequence of the node, also a row with no
@@ -275,6 +286,7 @@ pub struct SearchListView {
 /// The request of one entity type and its rows.
 #[derive(Debug)]
 struct EntityList {
+    filter: FilterState,
     entity: IndexEntity,
     /// The request of the entity, or `None` when the plan sends it no request.
     request: Option<IndexSearchRequest>,
@@ -286,8 +298,27 @@ struct EntityList {
 }
 
 impl EntityList {
-    fn new(entity: IndexEntity, request: Option<IndexSearchRequest>) -> Self {
+    fn new(
+        entity: IndexEntity,
+        request: Option<IndexSearchRequest>,
+        saved: Option<&ListFilter>,
+    ) -> Self {
+        let (filter, request) =
+            request.map_or((FilterState::unrequested(saved), None), |mut request| {
+                let fields = saved
+                    .map(|saved| saved.fields.search_fields(entity))
+                    .unwrap_or_default();
+                let (state, filters) = filtered_request(&request.filters, saved, &fields);
+                (
+                    state,
+                    filters.map(|filters| {
+                        *request.filters = filters;
+                        request
+                    }),
+                )
+            });
         Self {
+            filter,
             entity,
             page: PagedRequest::new(request.is_some()),
             request,
@@ -329,6 +360,7 @@ struct OpenSearch {
 /// The search list of one search screen.
 #[derive(Debug)]
 pub struct SearchList {
+    filter: Option<ListFilter>,
     base_url: String,
     options: SearchListOptions,
     search: Option<OpenSearch>,
@@ -342,6 +374,7 @@ impl SearchList {
     #[must_use]
     pub fn new(base_url: &str, options: SearchListOptions) -> Self {
         Self {
+            filter: None,
             base_url: base_url.to_owned(),
             options,
             search: None,
@@ -354,6 +387,13 @@ impl SearchList {
     pub fn update(&mut self, event: SearchListEvent) -> Vec<ListEffect> {
         let mut effects = Vec::new();
         match event {
+            SearchListEvent::Filter { filter } => {
+                self.filter = filter;
+                if let Some(search) = self.search.take() {
+                    self.open(search.text);
+                }
+                self.requests.wake(self.has_waiting(), &mut effects);
+            }
             SearchListEvent::Open { text } => {
                 self.open(text);
                 // The app can stop its timer when the screen closes, so a new
@@ -428,6 +468,7 @@ impl SearchList {
             .unwrap_or_default();
         let all = self.all_view(&scopes, &publishers);
         SearchListView {
+            filter: all.filter.clone(),
             scopes,
             publishers,
             all,
@@ -445,6 +486,8 @@ impl SearchList {
                 .unwrap_or_default()
         };
         SearchAllView {
+            filter: FilterState::worst(scopes.iter().map(|scope| scope.filter.clone()))
+                .unwrap_or_default(),
             releases: scope_rows(SearchScope::Releases),
             tracks: scope_rows(SearchScope::Tracks),
             publishers: first(&self.sort.sorted(publishers.to_vec())),
@@ -467,9 +510,21 @@ impl SearchList {
             IndexSearchPlan::Skip(_) => None,
         };
         let entities = [
-            EntityList::new(IndexEntity::Feed, request(IndexEntity::Feed)),
-            EntityList::new(IndexEntity::Track, request(IndexEntity::Track)),
-            EntityList::new(IndexEntity::Publisher, request(IndexEntity::Publisher)),
+            EntityList::new(
+                IndexEntity::Feed,
+                request(IndexEntity::Feed),
+                self.filter.as_ref(),
+            ),
+            EntityList::new(
+                IndexEntity::Track,
+                request(IndexEntity::Track),
+                self.filter.as_ref(),
+            ),
+            EntityList::new(
+                IndexEntity::Publisher,
+                request(IndexEntity::Publisher),
+                self.filter.as_ref(),
+            ),
         ];
         let notes = SearchScope::ALL
             .into_iter()
@@ -561,6 +616,7 @@ impl SearchList {
     fn scope_view(&self, scope: SearchScope) -> SearchScopeView {
         let Some(search) = &self.search else {
             return SearchScopeView {
+                filter: FilterState::unrequested(self.filter.as_ref()),
                 scope,
                 rows: Vec::new(),
                 state: ListState::Idle,
@@ -590,6 +646,7 @@ impl SearchList {
             .find(|(value, _)| *value == scope)
             .and_then(|(_, note)| note.clone());
         SearchScopeView {
+            filter: entity.filter.clone(),
             scope,
             rows,
             state,

@@ -29,6 +29,7 @@ fn adr_0117_r_core_1_the_crate_gives_each_library_match_case() {
             title: text(item, "title"),
             artist: text(item, "artist"),
             release_title: text(item, "release_title"),
+            ..LibraryItem::default()
         })
         .collect();
     let cases = file["cases"].as_array().expect("cases is a list");

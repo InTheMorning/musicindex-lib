@@ -104,6 +104,8 @@ impl From<api::SearchSort> for SearchListSort {
 /// milliseconds of one monotonic clock of the app.
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
 pub enum SearchListEvent {
+    /// Changes the saved filter.
+    Filter { filter: Option<ListFilter> },
     /// The person searches for `text`.
     Open { text: String },
     /// The app is near the end of `scope` and asks for the next page.
@@ -133,6 +135,9 @@ pub enum SearchListEvent {
 impl From<SearchListEvent> for api::SearchListEvent {
     fn from(event: SearchListEvent) -> Self {
         match event {
+            SearchListEvent::Filter { filter } => Self::Filter {
+                filter: filter.and_then(ListFilter::parsed),
+            },
             SearchListEvent::Open { text } => Self::Open { text },
             SearchListEvent::LoadMore { scope } => Self::LoadMore {
                 scope: scope.into(),
@@ -288,6 +293,8 @@ impl From<api::ListState> for ListState {
 /// The view of one scope.
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct SearchListScopeView {
+    /// The state of the saved filter.
+    pub filter: FilterState,
     /// The scope.
     pub scope: SearchListScope,
     /// The rows in the sort of the list.
@@ -305,6 +312,8 @@ pub struct SearchListScopeView {
 /// The view of the scope "All": the first five rows of each group in the sort.
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct SearchListAllView {
+    /// The state of the saved filter.
+    pub filter: FilterState,
     /// The first rows of the scope Releases.
     pub releases: Vec<SearchListRow>,
     /// The first rows of the scope Tracks.
@@ -318,6 +327,7 @@ pub struct SearchListAllView {
 impl From<api::SearchAllView> for SearchListAllView {
     fn from(view: api::SearchAllView) -> Self {
         Self {
+            filter: view.filter.into(),
             releases: view.releases.into_iter().map(Into::into).collect(),
             tracks: view.tracks.into_iter().map(Into::into).collect(),
             publishers: view.publishers.into_iter().map(Into::into).collect(),
@@ -329,6 +339,8 @@ impl From<api::SearchAllView> for SearchListAllView {
 /// The view of the search list.
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct SearchListView {
+    /// The state of the saved filter.
+    pub filter: FilterState,
     /// The scopes: Releases, Tracks, Artists and Labels.
     pub scopes: Vec<SearchListScopeView>,
     /// Each publisher row in the sequence of the node.
@@ -342,10 +354,12 @@ pub struct SearchListView {
 impl From<api::SearchListView> for SearchListView {
     fn from(view: api::SearchListView) -> Self {
         Self {
+            filter: view.filter.into(),
             scopes: view
                 .scopes
                 .into_iter()
                 .map(|scope| SearchListScopeView {
+                    filter: scope.filter.into(),
                     scope: scope.scope.into(),
                     rows: scope.rows.into_iter().map(Into::into).collect(),
                     state: scope.state.into(),
@@ -430,12 +444,14 @@ pub struct NodeOptions {
     pub list: SearchListOptions,
     /// The node supports feed list link facts.
     pub link_facts: bool,
+    pub filter_fields: FilterFields,
 }
 impl From<api::NodeOptions> for NodeOptions {
     fn from(value: api::NodeOptions) -> Self {
         Self {
             list: value.list.into(),
             link_facts: value.link_facts,
+            filter_fields: value.filter_fields.into(),
         }
     }
 }
@@ -533,6 +549,8 @@ impl From<api::RecentFeedRow> for RecentFeedRow {
 /// The binding form of `musicindex_api::RecentFeedsView`.
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct RecentFeedsView {
+    /// The state of the saved filter.
+    pub filter: FilterState,
     /// The rows in the sequence of the node.
     pub rows: Vec<RecentFeedRow>,
     /// The request state.
@@ -545,6 +563,7 @@ pub struct RecentFeedsView {
 impl From<api::RecentFeedsView> for RecentFeedsView {
     fn from(value: api::RecentFeedsView) -> Self {
         Self {
+            filter: value.filter.into(),
             rows: value.rows.into_iter().map(Into::into).collect(),
             state: value.state.into(),
             has_more: value.has_more,
@@ -556,6 +575,8 @@ impl From<api::RecentFeedsView> for RecentFeedsView {
 /// An event for the recent feeds binding.
 #[derive(Clone, Debug, Eq, PartialEq, uniffi::Enum)]
 pub enum RecentFeedsEvent {
+    /// Changes the saved filter.
+    Filter { filter: Option<ListFilter> },
     /// Opens the list, or retries a failed request with the same parameters.
     Open { query: RecentFeedsQuery },
     /// Requests the next page, or retries a failed request.
@@ -582,6 +603,9 @@ pub enum RecentFeedsEvent {
 impl From<RecentFeedsEvent> for api::RecentFeedsEvent {
     fn from(event: RecentFeedsEvent) -> Self {
         match event {
+            RecentFeedsEvent::Filter { filter } => Self::Filter {
+                filter: filter.and_then(ListFilter::parsed),
+            },
             RecentFeedsEvent::Open { query } => Self::Open {
                 query: query.into(),
             },
@@ -664,6 +688,8 @@ impl From<api::ArtistNameListRow> for ArtistNameListRow {
 /// The binding form of `musicindex_api::ArtistNamesView`.
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct ArtistNamesView {
+    /// The state of the saved filter.
+    pub filter: FilterState,
     /// The rows in the sequence of the node.
     pub rows: Vec<ArtistNameListRow>,
     /// The request state.
@@ -672,6 +698,7 @@ pub struct ArtistNamesView {
 impl From<api::ArtistNamesView> for ArtistNamesView {
     fn from(value: api::ArtistNamesView) -> Self {
         Self {
+            filter: value.filter.into(),
             rows: value.rows.into_iter().map(Into::into).collect(),
             state: value.state.into(),
         }
@@ -681,6 +708,8 @@ impl From<api::ArtistNamesView> for ArtistNamesView {
 /// An event for the artist names binding.
 #[derive(Clone, Debug, Eq, PartialEq, uniffi::Enum)]
 pub enum ArtistNamesEvent {
+    /// Changes the saved filter.
+    Filter { filter: Option<ListFilter> },
     /// Opens the list, or retries a failed request with the same parameters.
     Open { prefix: String },
     /// The HTTP response of an open request.
@@ -705,6 +734,9 @@ pub enum ArtistNamesEvent {
 impl From<ArtistNamesEvent> for api::ArtistNamesEvent {
     fn from(event: ArtistNamesEvent) -> Self {
         match event {
+            ArtistNamesEvent::Filter { filter } => Self::Filter {
+                filter: filter.and_then(ListFilter::parsed),
+            },
             ArtistNamesEvent::Open { prefix } => Self::Open { prefix },
             ArtistNamesEvent::Response {
                 request,
@@ -816,6 +848,8 @@ pub struct LiveTabRow {
 /// An event for the Live tab
 #[derive(Clone, Debug, Eq, PartialEq, uniffi::Enum)]
 pub enum LiveTabEvent {
+    /// Changes the saved filter.
+    Filter { filter: Option<ListFilter> },
     /// Opens the tab with the current follows and the two app clocks.
     Open {
         feeds: Vec<String>,
@@ -853,6 +887,8 @@ pub enum LiveTabEvent {
 /// The rows and state of the Live tab
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct LiveTabView {
+    /// The state of the saved filter.
+    pub filter: FilterState,
     /// Items that are live now.
     pub live_now: Vec<LiveTabRow>,
     /// Items with the earliest scheduled start first.
@@ -879,6 +915,9 @@ impl From<api::LiveTabSection> for LiveTabSection {
 impl From<LiveTabEvent> for api::LiveTabEvent {
     fn from(value: LiveTabEvent) -> Self {
         match value {
+            LiveTabEvent::Filter { filter } => Self::Filter {
+                filter: filter.and_then(ListFilter::parsed),
+            },
             LiveTabEvent::Open {
                 feeds,
                 artist_keys,
@@ -952,6 +991,7 @@ impl From<api::LiveTabRow> for LiveTabRow {
 impl From<api::LiveTabView> for LiveTabView {
     fn from(value: api::LiveTabView) -> Self {
         Self {
+            filter: value.filter.into(),
             live_now: value.live_now.into_iter().map(Into::into).collect(),
             starting_soon: value.starting_soon.into_iter().map(Into::into).collect(),
             recently_live: value.recently_live.into_iter().map(Into::into).collect(),
@@ -988,5 +1028,156 @@ impl LiveTabList {
     #[must_use]
     pub fn view(&self) -> LiveTabView {
         crate::lock(&self.list).view().into()
+    }
+}
+
+/// The filter fields of each route and row type, from `search_filters` and
+/// `list_filters` of the capabilities answer (musicindex ADR 0128 R-QUERY-26).
+#[derive(Clone, Debug, Default, Eq, PartialEq, uniffi::Record)]
+pub struct FilterFields {
+    pub search: std::collections::HashMap<String, Vec<String>>,
+    pub lists: std::collections::HashMap<String, std::collections::HashMap<String, Vec<String>>>,
+}
+impl From<musicindex_search::saved_filter::FilterFields> for FilterFields {
+    fn from(value: musicindex_search::saved_filter::FilterFields) -> Self {
+        Self {
+            search: value
+                .search
+                .into_iter()
+                .map(|(key, values)| (key, values.into_iter().collect()))
+                .collect(),
+            lists: value
+                .lists
+                .into_iter()
+                .map(|(route, types)| {
+                    (
+                        route,
+                        types
+                            .into_iter()
+                            .map(|(key, values)| (key, values.into_iter().collect()))
+                            .collect(),
+                    )
+                })
+                .collect(),
+        }
+    }
+}
+impl From<FilterFields> for musicindex_search::saved_filter::FilterFields {
+    fn from(value: FilterFields) -> Self {
+        Self {
+            search: value
+                .search
+                .into_iter()
+                .map(|(key, values)| (key, values.into_iter().collect()))
+                .collect(),
+            lists: value
+                .lists
+                .into_iter()
+                .map(|(route, types)| {
+                    (
+                        route,
+                        types
+                            .into_iter()
+                            .map(|(key, values)| (key, values.into_iter().collect()))
+                            .collect(),
+                    )
+                })
+                .collect(),
+        }
+    }
+}
+
+/// The saved text and the filter fields of the node (musicindex ADR 0128). A
+/// text that the parse refuses gives no filter.
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+pub struct ListFilter {
+    pub text: String,
+    pub fields: FilterFields,
+}
+impl ListFilter {
+    fn parsed(self) -> Option<api::ListFilter> {
+        Some(api::ListFilter {
+            saved: musicindex_search::saved_filter::SavedFilter::parse(&self.text).ok()?,
+            fields: self.fields.into(),
+        })
+    }
+}
+
+/// The filter state of a list (musicindex ADR 0128 R-QUERY-25 and R-QUERY-26).
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Enum)]
+pub enum FilterState {
+    Off,
+    Full,
+    Partial { missing: Vec<String>, note: String },
+    NoRow,
+    TooManyExclusions { note: String },
+}
+impl From<api::FilterState> for FilterState {
+    fn from(value: api::FilterState) -> Self {
+        match value {
+            api::FilterState::Off => Self::Off,
+            api::FilterState::Full => Self::Full,
+            api::FilterState::Partial { missing, note } => Self::Partial { missing, note },
+            api::FilterState::NoRow => Self::NoRow,
+            api::FilterState::TooManyExclusions { note } => Self::TooManyExclusions { note },
+        }
+    }
+}
+
+/// A catalog list route (musicindex ADR 0128 R-QUERY-26 item 2).
+#[derive(Clone, Copy, Debug, Eq, PartialEq, uniffi::Enum)]
+pub enum ListRoute {
+    FeedsRecent,
+    FeedsByName,
+    PlaylistPublishers,
+    ArtistNames,
+    LiveItems,
+}
+impl From<ListRoute> for musicindex_search::saved_filter::ListRoute {
+    fn from(value: ListRoute) -> Self {
+        match value {
+            ListRoute::FeedsRecent => Self::FeedsRecent,
+            ListRoute::FeedsByName => Self::FeedsByName,
+            ListRoute::PlaylistPublishers => Self::PlaylistPublishers,
+            ListRoute::ArtistNames => Self::ArtistNames,
+            ListRoute::LiveItems => Self::LiveItems,
+        }
+    }
+}
+
+/// The state and parameters of a list filter
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+pub struct ListFilterParams {
+    pub state: FilterState,
+    pub params: Vec<crate::search::SearchParam>,
+}
+
+/// Gives the saved filter parameters for a catalog list route that the crate
+/// does not build, `feeds/by-name` and `feeds/playlist-publishers` (musicindex
+/// ADR 0128 R-QUERY-26).
+#[uniffi::export]
+#[must_use]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI requires an owned optional string."
+)]
+pub fn list_filter_params(
+    filter: ListFilter,
+    route: ListRoute,
+    medium: Option<String>,
+) -> ListFilterParams {
+    let (state, params) = filter.parsed().map_or_else(
+        || (api::FilterState::Off, Vec::new()),
+        |filter| api::list_filter_params(&filter, route.into(), medium.as_deref()),
+    );
+    ListFilterParams {
+        state: state.into(),
+        params: params
+            .into_iter()
+            .map(|(name, value)| crate::search::SearchParam {
+                name: name.into(),
+                value,
+            })
+            .collect(),
     }
 }

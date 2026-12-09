@@ -39,6 +39,10 @@ impl SearchNote {
     }
 }
 
+/// The title of the note for more than 10 exclusions (musicindex ADR 0118
+/// R-QUERY-8). The search note and the saved filter state use it.
+pub const EXCLUSION_LIMIT_TITLE: &str = "Music Index takes up to 10 exclusions";
+
 /// The note of `query` and its `plan` with the default [`PlanOptions`], or `None`
 /// when the Index part has no note (musicindex ADR 0118 R-QUERY-8).
 #[must_use]
@@ -95,7 +99,7 @@ pub fn search_note_with(
             "Remove the field to search Music Index.",
         )),
         IndexSkip::TooManyExclusions => Some(SearchNote::new(
-            "Music Index takes up to 10 exclusions",
+            EXCLUSION_LIMIT_TITLE,
             "Remove a - term to search Music Index.",
         )),
         // A term that can run, with no request: the `kind:` values send none.

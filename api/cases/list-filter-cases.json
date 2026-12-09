@@ -1,0 +1,992 @@
+{
+  "owner": "musicindex ADR 0128",
+  "capabilities": {
+    "capabilities": [
+      "search_exclusion_only",
+      "search_medium",
+      "search_role_filter",
+      "list_filters"
+    ],
+    "search_filters": {
+      "feed": [
+        "artist",
+        "not_artist",
+        "title",
+        "not_title",
+        "release",
+        "not_release",
+        "not_q",
+        "kind",
+        "tracks",
+        "min_tracks",
+        "max_tracks",
+        "after",
+        "before",
+        "host",
+        "not_host"
+      ],
+      "track": [
+        "artist",
+        "not_artist",
+        "title",
+        "not_title",
+        "release",
+        "not_release",
+        "not_q",
+        "kind",
+        "tracks",
+        "min_tracks",
+        "max_tracks",
+        "after",
+        "before",
+        "min_duration",
+        "max_duration",
+        "host",
+        "not_host"
+      ],
+      "publisher": [
+        "artist",
+        "not_artist",
+        "title",
+        "not_title",
+        "not_q",
+        "host",
+        "not_host",
+        "role",
+        "not_role"
+      ]
+    },
+    "list_filters": {
+      "feeds/recent": {
+        "feed": [
+          "artist",
+          "not_artist",
+          "title",
+          "not_title",
+          "release",
+          "not_release",
+          "not_q",
+          "kind",
+          "tracks",
+          "min_tracks",
+          "max_tracks",
+          "after",
+          "before",
+          "host",
+          "not_host"
+        ],
+        "publisher": [
+          "artist",
+          "not_artist",
+          "title",
+          "not_title",
+          "not_q",
+          "host",
+          "not_host",
+          "role",
+          "not_role"
+        ]
+      },
+      "feeds/by-name": {
+        "feed": [
+          "artist",
+          "not_artist",
+          "title",
+          "not_title",
+          "release",
+          "not_release",
+          "not_q",
+          "kind",
+          "tracks",
+          "min_tracks",
+          "max_tracks",
+          "after",
+          "before",
+          "host",
+          "not_host"
+        ],
+        "publisher": [
+          "artist",
+          "not_artist",
+          "title",
+          "not_title",
+          "not_q",
+          "host",
+          "not_host",
+          "role",
+          "not_role"
+        ]
+      },
+      "feeds/playlist-publishers": {
+        "publisher": [
+          "artist",
+          "not_artist",
+          "title",
+          "not_title",
+          "not_q",
+          "host",
+          "not_host",
+          "role",
+          "not_role"
+        ]
+      },
+      "live-items": {
+        "feed": [
+          "artist",
+          "not_artist",
+          "title",
+          "not_title",
+          "release",
+          "not_release",
+          "not_q",
+          "kind",
+          "tracks",
+          "min_tracks",
+          "max_tracks",
+          "after",
+          "before",
+          "host",
+          "not_host"
+        ]
+      },
+      "artist-names": {
+        "feed": [
+          "artist",
+          "not_artist",
+          "title",
+          "not_title",
+          "not_q",
+          "host",
+          "not_host"
+        ],
+        "publisher": [
+          "artist",
+          "not_artist",
+          "title",
+          "not_title",
+          "not_q",
+          "host",
+          "not_host"
+        ]
+      }
+    }
+  },
+  "param_cases": [
+    {
+      "route": "feeds/recent",
+      "text": "-host:wavlake.com",
+      "medium": null,
+      "state": "full",
+      "params": [
+        [
+          "not_host",
+          "wavlake.com"
+        ]
+      ],
+      "missing": []
+    },
+    {
+      "route": "feeds/by-name",
+      "text": "-host:wavlake.com",
+      "medium": null,
+      "state": "full",
+      "params": [
+        [
+          "not_host",
+          "wavlake.com"
+        ]
+      ],
+      "missing": []
+    },
+    {
+      "route": "feeds/playlist-publishers",
+      "text": "-host:wavlake.com",
+      "medium": null,
+      "state": "full",
+      "params": [
+        [
+          "not_host",
+          "wavlake.com"
+        ]
+      ],
+      "missing": []
+    },
+    {
+      "route": "artist-names",
+      "text": "-host:wavlake.com",
+      "medium": null,
+      "state": "full",
+      "params": [
+        [
+          "not_host",
+          "wavlake.com"
+        ]
+      ],
+      "missing": []
+    },
+    {
+      "route": "live-items",
+      "text": "-host:wavlake.com",
+      "medium": null,
+      "state": "full",
+      "params": [
+        [
+          "not_host",
+          "wavlake.com"
+        ]
+      ],
+      "missing": []
+    },
+    {
+      "route": "feeds/recent",
+      "text": "kind:album",
+      "medium": null,
+      "state": "full",
+      "params": [
+        [
+          "kind",
+          "unknown"
+        ],
+        [
+          "min_tracks",
+          "2"
+        ]
+      ],
+      "missing": []
+    },
+    {
+      "route": "feeds/recent",
+      "text": "kind:album",
+      "medium": "music",
+      "state": "full",
+      "params": [
+        [
+          "kind",
+          "unknown"
+        ],
+        [
+          "min_tracks",
+          "2"
+        ]
+      ],
+      "missing": []
+    },
+    {
+      "route": "feeds/recent",
+      "text": "kind:album",
+      "medium": "musicL",
+      "state": "full",
+      "params": [
+        [
+          "kind",
+          "unknown"
+        ],
+        [
+          "min_tracks",
+          "2"
+        ]
+      ],
+      "missing": []
+    },
+    {
+      "route": "feeds/recent",
+      "text": "kind:album",
+      "medium": "podcast",
+      "state": "full",
+      "params": [
+        [
+          "kind",
+          "unknown"
+        ],
+        [
+          "min_tracks",
+          "2"
+        ]
+      ],
+      "missing": []
+    },
+    {
+      "route": "feeds/recent",
+      "text": "kind:album",
+      "medium": "podcastL",
+      "state": "full",
+      "params": [
+        [
+          "kind",
+          "unknown"
+        ],
+        [
+          "min_tracks",
+          "2"
+        ]
+      ],
+      "missing": []
+    },
+    {
+      "route": "feeds/recent",
+      "text": "kind:album",
+      "medium": "music,musicL",
+      "state": "full",
+      "params": [
+        [
+          "kind",
+          "unknown"
+        ],
+        [
+          "min_tracks",
+          "2"
+        ]
+      ],
+      "missing": []
+    },
+    {
+      "route": "feeds/recent",
+      "text": "kind:album",
+      "medium": "podcast,podcastL",
+      "state": "full",
+      "params": [
+        [
+          "kind",
+          "unknown"
+        ],
+        [
+          "min_tracks",
+          "2"
+        ]
+      ],
+      "missing": []
+    },
+    {
+      "route": "feeds/recent",
+      "text": "-host:wavlake.com",
+      "medium": "all",
+      "state": "partial",
+      "params": [],
+      "missing": [
+        "-host:"
+      ]
+    },
+    {
+      "route": "feeds/recent",
+      "text": "-host:wavlake.com",
+      "medium": "video",
+      "state": "partial",
+      "params": [],
+      "missing": [
+        "-host:"
+      ]
+    },
+    {
+      "route": "feeds/recent",
+      "text": "-host:wavlake.com",
+      "medium": "music,video",
+      "state": "partial",
+      "params": [],
+      "missing": [
+        "-host:"
+      ]
+    },
+    {
+      "route": "feeds/recent",
+      "text": "-host:wavlake.com",
+      "medium": "",
+      "state": "partial",
+      "params": [],
+      "missing": [
+        "-host:"
+      ]
+    },
+    {
+      "route": "feeds/recent",
+      "text": "role:curator",
+      "medium": "publisher",
+      "state": "full",
+      "params": [
+        [
+          "role",
+          "curator"
+        ]
+      ],
+      "missing": []
+    },
+    {
+      "route": "feeds/recent",
+      "text": "duration:>5m",
+      "medium": null,
+      "state": "partial",
+      "params": [],
+      "missing": [
+        "duration:"
+      ]
+    },
+    {
+      "route": "artist-names",
+      "text": "release:rain role:label",
+      "medium": null,
+      "state": "partial",
+      "params": [],
+      "missing": [
+        "release:",
+        "role:"
+      ]
+    },
+    {
+      "route": "feeds/by-name",
+      "text": "-remix -host:wavlake.com",
+      "medium": null,
+      "state": "partial",
+      "params": [],
+      "missing": [
+        "-host:",
+        "-remix"
+      ],
+      "capabilities": {}
+    },
+    {
+      "route": "live-items",
+      "text": "",
+      "medium": null,
+      "state": "off",
+      "params": [],
+      "missing": []
+    },
+    {
+      "route": "artist-names",
+      "text": "host:wavlake.com title:rain",
+      "medium": null,
+      "state": "partial",
+      "params": [
+        [
+          "host",
+          "wavlake.com"
+        ]
+      ],
+      "missing": [
+        "title:"
+      ],
+      "capabilities": {
+        "list_filters": {
+          "artist-names": {
+            "feed": [
+              "host",
+              "title"
+            ],
+            "publisher": [
+              "host"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "list_cases": [
+    {
+      "list": "recent",
+      "steps": [
+        {
+          "event": {
+            "type": "open"
+          },
+          "sends": [
+            {
+              "request": 1,
+              "url": "https://node.example/v1/feeds/recent"
+            }
+          ],
+          "state": "off",
+          "rows": 0
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "body": {
+              "data": [
+                {
+                  "feed_guid": "a",
+                  "title": "Rain",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/a",
+                  "updated_at": 0
+                }
+              ],
+              "pagination": {
+                "has_more": true,
+                "cursor": "old-cursor",
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "sends": [],
+          "state": "off",
+          "rows": 1
+        },
+        {
+          "event": {
+            "type": "load_more"
+          },
+          "sends": [
+            {
+              "request": 2,
+              "url": "https://node.example/v1/feeds/recent?cursor=old-cursor"
+            }
+          ],
+          "state": "off",
+          "rows": 1
+        },
+        {
+          "event": {
+            "type": "filter",
+            "text": "-host:wavlake.com"
+          },
+          "sends": [
+            {
+              "request": 3,
+              "url": "https://node.example/v1/feeds/recent?not_host=wavlake.com"
+            }
+          ],
+          "state": "full",
+          "rows": 0
+        },
+        {
+          "event": {
+            "type": "stale",
+            "request": 2
+          },
+          "sends": [],
+          "state": "full",
+          "rows": 0
+        }
+      ]
+    },
+    {
+      "list": "names",
+      "steps": [
+        {
+          "event": {
+            "type": "open"
+          },
+          "sends": [
+            {
+              "request": 1,
+              "url": "https://node.example/v1/artist-names?from=rain"
+            }
+          ],
+          "state": "off",
+          "rows": 0
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "body": {
+              "data": [
+                {
+                  "kind": "name",
+                  "key": "rain",
+                  "name": "Rain",
+                  "sort_name": "rain"
+                }
+              ],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "sends": [],
+          "state": "off",
+          "rows": 1
+        },
+        {
+          "event": {
+            "type": "filter",
+            "text": "-host:wavlake.com"
+          },
+          "sends": [
+            {
+              "request": 2,
+              "url": "https://node.example/v1/artist-names?from=rain&not_host=wavlake.com"
+            }
+          ],
+          "state": "full",
+          "rows": 0
+        },
+        {
+          "event": {
+            "type": "stale",
+            "request": 1
+          },
+          "sends": [],
+          "state": "full",
+          "rows": 0
+        }
+      ]
+    },
+    {
+      "list": "live",
+      "steps": [
+        {
+          "event": {
+            "type": "open"
+          },
+          "sends": [
+            {
+              "request": 1,
+              "url": "https://node.example/v1/live-items?view=now"
+            },
+            {
+              "request": 2,
+              "url": "https://node.example/v1/live-items?view=upcoming"
+            },
+            {
+              "request": 3,
+              "url": "https://node.example/v1/live-items?view=all&status=ended"
+            },
+            {
+              "request": 4,
+              "url": "https://node.example/v1/feeds/recent?artist_key=artist"
+            }
+          ],
+          "state": "off",
+          "rows": 0
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "body": {
+              "data": [
+                {
+                  "live_item_guid": "a",
+                  "feed_guid": "feed",
+                  "title": "Rain",
+                  "status": "live",
+                  "confirming_relay": false,
+                  "in_now_view": true,
+                  "in_upcoming_view": false,
+                  "link_scheme_added": false,
+                  "alternate_enclosures": [],
+                  "live_values": []
+                }
+              ],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "sends": [],
+          "state": "off",
+          "rows": 1
+        },
+        {
+          "event": {
+            "type": "filter",
+            "text": "-host:wavlake.com"
+          },
+          "sends": [
+            {
+              "request": 5,
+              "url": "https://node.example/v1/live-items?view=now&not_host=wavlake.com"
+            },
+            {
+              "request": 6,
+              "url": "https://node.example/v1/live-items?view=upcoming&not_host=wavlake.com"
+            },
+            {
+              "request": 7,
+              "url": "https://node.example/v1/live-items?view=all&status=ended&not_host=wavlake.com"
+            },
+            {
+              "request": 8,
+              "url": "https://node.example/v1/feeds/recent?artist_key=artist&not_host=wavlake.com"
+            }
+          ],
+          "state": "full",
+          "rows": 0
+        },
+        {
+          "event": {
+            "type": "stale",
+            "request": 1
+          },
+          "sends": [],
+          "state": "full",
+          "rows": 0
+        }
+      ]
+    },
+    {
+      "list": "search",
+      "steps": [
+        {
+          "event": {
+            "type": "open"
+          },
+          "sends": [
+            {
+              "request": 1,
+              "url": "https://node.example/v1/search?type=feed&q=rain"
+            },
+            {
+              "request": 2,
+              "url": "https://node.example/v1/search?type=track&q=rain"
+            },
+            {
+              "request": 3,
+              "url": "https://node.example/v1/search?type=publisher&q=rain&include=link_facts"
+            }
+          ],
+          "state": "off",
+          "rows": 0
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "body": {
+              "data": [
+                {
+                  "entity_type": "feed",
+                  "entity_id": "f1",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "Rain Songs"
+                }
+              ],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "sends": [],
+          "state": "off",
+          "rows": 1
+        },
+        {
+          "event": {
+            "type": "filter",
+            "text": "-host:wavlake.com"
+          },
+          "sends": [
+            {
+              "request": 4,
+              "url": "https://node.example/v1/search?type=feed&q=rain&not_host=wavlake.com"
+            },
+            {
+              "request": 5,
+              "url": "https://node.example/v1/search?type=track&q=rain&not_host=wavlake.com"
+            },
+            {
+              "request": 6,
+              "url": "https://node.example/v1/search?type=publisher&q=rain&not_host=wavlake.com&include=link_facts"
+            }
+          ],
+          "state": "full",
+          "rows": 0
+        },
+        {
+          "event": {
+            "type": "stale",
+            "request": 1
+          },
+          "sends": [],
+          "state": "full",
+          "rows": 0
+        }
+      ]
+    },
+    {
+      "list": "search_empty",
+      "steps": [
+        {
+          "event": {
+            "type": "filter",
+            "text": "-host:wavlake.com"
+          },
+          "sends": [],
+          "state": "full",
+          "rows": 0
+        },
+        {
+          "event": {
+            "type": "open"
+          },
+          "sends": [],
+          "state": "full",
+          "rows": 0
+        }
+      ]
+    },
+    {
+      "list": "search",
+      "steps": [
+        {
+          "event": {
+            "type": "filter",
+            "text": "host:wavlake.com"
+          },
+          "sends": [],
+          "state": "full",
+          "rows": 0
+        },
+        {
+          "event": {
+            "type": "open",
+            "text": "host:example.org"
+          },
+          "sends": [],
+          "state": "no_row",
+          "rows": 0,
+          "scope_filters": [
+            "no_row",
+            "no_row",
+            "no_row",
+            "no_row"
+          ]
+        }
+      ]
+    },
+    {
+      "list": "search",
+      "steps": [
+        {
+          "event": {
+            "type": "filter",
+            "text": "-y0 -y1 -y2 -y3 -y4"
+          },
+          "sends": [],
+          "state": "full",
+          "rows": 0
+        },
+        {
+          "event": {
+            "type": "open",
+            "text": "rain -x0 -x1 -x2 -x3 -x4 -x5"
+          },
+          "sends": [],
+          "state": "too_many_exclusions",
+          "rows": 0,
+          "scope_filters": [
+            "too_many_exclusions",
+            "too_many_exclusions",
+            "too_many_exclusions",
+            "too_many_exclusions"
+          ]
+        }
+      ]
+    },
+    {
+      "list": "search",
+      "steps": [
+        {
+          "event": {
+            "type": "filter",
+            "text": "duration:>5m"
+          },
+          "sends": [],
+          "state": "full",
+          "rows": 0
+        },
+        {
+          "event": {
+            "type": "open",
+            "text": "rain"
+          },
+          "sends": [
+            {
+              "request": 1,
+              "url": "https://node.example/v1/search?type=feed&q=rain"
+            },
+            {
+              "request": 2,
+              "url": "https://node.example/v1/search?type=track&q=rain&min_duration=301"
+            },
+            {
+              "request": 3,
+              "url": "https://node.example/v1/search?type=publisher&q=rain&include=link_facts"
+            }
+          ],
+          "state": "partial",
+          "rows": 0,
+          "scope_filters": [
+            "partial",
+            "full",
+            "partial",
+            "partial"
+          ]
+        }
+      ]
+    },
+    {
+      "list": "search",
+      "steps": [
+        {
+          "event": {
+            "type": "filter",
+            "text": "duration:>5m role:curator"
+          },
+          "sends": [],
+          "state": "full",
+          "rows": 0
+        },
+        {
+          "event": {
+            "type": "open",
+            "text": "rain"
+          },
+          "sends": [
+            {
+              "request": 1,
+              "url": "https://node.example/v1/search?type=feed&q=rain"
+            },
+            {
+              "request": 2,
+              "url": "https://node.example/v1/search?type=track&q=rain&min_duration=301"
+            },
+            {
+              "request": 3,
+              "url": "https://node.example/v1/search?type=publisher&q=rain&role=curator&include=link_facts"
+            }
+          ],
+          "state": "partial",
+          "missing": [
+            "role:",
+            "duration:"
+          ],
+          "rows": 0,
+          "scope_filters": [
+            "partial",
+            "partial",
+            "partial",
+            "partial"
+          ]
+        }
+      ]
+    }
+  ],
+  "capabilities_source": "Stophammer ADR 0126 item 61 at d41c51e. The list_filters and search_filters values are equal to the example of GET /v1/node/capabilities in stophammer docs/openapi.json at 5e623ce."
+}

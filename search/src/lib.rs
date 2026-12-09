@@ -14,3 +14,5 @@ pub mod note;
 pub mod plan;
 pub mod query;
 pub mod request;
+
+pub mod saved_filter;
