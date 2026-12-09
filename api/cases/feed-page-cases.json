@@ -1326,6 +1326,341 @@
       ]
     },
     {
+      "name": "playlist-skips-podcast-publisher-item",
+      "owner": "musicindex ADR 0125 R-VIEW-4, Rainbrook ADR 0037",
+      "source": "Orchestrator choice of 2026-12-09 (api task 006); GET /v1/feeds/8a9e6834-f8cc-4b85-ac85-2cc718f6d04f?include=remote_items of api.musicindex.org on 2026-12-09: item 0 has the source podcast_publisher",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "kind": "public_playlist",
+            "feed_guid": "f"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links"
+            }
+          ],
+          "view": {
+            "kind": "public_playlist",
+            "state": "loading",
+            "header": null,
+            "rows": [],
+            "can_play": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Album",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "release_kind": "album",
+                "release_artist": "Band",
+                "release_artist_source": "itunes_author",
+                "publisher_feed_guid": "artist",
+                "image_url": "https://img.example/album",
+                "remote_items": [
+                  {
+                    "position": 0,
+                    "medium": "publisher",
+                    "rel": "curator",
+                    "remote_feed_guid": "curator",
+                    "remote_feed_title": "Curator",
+                    "source": "podcast_publisher"
+                  },
+                  {
+                    "position": 2,
+                    "remote_feed_guid": "f1",
+                    "remote_track_guid": "a",
+                    "remote_track_title": "Remote A",
+                    "source": "podcast_remote_item"
+                  },
+                  {
+                    "position": 3,
+                    "remote_feed_guid": "f2",
+                    "remote_track_guid": "b",
+                    "remote_track_title": "Remote B",
+                    "source": "podcast_remote_item"
+                  }
+                ],
+                "publisher_feed_title": "Curator"
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/feeds/f1/tracks/a"
+            }
+          ],
+          "view": {
+            "kind": "public_playlist",
+            "state": "loading",
+            "header": {
+              "kind": "public_playlist",
+              "title": "Album",
+              "type_word": "Playlist",
+              "subtitle": {
+                "text": "Curator",
+                "is_fallback": false,
+                "link": {
+                  "kind": "curator",
+                  "feed_guid": "artist",
+                  "name": "Curator"
+                }
+              },
+              "image_url": "https://img.example/album",
+              "funding_links": [],
+              "actions": [
+                "follow",
+                "more"
+              ]
+            },
+            "rows": [
+              {
+                "id": 0,
+                "title": "Remote A",
+                "artist": null,
+                "artist_is_fallback": false,
+                "duration_secs": null,
+                "image_url": null,
+                "pending": true,
+                "item": null,
+                "queue_index": null
+              },
+              {
+                "id": 1,
+                "title": "Remote B",
+                "artist": null,
+                "artist_is_fallback": false,
+                "duration_secs": null,
+                "image_url": null,
+                "pending": true,
+                "item": null,
+                "queue_index": null
+              }
+            ],
+            "can_play": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f1",
+                "track_guid": "a",
+                "title": "A",
+                "feed_title": "Album",
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "track_artist": "Singer",
+                "release_artist": "Wrong artist",
+                "duration_secs": 60,
+                "enclosure_url": "https://audio.example/a"
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/feeds/f2/tracks/b"
+            }
+          ],
+          "view": {
+            "kind": "public_playlist",
+            "state": "loading",
+            "header": {
+              "kind": "public_playlist",
+              "title": "Album",
+              "type_word": "Playlist",
+              "subtitle": {
+                "text": "Curator",
+                "is_fallback": false,
+                "link": {
+                  "kind": "curator",
+                  "feed_guid": "artist",
+                  "name": "Curator"
+                }
+              },
+              "image_url": "https://img.example/album",
+              "funding_links": [],
+              "actions": [
+                "play",
+                "follow",
+                "more"
+              ]
+            },
+            "rows": [
+              {
+                "id": 0,
+                "title": "A",
+                "artist": "Singer",
+                "artist_is_fallback": false,
+                "duration_secs": 60,
+                "image_url": null,
+                "pending": false,
+                "item": {
+                  "feed_guid": "f1",
+                  "track_guid": "a",
+                  "title": "A",
+                  "artist": "Singer",
+                  "duration_secs": 60,
+                  "image_url": null,
+                  "audio_url": "https://audio.example/a"
+                },
+                "queue_index": 0
+              },
+              {
+                "id": 1,
+                "title": "Remote B",
+                "artist": null,
+                "artist_is_fallback": false,
+                "duration_secs": null,
+                "image_url": null,
+                "pending": true,
+                "item": null,
+                "queue_index": null
+              }
+            ],
+            "can_play": true
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f2",
+                "track_guid": "b",
+                "title": "B",
+                "feed_title": "Album",
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "track_artist": "Singer",
+                "release_artist": "Wrong artist",
+                "duration_secs": 60,
+                "enclosure_url": "https://audio.example/b"
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "kind": "public_playlist",
+            "state": "idle",
+            "header": {
+              "kind": "public_playlist",
+              "title": "Album",
+              "type_word": "Playlist",
+              "subtitle": {
+                "text": "Curator",
+                "is_fallback": false,
+                "link": {
+                  "kind": "curator",
+                  "feed_guid": "artist",
+                  "name": "Curator"
+                }
+              },
+              "image_url": "https://img.example/album",
+              "funding_links": [],
+              "actions": [
+                "play",
+                "follow",
+                "more"
+              ]
+            },
+            "rows": [
+              {
+                "id": 0,
+                "title": "A",
+                "artist": "Singer",
+                "artist_is_fallback": false,
+                "duration_secs": 60,
+                "image_url": null,
+                "pending": false,
+                "item": {
+                  "feed_guid": "f1",
+                  "track_guid": "a",
+                  "title": "A",
+                  "artist": "Singer",
+                  "duration_secs": 60,
+                  "image_url": null,
+                  "audio_url": "https://audio.example/a"
+                },
+                "queue_index": 0
+              },
+              {
+                "id": 1,
+                "title": "B",
+                "artist": "Singer",
+                "artist_is_fallback": false,
+                "duration_secs": 60,
+                "image_url": null,
+                "pending": false,
+                "item": {
+                  "feed_guid": "f2",
+                  "track_guid": "b",
+                  "title": "B",
+                  "artist": "Singer",
+                  "duration_secs": 60,
+                  "image_url": null,
+                  "audio_url": "https://audio.example/b"
+                },
+                "queue_index": 1
+              }
+            ],
+            "can_play": true
+          }
+        }
+      ]
+    },
+    {
       "name": "placeholder-release-credit",
       "owner": "musicindex ADR 0125 R-VIEW-4, Rainbrook ADR 0037",
       "source": "Rainbrook/Core/BrowserContext.swift",

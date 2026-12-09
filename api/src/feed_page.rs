@@ -300,7 +300,15 @@ impl OpenPage {
                 }
             }
             FeedPageKind::PublicPlaylist => {
-                for track in feed.remote_items.take().unwrap_or_default() {
+                // A `podcast:publisher` entry names the curator, not a track. It
+                // gives no row and no request (orchestrator choice, api task 006).
+                for track in feed
+                    .remote_items
+                    .take()
+                    .unwrap_or_default()
+                    .into_iter()
+                    .filter(|track| track.source != "podcast_publisher")
+                {
                     self.entries.push(Entry {
                         key: track
                             .remote_track_guid

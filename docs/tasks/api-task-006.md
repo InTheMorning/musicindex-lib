@@ -213,7 +213,10 @@ Visual: none in this repository. The Android page and the Rainbrook page are vis
 
 - Operator choice (main session): the model reads the tracks one at a time, as the Swift code does. This keeps
   the node load low. A later task can send more than one request at a time.
-- Open for the owner of Rainbrook ADR 0037: a remote item with the `medium` `publisher` names the curator, not a
-  track. The model keeps it as a row that cannot play, as ADR 0037 item 2 states.
+- Orchestrator choice, 2026-12-09: a remote item with the source `podcast_publisher` gives no row and no track
+  request. It names the curator of the playlist, not a track, and the subtitle already shows the curator. The case
+  `playlist-skips-podcast-publisher-item` gives it. The live playlist `8a9e6834-f8cc-4b85-ac85-2cc718f6d04f` has
+  this item first.
+- Orchestrator choice, 2026-12-09: the tracks load one at a time, as written above.
 - Open: the feed request has no `publisher` and `source_ids` include. Rainbrook reads them for the Library inputs
-  and the npub. The model does not give them.
+  and the npub. The model does not give them. The orchestrator decides their source in a later task.
