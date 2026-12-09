@@ -10,7 +10,7 @@
 //! use musicindex_api::{FeedPage, FeedPageEvent, FeedPageKind};
 //! let mut page = FeedPage::new("https://node.example");
 //! let effects = page.update(FeedPageEvent::Open {
-//!     kind: FeedPageKind::Release, feed_guid: "release".into(),
+//!     kind: FeedPageKind::Release, feed_guid: "release".into(), track_guid: None,
 //! });
 //! assert_eq!(effects.len(), 1);
 //! ```
@@ -266,6 +266,8 @@ pub enum FeedPageEvent {
     Open {
         kind: FeedPageKind,
         feed_guid: String,
+        /// Selects one track, or the full page with `None`.
+        track_guid: Option<String>,
     },
     /// The HTTP response of an open request.
     Response {
@@ -299,6 +301,7 @@ struct Entry {
 struct OpenPage {
     kind: FeedPageKind,
     guid: String,
+    track_guid: Option<String>,
     feed: Option<FeedResponse>,
     feed_page: PagedRequest,
     entries: Vec<Entry>,
@@ -307,10 +310,11 @@ struct OpenPage {
     track_page: PagedRequest,
 }
 impl OpenPage {
-    fn new(kind: FeedPageKind, guid: String) -> Self {
+    fn new(kind: FeedPageKind, guid: String, track_guid: Option<String>) -> Self {
         Self {
             kind,
             guid,
+            track_guid,
             feed: None,
             feed_page: PagedRequest::new(true),
             entries: Vec::new(),
@@ -431,6 +435,12 @@ impl OpenPage {
                     .entries
                     .iter()
                     .filter_map(|entry| entry.key.as_ref())
+                    .filter(|key| self.track_guid.as_ref().is_none_or(|guid| key.1 == *guid))
+                    .take(if self.track_guid.is_some() {
+                        1
+                    } else {
+                        usize::MAX
+                    })
                     .filter(|key| seen.insert((*key).clone()))
                     .cloned()
                     .collect();
@@ -450,6 +460,16 @@ impl OpenPage {
         self.entries
             .iter()
             .enumerate()
+            .filter(|(_, entry)| {
+                self.track_guid
+                    .as_ref()
+                    .is_none_or(|guid| entry.key.as_ref().is_some_and(|key| key.1 == *guid))
+            })
+            .take(if self.track_guid.is_some() {
+                1
+            } else {
+                usize::MAX
+            })
             .map(|(id, entry)| {
                 let answer = entry.key.as_ref().and_then(|key| self.tracks.get(key));
                 let track = answer.and_then(Option::as_ref);
@@ -654,15 +674,17 @@ impl FeedPage {
     pub fn update(&mut self, event: FeedPageEvent) -> Vec<ListEffect> {
         let mut effects = Vec::new();
         match event {
-            FeedPageEvent::Open { kind, feed_guid } => {
-                if let Some(open) = self
-                    .open
-                    .as_mut()
-                    .filter(|open| open.kind == kind && open.guid == feed_guid)
-                {
+            FeedPageEvent::Open {
+                kind,
+                feed_guid,
+                track_guid,
+            } => {
+                if let Some(open) = self.open.as_mut().filter(|open| {
+                    open.kind == kind && open.guid == feed_guid && open.track_guid == track_guid
+                }) {
                     open.feed_page.retry();
                 } else {
-                    self.open = Some(OpenPage::new(kind, feed_guid));
+                    self.open = Some(OpenPage::new(kind, feed_guid, track_guid));
                 }
                 self.requests.wake(self.waiting(), &mut effects);
             }

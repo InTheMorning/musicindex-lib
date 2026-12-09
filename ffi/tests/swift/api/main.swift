@@ -460,7 +460,7 @@ func runPageActions(_ path: String) throws {
 }
 func feedEvent(_ value: Object) -> FeedPageEvent {
     switch text(value, "type") {
-    case "open": return .open(kind: text(value, "kind") == "release" ? .release : .publicPlaylist, feedGuid: text(value, "feed_guid"))
+    case "open": return .open(kind: text(value, "kind") == "release" ? .release : .publicPlaylist, feedGuid: text(value, "feed_guid"), trackGuid: value["track_guid"] as? String)
     case "response": return .response(request: number(value, "request"), status: UInt16(number(value, "status")),
         retryAfter: value["retry_after"] as? String, body: body(value), nowMs: number(value, "now_ms"))
     case "network_failed": return .networkFailed(request: number(value, "request"))

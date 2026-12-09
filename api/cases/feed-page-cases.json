@@ -9678,6 +9678,887 @@
           }
         }
       ]
+    },
+    {
+      "name": "one-track-found",
+      "owner": "musicindex ADR 0125 R-VIEW-4, Rainbrook ADR 0044 item 7",
+      "source": "Rainbrook/Core/LibraryTrackSource.swift",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "kind": "release",
+            "feed_guid": "f",
+            "track_guid": "b"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+            }
+          ],
+          "view": {
+            "kind": "release",
+            "state": "loading",
+            "header": null,
+            "release": null,
+            "rows": [],
+            "can_play": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Title",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "tracks": [
+                  {
+                    "track_guid": "a",
+                    "title": "A"
+                  },
+                  {
+                    "track_guid": "b",
+                    "title": "B"
+                  },
+                  {
+                    "track_guid": "c",
+                    "title": "C"
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/feeds/f/tracks/b"
+            }
+          ],
+          "view": {
+            "kind": "release",
+            "state": "loading",
+            "header": {
+              "kind": "release",
+              "title": "Title",
+              "type_word": "Album",
+              "subtitle": {
+                "text": "Unknown artist",
+                "is_fallback": true,
+                "link": null
+              },
+              "image_url": null,
+              "funding_links": [],
+              "actions": [
+                "library",
+                "auto_boost",
+                "more"
+              ]
+            },
+            "release": {
+              "feed_guid": "f",
+              "title": "Title",
+              "release_date": null,
+              "image_url": null,
+              "release_kind": null,
+              "track_count": 3,
+              "type_word": "Album",
+              "release_artist": null,
+              "release_artist_source": null,
+              "publishers": []
+            },
+            "rows": [
+              {
+                "id": 1,
+                "title": "B",
+                "title_is_fallback": false,
+                "artist": null,
+                "artist_is_fallback": false,
+                "duration_secs": null,
+                "image_url": null,
+                "pending": true,
+                "item": null,
+                "queue_index": null
+              }
+            ],
+            "can_play": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "track_guid": "b",
+                "title": "B",
+                "feed_title": "Album",
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "track_artist": "Singer",
+                "release_artist": "Wrong artist",
+                "duration_secs": 60,
+                "enclosure_url": "https://audio.example/b",
+                "track_image_url": "https://img.example/track",
+                "image_url": "ignored",
+                "feed_image_url": "ignored"
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "kind": "release",
+            "state": "idle",
+            "header": {
+              "kind": "release",
+              "title": "Title",
+              "type_word": "Album",
+              "subtitle": {
+                "text": "Unknown artist",
+                "is_fallback": true,
+                "link": null
+              },
+              "image_url": null,
+              "funding_links": [],
+              "actions": [
+                "play",
+                "library",
+                "auto_boost",
+                "more"
+              ]
+            },
+            "release": {
+              "feed_guid": "f",
+              "title": "Title",
+              "release_date": null,
+              "image_url": null,
+              "release_kind": null,
+              "track_count": 3,
+              "type_word": "Album",
+              "release_artist": null,
+              "release_artist_source": null,
+              "publishers": []
+            },
+            "rows": [
+              {
+                "id": 1,
+                "title": "B",
+                "artist": "Singer",
+                "artist_is_fallback": false,
+                "duration_secs": 60,
+                "image_url": "https://img.example/track",
+                "pending": false,
+                "item": {
+                  "feed_guid": "f",
+                  "track_guid": "b",
+                  "title": "B",
+                  "artist": "Singer",
+                  "duration_secs": 60,
+                  "image_url": "https://img.example/track",
+                  "audio_url": "https://audio.example/b"
+                },
+                "queue_index": 0,
+                "title_is_fallback": false
+              }
+            ],
+            "can_play": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "one-track-not-found",
+      "owner": "musicindex ADR 0125 R-VIEW-4, Rainbrook ADR 0044 item 7",
+      "source": "Rainbrook/Core/LibraryTrackSource.swift",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "kind": "release",
+            "feed_guid": "f",
+            "track_guid": "x"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+            }
+          ],
+          "view": {
+            "kind": "release",
+            "state": "loading",
+            "header": null,
+            "release": null,
+            "rows": [],
+            "can_play": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Title",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "tracks": [
+                  {
+                    "track_guid": "a",
+                    "title": "A"
+                  },
+                  {
+                    "track_guid": "b",
+                    "title": "B"
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "kind": "release",
+            "state": "idle",
+            "header": {
+              "kind": "release",
+              "title": "Title",
+              "type_word": "Album",
+              "subtitle": {
+                "text": "Unknown artist",
+                "is_fallback": true,
+                "link": null
+              },
+              "image_url": null,
+              "funding_links": [],
+              "actions": [
+                "library",
+                "auto_boost",
+                "more"
+              ]
+            },
+            "release": {
+              "feed_guid": "f",
+              "title": "Title",
+              "release_date": null,
+              "image_url": null,
+              "release_kind": null,
+              "track_count": 2,
+              "type_word": "Album",
+              "release_artist": null,
+              "release_artist_source": null,
+              "publishers": []
+            },
+            "rows": [],
+            "can_play": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "one-track-request-count",
+      "owner": "musicindex ADR 0125 R-VIEW-4, Rainbrook ADR 0044 item 7",
+      "source": "Rainbrook/Core/LibraryTrackSource.swift",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "kind": "release",
+            "feed_guid": "f",
+            "track_guid": "e"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+            }
+          ],
+          "view": {
+            "kind": "release",
+            "state": "loading",
+            "header": null,
+            "release": null,
+            "rows": [],
+            "can_play": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Title",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "tracks": [
+                  {
+                    "track_guid": "a",
+                    "title": "A"
+                  },
+                  {
+                    "track_guid": "b",
+                    "title": "B"
+                  },
+                  {
+                    "track_guid": "c",
+                    "title": "C"
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": true,
+                "cursor": "next"
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher&cursor=next"
+            }
+          ],
+          "view": {
+            "kind": "release",
+            "state": "loading",
+            "header": {
+              "kind": "release",
+              "title": "Title",
+              "type_word": "Album",
+              "subtitle": {
+                "text": "Unknown artist",
+                "is_fallback": true,
+                "link": null
+              },
+              "image_url": null,
+              "funding_links": [],
+              "actions": [
+                "library",
+                "auto_boost",
+                "more"
+              ]
+            },
+            "release": {
+              "feed_guid": "f",
+              "title": "Title",
+              "release_date": null,
+              "image_url": null,
+              "release_kind": null,
+              "track_count": 3,
+              "type_word": "Album",
+              "release_artist": null,
+              "release_artist_source": null,
+              "publishers": []
+            },
+            "rows": [],
+            "can_play": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Title",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "tracks": [
+                  {
+                    "track_guid": "d",
+                    "title": "D"
+                  },
+                  {
+                    "track_guid": "e",
+                    "title": "E"
+                  },
+                  {
+                    "track_guid": "f",
+                    "title": "F"
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/feeds/f/tracks/e"
+            }
+          ],
+          "view": {
+            "kind": "release",
+            "state": "loading",
+            "header": {
+              "kind": "release",
+              "title": "Title",
+              "type_word": "Album",
+              "subtitle": {
+                "text": "Unknown artist",
+                "is_fallback": true,
+                "link": null
+              },
+              "image_url": null,
+              "funding_links": [],
+              "actions": [
+                "library",
+                "auto_boost",
+                "more"
+              ]
+            },
+            "release": {
+              "feed_guid": "f",
+              "title": "Title",
+              "release_date": null,
+              "image_url": null,
+              "release_kind": null,
+              "track_count": 6,
+              "type_word": "Album",
+              "release_artist": null,
+              "release_artist_source": null,
+              "publishers": []
+            },
+            "rows": [
+              {
+                "id": 4,
+                "title": "E",
+                "title_is_fallback": false,
+                "artist": null,
+                "artist_is_fallback": false,
+                "duration_secs": null,
+                "image_url": null,
+                "pending": true,
+                "item": null,
+                "queue_index": null
+              }
+            ],
+            "can_play": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "track_guid": "e",
+                "title": "E",
+                "feed_title": "Album",
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "track_artist": "Singer",
+                "release_artist": "Wrong artist",
+                "duration_secs": 60,
+                "enclosure_url": "https://audio.example/e",
+                "track_image_url": "https://img.example/track",
+                "image_url": "ignored",
+                "feed_image_url": "ignored"
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "kind": "release",
+            "state": "idle",
+            "header": {
+              "kind": "release",
+              "title": "Title",
+              "type_word": "Album",
+              "subtitle": {
+                "text": "Unknown artist",
+                "is_fallback": true,
+                "link": null
+              },
+              "image_url": null,
+              "funding_links": [],
+              "actions": [
+                "play",
+                "library",
+                "auto_boost",
+                "more"
+              ]
+            },
+            "release": {
+              "feed_guid": "f",
+              "title": "Title",
+              "release_date": null,
+              "image_url": null,
+              "release_kind": null,
+              "track_count": 6,
+              "type_word": "Album",
+              "release_artist": null,
+              "release_artist_source": null,
+              "publishers": []
+            },
+            "rows": [
+              {
+                "id": 4,
+                "title": "E",
+                "artist": "Singer",
+                "artist_is_fallback": false,
+                "duration_secs": 60,
+                "image_url": "https://img.example/track",
+                "pending": false,
+                "item": {
+                  "feed_guid": "f",
+                  "track_guid": "e",
+                  "title": "E",
+                  "artist": "Singer",
+                  "duration_secs": 60,
+                  "image_url": "https://img.example/track",
+                  "audio_url": "https://audio.example/e"
+                },
+                "queue_index": 0,
+                "title_is_fallback": false
+              }
+            ],
+            "can_play": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "one-track-retry-after-feed-failure",
+      "owner": "musicindex ADR 0125 R-VIEW-4, Rainbrook ADR 0044 item 7",
+      "source": "Rainbrook/Core/LibraryTrackSource.swift",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "kind": "release",
+            "feed_guid": "f",
+            "track_guid": "a"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+            }
+          ],
+          "view": {
+            "kind": "release",
+            "state": "loading",
+            "header": null,
+            "rows": [],
+            "can_play": false,
+            "release": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 500,
+            "now_ms": 0,
+            "body": {}
+          },
+          "effects": [],
+          "view": {
+            "kind": "release",
+            "state": "failed:musicindex is not available",
+            "header": null,
+            "rows": [],
+            "can_play": false,
+            "release": null
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "kind": "release",
+            "feed_guid": "f",
+            "track_guid": "a"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+            }
+          ],
+          "view": {
+            "kind": "release",
+            "state": "loading",
+            "header": null,
+            "rows": [],
+            "can_play": false,
+            "release": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Title",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "tracks": [
+                  {
+                    "track_guid": "a",
+                    "title": "A"
+                  },
+                  {
+                    "track_guid": "b",
+                    "title": "B"
+                  },
+                  {
+                    "track_guid": "c",
+                    "title": "C"
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/feeds/f/tracks/a"
+            }
+          ],
+          "view": {
+            "kind": "release",
+            "state": "loading",
+            "header": {
+              "kind": "release",
+              "title": "Title",
+              "type_word": "Album",
+              "subtitle": {
+                "text": "Unknown artist",
+                "is_fallback": true,
+                "link": null
+              },
+              "image_url": null,
+              "funding_links": [],
+              "actions": [
+                "library",
+                "auto_boost",
+                "more"
+              ]
+            },
+            "release": {
+              "feed_guid": "f",
+              "title": "Title",
+              "release_date": null,
+              "image_url": null,
+              "release_kind": null,
+              "track_count": 3,
+              "type_word": "Album",
+              "release_artist": null,
+              "release_artist_source": null,
+              "publishers": []
+            },
+            "rows": [
+              {
+                "id": 0,
+                "title": "A",
+                "title_is_fallback": false,
+                "artist": null,
+                "artist_is_fallback": false,
+                "duration_secs": null,
+                "image_url": null,
+                "pending": true,
+                "item": null,
+                "queue_index": null
+              }
+            ],
+            "can_play": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "track_guid": "a",
+                "title": "A",
+                "feed_title": "Album",
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "track_artist": "Singer",
+                "release_artist": "Wrong artist",
+                "duration_secs": 60,
+                "enclosure_url": "https://audio.example/a",
+                "track_image_url": "https://img.example/track",
+                "image_url": "ignored",
+                "feed_image_url": "ignored"
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "kind": "release",
+            "state": "idle",
+            "header": {
+              "kind": "release",
+              "title": "Title",
+              "type_word": "Album",
+              "subtitle": {
+                "text": "Unknown artist",
+                "is_fallback": true,
+                "link": null
+              },
+              "image_url": null,
+              "funding_links": [],
+              "actions": [
+                "play",
+                "library",
+                "auto_boost",
+                "more"
+              ]
+            },
+            "release": {
+              "feed_guid": "f",
+              "title": "Title",
+              "release_date": null,
+              "image_url": null,
+              "release_kind": null,
+              "track_count": 3,
+              "type_word": "Album",
+              "release_artist": null,
+              "release_artist_source": null,
+              "publishers": []
+            },
+            "rows": [
+              {
+                "id": 0,
+                "title": "A",
+                "artist": "Singer",
+                "artist_is_fallback": false,
+                "duration_secs": 60,
+                "image_url": "https://img.example/track",
+                "pending": false,
+                "item": {
+                  "feed_guid": "f",
+                  "track_guid": "a",
+                  "title": "A",
+                  "artist": "Singer",
+                  "duration_secs": 60,
+                  "image_url": "https://img.example/track",
+                  "audio_url": "https://audio.example/a"
+                },
+                "queue_index": 0,
+                "title_is_fallback": false
+              }
+            ],
+            "can_play": true
+          }
+        }
+      ]
     }
   ]
 }

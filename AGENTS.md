@@ -384,7 +384,8 @@ network call, no clock and no timer (musicindex ADR 0121 R-IO-1). The case file 
 the feed and all its pages, then each track that the feed names, one request at a time. Its view gives
 the rows with their playable items, the header, `can_play` and, for a release, the release record that
 the Library saves. `library_track` gives a Library track from a playable item and the release record
-(Rainbrook ADR 0044 item 45). `page_actions` gives the header actions of each page kind (Rainbrook
+(Rainbrook ADR 0044 item 45). An `Open` with a track GUID reads the feed pages and then only that
+track, and the view gives only its row ([api task 009](docs/tasks/api-task-009.md)). `page_actions` gives the header actions of each page kind (Rainbrook
 ADR 0040 item 32). The case files are `api/cases/feed-page-cases.json`,
 `api/cases/library-track-cases.json` and `api/cases/page-actions-cases.json`
 ([api task 006](docs/tasks/api-task-006.md) and [api task 007](docs/tasks/api-task-007.md)). The

@@ -434,7 +434,8 @@ private fun runPageActions(path: String) {
     println("Kotlin binding: ${cases.size} page action cases pass.")
 }
 private fun feedEvent(value: JSONObject): FeedPageEvent = when (value.text("type")) {
-    "open" -> FeedPageEvent.Open(FeedPageKind.valueOf(value.text("kind").uppercase()), value.text("feed_guid"))
+    "open" -> FeedPageEvent.Open(FeedPageKind.valueOf(value.text("kind").uppercase()), value.text("feed_guid"),
+        if (value.isNull("track_guid")) null else value.text("track_guid"))
     "response" -> FeedPageEvent.Response(value.getLong("request").toULong(), value.getInt("status").toUShort(),
         if (value.isNull("retry_after")) null else value.text("retry_after"), body(value), value.getLong("now_ms").toULong())
     "network_failed" -> FeedPageEvent.NetworkFailed(value.getLong("request").toULong())

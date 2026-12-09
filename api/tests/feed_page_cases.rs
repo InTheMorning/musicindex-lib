@@ -44,6 +44,7 @@ fn event(value: &Value) -> FeedPageEvent {
                 _ => panic!("unsupported feed page kind"),
             },
             feed_guid: value["feed_guid"].as_str().expect("feed_guid").into(),
+            track_guid: value["track_guid"].as_str().map(str::to_owned),
         },
         "response" => FeedPageEvent::Response {
             request: value["request"].as_u64().expect("request"),
@@ -139,6 +140,68 @@ fn feed_page_cases() {
             );
         }
     }
+}
+
+#[test]
+fn one_playlist_track_uses_the_first_remote_key() {
+    let file = document("feed-page");
+    let case = file["cases"]
+        .as_array()
+        .expect("cases")
+        .iter()
+        .find(|case| case["name"] == "playlist-remote-items")
+        .expect("playlist case");
+    let mut page = FeedPage::new(file["base_url"].as_str().expect("base_url"));
+    let mut open = case["steps"][0]["event"].clone();
+    open["track_guid"] = json!("a");
+    page.update(event(&open));
+    let mut response = case["steps"][1]["event"].clone();
+    response["body"]["data"]["remote_items"][3]["remote_track_guid"] = json!("a");
+    let effects: Vec<_> = page.update(event(&response)).iter().map(effect).collect();
+    assert_eq!(json!(effects), case["steps"][1]["effects"]);
+    let rows = page.view().rows;
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0].id, 2);
+    assert!(page.update(event(&case["steps"][2]["event"])).is_empty());
+    let view = page.view();
+    assert!(view.can_play);
+    assert_eq!(view.rows[0].queue_index, Some(0));
+    assert_eq!(view.rows[0].item.as_ref().expect("item").feed_guid, "f1");
+}
+
+#[test]
+fn another_track_opens_a_new_page_and_ignores_the_old_answer() {
+    let file = document("feed-page");
+    let case = file["cases"]
+        .as_array()
+        .expect("cases")
+        .iter()
+        .find(|case| case["name"] == "one-track-found")
+        .expect("one track case");
+    let mut page = FeedPage::new(file["base_url"].as_str().expect("base_url"));
+    page.update(event(&case["steps"][0]["event"]));
+    page.update(event(&case["steps"][1]["event"]));
+    assert!(page.update(event(&case["steps"][0]["event"])).is_empty());
+    let mut open = case["steps"][0]["event"].clone();
+    open["track_guid"] = json!("c");
+    let effects: Vec<_> = page.update(event(&open)).iter().map(effect).collect();
+    let mut expected = case["steps"][0]["effects"].clone();
+    expected[0]["request"] = json!(3);
+    assert_eq!(json!(effects), expected);
+    assert!(page.view().header.is_none());
+    assert!(page.update(event(&case["steps"][2]["event"])).is_empty());
+    let mut response = case["steps"][1]["event"].clone();
+    response["request"] = json!(3);
+    let effects: Vec<_> = page.update(event(&response)).iter().map(effect).collect();
+    assert_eq!(
+        json!(effects),
+        json!([{
+            "type": "send", "request": 4,
+            "url": "https://node.example/v1/feeds/f/tracks/c"
+        }])
+    );
+    assert_eq!(page.view().rows.len(), 1);
+    assert_eq!(page.view().rows[0].id, 2);
 }
 #[test]
 fn page_action_cases() {

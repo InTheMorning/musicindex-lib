@@ -1580,6 +1580,8 @@ pub enum FeedPageEvent {
     Open {
         kind: FeedPageKind,
         feed_guid: String,
+        /// Selects one track, or the full page with `None`.
+        track_guid: Option<String>,
     },
     /// The HTTP response of an open request.
     Response {
@@ -1603,9 +1605,14 @@ pub enum FeedPageEvent {
 impl From<FeedPageEvent> for api::FeedPageEvent {
     fn from(event: FeedPageEvent) -> Self {
         match event {
-            FeedPageEvent::Open { kind, feed_guid } => Self::Open {
+            FeedPageEvent::Open {
+                kind,
+                feed_guid,
+                track_guid,
+            } => Self::Open {
                 kind: kind.into(),
                 feed_guid,
+                track_guid,
             },
             FeedPageEvent::Response {
                 request,
