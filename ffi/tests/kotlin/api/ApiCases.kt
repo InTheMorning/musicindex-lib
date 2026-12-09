@@ -458,7 +458,7 @@ private fun feedView(view: FeedPageView): JSONObject = obj(
         "funding_links" to JSONArray(h.fundingLinks.map { obj("url" to it.url, "label" to it.label, "shown_text" to it.shownText) }),
         "actions" to JSONArray(h.actions.map { it.name.lowercase() }),
     ) }, "rows" to JSONArray(view.rows.map { r -> obj(
-        "id" to r.id.toLong(), "title" to r.title, "artist" to r.artist, "artist_is_fallback" to r.artistIsFallback,
+        "id" to r.id.toLong(), "title" to r.title, "title_is_fallback" to r.titleIsFallback, "artist" to r.artist, "artist_is_fallback" to r.artistIsFallback,
         "duration_secs" to r.durationSecs, "image_url" to r.imageUrl, "pending" to r.pending, "queue_index" to r.queueIndex?.toLong(),
         "item" to r.item?.let { i -> obj(
             "feed_guid" to i.feedGuid, "track_guid" to i.trackGuid, "title" to i.title, "artist" to i.artist,

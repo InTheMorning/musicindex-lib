@@ -21,7 +21,7 @@ use crate::url::{encode_into, url};
 use crate::{ListEffect, ListState, RowTarget, UNAVAILABLE_TEXT};
 use musicindex_publisher::release_artist::ReleasePublisherRow;
 use musicindex_publisher::row_text::{
-    PLAYLIST_WORD, release_credit_line, release_type_word, track_credit_line,
+    PLAYLIST_WORD, TRACK_NOT_INDEXED, release_credit_line, release_type_word, track_credit_line,
 };
 use musicindex_relay_client::track_display::{SupportLink, support_link};
 use std::collections::HashMap;
@@ -194,6 +194,8 @@ pub struct FeedPageRow {
     pub id: u64,
     /// The track or entry title.
     pub title: String,
+    /// `true` when the title is a fallback.
+    pub title_is_fallback: bool,
     /// The resolved track credit line.
     pub artist: Option<String>,
     /// `true` when the artist is a fallback.
@@ -456,7 +458,16 @@ impl OpenPage {
                 });
                 let artist_is_fallback = credit.as_ref().is_some_and(|line| line.fallback);
                 let artist = credit.map(|line| line.text);
-                let title = track.map_or_else(|| entry.title.clone(), |track| track.title.clone());
+                let pending = entry.key.is_some() && answer.is_none();
+                let title_is_fallback = self.kind == FeedPageKind::PublicPlaylist
+                    && !pending
+                    && track.is_none()
+                    && entry.title.is_empty();
+                let title = if title_is_fallback {
+                    TRACK_NOT_INDEXED.into()
+                } else {
+                    track.map_or_else(|| entry.title.clone(), |track| track.title.clone())
+                };
                 let duration_secs = track.map_or(entry.duration, |track| track.duration_secs);
                 let image_url = track.map_or_else(
                     || entry.image.clone(),
@@ -480,7 +491,7 @@ impl OpenPage {
                         title: title.clone(),
                         artist: artist.clone().filter(|_| !artist_is_fallback),
                         image_url: image_url.clone(),
-                        audio_url: audio_url.clone(),
+                        audio_url: parsed.into(),
                         duration_secs,
                     })
                 });
@@ -492,11 +503,12 @@ impl OpenPage {
                 FeedPageRow {
                     id: id as u64,
                     title,
+                    title_is_fallback,
                     artist,
                     artist_is_fallback,
                     duration_secs,
                     image_url,
-                    pending: entry.key.is_some() && answer.is_none(),
+                    pending,
                     item,
                     queue_index: index,
                 }
@@ -508,7 +520,8 @@ impl OpenPage {
             FeedPageKind::Release => release_type_word(
                 Some("music"),
                 feed.release_kind.as_deref(),
-                Some(i64::try_from(self.entries.len()).unwrap_or(i64::MAX)),
+                (!self.entries.is_empty())
+                    .then(|| i64::try_from(self.entries.len()).unwrap_or(i64::MAX)),
             )
             .map(str::to_owned),
             FeedPageKind::PublicPlaylist => Some(PLAYLIST_WORD.into()),

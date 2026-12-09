@@ -104,7 +104,7 @@ fn view(value: &FeedPageView) -> Value {
         "publishers":r.publishers.iter().map(|p| json!({"feed_guid":p.feed_guid,"remote_feed_title":p.remote_feed_title,"remote_release_artist":p.remote_release_artist,"remote_release_artist_source":p.remote_release_artist_source,"two_way_validated":p.two_way_validated,"role_agreement":p.role_agreement,"publisher_rel":p.publisher_rel,"music_rel":p.music_rel})).collect::<Vec<_>>()
     }));
     let rows: Vec<_> = value.rows.iter().map(|row| json!({
-        "id":row.id,"title":row.title,"artist":row.artist,"artist_is_fallback":row.artist_is_fallback,
+        "id":row.id,"title":row.title,"title_is_fallback":row.title_is_fallback,"artist":row.artist,"artist_is_fallback":row.artist_is_fallback,
         "duration_secs":row.duration_secs,"image_url":row.image_url,"pending":row.pending,"queue_index":row.queue_index,
         "item":row.item.as_ref().map(|item| json!({"feed_guid":item.feed_guid,"track_guid":item.track_guid,
             "title":item.title,"artist":item.artist,"image_url":item.image_url,"audio_url":item.audio_url,"duration_secs":item.duration_secs}))

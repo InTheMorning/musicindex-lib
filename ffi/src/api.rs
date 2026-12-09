@@ -1462,6 +1462,8 @@ pub struct FeedPageRow {
     pub id: u64,
     /// The track or entry title.
     pub title: String,
+    /// `true` when the title is a fallback.
+    pub title_is_fallback: bool,
     /// The resolved track credit line.
     pub artist: Option<String>,
     /// `true` when the artist is a fallback.
@@ -1482,6 +1484,7 @@ impl From<api::FeedPageRow> for FeedPageRow {
         Self {
             id: value.id,
             title: value.title,
+            title_is_fallback: value.title_is_fallback,
             artist: value.artist,
             artist_is_fallback: value.artist_is_fallback,
             duration_secs: value.duration_secs,

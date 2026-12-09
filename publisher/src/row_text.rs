@@ -26,6 +26,9 @@ pub const UNKNOWN_ARTIST: &str = "Unknown artist";
 /// The type word of a playlist feed (musicindex ADR 0080 R-WORD-1 item 3).
 pub const PLAYLIST_WORD: &str = "Playlist";
 
+/// The "Track not indexed" row of the musicindex glossary
+pub const TRACK_NOT_INDEXED: &str = "Track not indexed";
+
 /// The type word of a track row (musicindex ADR 0122 R-CLIENT-4 item 2).
 const TRACK_WORD: &str = "Track";
 

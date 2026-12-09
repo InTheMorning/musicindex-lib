@@ -183,6 +183,41 @@
         "audio_url": "https://audio.example/track.mp3",
         "duration_secs": 123
       }
+    },
+    {
+      "name": "release-record-row-c-uses-release-artist",
+      "owner": "Rainbrook ADR 0044 item 45",
+      "source": "Rainbrook Tests/RainbrookCoreTests/BrowserContextTests.swift testLibraryReleaseKeepsFeedFieldsAndPlayableSequence (c156439^)",
+      "item": {
+        "feed_guid": "f",
+        "track_guid": "c",
+        "title": "C",
+        "artist": null,
+        "image_url": null,
+        "audio_url": "https://example.com/c.mp3",
+        "duration_secs": 180
+      },
+      "release": {
+        "feed_guid": "f",
+        "title": "Release title",
+        "release_date": 123456,
+        "image_url": "https://example.com/release.jpg",
+        "release_kind": "ep",
+        "track_count": 3,
+        "type_word": "EP",
+        "release_artist": "Release artist",
+        "release_artist_source": null,
+        "publishers": []
+      },
+      "expected": {
+        "feed_guid": "f",
+        "track_guid": "c",
+        "title": "C",
+        "artist": "Release artist",
+        "image_url": "https://example.com/release.jpg",
+        "audio_url": "https://example.com/c.mp3",
+        "duration_secs": 180
+      }
     }
   ]
 }

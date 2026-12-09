@@ -193,7 +193,8 @@
                 "image_url": "https://img.example/a",
                 "pending": true,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               },
               {
                 "id": 1,
@@ -204,7 +205,8 @@
                 "image_url": "https://img.example/b",
                 "pending": true,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               }
             ],
             "can_play": false,
@@ -322,7 +324,8 @@
                   "image_url": "https://img.example/track",
                   "audio_url": "https://audio.example/a"
                 },
-                "queue_index": 0
+                "queue_index": 0,
+                "title_is_fallback": false
               },
               {
                 "id": 1,
@@ -333,7 +336,8 @@
                 "image_url": "https://img.example/b",
                 "pending": true,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               }
             ],
             "can_play": true,
@@ -443,7 +447,8 @@
                   "image_url": "https://img.example/track",
                   "audio_url": "https://audio.example/a"
                 },
-                "queue_index": 0
+                "queue_index": 0,
+                "title_is_fallback": false
               },
               {
                 "id": 1,
@@ -462,7 +467,8 @@
                   "image_url": "https://img.example/feed",
                   "audio_url": "https://audio.example/b"
                 },
-                "queue_index": 1
+                "queue_index": 1,
+                "title_is_fallback": false
               }
             ],
             "can_play": true,
@@ -595,7 +601,8 @@
                 "image_url": "https://img.example/a",
                 "pending": true,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               },
               {
                 "id": 1,
@@ -606,7 +613,8 @@
                 "image_url": "https://img.example/b",
                 "pending": true,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               }
             ],
             "can_play": false,
@@ -673,7 +681,8 @@
                 "image_url": "https://img.example/a",
                 "pending": false,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               },
               {
                 "id": 1,
@@ -684,7 +693,8 @@
                 "image_url": "https://img.example/b",
                 "pending": true,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               }
             ],
             "can_play": false,
@@ -768,7 +778,8 @@
                 "image_url": "https://img.example/a",
                 "pending": false,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               },
               {
                 "id": 1,
@@ -787,7 +798,8 @@
                   "image_url": null,
                   "audio_url": "https://audio.example/b"
                 },
-                "queue_index": 0
+                "queue_index": 0,
+                "title_is_fallback": false
               }
             ],
             "can_play": true,
@@ -914,7 +926,8 @@
                 "image_url": "https://img.example/a",
                 "pending": true,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               }
             ],
             "can_play": false,
@@ -997,7 +1010,8 @@
                 "image_url": null,
                 "pending": false,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               }
             ],
             "can_play": false,
@@ -1146,18 +1160,20 @@
                 "image_url": "https://img.example/unresolved",
                 "pending": false,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               },
               {
                 "id": 1,
-                "title": "",
+                "title": "Track not indexed",
                 "artist": null,
                 "artist_is_fallback": false,
                 "duration_secs": null,
                 "image_url": null,
                 "pending": false,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": true
               },
               {
                 "id": 2,
@@ -1168,7 +1184,8 @@
                 "image_url": null,
                 "pending": true,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               },
               {
                 "id": 3,
@@ -1179,7 +1196,8 @@
                 "image_url": null,
                 "pending": true,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               }
             ],
             "can_play": false,
@@ -1257,18 +1275,20 @@
                 "image_url": "https://img.example/unresolved",
                 "pending": false,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               },
               {
                 "id": 1,
-                "title": "",
+                "title": "Track not indexed",
                 "artist": null,
                 "artist_is_fallback": false,
                 "duration_secs": null,
                 "image_url": null,
                 "pending": false,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": true
               },
               {
                 "id": 2,
@@ -1287,7 +1307,8 @@
                   "image_url": null,
                   "audio_url": "https://audio.example/a"
                 },
-                "queue_index": 0
+                "queue_index": 0,
+                "title_is_fallback": false
               },
               {
                 "id": 3,
@@ -1298,7 +1319,8 @@
                 "image_url": null,
                 "pending": true,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               }
             ],
             "can_play": true,
@@ -1370,18 +1392,20 @@
                 "image_url": "https://img.example/unresolved",
                 "pending": false,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               },
               {
                 "id": 1,
-                "title": "",
+                "title": "Track not indexed",
                 "artist": null,
                 "artist_is_fallback": false,
                 "duration_secs": null,
                 "image_url": null,
                 "pending": false,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": true
               },
               {
                 "id": 2,
@@ -1400,7 +1424,8 @@
                   "image_url": null,
                   "audio_url": "https://audio.example/a"
                 },
-                "queue_index": 0
+                "queue_index": 0,
+                "title_is_fallback": false
               },
               {
                 "id": 3,
@@ -1419,7 +1444,8 @@
                   "image_url": null,
                   "audio_url": "https://audio.example/b"
                 },
-                "queue_index": 1
+                "queue_index": 1,
+                "title_is_fallback": false
               }
             ],
             "can_play": true,
@@ -1551,7 +1577,8 @@
                 "image_url": null,
                 "pending": true,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               },
               {
                 "id": 1,
@@ -1562,7 +1589,8 @@
                 "image_url": null,
                 "pending": true,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               }
             ],
             "can_play": false,
@@ -1648,7 +1676,8 @@
                   "image_url": null,
                   "audio_url": "https://audio.example/a"
                 },
-                "queue_index": 0
+                "queue_index": 0,
+                "title_is_fallback": false
               },
               {
                 "id": 1,
@@ -1659,7 +1688,8 @@
                 "image_url": null,
                 "pending": true,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               }
             ],
             "can_play": true,
@@ -1739,7 +1769,8 @@
                   "image_url": null,
                   "audio_url": "https://audio.example/a"
                 },
-                "queue_index": 0
+                "queue_index": 0,
+                "title_is_fallback": false
               },
               {
                 "id": 1,
@@ -1758,7 +1789,8 @@
                   "image_url": null,
                   "audio_url": "https://audio.example/b"
                 },
-                "queue_index": 1
+                "queue_index": 1,
+                "title_is_fallback": false
               }
             ],
             "can_play": true,
@@ -1972,7 +2004,8 @@
                 "image_url": "https://img.example/a",
                 "pending": true,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               }
             ],
             "can_play": false,
@@ -2039,7 +2072,8 @@
                 "image_url": "https://img.example/a",
                 "pending": true,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               }
             ],
             "can_play": false,
@@ -2102,7 +2136,8 @@
                 "image_url": "https://img.example/a",
                 "pending": true,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               }
             ],
             "can_play": false,
@@ -2166,7 +2201,8 @@
                 "image_url": "https://img.example/a",
                 "pending": true,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               }
             ],
             "can_play": false,
@@ -2256,9 +2292,10 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": null,
-                  "audio_url": "HTTPS://audio.example/a"
+                  "audio_url": "https://audio.example/a"
                 },
-                "queue_index": 0
+                "queue_index": 0,
+                "title_is_fallback": false
               }
             ],
             "can_play": true,
@@ -2527,7 +2564,8 @@
                 "image_url": "https://img.example/a",
                 "pending": true,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               }
             ],
             "can_play": false,
@@ -2625,7 +2663,8 @@
                 "image_url": "https://img.example/a",
                 "pending": true,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               },
               {
                 "id": 1,
@@ -2636,7 +2675,8 @@
                 "image_url": "https://img.example/b",
                 "pending": true,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               }
             ],
             "can_play": false,
@@ -2734,7 +2774,8 @@
                   "image_url": null,
                   "audio_url": "https://audio.example/a"
                 },
-                "queue_index": 0
+                "queue_index": 0,
+                "title_is_fallback": false
               },
               {
                 "id": 1,
@@ -2745,7 +2786,8 @@
                 "image_url": "https://img.example/b",
                 "pending": true,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               }
             ],
             "can_play": true,
@@ -2837,7 +2879,8 @@
                   "image_url": null,
                   "audio_url": "https://audio.example/a"
                 },
-                "queue_index": 0
+                "queue_index": 0,
+                "title_is_fallback": false
               },
               {
                 "id": 1,
@@ -2856,7 +2899,8 @@
                   "image_url": null,
                   "audio_url": "https://audio.example/b"
                 },
-                "queue_index": 1
+                "queue_index": 1,
+                "title_is_fallback": false
               }
             ],
             "can_play": true,
@@ -2989,7 +3033,8 @@
                 "image_url": "https://img.example/a",
                 "pending": true,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               },
               {
                 "id": 1,
@@ -3000,7 +3045,8 @@
                 "image_url": "https://img.example/a",
                 "pending": true,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               }
             ],
             "can_play": false,
@@ -3092,7 +3138,8 @@
                   "image_url": null,
                   "audio_url": "https://audio.example/a"
                 },
-                "queue_index": 0
+                "queue_index": 0,
+                "title_is_fallback": false
               },
               {
                 "id": 1,
@@ -3111,7 +3158,8 @@
                   "image_url": null,
                   "audio_url": "https://audio.example/a"
                 },
-                "queue_index": 1
+                "queue_index": 1,
+                "title_is_fallback": false
               }
             ],
             "can_play": true,
@@ -3244,7 +3292,8 @@
                 "image_url": "https://img.example/a",
                 "pending": true,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               },
               {
                 "id": 1,
@@ -3255,7 +3304,8 @@
                 "image_url": "https://img.example/b",
                 "pending": true,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               }
             ],
             "can_play": false,
@@ -3322,7 +3372,8 @@
                 "image_url": "https://img.example/a",
                 "pending": false,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               },
               {
                 "id": 1,
@@ -3333,7 +3384,8 @@
                 "image_url": "https://img.example/b",
                 "pending": true,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               }
             ],
             "can_play": false,
@@ -3391,7 +3443,8 @@
                 "image_url": "https://img.example/a",
                 "pending": false,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               },
               {
                 "id": 1,
@@ -3402,7 +3455,8 @@
                 "image_url": "https://img.example/b",
                 "pending": false,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               }
             ],
             "can_play": false,
@@ -4714,7 +4768,8 @@
                 "image_url": "https://img.example/a",
                 "pending": true,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               }
             ],
             "can_play": false,
@@ -4775,7 +4830,8 @@
                 "image_url": "https://img.example/a",
                 "pending": true,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               }
             ],
             "can_play": false,
@@ -4840,7 +4896,8 @@
                 "image_url": "https://img.example/a",
                 "pending": true,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               }
             ],
             "can_play": false,
@@ -4938,7 +4995,8 @@
                 "image_url": "https://img.example/a",
                 "pending": true,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               },
               {
                 "id": 1,
@@ -4949,7 +5007,8 @@
                 "image_url": "https://img.example/b",
                 "pending": true,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               }
             ],
             "can_play": false,
@@ -5013,7 +5072,8 @@
                 "image_url": "https://img.example/a",
                 "pending": false,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               },
               {
                 "id": 1,
@@ -5024,7 +5084,8 @@
                 "image_url": "https://img.example/b",
                 "pending": true,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               }
             ],
             "can_play": false,
@@ -5082,7 +5143,8 @@
                 "image_url": "https://img.example/a",
                 "pending": false,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               },
               {
                 "id": 1,
@@ -5093,7 +5155,8 @@
                 "image_url": "https://img.example/b",
                 "pending": false,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               }
             ],
             "can_play": false,
@@ -5328,7 +5391,8 @@
                 "image_url": "https://img.example/a",
                 "pending": true,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               },
               {
                 "id": 1,
@@ -5339,7 +5403,8 @@
                 "image_url": "https://img.example/b",
                 "pending": true,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               }
             ],
             "can_play": false,
@@ -5396,7 +5461,8 @@
                 "image_url": "https://img.example/a",
                 "pending": true,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               },
               {
                 "id": 1,
@@ -5407,7 +5473,8 @@
                 "image_url": "https://img.example/b",
                 "pending": true,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               }
             ],
             "can_play": false,
@@ -5499,7 +5566,8 @@
                   "image_url": null,
                   "audio_url": "https://audio.example/a"
                 },
-                "queue_index": 0
+                "queue_index": 0,
+                "title_is_fallback": false
               },
               {
                 "id": 1,
@@ -5510,7 +5578,8 @@
                 "image_url": "https://img.example/b",
                 "pending": true,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               }
             ],
             "can_play": true,
@@ -5583,7 +5652,8 @@
                   "image_url": null,
                   "audio_url": "https://audio.example/a"
                 },
-                "queue_index": 0
+                "queue_index": 0,
+                "title_is_fallback": false
               },
               {
                 "id": 1,
@@ -5594,7 +5664,8 @@
                 "image_url": "https://img.example/b",
                 "pending": true,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               }
             ],
             "can_play": true,
@@ -5686,7 +5757,8 @@
                   "image_url": null,
                   "audio_url": "https://audio.example/a"
                 },
-                "queue_index": 0
+                "queue_index": 0,
+                "title_is_fallback": false
               },
               {
                 "id": 1,
@@ -5705,7 +5777,8 @@
                   "image_url": null,
                   "audio_url": "https://audio.example/b"
                 },
-                "queue_index": 1
+                "queue_index": 1,
+                "title_is_fallback": false
               }
             ],
             "can_play": true,
@@ -5832,7 +5905,8 @@
                 "image_url": "https://img.example/a /é",
                 "pending": true,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               }
             ],
             "can_play": false,
@@ -5916,7 +5990,8 @@
                 "image_url": "https://img.example/resolved",
                 "pending": false,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               }
             ],
             "can_play": false,
@@ -6043,7 +6118,8 @@
                 "image_url": "https://img.example/a",
                 "pending": true,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               }
             ],
             "can_play": false,
@@ -6389,7 +6465,8 @@
                 "image_url": "https://img.example/a",
                 "pending": true,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               },
               {
                 "id": 1,
@@ -6400,7 +6477,8 @@
                 "image_url": "https://img.example/b",
                 "pending": true,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               }
             ],
             "can_play": false,
@@ -6529,7 +6607,8 @@
                   "image_url": "https://img.example/track",
                   "audio_url": "https://audio.example/a"
                 },
-                "queue_index": 0
+                "queue_index": 0,
+                "title_is_fallback": false
               },
               {
                 "id": 1,
@@ -6540,7 +6619,8 @@
                 "image_url": "https://img.example/b",
                 "pending": true,
                 "item": null,
-                "queue_index": null
+                "queue_index": null,
+                "title_is_fallback": false
               }
             ],
             "can_play": true,
@@ -6661,7 +6741,8 @@
                   "image_url": "https://img.example/track",
                   "audio_url": "https://audio.example/a"
                 },
-                "queue_index": 0
+                "queue_index": 0,
+                "title_is_fallback": false
               },
               {
                 "id": 1,
@@ -6680,7 +6761,8 @@
                   "image_url": "https://img.example/feed",
                   "audio_url": "https://audio.example/b"
                 },
-                "queue_index": 1
+                "queue_index": 1,
+                "title_is_fallback": false
               }
             ],
             "can_play": true,
@@ -6707,6 +6789,2892 @@
                 }
               ]
             }
+          }
+        }
+      ]
+    },
+    {
+      "name": "release-type-word-from-track-count",
+      "owner": "musicindex ADR 0125 R-VIEW-4, Rainbrook ADR 0037",
+      "source": "Rainbrook Tests/RainbrookCoreTests/BrowserContextTests.swift testReleaseWithNoStatedKindUsesTheTrackCountOfTheFeed (c156439^)",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "kind": "release",
+            "feed_guid": "f"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+            }
+          ],
+          "view": {
+            "kind": "release",
+            "state": "loading",
+            "header": null,
+            "release": null,
+            "rows": [],
+            "can_play": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Title",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "tracks": [
+                  {
+                    "track_guid": "a",
+                    "title": "A"
+                  },
+                  {
+                    "track_guid": "b",
+                    "title": "B"
+                  },
+                  {
+                    "track_guid": "c",
+                    "title": "C"
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/feeds/f/tracks/a"
+            }
+          ],
+          "view": {
+            "kind": "release",
+            "state": "loading",
+            "header": {
+              "kind": "release",
+              "title": "Title",
+              "type_word": "Album",
+              "subtitle": {
+                "text": "Unknown artist",
+                "is_fallback": true,
+                "link": null
+              },
+              "image_url": null,
+              "funding_links": [],
+              "actions": [
+                "library",
+                "auto_boost",
+                "more"
+              ]
+            },
+            "release": {
+              "feed_guid": "f",
+              "title": "Title",
+              "release_date": null,
+              "image_url": null,
+              "release_kind": null,
+              "track_count": 3,
+              "type_word": "Album",
+              "release_artist": null,
+              "release_artist_source": null,
+              "publishers": []
+            },
+            "rows": [
+              {
+                "id": 0,
+                "title": "A",
+                "title_is_fallback": false,
+                "artist": null,
+                "artist_is_fallback": false,
+                "duration_secs": null,
+                "image_url": null,
+                "pending": true,
+                "item": null,
+                "queue_index": null
+              },
+              {
+                "id": 1,
+                "title": "B",
+                "title_is_fallback": false,
+                "artist": null,
+                "artist_is_fallback": false,
+                "duration_secs": null,
+                "image_url": null,
+                "pending": true,
+                "item": null,
+                "queue_index": null
+              },
+              {
+                "id": 2,
+                "title": "C",
+                "title_is_fallback": false,
+                "artist": null,
+                "artist_is_fallback": false,
+                "duration_secs": null,
+                "image_url": null,
+                "pending": true,
+                "item": null,
+                "queue_index": null
+              }
+            ],
+            "can_play": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "release-with-no-tracks-has-no-type-word",
+      "owner": "musicindex ADR 0125 R-VIEW-4, Rainbrook ADR 0037",
+      "source": "Rainbrook Tests/RainbrookCoreTests/BrowserContextTests.swift testReleaseWithNoStatedKindUsesTheTrackCountOfTheFeed (c156439^)",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "kind": "release",
+            "feed_guid": "f"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+            }
+          ],
+          "view": {
+            "kind": "release",
+            "state": "loading",
+            "header": null,
+            "release": null,
+            "rows": [],
+            "can_play": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Title",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "tracks": []
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "kind": "release",
+            "state": "idle",
+            "header": {
+              "kind": "release",
+              "title": "Title",
+              "type_word": null,
+              "subtitle": {
+                "text": "Unknown artist",
+                "is_fallback": true,
+                "link": null
+              },
+              "image_url": null,
+              "funding_links": [],
+              "actions": [
+                "library",
+                "auto_boost",
+                "more"
+              ]
+            },
+            "release": {
+              "feed_guid": "f",
+              "title": "Title",
+              "release_date": null,
+              "image_url": null,
+              "release_kind": null,
+              "track_count": 0,
+              "type_word": null,
+              "release_artist": null,
+              "release_artist_source": null,
+              "publishers": []
+            },
+            "rows": [],
+            "can_play": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "release-type-words",
+      "owner": "musicindex ADR 0125 R-VIEW-4, Rainbrook ADR 0037",
+      "source": "Rainbrook Tests/RainbrookCoreTests/PageHeaderTests.swift testTypeWordsAndArtworkShape (c156439^)",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "kind": "release",
+            "feed_guid": "ep"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/ep?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+            }
+          ],
+          "view": {
+            "kind": "release",
+            "state": "loading",
+            "header": null,
+            "release": null,
+            "rows": [],
+            "can_play": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "ep",
+                "title": "Title",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "tracks": [
+                  {
+                    "track_guid": "a",
+                    "title": "A"
+                  }
+                ],
+                "release_kind": "ep"
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/feeds/ep/tracks/a"
+            }
+          ],
+          "view": {
+            "kind": "release",
+            "state": "loading",
+            "header": {
+              "kind": "release",
+              "title": "Title",
+              "type_word": "EP",
+              "subtitle": {
+                "text": "Unknown artist",
+                "is_fallback": true,
+                "link": null
+              },
+              "image_url": null,
+              "funding_links": [],
+              "actions": [
+                "library",
+                "auto_boost",
+                "more"
+              ]
+            },
+            "release": {
+              "feed_guid": "ep",
+              "title": "Title",
+              "release_date": null,
+              "image_url": null,
+              "release_kind": "ep",
+              "track_count": 1,
+              "type_word": "EP",
+              "release_artist": null,
+              "release_artist_source": null,
+              "publishers": []
+            },
+            "rows": [
+              {
+                "id": 0,
+                "title": "A",
+                "title_is_fallback": false,
+                "artist": null,
+                "artist_is_fallback": false,
+                "duration_secs": null,
+                "image_url": null,
+                "pending": true,
+                "item": null,
+                "queue_index": null
+              }
+            ],
+            "can_play": false
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "kind": "release",
+            "feed_guid": "single"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/feeds/single?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+            }
+          ],
+          "view": {
+            "kind": "release",
+            "state": "loading",
+            "header": null,
+            "release": null,
+            "rows": [],
+            "can_play": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "single",
+                "title": "Title",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "tracks": [
+                  {
+                    "track_guid": "a",
+                    "title": "A"
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 4,
+              "url": "https://node.example/v1/feeds/single/tracks/a"
+            }
+          ],
+          "view": {
+            "kind": "release",
+            "state": "loading",
+            "header": {
+              "kind": "release",
+              "title": "Title",
+              "type_word": "Single",
+              "subtitle": {
+                "text": "Unknown artist",
+                "is_fallback": true,
+                "link": null
+              },
+              "image_url": null,
+              "funding_links": [],
+              "actions": [
+                "library",
+                "auto_boost",
+                "more"
+              ]
+            },
+            "release": {
+              "feed_guid": "single",
+              "title": "Title",
+              "release_date": null,
+              "image_url": null,
+              "release_kind": null,
+              "track_count": 1,
+              "type_word": "Single",
+              "release_artist": null,
+              "release_artist_source": null,
+              "publishers": []
+            },
+            "rows": [
+              {
+                "id": 0,
+                "title": "A",
+                "title_is_fallback": false,
+                "artist": null,
+                "artist_is_fallback": false,
+                "duration_secs": null,
+                "image_url": null,
+                "pending": true,
+                "item": null,
+                "queue_index": null
+              }
+            ],
+            "can_play": false
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "kind": "release",
+            "feed_guid": "unknown"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 5,
+              "url": "https://node.example/v1/feeds/unknown?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+            }
+          ],
+          "view": {
+            "kind": "release",
+            "state": "loading",
+            "header": null,
+            "release": null,
+            "rows": [],
+            "can_play": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 5,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "unknown",
+                "title": "Title",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "tracks": [
+                  {
+                    "track_guid": "a",
+                    "title": "A"
+                  },
+                  {
+                    "track_guid": "b",
+                    "title": "B"
+                  },
+                  {
+                    "track_guid": "c",
+                    "title": "C"
+                  }
+                ],
+                "release_kind": "unknown"
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 6,
+              "url": "https://node.example/v1/feeds/unknown/tracks/a"
+            }
+          ],
+          "view": {
+            "kind": "release",
+            "state": "loading",
+            "header": {
+              "kind": "release",
+              "title": "Title",
+              "type_word": "Album",
+              "subtitle": {
+                "text": "Unknown artist",
+                "is_fallback": true,
+                "link": null
+              },
+              "image_url": null,
+              "funding_links": [],
+              "actions": [
+                "library",
+                "auto_boost",
+                "more"
+              ]
+            },
+            "release": {
+              "feed_guid": "unknown",
+              "title": "Title",
+              "release_date": null,
+              "image_url": null,
+              "release_kind": "unknown",
+              "track_count": 3,
+              "type_word": "Album",
+              "release_artist": null,
+              "release_artist_source": null,
+              "publishers": []
+            },
+            "rows": [
+              {
+                "id": 0,
+                "title": "A",
+                "title_is_fallback": false,
+                "artist": null,
+                "artist_is_fallback": false,
+                "duration_secs": null,
+                "image_url": null,
+                "pending": true,
+                "item": null,
+                "queue_index": null
+              },
+              {
+                "id": 1,
+                "title": "B",
+                "title_is_fallback": false,
+                "artist": null,
+                "artist_is_fallback": false,
+                "duration_secs": null,
+                "image_url": null,
+                "pending": true,
+                "item": null,
+                "queue_index": null
+              },
+              {
+                "id": 2,
+                "title": "C",
+                "title_is_fallback": false,
+                "artist": null,
+                "artist_is_fallback": false,
+                "duration_secs": null,
+                "image_url": null,
+                "pending": true,
+                "item": null,
+                "queue_index": null
+              }
+            ],
+            "can_play": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "release-publishers-in-answer-sequence",
+      "owner": "musicindex ADR 0125 R-VIEW-4, Rainbrook ADR 0037",
+      "source": "Rainbrook Tests/RainbrookCoreTests/BrowserContextTests.swift testReleaseKeepsPublisherInputsInResponseOrder (c156439^)",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "kind": "release",
+            "feed_guid": "f"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+            }
+          ],
+          "view": {
+            "kind": "release",
+            "state": "loading",
+            "header": null,
+            "release": null,
+            "rows": [],
+            "can_play": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Title",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "publisher": [
+                  {
+                    "direction": "music_to_publisher",
+                    "publisher_feed_guid": "second",
+                    "remote_feed_guid": "remote-guid",
+                    "music_feed_guid": "f",
+                    "music_names_publisher": true,
+                    "publisher_lists_music": true,
+                    "publisher_link_resolution": "guid",
+                    "reciprocal_declared": true,
+                    "role_source": "publisher_rel",
+                    "remote_feed_title": "Publisher title",
+                    "remote_release_artist": "Publisher artist",
+                    "remote_release_artist_source": "itunes_author",
+                    "two_way_validated": true,
+                    "role_agreement": "both",
+                    "publisher_rel": "artist",
+                    "music_rel": "author"
+                  },
+                  {
+                    "direction": "publisher_to_music",
+                    "publisher_feed_guid": "ignored",
+                    "remote_feed_guid": "remote-guid",
+                    "music_feed_guid": "f",
+                    "music_names_publisher": true,
+                    "publisher_lists_music": true,
+                    "publisher_link_resolution": "guid",
+                    "reciprocal_declared": true,
+                    "role_source": "publisher_rel",
+                    "remote_feed_title": "Publisher title",
+                    "remote_release_artist": "Publisher artist",
+                    "remote_release_artist_source": "itunes_author",
+                    "two_way_validated": true,
+                    "role_agreement": "both",
+                    "publisher_rel": "artist",
+                    "music_rel": "author"
+                  },
+                  {
+                    "direction": "music_to_publisher",
+                    "publisher_feed_guid": "first",
+                    "remote_feed_guid": "remote-guid",
+                    "music_feed_guid": "f",
+                    "music_names_publisher": true,
+                    "publisher_lists_music": true,
+                    "publisher_link_resolution": "guid",
+                    "reciprocal_declared": true,
+                    "role_source": "publisher_rel",
+                    "remote_feed_title": "Publisher title",
+                    "remote_release_artist": "Publisher artist",
+                    "remote_release_artist_source": "itunes_author",
+                    "two_way_validated": true,
+                    "role_agreement": "both",
+                    "publisher_rel": "artist",
+                    "music_rel": "author"
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "kind": "release",
+            "state": "idle",
+            "header": {
+              "kind": "release",
+              "title": "Title",
+              "type_word": null,
+              "subtitle": {
+                "text": "Unknown artist",
+                "is_fallback": true,
+                "link": null
+              },
+              "image_url": null,
+              "funding_links": [],
+              "actions": [
+                "library",
+                "auto_boost",
+                "more"
+              ]
+            },
+            "release": {
+              "feed_guid": "f",
+              "title": "Title",
+              "release_date": null,
+              "image_url": null,
+              "release_kind": null,
+              "track_count": 0,
+              "type_word": null,
+              "release_artist": null,
+              "release_artist_source": null,
+              "publishers": [
+                {
+                  "feed_guid": "second",
+                  "remote_feed_title": "Publisher title",
+                  "remote_release_artist": "Publisher artist",
+                  "remote_release_artist_source": "itunes_author",
+                  "two_way_validated": true,
+                  "role_agreement": "both",
+                  "publisher_rel": "artist",
+                  "music_rel": "author"
+                },
+                {
+                  "feed_guid": "first",
+                  "remote_feed_title": "Publisher title",
+                  "remote_release_artist": "Publisher artist",
+                  "remote_release_artist_source": "itunes_author",
+                  "two_way_validated": true,
+                  "role_agreement": "both",
+                  "publisher_rel": "artist",
+                  "music_rel": "author"
+                }
+              ]
+            },
+            "rows": [],
+            "can_play": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "subtitle-without-publisher-guid",
+      "owner": "musicindex ADR 0125 R-VIEW-4, Rainbrook ADR 0037",
+      "source": "Rainbrook Tests/RainbrookCoreTests/PageHeaderTests.swift testSubtitlesWithAndWithoutPublisherRoute (c156439^)",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "kind": "release",
+            "feed_guid": "release"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/release?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+            }
+          ],
+          "view": {
+            "kind": "release",
+            "state": "loading",
+            "header": null,
+            "release": null,
+            "rows": [],
+            "can_play": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "release",
+                "title": "Title",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "release_artist": "Artist",
+                "publisher_feed_title": "Curator"
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "kind": "release",
+            "state": "idle",
+            "header": {
+              "kind": "release",
+              "title": "Title",
+              "type_word": null,
+              "subtitle": {
+                "text": "Artist",
+                "is_fallback": false,
+                "link": null
+              },
+              "image_url": null,
+              "funding_links": [],
+              "actions": [
+                "library",
+                "auto_boost",
+                "more"
+              ]
+            },
+            "release": {
+              "feed_guid": "release",
+              "title": "Title",
+              "release_date": null,
+              "image_url": null,
+              "release_kind": null,
+              "track_count": 0,
+              "type_word": null,
+              "release_artist": "Artist",
+              "release_artist_source": null,
+              "publishers": []
+            },
+            "rows": [],
+            "can_play": false
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "kind": "public_playlist",
+            "feed_guid": "public_playlist"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/feeds/public_playlist?include=tracks%2Cremote_items%2Csource_links"
+            }
+          ],
+          "view": {
+            "kind": "public_playlist",
+            "state": "loading",
+            "header": null,
+            "release": null,
+            "rows": [],
+            "can_play": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "public_playlist",
+                "title": "Title",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "release_artist": "Artist",
+                "publisher_feed_title": "Curator"
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "kind": "public_playlist",
+            "state": "idle",
+            "header": {
+              "kind": "public_playlist",
+              "title": "Title",
+              "type_word": "Playlist",
+              "subtitle": {
+                "text": "Curator",
+                "is_fallback": false,
+                "link": null
+              },
+              "image_url": null,
+              "funding_links": [],
+              "actions": [
+                "follow",
+                "more"
+              ]
+            },
+            "release": null,
+            "rows": [],
+            "can_play": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "no-artist-subtitle-and-no-funding",
+      "owner": "musicindex ADR 0125 R-VIEW-4, Rainbrook ADR 0037",
+      "source": "Rainbrook Tests/RainbrookCoreTests/PageHeaderTests.swift testSubtitlesWithAndWithoutPublisherRoute (c156439^); Rainbrook Tests/RainbrookCoreTests/BrowserContextTests.swift testLoadKeepsHeaderValuesFromTheSameFeedRead (c156439^)",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "kind": "release",
+            "feed_guid": "release"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/release?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+            }
+          ],
+          "view": {
+            "kind": "release",
+            "state": "loading",
+            "header": null,
+            "release": null,
+            "rows": [],
+            "can_play": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "release",
+                "title": "Title",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "kind": "release",
+            "state": "idle",
+            "header": {
+              "kind": "release",
+              "title": "Title",
+              "type_word": null,
+              "subtitle": {
+                "text": "Unknown artist",
+                "is_fallback": true,
+                "link": null
+              },
+              "image_url": null,
+              "funding_links": [],
+              "actions": [
+                "library",
+                "auto_boost",
+                "more"
+              ]
+            },
+            "release": {
+              "feed_guid": "release",
+              "title": "Title",
+              "release_date": null,
+              "image_url": null,
+              "release_kind": null,
+              "track_count": 0,
+              "type_word": null,
+              "release_artist": null,
+              "release_artist_source": null,
+              "publishers": []
+            },
+            "rows": [],
+            "can_play": false
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "kind": "public_playlist",
+            "feed_guid": "public_playlist"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/feeds/public_playlist?include=tracks%2Cremote_items%2Csource_links"
+            }
+          ],
+          "view": {
+            "kind": "public_playlist",
+            "state": "loading",
+            "header": null,
+            "release": null,
+            "rows": [],
+            "can_play": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "public_playlist",
+                "title": "Title",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "kind": "public_playlist",
+            "state": "idle",
+            "header": {
+              "kind": "public_playlist",
+              "title": "Title",
+              "type_word": "Playlist",
+              "subtitle": null,
+              "image_url": null,
+              "funding_links": [],
+              "actions": [
+                "follow",
+                "more"
+              ]
+            },
+            "release": null,
+            "rows": [],
+            "can_play": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "playlist-header-from-one-feed-read",
+      "owner": "musicindex ADR 0125 R-VIEW-4, Rainbrook ADR 0037",
+      "source": "Rainbrook Tests/RainbrookCoreTests/BrowserContextTests.swift testLoadKeepsHeaderValuesFromTheSameFeedRead (c156439^)",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "kind": "public_playlist",
+            "feed_guid": "f"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links"
+            }
+          ],
+          "view": {
+            "kind": "public_playlist",
+            "state": "loading",
+            "header": null,
+            "release": null,
+            "rows": [],
+            "can_play": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Title",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "image_url": "https://example.com/album.jpg",
+                "publisher_feed_title": "Curator",
+                "publisher_feed_guid": "publisher",
+                "source_links": [
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "funding",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 1,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://example.com/support",
+                    "label": null
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "kind": "public_playlist",
+            "state": "idle",
+            "header": {
+              "kind": "public_playlist",
+              "title": "Title",
+              "type_word": "Playlist",
+              "subtitle": {
+                "text": "Curator",
+                "is_fallback": false,
+                "link": {
+                  "kind": "curator",
+                  "feed_guid": "publisher",
+                  "name": "Curator"
+                }
+              },
+              "image_url": "https://example.com/album.jpg",
+              "funding_links": [
+                {
+                  "url": "https://example.com/support",
+                  "label": null,
+                  "shown_text": "example.com"
+                }
+              ],
+              "actions": [
+                "follow",
+                "support_links",
+                "more"
+              ]
+            },
+            "release": null,
+            "rows": [],
+            "can_play": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "playlist-with-no-playable-track",
+      "owner": "musicindex ADR 0125 R-VIEW-4, Rainbrook ADR 0037",
+      "source": "Rainbrook Tests/RainbrookCoreTests/BrowserContextTests.swift testPlaylistWithNoPlayableTrackHasNoItems (c156439^)",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "kind": "public_playlist",
+            "feed_guid": "f"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links"
+            }
+          ],
+          "view": {
+            "kind": "public_playlist",
+            "state": "loading",
+            "header": null,
+            "release": null,
+            "rows": [],
+            "can_play": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Title",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "remote_items": [
+                  {
+                    "position": 0,
+                    "remote_feed_guid": "f",
+                    "remote_track_guid": "a",
+                    "remote_track_title": "Track",
+                    "source": "rss"
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/feeds/f/tracks/a"
+            }
+          ],
+          "view": {
+            "kind": "public_playlist",
+            "state": "loading",
+            "header": {
+              "kind": "public_playlist",
+              "title": "Title",
+              "type_word": "Playlist",
+              "subtitle": null,
+              "image_url": null,
+              "funding_links": [],
+              "actions": [
+                "follow",
+                "more"
+              ]
+            },
+            "release": null,
+            "rows": [
+              {
+                "id": 0,
+                "title": "Track",
+                "title_is_fallback": false,
+                "artist": null,
+                "artist_is_fallback": false,
+                "duration_secs": null,
+                "image_url": null,
+                "pending": true,
+                "item": null,
+                "queue_index": null
+              }
+            ],
+            "can_play": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "track_guid": "a",
+                "title": "A",
+                "feed_title": "Title",
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "enclosure_url": null,
+                "duration_secs": 180
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "kind": "public_playlist",
+            "state": "idle",
+            "header": {
+              "kind": "public_playlist",
+              "title": "Title",
+              "type_word": "Playlist",
+              "subtitle": null,
+              "image_url": null,
+              "funding_links": [],
+              "actions": [
+                "follow",
+                "more"
+              ]
+            },
+            "release": null,
+            "rows": [
+              {
+                "id": 0,
+                "title": "A",
+                "title_is_fallback": false,
+                "artist": "Unknown artist",
+                "artist_is_fallback": true,
+                "duration_secs": 180,
+                "image_url": null,
+                "pending": false,
+                "item": null,
+                "queue_index": null
+              }
+            ],
+            "can_play": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "release-record-and-playable-sequence",
+      "owner": "musicindex ADR 0125 R-VIEW-4, Rainbrook ADR 0037",
+      "source": "Rainbrook Tests/RainbrookCoreTests/BrowserContextTests.swift testLibraryReleaseKeepsFeedFieldsAndPlayableSequence (c156439^)",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "kind": "release",
+            "feed_guid": "f"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+            }
+          ],
+          "view": {
+            "kind": "release",
+            "state": "loading",
+            "header": null,
+            "release": null,
+            "rows": [],
+            "can_play": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Release title",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "release_artist": "Release artist",
+                "release_kind": "ep",
+                "release_date": 123456,
+                "image_url": "https://example.com/release.jpg",
+                "tracks": [
+                  {
+                    "track_guid": "a",
+                    "title": "A"
+                  },
+                  {
+                    "track_guid": "b",
+                    "title": "B"
+                  },
+                  {
+                    "track_guid": "c",
+                    "title": "C"
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/feeds/f/tracks/a"
+            }
+          ],
+          "view": {
+            "kind": "release",
+            "state": "loading",
+            "header": {
+              "kind": "release",
+              "title": "Release title",
+              "type_word": "EP",
+              "subtitle": {
+                "text": "Release artist",
+                "is_fallback": false,
+                "link": null
+              },
+              "image_url": "https://example.com/release.jpg",
+              "funding_links": [],
+              "actions": [
+                "library",
+                "auto_boost",
+                "more"
+              ]
+            },
+            "release": {
+              "feed_guid": "f",
+              "title": "Release title",
+              "release_date": 123456,
+              "image_url": "https://example.com/release.jpg",
+              "release_kind": "ep",
+              "track_count": 3,
+              "type_word": "EP",
+              "release_artist": "Release artist",
+              "release_artist_source": null,
+              "publishers": []
+            },
+            "rows": [
+              {
+                "id": 0,
+                "title": "A",
+                "title_is_fallback": false,
+                "artist": null,
+                "artist_is_fallback": false,
+                "duration_secs": null,
+                "image_url": null,
+                "pending": true,
+                "item": null,
+                "queue_index": null
+              },
+              {
+                "id": 1,
+                "title": "B",
+                "title_is_fallback": false,
+                "artist": null,
+                "artist_is_fallback": false,
+                "duration_secs": null,
+                "image_url": null,
+                "pending": true,
+                "item": null,
+                "queue_index": null
+              },
+              {
+                "id": 2,
+                "title": "C",
+                "title_is_fallback": false,
+                "artist": null,
+                "artist_is_fallback": false,
+                "duration_secs": null,
+                "image_url": null,
+                "pending": true,
+                "item": null,
+                "queue_index": null
+              }
+            ],
+            "can_play": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "track_guid": "a",
+                "title": "A",
+                "feed_title": "Title",
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "enclosure_url": "https://example.com/a.mp3",
+                "duration_secs": 180
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/feeds/f/tracks/b"
+            }
+          ],
+          "view": {
+            "kind": "release",
+            "state": "loading",
+            "header": {
+              "kind": "release",
+              "title": "Release title",
+              "type_word": "EP",
+              "subtitle": {
+                "text": "Release artist",
+                "is_fallback": false,
+                "link": null
+              },
+              "image_url": "https://example.com/release.jpg",
+              "funding_links": [],
+              "actions": [
+                "play",
+                "library",
+                "auto_boost",
+                "more"
+              ]
+            },
+            "release": {
+              "feed_guid": "f",
+              "title": "Release title",
+              "release_date": 123456,
+              "image_url": "https://example.com/release.jpg",
+              "release_kind": "ep",
+              "track_count": 3,
+              "type_word": "EP",
+              "release_artist": "Release artist",
+              "release_artist_source": null,
+              "publishers": []
+            },
+            "rows": [
+              {
+                "id": 0,
+                "title": "A",
+                "title_is_fallback": false,
+                "artist": "Unknown artist",
+                "artist_is_fallback": true,
+                "duration_secs": 180,
+                "image_url": null,
+                "pending": false,
+                "item": {
+                  "feed_guid": "f",
+                  "track_guid": "a",
+                  "title": "A",
+                  "artist": null,
+                  "image_url": null,
+                  "audio_url": "https://example.com/a.mp3",
+                  "duration_secs": 180
+                },
+                "queue_index": 0
+              },
+              {
+                "id": 1,
+                "title": "B",
+                "title_is_fallback": false,
+                "artist": null,
+                "artist_is_fallback": false,
+                "duration_secs": null,
+                "image_url": null,
+                "pending": true,
+                "item": null,
+                "queue_index": null
+              },
+              {
+                "id": 2,
+                "title": "C",
+                "title_is_fallback": false,
+                "artist": null,
+                "artist_is_fallback": false,
+                "duration_secs": null,
+                "image_url": null,
+                "pending": true,
+                "item": null,
+                "queue_index": null
+              }
+            ],
+            "can_play": true
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "track_guid": "b",
+                "title": "B",
+                "feed_title": "Title",
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "enclosure_url": null,
+                "duration_secs": 180
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 4,
+              "url": "https://node.example/v1/feeds/f/tracks/c"
+            }
+          ],
+          "view": {
+            "kind": "release",
+            "state": "loading",
+            "header": {
+              "kind": "release",
+              "title": "Release title",
+              "type_word": "EP",
+              "subtitle": {
+                "text": "Release artist",
+                "is_fallback": false,
+                "link": null
+              },
+              "image_url": "https://example.com/release.jpg",
+              "funding_links": [],
+              "actions": [
+                "play",
+                "library",
+                "auto_boost",
+                "more"
+              ]
+            },
+            "release": {
+              "feed_guid": "f",
+              "title": "Release title",
+              "release_date": 123456,
+              "image_url": "https://example.com/release.jpg",
+              "release_kind": "ep",
+              "track_count": 3,
+              "type_word": "EP",
+              "release_artist": "Release artist",
+              "release_artist_source": null,
+              "publishers": []
+            },
+            "rows": [
+              {
+                "id": 0,
+                "title": "A",
+                "title_is_fallback": false,
+                "artist": "Unknown artist",
+                "artist_is_fallback": true,
+                "duration_secs": 180,
+                "image_url": null,
+                "pending": false,
+                "item": {
+                  "feed_guid": "f",
+                  "track_guid": "a",
+                  "title": "A",
+                  "artist": null,
+                  "image_url": null,
+                  "audio_url": "https://example.com/a.mp3",
+                  "duration_secs": 180
+                },
+                "queue_index": 0
+              },
+              {
+                "id": 1,
+                "title": "B",
+                "title_is_fallback": false,
+                "artist": "Unknown artist",
+                "artist_is_fallback": true,
+                "duration_secs": 180,
+                "image_url": null,
+                "pending": false,
+                "item": null,
+                "queue_index": null
+              },
+              {
+                "id": 2,
+                "title": "C",
+                "title_is_fallback": false,
+                "artist": null,
+                "artist_is_fallback": false,
+                "duration_secs": null,
+                "image_url": null,
+                "pending": true,
+                "item": null,
+                "queue_index": null
+              }
+            ],
+            "can_play": true
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 4,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "track_guid": "c",
+                "title": "C",
+                "feed_title": "Title",
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "enclosure_url": "https://example.com/c.mp3",
+                "duration_secs": 180
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "kind": "release",
+            "state": "idle",
+            "header": {
+              "kind": "release",
+              "title": "Release title",
+              "type_word": "EP",
+              "subtitle": {
+                "text": "Release artist",
+                "is_fallback": false,
+                "link": null
+              },
+              "image_url": "https://example.com/release.jpg",
+              "funding_links": [],
+              "actions": [
+                "play",
+                "library",
+                "auto_boost",
+                "more"
+              ]
+            },
+            "release": {
+              "feed_guid": "f",
+              "title": "Release title",
+              "release_date": 123456,
+              "image_url": "https://example.com/release.jpg",
+              "release_kind": "ep",
+              "track_count": 3,
+              "type_word": "EP",
+              "release_artist": "Release artist",
+              "release_artist_source": null,
+              "publishers": []
+            },
+            "rows": [
+              {
+                "id": 0,
+                "title": "A",
+                "title_is_fallback": false,
+                "artist": "Unknown artist",
+                "artist_is_fallback": true,
+                "duration_secs": 180,
+                "image_url": null,
+                "pending": false,
+                "item": {
+                  "feed_guid": "f",
+                  "track_guid": "a",
+                  "title": "A",
+                  "artist": null,
+                  "image_url": null,
+                  "audio_url": "https://example.com/a.mp3",
+                  "duration_secs": 180
+                },
+                "queue_index": 0
+              },
+              {
+                "id": 1,
+                "title": "B",
+                "title_is_fallback": false,
+                "artist": "Unknown artist",
+                "artist_is_fallback": true,
+                "duration_secs": 180,
+                "image_url": null,
+                "pending": false,
+                "item": null,
+                "queue_index": null
+              },
+              {
+                "id": 2,
+                "title": "C",
+                "title_is_fallback": false,
+                "artist": "Unknown artist",
+                "artist_is_fallback": true,
+                "duration_secs": 180,
+                "image_url": null,
+                "pending": false,
+                "item": {
+                  "feed_guid": "f",
+                  "track_guid": "c",
+                  "title": "C",
+                  "artist": null,
+                  "image_url": null,
+                  "audio_url": "https://example.com/c.mp3",
+                  "duration_secs": 180
+                },
+                "queue_index": 1
+              }
+            ],
+            "can_play": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "playlist-title-fallback",
+      "owner": "musicindex ADR 0125 R-VIEW-4, Rainbrook ADR 0037",
+      "source": "api task 008 item 1",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "kind": "public_playlist",
+            "feed_guid": "f"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links"
+            }
+          ],
+          "view": {
+            "kind": "public_playlist",
+            "state": "loading",
+            "header": null,
+            "release": null,
+            "rows": [],
+            "can_play": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Title",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "remote_items": [
+                  {
+                    "position": 0,
+                    "remote_feed_guid": "f",
+                    "remote_track_guid": "a",
+                    "remote_track_title": "Entry title",
+                    "source": "rss"
+                  },
+                  {
+                    "position": 1,
+                    "remote_feed_guid": "f",
+                    "remote_track_guid": "b",
+                    "remote_track_title": "",
+                    "source": "rss"
+                  },
+                  {
+                    "position": 2,
+                    "remote_feed_guid": "f",
+                    "source": "rss"
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/feeds/f/tracks/a"
+            }
+          ],
+          "view": {
+            "kind": "public_playlist",
+            "state": "loading",
+            "header": {
+              "kind": "public_playlist",
+              "title": "Title",
+              "type_word": "Playlist",
+              "subtitle": null,
+              "image_url": null,
+              "funding_links": [],
+              "actions": [
+                "follow",
+                "more"
+              ]
+            },
+            "release": null,
+            "rows": [
+              {
+                "id": 0,
+                "title": "Entry title",
+                "title_is_fallback": false,
+                "artist": null,
+                "artist_is_fallback": false,
+                "duration_secs": null,
+                "image_url": null,
+                "pending": true,
+                "item": null,
+                "queue_index": null
+              },
+              {
+                "id": 1,
+                "title": "",
+                "title_is_fallback": false,
+                "artist": null,
+                "artist_is_fallback": false,
+                "duration_secs": null,
+                "image_url": null,
+                "pending": true,
+                "item": null,
+                "queue_index": null
+              },
+              {
+                "id": 2,
+                "title": "Track not indexed",
+                "title_is_fallback": true,
+                "artist": null,
+                "artist_is_fallback": false,
+                "duration_secs": null,
+                "image_url": null,
+                "pending": false,
+                "item": null,
+                "queue_index": null
+              }
+            ],
+            "can_play": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 404,
+            "now_ms": 0,
+            "body": {}
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/feeds/f/tracks/b"
+            }
+          ],
+          "view": {
+            "kind": "public_playlist",
+            "state": "loading",
+            "header": {
+              "kind": "public_playlist",
+              "title": "Title",
+              "type_word": "Playlist",
+              "subtitle": null,
+              "image_url": null,
+              "funding_links": [],
+              "actions": [
+                "follow",
+                "more"
+              ]
+            },
+            "release": null,
+            "rows": [
+              {
+                "id": 0,
+                "title": "Entry title",
+                "title_is_fallback": false,
+                "artist": null,
+                "artist_is_fallback": false,
+                "duration_secs": null,
+                "image_url": null,
+                "pending": false,
+                "item": null,
+                "queue_index": null
+              },
+              {
+                "id": 1,
+                "title": "",
+                "title_is_fallback": false,
+                "artist": null,
+                "artist_is_fallback": false,
+                "duration_secs": null,
+                "image_url": null,
+                "pending": true,
+                "item": null,
+                "queue_index": null
+              },
+              {
+                "id": 2,
+                "title": "Track not indexed",
+                "title_is_fallback": true,
+                "artist": null,
+                "artist_is_fallback": false,
+                "duration_secs": null,
+                "image_url": null,
+                "pending": false,
+                "item": null,
+                "queue_index": null
+              }
+            ],
+            "can_play": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 404,
+            "now_ms": 0,
+            "body": {}
+          },
+          "effects": [],
+          "view": {
+            "kind": "public_playlist",
+            "state": "idle",
+            "header": {
+              "kind": "public_playlist",
+              "title": "Title",
+              "type_word": "Playlist",
+              "subtitle": null,
+              "image_url": null,
+              "funding_links": [],
+              "actions": [
+                "follow",
+                "more"
+              ]
+            },
+            "release": null,
+            "rows": [
+              {
+                "id": 0,
+                "title": "Entry title",
+                "title_is_fallback": false,
+                "artist": null,
+                "artist_is_fallback": false,
+                "duration_secs": null,
+                "image_url": null,
+                "pending": false,
+                "item": null,
+                "queue_index": null
+              },
+              {
+                "id": 1,
+                "title": "Track not indexed",
+                "title_is_fallback": true,
+                "artist": null,
+                "artist_is_fallback": false,
+                "duration_secs": null,
+                "image_url": null,
+                "pending": false,
+                "item": null,
+                "queue_index": null
+              },
+              {
+                "id": 2,
+                "title": "Track not indexed",
+                "title_is_fallback": true,
+                "artist": null,
+                "artist_is_fallback": false,
+                "duration_secs": null,
+                "image_url": null,
+                "pending": false,
+                "item": null,
+                "queue_index": null
+              }
+            ],
+            "can_play": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "audio-url-normalized",
+      "owner": "musicindex ADR 0125 R-VIEW-4, Rainbrook ADR 0037",
+      "source": "api task 008 item 2",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "kind": "release",
+            "feed_guid": "f"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+            }
+          ],
+          "view": {
+            "kind": "release",
+            "state": "loading",
+            "header": null,
+            "release": null,
+            "rows": [],
+            "can_play": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Title",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "tracks": [
+                  {
+                    "track_guid": "a",
+                    "title": "A"
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/feeds/f/tracks/a"
+            }
+          ],
+          "view": {
+            "kind": "release",
+            "state": "loading",
+            "header": {
+              "kind": "release",
+              "title": "Title",
+              "type_word": "Single",
+              "subtitle": {
+                "text": "Unknown artist",
+                "is_fallback": true,
+                "link": null
+              },
+              "image_url": null,
+              "funding_links": [],
+              "actions": [
+                "library",
+                "auto_boost",
+                "more"
+              ]
+            },
+            "release": {
+              "feed_guid": "f",
+              "title": "Title",
+              "release_date": null,
+              "image_url": null,
+              "release_kind": null,
+              "track_count": 1,
+              "type_word": "Single",
+              "release_artist": null,
+              "release_artist_source": null,
+              "publishers": []
+            },
+            "rows": [
+              {
+                "id": 0,
+                "title": "A",
+                "title_is_fallback": false,
+                "artist": null,
+                "artist_is_fallback": false,
+                "duration_secs": null,
+                "image_url": null,
+                "pending": true,
+                "item": null,
+                "queue_index": null
+              }
+            ],
+            "can_play": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "track_guid": "a",
+                "title": "A",
+                "feed_title": "Title",
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "enclosure_url": "HTTPS://Audio.Example/a b.mp3",
+                "duration_secs": 180
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "kind": "release",
+            "state": "idle",
+            "header": {
+              "kind": "release",
+              "title": "Title",
+              "type_word": "Single",
+              "subtitle": {
+                "text": "Unknown artist",
+                "is_fallback": true,
+                "link": null
+              },
+              "image_url": null,
+              "funding_links": [],
+              "actions": [
+                "play",
+                "library",
+                "auto_boost",
+                "more"
+              ]
+            },
+            "release": {
+              "feed_guid": "f",
+              "title": "Title",
+              "release_date": null,
+              "image_url": null,
+              "release_kind": null,
+              "track_count": 1,
+              "type_word": "Single",
+              "release_artist": null,
+              "release_artist_source": null,
+              "publishers": []
+            },
+            "rows": [
+              {
+                "id": 0,
+                "title": "A",
+                "title_is_fallback": false,
+                "artist": "Unknown artist",
+                "artist_is_fallback": true,
+                "duration_secs": 180,
+                "image_url": null,
+                "pending": false,
+                "item": {
+                  "feed_guid": "f",
+                  "track_guid": "a",
+                  "title": "A",
+                  "artist": null,
+                  "image_url": null,
+                  "audio_url": "https://audio.example/a%20b.mp3",
+                  "duration_secs": 180
+                },
+                "queue_index": 0
+              }
+            ],
+            "can_play": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "playlist-resolved-empty-title",
+      "owner": "musicindex ADR 0125 R-VIEW-4, Rainbrook ADR 0037",
+      "source": "api task 008 item 1",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "kind": "public_playlist",
+            "feed_guid": "f"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links"
+            }
+          ],
+          "view": {
+            "kind": "public_playlist",
+            "state": "loading",
+            "header": null,
+            "release": null,
+            "rows": [],
+            "can_play": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Title",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "remote_items": [
+                  {
+                    "position": 0,
+                    "remote_feed_guid": "f",
+                    "remote_track_guid": "a",
+                    "remote_track_title": "",
+                    "source": "rss"
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/feeds/f/tracks/a"
+            }
+          ],
+          "view": {
+            "kind": "public_playlist",
+            "state": "loading",
+            "header": {
+              "kind": "public_playlist",
+              "title": "Title",
+              "type_word": "Playlist",
+              "subtitle": null,
+              "image_url": null,
+              "funding_links": [],
+              "actions": [
+                "follow",
+                "more"
+              ]
+            },
+            "release": null,
+            "rows": [
+              {
+                "id": 0,
+                "title": "",
+                "title_is_fallback": false,
+                "artist": null,
+                "artist_is_fallback": false,
+                "duration_secs": null,
+                "image_url": null,
+                "pending": true,
+                "item": null,
+                "queue_index": null
+              }
+            ],
+            "can_play": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "track_guid": "a",
+                "title": "",
+                "feed_title": "Title",
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "enclosure_url": null,
+                "duration_secs": 180
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "kind": "public_playlist",
+            "state": "idle",
+            "header": {
+              "kind": "public_playlist",
+              "title": "Title",
+              "type_word": "Playlist",
+              "subtitle": null,
+              "image_url": null,
+              "funding_links": [],
+              "actions": [
+                "follow",
+                "more"
+              ]
+            },
+            "release": null,
+            "rows": [
+              {
+                "id": 0,
+                "title": "",
+                "title_is_fallback": false,
+                "artist": "Unknown artist",
+                "artist_is_fallback": true,
+                "duration_secs": 180,
+                "image_url": null,
+                "pending": false,
+                "item": null,
+                "queue_index": null
+              }
+            ],
+            "can_play": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "playlist-non-track-answer-title-fallback",
+      "owner": "musicindex ADR 0125 R-VIEW-4, Rainbrook ADR 0037",
+      "source": "api task 008 item 1",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "kind": "public_playlist",
+            "feed_guid": "f"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links"
+            }
+          ],
+          "view": {
+            "kind": "public_playlist",
+            "state": "loading",
+            "header": null,
+            "release": null,
+            "rows": [],
+            "can_play": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Title",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "remote_items": [
+                  {
+                    "position": 0,
+                    "remote_feed_guid": "f",
+                    "remote_track_guid": "a",
+                    "source": "rss"
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/feeds/f/tracks/a"
+            }
+          ],
+          "view": {
+            "kind": "public_playlist",
+            "state": "loading",
+            "header": {
+              "kind": "public_playlist",
+              "title": "Title",
+              "type_word": "Playlist",
+              "subtitle": null,
+              "image_url": null,
+              "funding_links": [],
+              "actions": [
+                "follow",
+                "more"
+              ]
+            },
+            "release": null,
+            "rows": [
+              {
+                "id": 0,
+                "title": "",
+                "title_is_fallback": false,
+                "artist": null,
+                "artist_is_fallback": false,
+                "duration_secs": null,
+                "image_url": null,
+                "pending": true,
+                "item": null,
+                "queue_index": null
+              }
+            ],
+            "can_play": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Title",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "remote_items": [
+                  {
+                    "position": 0,
+                    "remote_feed_guid": "f",
+                    "remote_track_guid": "a",
+                    "source": "rss"
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "kind": "public_playlist",
+            "state": "idle",
+            "header": {
+              "kind": "public_playlist",
+              "title": "Title",
+              "type_word": "Playlist",
+              "subtitle": null,
+              "image_url": null,
+              "funding_links": [],
+              "actions": [
+                "follow",
+                "more"
+              ]
+            },
+            "release": null,
+            "rows": [
+              {
+                "id": 0,
+                "title": "Track not indexed",
+                "title_is_fallback": true,
+                "artist": null,
+                "artist_is_fallback": false,
+                "duration_secs": null,
+                "image_url": null,
+                "pending": false,
+                "item": null,
+                "queue_index": null
+              }
+            ],
+            "can_play": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "release-empty-title-has-no-fallback",
+      "owner": "musicindex ADR 0125 R-VIEW-4, Rainbrook ADR 0037",
+      "source": "api task 008 item 1",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "kind": "release",
+            "feed_guid": "f"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+            }
+          ],
+          "view": {
+            "kind": "release",
+            "state": "loading",
+            "header": null,
+            "release": null,
+            "rows": [],
+            "can_play": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Title",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "tracks": [
+                  {
+                    "track_guid": "a",
+                    "title": ""
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/feeds/f/tracks/a"
+            }
+          ],
+          "view": {
+            "kind": "release",
+            "state": "loading",
+            "header": {
+              "kind": "release",
+              "title": "Title",
+              "type_word": "Single",
+              "subtitle": {
+                "text": "Unknown artist",
+                "is_fallback": true,
+                "link": null
+              },
+              "image_url": null,
+              "funding_links": [],
+              "actions": [
+                "library",
+                "auto_boost",
+                "more"
+              ]
+            },
+            "release": {
+              "feed_guid": "f",
+              "title": "Title",
+              "release_date": null,
+              "image_url": null,
+              "release_kind": null,
+              "track_count": 1,
+              "type_word": "Single",
+              "release_artist": null,
+              "release_artist_source": null,
+              "publishers": []
+            },
+            "rows": [
+              {
+                "id": 0,
+                "title": "",
+                "title_is_fallback": false,
+                "artist": null,
+                "artist_is_fallback": false,
+                "duration_secs": null,
+                "image_url": null,
+                "pending": true,
+                "item": null,
+                "queue_index": null
+              }
+            ],
+            "can_play": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 404,
+            "now_ms": 0,
+            "body": {}
+          },
+          "effects": [],
+          "view": {
+            "kind": "release",
+            "state": "idle",
+            "header": {
+              "kind": "release",
+              "title": "Title",
+              "type_word": "Single",
+              "subtitle": {
+                "text": "Unknown artist",
+                "is_fallback": true,
+                "link": null
+              },
+              "image_url": null,
+              "funding_links": [],
+              "actions": [
+                "library",
+                "auto_boost",
+                "more"
+              ]
+            },
+            "release": {
+              "feed_guid": "f",
+              "title": "Title",
+              "release_date": null,
+              "image_url": null,
+              "release_kind": null,
+              "track_count": 1,
+              "type_word": "Single",
+              "release_artist": null,
+              "release_artist_source": null,
+              "publishers": []
+            },
+            "rows": [
+              {
+                "id": 0,
+                "title": "",
+                "title_is_fallback": false,
+                "artist": null,
+                "artist_is_fallback": false,
+                "duration_secs": null,
+                "image_url": null,
+                "pending": false,
+                "item": null,
+                "queue_index": null
+              }
+            ],
+            "can_play": false
           }
         }
       ]

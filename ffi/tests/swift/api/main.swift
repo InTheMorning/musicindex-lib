@@ -486,7 +486,7 @@ func feedView(_ view: FeedPageView) -> Object {
         "actions":h.actions.map(actionText),
     ] } ?? null
     let rows: [Object] = view.rows.map { r in [
-        "id":Int64(r.id), "title":r.title, "artist":nullable(r.artist), "artist_is_fallback":r.artistIsFallback,
+        "id":Int64(r.id), "title":r.title, "title_is_fallback":r.titleIsFallback, "artist":nullable(r.artist), "artist_is_fallback":r.artistIsFallback,
         "duration_secs":nullable(r.durationSecs), "image_url":nullable(r.imageUrl), "pending":r.pending,
         "queue_index":nullable(r.queueIndex.map(Int64.init)), "item":r.item.map { i -> Object in [
             "feed_guid":i.feedGuid, "track_guid":i.trackGuid, "title":i.title, "artist":nullable(i.artist),
