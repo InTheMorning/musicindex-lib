@@ -4706,7 +4706,7 @@
     {
       "name": "a publisher that the name match gives as an artist shows in the scope Artists",
       "owner": "musicindex ADR 0085 R-SCOPE-1",
-      "source": "Defect correction of 2026-12-09: android report for the text rain at lib c4a73f0; GET /v1/search?type=publisher&q=rain&include=link_facts of api.musicindex.org; musicindex ADR 0050 R-SITE-12 item 1; ADR 0067 item 79",
+      "source": "Defect correction of 2026-12-09: android report for the text rain at lib c4a73f0; GET /v1/search?type=publisher&q=rain&include=link_facts of api.musicindex.org; musicindex ADR 0050 R-SITE-12 item 1; ADR 0067 item 79; the subtitle: musicindex ADR 0067 item 78, ADR 0122 R-CLIENT-3 items 2 and 3 (defect correction of 2026-12-09)",
       "steps": [
         {
           "event": {
@@ -4823,7 +4823,9 @@
                     "Late Rain"
                   ],
                   "two_way_link_count": 1,
-                  "first_named_count": 1
+                  "first_named_count": 1,
+                  "release_artist": "Unknown Artist",
+                  "release_artist_source": "placeholder"
                 },
                 {
                   "entity_type": "publisher",
@@ -4836,7 +4838,9 @@
                     "Ana"
                   ],
                   "two_way_link_count": 1,
-                  "first_named_count": 1
+                  "first_named_count": 1,
+                  "release_artist": "",
+                  "release_artist_source": "itunes_author"
                 }
               ],
               "pagination": {
@@ -4879,8 +4883,8 @@
           "type_word": "Artist",
           "dot": "artist",
           "hollow": true,
-          "subtitle": null,
-          "subtitle_is_fallback": false,
+          "subtitle": "Unknown artist",
+          "subtitle_is_fallback": true,
           "image_url": null,
           "pub_date": null,
           "duration_secs": null,
@@ -4899,8 +4903,8 @@
           "type_word": "Feed",
           "dot": "feed",
           "hollow": true,
-          "subtitle": null,
-          "subtitle_is_fallback": false,
+          "subtitle": "Unknown artist",
+          "subtitle_is_fallback": true,
           "image_url": null,
           "pub_date": null,
           "duration_secs": null,
