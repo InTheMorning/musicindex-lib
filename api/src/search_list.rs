@@ -12,7 +12,7 @@
 use std::cmp::Ordering;
 use std::collections::HashSet;
 
-use musicindex_publisher::kind::PublisherRow;
+use musicindex_publisher::kind::{PublisherRow, publisher_scope_roles};
 use musicindex_publisher::roles::KnownRole;
 use musicindex_publisher::row_text::{
     RowDot, SearchEntity, SearchRow, release_credit_line, search_row_type_word, track_credit_line,
@@ -280,8 +280,8 @@ struct EntityList {
     request: Option<IndexSearchRequest>,
     page: PagedRequest,
     rows: Vec<SearchListRow>,
-    /// The agreed roles of each row of a publisher request, by index in `rows`.
-    roles: Vec<Vec<String>>,
+    /// The scope roles of each row of a publisher request, by index in `rows`.
+    roles: Vec<Vec<KnownRole>>,
     ids: HashSet<String>,
 }
 
@@ -303,7 +303,12 @@ impl EntityList {
                 continue;
             };
             if self.ids.insert(row.id.clone()) {
-                self.roles.push(item.agreed_roles.unwrap_or_default());
+                // musicindex ADR 0085 R-SCOPE-1: the type word and the scope read the
+                // same facts, so an inferred artist is in Artists.
+                self.roles.push(publisher_scope_roles(
+                    &publisher_facts(&item, &row.title),
+                    options.playlist_links,
+                ));
                 self.rows.push(row);
             }
         }
@@ -566,15 +571,15 @@ impl SearchList {
         };
         let entity = &search.entities[scope.entity_index()];
         let role = match scope {
-            SearchScope::Artists => Some("artist"),
-            SearchScope::Labels => Some("label"),
+            SearchScope::Artists => Some(KnownRole::Artist),
+            SearchScope::Labels => Some(KnownRole::Label),
             SearchScope::Releases | SearchScope::Tracks => None,
         };
         let rows: Vec<SearchListRow> = entity
             .rows
             .iter()
             .zip(&entity.roles)
-            .filter(|(_, roles)| role.is_none_or(|role| roles.iter().any(|value| value == role)))
+            .filter(|(_, roles)| role.is_none_or(|role| roles.contains(&role)))
             .map(|(row, _)| row.clone())
             .collect();
         let rows = self.sort.sorted(rows);
@@ -624,6 +629,20 @@ fn search_url(
     url(base, "/v1/search", &pairs)
 }
 
+/// The link facts of `item` with the title `title` (Stophammer ADR 0076 §3).
+fn publisher_facts(item: &SearchResponseItem, title: &str) -> PublisherRow {
+    PublisherRow {
+        title: title.to_owned(),
+        release_artist: item.release_artist.clone(),
+        release_artist_source: item.release_artist_source.clone(),
+        two_way_link_count: item.two_way_link_count,
+        two_way_playlist_link_count: item.two_way_playlist_link_count,
+        agreed_roles: item.agreed_roles.clone(),
+        confirmed_release_artists: item.confirmed_release_artists.clone(),
+        first_named_count: item.first_named_count,
+    }
+}
+
 /// The row of `item`, or `None` for a row with no title, an unknown entity type
 /// or a track with no feed. The source is `BrowserSearch.row` of Rainbrook.
 fn list_row(item: &SearchResponseItem, options: SearchListOptions) -> Option<SearchListRow> {
@@ -639,16 +658,7 @@ fn list_row(item: &SearchResponseItem, options: SearchListOptions) -> Option<Sea
         medium: item.medium.clone(),
         release_kind: item.release_kind.clone(),
         episode_count: item.episode_count,
-        publisher: PublisherRow {
-            title: title.clone(),
-            release_artist: item.release_artist.clone(),
-            release_artist_source: item.release_artist_source.clone(),
-            two_way_link_count: item.two_way_link_count,
-            two_way_playlist_link_count: item.two_way_playlist_link_count,
-            agreed_roles: item.agreed_roles.clone(),
-            confirmed_release_artists: item.confirmed_release_artists.clone(),
-            first_named_count: item.first_named_count,
-        },
+        publisher: publisher_facts(item, &title),
     };
     let word = search_row_type_word(&facts, options.playlist_links);
     let feed_guid = item.entity_id.clone();

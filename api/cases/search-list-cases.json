@@ -4702,6 +4702,215 @@
         }
       ],
       "expected_rows": {}
+    },
+    {
+      "name": "a publisher that the name match gives as an artist shows in the scope Artists",
+      "owner": "musicindex ADR 0085 R-SCOPE-1",
+      "source": "Defect correction of 2026-12-09: android report for the text rain at lib c4a73f0; GET /v1/search?type=publisher&q=rain&include=link_facts of api.musicindex.org; musicindex ADR 0050 R-SITE-12 item 1; ADR 0067 item 79",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "text": "rain"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/search?type=feed&q=rain"
+            },
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/search?type=track&q=rain"
+            },
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/search?type=publisher&q=rain&include=link_facts"
+            }
+          ],
+          "view": {
+            "releases": {
+              "state": "loading"
+            },
+            "tracks": {
+              "state": "loading"
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "api_version": "v1",
+                "node_pubkey": "node-pubkey"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "tracks": {
+              "state": "loading"
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "api_version": "v1",
+                "node_pubkey": "node-pubkey"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "artists": {
+              "state": "loading"
+            },
+            "labels": {
+              "state": "loading"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [
+                {
+                  "entity_type": "publisher",
+                  "entity_id": "r1",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "Late Rain",
+                  "agreed_roles": [],
+                  "confirmed_release_artists": [
+                    "Late Rain"
+                  ],
+                  "two_way_link_count": 1,
+                  "first_named_count": 1
+                },
+                {
+                  "entity_type": "publisher",
+                  "entity_id": "r2",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "Rain Collective",
+                  "agreed_roles": [],
+                  "confirmed_release_artists": [
+                    "Ana"
+                  ],
+                  "two_way_link_count": 1,
+                  "first_named_count": 1
+                }
+              ],
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "api_version": "v1",
+                "node_pubkey": "node-pubkey"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "artists": {
+              "rows": [
+                "publisher::r1"
+              ]
+            }
+          },
+          "publishers": [
+            "publisher::r1",
+            "publisher::r2"
+          ],
+          "all": {
+            "publishers": [
+              "publisher::r1",
+              "publisher::r2"
+            ]
+          }
+        }
+      ],
+      "expected_rows": {
+        "publisher::r1": {
+          "entity": "publisher",
+          "entity_id": "r1",
+          "feed_guid": null,
+          "feed_title": null,
+          "title": "Late Rain",
+          "type_word": "Artist",
+          "dot": "artist",
+          "hollow": true,
+          "subtitle": null,
+          "subtitle_is_fallback": false,
+          "image_url": null,
+          "pub_date": null,
+          "duration_secs": null,
+          "target": {
+            "kind": "artist_publisher",
+            "feed_guid": "r1",
+            "name": "Late Rain"
+          }
+        },
+        "publisher::r2": {
+          "entity": "publisher",
+          "entity_id": "r2",
+          "feed_guid": null,
+          "feed_title": null,
+          "title": "Rain Collective",
+          "type_word": "Feed",
+          "dot": "feed",
+          "hollow": true,
+          "subtitle": null,
+          "subtitle_is_fallback": false,
+          "image_url": null,
+          "pub_date": null,
+          "duration_secs": null,
+          "target": {
+            "kind": "artist_publisher",
+            "feed_guid": "r2",
+            "name": "Rain Collective"
+          }
+        }
+      }
     }
   ]
 }

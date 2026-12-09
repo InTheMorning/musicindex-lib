@@ -133,6 +133,21 @@ pub fn publisher_kind(row: &PublisherRow, playlist_links: bool) -> Option<Publis
     })
 }
 
+/// Gives the roles of the search scopes that hold a publisher feed (musicindex
+/// ADR 0085 R-SCOPE-1 items 3 and 4, ADR 0050 R-SITE-12 item 1). Each agreed
+/// role gives its scope. The name match of [`publisher_kind`] also gives
+/// [`KnownRole::Artist`], because the type word of that feed is "Artist". The
+/// roles are in the sequence of [`KnownRole::ALL`].
+#[must_use]
+pub fn publisher_scope_roles(row: &PublisherRow, playlist_links: bool) -> Vec<KnownRole> {
+    let mut roles = known_roles(row.agreed_roles.as_deref().unwrap_or_default());
+    let inferred = publisher_kind(row, playlist_links).is_some_and(|publisher| publisher.inferred);
+    if inferred && !roles.contains(&KnownRole::Artist) {
+        roles.insert(0, KnownRole::Artist);
+    }
+    roles
+}
+
 /// The group of a row in an artist list (musicindex ADR 0057 R-SITE-15).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ArtistGroup {
