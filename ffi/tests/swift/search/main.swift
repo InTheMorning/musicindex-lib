@@ -1,5 +1,5 @@
-// Runs search/cases/query-text-cases.json and search/cases/order-key-vectors.json
-// through the Swift binding of musicindex-ffi (musicindex ADR 0117 R-CORE-5 item 2).
+// Runs search/cases/query-text-cases.json, search/cases/order-key-vectors.json and
+// search/cases/library-match-cases.json through the Swift binding of musicindex-ffi (musicindex ADR 0117 R-CORE-5 item 2).
 // ffi/tests/swift/run.sh compiles and runs this file. A difference is a defect.
 // Correct the crate or the binding, or change the case with the ADR that owns the
 // rule (musicindex ADR 0049, ADR 0118 and Stophammer ADR 0090).
@@ -121,6 +121,23 @@ struct VectorFile: Decodable {
     let vectors: [Vector]
 }
 
+struct LibraryItemJSON: Decodable {
+    let id: String
+    let title: String
+    let artist: String
+    let release_title: String
+}
+
+struct LibraryMatchCase: Decodable {
+    let text: String
+    let ids: [String]
+}
+
+struct LibraryMatchFile: Decodable {
+    let items: [LibraryItemJSON]
+    let cases: [LibraryMatchCase]
+}
+
 func options(_ given: Options?) -> SearchPlanOptions {
     SearchPlanOptions(
         sendExclusionsOnly: given?.send_exclusions_only ?? false, searchMedium: given?.search_medium ?? false,
@@ -187,6 +204,8 @@ let file = try JSONDecoder().decode(
     CaseFile.self, from: Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1])))
 let vectorFile = try JSONDecoder().decode(
     VectorFile.self, from: Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[2])))
+let matchFile = try JSONDecoder().decode(
+    LibraryMatchFile.self, from: Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[3])))
 var differences: [String] = []
 
 for item in file.cases {
@@ -275,13 +294,23 @@ for vector in vectorFile.vectors {
     }
 }
 
+let matchItems = matchFile.items.map {
+    SearchLibraryItem(id: $0.id, title: $0.title, artist: $0.artist, releaseTitle: $0.release_title)
+}
+for item in matchFile.cases {
+    let ids = libraryMatch(text: item.text, items: matchItems)
+    if ids != item.ids {
+        differences.append("library match of \(item.text)\n  binding: \(ids)")
+    }
+}
+
 let total = file.cases.count + file.cursor_cases.count + file.apply_cases.count + file.note_cases.count + file.scope_note_cases.count
-    + file.example_cases.count + vectorFile.vectors.count
+    + file.example_cases.count + vectorFile.vectors.count + matchFile.cases.count
 let sections = [file.cases.count, file.cursor_cases.count, file.apply_cases.count, file.note_cases.count, file.scope_note_cases.count,
-                file.example_cases.count, vectorFile.vectors.count]
+                file.example_cases.count, vectorFile.vectors.count, matchFile.cases.count]
 if sections.contains(0) || !differences.isEmpty {
     print("musicindex ADR 0117 R-CORE-5: \(differences.count) of \(total) search cases differ in Swift.")
     print(differences.joined(separator: "\n"))
     exit(1)
 }
-print("Swift binding: \(total) cases of query-text-cases.json and order-key-vectors.json pass.")
+print("Swift binding: \(total) cases of query-text-cases.json, order-key-vectors.json and library-match-cases.json pass.")

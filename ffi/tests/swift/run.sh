@@ -3,7 +3,8 @@
 # on Linux (musicindex ADR 0117 R-CORE-5 item 2). It needs cargo and swiftc.
 # value/main.swift runs value/cases/amounts.json and value/tests/short_address.json.
 # search/main.swift runs
-# search/cases/query-text-cases.json and search/cases/order-key-vectors.json.
+# search/cases/query-text-cases.json, search/cases/order-key-vectors.json and
+# search/cases/library-match-cases.json.
 # publisher/main.swift runs publisher/cases/publisher-cases.json.
 # relay/main.swift runs the ten case files of relay-client/cases that the binding
 # exposes. The SSE and Engine.IO case files run only in the Rust test.
@@ -40,7 +41,8 @@ for subject in value search publisher relay stream nwc feed api; do
         -module-name "${subject^}Cases" -o "$out/$subject-cases"
 done
 "$out/value-cases" value/cases/amounts.json value/tests/short_address.json
-"$out/search-cases" search/cases/query-text-cases.json search/cases/order-key-vectors.json
+"$out/search-cases" search/cases/query-text-cases.json search/cases/order-key-vectors.json \
+    search/cases/library-match-cases.json
 "$out/publisher-cases" publisher/cases/publisher-cases.json
 "$out/relay-cases" relay-client/cases
 "$out/stream-cases" stream/cases

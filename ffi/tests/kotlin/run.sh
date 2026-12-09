@@ -5,7 +5,8 @@
 # ffi/tests/swift/run.sh:
 # value/ValueCases.kt runs value/cases/amounts.json and value/tests/short_address.json.
 # search/SearchCases.kt runs
-# search/cases/query-text-cases.json and search/cases/order-key-vectors.json.
+# search/cases/query-text-cases.json, search/cases/order-key-vectors.json and
+# search/cases/library-match-cases.json.
 # publisher/PublisherCases.kt runs publisher/cases/publisher-cases.json.
 # relay/RelayCases.kt runs the relay case files of relay/main.swift.
 # stream/StreamCases.kt runs the five case files of stream/cases.
@@ -85,7 +86,8 @@ run() {
     java -Djna.library.path=target/release -cp "$out/cases.jar:$classpath" "$@"
 }
 run musicindex.ffi.kotlin.value.ValueCasesKt value/cases/amounts.json value/tests/short_address.json
-run musicindex.ffi.kotlin.search.SearchCasesKt search/cases/query-text-cases.json search/cases/order-key-vectors.json
+run musicindex.ffi.kotlin.search.SearchCasesKt search/cases/query-text-cases.json search/cases/order-key-vectors.json \
+    search/cases/library-match-cases.json
 run musicindex.ffi.kotlin.publisher.PublisherCasesKt publisher/cases/publisher-cases.json
 run musicindex.ffi.kotlin.relay.RelayCasesKt relay-client/cases
 run musicindex.ffi.kotlin.stream.StreamCasesKt stream/cases

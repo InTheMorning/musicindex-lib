@@ -34,6 +34,14 @@ field list row to the text (musicindex ADR 0117 R-CORE-1,
 [search task 003](docs/tasks/search-task-003.md)). The copy of the website does not have
 `applyFieldRow` yet.
 
+The module `library_match` of the crate gives the Library rows that match a query, for the
+section "In your Library" of design B item P-9 (musicindex ADR 0117 R-CORE-1). A word or a
+phrase reads the title, the artist and the release title of a row, but `title:`, `artist:` and
+`release:` read only their field. The compare ignores case and diacritics with the fold of
+`order_key`. The app applies the other fields, and it sorts and groups the ids. The case file
+is `search/cases/library-match-cases.json`, and the JavaScript module has no copy
+([search task 004](docs/tasks/search-task-004.md)). No app uses the function at this time.
+
 The crate and the module also read the field `host:` of musicindex ADR 0062. They give the
 host match function of its rule R-QUERY-16. HitIt pins a commit with this change, and the
 copy of the website has it. Studio pins a commit from before this change.
@@ -223,7 +231,8 @@ rule of its own (R-CORE-1). `musicindex-ffi` also exports `short_address` of
 
 `musicindex-ffi` also exports the search subject of `musicindex-search` in `ffi/src/search.rs`
 for Rainbrook (Rainbrook ADR 0042 items 13 and 14). The functions are `search_plan`,
-`search_note`, `scope_note`, `field_list_rows`, `example_queries`, `sort_key` and `order_key`.
+`search_note`, `scope_note`, `field_list_rows`, `example_queries`, `sort_key`, `order_key` and
+`library_match`.
 `field_list_rows` takes the plan options.
 Each function reads the query text again, so the binding keeps no state. Each text position
 at the binding is in UTF-16 code units, and the module changes it to the byte offset of the
@@ -235,9 +244,9 @@ Each binding runs the case files of each subject that it exposes (R-CORE-5 item 
 - `ffi/tests/swift/run.sh` compiles the Swift binding with `swiftc` on Linux. It runs
   `ffi/tests/swift/value/main.swift` on `value/cases/amounts.json` and
   `value/tests/short_address.json`, and
-  `ffi/tests/swift/search/main.swift` on `search/cases/query-text-cases.json` and
-  `search/cases/order-key-vectors.json`. The search run covers the sections of the functions
-  that the binding exports. `ffi/tests/swift/publisher/main.swift` runs
+  `ffi/tests/swift/search/main.swift` on `search/cases/query-text-cases.json`,
+  `search/cases/order-key-vectors.json` and `search/cases/library-match-cases.json`. The search
+  run covers the sections of the functions that the binding exports. `ffi/tests/swift/publisher/main.swift` runs
   `publisher/cases/publisher-cases.json`. `ffi/tests/swift/relay/main.swift` runs the ten
   relay case files that the binding exposes, and `ffi/tests/swift/stream/main.swift` runs the
   five case files of `stream/cases/`. `ffi/tests/swift/nwc/main.swift` runs

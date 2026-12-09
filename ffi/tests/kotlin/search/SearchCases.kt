@@ -1,5 +1,5 @@
-// Runs search/cases/query-text-cases.json and search/cases/order-key-vectors.json
-// through the Kotlin binding of musicindex-ffi (musicindex ADR 0117 R-CORE-5 item 2).
+// Runs search/cases/query-text-cases.json, search/cases/order-key-vectors.json and
+// search/cases/library-match-cases.json through the Kotlin binding of musicindex-ffi (musicindex ADR 0117 R-CORE-5 item 2).
 // ffi/tests/kotlin/run.sh compiles and runs this file. A difference is a defect.
 // Correct the crate or binding, or change the case with its owning ADR.
 // The owners are musicindex ADR 0049, ADR 0118 and Stophammer ADR 0090.
@@ -84,6 +84,16 @@ private fun units(text: String, start: UInt, end: UInt): String =
 fun main(args: Array<String>) {
     val file = JSONObject(File(args[0]).readText())
     val vectors = JSONObject(File(args[1]).readText()).getJSONArray("vectors").objects()
+    val matchFile = JSONObject(File(args[2]).readText())
+    val matchItems = matchFile.getJSONArray("items").objects().map {
+        SearchLibraryItem(
+            id = it.getString("id"),
+            title = it.getString("title"),
+            artist = it.getString("artist"),
+            releaseTitle = it.getString("release_title"),
+        )
+    }
+    val matches = matchFile.getJSONArray("cases").objects()
     val cases = file.getJSONArray("cases").objects()
     val cursors = file.getJSONArray("cursor_cases").objects()
     val applies = file.getJSONArray("apply_cases").objects()
@@ -178,12 +188,19 @@ fun main(args: Array<String>) {
             differences += "keys of ${vector.getString("note")}\n  binding: $sort and $order"
         }
     }
-    val sections = listOf(cases.size, cursors.size, applies.size, notes.size, scopes.size, examples.size, vectors.size)
+    for (item in matches) {
+        val text = item.getString("text")
+        val ids = libraryMatch(text = text, items = matchItems)
+        if (ids != item.getJSONArray("ids").strings()) differences += "library match of $text\n  binding: $ids"
+    }
+    val sections = listOf(
+        cases.size, cursors.size, applies.size, notes.size, scopes.size, examples.size, vectors.size, matches.size,
+    )
     val total = sections.sum()
     if (sections.contains(0) || differences.isNotEmpty()) {
         println("musicindex ADR 0117 R-CORE-5: ${differences.size} of $total search cases differ in Kotlin.")
         println(differences.joinToString("\n"))
         exitProcess(1)
     }
-    println("Kotlin binding: $total cases of query-text-cases.json and order-key-vectors.json pass.")
+    println("Kotlin binding: $total cases of query-text-cases.json, order-key-vectors.json and library-match-cases.json pass.")
 }

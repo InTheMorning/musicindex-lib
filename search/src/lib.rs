@@ -8,6 +8,7 @@ pub mod examples;
 pub mod field_list;
 pub mod host;
 pub mod kind;
+pub mod library_match;
 pub mod name_order;
 pub mod note;
 pub mod plan;

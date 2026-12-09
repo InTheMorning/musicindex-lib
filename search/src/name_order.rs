@@ -67,20 +67,7 @@ pub fn sort_key(text: &str) -> String {
 /// ```
 #[must_use]
 pub fn order_key(text: &str) -> String {
-    let mut folded = String::new();
-    for ch in sort_key(text).nfkd().filter(|ch| !is_combining_mark(*ch)) {
-        match ch {
-            'ø' => folded.push('o'),
-            'æ' => folded.push_str("ae"),
-            'œ' => folded.push_str("oe"),
-            'ß' => folded.push_str("ss"),
-            'ł' => folded.push('l'),
-            'đ' | 'ð' => folded.push('d'),
-            'þ' => folded.push_str("th"),
-            'ı' => folded.push('i'),
-            other => folded.push(other),
-        }
-    }
+    let folded = fold_marks(text);
 
     // An empty text has an empty key, so an empty `from` names no position.
     if folded.is_empty() {
@@ -108,6 +95,27 @@ pub fn order_key(text: &str) -> String {
         }
     }
     key
+}
+
+/// Gives [`sort_key`] with step 1 of [`order_key`]: no combining mark after NFKD
+/// decomposition, and the letters with no decomposition changed. The Library
+/// match also uses this fold (musicindex ADR 0117 R-CORE-1).
+pub(crate) fn fold_marks(text: &str) -> String {
+    let mut folded = String::new();
+    for ch in sort_key(text).nfkd().filter(|ch| !is_combining_mark(*ch)) {
+        match ch {
+            'ø' => folded.push('o'),
+            'æ' => folded.push_str("ae"),
+            'œ' => folded.push_str("oe"),
+            'ß' => folded.push_str("ss"),
+            'ł' => folded.push('l'),
+            'đ' | 'ð' => folded.push('d'),
+            'þ' => folded.push_str("th"),
+            'ı' => folded.push('i'),
+            other => folded.push(other),
+        }
+    }
+    folded
 }
 
 /// The vector file of Stophammer ADR 0090, a copy of

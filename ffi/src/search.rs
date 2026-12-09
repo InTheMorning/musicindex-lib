@@ -8,6 +8,7 @@
 
 use musicindex_search::examples;
 use musicindex_search::field_list::{self, FieldListChoice, FieldListRow, Library};
+use musicindex_search::library_match::{self, LibraryItem};
 use musicindex_search::name_order;
 use musicindex_search::note::{self, SearchNote as CrateNote};
 use musicindex_search::plan::{
@@ -508,6 +509,43 @@ pub fn apply_field_row(
 #[must_use]
 pub fn example_queries(options: SearchPlanOptions) -> Vec<String> {
     examples::example_queries(options.into())
+        .into_iter()
+        .map(str::to_owned)
+        .collect()
+}
+
+/// One local Library row for [`library_match`]. The app gives the text values
+/// and an id that the crate does not read.
+#[derive(Clone, Debug, Default, PartialEq, Eq, uniffi::Record)]
+pub struct SearchLibraryItem {
+    /// The id of the row in the app.
+    pub id: String,
+    /// The title of the track or of the release.
+    pub title: String,
+    /// The artist name.
+    pub artist: String,
+    /// The release title of a track. It is empty for a release.
+    pub release_title: String,
+}
+
+/// The ids of the Library rows that match the query text, in the sequence of
+/// `items` (musicindex ADR 0117 R-CORE-1, design B item P-9). The app sorts and
+/// groups them, and it applies the fields other than `title:`, `artist:` and
+/// `release:`. The crate function `library_match::library_match` gives the
+/// rules.
+#[uniffi::export]
+#[must_use]
+pub fn library_match(text: &str, items: Vec<SearchLibraryItem>) -> Vec<String> {
+    let items: Vec<LibraryItem> = items
+        .into_iter()
+        .map(|item| LibraryItem {
+            id: item.id,
+            title: item.title,
+            artist: item.artist,
+            release_title: item.release_title,
+        })
+        .collect();
+    library_match::library_match(&SearchQuery::parse(text), &items)
         .into_iter()
         .map(str::to_owned)
         .collect()
