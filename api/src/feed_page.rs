@@ -1,0 +1,632 @@
+//! Release and public playlist pages (musicindex ADR 0125 R-VIEW-4)
+//!
+//! The model reads all feed pages before it resolves each different track in
+//! sequence. Rows appear after the first feed answer. The app sends requests
+//! and supplies the clock (musicindex ADR 0121 R-IO-1).
+//!
+//! # Examples
+//!
+//! ```
+//! use musicindex_api::{FeedPage, FeedPageEvent, FeedPageKind};
+//! let mut page = FeedPage::new("https://node.example");
+//! let effects = page.update(FeedPageEvent::Open {
+//!     kind: FeedPageKind::Release, feed_guid: "release".into(),
+//! });
+//! assert_eq!(effects.len(), 1);
+//! ```
+
+use crate::generated::{FeedDetailPage, FeedResponse, TrackDetailPage, TrackResponse};
+use crate::request::{PagedRequest, Requests, Response};
+use crate::url::{encode_into, url};
+use crate::{ListEffect, ListState, RowTarget, UNAVAILABLE_TEXT};
+use musicindex_publisher::row_text::{
+    PLAYLIST_WORD, release_credit_line, release_type_word, track_credit_line,
+};
+use musicindex_relay_client::track_display::{SupportLink, support_link};
+use std::collections::HashMap;
+
+/// A feed page that the model can open
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum FeedPageKind {
+    /// A music release.
+    Release,
+    /// A public playlist.
+    PublicPlaylist,
+}
+
+/// The kind of a browser page header
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum PageKind {
+    /// An artist page.
+    Artist,
+    /// A release page.
+    Release,
+    /// A public playlist page.
+    PublicPlaylist,
+    /// A curator page.
+    Curator,
+    /// A personal playlist page.
+    PersonalPlaylist,
+}
+impl From<FeedPageKind> for PageKind {
+    fn from(value: FeedPageKind) -> Self {
+        match value {
+            FeedPageKind::Release => Self::Release,
+            FeedPageKind::PublicPlaylist => Self::PublicPlaylist,
+        }
+    }
+}
+
+/// An action in a browser page header
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum PageAction {
+    /// Plays the page.
+    Play,
+    /// Opens the Library controls.
+    Library,
+    /// Opens the follow controls.
+    Follow,
+    /// Opens the automatic boost controls.
+    AutoBoost,
+    /// Opens the funding links.
+    SupportLinks,
+    /// Opens the other actions.
+    More,
+}
+
+/// Gives the header actions in display sequence (Rainbrook ADR 0040 item 32)
+#[must_use]
+pub fn page_actions(kind: PageKind, can_play: bool, has_funding: bool) -> Vec<PageAction> {
+    let mut actions = Vec::new();
+    let playable = matches!(
+        kind,
+        PageKind::Release | PageKind::PublicPlaylist | PageKind::PersonalPlaylist
+    );
+    if can_play && playable {
+        actions.push(PageAction::Play);
+    }
+    if kind == PageKind::Release {
+        actions.push(PageAction::Library);
+    }
+    if matches!(
+        kind,
+        PageKind::Artist | PageKind::PublicPlaylist | PageKind::Curator
+    ) {
+        actions.push(PageAction::Follow);
+    }
+    if kind == PageKind::Release {
+        actions.push(PageAction::AutoBoost);
+    }
+    if has_funding && kind != PageKind::PersonalPlaylist {
+        actions.push(PageAction::SupportLinks);
+    }
+    if playable {
+        actions.push(PageAction::More);
+    }
+    actions
+}
+
+/// A playable track of the page
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct FeedPageItem {
+    /// The feed GUID.
+    pub feed_guid: String,
+    /// The track GUID.
+    pub track_guid: String,
+    /// The track title.
+    pub title: String,
+    /// The track artist, with no fallback.
+    pub artist: Option<String>,
+    /// The row image URL.
+    pub image_url: Option<String>,
+    /// The HTTP or HTTPS enclosure URL.
+    pub audio_url: String,
+    /// The duration in seconds.
+    pub duration_secs: Option<i64>,
+}
+
+/// One feed entry in feed sequence
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct FeedPageRow {
+    /// The entry index, from zero.
+    pub id: u64,
+    /// The track or entry title.
+    pub title: String,
+    /// The resolved track credit line.
+    pub artist: Option<String>,
+    /// `true` when the artist is a fallback.
+    pub artist_is_fallback: bool,
+    /// The duration in seconds.
+    pub duration_secs: Option<i64>,
+    /// The track or entry image URL.
+    pub image_url: Option<String>,
+    /// `true` until the track request is done.
+    pub pending: bool,
+    /// The playable item, if available.
+    pub item: Option<FeedPageItem>,
+    /// The item index in the playable rows.
+    pub queue_index: Option<u64>,
+}
+
+/// The subtitle and its optional destination
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct PageSubtitle {
+    /// The subtitle text.
+    pub text: String,
+    /// `true` when the text is a fallback.
+    pub is_fallback: bool,
+    /// The publisher or curator destination.
+    pub link: Option<RowTarget>,
+}
+
+/// The values of a browser page header
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct FeedPageHeader {
+    /// The page kind.
+    pub kind: PageKind,
+    /// The feed title.
+    pub title: String,
+    /// The release type word or playlist word.
+    pub type_word: Option<String>,
+    /// The credit line or curator.
+    pub subtitle: Option<PageSubtitle>,
+    /// The feed image URL.
+    pub image_url: Option<String>,
+    /// A maximum of three valid funding links in position sequence.
+    pub funding_links: Vec<SupportLink>,
+    /// The header actions in display sequence.
+    pub actions: Vec<PageAction>,
+}
+
+/// The rows, header and request state of a feed page
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct FeedPageView {
+    /// The open page kind.
+    pub kind: Option<FeedPageKind>,
+    /// The request state.
+    pub state: ListState,
+    /// The header after the first feed answer.
+    pub header: Option<FeedPageHeader>,
+    /// The entries in feed sequence.
+    pub rows: Vec<FeedPageRow>,
+    /// `true` when one row or more has a playable item.
+    pub can_play: bool,
+}
+
+/// An input to the feed page model
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum FeedPageEvent {
+    /// Opens a page or retries its failed feed request.
+    Open {
+        kind: FeedPageKind,
+        feed_guid: String,
+    },
+    /// The HTTP response of an open request.
+    Response {
+        request: u64,
+        status: u16,
+        retry_after: Option<String>,
+        body: Vec<u8>,
+        now_ms: u64,
+    },
+    /// The request gave no HTTP response.
+    NetworkFailed { request: u64 },
+    /// The time of a wake effect came.
+    Clock { now_ms: u64 },
+    /// The page closed.
+    Closed,
+    /// The app went to the background.
+    AppPaused,
+    /// The app came back from the background.
+    AppResumed { now_ms: u64 },
+}
+
+type TrackKey = (String, String);
+#[derive(Debug)]
+struct Entry {
+    key: Option<TrackKey>,
+    title: String,
+    duration: Option<i64>,
+    image: Option<String>,
+}
+#[derive(Debug)]
+struct OpenPage {
+    kind: FeedPageKind,
+    guid: String,
+    feed: Option<FeedResponse>,
+    feed_page: PagedRequest,
+    entries: Vec<Entry>,
+    keys: Vec<TrackKey>,
+    tracks: HashMap<TrackKey, Option<TrackResponse>>,
+    track_page: PagedRequest,
+}
+impl OpenPage {
+    fn new(kind: FeedPageKind, guid: String) -> Self {
+        Self {
+            kind,
+            guid,
+            feed: None,
+            feed_page: PagedRequest::new(true),
+            entries: Vec::new(),
+            keys: Vec::new(),
+            tracks: HashMap::new(),
+            track_page: PagedRequest::new(false),
+        }
+    }
+    fn active(&self) -> &PagedRequest {
+        if self.feed_done() {
+            &self.track_page
+        } else {
+            &self.feed_page
+        }
+    }
+    fn feed_done(&self) -> bool {
+        self.feed.is_some() && self.feed_page.idle()
+    }
+    fn waiting(&self) -> bool {
+        self.feed_page.waiting() || self.track_page.waiting()
+    }
+    fn send(&mut self, base: &str, requests: &mut Requests, effects: &mut Vec<ListEffect>) {
+        if self.feed_done() {
+            if let Some((feed, track)) = self.keys.get(self.tracks.len()) {
+                let path = track_path(feed, track);
+                requests.send(&mut self.track_page, |_| url(base, &path, &[]), effects);
+            }
+        } else {
+            let path = feed_path(&self.guid);
+            requests.send(
+                &mut self.feed_page,
+                |cursor| {
+                    let mut pairs = vec![("include", "tracks,remote_items,source_links".into())];
+                    if let Some(cursor) = cursor {
+                        pairs.push(("cursor", cursor.into()));
+                    }
+                    url(base, &path, &pairs)
+                },
+                effects,
+            );
+        }
+    }
+    fn append(&mut self, feed: &mut FeedResponse) {
+        match self.kind {
+            FeedPageKind::Release => {
+                for track in feed.tracks.take().unwrap_or_default() {
+                    self.entries.push(Entry {
+                        key: Some((feed.feed_guid.clone(), track.track_guid)),
+                        title: track.title,
+                        duration: track.duration_secs,
+                        image: track.track_image_url.or(track.image_url),
+                    });
+                }
+            }
+            FeedPageKind::PublicPlaylist => {
+                for track in feed.remote_items.take().unwrap_or_default() {
+                    self.entries.push(Entry {
+                        key: track
+                            .remote_track_guid
+                            .map(|guid| (track.remote_feed_guid, guid)),
+                        title: track.remote_track_title.unwrap_or_default(),
+                        duration: track.remote_track_duration_secs,
+                        image: track.remote_track_image_url,
+                    });
+                }
+            }
+        }
+    }
+    fn response(
+        &mut self,
+        requests: &mut Requests,
+        response: Response<'_>,
+        effects: &mut Vec<ListEffect>,
+    ) {
+        if self.feed_done() {
+            let track = requests
+                .response::<TrackDetailPage>(
+                    &mut self.track_page,
+                    response,
+                    UNAVAILABLE_TEXT,
+                    effects,
+                )
+                .and_then(|tracks| tracks.into_iter().next());
+            if !matches!(requests.state(&self.track_page), ListState::Paused { .. }) {
+                self.finish_track(track);
+            }
+            return;
+        }
+        if let Some(feeds) = requests.response::<FeedDetailPage>(
+            &mut self.feed_page,
+            response,
+            UNAVAILABLE_TEXT,
+            effects,
+        ) {
+            for mut feed in feeds {
+                self.append(&mut feed);
+                if self.feed.is_none() {
+                    self.feed = Some(feed);
+                }
+            }
+            if self.feed_page.has_next_page() {
+                self.feed_page.load_more();
+            } else {
+                let mut seen = std::collections::HashSet::new();
+                self.keys = self
+                    .entries
+                    .iter()
+                    .filter_map(|entry| entry.key.as_ref())
+                    .filter(|key| seen.insert((*key).clone()))
+                    .cloned()
+                    .collect();
+                self.track_page = PagedRequest::new(!self.keys.is_empty());
+            }
+        }
+    }
+
+    fn finish_track(&mut self, track: Option<TrackResponse>) {
+        if let Some(key) = self.keys.get(self.tracks.len()) {
+            self.tracks.insert(key.clone(), track);
+        }
+        self.track_page = PagedRequest::new(self.tracks.len() < self.keys.len());
+    }
+    fn rows(&self) -> Vec<FeedPageRow> {
+        let mut queue_index = 0;
+        self.entries
+            .iter()
+            .enumerate()
+            .map(|(id, entry)| {
+                let answer = entry.key.as_ref().and_then(|key| self.tracks.get(key));
+                let track = answer.and_then(Option::as_ref);
+                let credit = track.and_then(|track| {
+                    track_credit_line(Some("music"), track.track_artist.as_deref())
+                });
+                let artist_is_fallback = credit.as_ref().is_some_and(|line| line.fallback);
+                let artist = credit.map(|line| line.text);
+                let title = track.map_or_else(|| entry.title.clone(), |track| track.title.clone());
+                let duration_secs = track.map_or(entry.duration, |track| track.duration_secs);
+                let image_url = track.map_or_else(
+                    || entry.image.clone(),
+                    |track| {
+                        track
+                            .track_image_url
+                            .clone()
+                            .or_else(|| track.image_url.clone())
+                            .or_else(|| track.feed_image_url.clone())
+                    },
+                );
+                let item = track.and_then(|track| {
+                    let audio_url = track.enclosure_url.as_ref()?;
+                    let parsed = ::url::Url::parse(audio_url).ok()?;
+                    if !matches!(parsed.scheme(), "http" | "https") {
+                        return None;
+                    }
+                    Some(FeedPageItem {
+                        feed_guid: track.feed_guid.clone(),
+                        track_guid: track.track_guid.clone(),
+                        title: title.clone(),
+                        artist: artist.clone().filter(|_| !artist_is_fallback),
+                        image_url: image_url.clone(),
+                        audio_url: audio_url.clone(),
+                        duration_secs,
+                    })
+                });
+                let index = item.as_ref().map(|_| {
+                    let index = queue_index;
+                    queue_index += 1;
+                    index
+                });
+                FeedPageRow {
+                    id: id as u64,
+                    title,
+                    artist,
+                    artist_is_fallback,
+                    duration_secs,
+                    image_url,
+                    pending: entry.key.is_some() && answer.is_none(),
+                    item,
+                    queue_index: index,
+                }
+            })
+            .collect()
+    }
+    fn header(&self, can_play: bool) -> Option<FeedPageHeader> {
+        let feed = self.feed.as_ref()?;
+        let kind = PageKind::from(self.kind);
+        let subtitle = match self.kind {
+            FeedPageKind::Release => release_credit_line(
+                Some("music"),
+                feed.release_artist.as_deref(),
+                feed.release_artist_source.as_deref(),
+            )
+            .map(|line| PageSubtitle {
+                text: line.text.clone(),
+                is_fallback: line.fallback,
+                link: feed
+                    .publisher_feed_guid
+                    .as_ref()
+                    .filter(|_| !line.fallback)
+                    .map(|guid| RowTarget::ArtistPublisher {
+                        feed_guid: guid.clone(),
+                        name: line.text,
+                    }),
+            }),
+            FeedPageKind::PublicPlaylist => feed
+                .publisher_feed_title
+                .as_ref()
+                .or(feed.publisher_text.as_ref())
+                .filter(|text| !text.is_empty())
+                .map(|text| PageSubtitle {
+                    text: text.clone(),
+                    is_fallback: false,
+                    link: feed
+                        .publisher_feed_guid
+                        .as_ref()
+                        .map(|guid| RowTarget::Curator {
+                            feed_guid: guid.clone(),
+                            name: text.clone(),
+                        }),
+                }),
+        };
+        let mut links: Vec<_> = feed
+            .source_links
+            .iter()
+            .flatten()
+            .filter(|link| link.link_type == "funding")
+            .collect();
+        links.sort_by_key(|link| link.position);
+        let funding_links: Vec<_> = links
+            .into_iter()
+            .filter_map(|link| support_link(link.url.as_deref()?, link.label.as_deref()))
+            .take(3)
+            .collect();
+        Some(FeedPageHeader {
+            kind,
+            title: feed.title.clone(),
+            type_word: match self.kind {
+                FeedPageKind::Release => release_type_word(
+                    Some("music"),
+                    feed.release_kind.as_deref(),
+                    Some(i64::try_from(self.entries.len()).unwrap_or(i64::MAX)),
+                )
+                .map(str::to_owned),
+                FeedPageKind::PublicPlaylist => Some(PLAYLIST_WORD.into()),
+            },
+            subtitle,
+            image_url: feed.image_url.clone(),
+            actions: page_actions(kind, can_play, !funding_links.is_empty()),
+            funding_links,
+        })
+    }
+}
+fn feed_path(guid: &str) -> String {
+    let mut path = String::from("/v1/feeds/");
+    encode_into(&mut path, guid);
+    path
+}
+fn track_path(feed: &str, track: &str) -> String {
+    let mut path = feed_path(feed);
+    path.push_str("/tracks/");
+    encode_into(&mut path, track);
+    path
+}
+
+/// One feed page with its own request state
+#[derive(Debug)]
+pub struct FeedPage {
+    base_url: String,
+    open: Option<OpenPage>,
+    requests: Requests,
+}
+impl FeedPage {
+    /// Makes a model with no open page
+    #[must_use]
+    pub fn new(base_url: &str) -> Self {
+        Self {
+            base_url: base_url.into(),
+            open: None,
+            requests: Requests::default(),
+        }
+    }
+    /// Applies one event and gives the effects for the app
+    pub fn update(&mut self, event: FeedPageEvent) -> Vec<ListEffect> {
+        let mut effects = Vec::new();
+        match event {
+            FeedPageEvent::Open { kind, feed_guid } => {
+                if let Some(open) = self
+                    .open
+                    .as_mut()
+                    .filter(|open| open.kind == kind && open.guid == feed_guid)
+                {
+                    open.feed_page.retry();
+                } else {
+                    self.open = Some(OpenPage::new(kind, feed_guid));
+                }
+                self.requests.wake(self.waiting(), &mut effects);
+            }
+            FeedPageEvent::Response {
+                request,
+                status,
+                retry_after,
+                body,
+                now_ms,
+            } => {
+                let Some(open) = self
+                    .open
+                    .as_mut()
+                    .filter(|open| open.active().sending(request))
+                else {
+                    return effects;
+                };
+                open.response(
+                    &mut self.requests,
+                    Response {
+                        status,
+                        retry_after: retry_after.as_deref(),
+                        body: &body,
+                        now_ms,
+                    },
+                    &mut effects,
+                );
+            }
+            FeedPageEvent::NetworkFailed { request } => {
+                let Some(open) = self
+                    .open
+                    .as_mut()
+                    .filter(|open| open.active().sending(request))
+                else {
+                    return effects;
+                };
+                if open.feed_done() {
+                    open.finish_track(None);
+                } else {
+                    open.feed_page.fail(UNAVAILABLE_TEXT);
+                }
+            }
+            FeedPageEvent::Clock { now_ms } => {
+                self.requests.clock(now_ms, self.waiting(), &mut effects);
+            }
+            FeedPageEvent::Closed => {
+                self.open = None;
+                return effects;
+            }
+            FeedPageEvent::AppPaused => {
+                self.requests.pause_app();
+                return effects;
+            }
+            FeedPageEvent::AppResumed { now_ms } => {
+                self.requests.resume(now_ms, self.waiting(), &mut effects);
+            }
+        }
+        if let Some(open) = &mut self.open {
+            open.send(&self.base_url, &mut self.requests, &mut effects);
+        }
+        effects
+    }
+    fn waiting(&self) -> bool {
+        self.open.as_ref().is_some_and(OpenPage::waiting)
+    }
+    /// Gives the header, rows and request state
+    #[must_use]
+    pub fn view(&self) -> FeedPageView {
+        let Some(open) = &self.open else {
+            return FeedPageView {
+                kind: None,
+                state: ListState::Idle,
+                header: None,
+                rows: Vec::new(),
+                can_play: false,
+            };
+        };
+        let rows = open.rows();
+        let can_play = rows.iter().any(|row| row.item.is_some());
+        FeedPageView {
+            kind: Some(open.kind),
+            state: self.requests.state(if open.feed_done() {
+                &open.track_page
+            } else {
+                &open.feed_page
+            }),
+            header: open.header(can_play),
+            rows,
+            can_play,
+        }
+    }
+}

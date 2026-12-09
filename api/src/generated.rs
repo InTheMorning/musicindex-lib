@@ -413,6 +413,13 @@ Null for a row from before ADR 0058 §1e. ADR 0058 §1e, task 008.*/
     >,
     pub url: ::std::string::String,
 }
+///`FeedDetailPage`
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+pub struct FeedDetailPage {
+    pub data: FeedResponse,
+    pub meta: ResponseMeta,
+    pub pagination: Pagination,
+}
 /**One entry of the channel podroll, with the summary of the named feed
 (ADR 0107 §4, ADR 0059 §1).*/
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
@@ -1835,6 +1842,13 @@ pub struct SourceReleaseClaimResponse {
     pub observed_at: i64,
     pub position: i64,
     pub source: ::std::string::String,
+}
+///`TrackDetailPage`
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+pub struct TrackDetailPage {
+    pub data: TrackResponse,
+    pub meta: ResponseMeta,
+    pub pagination: Pagination,
 }
 ///`TrackRemoteItemResponse`
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]

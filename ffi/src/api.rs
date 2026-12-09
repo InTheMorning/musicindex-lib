@@ -1181,3 +1181,340 @@ pub fn list_filter_params(
             .collect(),
     }
 }
+
+/// The binding type for `musicindex_api::FeedPageKind`
+#[derive(Clone, Copy, Debug, Eq, PartialEq, uniffi::Enum)]
+pub enum FeedPageKind {
+    /// A music release.
+    Release,
+    /// A public playlist.
+    PublicPlaylist,
+}
+impl From<api::FeedPageKind> for FeedPageKind {
+    fn from(value: api::FeedPageKind) -> Self {
+        match value {
+            api::FeedPageKind::Release => Self::Release,
+            api::FeedPageKind::PublicPlaylist => Self::PublicPlaylist,
+        }
+    }
+}
+impl From<FeedPageKind> for api::FeedPageKind {
+    fn from(value: FeedPageKind) -> Self {
+        match value {
+            FeedPageKind::Release => Self::Release,
+            FeedPageKind::PublicPlaylist => Self::PublicPlaylist,
+        }
+    }
+}
+/// The binding type for `musicindex_api::PageKind`
+#[derive(Clone, Copy, Debug, Eq, PartialEq, uniffi::Enum)]
+pub enum PageKind {
+    /// An artist page.
+    Artist,
+    /// A release page.
+    Release,
+    /// A public playlist page.
+    PublicPlaylist,
+    /// A curator page.
+    Curator,
+    /// A personal playlist page.
+    PersonalPlaylist,
+}
+impl From<api::PageKind> for PageKind {
+    fn from(value: api::PageKind) -> Self {
+        match value {
+            api::PageKind::Artist => Self::Artist,
+            api::PageKind::Release => Self::Release,
+            api::PageKind::PublicPlaylist => Self::PublicPlaylist,
+            api::PageKind::Curator => Self::Curator,
+            api::PageKind::PersonalPlaylist => Self::PersonalPlaylist,
+        }
+    }
+}
+impl From<PageKind> for api::PageKind {
+    fn from(value: PageKind) -> Self {
+        match value {
+            PageKind::Artist => Self::Artist,
+            PageKind::Release => Self::Release,
+            PageKind::PublicPlaylist => Self::PublicPlaylist,
+            PageKind::Curator => Self::Curator,
+            PageKind::PersonalPlaylist => Self::PersonalPlaylist,
+        }
+    }
+}
+/// The binding type for `musicindex_api::PageAction`
+#[derive(Clone, Copy, Debug, Eq, PartialEq, uniffi::Enum)]
+pub enum PageAction {
+    /// Plays the page.
+    Play,
+    /// Opens the Library controls.
+    Library,
+    /// Opens the follow controls.
+    Follow,
+    /// Opens the automatic boost controls.
+    AutoBoost,
+    /// Opens the funding links.
+    SupportLinks,
+    /// Opens the other actions.
+    More,
+}
+impl From<api::PageAction> for PageAction {
+    fn from(value: api::PageAction) -> Self {
+        match value {
+            api::PageAction::Play => Self::Play,
+            api::PageAction::Library => Self::Library,
+            api::PageAction::Follow => Self::Follow,
+            api::PageAction::AutoBoost => Self::AutoBoost,
+            api::PageAction::SupportLinks => Self::SupportLinks,
+            api::PageAction::More => Self::More,
+        }
+    }
+}
+impl From<PageAction> for api::PageAction {
+    fn from(value: PageAction) -> Self {
+        match value {
+            PageAction::Play => Self::Play,
+            PageAction::Library => Self::Library,
+            PageAction::Follow => Self::Follow,
+            PageAction::AutoBoost => Self::AutoBoost,
+            PageAction::SupportLinks => Self::SupportLinks,
+            PageAction::More => Self::More,
+        }
+    }
+}
+/// The binding type for `musicindex_api::FeedPageItem`
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+pub struct FeedPageItem {
+    /// The feed GUID.
+    pub feed_guid: String,
+    /// The track GUID.
+    pub track_guid: String,
+    /// The track title.
+    pub title: String,
+    /// The track artist, with no fallback.
+    pub artist: Option<String>,
+    /// The row image URL.
+    pub image_url: Option<String>,
+    /// The HTTP or HTTPS enclosure URL.
+    pub audio_url: String,
+    /// The duration in seconds.
+    pub duration_secs: Option<i64>,
+}
+impl From<api::FeedPageItem> for FeedPageItem {
+    fn from(value: api::FeedPageItem) -> Self {
+        Self {
+            feed_guid: value.feed_guid,
+            track_guid: value.track_guid,
+            title: value.title,
+            artist: value.artist,
+            image_url: value.image_url,
+            audio_url: value.audio_url,
+            duration_secs: value.duration_secs,
+        }
+    }
+}
+/// The binding type for `musicindex_api::FeedPageRow`
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+pub struct FeedPageRow {
+    /// The entry index, from zero.
+    pub id: u64,
+    /// The track or entry title.
+    pub title: String,
+    /// The resolved track credit line.
+    pub artist: Option<String>,
+    /// `true` when the artist is a fallback.
+    pub artist_is_fallback: bool,
+    /// The duration in seconds.
+    pub duration_secs: Option<i64>,
+    /// The track or entry image URL.
+    pub image_url: Option<String>,
+    /// `true` until the track request is done.
+    pub pending: bool,
+    /// The playable item, if available.
+    pub item: Option<FeedPageItem>,
+    /// The item index in the playable rows.
+    pub queue_index: Option<u64>,
+}
+impl From<api::FeedPageRow> for FeedPageRow {
+    fn from(value: api::FeedPageRow) -> Self {
+        Self {
+            id: value.id,
+            title: value.title,
+            artist: value.artist,
+            artist_is_fallback: value.artist_is_fallback,
+            duration_secs: value.duration_secs,
+            image_url: value.image_url,
+            pending: value.pending,
+            item: value.item.map(Into::into),
+            queue_index: value.queue_index,
+        }
+    }
+}
+/// The binding type for `musicindex_api::PageSubtitle`
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+pub struct PageSubtitle {
+    /// The subtitle text.
+    pub text: String,
+    /// `true` when the text is a fallback.
+    pub is_fallback: bool,
+    /// The publisher or curator destination.
+    pub link: Option<SearchListRowTarget>,
+}
+impl From<api::PageSubtitle> for PageSubtitle {
+    fn from(value: api::PageSubtitle) -> Self {
+        Self {
+            text: value.text,
+            is_fallback: value.is_fallback,
+            link: value.link.map(Into::into),
+        }
+    }
+}
+/// The binding type for `musicindex_api::FeedPageHeader`
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct FeedPageHeader {
+    /// The page kind.
+    pub kind: PageKind,
+    /// The feed title.
+    pub title: String,
+    /// The release type word or playlist word.
+    pub type_word: Option<String>,
+    /// The credit line or curator.
+    pub subtitle: Option<PageSubtitle>,
+    /// The feed image URL.
+    pub image_url: Option<String>,
+    /// A maximum of three valid funding links in position sequence.
+    pub funding_links: Vec<crate::relay::RelaySupportLink>,
+    /// The header actions in display sequence.
+    pub actions: Vec<PageAction>,
+}
+impl From<api::FeedPageHeader> for FeedPageHeader {
+    fn from(value: api::FeedPageHeader) -> Self {
+        Self {
+            kind: value.kind.into(),
+            title: value.title,
+            type_word: value.type_word,
+            subtitle: value.subtitle.map(Into::into),
+            image_url: value.image_url,
+            funding_links: value.funding_links.into_iter().map(Into::into).collect(),
+            actions: value.actions.into_iter().map(Into::into).collect(),
+        }
+    }
+}
+/// The binding type for `musicindex_api::FeedPageView`
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct FeedPageView {
+    /// The open page kind.
+    pub kind: Option<FeedPageKind>,
+    /// The request state.
+    pub state: ListState,
+    /// The header after the first feed answer.
+    pub header: Option<FeedPageHeader>,
+    /// The entries in feed sequence.
+    pub rows: Vec<FeedPageRow>,
+    /// `true` when one row or more has a playable item.
+    pub can_play: bool,
+}
+impl From<api::FeedPageView> for FeedPageView {
+    fn from(value: api::FeedPageView) -> Self {
+        Self {
+            kind: value.kind.map(Into::into),
+            state: value.state.into(),
+            header: value.header.map(Into::into),
+            rows: value.rows.into_iter().map(Into::into).collect(),
+            can_play: value.can_play,
+        }
+    }
+}
+/// An event for the feed page binding
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Enum)]
+pub enum FeedPageEvent {
+    /// Opens a page or retries its failed feed request.
+    Open {
+        kind: FeedPageKind,
+        feed_guid: String,
+    },
+    /// The HTTP response of an open request.
+    Response {
+        request: u64,
+        status: u16,
+        retry_after: Option<String>,
+        body: Vec<u8>,
+        now_ms: u64,
+    },
+    /// The request gave no HTTP response.
+    NetworkFailed { request: u64 },
+    /// The time of a wake effect came.
+    Clock { now_ms: u64 },
+    /// The page closed.
+    Closed,
+    /// The app went to the background.
+    AppPaused,
+    /// The app came back from the background.
+    AppResumed { now_ms: u64 },
+}
+impl From<FeedPageEvent> for api::FeedPageEvent {
+    fn from(event: FeedPageEvent) -> Self {
+        match event {
+            FeedPageEvent::Open { kind, feed_guid } => Self::Open {
+                kind: kind.into(),
+                feed_guid,
+            },
+            FeedPageEvent::Response {
+                request,
+                status,
+                retry_after,
+                body,
+                now_ms,
+            } => Self::Response {
+                request,
+                status,
+                retry_after,
+                body,
+                now_ms,
+            },
+            FeedPageEvent::NetworkFailed { request } => Self::NetworkFailed { request },
+            FeedPageEvent::Clock { now_ms } => Self::Clock { now_ms },
+            FeedPageEvent::Closed => Self::Closed,
+            FeedPageEvent::AppPaused => Self::AppPaused,
+            FeedPageEvent::AppResumed { now_ms } => Self::AppResumed { now_ms },
+        }
+    }
+}
+/// The binding of the feed page model
+#[derive(Debug, uniffi::Object)]
+pub struct FeedPage {
+    page: Mutex<api::FeedPage>,
+}
+#[uniffi::export]
+impl FeedPage {
+    /// Makes a model with no open page
+    #[uniffi::constructor]
+    #[must_use]
+    pub fn new(base_url: &str) -> Self {
+        Self {
+            page: Mutex::new(api::FeedPage::new(base_url)),
+        }
+    }
+    /// Applies one event and gives the effects for the app
+    pub fn update(&self, event: FeedPageEvent) -> Vec<ListEffect> {
+        crate::lock(&self.page)
+            .update(event.into())
+            .into_iter()
+            .map(Into::into)
+            .collect()
+    }
+    /// Gives the header, rows and request state
+    #[must_use]
+    pub fn view(&self) -> FeedPageView {
+        crate::lock(&self.page).view().into()
+    }
+}
+/// Gives the header actions in display sequence
+#[uniffi::export]
+#[must_use]
+pub fn page_actions(kind: PageKind, can_play: bool, has_funding: bool) -> Vec<PageAction> {
+    api::page_actions(kind.into(), can_play, has_funding)
+        .into_iter()
+        .map(Into::into)
+        .collect()
+}

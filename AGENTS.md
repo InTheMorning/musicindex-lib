@@ -380,6 +380,13 @@ network call, no clock and no timer (musicindex ADR 0121 R-IO-1). The case file 
 `api/cases/search-list-cases.json`. The choices of the crate are in
 [api task 001](docs/tasks/api-task-001.md) and [api task 002](docs/tasks/api-task-002.md). No app uses the crate at this time.
 
+`FeedPage` holds one release page or one public playlist page (musicindex ADR 0125 R-VIEW-4). It reads
+the feed and all its pages, then each track that the feed names, one request at a time. Its view gives
+the rows with their playable items, the header and `can_play`. `page_actions` gives the header actions of
+each page kind (Rainbrook ADR 0040 item 32). The case files are `api/cases/feed-page-cases.json` and
+`api/cases/page-actions-cases.json` ([api task 006](docs/tasks/api-task-006.md)). The binding
+exports the two. No app uses them at this time.
+
 The response types in `api/src/generated.rs` come from the stophammer OpenAPI document. The copy
 of the document is `api/openapi/openapi.json`, and the first line of `generated.rs` names its
 revision. `api-codegen/` holds the tool crate `musicindex-api-codegen`, which writes the file with
@@ -388,7 +395,7 @@ test `api-codegen/tests/generated_is_current.rs` fails when the file is not curr
 runs the tool.
 
 `musicindex-ffi` exports the search list in `ffi/src/api.rs` for Rainbrook and the Android client
-app. `SearchList` is an object with the methods `update` and `view`. `musicindex-wasm` does not
+app. `SearchList` and `FeedPage` are objects with the methods `update` and `view`. `musicindex-wasm` does not
 export the subject.
 
 The iOS and Android targets build `musicindex-ffi` as a static library with `cargo rustc

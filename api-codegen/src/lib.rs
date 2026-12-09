@@ -24,8 +24,10 @@ pub const GENERATED_PATH: &str = "api/src/generated.rs";
 
 /// The operations with an inline `200` schema that the crate uses, and the name
 /// of each generated type.
-pub const INLINE_RESPONSES: [(&str, &str); 4] = [
+pub const INLINE_RESPONSES: [(&str, &str); 6] = [
     ("/v1/search", "SearchPage"),
+    ("/v1/feeds/{guid}", "FeedDetailPage"),
+    ("/v1/feeds/{guid}/tracks/{track_guid}", "TrackDetailPage"),
     ("/v1/feeds/recent", "RecentFeedsPage"),
     ("/v1/artist-names", "ArtistNamesPage"),
     ("/v1/live-items", "LiveItemsPage"),

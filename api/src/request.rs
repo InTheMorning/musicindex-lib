@@ -93,6 +93,9 @@ impl PagedRequest {
             next_cursor: None,
         }
     }
+    pub(crate) fn idle(&self) -> bool {
+        matches!(self.load, Load::Idle)
+    }
     pub(crate) fn waiting(&self) -> bool {
         matches!(self.load, Load::Waiting { .. })
     }
@@ -261,4 +264,17 @@ pub(crate) struct Response<'a> {
     pub(crate) retry_after: Option<&'a str>,
     pub(crate) body: &'a [u8],
     pub(crate) now_ms: u64,
+}
+
+impl Page for crate::generated::FeedDetailPage {
+    type Row = crate::generated::FeedResponse;
+    fn into_parts(self) -> (Vec<Self::Row>, Pagination) {
+        (vec![self.data], self.pagination)
+    }
+}
+impl Page for crate::generated::TrackDetailPage {
+    type Row = crate::generated::TrackResponse;
+    fn into_parts(self) -> (Vec<Self::Row>, Pagination) {
+        (vec![self.data], self.pagination)
+    }
 }

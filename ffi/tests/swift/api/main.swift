@@ -124,7 +124,7 @@ func expectedView(_ step: Object) -> Object {
             "sort": step["sort"] ?? "relevance"]
 }
 
-precondition(CommandLine.arguments.count == 7, "Give the six API case files.")
+precondition(CommandLine.arguments.count == 9, "Give the eight API case files.")
 var differences: [String] = []
 let data = try Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1]))
 let file = try JSONSerialization.jsonObject(with: data) as! Object
@@ -240,6 +240,7 @@ func namesView(_ view: ArtistNamesView) -> Object {
     ] as Object }, "state": state(view.state)]
 }
 for path in CommandLine.arguments.dropFirst(2).dropLast() {
+    if path.contains("page-actions") { try runPageActions(path); continue }
     let file = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: path))) as! Object
     let base = text(file, "base_url")
     let cases = file["cases"] as! [Object]
@@ -248,11 +249,15 @@ for path in CommandLine.arguments.dropFirst(2).dropLast() {
         let recent = RecentFeedsList(baseUrl: base)
         let names = ArtistNamesList(baseUrl: base)
         let live = LiveTabList(baseUrl: base)
+        let feed = FeedPage(baseUrl: base)
         for (index, step) in (c["steps"] as! [Object]).enumerated() {
             let event = step["event"] as! Object
             let actual: Object
             let effects: [Object]
-            if path.contains("node-options") {
+            if path.contains("feed-page") {
+                effects = feed.update(event: feedEvent(event)).map(effect)
+                actual = feedView(feed.view())
+            } else if path.contains("node-options") {
                 effects = []
                 actual = nodeView(nodeOptions(status: UInt16(number(event, "status")), body: body(event)), base)
             } else if path.contains("recent-feeds") {
@@ -411,3 +416,82 @@ for item in filterFile["list_cases"] as! [Object] {
     }
 }
 print("Swift binding: list-filter-cases.json passes.")
+
+
+func pageKind(_ name: String) -> PageKind {
+    switch name {
+    case "artist": return .artist
+    case "release": return .release
+    case "public_playlist": return .publicPlaylist
+    case "curator": return .curator
+    case "personal_playlist": return .personalPlaylist
+    default: fatalError("unknown page kind")
+    }
+}
+func pageKindText(_ kind: PageKind) -> String {
+    switch kind {
+    case .artist: return "artist"
+    case .release: return "release"
+    case .publicPlaylist: return "public_playlist"
+    case .curator: return "curator"
+    case .personalPlaylist: return "personal_playlist"
+    }
+}
+func actionText(_ action: PageAction) -> String {
+    switch action {
+    case .play: return "play"
+    case .library: return "library"
+    case .follow: return "follow"
+    case .autoBoost: return "auto_boost"
+    case .supportLinks: return "support_links"
+    case .more: return "more"
+    }
+}
+func runPageActions(_ path: String) throws {
+    let file = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: path))) as! Object
+    let cases = file["cases"] as! [Object]
+    for c in cases {
+        for key in ["owner", "source"] { precondition(!text(c, key).isEmpty) }
+        let actual = pageActions(kind: pageKind(text(c, "kind")), canPlay: flag(c, "can_play"), hasFunding: flag(c, "has_funding")).map(actionText)
+        precondition(equal(actual, c["actions"]!), "page actions: \(c)")
+    }
+    print("Swift binding: \(cases.count) page action cases pass.")
+}
+func feedEvent(_ value: Object) -> FeedPageEvent {
+    switch text(value, "type") {
+    case "open": return .open(kind: text(value, "kind") == "release" ? .release : .publicPlaylist, feedGuid: text(value, "feed_guid"))
+    case "response": return .response(request: number(value, "request"), status: UInt16(number(value, "status")),
+        retryAfter: value["retry_after"] as? String, body: body(value), nowMs: number(value, "now_ms"))
+    case "network_failed": return .networkFailed(request: number(value, "request"))
+    case "clock": return .clock(nowMs: number(value, "now_ms"))
+    case "app_resumed": return .appResumed(nowMs: number(value, "now_ms"))
+    case "app_paused": return .appPaused
+    case "closed": return .closed
+    default: fatalError("unknown feed event")
+    }
+}
+func feedTarget(_ value: SearchListRowTarget) -> Object {
+    switch value {
+    case .artistPublisher(let feedGuid, let name): return ["kind":"artist_publisher", "feed_guid":feedGuid, "name":name]
+    case .curator(let feedGuid, let name): return ["kind":"curator", "feed_guid":feedGuid, "name":name]
+    default: fatalError("unexpected feed target")
+    }
+}
+func feedView(_ view: FeedPageView) -> Object {
+    let header: Any = view.header.map { h -> Object in [
+        "kind":pageKindText(h.kind), "title":h.title, "type_word":nullable(h.typeWord), "image_url":nullable(h.imageUrl),
+        "subtitle":h.subtitle.map { s -> Object in ["text":s.text, "is_fallback":s.isFallback, "link":s.link.map(feedTarget) ?? null] } ?? null,
+        "funding_links":h.fundingLinks.map { ["url":$0.url, "label":nullable($0.label), "shown_text":$0.shownText] as Object },
+        "actions":h.actions.map(actionText),
+    ] } ?? null
+    let rows: [Object] = view.rows.map { r in [
+        "id":Int64(r.id), "title":r.title, "artist":nullable(r.artist), "artist_is_fallback":r.artistIsFallback,
+        "duration_secs":nullable(r.durationSecs), "image_url":nullable(r.imageUrl), "pending":r.pending,
+        "queue_index":nullable(r.queueIndex.map(Int64.init)), "item":r.item.map { i -> Object in [
+            "feed_guid":i.feedGuid, "track_guid":i.trackGuid, "title":i.title, "artist":nullable(i.artist),
+            "duration_secs":nullable(i.durationSecs), "image_url":nullable(i.imageUrl), "audio_url":i.audioUrl,
+        ] } ?? null,
+    ] }
+    return ["kind":nullable(view.kind.map { $0 == .release ? "release" : "public_playlist" }),
+        "state":state(view.state), "header":header, "rows":rows, "can_play":view.canPlay]
+}

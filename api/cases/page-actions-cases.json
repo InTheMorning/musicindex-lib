@@ -1,0 +1,250 @@
+{
+  "cases": [
+    {
+      "name": "artist-play-False-funding-False",
+      "owner": "Rainbrook ADR 0040 item 32",
+      "source": "Rainbrook/Core/PageHeader.swift",
+      "kind": "artist",
+      "can_play": false,
+      "has_funding": false,
+      "actions": [
+        "follow"
+      ]
+    },
+    {
+      "name": "artist-play-False-funding-True",
+      "owner": "Rainbrook ADR 0040 item 32",
+      "source": "Rainbrook/Core/PageHeader.swift",
+      "kind": "artist",
+      "can_play": false,
+      "has_funding": true,
+      "actions": [
+        "follow",
+        "support_links"
+      ]
+    },
+    {
+      "name": "artist-play-True-funding-False",
+      "owner": "Rainbrook ADR 0040 item 32",
+      "source": "Rainbrook/Core/PageHeader.swift",
+      "kind": "artist",
+      "can_play": true,
+      "has_funding": false,
+      "actions": [
+        "follow"
+      ]
+    },
+    {
+      "name": "artist-play-True-funding-True",
+      "owner": "Rainbrook ADR 0040 item 32",
+      "source": "Rainbrook/Core/PageHeader.swift",
+      "kind": "artist",
+      "can_play": true,
+      "has_funding": true,
+      "actions": [
+        "follow",
+        "support_links"
+      ]
+    },
+    {
+      "name": "release-play-False-funding-False",
+      "owner": "Rainbrook ADR 0040 item 32",
+      "source": "Rainbrook/Core/PageHeader.swift",
+      "kind": "release",
+      "can_play": false,
+      "has_funding": false,
+      "actions": [
+        "library",
+        "auto_boost",
+        "more"
+      ]
+    },
+    {
+      "name": "release-play-False-funding-True",
+      "owner": "Rainbrook ADR 0040 item 32",
+      "source": "Rainbrook/Core/PageHeader.swift",
+      "kind": "release",
+      "can_play": false,
+      "has_funding": true,
+      "actions": [
+        "library",
+        "auto_boost",
+        "support_links",
+        "more"
+      ]
+    },
+    {
+      "name": "release-play-True-funding-False",
+      "owner": "Rainbrook ADR 0040 item 32",
+      "source": "Rainbrook/Core/PageHeader.swift",
+      "kind": "release",
+      "can_play": true,
+      "has_funding": false,
+      "actions": [
+        "play",
+        "library",
+        "auto_boost",
+        "more"
+      ]
+    },
+    {
+      "name": "release-play-True-funding-True",
+      "owner": "Rainbrook ADR 0040 item 32",
+      "source": "Rainbrook/Core/PageHeader.swift",
+      "kind": "release",
+      "can_play": true,
+      "has_funding": true,
+      "actions": [
+        "play",
+        "library",
+        "auto_boost",
+        "support_links",
+        "more"
+      ]
+    },
+    {
+      "name": "public_playlist-play-False-funding-False",
+      "owner": "Rainbrook ADR 0040 item 32",
+      "source": "Rainbrook/Core/PageHeader.swift",
+      "kind": "public_playlist",
+      "can_play": false,
+      "has_funding": false,
+      "actions": [
+        "follow",
+        "more"
+      ]
+    },
+    {
+      "name": "public_playlist-play-False-funding-True",
+      "owner": "Rainbrook ADR 0040 item 32",
+      "source": "Rainbrook/Core/PageHeader.swift",
+      "kind": "public_playlist",
+      "can_play": false,
+      "has_funding": true,
+      "actions": [
+        "follow",
+        "support_links",
+        "more"
+      ]
+    },
+    {
+      "name": "public_playlist-play-True-funding-False",
+      "owner": "Rainbrook ADR 0040 item 32",
+      "source": "Rainbrook/Core/PageHeader.swift",
+      "kind": "public_playlist",
+      "can_play": true,
+      "has_funding": false,
+      "actions": [
+        "play",
+        "follow",
+        "more"
+      ]
+    },
+    {
+      "name": "public_playlist-play-True-funding-True",
+      "owner": "Rainbrook ADR 0040 item 32",
+      "source": "Rainbrook/Core/PageHeader.swift",
+      "kind": "public_playlist",
+      "can_play": true,
+      "has_funding": true,
+      "actions": [
+        "play",
+        "follow",
+        "support_links",
+        "more"
+      ]
+    },
+    {
+      "name": "curator-play-False-funding-False",
+      "owner": "Rainbrook ADR 0040 item 32",
+      "source": "Rainbrook/Core/PageHeader.swift",
+      "kind": "curator",
+      "can_play": false,
+      "has_funding": false,
+      "actions": [
+        "follow"
+      ]
+    },
+    {
+      "name": "curator-play-False-funding-True",
+      "owner": "Rainbrook ADR 0040 item 32",
+      "source": "Rainbrook/Core/PageHeader.swift",
+      "kind": "curator",
+      "can_play": false,
+      "has_funding": true,
+      "actions": [
+        "follow",
+        "support_links"
+      ]
+    },
+    {
+      "name": "curator-play-True-funding-False",
+      "owner": "Rainbrook ADR 0040 item 32",
+      "source": "Rainbrook/Core/PageHeader.swift",
+      "kind": "curator",
+      "can_play": true,
+      "has_funding": false,
+      "actions": [
+        "follow"
+      ]
+    },
+    {
+      "name": "curator-play-True-funding-True",
+      "owner": "Rainbrook ADR 0040 item 32",
+      "source": "Rainbrook/Core/PageHeader.swift",
+      "kind": "curator",
+      "can_play": true,
+      "has_funding": true,
+      "actions": [
+        "follow",
+        "support_links"
+      ]
+    },
+    {
+      "name": "personal_playlist-play-False-funding-False",
+      "owner": "Rainbrook ADR 0040 item 32",
+      "source": "Rainbrook/Core/PageHeader.swift",
+      "kind": "personal_playlist",
+      "can_play": false,
+      "has_funding": false,
+      "actions": [
+        "more"
+      ]
+    },
+    {
+      "name": "personal_playlist-play-False-funding-True",
+      "owner": "Rainbrook ADR 0040 item 32",
+      "source": "Rainbrook/Core/PageHeader.swift",
+      "kind": "personal_playlist",
+      "can_play": false,
+      "has_funding": true,
+      "actions": [
+        "more"
+      ]
+    },
+    {
+      "name": "personal_playlist-play-True-funding-False",
+      "owner": "Rainbrook ADR 0040 item 32",
+      "source": "Rainbrook/Core/PageHeader.swift",
+      "kind": "personal_playlist",
+      "can_play": true,
+      "has_funding": false,
+      "actions": [
+        "play",
+        "more"
+      ]
+    },
+    {
+      "name": "personal_playlist-play-True-funding-True",
+      "owner": "Rainbrook ADR 0040 item 32",
+      "source": "Rainbrook/Core/PageHeader.swift",
+      "kind": "personal_playlist",
+      "can_play": true,
+      "has_funding": true,
+      "actions": [
+        "play",
+        "more"
+      ]
+    }
+  ]
+}

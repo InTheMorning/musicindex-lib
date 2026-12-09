@@ -26,7 +26,7 @@ fn origin(base: &str) -> &str {
     &base[..end]
 }
 
-fn encode_into(text: &mut String, value: &str) {
+pub(crate) fn encode_into(text: &mut String, value: &str) {
     const HEX: &[u8; 16] = b"0123456789ABCDEF";
     for byte in value.bytes() {
         if byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'.' | b'_' | b'~') {

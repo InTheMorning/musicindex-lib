@@ -24,7 +24,7 @@ use crate::roles::{FEED_WORD, KnownRole, role_label};
 pub const UNKNOWN_ARTIST: &str = "Unknown artist";
 
 /// The type word of a playlist feed (musicindex ADR 0080 R-WORD-1 item 3).
-const PLAYLIST_WORD: &str = "Playlist";
+pub const PLAYLIST_WORD: &str = "Playlist";
 
 /// The type word of a track row (musicindex ADR 0122 R-CLIENT-4 item 2).
 const TRACK_WORD: &str = "Track";

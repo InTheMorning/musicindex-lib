@@ -123,7 +123,7 @@ private fun expectedView(step: JSONObject): JSONObject {
 }
 
 fun main(args: Array<String>) {
-    check(args.size == 6) { "Give the six API case files." }
+    check(args.size == 8) { "Give the eight API case files." }
     val file = JSONObject(File(args[0]).readText())
     val baseUrl = file.text("base_url")
     val cases = file.getJSONArray("cases").objects()
@@ -234,6 +234,7 @@ private fun namesView(view: ArtistNamesView) = obj(
     ) }), "state" to state(view.state),
 )
 private fun runListCases(path: String) {
+    if (path.contains("page-actions")) { runPageActions(path); return }
     val file = JSONObject(File(path).readText())
     val base = file.text("base_url")
     val cases = file.getJSONArray("cases").objects()
@@ -242,11 +243,15 @@ private fun runListCases(path: String) {
         val recent = RecentFeedsList(base)
         val names = ArtistNamesList(base)
         val live = LiveTabList(base)
+        val feed = FeedPage(base)
         for ((index, step) in c.getJSONArray("steps").objects().withIndex()) {
             val event = step.getJSONObject("event")
             val effects: JSONArray
             val actual: JSONObject
-            if (path.contains("node-options")) {
+            if (path.contains("feed-page")) {
+                effects = JSONArray(feed.update(feedEvent(event)).map { effect(it) })
+                actual = feedView(feed.view())
+            } else if (path.contains("node-options")) {
                 effects = JSONArray()
                 actual = nodeView(nodeOptions(event.getInt("status").toUShort(), body(event)), base)
             } else if (path.contains("recent-feeds")) {
@@ -416,3 +421,46 @@ private fun runFilterCases(path: String) {
     }
     println("Kotlin binding: list-filter-cases.json passes.")
 }
+
+
+private fun runPageActions(path: String) {
+    val cases = JSONObject(File(path).readText()).getJSONArray("cases").objects()
+    for (c in cases) {
+        for (key in listOf("owner", "source")) check(c.text(key).isNotEmpty())
+        val actual = pageActions(PageKind.valueOf(c.text("kind").uppercase()), c.flag("can_play"), c.flag("has_funding"))
+        check(json(JSONArray(actual.map { it.name.lowercase() })) == json(c.getJSONArray("actions"))) { "page actions: $c" }
+    }
+    println("Kotlin binding: ${cases.size} page action cases pass.")
+}
+private fun feedEvent(value: JSONObject): FeedPageEvent = when (value.text("type")) {
+    "open" -> FeedPageEvent.Open(FeedPageKind.valueOf(value.text("kind").uppercase()), value.text("feed_guid"))
+    "response" -> FeedPageEvent.Response(value.getLong("request").toULong(), value.getInt("status").toUShort(),
+        if (value.isNull("retry_after")) null else value.text("retry_after"), body(value), value.getLong("now_ms").toULong())
+    "network_failed" -> FeedPageEvent.NetworkFailed(value.getLong("request").toULong())
+    "clock" -> FeedPageEvent.Clock(value.getLong("now_ms").toULong())
+    "app_resumed" -> FeedPageEvent.AppResumed(value.getLong("now_ms").toULong())
+    "app_paused" -> FeedPageEvent.AppPaused
+    "closed" -> FeedPageEvent.Closed
+    else -> error("unknown feed event")
+}
+private fun feedTarget(value: SearchListRowTarget): JSONObject = when (value) {
+    is SearchListRowTarget.ArtistPublisher -> obj("kind" to "artist_publisher", "feed_guid" to value.feedGuid, "name" to value.name)
+    is SearchListRowTarget.Curator -> obj("kind" to "curator", "feed_guid" to value.feedGuid, "name" to value.name)
+    else -> error("unexpected feed target")
+}
+private fun feedView(view: FeedPageView): JSONObject = obj(
+    "kind" to view.kind?.name?.lowercase(), "state" to state(view.state), "can_play" to view.canPlay,
+    "header" to view.header?.let { h -> obj(
+        "kind" to h.kind.name.lowercase(), "title" to h.title, "type_word" to h.typeWord, "image_url" to h.imageUrl,
+        "subtitle" to h.subtitle?.let { s -> obj("text" to s.text, "is_fallback" to s.isFallback, "link" to s.link?.let { feedTarget(it) }) },
+        "funding_links" to JSONArray(h.fundingLinks.map { obj("url" to it.url, "label" to it.label, "shown_text" to it.shownText) }),
+        "actions" to JSONArray(h.actions.map { it.name.lowercase() }),
+    ) }, "rows" to JSONArray(view.rows.map { r -> obj(
+        "id" to r.id.toLong(), "title" to r.title, "artist" to r.artist, "artist_is_fallback" to r.artistIsFallback,
+        "duration_secs" to r.durationSecs, "image_url" to r.imageUrl, "pending" to r.pending, "queue_index" to r.queueIndex?.toLong(),
+        "item" to r.item?.let { i -> obj(
+            "feed_guid" to i.feedGuid, "track_guid" to i.trackGuid, "title" to i.title, "artist" to i.artist,
+            "duration_secs" to i.durationSecs, "image_url" to i.imageUrl, "audio_url" to i.audioUrl,
+        ) },
+    ) }),
+)
