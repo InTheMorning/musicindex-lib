@@ -36,6 +36,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "df3ca8d1551af9c10613a1d38022524dc2ea76206f87b36e9d273bbe8e3e8d05"
 dependencies = [
  "cfg-if",
+ "getrandom 0.3.4",
  "getrandom 0.4.3",
  "once_cell",
  "serde",
@@ -2830,7 +2831,7 @@ checksum = "a2eb9349b6444b326872e140eb1cf5e7c522154d69e7a0ffb0fb81c06b37543f"
 [[package]]
 name = "stophammer-parser"
 version = "0.26.0"
-source = "git+https://github.com/InTheMorning/stophammer-parser?rev=f3de2e2a08ee34f3d9264c2d3a1900bc2788751e#f3de2e2a08ee34f3d9264c2d3a1900bc2788751e"
+source = "git+https://github.com/InTheMorning/stophammer-parser?rev=af314fba95be2322ab7626c8bcd53ab4d39cc340#af314fba95be2322ab7626c8bcd53ab4d39cc340"
 dependencies = [
  "chrono",
  "regex",
@@ -2947,7 +2948,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.4.3",
+ "getrandom 0.3.4",
  "once_cell",
  "rustix",
  "windows-sys 0.61.2",
