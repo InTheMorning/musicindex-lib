@@ -19,6 +19,7 @@ use crate::generated::{FeedDetailPage, FeedResponse, TrackDetailPage, TrackRespo
 use crate::request::{PagedRequest, Requests, Response};
 use crate::url::{encode_into, url};
 use crate::{ListEffect, ListState, RowTarget, UNAVAILABLE_TEXT};
+use musicindex_publisher::release_artist::ReleasePublisherRow;
 use musicindex_publisher::row_text::{
     PLAYLIST_WORD, release_credit_line, release_type_word, track_credit_line,
 };
@@ -125,6 +126,67 @@ pub struct FeedPageItem {
     pub duration_secs: Option<i64>,
 }
 
+/// The release values for the Library
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct FeedPageRelease {
+    /// The feed GUID.
+    pub feed_guid: String,
+    /// The release title.
+    pub title: String,
+    /// The release date in Unix seconds.
+    pub release_date: Option<i64>,
+    /// The release image URL.
+    pub image_url: Option<String>,
+    /// The stated release kind.
+    pub release_kind: Option<String>,
+    /// The track entry count across all feed pages.
+    pub track_count: u64,
+    /// The header type word.
+    pub type_word: Option<String>,
+    /// The release artist, with no change.
+    pub release_artist: Option<String>,
+    /// The source of the release artist.
+    pub release_artist_source: Option<String>,
+    /// The publisher rows in answer sequence.
+    pub publishers: Vec<ReleasePublisherRow>,
+}
+
+/// The track values for the Library
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct FeedPageLibraryTrack {
+    /// The feed GUID.
+    pub feed_guid: String,
+    /// The track GUID.
+    pub track_guid: String,
+    /// The track title.
+    pub title: String,
+    /// The track artist or release artist.
+    pub artist: Option<String>,
+    /// The track image URL or release image URL.
+    pub image_url: Option<String>,
+    /// The enclosure URL.
+    pub audio_url: String,
+    /// The duration in seconds.
+    pub duration_secs: Option<i64>,
+}
+
+/// Gives the Library track with the release artist and image fallbacks
+#[must_use]
+pub fn library_track(item: &FeedPageItem, release: &FeedPageRelease) -> FeedPageLibraryTrack {
+    FeedPageLibraryTrack {
+        feed_guid: item.feed_guid.clone(),
+        track_guid: item.track_guid.clone(),
+        title: item.title.clone(),
+        artist: item
+            .artist
+            .clone()
+            .or_else(|| release.release_artist.clone()),
+        image_url: item.image_url.clone().or_else(|| release.image_url.clone()),
+        audio_url: item.audio_url.clone(),
+        duration_secs: item.duration_secs,
+    }
+}
+
 /// One feed entry in feed sequence
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct FeedPageRow {
@@ -187,6 +249,8 @@ pub struct FeedPageView {
     pub state: ListState,
     /// The header after the first feed answer.
     pub header: Option<FeedPageHeader>,
+    /// The release values after the first feed answer.
+    pub release: Option<FeedPageRelease>,
     /// The entries in feed sequence.
     pub rows: Vec<FeedPageRow>,
     /// `true` when one row or more has a playable item.
@@ -277,7 +341,11 @@ impl OpenPage {
             requests.send(
                 &mut self.feed_page,
                 |cursor| {
-                    let mut pairs = vec![("include", "tracks,remote_items,source_links".into())];
+                    let include = match self.kind {
+                        FeedPageKind::Release => "tracks,remote_items,source_links,publisher",
+                        FeedPageKind::PublicPlaylist => "tracks,remote_items,source_links",
+                    };
+                    let mut pairs = vec![("include", include.into())];
                     if let Some(cursor) = cursor {
                         pairs.push(("cursor", cursor.into()));
                     }
@@ -435,6 +503,50 @@ impl OpenPage {
             })
             .collect()
     }
+    fn type_word(&self, feed: &FeedResponse) -> Option<String> {
+        match self.kind {
+            FeedPageKind::Release => release_type_word(
+                Some("music"),
+                feed.release_kind.as_deref(),
+                Some(i64::try_from(self.entries.len()).unwrap_or(i64::MAX)),
+            )
+            .map(str::to_owned),
+            FeedPageKind::PublicPlaylist => Some(PLAYLIST_WORD.into()),
+        }
+    }
+    fn release(&self) -> Option<FeedPageRelease> {
+        if self.kind != FeedPageKind::Release {
+            return None;
+        }
+        let feed = self.feed.as_ref()?;
+        Some(FeedPageRelease {
+            feed_guid: feed.feed_guid.clone(),
+            title: feed.title.clone(),
+            release_date: feed.release_date,
+            image_url: feed.image_url.clone(),
+            release_kind: feed.release_kind.clone(),
+            track_count: self.entries.len() as u64,
+            type_word: self.type_word(feed),
+            release_artist: feed.release_artist.clone(),
+            release_artist_source: feed.release_artist_source.clone(),
+            publishers: feed
+                .publisher
+                .iter()
+                .flatten()
+                .filter(|row| row.direction == "music_to_publisher")
+                .map(|row| ReleasePublisherRow {
+                    feed_guid: row.publisher_feed_guid.clone(),
+                    remote_feed_title: row.remote_feed_title.clone(),
+                    remote_release_artist: row.remote_release_artist.clone(),
+                    remote_release_artist_source: row.remote_release_artist_source.clone(),
+                    two_way_validated: row.two_way_validated,
+                    role_agreement: row.role_agreement.clone(),
+                    publisher_rel: row.publisher_rel.clone(),
+                    music_rel: row.music_rel.clone(),
+                })
+                .collect(),
+        })
+    }
     fn header(&self, can_play: bool) -> Option<FeedPageHeader> {
         let feed = self.feed.as_ref()?;
         let kind = PageKind::from(self.kind);
@@ -488,15 +600,7 @@ impl OpenPage {
         Some(FeedPageHeader {
             kind,
             title: feed.title.clone(),
-            type_word: match self.kind {
-                FeedPageKind::Release => release_type_word(
-                    Some("music"),
-                    feed.release_kind.as_deref(),
-                    Some(i64::try_from(self.entries.len()).unwrap_or(i64::MAX)),
-                )
-                .map(str::to_owned),
-                FeedPageKind::PublicPlaylist => Some(PLAYLIST_WORD.into()),
-            },
+            type_word: self.type_word(feed),
             subtitle,
             image_url: feed.image_url.clone(),
             actions: page_actions(kind, can_play, !funding_links.is_empty()),
@@ -619,6 +723,7 @@ impl FeedPage {
                 kind: None,
                 state: ListState::Idle,
                 header: None,
+                release: None,
                 rows: Vec::new(),
                 can_play: false,
             };
@@ -633,6 +738,7 @@ impl FeedPage {
                 &open.feed_page
             }),
             header: open.header(can_play),
+            release: open.release(),
             rows,
             can_play,
         }

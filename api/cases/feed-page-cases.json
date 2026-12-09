@@ -16,7 +16,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
             }
           ],
           "view": {
@@ -24,7 +24,8 @@
             "state": "loading",
             "header": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "release": null
           }
         },
         {
@@ -206,7 +207,19 @@
                 "queue_index": null
               }
             ],
-            "can_play": false
+            "can_play": false,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 2,
+              "type_word": "Album",
+              "publishers": []
+            }
           }
         },
         {
@@ -323,7 +336,19 @@
                 "queue_index": null
               }
             ],
-            "can_play": true
+            "can_play": true,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 2,
+              "type_word": "Album",
+              "publishers": []
+            }
           }
         },
         {
@@ -440,7 +465,19 @@
                 "queue_index": 1
               }
             ],
-            "can_play": true
+            "can_play": true,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 2,
+              "type_word": "Album",
+              "publishers": []
+            }
           }
         }
       ]
@@ -460,7 +497,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
             }
           ],
           "view": {
@@ -468,7 +505,8 @@
             "state": "loading",
             "header": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "release": null
           }
         },
         {
@@ -571,7 +609,19 @@
                 "queue_index": null
               }
             ],
-            "can_play": false
+            "can_play": false,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 2,
+              "type_word": "Album",
+              "publishers": []
+            }
           }
         },
         {
@@ -637,7 +687,19 @@
                 "queue_index": null
               }
             ],
-            "can_play": false
+            "can_play": false,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 2,
+              "type_word": "Album",
+              "publishers": []
+            }
           }
         },
         {
@@ -728,7 +790,19 @@
                 "queue_index": 0
               }
             ],
-            "can_play": true
+            "can_play": true,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 2,
+              "type_word": "Album",
+              "publishers": []
+            }
           }
         }
       ]
@@ -748,7 +822,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
             }
           ],
           "view": {
@@ -756,7 +830,8 @@
             "state": "loading",
             "header": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "release": null
           }
         },
         {
@@ -842,7 +917,19 @@
                 "queue_index": null
               }
             ],
-            "can_play": false
+            "can_play": false,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 1,
+              "type_word": "Album",
+              "publishers": []
+            }
           }
         },
         {
@@ -913,7 +1000,19 @@
                 "queue_index": null
               }
             ],
-            "can_play": false
+            "can_play": false,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 1,
+              "type_word": "Album",
+              "publishers": []
+            }
           }
         }
       ]
@@ -941,7 +1040,8 @@
             "state": "loading",
             "header": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "release": null
           }
         },
         {
@@ -1082,7 +1182,8 @@
                 "queue_index": null
               }
             ],
-            "can_play": false
+            "can_play": false,
+            "release": null
           }
         },
         {
@@ -1200,7 +1301,8 @@
                 "queue_index": null
               }
             ],
-            "can_play": true
+            "can_play": true,
+            "release": null
           }
         },
         {
@@ -1320,7 +1422,8 @@
                 "queue_index": 1
               }
             ],
-            "can_play": true
+            "can_play": true,
+            "release": null
           }
         }
       ]
@@ -1348,7 +1451,8 @@
             "state": "loading",
             "header": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "release": null
           }
         },
         {
@@ -1461,7 +1565,8 @@
                 "queue_index": null
               }
             ],
-            "can_play": false
+            "can_play": false,
+            "release": null
           }
         },
         {
@@ -1557,7 +1662,8 @@
                 "queue_index": null
               }
             ],
-            "can_play": true
+            "can_play": true,
+            "release": null
           }
         },
         {
@@ -1655,7 +1761,8 @@
                 "queue_index": 1
               }
             ],
-            "can_play": true
+            "can_play": true,
+            "release": null
           }
         }
       ]
@@ -1675,7 +1782,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
             }
           ],
           "view": {
@@ -1683,7 +1790,8 @@
             "state": "loading",
             "header": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "release": null
           }
         },
         {
@@ -1740,7 +1848,19 @@
               ]
             },
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "placeholder",
+              "track_count": 0,
+              "type_word": "Album",
+              "publishers": []
+            }
           }
         }
       ]
@@ -1760,7 +1880,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
             }
           ],
           "view": {
@@ -1768,7 +1888,8 @@
             "state": "loading",
             "header": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "release": null
           }
         },
         {
@@ -1854,7 +1975,19 @@
                 "queue_index": null
               }
             ],
-            "can_play": false
+            "can_play": false,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 1,
+              "type_word": "Album",
+              "publishers": []
+            }
           }
         },
         {
@@ -1909,7 +2042,19 @@
                 "queue_index": null
               }
             ],
-            "can_play": false
+            "can_play": false,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 1,
+              "type_word": "Album",
+              "publishers": []
+            }
           }
         },
         {
@@ -1960,7 +2105,19 @@
                 "queue_index": null
               }
             ],
-            "can_play": false
+            "can_play": false,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 1,
+              "type_word": "Album",
+              "publishers": []
+            }
           }
         },
         {
@@ -2012,7 +2169,19 @@
                 "queue_index": null
               }
             ],
-            "can_play": false
+            "can_play": false,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 1,
+              "type_word": "Album",
+              "publishers": []
+            }
           }
         },
         {
@@ -2092,7 +2261,19 @@
                 "queue_index": 0
               }
             ],
-            "can_play": true
+            "can_play": true,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 1,
+              "type_word": "Album",
+              "publishers": []
+            }
           }
         }
       ]
@@ -2112,7 +2293,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
             }
           ],
           "view": {
@@ -2120,7 +2301,8 @@
             "state": "loading",
             "header": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "release": null
           }
         },
         {
@@ -2137,7 +2319,8 @@
             "state": "failed:musicindex is not available",
             "header": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "release": null
           }
         },
         {
@@ -2150,7 +2333,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
             }
           ],
           "view": {
@@ -2158,7 +2341,8 @@
             "state": "loading",
             "header": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "release": null
           }
         },
         {
@@ -2219,7 +2403,19 @@
               ]
             },
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 0,
+              "type_word": "Album",
+              "publishers": []
+            }
           }
         }
       ]
@@ -2239,7 +2435,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
             }
           ],
           "view": {
@@ -2247,7 +2443,8 @@
             "state": "loading",
             "header": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "release": null
           }
         },
         {
@@ -2293,7 +2490,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links&cursor=next%20%2F%C3%A9"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher&cursor=next%20%2F%C3%A9"
             }
           ],
           "view": {
@@ -2333,7 +2530,19 @@
                 "queue_index": null
               }
             ],
-            "can_play": false
+            "can_play": false,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 1,
+              "type_word": "Album",
+              "publishers": []
+            }
           }
         },
         {
@@ -2430,7 +2639,19 @@
                 "queue_index": null
               }
             ],
-            "can_play": false
+            "can_play": false,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 2,
+              "type_word": "Album",
+              "publishers": []
+            }
           }
         },
         {
@@ -2527,7 +2748,19 @@
                 "queue_index": null
               }
             ],
-            "can_play": true
+            "can_play": true,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 2,
+              "type_word": "Album",
+              "publishers": []
+            }
           }
         },
         {
@@ -2626,7 +2859,19 @@
                 "queue_index": 1
               }
             ],
-            "can_play": true
+            "can_play": true,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 2,
+              "type_word": "Album",
+              "publishers": []
+            }
           }
         }
       ]
@@ -2646,7 +2891,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
             }
           ],
           "view": {
@@ -2654,7 +2899,8 @@
             "state": "loading",
             "header": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "release": null
           }
         },
         {
@@ -2757,7 +3003,19 @@
                 "queue_index": null
               }
             ],
-            "can_play": false
+            "can_play": false,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 2,
+              "type_word": "Album",
+              "publishers": []
+            }
           }
         },
         {
@@ -2856,7 +3114,19 @@
                 "queue_index": 1
               }
             ],
-            "can_play": true
+            "can_play": true,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 2,
+              "type_word": "Album",
+              "publishers": []
+            }
           }
         }
       ]
@@ -2876,7 +3146,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
             }
           ],
           "view": {
@@ -2884,7 +3154,8 @@
             "state": "loading",
             "header": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "release": null
           }
         },
         {
@@ -2987,7 +3258,19 @@
                 "queue_index": null
               }
             ],
-            "can_play": false
+            "can_play": false,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 2,
+              "type_word": "Album",
+              "publishers": []
+            }
           }
         },
         {
@@ -3053,7 +3336,19 @@
                 "queue_index": null
               }
             ],
-            "can_play": false
+            "can_play": false,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 2,
+              "type_word": "Album",
+              "publishers": []
+            }
           }
         },
         {
@@ -3110,7 +3405,19 @@
                 "queue_index": null
               }
             ],
-            "can_play": false
+            "can_play": false,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 2,
+              "type_word": "Album",
+              "publishers": []
+            }
           }
         }
       ]
@@ -3130,7 +3437,8 @@
             "state": "idle",
             "header": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "release": null
           }
         },
         {
@@ -3145,7 +3453,8 @@
             "state": "loading",
             "header": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "release": null
           }
         },
         {
@@ -3157,7 +3466,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
             }
           ],
           "view": {
@@ -3165,7 +3474,8 @@
             "state": "loading",
             "header": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "release": null
           }
         },
         {
@@ -3178,7 +3488,8 @@
             "state": "idle",
             "header": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "release": null
           }
         },
         {
@@ -3195,7 +3506,8 @@
             "state": "idle",
             "header": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "release": null
           }
         },
         {
@@ -3216,7 +3528,8 @@
             "state": "loading",
             "header": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "release": null
           }
         }
       ]
@@ -3236,7 +3549,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
             }
           ],
           "view": {
@@ -3244,7 +3557,8 @@
             "state": "loading",
             "header": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "release": null
           }
         },
         {
@@ -3258,7 +3572,8 @@
             "state": "failed:musicindex is not available",
             "header": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "release": null
           }
         },
         {
@@ -3271,7 +3586,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
             }
           ],
           "view": {
@@ -3279,7 +3594,8 @@
             "state": "loading",
             "header": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "release": null
           }
         },
         {
@@ -3296,7 +3612,8 @@
             "state": "failed:musicindex is not available",
             "header": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "release": null
           }
         }
       ]
@@ -3316,7 +3633,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
             }
           ],
           "view": {
@@ -3324,7 +3641,8 @@
             "state": "loading",
             "header": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "release": null
           }
         },
         {
@@ -3347,7 +3665,8 @@
             "state": "paused:1000",
             "header": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "release": null
           }
         },
         {
@@ -3360,7 +3679,8 @@
             "state": "paused:1000",
             "header": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "release": null
           }
         },
         {
@@ -3374,7 +3694,8 @@
             "state": "loading",
             "header": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "release": null
           }
         },
         {
@@ -3386,7 +3707,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
             }
           ],
           "view": {
@@ -3394,7 +3715,8 @@
             "state": "loading",
             "header": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "release": null
           }
         },
         {
@@ -3455,7 +3777,19 @@
               ]
             },
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 0,
+              "type_word": "Album",
+              "publishers": []
+            }
           }
         }
       ]
@@ -3475,7 +3809,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
             }
           ],
           "view": {
@@ -3483,7 +3817,8 @@
             "state": "loading",
             "header": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "release": null
           }
         },
         {
@@ -3522,7 +3857,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links&cursor=1"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher&cursor=1"
             }
           ],
           "view": {
@@ -3550,7 +3885,19 @@
               ]
             },
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 0,
+              "type_word": "Album",
+              "publishers": []
+            }
           }
         },
         {
@@ -3589,7 +3936,7 @@
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links&cursor=2"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher&cursor=2"
             }
           ],
           "view": {
@@ -3617,7 +3964,19 @@
               ]
             },
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 0,
+              "type_word": "Album",
+              "publishers": []
+            }
           }
         },
         {
@@ -3656,7 +4015,7 @@
             {
               "type": "send",
               "request": 4,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links&cursor=3"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher&cursor=3"
             }
           ],
           "view": {
@@ -3684,7 +4043,19 @@
               ]
             },
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 0,
+              "type_word": "Album",
+              "publishers": []
+            }
           }
         },
         {
@@ -3723,7 +4094,7 @@
             {
               "type": "send",
               "request": 5,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links&cursor=4"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher&cursor=4"
             }
           ],
           "view": {
@@ -3751,7 +4122,19 @@
               ]
             },
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 0,
+              "type_word": "Album",
+              "publishers": []
+            }
           }
         },
         {
@@ -3790,7 +4173,7 @@
             {
               "type": "send",
               "request": 6,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links&cursor=5"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher&cursor=5"
             }
           ],
           "view": {
@@ -3818,7 +4201,19 @@
               ]
             },
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 0,
+              "type_word": "Album",
+              "publishers": []
+            }
           }
         },
         {
@@ -3857,7 +4252,7 @@
             {
               "type": "send",
               "request": 7,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links&cursor=6"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher&cursor=6"
             }
           ],
           "view": {
@@ -3885,7 +4280,19 @@
               ]
             },
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 0,
+              "type_word": "Album",
+              "publishers": []
+            }
           }
         },
         {
@@ -3924,7 +4331,7 @@
             {
               "type": "send",
               "request": 8,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links&cursor=7"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher&cursor=7"
             }
           ],
           "view": {
@@ -3952,7 +4359,19 @@
               ]
             },
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 0,
+              "type_word": "Album",
+              "publishers": []
+            }
           }
         },
         {
@@ -3991,7 +4410,7 @@
             {
               "type": "send",
               "request": 9,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links&cursor=8"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher&cursor=8"
             }
           ],
           "view": {
@@ -4019,7 +4438,19 @@
               ]
             },
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 0,
+              "type_word": "Album",
+              "publishers": []
+            }
           }
         },
         {
@@ -4058,7 +4489,7 @@
             {
               "type": "send",
               "request": 10,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links&cursor=9"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher&cursor=9"
             }
           ],
           "view": {
@@ -4086,7 +4517,19 @@
               ]
             },
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 0,
+              "type_word": "Album",
+              "publishers": []
+            }
           }
         },
         {
@@ -4147,7 +4590,19 @@
               ]
             },
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 0,
+              "type_word": "Album",
+              "publishers": []
+            }
           }
         }
       ]
@@ -4167,7 +4622,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
             }
           ],
           "view": {
@@ -4175,7 +4630,8 @@
             "state": "loading",
             "header": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "release": null
           }
         },
         {
@@ -4221,7 +4677,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links&cursor=next"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher&cursor=next"
             }
           ],
           "view": {
@@ -4261,7 +4717,19 @@
                 "queue_index": null
               }
             ],
-            "can_play": false
+            "can_play": false,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 1,
+              "type_word": "Album",
+              "publishers": []
+            }
           }
         },
         {
@@ -4310,7 +4778,19 @@
                 "queue_index": null
               }
             ],
-            "can_play": false
+            "can_play": false,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 1,
+              "type_word": "Album",
+              "publishers": []
+            }
           }
         },
         {
@@ -4323,7 +4803,7 @@
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links&cursor=next"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher&cursor=next"
             }
           ],
           "view": {
@@ -4363,7 +4843,19 @@
                 "queue_index": null
               }
             ],
-            "can_play": false
+            "can_play": false,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 1,
+              "type_word": "Album",
+              "publishers": []
+            }
           }
         },
         {
@@ -4460,7 +4952,19 @@
                 "queue_index": null
               }
             ],
-            "can_play": false
+            "can_play": false,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 2,
+              "type_word": "Album",
+              "publishers": []
+            }
           }
         },
         {
@@ -4523,7 +5027,19 @@
                 "queue_index": null
               }
             ],
-            "can_play": false
+            "can_play": false,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 2,
+              "type_word": "Album",
+              "publishers": []
+            }
           }
         },
         {
@@ -4580,7 +5096,19 @@
                 "queue_index": null
               }
             ],
-            "can_play": false
+            "can_play": false,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 2,
+              "type_word": "Album",
+              "publishers": []
+            }
           }
         }
       ]
@@ -4600,7 +5128,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
             }
           ],
           "view": {
@@ -4608,7 +5136,8 @@
             "state": "loading",
             "header": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "release": null
           }
         },
         {
@@ -4669,7 +5198,19 @@
               ]
             },
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 0,
+              "type_word": "Album",
+              "publishers": []
+            }
           }
         }
       ]
@@ -4689,7 +5230,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
             }
           ],
           "view": {
@@ -4697,7 +5238,8 @@
             "state": "loading",
             "header": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "release": null
           }
         },
         {
@@ -4800,7 +5342,19 @@
                 "queue_index": null
               }
             ],
-            "can_play": false
+            "can_play": false,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 2,
+              "type_word": "Album",
+              "publishers": []
+            }
           }
         },
         {
@@ -4856,7 +5410,19 @@
                 "queue_index": null
               }
             ],
-            "can_play": false
+            "can_play": false,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 2,
+              "type_word": "Album",
+              "publishers": []
+            }
           }
         },
         {
@@ -4947,7 +5513,19 @@
                 "queue_index": null
               }
             ],
-            "can_play": true
+            "can_play": true,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 2,
+              "type_word": "Album",
+              "publishers": []
+            }
           }
         },
         {
@@ -5019,7 +5597,19 @@
                 "queue_index": null
               }
             ],
-            "can_play": true
+            "can_play": true,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 2,
+              "type_word": "Album",
+              "publishers": []
+            }
           }
         },
         {
@@ -5118,7 +5708,19 @@
                 "queue_index": 1
               }
             ],
-            "can_play": true
+            "can_play": true,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 2,
+              "type_word": "Album",
+              "publishers": []
+            }
           }
         }
       ]
@@ -5138,7 +5740,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f%20%2F%C3%A9?include=tracks%2Cremote_items%2Csource_links"
+              "url": "https://node.example/v1/feeds/f%20%2F%C3%A9?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
             }
           ],
           "view": {
@@ -5146,7 +5748,8 @@
             "state": "loading",
             "header": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "release": null
           }
         },
         {
@@ -5232,7 +5835,19 @@
                 "queue_index": null
               }
             ],
-            "can_play": false
+            "can_play": false,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 1,
+              "type_word": "Album",
+              "publishers": []
+            }
           }
         },
         {
@@ -5304,7 +5919,19 @@
                 "queue_index": null
               }
             ],
-            "can_play": false
+            "can_play": false,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 1,
+              "type_word": "Album",
+              "publishers": []
+            }
           }
         }
       ]
@@ -5324,7 +5951,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links"
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
             }
           ],
           "view": {
@@ -5332,7 +5959,8 @@
             "state": "loading",
             "header": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "release": null
           }
         },
         {
@@ -5418,7 +6046,19 @@
                 "queue_index": null
               }
             ],
-            "can_play": false
+            "can_play": false,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": null,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 1,
+              "type_word": "Album",
+              "publishers": []
+            }
           }
         },
         {
@@ -5439,7 +6079,8 @@
             "state": "loading",
             "header": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "release": null
           }
         },
         {
@@ -5456,7 +6097,8 @@
             "state": "loading",
             "header": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "release": null
           }
         },
         {
@@ -5510,7 +6152,561 @@
               ]
             },
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "release": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "album-release-record",
+      "owner": "musicindex ADR 0125 R-VIEW-4, Rainbrook ADR 0044 items 4 and 45",
+      "source": "Rainbrook/Core/BrowserContext.swift",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "kind": "release",
+            "feed_guid": "f"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/f?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+            }
+          ],
+          "view": {
+            "kind": "release",
+            "state": "loading",
+            "header": null,
+            "rows": [],
+            "can_play": false,
+            "release": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Album",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "release_kind": "album",
+                "release_artist": "Band",
+                "release_artist_source": "itunes_author",
+                "publisher_feed_guid": "artist",
+                "image_url": "https://img.example/album",
+                "tracks": [
+                  {
+                    "track_guid": "a",
+                    "title": "Entry a",
+                    "duration_secs": 10,
+                    "image_url": "https://img.example/a"
+                  },
+                  {
+                    "track_guid": "b",
+                    "title": "Entry b",
+                    "duration_secs": 10,
+                    "image_url": "https://img.example/b"
+                  }
+                ],
+                "source_links": [
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "funding",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 4,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://four.example",
+                    "label": "Support 4"
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "funding",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 1,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "ftp://bad.example",
+                    "label": "Support 1"
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "funding",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 3,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://three.example",
+                    "label": "Support 3"
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "funding",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 0,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://zero.example",
+                    "label": "Support 0"
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "funding",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 2,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://two.example",
+                    "label": "Support 2"
+                  }
+                ],
+                "release_date": 1700000000,
+                "publisher": [
+                  {
+                    "direction": "music_to_publisher",
+                    "publisher_feed_guid": "publisher-guid",
+                    "remote_feed_guid": "remote-guid",
+                    "music_feed_guid": "f",
+                    "music_names_publisher": true,
+                    "publisher_lists_music": true,
+                    "publisher_link_resolution": "guid",
+                    "reciprocal_declared": true,
+                    "role_source": "publisher_rel",
+                    "remote_feed_title": "Publisher title",
+                    "remote_release_artist": "Publisher artist",
+                    "remote_release_artist_source": "itunes_author",
+                    "two_way_validated": true,
+                    "role_agreement": "both",
+                    "publisher_rel": "artist",
+                    "music_rel": "author"
+                  },
+                  {
+                    "direction": "publisher_to_music",
+                    "publisher_feed_guid": "excluded-guid",
+                    "remote_feed_guid": "remote-guid",
+                    "music_feed_guid": "f",
+                    "music_names_publisher": true,
+                    "publisher_lists_music": true,
+                    "publisher_link_resolution": "guid",
+                    "reciprocal_declared": true,
+                    "role_source": "publisher_rel",
+                    "remote_feed_title": "Publisher title",
+                    "remote_release_artist": "Publisher artist",
+                    "remote_release_artist_source": "itunes_author",
+                    "two_way_validated": true,
+                    "role_agreement": "both",
+                    "publisher_rel": "artist",
+                    "music_rel": "artist"
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/feeds/f/tracks/a"
+            }
+          ],
+          "view": {
+            "kind": "release",
+            "state": "loading",
+            "header": {
+              "kind": "release",
+              "title": "Album",
+              "type_word": "Album",
+              "subtitle": {
+                "text": "Band",
+                "is_fallback": false,
+                "link": {
+                  "kind": "artist_publisher",
+                  "feed_guid": "artist",
+                  "name": "Band"
+                }
+              },
+              "image_url": "https://img.example/album",
+              "funding_links": [
+                {
+                  "url": "https://zero.example",
+                  "label": "Support 0",
+                  "shown_text": "Support 0"
+                },
+                {
+                  "url": "https://two.example",
+                  "label": "Support 2",
+                  "shown_text": "Support 2"
+                },
+                {
+                  "url": "https://three.example",
+                  "label": "Support 3",
+                  "shown_text": "Support 3"
+                }
+              ],
+              "actions": [
+                "library",
+                "auto_boost",
+                "support_links",
+                "more"
+              ]
+            },
+            "rows": [
+              {
+                "id": 0,
+                "title": "Entry a",
+                "artist": null,
+                "artist_is_fallback": false,
+                "duration_secs": 10,
+                "image_url": "https://img.example/a",
+                "pending": true,
+                "item": null,
+                "queue_index": null
+              },
+              {
+                "id": 1,
+                "title": "Entry b",
+                "artist": null,
+                "artist_is_fallback": false,
+                "duration_secs": 10,
+                "image_url": "https://img.example/b",
+                "pending": true,
+                "item": null,
+                "queue_index": null
+              }
+            ],
+            "can_play": false,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": 1700000000,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 2,
+              "type_word": "Album",
+              "publishers": [
+                {
+                  "feed_guid": "publisher-guid",
+                  "remote_feed_title": "Publisher title",
+                  "remote_release_artist": "Publisher artist",
+                  "remote_release_artist_source": "itunes_author",
+                  "two_way_validated": true,
+                  "role_agreement": "both",
+                  "publisher_rel": "artist",
+                  "music_rel": "author"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "track_guid": "a",
+                "title": "A",
+                "feed_title": "Album",
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "track_artist": "Singer",
+                "release_artist": "Wrong artist",
+                "duration_secs": 60,
+                "enclosure_url": "https://audio.example/a",
+                "track_image_url": "https://img.example/track",
+                "image_url": "ignored",
+                "feed_image_url": "ignored"
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/feeds/f/tracks/b"
+            }
+          ],
+          "view": {
+            "kind": "release",
+            "state": "loading",
+            "header": {
+              "kind": "release",
+              "title": "Album",
+              "type_word": "Album",
+              "subtitle": {
+                "text": "Band",
+                "is_fallback": false,
+                "link": {
+                  "kind": "artist_publisher",
+                  "feed_guid": "artist",
+                  "name": "Band"
+                }
+              },
+              "image_url": "https://img.example/album",
+              "funding_links": [
+                {
+                  "url": "https://zero.example",
+                  "label": "Support 0",
+                  "shown_text": "Support 0"
+                },
+                {
+                  "url": "https://two.example",
+                  "label": "Support 2",
+                  "shown_text": "Support 2"
+                },
+                {
+                  "url": "https://three.example",
+                  "label": "Support 3",
+                  "shown_text": "Support 3"
+                }
+              ],
+              "actions": [
+                "play",
+                "library",
+                "auto_boost",
+                "support_links",
+                "more"
+              ]
+            },
+            "rows": [
+              {
+                "id": 0,
+                "title": "A",
+                "artist": "Singer",
+                "artist_is_fallback": false,
+                "duration_secs": 60,
+                "image_url": "https://img.example/track",
+                "pending": false,
+                "item": {
+                  "feed_guid": "f",
+                  "track_guid": "a",
+                  "title": "A",
+                  "artist": "Singer",
+                  "duration_secs": 60,
+                  "image_url": "https://img.example/track",
+                  "audio_url": "https://audio.example/a"
+                },
+                "queue_index": 0
+              },
+              {
+                "id": 1,
+                "title": "Entry b",
+                "artist": null,
+                "artist_is_fallback": false,
+                "duration_secs": 10,
+                "image_url": "https://img.example/b",
+                "pending": true,
+                "item": null,
+                "queue_index": null
+              }
+            ],
+            "can_play": true,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": 1700000000,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 2,
+              "type_word": "Album",
+              "publishers": [
+                {
+                  "feed_guid": "publisher-guid",
+                  "remote_feed_title": "Publisher title",
+                  "remote_release_artist": "Publisher artist",
+                  "remote_release_artist_source": "itunes_author",
+                  "two_way_validated": true,
+                  "role_agreement": "both",
+                  "publisher_rel": "artist",
+                  "music_rel": "author"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "track_guid": "b",
+                "title": "B",
+                "feed_title": "Album",
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "track_artist": null,
+                "release_artist": "Wrong artist",
+                "duration_secs": 60,
+                "enclosure_url": "https://audio.example/b",
+                "feed_image_url": "https://img.example/feed"
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "kind": "release",
+            "state": "idle",
+            "header": {
+              "kind": "release",
+              "title": "Album",
+              "type_word": "Album",
+              "subtitle": {
+                "text": "Band",
+                "is_fallback": false,
+                "link": {
+                  "kind": "artist_publisher",
+                  "feed_guid": "artist",
+                  "name": "Band"
+                }
+              },
+              "image_url": "https://img.example/album",
+              "funding_links": [
+                {
+                  "url": "https://zero.example",
+                  "label": "Support 0",
+                  "shown_text": "Support 0"
+                },
+                {
+                  "url": "https://two.example",
+                  "label": "Support 2",
+                  "shown_text": "Support 2"
+                },
+                {
+                  "url": "https://three.example",
+                  "label": "Support 3",
+                  "shown_text": "Support 3"
+                }
+              ],
+              "actions": [
+                "play",
+                "library",
+                "auto_boost",
+                "support_links",
+                "more"
+              ]
+            },
+            "rows": [
+              {
+                "id": 0,
+                "title": "A",
+                "artist": "Singer",
+                "artist_is_fallback": false,
+                "duration_secs": 60,
+                "image_url": "https://img.example/track",
+                "pending": false,
+                "item": {
+                  "feed_guid": "f",
+                  "track_guid": "a",
+                  "title": "A",
+                  "artist": "Singer",
+                  "duration_secs": 60,
+                  "image_url": "https://img.example/track",
+                  "audio_url": "https://audio.example/a"
+                },
+                "queue_index": 0
+              },
+              {
+                "id": 1,
+                "title": "B",
+                "artist": "Unknown artist",
+                "artist_is_fallback": true,
+                "duration_secs": 60,
+                "image_url": "https://img.example/feed",
+                "pending": false,
+                "item": {
+                  "feed_guid": "f",
+                  "track_guid": "b",
+                  "title": "B",
+                  "artist": null,
+                  "duration_secs": 60,
+                  "image_url": "https://img.example/feed",
+                  "audio_url": "https://audio.example/b"
+                },
+                "queue_index": 1
+              }
+            ],
+            "can_play": true,
+            "release": {
+              "feed_guid": "f",
+              "title": "Album",
+              "release_date": 1700000000,
+              "image_url": "https://img.example/album",
+              "release_kind": "album",
+              "release_artist": "Band",
+              "release_artist_source": "itunes_author",
+              "track_count": 2,
+              "type_word": "Album",
+              "publishers": [
+                {
+                  "feed_guid": "publisher-guid",
+                  "remote_feed_title": "Publisher title",
+                  "remote_release_artist": "Publisher artist",
+                  "remote_release_artist_source": "itunes_author",
+                  "two_way_validated": true,
+                  "role_agreement": "both",
+                  "publisher_rel": "artist",
+                  "music_rel": "author"
+                }
+              ]
+            }
           }
         }
       ]

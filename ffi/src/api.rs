@@ -1313,6 +1313,148 @@ impl From<api::FeedPageItem> for FeedPageItem {
         }
     }
 }
+/// The binding release values for the Library
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+pub struct FeedPageRelease {
+    /// The feed GUID.
+    pub feed_guid: String,
+    /// The release title.
+    pub title: String,
+    /// The release date in Unix seconds.
+    pub release_date: Option<i64>,
+    /// The release image URL.
+    pub image_url: Option<String>,
+    /// The stated release kind.
+    pub release_kind: Option<String>,
+    /// The track entry count across all feed pages.
+    pub track_count: u64,
+    /// The header type word.
+    pub type_word: Option<String>,
+    /// The release artist, with no change.
+    pub release_artist: Option<String>,
+    /// The source of the release artist.
+    pub release_artist_source: Option<String>,
+    /// The publisher rows in answer sequence.
+    pub publishers: Vec<crate::publisher::ReleasePublisherLink>,
+}
+impl From<musicindex_publisher::release_artist::ReleasePublisherRow>
+    for crate::publisher::ReleasePublisherLink
+{
+    fn from(value: musicindex_publisher::release_artist::ReleasePublisherRow) -> Self {
+        Self {
+            feed_guid: value.feed_guid,
+            remote_feed_title: value.remote_feed_title,
+            remote_release_artist: value.remote_release_artist,
+            remote_release_artist_source: value.remote_release_artist_source,
+            two_way_validated: value.two_way_validated,
+            role_agreement: value.role_agreement,
+            publisher_rel: value.publisher_rel,
+            music_rel: value.music_rel,
+        }
+    }
+}
+impl From<crate::publisher::ReleasePublisherLink>
+    for musicindex_publisher::release_artist::ReleasePublisherRow
+{
+    fn from(value: crate::publisher::ReleasePublisherLink) -> Self {
+        Self {
+            feed_guid: value.feed_guid,
+            remote_feed_title: value.remote_feed_title,
+            remote_release_artist: value.remote_release_artist,
+            remote_release_artist_source: value.remote_release_artist_source,
+            two_way_validated: value.two_way_validated,
+            role_agreement: value.role_agreement,
+            publisher_rel: value.publisher_rel,
+            music_rel: value.music_rel,
+        }
+    }
+}
+impl From<api::FeedPageRelease> for FeedPageRelease {
+    fn from(value: api::FeedPageRelease) -> Self {
+        Self {
+            feed_guid: value.feed_guid,
+            title: value.title,
+            release_date: value.release_date,
+            image_url: value.image_url,
+            release_kind: value.release_kind,
+            track_count: value.track_count,
+            type_word: value.type_word,
+            release_artist: value.release_artist,
+            release_artist_source: value.release_artist_source,
+            publishers: value.publishers.into_iter().map(Into::into).collect(),
+        }
+    }
+}
+impl From<FeedPageRelease> for api::FeedPageRelease {
+    fn from(value: FeedPageRelease) -> Self {
+        Self {
+            feed_guid: value.feed_guid,
+            title: value.title,
+            release_date: value.release_date,
+            image_url: value.image_url,
+            release_kind: value.release_kind,
+            track_count: value.track_count,
+            type_word: value.type_word,
+            release_artist: value.release_artist,
+            release_artist_source: value.release_artist_source,
+            publishers: value.publishers.into_iter().map(Into::into).collect(),
+        }
+    }
+}
+/// The binding track values for the Library
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+pub struct FeedPageLibraryTrack {
+    /// The feed GUID.
+    pub feed_guid: String,
+    /// The track GUID.
+    pub track_guid: String,
+    /// The track title.
+    pub title: String,
+    /// The track artist or release artist.
+    pub artist: Option<String>,
+    /// The track image URL or release image URL.
+    pub image_url: Option<String>,
+    /// The enclosure URL.
+    pub audio_url: String,
+    /// The duration in seconds.
+    pub duration_secs: Option<i64>,
+}
+impl From<api::FeedPageLibraryTrack> for FeedPageLibraryTrack {
+    fn from(value: api::FeedPageLibraryTrack) -> Self {
+        Self {
+            feed_guid: value.feed_guid,
+            track_guid: value.track_guid,
+            title: value.title,
+            artist: value.artist,
+            image_url: value.image_url,
+            audio_url: value.audio_url,
+            duration_secs: value.duration_secs,
+        }
+    }
+}
+impl From<FeedPageItem> for api::FeedPageItem {
+    fn from(value: FeedPageItem) -> Self {
+        Self {
+            feed_guid: value.feed_guid,
+            track_guid: value.track_guid,
+            title: value.title,
+            artist: value.artist,
+            image_url: value.image_url,
+            audio_url: value.audio_url,
+            duration_secs: value.duration_secs,
+        }
+    }
+}
+/// Gives the Library track with the release artist and image fallbacks
+#[uniffi::export]
+#[must_use]
+pub fn feed_page_library_track(
+    item: FeedPageItem,
+    release: FeedPageRelease,
+) -> FeedPageLibraryTrack {
+    api::library_track(&item.into(), &release.into()).into()
+}
+
 /// The binding type for `musicindex_api::FeedPageRow`
 #[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
 pub struct FeedPageRow {
@@ -1409,6 +1551,8 @@ pub struct FeedPageView {
     pub state: ListState,
     /// The header after the first feed answer.
     pub header: Option<FeedPageHeader>,
+    /// The release values after the first feed answer.
+    pub release: Option<FeedPageRelease>,
     /// The entries in feed sequence.
     pub rows: Vec<FeedPageRow>,
     /// `true` when one row or more has a playable item.
@@ -1420,6 +1564,7 @@ impl From<api::FeedPageView> for FeedPageView {
             kind: value.kind.map(Into::into),
             state: value.state.into(),
             header: value.header.map(Into::into),
+            release: value.release.map(Into::into),
             rows: value.rows.into_iter().map(Into::into).collect(),
             can_play: value.can_play,
         }

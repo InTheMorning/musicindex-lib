@@ -404,19 +404,7 @@ pub fn release_artist_row(
     use musicindex_publisher::release_artist::{
         ReleaseArtist, ReleasePublisherRow, release_artist as artist_of,
     };
-    let rows: Vec<ReleasePublisherRow> = links
-        .into_iter()
-        .map(|link| ReleasePublisherRow {
-            feed_guid: link.feed_guid,
-            remote_feed_title: link.remote_feed_title,
-            remote_release_artist: link.remote_release_artist,
-            remote_release_artist_source: link.remote_release_artist_source,
-            two_way_validated: link.two_way_validated,
-            role_agreement: link.role_agreement,
-            publisher_rel: link.publisher_rel,
-            music_rel: link.music_rel,
-        })
-        .collect();
+    let rows: Vec<ReleasePublisherRow> = links.into_iter().map(Into::into).collect();
     match artist_of(
         release_artist.as_deref(),
         release_artist_source.as_deref(),

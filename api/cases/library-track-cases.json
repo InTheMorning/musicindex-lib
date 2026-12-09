@@ -1,0 +1,188 @@
+{
+  "cases": [
+    {
+      "name": "track-values-first",
+      "owner": "Rainbrook ADR 0044 item 45",
+      "source": "Rainbrook/Core/LibraryStore.swift",
+      "item": {
+        "feed_guid": "track-feed",
+        "track_guid": "track",
+        "title": "Track",
+        "artist": "Track artist",
+        "image_url": "https://img.example/track",
+        "audio_url": "https://audio.example/track.mp3",
+        "duration_secs": 123
+      },
+      "release": {
+        "feed_guid": "release-feed",
+        "title": "Release",
+        "release_date": 1700000000,
+        "image_url": "https://img.example/release",
+        "release_kind": "album",
+        "track_count": 2,
+        "type_word": "Album",
+        "release_artist": "Release artist",
+        "release_artist_source": "itunes_author",
+        "publishers": [
+          {
+            "feed_guid": "publisher-guid",
+            "remote_feed_title": "Publisher title",
+            "remote_release_artist": "Publisher artist",
+            "remote_release_artist_source": "itunes_author",
+            "two_way_validated": true,
+            "role_agreement": "both",
+            "publisher_rel": "artist",
+            "music_rel": "artist"
+          }
+        ]
+      },
+      "expected": {
+        "feed_guid": "track-feed",
+        "track_guid": "track",
+        "title": "Track",
+        "artist": "Track artist",
+        "image_url": "https://img.example/track",
+        "audio_url": "https://audio.example/track.mp3",
+        "duration_secs": 123
+      }
+    },
+    {
+      "name": "release-values-when-track-has-none",
+      "owner": "Rainbrook ADR 0044 item 45",
+      "source": "Rainbrook/Core/LibraryStore.swift",
+      "item": {
+        "feed_guid": "track-feed",
+        "track_guid": "track",
+        "title": "Track",
+        "artist": null,
+        "image_url": null,
+        "audio_url": "https://audio.example/track.mp3",
+        "duration_secs": 123
+      },
+      "release": {
+        "feed_guid": "release-feed",
+        "title": "Release",
+        "release_date": 1700000000,
+        "image_url": "https://img.example/release",
+        "release_kind": "album",
+        "track_count": 2,
+        "type_word": "Album",
+        "release_artist": "Release artist",
+        "release_artist_source": "itunes_author",
+        "publishers": [
+          {
+            "feed_guid": "publisher-guid",
+            "remote_feed_title": "Publisher title",
+            "remote_release_artist": "Publisher artist",
+            "remote_release_artist_source": "itunes_author",
+            "two_way_validated": true,
+            "role_agreement": "both",
+            "publisher_rel": "artist",
+            "music_rel": "artist"
+          }
+        ]
+      },
+      "expected": {
+        "feed_guid": "track-feed",
+        "track_guid": "track",
+        "title": "Track",
+        "artist": "Release artist",
+        "image_url": "https://img.example/release",
+        "audio_url": "https://audio.example/track.mp3",
+        "duration_secs": 123
+      }
+    },
+    {
+      "name": "no-artist-and-no-image",
+      "owner": "Rainbrook ADR 0044 item 45",
+      "source": "Rainbrook/Core/LibraryStore.swift",
+      "item": {
+        "feed_guid": "track-feed",
+        "track_guid": "track",
+        "title": "Track",
+        "artist": null,
+        "image_url": null,
+        "audio_url": "https://audio.example/track.mp3",
+        "duration_secs": 123
+      },
+      "release": {
+        "feed_guid": "release-feed",
+        "title": "Release",
+        "release_date": 1700000000,
+        "image_url": null,
+        "release_kind": "album",
+        "track_count": 2,
+        "type_word": "Album",
+        "release_artist": null,
+        "release_artist_source": "itunes_author",
+        "publishers": [
+          {
+            "feed_guid": "publisher-guid",
+            "remote_feed_title": "Publisher title",
+            "remote_release_artist": "Publisher artist",
+            "remote_release_artist_source": "itunes_author",
+            "two_way_validated": true,
+            "role_agreement": "both",
+            "publisher_rel": "artist",
+            "music_rel": "artist"
+          }
+        ]
+      },
+      "expected": {
+        "feed_guid": "track-feed",
+        "track_guid": "track",
+        "title": "Track",
+        "artist": null,
+        "image_url": null,
+        "audio_url": "https://audio.example/track.mp3",
+        "duration_secs": 123
+      }
+    },
+    {
+      "name": "track-artist-and-release-image",
+      "owner": "Rainbrook ADR 0044 item 45",
+      "source": "Rainbrook/Core/LibraryStore.swift",
+      "item": {
+        "feed_guid": "track-feed",
+        "track_guid": "track",
+        "title": "Track",
+        "artist": "Track artist",
+        "image_url": null,
+        "audio_url": "https://audio.example/track.mp3",
+        "duration_secs": 123
+      },
+      "release": {
+        "feed_guid": "release-feed",
+        "title": "Release",
+        "release_date": 1700000000,
+        "image_url": "https://img.example/release",
+        "release_kind": "album",
+        "track_count": 2,
+        "type_word": "Album",
+        "release_artist": "Release artist",
+        "release_artist_source": "itunes_author",
+        "publishers": [
+          {
+            "feed_guid": "publisher-guid",
+            "remote_feed_title": "Publisher title",
+            "remote_release_artist": "Publisher artist",
+            "remote_release_artist_source": "itunes_author",
+            "two_way_validated": true,
+            "role_agreement": "both",
+            "publisher_rel": "artist",
+            "music_rel": "artist"
+          }
+        ]
+      },
+      "expected": {
+        "feed_guid": "track-feed",
+        "track_guid": "track",
+        "title": "Track",
+        "artist": "Track artist",
+        "image_url": "https://img.example/release",
+        "audio_url": "https://audio.example/track.mp3",
+        "duration_secs": 123
+      }
+    }
+  ]
+}

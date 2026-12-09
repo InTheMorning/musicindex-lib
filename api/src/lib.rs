@@ -47,6 +47,7 @@ pub use list_filter::{FilterState, ListFilter, filtered_request, list_filter_par
 
 pub mod feed_page;
 pub use feed_page::{
-    FeedPage, FeedPageEvent, FeedPageHeader, FeedPageItem, FeedPageKind, FeedPageRow, FeedPageView,
-    PageAction, PageKind, PageSubtitle, page_actions,
+    FeedPage, FeedPageEvent, FeedPageHeader, FeedPageItem, FeedPageKind, FeedPageLibraryTrack,
+    FeedPageRelease, FeedPageRow, FeedPageView, PageAction, PageKind, PageSubtitle, library_track,
+    page_actions,
 };

@@ -234,6 +234,7 @@ private fun namesView(view: ArtistNamesView) = obj(
     ) }), "state" to state(view.state),
 )
 private fun runListCases(path: String) {
+    if (path.contains("feed-page")) runLibraryTracks(File(File(path).parentFile, "library-track-cases.json").path)
     if (path.contains("page-actions")) { runPageActions(path); return }
     val file = JSONObject(File(path).readText())
     val base = file.text("base_url")
@@ -450,6 +451,7 @@ private fun feedTarget(value: SearchListRowTarget): JSONObject = when (value) {
 }
 private fun feedView(view: FeedPageView): JSONObject = obj(
     "kind" to view.kind?.name?.lowercase(), "state" to state(view.state), "can_play" to view.canPlay,
+    "release" to view.release?.let { releaseJSON(it) },
     "header" to view.header?.let { h -> obj(
         "kind" to h.kind.name.lowercase(), "title" to h.title, "type_word" to h.typeWord, "image_url" to h.imageUrl,
         "subtitle" to h.subtitle?.let { s -> obj("text" to s.text, "is_fallback" to s.isFallback, "link" to s.link?.let { feedTarget(it) }) },
@@ -464,3 +466,76 @@ private fun feedView(view: FeedPageView): JSONObject = obj(
         ) },
     ) }),
 )
+
+private fun releaseJSON(r: FeedPageRelease): JSONObject = obj(
+    "feed_guid" to r.feedGuid,
+    "title" to r.title,
+    "release_date" to r.releaseDate,
+    "image_url" to r.imageUrl,
+    "release_kind" to r.releaseKind,
+    "track_count" to r.trackCount.toLong(),
+    "type_word" to r.typeWord,
+    "release_artist" to r.releaseArtist,
+    "release_artist_source" to r.releaseArtistSource,
+    "publishers" to JSONArray(r.publishers.map { p -> obj(
+        "feed_guid" to p.feedGuid,
+        "remote_feed_title" to p.remoteFeedTitle,
+        "remote_release_artist" to p.remoteReleaseArtist,
+        "remote_release_artist_source" to p.remoteReleaseArtistSource,
+        "two_way_validated" to p.twoWayValidated,
+        "role_agreement" to p.roleAgreement,
+        "publisher_rel" to p.publisherRel,
+        "music_rel" to p.musicRel
+    ) }),
+)
+private fun publisherInput(p: JSONObject) = ReleasePublisherLink(
+    feedGuid = p.text("feed_guid"),
+    remoteFeedTitle = if (p.isNull("remote_feed_title")) null else p.text("remote_feed_title"),
+    remoteReleaseArtist = if (p.isNull("remote_release_artist")) null else p.text("remote_release_artist"),
+    remoteReleaseArtistSource = if (p.isNull("remote_release_artist_source")) null else p.text("remote_release_artist_source"),
+    twoWayValidated = p.flag("two_way_validated"),
+    roleAgreement = if (p.isNull("role_agreement")) null else p.text("role_agreement"),
+    publisherRel = if (p.isNull("publisher_rel")) null else p.text("publisher_rel"),
+    musicRel = if (p.isNull("music_rel")) null else p.text("music_rel")
+)
+private fun runLibraryTracks(path: String) {
+    val cases = JSONObject(File(path).readText()).getJSONArray("cases").objects()
+    for (c in cases) {
+        for (key in listOf("owner", "source")) check(c.text(key).isNotEmpty())
+        val i = c.getJSONObject("item")
+        val r = c.getJSONObject("release")
+        val item = FeedPageItem(
+            feedGuid = i.text("feed_guid"),
+            trackGuid = i.text("track_guid"),
+            title = i.text("title"),
+            artist = if (i.isNull("artist")) null else i.text("artist"),
+            imageUrl = if (i.isNull("image_url")) null else i.text("image_url"),
+            audioUrl = i.text("audio_url"),
+            durationSecs = if (i.isNull("duration_secs")) null else i.getLong("duration_secs")
+        )
+        val release = FeedPageRelease(
+            feedGuid = r.text("feed_guid"),
+            title = r.text("title"),
+            releaseDate = if (r.isNull("release_date")) null else r.getLong("release_date"),
+            imageUrl = if (r.isNull("image_url")) null else r.text("image_url"),
+            releaseKind = if (r.isNull("release_kind")) null else r.text("release_kind"),
+            trackCount = r.getLong("track_count").toULong(),
+            typeWord = if (r.isNull("type_word")) null else r.text("type_word"),
+            releaseArtist = if (r.isNull("release_artist")) null else r.text("release_artist"),
+            releaseArtistSource = if (r.isNull("release_artist_source")) null else r.text("release_artist_source"),
+            publishers = r.getJSONArray("publishers").objects().map { publisherInput(it) }
+        )
+        val result = feedPageLibraryTrack(item, release)
+        val actual = obj(
+            "feed_guid" to result.feedGuid,
+            "track_guid" to result.trackGuid,
+            "title" to result.title,
+            "artist" to result.artist,
+            "image_url" to result.imageUrl,
+            "audio_url" to result.audioUrl,
+            "duration_secs" to result.durationSecs
+        )
+        check(json(actual) == json(c.getJSONObject("expected"))) { "Library track: $c" }
+    }
+    println("Kotlin binding: ${cases.size} Library track cases pass.")
+}

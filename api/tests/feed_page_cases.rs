@@ -2,8 +2,8 @@
 mod common;
 use common::{body, document, effect, state};
 use musicindex_api::{
-    FeedPage, FeedPageEvent, FeedPageKind, FeedPageView, PageAction, PageKind, RowTarget,
-    page_actions,
+    FeedPage, FeedPageEvent, FeedPageItem, FeedPageKind, FeedPageRelease, FeedPageView, PageAction,
+    PageKind, RowTarget, library_track, page_actions,
 };
 use serde_json::{Value, json};
 fn kind(text: &str) -> PageKind {
@@ -85,13 +85,31 @@ fn view(value: &FeedPageView) -> Value {
         })), "funding_links":header.funding_links.iter().map(|link| json!({"url":link.url,"label":link.label,"shown_text":link.shown_text})).collect::<Vec<_>>(),
         "actions":header.actions.iter().copied().map(action).collect::<Vec<_>>()
     }));
+    if let Some(release) = &value.release {
+        assert_eq!(
+            Some(&release.type_word),
+            value.header.as_ref().map(|header| &header.type_word)
+        );
+    }
+    let release = value.release.as_ref().map(|r| json!({
+        "feed_guid":r.feed_guid,
+        "title":r.title,
+        "release_date":r.release_date,
+        "image_url":r.image_url,
+        "release_kind":r.release_kind,
+        "track_count":r.track_count,
+        "type_word":r.type_word,
+        "release_artist":r.release_artist,
+        "release_artist_source":r.release_artist_source,
+        "publishers":r.publishers.iter().map(|p| json!({"feed_guid":p.feed_guid,"remote_feed_title":p.remote_feed_title,"remote_release_artist":p.remote_release_artist,"remote_release_artist_source":p.remote_release_artist_source,"two_way_validated":p.two_way_validated,"role_agreement":p.role_agreement,"publisher_rel":p.publisher_rel,"music_rel":p.music_rel})).collect::<Vec<_>>()
+    }));
     let rows: Vec<_> = value.rows.iter().map(|row| json!({
         "id":row.id,"title":row.title,"artist":row.artist,"artist_is_fallback":row.artist_is_fallback,
         "duration_secs":row.duration_secs,"image_url":row.image_url,"pending":row.pending,"queue_index":row.queue_index,
         "item":row.item.as_ref().map(|item| json!({"feed_guid":item.feed_guid,"track_guid":item.track_guid,
             "title":item.title,"artist":item.artist,"image_url":item.image_url,"audio_url":item.audio_url,"duration_secs":item.duration_secs}))
     })).collect();
-    json!({"kind":value.kind.map(|kind| kind_text(kind.into())),"state":state(&value.state),"header":header,"rows":rows,"can_play":value.can_play})
+    json!({"kind":value.kind.map(|kind| kind_text(kind.into())),"state":state(&value.state),"header":header,"release":release,"rows":rows,"can_play":value.can_play})
 }
 #[test]
 fn feed_page_cases() {
@@ -137,5 +155,67 @@ fn page_action_cases() {
         .map(action)
         .collect();
         assert_eq!(json!(actual), case["actions"], "{}", case["name"]);
+    }
+}
+
+fn optional_text(value: &Value, key: &str) -> Option<String> {
+    value[key].as_str().map(str::to_owned)
+}
+#[test]
+fn library_track_cases() {
+    for case in document("library-track")["cases"]
+        .as_array()
+        .expect("cases")
+    {
+        for key in ["owner", "source"] {
+            assert!(!case[key].as_str().expect(key).is_empty());
+        }
+        let i = &case["item"];
+        let r = &case["release"];
+        let item = FeedPageItem {
+            feed_guid: i["feed_guid"].as_str().expect("feed_guid").into(),
+            track_guid: i["track_guid"].as_str().expect("track_guid").into(),
+            title: i["title"].as_str().expect("title").into(),
+            artist: optional_text(i, "artist"),
+            image_url: optional_text(i, "image_url"),
+            audio_url: i["audio_url"].as_str().expect("audio_url").into(),
+            duration_secs: i["duration_secs"].as_i64(),
+        };
+        let release = FeedPageRelease {
+            feed_guid: r["feed_guid"].as_str().expect("feed_guid").into(),
+            title: r["title"].as_str().expect("title").into(),
+            release_date: r["release_date"].as_i64(),
+            image_url: optional_text(r, "image_url"),
+            release_kind: optional_text(r, "release_kind"),
+            track_count: r["track_count"].as_u64().expect("track_count"),
+            type_word: optional_text(r, "type_word"),
+            release_artist: optional_text(r, "release_artist"),
+            release_artist_source: optional_text(r, "release_artist_source"),
+            publishers: r["publishers"]
+                .as_array()
+                .expect("publishers")
+                .iter()
+                .map(
+                    |p| musicindex_publisher::release_artist::ReleasePublisherRow {
+                        feed_guid: p["feed_guid"].as_str().expect("feed_guid").into(),
+                        remote_feed_title: optional_text(p, "remote_feed_title"),
+                        remote_release_artist: optional_text(p, "remote_release_artist"),
+                        remote_release_artist_source: optional_text(
+                            p,
+                            "remote_release_artist_source",
+                        ),
+                        two_way_validated: p["two_way_validated"]
+                            .as_bool()
+                            .expect("two_way_validated"),
+                        role_agreement: optional_text(p, "role_agreement"),
+                        publisher_rel: optional_text(p, "publisher_rel"),
+                        music_rel: optional_text(p, "music_rel"),
+                    },
+                )
+                .collect(),
+        };
+        let result = library_track(&item, &release);
+        let actual = json!({"feed_guid":result.feed_guid,"track_guid":result.track_guid,"title":result.title,"artist":result.artist,"image_url":result.image_url,"audio_url":result.audio_url,"duration_secs":result.duration_secs});
+        assert_eq!(actual, case["expected"], "{}", case["name"]);
     }
 }

@@ -240,6 +240,7 @@ func namesView(_ view: ArtistNamesView) -> Object {
     ] as Object }, "state": state(view.state)]
 }
 for path in CommandLine.arguments.dropFirst(2).dropLast() {
+    if path.contains("feed-page") { try runLibraryTracks(URL(fileURLWithPath: path).deletingLastPathComponent().appendingPathComponent("library-track-cases.json").path) }
     if path.contains("page-actions") { try runPageActions(path); continue }
     let file = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: path))) as! Object
     let base = text(file, "base_url")
@@ -493,5 +494,83 @@ func feedView(_ view: FeedPageView) -> Object {
         ] } ?? null,
     ] }
     return ["kind":nullable(view.kind.map { $0 == .release ? "release" : "public_playlist" }),
-        "state":state(view.state), "header":header, "rows":rows, "can_play":view.canPlay]
+        "state":state(view.state), "header":header, "release":view.release.map(releaseJSON) ?? null, "rows":rows, "can_play":view.canPlay]
+}
+
+func releaseJSON(_ r: FeedPageRelease) -> Object {
+    [
+        "feed_guid":r.feedGuid,
+        "title":r.title,
+        "release_date":nullable(r.releaseDate),
+        "image_url":nullable(r.imageUrl),
+        "release_kind":nullable(r.releaseKind),
+        "track_count":Int64(r.trackCount),
+        "type_word":nullable(r.typeWord),
+        "release_artist":nullable(r.releaseArtist),
+        "release_artist_source":nullable(r.releaseArtistSource),
+        "publishers":r.publishers.map { p -> Object in [
+            "feed_guid":p.feedGuid,
+            "remote_feed_title":nullable(p.remoteFeedTitle),
+            "remote_release_artist":nullable(p.remoteReleaseArtist),
+            "remote_release_artist_source":nullable(p.remoteReleaseArtistSource),
+            "two_way_validated":p.twoWayValidated,
+            "role_agreement":nullable(p.roleAgreement),
+            "publisher_rel":nullable(p.publisherRel),
+            "music_rel":nullable(p.musicRel)
+        ] },
+    ]
+}
+func publisherInput(_ p: Object) -> ReleasePublisherLink {
+    ReleasePublisherLink(
+        feedGuid: text(p, "feed_guid"),
+        remoteFeedTitle: p["remote_feed_title"] as? String,
+        remoteReleaseArtist: p["remote_release_artist"] as? String,
+        remoteReleaseArtistSource: p["remote_release_artist_source"] as? String,
+        twoWayValidated: flag(p, "two_way_validated"),
+        roleAgreement: p["role_agreement"] as? String,
+        publisherRel: p["publisher_rel"] as? String,
+        musicRel: p["music_rel"] as? String
+    )
+}
+func runLibraryTracks(_ path: String) throws {
+    let file = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: path))) as! Object
+    let cases = file["cases"] as! [Object]
+    for c in cases {
+        for key in ["owner", "source"] { precondition(!text(c, key).isEmpty) }
+        let i = c["item"] as! Object
+        let r = c["release"] as! Object
+        let item = FeedPageItem(
+            feedGuid: text(i, "feed_guid"),
+            trackGuid: text(i, "track_guid"),
+            title: text(i, "title"),
+            artist: i["artist"] as? String,
+            imageUrl: i["image_url"] as? String,
+            audioUrl: text(i, "audio_url"),
+            durationSecs: (i["duration_secs"] as? NSNumber)?.int64Value
+        )
+        let release = FeedPageRelease(
+            feedGuid: text(r, "feed_guid"),
+            title: text(r, "title"),
+            releaseDate: (r["release_date"] as? NSNumber)?.int64Value,
+            imageUrl: r["image_url"] as? String,
+            releaseKind: r["release_kind"] as? String,
+            trackCount: number(r, "track_count"),
+            typeWord: r["type_word"] as? String,
+            releaseArtist: r["release_artist"] as? String,
+            releaseArtistSource: r["release_artist_source"] as? String,
+            publishers: (r["publishers"] as! [Object]).map(publisherInput)
+        )
+        let result = feedPageLibraryTrack(item: item, release: release)
+        let actual: Object = [
+            "feed_guid":result.feedGuid,
+            "track_guid":result.trackGuid,
+            "title":result.title,
+            "artist":nullable(result.artist),
+            "image_url":nullable(result.imageUrl),
+            "audio_url":result.audioUrl,
+            "duration_secs":nullable(result.durationSecs)
+        ]
+        precondition(equal(actual, c["expected"]!), "Library track: \(c)")
+    }
+    print("Swift binding: \(cases.count) Library track cases pass.")
 }
