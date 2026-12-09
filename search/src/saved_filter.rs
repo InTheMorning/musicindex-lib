@@ -46,7 +46,7 @@ impl SavedFilterError {
         match self {
             Self::Field(error) => error.message(),
             Self::PositiveWord { text } => {
-                format!("The saved filter cannot use the word or phrase {text} without -")
+                format!("The saved filter cannot use \"{text}\". Put - before it to hide it.")
             }
             Self::LibraryField { token } => format!("The saved filter cannot use {token}"),
             Self::Playlist => "The saved filter cannot use kind:playlist".into(),

@@ -209,14 +209,14 @@
     {
       "text": "rain",
       "errors": [
-        "The saved filter cannot use the word or phrase rain without -"
+        "The saved filter cannot use \"rain\". Put - before it to hide it."
       ],
       "warnings": []
     },
     {
       "text": "\"late rain\"",
       "errors": [
-        "The saved filter cannot use the word or phrase late rain without -"
+        "The saved filter cannot use \"late rain\". Put - before it to hide it."
       ],
       "warnings": []
     },
@@ -321,7 +321,7 @@
     {
       "text": "rain in:index kind:playlist -duration:>5m",
       "errors": [
-        "The saved filter cannot use the word or phrase rain without -",
+        "The saved filter cannot use \"rain\". Put - before it to hide it.",
         "The saved filter cannot use in:",
         "The saved filter cannot use kind:playlist",
         "The saved filter cannot exclude duration:"
@@ -339,7 +339,7 @@
       "text": "kind:ep rain",
       "errors": [
         "The kind: terms give no catalog filter",
-        "The saved filter cannot use the word or phrase rain without -"
+        "The saved filter cannot use \"rain\". Put - before it to hide it."
       ],
       "warnings": []
     },
