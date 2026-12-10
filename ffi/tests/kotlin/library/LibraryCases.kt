@@ -247,6 +247,9 @@ fun main(args: Array<String>) {
                 val actual = JSONObject().put("releases", JSONArray(v.releases.map(::obj)))
                     .put("singleTracks", JSONArray(v.singleTracks.map(::obj))).put("follows", JSONArray(v.follows.map(::obj)))
                     .put("allTracks", JSONArray(v.allTracks.map(::obj)))
+                if (step.getJSONObject("view").has("followed_feeds_by_follow")) {
+                    actual.put("followed_feeds_by_follow", JSONArray(v.followedFeedsByFollow.map { JSONObject().put("kind", kindText(it.kind)).put("key", it.key).put("feed_guids", JSONArray(it.feedGuids)) }))
+                }
                 if (step.getJSONObject("view").has("followed_feeds")) {
                     actual.put("followed_feeds", JSONArray(v.followedFeeds)).put("followed_feeds_state", state(v.followedFeedsState))
                         .put("followed_feeds_read_at", v.followedFeedsReadAt ?: JSONObject.NULL).put("followed_feeds_is_due", v.followedFeedsIsDue)

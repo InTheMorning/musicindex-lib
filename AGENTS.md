@@ -417,7 +417,8 @@ saved filter result and the Library search rows. The A to Z sorts use `order_key
 is open for the operator ([api task 011](docs/tasks/api-task-011.md)). The case file is
 `api/cases/library-list-cases.json`, and `library_list_sorts` gives the sort menu sequence. The
 model also reads the followed feeds with `Send` and `WakeAt` effects, with the saved catalog filter
-on the artist reads and no request for a `private:` key. `library_add_items` and
+on the artist reads and no request for a `private:` key. `followed_feeds_by_follow` gives the GUIDs of each
+follow with a cached read ([api task 014](docs/tasks/api-task-014.md)). `library_add_items` and
 `library_add_tracks` make the Library add items from a `FeedPageView`. The case file is
 `api/cases/library-read-add-cases.json` ([api task 012](docs/tasks/api-task-012.md)). The model
 also reads the publisher facts and the public curators and playlists. `LibraryListsView.public_rows`

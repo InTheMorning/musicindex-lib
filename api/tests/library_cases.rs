@@ -154,6 +154,9 @@ fn library_cases() {
                 actual["followed_feeds_read_at"] = json!(view.followed_feeds_read_at);
                 actual["followed_feeds_is_due"] = json!(view.followed_feeds_is_due);
             }
+            if step["view"].get("followed_feeds_by_follow").is_some() {
+                actual["followed_feeds_by_follow"] = json!(view.followed_feeds_by_follow);
+            }
             if step["view"].get("has_artist_facts").is_some() {
                 actual["has_artist_facts"] = json!(view.has_artist_facts);
                 actual["artist_facts_read_at"] = json!(view.artist_facts_read_at);

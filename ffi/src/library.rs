@@ -339,6 +339,25 @@ pub struct Follow {
     /// The display name.
     pub name: String,
 }
+/// The followed feed GUIDs of one follow, identified by its kind and key
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct LibraryFollowFeeds {
+    /// The follow kind.
+    pub kind: FollowKind,
+    /// The follow key.
+    pub key: String,
+    /// The feed GUIDs of the last read of this follow.
+    pub feed_guids: Vec<String>,
+}
+impl From<core::LibraryFollowFeeds> for LibraryFollowFeeds {
+    fn from(value: core::LibraryFollowFeeds) -> Self {
+        Self {
+            kind: value.kind.into(),
+            key: value.key,
+            feed_guids: value.feed_guids,
+        }
+    }
+}
 impl From<core::Follow> for Follow {
     fn from(value: core::Follow) -> Self {
         Self {
@@ -560,6 +579,8 @@ pub struct LibraryView {
 
     /// The followed feed GUIDs without duplicates.
     pub followed_feeds: Vec<String>,
+    /// The followed feed GUIDs of each follow with a cached read, in the sequence of the follows.
+    pub followed_feeds_by_follow: Vec<LibraryFollowFeeds>,
     /// The followed feed read state.
     pub followed_feeds_state: crate::api::ListState,
     /// The start time of the last full read, in Unix seconds.
@@ -587,6 +608,11 @@ impl From<core::LibraryView> for LibraryView {
             curator_filter: view.curator_filter.into(),
             public_filter: view.public_filter.into(),
             followed_feeds: view.followed_feeds,
+            followed_feeds_by_follow: view
+                .followed_feeds_by_follow
+                .into_iter()
+                .map(Into::into)
+                .collect(),
             followed_feeds_state: view.followed_feeds_state.into(),
             followed_feeds_read_at: view.followed_feeds_read_at,
             followed_feeds_is_due: view.followed_feeds_is_due,

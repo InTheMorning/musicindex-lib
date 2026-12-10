@@ -259,6 +259,9 @@ for c in cases {
         let v = model.view()
         var actual: Object = ["releases": v.releases.map(object), "singleTracks": v.singleTracks.map(object),
                               "follows": v.follows.map(object), "allTracks": v.allTracks.map(object)]
+        if (step["view"] as! Object)["followed_feeds_by_follow"] != nil {
+            actual["followed_feeds_by_follow"] = v.followedFeedsByFollow.map { ["kind": kindText($0.kind), "key": $0.key, "feed_guids": $0.feedGuids] as Object }
+        }
         if (step["view"] as! Object)["followed_feeds"] != nil {
             actual["followed_feeds"] = v.followedFeeds
             actual["followed_feeds_state"] = state(v.followedFeedsState)

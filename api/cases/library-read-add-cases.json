@@ -7910,6 +7910,923 @@
           }
         }
       ]
+    },
+    {
+      "name": "Each follow gives only its own feed GUIDs, and a follow with no read gives no entry",
+      "steps": [
+        {
+          "event": {
+            "type": "load",
+            "follows": {
+              "follows": [
+                {
+                  "kind": "artistName",
+                  "key": "artist-key",
+                  "name": "Artist"
+                },
+                {
+                  "kind": "artistPublisher",
+                  "key": "publisher-guid",
+                  "name": "Artist"
+                },
+                {
+                  "kind": "curator",
+                  "key": "publisher-guid",
+                  "name": "Curator"
+                },
+                {
+                  "kind": "playlist",
+                  "key": "playlist-guid",
+                  "name": "Playlist"
+                }
+              ]
+            }
+          },
+          "effects": [],
+          "view": {
+            "releases": [],
+            "singleTracks": [],
+            "allTracks": [],
+            "follows": [
+              {
+                "kind": "artistName",
+                "key": "artist-key",
+                "name": "Artist"
+              },
+              {
+                "kind": "artistPublisher",
+                "key": "publisher-guid",
+                "name": "Artist"
+              },
+              {
+                "kind": "curator",
+                "key": "publisher-guid",
+                "name": "Curator"
+              },
+              {
+                "kind": "playlist",
+                "key": "playlist-guid",
+                "name": "Playlist"
+              }
+            ],
+            "followed_feeds": [],
+            "followed_feeds_state": {
+              "type": "idle"
+            },
+            "followed_feeds_read_at": null,
+            "followed_feeds_is_due": true,
+            "followed_feeds_by_follow": []
+          }
+        },
+        {
+          "event": {
+            "type": "read_followed_feeds",
+            "now_ms": 10000,
+            "unix_secs": 10,
+            "refresh": false
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/by-name?artist_key=artist-key"
+            }
+          ],
+          "view": {
+            "releases": [],
+            "singleTracks": [],
+            "allTracks": [],
+            "follows": [
+              {
+                "kind": "artistName",
+                "key": "artist-key",
+                "name": "Artist"
+              },
+              {
+                "kind": "artistPublisher",
+                "key": "publisher-guid",
+                "name": "Artist"
+              },
+              {
+                "kind": "curator",
+                "key": "publisher-guid",
+                "name": "Curator"
+              },
+              {
+                "kind": "playlist",
+                "key": "playlist-guid",
+                "name": "Playlist"
+              }
+            ],
+            "followed_feeds": [],
+            "followed_feeds_state": {
+              "type": "loading"
+            },
+            "followed_feeds_read_at": null,
+            "followed_feeds_is_due": true,
+            "followed_feeds_by_follow": []
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "body": {
+              "data": [
+                {
+                  "feed_guid": "feed-1",
+                  "feed_url": "https://...",
+                  "title": "Feed Title",
+                  "raw_medium": "music",
+                  "release_artist": "Artist Name",
+                  "release_artist_source": "itunes_author",
+                  "release_artist_sort": null,
+                  "release_date": 1710288000,
+                  "last_build_date": 1766049431,
+                  "release_kind": "unknown",
+                  "description": "...",
+                  "image_url": "https://...",
+                  "publisher_text": "Wavlake",
+                  "publisher_feed_title": "Publisher Feed Title",
+                  "publisher_feed_guid": "publisher-feed-guid",
+                  "language": "en",
+                  "explicit": false,
+                  "copy_count": 0,
+                  "created_at": 1710288000,
+                  "updated_at": 1710288000,
+                  "pending_guid_change": null,
+                  "return_wait_until": null,
+                  "live_items": [
+                    {
+                      "live_item_guid": "live-item-guid",
+                      "title": "Tonight's Listening Party",
+                      "status": "pending",
+                      "content_link": "https://example.com/live",
+                      "scheduled_start": 1710291600,
+                      "scheduled_end": 1710298800,
+                      "live_value_uri": "https://relay.example.com/events/abc",
+                      "live_value_protocol": "socket.io",
+                      "confirming_relay": true,
+                      "in_now_view": true,
+                      "in_upcoming_view": false,
+                      "link": "https://example.com/listening-party",
+                      "link_scheme_added": false,
+                      "enclosure_url": "https://stream.example.com/live.mp3",
+                      "enclosure_type": "audio/mpeg",
+                      "alternate_enclosures": [
+                        {
+                          "position": 1,
+                          "url": "https://stream.example.com/live.m3u8",
+                          "mime_type": "application/x-mpegURL",
+                          "bytes": null,
+                          "rel": null,
+                          "title": "HLS",
+                          "extraction_path": "live_item.podcast:alternateEnclosure[0]"
+                        }
+                      ],
+                      "live_values": []
+                    }
+                  ],
+                  "sort_name": "feed title"
+                },
+                {
+                  "feed_guid": "feed-2",
+                  "feed_url": "https://...",
+                  "title": "Second Feed",
+                  "raw_medium": "music",
+                  "release_artist": "Artist Name",
+                  "release_artist_source": "itunes_author",
+                  "release_artist_sort": null,
+                  "release_date": 1710288000,
+                  "last_build_date": 1766049431,
+                  "release_kind": "unknown",
+                  "description": "...",
+                  "image_url": "https://...",
+                  "publisher_text": "Wavlake",
+                  "publisher_feed_title": "Publisher Feed Title",
+                  "publisher_feed_guid": "publisher-feed-guid",
+                  "language": "en",
+                  "explicit": false,
+                  "copy_count": 0,
+                  "created_at": 1710288000,
+                  "updated_at": 1710288000,
+                  "pending_guid_change": null,
+                  "return_wait_until": null,
+                  "live_items": [
+                    {
+                      "live_item_guid": "live-item-guid",
+                      "title": "Tonight's Listening Party",
+                      "status": "pending",
+                      "content_link": "https://example.com/live",
+                      "scheduled_start": 1710291600,
+                      "scheduled_end": 1710298800,
+                      "live_value_uri": "https://relay.example.com/events/abc",
+                      "live_value_protocol": "socket.io",
+                      "confirming_relay": true,
+                      "in_now_view": true,
+                      "in_upcoming_view": false,
+                      "link": "https://example.com/listening-party",
+                      "link_scheme_added": false,
+                      "enclosure_url": "https://stream.example.com/live.mp3",
+                      "enclosure_type": "audio/mpeg",
+                      "alternate_enclosures": [
+                        {
+                          "position": 1,
+                          "url": "https://stream.example.com/live.m3u8",
+                          "mime_type": "application/x-mpegURL",
+                          "bytes": null,
+                          "rel": null,
+                          "title": "HLS",
+                          "extraction_path": "live_item.podcast:alternateEnclosure[0]"
+                        }
+                      ],
+                      "live_values": []
+                    }
+                  ],
+                  "sort_name": "second feed"
+                }
+              ],
+              "pagination": {
+                "cursor": null,
+                "has_more": false
+              },
+              "meta": {
+                "api_version": "v1",
+                "node_pubkey": "hex-pubkey"
+              }
+            },
+            "now_ms": 10000,
+            "retry_after": null
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/feeds/publisher-guid?include=tracks%2Cremote_items%2Cpublisher%2Csource_links%2Csource_ids"
+            }
+          ],
+          "view": {
+            "releases": [],
+            "singleTracks": [],
+            "allTracks": [],
+            "follows": [
+              {
+                "kind": "artistName",
+                "key": "artist-key",
+                "name": "Artist"
+              },
+              {
+                "kind": "artistPublisher",
+                "key": "publisher-guid",
+                "name": "Artist"
+              },
+              {
+                "kind": "curator",
+                "key": "publisher-guid",
+                "name": "Curator"
+              },
+              {
+                "kind": "playlist",
+                "key": "playlist-guid",
+                "name": "Playlist"
+              }
+            ],
+            "followed_feeds": [
+              "feed-1",
+              "feed-2"
+            ],
+            "followed_feeds_state": {
+              "type": "loading"
+            },
+            "followed_feeds_read_at": null,
+            "followed_feeds_is_due": true,
+            "followed_feeds_by_follow": [
+              {
+                "kind": "artistName",
+                "key": "artist-key",
+                "feed_guids": [
+                  "feed-1",
+                  "feed-2"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "body": {
+              "data": {
+                "feed_guid": "publisher-guid",
+                "feed_url": "https://example.org/rss",
+                "title": "Publisher",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "publisher": [
+                  {
+                    "publisher_feed_guid": "publisher-guid",
+                    "publisher_feed_url": "https://example.com/publisher.xml",
+                    "music_feed_url": "https://example.com/album-guid.xml",
+                    "music_names_publisher": false,
+                    "publisher_lists_music": true,
+                    "publisher_link_resolution": "guid",
+                    "publisher_link_observed_at": null,
+                    "reciprocal_declared": false,
+                    "reciprocal_medium": null,
+                    "two_way_validated": false,
+                    "publisher_rel": null,
+                    "music_rel": null,
+                    "role": null,
+                    "role_source": "default",
+                    "role_agreement": null,
+                    "remote_feed_medium": "music",
+                    "remote_feed_title": "Music",
+                    "remote_feed_image_url": null,
+                    "direction": "publisher_to_music",
+                    "remote_feed_guid": "album-guid",
+                    "remote_feed_url": null,
+                    "music_feed_guid": "album-guid",
+                    "remote_release_artist": null,
+                    "remote_release_artist_source": null,
+                    "album_names_as": null,
+                    "album_names_rank": null,
+                    "newest_item_at": null
+                  },
+                  {
+                    "publisher_feed_guid": "publisher-guid",
+                    "publisher_feed_url": "https://example.com/publisher.xml",
+                    "music_feed_url": "https://example.com/playlist-guid.xml",
+                    "music_names_publisher": false,
+                    "publisher_lists_music": true,
+                    "publisher_link_resolution": "guid",
+                    "publisher_link_observed_at": null,
+                    "reciprocal_declared": false,
+                    "reciprocal_medium": null,
+                    "two_way_validated": false,
+                    "publisher_rel": null,
+                    "music_rel": null,
+                    "role": null,
+                    "role_source": "default",
+                    "role_agreement": null,
+                    "remote_feed_medium": "musicL",
+                    "remote_feed_title": "Music",
+                    "remote_feed_image_url": null,
+                    "direction": "publisher_to_playlist",
+                    "remote_feed_guid": "playlist-guid",
+                    "remote_feed_url": null,
+                    "music_feed_guid": "playlist-guid",
+                    "remote_release_artist": null,
+                    "remote_release_artist_source": null,
+                    "album_names_as": null,
+                    "album_names_rank": null,
+                    "newest_item_at": null
+                  },
+                  {
+                    "publisher_feed_guid": "publisher-guid",
+                    "publisher_feed_url": "https://example.com/publisher.xml",
+                    "music_feed_url": "https://example.com/publisher-guid.xml",
+                    "music_names_publisher": true,
+                    "publisher_lists_music": false,
+                    "publisher_link_resolution": "guid",
+                    "publisher_link_observed_at": null,
+                    "reciprocal_declared": false,
+                    "reciprocal_medium": null,
+                    "two_way_validated": false,
+                    "publisher_rel": null,
+                    "music_rel": null,
+                    "role": null,
+                    "role_source": "default",
+                    "role_agreement": null,
+                    "remote_feed_medium": "publisher",
+                    "remote_feed_title": "Music",
+                    "remote_feed_image_url": null,
+                    "direction": "music_to_publisher",
+                    "remote_feed_guid": "publisher-guid",
+                    "remote_feed_url": null,
+                    "music_feed_guid": "publisher-guid",
+                    "remote_release_artist": null,
+                    "remote_release_artist_source": null,
+                    "album_names_as": null,
+                    "album_names_rank": null,
+                    "newest_item_at": null
+                  },
+                  {
+                    "publisher_feed_guid": "publisher-guid",
+                    "publisher_feed_url": "https://example.com/publisher.xml",
+                    "music_feed_url": "https://example.com/album-guid.xml",
+                    "music_names_publisher": false,
+                    "publisher_lists_music": true,
+                    "publisher_link_resolution": "guid",
+                    "publisher_link_observed_at": null,
+                    "reciprocal_declared": false,
+                    "reciprocal_medium": null,
+                    "two_way_validated": false,
+                    "publisher_rel": null,
+                    "music_rel": null,
+                    "role": null,
+                    "role_source": "default",
+                    "role_agreement": null,
+                    "remote_feed_medium": "music",
+                    "remote_feed_title": "Music",
+                    "remote_feed_image_url": null,
+                    "direction": "publisher_to_music",
+                    "remote_feed_guid": "album-guid",
+                    "remote_feed_url": null,
+                    "music_feed_guid": "album-guid",
+                    "remote_release_artist": null,
+                    "remote_release_artist_source": null,
+                    "album_names_as": null,
+                    "album_names_rank": null,
+                    "newest_item_at": null
+                  },
+                  {
+                    "publisher_feed_guid": "publisher-guid",
+                    "publisher_feed_url": "https://example.com/publisher.xml",
+                    "music_feed_url": "https://example.com/publisher-guid.xml",
+                    "music_names_publisher": true,
+                    "publisher_lists_music": false,
+                    "publisher_link_resolution": "guid",
+                    "publisher_link_observed_at": null,
+                    "reciprocal_declared": false,
+                    "reciprocal_medium": null,
+                    "two_way_validated": false,
+                    "publisher_rel": null,
+                    "music_rel": null,
+                    "role": null,
+                    "role_source": "default",
+                    "role_agreement": null,
+                    "remote_feed_medium": "publisher",
+                    "remote_feed_title": "Music",
+                    "remote_feed_image_url": null,
+                    "direction": "music_to_publisher",
+                    "remote_feed_guid": "ignored-feed",
+                    "remote_feed_url": null,
+                    "music_feed_guid": "ignored-feed",
+                    "remote_release_artist": null,
+                    "remote_release_artist_source": null,
+                    "album_names_as": null,
+                    "album_names_rank": null,
+                    "newest_item_at": null
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "v1",
+                "node_pubkey": "test"
+              }
+            },
+            "now_ms": 10000,
+            "retry_after": null
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/feeds/publisher-guid?include=tracks%2Cremote_items%2Cpublisher%2Csource_links%2Csource_ids"
+            }
+          ],
+          "view": {
+            "releases": [],
+            "singleTracks": [],
+            "allTracks": [],
+            "follows": [
+              {
+                "kind": "artistName",
+                "key": "artist-key",
+                "name": "Artist"
+              },
+              {
+                "kind": "artistPublisher",
+                "key": "publisher-guid",
+                "name": "Artist"
+              },
+              {
+                "kind": "curator",
+                "key": "publisher-guid",
+                "name": "Curator"
+              },
+              {
+                "kind": "playlist",
+                "key": "playlist-guid",
+                "name": "Playlist"
+              }
+            ],
+            "followed_feeds": [
+              "feed-1",
+              "feed-2",
+              "publisher-guid",
+              "album-guid",
+              "playlist-guid"
+            ],
+            "followed_feeds_state": {
+              "type": "loading"
+            },
+            "followed_feeds_read_at": null,
+            "followed_feeds_is_due": true,
+            "followed_feeds_by_follow": [
+              {
+                "kind": "artistName",
+                "key": "artist-key",
+                "feed_guids": [
+                  "feed-1",
+                  "feed-2"
+                ]
+              },
+              {
+                "kind": "artistPublisher",
+                "key": "publisher-guid",
+                "feed_guids": [
+                  "publisher-guid",
+                  "album-guid",
+                  "playlist-guid"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "body": {
+              "data": {
+                "feed_guid": "publisher-guid",
+                "feed_url": "https://example.org/rss",
+                "title": "Publisher",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "publisher": [
+                  {
+                    "publisher_feed_guid": "publisher-guid",
+                    "publisher_feed_url": "https://example.com/publisher.xml",
+                    "music_feed_url": "https://example.com/album-guid.xml",
+                    "music_names_publisher": false,
+                    "publisher_lists_music": true,
+                    "publisher_link_resolution": "guid",
+                    "publisher_link_observed_at": null,
+                    "reciprocal_declared": false,
+                    "reciprocal_medium": null,
+                    "two_way_validated": false,
+                    "publisher_rel": null,
+                    "music_rel": null,
+                    "role": null,
+                    "role_source": "default",
+                    "role_agreement": null,
+                    "remote_feed_medium": "music",
+                    "remote_feed_title": "Music",
+                    "remote_feed_image_url": null,
+                    "direction": "publisher_to_music",
+                    "remote_feed_guid": "album-guid",
+                    "remote_feed_url": null,
+                    "music_feed_guid": "album-guid",
+                    "remote_release_artist": null,
+                    "remote_release_artist_source": null,
+                    "album_names_as": null,
+                    "album_names_rank": null,
+                    "newest_item_at": null
+                  },
+                  {
+                    "publisher_feed_guid": "publisher-guid",
+                    "publisher_feed_url": "https://example.com/publisher.xml",
+                    "music_feed_url": "https://example.com/playlist-guid.xml",
+                    "music_names_publisher": false,
+                    "publisher_lists_music": true,
+                    "publisher_link_resolution": "guid",
+                    "publisher_link_observed_at": null,
+                    "reciprocal_declared": false,
+                    "reciprocal_medium": null,
+                    "two_way_validated": false,
+                    "publisher_rel": null,
+                    "music_rel": null,
+                    "role": null,
+                    "role_source": "default",
+                    "role_agreement": null,
+                    "remote_feed_medium": "musicL",
+                    "remote_feed_title": "Music",
+                    "remote_feed_image_url": null,
+                    "direction": "publisher_to_playlist",
+                    "remote_feed_guid": "playlist-guid",
+                    "remote_feed_url": null,
+                    "music_feed_guid": "playlist-guid",
+                    "remote_release_artist": null,
+                    "remote_release_artist_source": null,
+                    "album_names_as": null,
+                    "album_names_rank": null,
+                    "newest_item_at": null
+                  },
+                  {
+                    "publisher_feed_guid": "publisher-guid",
+                    "publisher_feed_url": "https://example.com/publisher.xml",
+                    "music_feed_url": "https://example.com/publisher-guid.xml",
+                    "music_names_publisher": true,
+                    "publisher_lists_music": false,
+                    "publisher_link_resolution": "guid",
+                    "publisher_link_observed_at": null,
+                    "reciprocal_declared": false,
+                    "reciprocal_medium": null,
+                    "two_way_validated": false,
+                    "publisher_rel": null,
+                    "music_rel": null,
+                    "role": null,
+                    "role_source": "default",
+                    "role_agreement": null,
+                    "remote_feed_medium": "publisher",
+                    "remote_feed_title": "Music",
+                    "remote_feed_image_url": null,
+                    "direction": "music_to_publisher",
+                    "remote_feed_guid": "publisher-guid",
+                    "remote_feed_url": null,
+                    "music_feed_guid": "publisher-guid",
+                    "remote_release_artist": null,
+                    "remote_release_artist_source": null,
+                    "album_names_as": null,
+                    "album_names_rank": null,
+                    "newest_item_at": null
+                  },
+                  {
+                    "publisher_feed_guid": "publisher-guid",
+                    "publisher_feed_url": "https://example.com/publisher.xml",
+                    "music_feed_url": "https://example.com/album-guid.xml",
+                    "music_names_publisher": false,
+                    "publisher_lists_music": true,
+                    "publisher_link_resolution": "guid",
+                    "publisher_link_observed_at": null,
+                    "reciprocal_declared": false,
+                    "reciprocal_medium": null,
+                    "two_way_validated": false,
+                    "publisher_rel": null,
+                    "music_rel": null,
+                    "role": null,
+                    "role_source": "default",
+                    "role_agreement": null,
+                    "remote_feed_medium": "music",
+                    "remote_feed_title": "Music",
+                    "remote_feed_image_url": null,
+                    "direction": "publisher_to_music",
+                    "remote_feed_guid": "album-guid",
+                    "remote_feed_url": null,
+                    "music_feed_guid": "album-guid",
+                    "remote_release_artist": null,
+                    "remote_release_artist_source": null,
+                    "album_names_as": null,
+                    "album_names_rank": null,
+                    "newest_item_at": null
+                  },
+                  {
+                    "publisher_feed_guid": "publisher-guid",
+                    "publisher_feed_url": "https://example.com/publisher.xml",
+                    "music_feed_url": "https://example.com/publisher-guid.xml",
+                    "music_names_publisher": true,
+                    "publisher_lists_music": false,
+                    "publisher_link_resolution": "guid",
+                    "publisher_link_observed_at": null,
+                    "reciprocal_declared": false,
+                    "reciprocal_medium": null,
+                    "two_way_validated": false,
+                    "publisher_rel": null,
+                    "music_rel": null,
+                    "role": null,
+                    "role_source": "default",
+                    "role_agreement": null,
+                    "remote_feed_medium": "publisher",
+                    "remote_feed_title": "Music",
+                    "remote_feed_image_url": null,
+                    "direction": "music_to_publisher",
+                    "remote_feed_guid": "ignored-feed",
+                    "remote_feed_url": null,
+                    "music_feed_guid": "ignored-feed",
+                    "remote_release_artist": null,
+                    "remote_release_artist_source": null,
+                    "album_names_as": null,
+                    "album_names_rank": null,
+                    "newest_item_at": null
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "v1",
+                "node_pubkey": "test"
+              }
+            },
+            "now_ms": 10000,
+            "retry_after": null
+          },
+          "effects": [],
+          "view": {
+            "releases": [],
+            "singleTracks": [],
+            "allTracks": [],
+            "follows": [
+              {
+                "kind": "artistName",
+                "key": "artist-key",
+                "name": "Artist"
+              },
+              {
+                "kind": "artistPublisher",
+                "key": "publisher-guid",
+                "name": "Artist"
+              },
+              {
+                "kind": "curator",
+                "key": "publisher-guid",
+                "name": "Curator"
+              },
+              {
+                "kind": "playlist",
+                "key": "playlist-guid",
+                "name": "Playlist"
+              }
+            ],
+            "followed_feeds": [
+              "feed-1",
+              "feed-2",
+              "publisher-guid",
+              "album-guid",
+              "playlist-guid"
+            ],
+            "followed_feeds_state": {
+              "type": "idle"
+            },
+            "followed_feeds_read_at": 10,
+            "followed_feeds_is_due": false,
+            "followed_feeds_by_follow": [
+              {
+                "kind": "artistName",
+                "key": "artist-key",
+                "feed_guids": [
+                  "feed-1",
+                  "feed-2"
+                ]
+              },
+              {
+                "kind": "artistPublisher",
+                "key": "publisher-guid",
+                "feed_guids": [
+                  "publisher-guid",
+                  "album-guid",
+                  "playlist-guid"
+                ]
+              },
+              {
+                "kind": "curator",
+                "key": "publisher-guid",
+                "feed_guids": [
+                  "publisher-guid",
+                  "album-guid",
+                  "playlist-guid"
+                ]
+              },
+              {
+                "kind": "playlist",
+                "key": "playlist-guid",
+                "feed_guids": [
+                  "playlist-guid"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "event": {
+            "type": "follow",
+            "follow": {
+              "kind": "artistName",
+              "key": "new-key",
+              "name": "New"
+            }
+          },
+          "effects": [
+            {
+              "type": "save_follows",
+              "json": {
+                "follows": [
+                  {
+                    "kind": "artistName",
+                    "key": "artist-key",
+                    "name": "Artist"
+                  },
+                  {
+                    "kind": "artistPublisher",
+                    "key": "publisher-guid",
+                    "name": "Artist"
+                  },
+                  {
+                    "kind": "curator",
+                    "key": "publisher-guid",
+                    "name": "Curator"
+                  },
+                  {
+                    "kind": "playlist",
+                    "key": "playlist-guid",
+                    "name": "Playlist"
+                  },
+                  {
+                    "kind": "artistName",
+                    "key": "new-key",
+                    "name": "New"
+                  }
+                ]
+              }
+            }
+          ],
+          "view": {
+            "releases": [],
+            "singleTracks": [],
+            "allTracks": [],
+            "follows": [
+              {
+                "kind": "artistName",
+                "key": "artist-key",
+                "name": "Artist"
+              },
+              {
+                "kind": "artistPublisher",
+                "key": "publisher-guid",
+                "name": "Artist"
+              },
+              {
+                "kind": "curator",
+                "key": "publisher-guid",
+                "name": "Curator"
+              },
+              {
+                "kind": "playlist",
+                "key": "playlist-guid",
+                "name": "Playlist"
+              },
+              {
+                "kind": "artistName",
+                "key": "new-key",
+                "name": "New"
+              }
+            ],
+            "followed_feeds": [
+              "feed-1",
+              "feed-2",
+              "publisher-guid",
+              "album-guid",
+              "playlist-guid"
+            ],
+            "followed_feeds_state": {
+              "type": "idle"
+            },
+            "followed_feeds_read_at": 10,
+            "followed_feeds_is_due": false,
+            "followed_feeds_by_follow": [
+              {
+                "kind": "artistName",
+                "key": "artist-key",
+                "feed_guids": [
+                  "feed-1",
+                  "feed-2"
+                ]
+              },
+              {
+                "kind": "artistPublisher",
+                "key": "publisher-guid",
+                "feed_guids": [
+                  "publisher-guid",
+                  "album-guid",
+                  "playlist-guid"
+                ]
+              },
+              {
+                "kind": "curator",
+                "key": "publisher-guid",
+                "feed_guids": [
+                  "publisher-guid",
+                  "album-guid",
+                  "playlist-guid"
+                ]
+              },
+              {
+                "kind": "playlist",
+                "key": "playlist-guid",
+                "feed_guids": [
+                  "playlist-guid"
+                ]
+              }
+            ]
+          }
+        }
+      ]
     }
   ],
   "add_cases": [

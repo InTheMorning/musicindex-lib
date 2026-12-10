@@ -81,6 +81,22 @@ impl Followed {
         }
         result
     }
+    /// Gives the GUIDs of each follow with a cached read, in the sequence of `follows`.
+    pub fn feeds_by_follow(&self, follows: &[Follow]) -> Vec<super::LibraryFollowFeeds> {
+        follows
+            .iter()
+            .filter_map(|follow| {
+                self.values
+                    .iter()
+                    .find(|(f, _)| same(f, follow))
+                    .map(|(_, values)| super::LibraryFollowFeeds {
+                        kind: follow.kind,
+                        key: follow.key.clone(),
+                        feed_guids: values.clone(),
+                    })
+            })
+            .collect()
+    }
     pub fn retain(&mut self, follows: &[Follow]) {
         self.values
             .retain(|(f, _)| follows.iter().any(|other| same(f, other)));

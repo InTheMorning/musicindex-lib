@@ -129,6 +129,8 @@ pub struct LibraryView {
     pub public_filter: crate::FilterState,
     /// The followed feed GUIDs in follow sequence, without duplicates.
     pub followed_feeds: Vec<String>,
+    /// The followed feed GUIDs of each follow with a cached read, in the sequence of the follows.
+    pub followed_feeds_by_follow: Vec<LibraryFollowFeeds>,
     /// The followed feed read state.
     pub followed_feeds_state: crate::ListState,
     /// The start time of the last full read, in Unix seconds.
@@ -157,6 +159,7 @@ impl Default for LibraryView {
             curator_filter: crate::FilterState::Off,
             public_filter: crate::FilterState::Off,
             followed_feeds: Vec::new(),
+            followed_feeds_by_follow: Vec::new(),
             followed_feeds_state: crate::ListState::Idle,
             followed_feeds_read_at: None,
             followed_feeds_is_due: true,
@@ -519,6 +522,7 @@ impl LibraryModel {
                 .matching()
                 .map_or(crate::FilterState::Off, |d| d.filter.clone()),
             followed_feeds: self.followed.feeds(&self.follows.follows),
+            followed_feeds_by_follow: self.followed.feeds_by_follow(&self.follows.follows),
             followed_feeds_state: self.followed.state(),
             followed_feeds_read_at: self.followed.read_at,
             followed_feeds_is_due: self.followed.due(),
@@ -692,6 +696,17 @@ pub fn type_word(
     } else {
         stored.to_owned()
     }
+}
+
+/// The followed feed GUIDs of one follow, identified by its kind and key
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize)]
+pub struct LibraryFollowFeeds {
+    /// The follow kind.
+    pub kind: FollowKind,
+    /// The follow key.
+    pub key: String,
+    /// The feed GUIDs of the last read of this follow.
+    pub feed_guids: Vec<String>,
 }
 
 #[cfg(test)]
