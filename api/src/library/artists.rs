@@ -1,4 +1,4 @@
-//! The artist rows without public facts (Rainbrook ADR 0044).
+//! The artist rows with public facts (Rainbrook ADR 0044).
 
 use super::stored::same_key;
 use super::{FollowKind, LibraryArtistInputs, LibraryView, ListSort};
@@ -36,6 +36,8 @@ pub struct LibraryArtistRow {
     pub id: String,
     /// The display name.
     pub title: String,
+    /// The image URL from the publisher facts.
+    pub artwork_url: Option<String>,
     /// The artist kind.
     pub kind: LibraryArtistKind,
     /// The route values, or no route for an unknown artist.
@@ -86,6 +88,7 @@ fn row(
         title,
         kind,
         route,
+        artwork_url: None,
         sort_date: None,
         feed_guids: vec![],
         release_ids: vec![],
@@ -120,13 +123,21 @@ fn publisher_row(
     guid: &str,
     items: &[ArtistItem<'_>],
     follows: &[&super::Follow],
+    data: Option<&super::remote::ArtistData>,
 ) -> LibraryArtistRow {
-    let title = items
-        .iter()
-        .filter_map(|(_, inputs, _)| *inputs)
-        .flat_map(|i| &i.publishers)
-        .find(|p| p.publisher_feed_guid.as_deref() == Some(guid) && p.remote_feed_title.is_some())
-        .and_then(|p| p.remote_feed_title.clone())
+    let fact = data.and_then(|d| d.publishers.iter().find(|p| p.feed_guid == guid));
+    let title = fact
+        .map(|f| f.title.clone())
+        .or_else(|| {
+            items
+                .iter()
+                .filter_map(|(_, inputs, _)| *inputs)
+                .flat_map(|i| &i.publishers)
+                .find(|p| {
+                    p.publisher_feed_guid.as_deref() == Some(guid) && p.remote_feed_title.is_some()
+                })
+                .and_then(|p| p.remote_feed_title.clone())
+        })
         .or_else(|| {
             follows
                 .iter()
@@ -134,7 +145,7 @@ fn publisher_row(
                 .map(|f| f.name.clone())
         })
         .unwrap_or_else(|| guid.to_owned());
-    row(
+    let mut row = row(
         format!("publisher:{guid}"),
         title.clone(),
         LibraryArtistKind::Other,
@@ -142,11 +153,37 @@ fn publisher_row(
             feed_guid: guid.to_owned(),
             name: title,
         }),
-    )
+    );
+    if let Some(fact) = fact {
+        use musicindex_publisher::kind::{ArtistGroup, ArtistRowKind, PublisherRow, artist_group};
+        let facts = PublisherRow {
+            title: fact.title.clone(),
+            release_artist: fact.release_artist.clone(),
+            release_artist_source: fact.release_artist_source.clone(),
+            two_way_link_count: fact.two_way_link_count,
+            two_way_playlist_link_count: fact.two_way_playlist_link_count,
+            agreed_roles: fact.agreed_roles.clone(),
+            confirmed_release_artists: fact.confirmed_release_artists.clone(),
+            first_named_count: fact.first_named_count,
+        };
+        row.kind = match artist_group(
+            ArtistRowKind::Publisher,
+            &facts,
+            data.is_some_and(|d| d.playlist_links),
+        ) {
+            Some(ArtistGroup::Stated) => LibraryArtistKind::Stated,
+            Some(ArtistGroup::Inferred) => LibraryArtistKind::Inferred,
+            Some(ArtistGroup::Names) => LibraryArtistKind::Names,
+            None => LibraryArtistKind::Other,
+        };
+        row.artwork_url.clone_from(&fact.image_url);
+    }
+    row
 }
 pub(super) fn rows(
     view: &LibraryView,
     sort: ListSort,
+    data: Option<&super::remote::ArtistData>,
 ) -> (Vec<LibraryArtistRow>, bool, Vec<String>) {
     let items: Vec<_> = view
         .releases
@@ -165,7 +202,7 @@ pub(super) fn rows(
         .iter()
         .filter(|f| matches!(f.kind, FollowKind::ArtistName | FollowKind::ArtistPublisher))
         .collect();
-    let publisher = |guid: &str| publisher_row(guid, &items, &follows);
+    let publisher = |guid: &str| publisher_row(guid, &items, &follows, data);
     let mut feeds: Vec<(&str, Option<&LibraryArtistInputs>, Option<i64>)> = Vec::new();
     let mut missing = Vec::new();
     for (guid, inputs, date) in &items {

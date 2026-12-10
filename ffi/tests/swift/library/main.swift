@@ -165,6 +165,9 @@ func bytes(_ v: Object, _ key: String, _ root: URL) -> Data? {
 }
 func event(_ v: Object, _ root: URL) -> LibraryEvent {
     switch text(v, "type") {
+    case "node_options": return .nodeOptions(options: nodeOptions(status: 200, body: try! JSONSerialization.data(withJSONObject: v["body"]!)))
+    case "read_artist_facts": return .readArtistFacts(nowMs: (v["now_ms"] as! NSNumber).uint64Value, unixSecs: (v["unix_secs"] as! NSNumber).int64Value, refresh: v["refresh"] as! Bool)
+    case "read_public_data": return .readPublicData(nowMs: (v["now_ms"] as! NSNumber).uint64Value, unixSecs: (v["unix_secs"] as! NSNumber).int64Value)
     case "filter":
         let filter = (v["filter"] as? Object).map { value in
             let fields = value["fields"] as! Object
@@ -205,7 +208,7 @@ func object(_ e: LibraryEffect) -> Object {
     }
 }
 func list(_ s: String) -> LibraryList {
-    switch s { case "Artists": return .artists; case "Releases": return .releases; case "Tracks": return .tracks; default: fatalError(s) }
+    switch s { case "Artists": return .artists; case "Releases": return .releases; case "Tracks": return .tracks; case "Playlists": return .playlists; default: fatalError(s) }
 }
 func sort(_ s: String) -> ListSort {
     switch s { case "Newest": return .newest; case "Oldest": return .oldest; case "AToZ": return .aToZ; case "ZToA": return .zToA; default: fatalError(s) }
@@ -223,7 +226,7 @@ func object(_ r: LibraryArtistRow) -> Object {
         case .publisher(let guid, let name): route = ["Publisher": ["feed_guid": guid, "name": name]]
         }
     }
-    return ["id": r.id, "title": r.title, "kind": kind, "route": route, "sort_date": r.sortDate.map { $0 as Any } ?? NSNull(), "feed_guids": r.feedGuids, "release_ids": r.releaseIds, "single_track_ids": r.singleTrackIds]
+    return ["id": r.id, "title": r.title, "artwork_url": r.artworkUrl.map { $0 as Any } ?? NSNull(), "kind": kind, "route": route, "sort_date": r.sortDate.map { $0 as Any } ?? NSNull(), "feed_guids": r.feedGuids, "release_ids": r.releaseIds, "single_track_ids": r.singleTrackIds]
 }
 func object(_ r: LibrarySearchRow) -> Object {
     switch r {
@@ -233,7 +236,7 @@ func object(_ r: LibrarySearchRow) -> Object {
 }
 func object(_ v: LibraryListsView) -> Object {
     ["sorts": v.sorts.map(sortText), "releases": v.releases.map(object), "tracks": v.tracks.map(object),
-     "artists": v.artists.map(object), "sections": v.sections.map { $0.map { ["letter": $0.letter, "ids": $0.ids] as Object } },
+     "artists": v.artists.map(object), "public_rows": v.publicRows.map(object), "sections": v.sections.map { $0.map { ["letter": $0.letter, "ids": $0.ids] as Object } },
      "missing": v.missing, "search": v.search.map(object), "search_missing": v.searchMissing,
      "needs_facts": v.needsFacts, "missing_feed_guids": v.missingFeedGuids]
 }
@@ -246,7 +249,9 @@ let listPath = path.deletingLastPathComponent().appendingPathComponent("library-
 let listCases = (try! JSONSerialization.jsonObject(with: Data(contentsOf: listPath)) as! Object)["cases"] as! [Object]
 let extraPath = path.deletingLastPathComponent().appendingPathComponent("library-read-add-cases.json")
 let extra = try! JSONSerialization.jsonObject(with: Data(contentsOf: extraPath)) as! Object
-let cases = storedCases + listCases + (extra["cases"] as! [Object])
+let publicPath = path.deletingLastPathComponent().appendingPathComponent("library-public-cases.json")
+let publicCases = (try! JSONSerialization.jsonObject(with: Data(contentsOf: publicPath)) as! Object)["cases"] as! [Object]
+let cases = storedCases + listCases + (extra["cases"] as! [Object]) + publicCases
 for c in cases {
     let model = LibraryModel.withBaseUrl(baseUrl: "https://node.example")
     for (index, step) in (c["steps"] as! [Object]).enumerated() {
@@ -259,6 +264,14 @@ for c in cases {
             actual["followed_feeds_state"] = state(v.followedFeedsState)
             actual["followed_feeds_read_at"] = v.followedFeedsReadAt.map { $0 as Any } ?? NSNull()
             actual["followed_feeds_is_due"] = v.followedFeedsIsDue
+        }
+        if (step["view"] as! Object)["has_artist_facts"] != nil {
+            actual["has_artist_facts"] = v.hasArtistFacts
+            actual["artist_facts_read_at"] = v.artistFactsReadAt.map { $0 as Any } ?? NSNull()
+            actual["artist_facts_state"] = state(v.artistFactsState)
+            actual["has_public_data"] = v.hasPublicData
+            actual["curator_filter"] = filterState(v.curatorFilter)
+            actual["public_filter"] = filterState(v.publicFilter)
         }
         if (step["view"] as! Object)["lists"] != nil { actual["lists"] = object(v.lists) }
         guard equalJson(effects, step["effects"]!), equalJson(actual, step["view"]!) else {
@@ -338,3 +351,24 @@ for c in extra["add_cases"] as! [Object] {
     }
 }
 print("Library add: \((extra["add_cases"] as! [Object]).count) cases passed")
+
+func object(_ v: LibraryCuratorData) -> Object {
+    ["roles": v.roles, "feed_guid": v.feedGuid, "title": v.title, "label": v.label,
+     "role": v.role.map { $0 as Any } ?? NSNull(), "count": v.count.map { $0 as Any } ?? NSNull(),
+     "count_text": v.countText.map { $0 as Any } ?? NSNull(), "newest_playlist_at": v.newestPlaylistAt.map { $0 as Any } ?? NSNull()]
+}
+func object(_ v: LibraryFollowRow) -> Object {
+    ["id": v.id, "follow": object(v.follow), "title": v.title, "sort_name": v.sortName,
+     "sort_date": v.sortDate.map { $0 as Any } ?? NSNull(), "curator": v.curator.map(object) ?? NSNull(),
+     "note": v.note.map { $0 as Any } ?? NSNull(), "artwork_url": v.artworkUrl.map { $0 as Any } ?? NSNull(),
+     "is_followed": v.isFollowed, "route": ["kind": kindText(v.route.kind), "key": v.route.key, "name": v.route.name]]
+}
+func filterState(_ v: FilterState) -> Object {
+    switch v {
+    case .off: return ["type": "off"]
+    case .full: return ["type": "full"]
+    case .partial(let missing, let note): return ["type": "partial", "missing": missing, "note": note]
+    case .noRow: return ["type": "no_row"]
+    case .tooManyExclusions(let note): return ["type": "too_many_exclusions", "note": note]
+    }
+}

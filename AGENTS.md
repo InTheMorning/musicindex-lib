@@ -419,8 +419,12 @@ is open for the operator ([api task 011](docs/tasks/api-task-011.md)). The case 
 model also reads the followed feeds with `Send` and `WakeAt` effects, with the saved catalog filter
 on the artist reads and no request for a `private:` key. `library_add_items` and
 `library_add_tracks` make the Library add items from a `FeedPageView`. The case file is
-`api/cases/library-read-add-cases.json` ([api task 012](docs/tasks/api-task-012.md)). No app uses
-it at this time.
+`api/cases/library-read-add-cases.json` ([api task 012](docs/tasks/api-task-012.md)). The model
+also reads the publisher facts and the public curators and playlists. `LibraryListsView.public_rows`
+gives the public follow rows, and the Playlists list has a fourth sort. The followed, facts and
+public reads have one 429 pause, as the one Swift client has. The one-hour intervals use `now_ms`.
+The case file is `api/cases/library-public-cases.json` ([api task 013](docs/tasks/api-task-013.md)).
+No app uses the model at this time.
 
 The response types in `api/src/generated.rs` come from the stophammer OpenAPI document. The copy
 of the document is `api/openapi/openapi.json`, and the first line of `generated.rs` names its

@@ -32,7 +32,9 @@ pub(super) struct Followed {
     active: bool,
     failed: Vec<Follow>,
     pub read_at: Option<i64>,
+    read_at_ms: Option<u64>,
     start: i64,
+    start_ms: u64,
     pub now_ms: u64,
     pub unix_secs: i64,
 }
@@ -41,9 +43,14 @@ fn same(a: &Follow, b: &Follow) -> bool {
     a.kind == b.kind && same_key(&a.key, &b.key)
 }
 impl Followed {
+    pub fn requests_mut(&mut self) -> &mut Requests {
+        &mut self.requests
+    }
+    /// Swift measures the interval with `systemUptime`, so a wall clock change has no effect.
     pub fn due(&self) -> bool {
-        self.read_at
-            .is_none_or(|at| self.unix_secs.saturating_sub(at) >= FOLLOWED_READ_INTERVAL_SECS)
+        self.read_at_ms.is_none_or(|at| {
+            self.now_ms.saturating_sub(at) >= FOLLOWED_READ_INTERVAL_SECS.unsigned_abs() * 1000
+        })
     }
     pub fn state(&self) -> ListState {
         self.current.as_ref().map_or_else(
@@ -96,6 +103,7 @@ impl Followed {
             self.failed.clear();
             self.active = true;
             self.start = self.unix_secs;
+            self.start_ms = self.now_ms;
             self.requests.wake(true, effects);
         }
     }
@@ -203,6 +211,7 @@ impl Followed {
                 self.active = false;
                 if self.failed.is_empty() {
                     self.read_at = Some(self.start);
+                    self.read_at_ms = Some(self.start_ms);
                 }
                 break;
             };

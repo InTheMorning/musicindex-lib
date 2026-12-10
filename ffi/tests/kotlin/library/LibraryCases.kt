@@ -146,6 +146,9 @@ private fun bytes(v: JSONObject, key: String, root: File): ByteArray? = when {
     else -> null
 }
 private fun event(v: JSONObject, root: File): LibraryEvent = when (v.getString("type")) {
+    "node_options" -> LibraryEvent.NodeOptions(nodeOptions(200u, v.getJSONObject("body").toString().toByteArray()))
+    "read_artist_facts" -> LibraryEvent.ReadArtistFacts(v.getLong("now_ms").toULong(), v.getLong("unix_secs"), v.getBoolean("refresh"))
+    "read_public_data" -> LibraryEvent.ReadPublicData(v.getLong("now_ms").toULong(), v.getLong("unix_secs"))
     "filter" -> LibraryEvent.Filter(v.optJSONObject("filter")?.let { value ->
         val fields = value.getJSONObject("fields")
         val search = fields.getJSONObject("search")
@@ -197,7 +200,7 @@ private fun normalized(v: Any?): Any? = when (v) {
     else -> v
 }
 private fun libraryList(s: String): LibraryList = when(s) {
-    "Artists" -> LibraryList.ARTISTS; "Releases" -> LibraryList.RELEASES; "Tracks" -> LibraryList.TRACKS; else -> error(s)
+    "Artists" -> LibraryList.ARTISTS; "Releases" -> LibraryList.RELEASES; "Tracks" -> LibraryList.TRACKS; "Playlists" -> LibraryList.PLAYLISTS; else -> error(s)
 }
 private fun sort(s: String): ListSort = when(s) {
     "Newest" -> ListSort.NEWEST; "Oldest" -> ListSort.OLDEST; "AToZ" -> ListSort.A_TO_Z; "ZToA" -> ListSort.Z_TO_A; else -> error(s)
@@ -206,7 +209,7 @@ private fun sortText(s: ListSort): String = when(s) {
     ListSort.NEWEST -> "Newest"; ListSort.OLDEST -> "Oldest"; ListSort.A_TO_Z -> "AToZ"; ListSort.Z_TO_A -> "ZToA"
 }
 private fun obj(r: LibraryArtistRow): JSONObject = JSONObject().apply {
-    put("id", r.id); put("title", r.title)
+    put("id", r.id); put("title", r.title); put("artwork_url", r.artworkUrl ?: JSONObject.NULL)
     put("kind", when(r.kind) { LibraryArtistKind.STATED -> "Stated"; LibraryArtistKind.INFERRED -> "Inferred"; LibraryArtistKind.NAMES -> "Names"; LibraryArtistKind.OTHER -> "Other"; LibraryArtistKind.NO_ARTIST -> "NoArtist" })
     put("route", when(val route = r.route) {
         null -> JSONObject.NULL
@@ -222,6 +225,7 @@ private fun obj(r: LibrarySearchRow): JSONObject = when(r) {
 }
 private fun obj(v: LibraryListsView): JSONObject = JSONObject().apply {
     put("sorts", JSONArray(v.sorts.map(::sortText))); put("releases", JSONArray(v.releases.map(::obj)))
+    put("public_rows", JSONArray(v.publicRows.map(::obj)))
     put("tracks", JSONArray(v.tracks.map(::obj))); put("artists", JSONArray(v.artists.map(::obj)))
     put("sections", JSONArray(v.sections.map { rows -> JSONArray(rows.map { JSONObject().put("letter", it.letter).put("ids", JSONArray(it.ids)) }) }))
     put("missing", JSONArray(v.missing)); put("search", JSONArray(v.search.map(::obj))); put("search_missing", JSONArray(v.searchMissing))
@@ -233,7 +237,8 @@ fun main(args: Array<String>) {
     val file = File(args[0])
     val cases = JSONObject(file.readText()).getJSONArray("cases").objects() +
         JSONObject(File(file.parentFile, "library-list-cases.json").readText()).getJSONArray("cases").objects() +
-        JSONObject(File(file.parentFile, "library-read-add-cases.json").readText()).getJSONArray("cases").objects()
+        JSONObject(File(file.parentFile, "library-read-add-cases.json").readText()).getJSONArray("cases").objects() +
+        JSONObject(File(file.parentFile, "library-public-cases.json").readText()).getJSONArray("cases").objects()
     for (c in cases) {
         LibraryModel.withBaseUrl("https://node.example").use { model ->
             for ((index, step) in c.getJSONArray("steps").objects().withIndex()) {
@@ -245,6 +250,11 @@ fun main(args: Array<String>) {
                 if (step.getJSONObject("view").has("followed_feeds")) {
                     actual.put("followed_feeds", JSONArray(v.followedFeeds)).put("followed_feeds_state", state(v.followedFeedsState))
                         .put("followed_feeds_read_at", v.followedFeedsReadAt ?: JSONObject.NULL).put("followed_feeds_is_due", v.followedFeedsIsDue)
+                }
+                if (step.getJSONObject("view").has("has_artist_facts")) {
+                    actual.put("has_artist_facts", v.hasArtistFacts).put("artist_facts_read_at", v.artistFactsReadAt ?: JSONObject.NULL)
+                        .put("artist_facts_state", state(v.artistFactsState)).put("has_public_data", v.hasPublicData)
+                        .put("curator_filter", filterState(v.curatorFilter)).put("public_filter", filterState(v.publicFilter))
                 }
                 if (step.getJSONObject("view").has("lists")) actual.put("lists", obj(v.lists))
                 check(normalized(effects) == normalized(step.getJSONArray("effects"))) { "${c.getString("name")} step $index effects: $effects" }
@@ -315,4 +325,23 @@ private fun runAdds(cases: List<JSONObject>) {
         }
     }
     println("Library add: ${cases.size} cases passed")
+}
+
+private fun obj(v: LibraryCuratorData): JSONObject = JSONObject().apply {
+    put("roles", JSONArray(v.roles)); put("feed_guid", v.feedGuid); put("title", v.title); put("label", v.label)
+    put("role", v.role ?: JSONObject.NULL); put("count", v.count ?: JSONObject.NULL)
+    put("count_text", v.countText ?: JSONObject.NULL); put("newest_playlist_at", v.newestPlaylistAt ?: JSONObject.NULL)
+}
+private fun obj(v: LibraryFollowRow): JSONObject = JSONObject().apply {
+    put("id", v.id); put("follow", obj(v.follow)); put("title", v.title); put("sort_name", v.sortName)
+    put("sort_date", v.sortDate ?: JSONObject.NULL); put("curator", v.curator?.let(::obj) ?: JSONObject.NULL)
+    put("note", v.note ?: JSONObject.NULL); put("artwork_url", v.artworkUrl ?: JSONObject.NULL); put("is_followed", v.isFollowed)
+    put("route", JSONObject().put("kind", kindText(v.route.kind)).put("key", v.route.key).put("name", v.route.name))
+}
+private fun filterState(v: FilterState): JSONObject = when(v) {
+    FilterState.Off -> JSONObject().put("type", "off")
+    FilterState.Full -> JSONObject().put("type", "full")
+    is FilterState.Partial -> JSONObject().put("type", "partial").put("missing", JSONArray(v.missing)).put("note", v.note)
+    FilterState.NoRow -> JSONObject().put("type", "no_row")
+    is FilterState.TooManyExclusions -> JSONObject().put("type", "too_many_exclusions").put("note", v.note)
 }

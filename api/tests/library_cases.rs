@@ -28,6 +28,9 @@ fn file(event: &Value, key: &str) -> Option<Vec<u8>> {
 fn event(value: &Value) -> LibraryEvent {
     let text = |key: &str| value[key].as_str().unwrap().to_owned();
     match value["type"].as_str().unwrap() {
+        "node_options" => LibraryEvent::NodeOptions { options: musicindex_api::node_options(200, &serde_json::to_vec(&value["body"]).unwrap()) },
+        "read_artist_facts" => LibraryEvent::ReadArtistFacts { now_ms: value["now_ms"].as_u64().unwrap(), unix_secs: value["unix_secs"].as_i64().unwrap(), refresh: value["refresh"].as_bool().unwrap() },
+        "read_public_data" => LibraryEvent::ReadPublicData { now_ms: value["now_ms"].as_u64().unwrap(), unix_secs: value["unix_secs"].as_i64().unwrap() },
         "filter" => LibraryEvent::Filter {
             filter: value.get("filter").filter(|v| !v.is_null()).map(|filter| musicindex_api::ListFilter {
                 saved: musicindex_search::saved_filter::SavedFilter::parse(filter["text"].as_str().unwrap()).unwrap(),
@@ -106,12 +109,15 @@ fn library_cases() {
         serde_json::from_str(include_str!("../cases/library-list-cases.json")).unwrap();
     let reads: Value =
         serde_json::from_str(include_str!("../cases/library-read-add-cases.json")).unwrap();
+    let public: Value =
+        serde_json::from_str(include_str!("../cases/library-public-cases.json")).unwrap();
     for case in stored["cases"]
         .as_array()
         .unwrap()
         .iter()
         .chain(lists["cases"].as_array().unwrap())
         .chain(reads["cases"].as_array().unwrap())
+        .chain(public["cases"].as_array().unwrap())
     {
         let mut model = LibraryModel::with_base_url("https://node.example");
         for (index, step) in case["steps"].as_array().unwrap().iter().enumerate() {
@@ -147,6 +153,14 @@ fn library_cases() {
                 actual["followed_feeds_state"] = state(&view.followed_feeds_state);
                 actual["followed_feeds_read_at"] = json!(view.followed_feeds_read_at);
                 actual["followed_feeds_is_due"] = json!(view.followed_feeds_is_due);
+            }
+            if step["view"].get("has_artist_facts").is_some() {
+                actual["has_artist_facts"] = json!(view.has_artist_facts);
+                actual["artist_facts_read_at"] = json!(view.artist_facts_read_at);
+                actual["artist_facts_state"] = state(&view.artist_facts_state);
+                actual["has_public_data"] = json!(view.has_public_data);
+                actual["curator_filter"] = filter_state(&view.curator_filter);
+                actual["public_filter"] = filter_state(&view.public_filter);
             }
             if step["view"].get("lists").is_some() {
                 actual["lists"] = json!(view.lists);
@@ -324,6 +338,21 @@ fn library_add_cases() {
                 "{}",
                 case["name"]
             ),
+        }
+    }
+}
+
+fn filter_state(state: &musicindex_api::FilterState) -> Value {
+    use musicindex_api::FilterState;
+    match state {
+        FilterState::Off => json!({"type":"off"}),
+        FilterState::Full => json!({"type":"full"}),
+        FilterState::Partial { missing, note } => {
+            json!({"type":"partial", "missing":missing,"note":note})
+        }
+        FilterState::NoRow => json!({"type":"no_row"}),
+        FilterState::TooManyExclusions { note } => {
+            json!({"type":"too_many_exclusions", "note":note})
         }
     }
 }

@@ -246,6 +246,10 @@ pub struct RecentFeedsList {
     requests: Requests,
 }
 impl RecentFeedsList {
+    pub(crate) fn requests_mut(&mut self) -> &mut Requests {
+        &mut self.requests
+    }
+
     /// Makes a list with no open query
     #[must_use]
     pub fn new(base_url: &str) -> Self {

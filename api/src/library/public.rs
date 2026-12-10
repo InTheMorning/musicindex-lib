@@ -1,0 +1,239 @@
+//! The public follow rows (Rainbrook ADR 0044 items 5 to 14 and 36).
+
+use super::remote::PublicData;
+use super::{Follow, FollowKind, ListSort};
+use musicindex_publisher::curators::{CuratorOrder, CuratorRouteRow, PlaylistLink, curator_rows};
+use serde::Serialize;
+
+/// The route values of a public follow row
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct LibraryFollowRoute {
+    /// The route kind.
+    pub kind: FollowKind,
+    /// The feed key.
+    pub key: String,
+    /// The saved route title.
+    pub name: String,
+}
+/// The curator details, with the date for the app to format
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct LibraryCuratorData {
+    /// The known roles in their display sequence.
+    pub roles: Vec<String>,
+    /// The curator feed GUID.
+    pub feed_guid: String,
+    /// The curator title.
+    pub title: String,
+    /// The role label.
+    pub label: String,
+    /// The first role token, for the dot.
+    pub role: Option<String>,
+    /// The playlist count.
+    pub count: Option<i64>,
+    /// The playlist count words.
+    pub count_text: Option<String>,
+    /// The newest playlist date in Unix seconds.
+    pub newest_playlist_at: Option<i64>,
+}
+/// A followed curator, followed playlist or public playlist
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct LibraryFollowRow {
+    /// The stable row ID.
+    pub id: String,
+    /// The saved follow or public playlist identity.
+    pub follow: Follow,
+    /// The display title.
+    pub title: String,
+    /// The name for sorting.
+    pub sort_name: String,
+    /// The date for sorting, in Unix seconds.
+    pub sort_date: Option<i64>,
+    /// The curator details.
+    pub curator: Option<LibraryCuratorData>,
+    /// The note, if available.
+    pub note: Option<String>,
+    /// The artwork URL.
+    pub artwork_url: Option<String>,
+    /// The listener follows this row.
+    pub is_followed: bool,
+    /// The route values.
+    pub route: LibraryFollowRoute,
+}
+fn row(follow: &Follow) -> LibraryFollowRow {
+    LibraryFollowRow {
+        id: format!(
+            "{}:{}",
+            match follow.kind {
+                FollowKind::Curator => "curator",
+                FollowKind::Playlist => "playlist",
+                FollowKind::ArtistName => "artistName",
+                FollowKind::ArtistPublisher => "artistPublisher",
+            },
+            follow.key
+        ),
+        title: follow.name.clone(),
+        sort_name: follow.name.clone(),
+        sort_date: None,
+        curator: None,
+        note: None,
+        artwork_url: None,
+        is_followed: true,
+        route: LibraryFollowRoute {
+            kind: follow.kind,
+            key: follow.key.clone(),
+            name: follow.name.clone(),
+        },
+        follow: follow.clone(),
+    }
+}
+fn sorted(sort: ListSort, rows: Vec<LibraryFollowRow>) -> Vec<LibraryFollowRow> {
+    sort.sorted(rows, |r| &r.sort_name, |r| r.sort_date)
+}
+pub(super) fn rows(
+    follows: &[Follow],
+    sort: ListSort,
+    data: Option<&PublicData>,
+) -> Vec<LibraryFollowRow> {
+    let curators: Vec<_> = follows
+        .iter()
+        .filter(|f| f.kind == FollowKind::Curator)
+        .collect();
+    let playlists: Vec<_> = follows
+        .iter()
+        .filter(|f| f.kind == FollowKind::Playlist)
+        .collect();
+    let Some(data) = data else {
+        let mut rows = sorted(sort, curators.iter().map(|f| row(f)).collect());
+        rows.extend(sorted(sort, playlists.iter().map(|f| row(f)).collect()));
+        return rows;
+    };
+    let route: Vec<_> = data
+        .curators
+        .iter()
+        .filter(|c| curators.iter().any(|f| f.key == c.feed_guid))
+        .collect();
+    let loaded: Vec<_> = data
+        .playlists
+        .iter()
+        .filter(|p| playlists.iter().any(|f| f.key == p.feed_guid))
+        .collect();
+    let details = curator_rows(
+        &route
+            .iter()
+            .map(|c| CuratorRouteRow {
+                feed_guid: c.feed_guid.clone(),
+                title: c.title.clone(),
+                agreed_roles: c.agreed_roles.clone(),
+                two_way_playlist_link_count: c.two_way_playlist_link_count,
+                newest_playlist_at: c.newest_playlist_at,
+            })
+            .collect::<Vec<_>>(),
+        &loaded
+            .iter()
+            .filter_map(|p| p.confirmed_publisher.as_ref())
+            .map(|p| PlaylistLink {
+                feed_guid: p.feed_guid.clone(),
+                role: p.role.clone(),
+                role_agreement: p.role_agreement.clone(),
+            })
+            .collect::<Vec<_>>(),
+        if matches!(sort, ListSort::AToZ | ListSort::ZToA) {
+            CuratorOrder::Title
+        } else {
+            CuratorOrder::Newest
+        },
+        matches!(sort, ListSort::Oldest | ListSort::ZToA),
+    );
+    let mut rows = Vec::new();
+    for detail in details {
+        let Some(follow) = curators.iter().find(|f| f.key == detail.feed_guid) else {
+            continue;
+        };
+        let mut item = row(follow);
+        item.title.clone_from(&detail.title);
+        item.sort_name.clone_from(&detail.title);
+        item.artwork_url = route
+            .iter()
+            .find(|c| c.feed_guid == detail.feed_guid)
+            .and_then(|c| c.image_url.clone());
+        item.curator = Some(detail.into());
+        rows.push(item);
+    }
+    let plain = curators
+        .iter()
+        .filter(|f| !rows.iter().any(|r| r.follow.key == f.key))
+        .map(|f| row(f))
+        .collect();
+    rows.extend(sorted(sort, plain));
+    let hidden = |p: &crate::RecentFeedRow| {
+        p.confirmed_publisher
+            .as_ref()
+            .is_some_and(|p| curators.iter().any(|f| f.key == p.feed_guid))
+    };
+    rows.extend(sorted(
+        sort,
+        playlists
+            .iter()
+            .filter_map(|f| {
+                let playlist = loaded.iter().find(|p| p.feed_guid == f.key);
+                if playlist.is_some_and(|p| hidden(p)) {
+                    return None;
+                }
+                let mut item = row(f);
+                if playlist.is_some_and(|p| p.unconfirmed_publisher.is_some()) {
+                    item.note = Some("unverified link".into());
+                }
+                Some(item)
+            })
+            .collect(),
+    ));
+    rows.extend(public_playlist_rows(data, &playlists, &hidden, sort));
+    rows
+}
+
+fn public_playlist_rows(
+    data: &PublicData,
+    playlists: &[&Follow],
+    hidden: &impl Fn(&crate::RecentFeedRow) -> bool,
+    sort: ListSort,
+) -> Vec<LibraryFollowRow> {
+    let mut seen = std::collections::HashSet::new();
+    sorted(
+        sort,
+        data.playlists
+            .iter()
+            .filter(|p| {
+                !playlists.iter().any(|f| f.key == p.feed_guid)
+                    && !hidden(p)
+                    && seen.insert(&p.feed_guid)
+            })
+            .map(|p| {
+                let mut item = row(&Follow {
+                    kind: FollowKind::Playlist,
+                    key: p.feed_guid.clone(),
+                    name: p.title.clone(),
+                });
+                item.is_followed = false;
+                item.note = Some(p.subtitle.clone().unwrap_or_default());
+                item.artwork_url.clone_from(&p.image_url);
+                item.sort_date = p.release_date;
+                item
+            })
+            .collect(),
+    )
+}
+
+impl From<musicindex_publisher::curators::CuratorRow> for LibraryCuratorData {
+    fn from(row: musicindex_publisher::curators::CuratorRow) -> Self {
+        Self {
+            roles: row.roles.iter().map(|r| r.word().to_owned()).collect(),
+            feed_guid: row.feed_guid,
+            title: row.title,
+            label: row.label.text,
+            role: row.label.role.map(|r| r.word().to_owned()),
+            count: row.count,
+            count_text: row.count_text,
+            newest_playlist_at: row.newest_playlist_at,
+        }
+    }
+}

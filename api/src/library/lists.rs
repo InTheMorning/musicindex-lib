@@ -51,6 +51,8 @@ pub enum LibraryList {
     Releases,
     /// The track list.
     Tracks,
+    /// The public follow and playlist list.
+    Playlists,
 }
 impl LibraryList {
     pub(super) const fn index(self) -> usize {
@@ -58,6 +60,7 @@ impl LibraryList {
             Self::Artists => 0,
             Self::Releases => 1,
             Self::Tracks => 2,
+            Self::Playlists => 3,
         }
     }
     /// Gives the sort menu sequence
@@ -115,14 +118,16 @@ impl LibrarySearchRow {
 /// The sorted Library lists and search result
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
 pub struct LibraryListsView {
-    /// The sort of Artists, Releases and Tracks, in that sequence.
-    pub sorts: [ListSort; 3],
+    /// The sort of Artists, Releases, Tracks and Playlists, in that sequence.
+    pub sorts: [ListSort; 4],
     /// The filtered releases in the current sort.
     pub releases: Vec<LibraryRelease>,
     /// The filtered tracks, without private show tracks.
     pub tracks: Vec<LibraryTrack>,
     /// The artists from the full Library.
     pub artists: Vec<LibraryArtistRow>,
+    /// The public follow and playlist rows.
+    pub public_rows: Vec<super::LibraryFollowRow>,
     /// The sections of Artists, Releases and Tracks, in that sequence.
     pub sections: [Vec<LibrarySection>; 3],
     /// The saved filter fields that the Library cannot apply.
@@ -296,7 +301,8 @@ impl LibraryModel {
             .cloned()
             .collect();
         let tracks = self.sorts[2].sorted(tracks, |t| &t.title, |t| t.release_date);
-        let (artists, needs_facts, missing_feed_guids) = super::artists::rows(view, self.sorts[0]);
+        let (artists, needs_facts, missing_feed_guids) =
+            super::artists::rows(view, self.sorts[0], self.remote.facts.as_ref());
         let matched: HashSet<_> = library_match(&SearchQuery::parse(&self.search_text), &items)
             .into_iter()
             .filter(|id| kept.contains(id))
@@ -328,6 +334,7 @@ impl LibraryModel {
             releases,
             tracks,
             artists,
+            public_rows: super::public::rows(&view.follows, self.sorts[3], self.remote.matching()),
             sections,
             missing: filter.library_missing(),
             search,

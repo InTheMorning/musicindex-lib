@@ -5,10 +5,13 @@
 mod add;
 mod artists;
 mod followed;
+mod public;
+mod remote;
 pub use add::{
     LibraryAddError, LibraryAddItems, LibraryAddTarget, library_add_items, library_add_tracks,
 };
 pub use followed::FOLLOWED_READ_INTERVAL_SECS;
+pub use public::{LibraryCuratorData, LibraryFollowRoute, LibraryFollowRow};
 mod lists;
 mod stored;
 pub use artists::{LibraryArtistKind, LibraryArtistRoute, LibraryArtistRow};
@@ -26,6 +29,16 @@ use stored::{same_key, stored_date, unix_date};
 /// An input to the Library step function
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum LibraryEvent {
+    /// Sets the node capabilities.
+    NodeOptions { options: crate::NodeOptions },
+    /// Reads the publisher facts, with a one-hour cache.
+    ReadArtistFacts {
+        now_ms: u64,
+        unix_secs: i64,
+        refresh: bool,
+    },
+    /// Reads the public curators and playlists.
+    ReadPublicData { now_ms: u64, unix_secs: i64 },
     /// Sets the saved catalog filter for followed feed reads.
     Filter { filter: Option<crate::ListFilter> },
     /// Starts a due read or an explicit refresh.
@@ -102,6 +115,18 @@ pub enum LibraryEffect {
 /// The Library rows in stored sequence, with Unix dates
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct LibraryView {
+    /// The publisher facts are available.
+    pub has_artist_facts: bool,
+    /// The start time of the last facts read, in Unix seconds.
+    pub artist_facts_read_at: Option<i64>,
+    /// The facts read state.
+    pub artist_facts_state: crate::ListState,
+    /// The public data matches the current catalog filter.
+    pub has_public_data: bool,
+    /// The curator filter state.
+    pub curator_filter: crate::FilterState,
+    /// The public playlist filter state.
+    pub public_filter: crate::FilterState,
     /// The followed feed GUIDs in follow sequence, without duplicates.
     pub followed_feeds: Vec<String>,
     /// The followed feed read state.
@@ -125,6 +150,12 @@ pub struct LibraryView {
 impl Default for LibraryView {
     fn default() -> Self {
         Self {
+            has_artist_facts: false,
+            artist_facts_read_at: None,
+            artist_facts_state: crate::ListState::Idle,
+            has_public_data: false,
+            curator_filter: crate::FilterState::Off,
+            public_filter: crate::FilterState::Off,
             followed_feeds: Vec::new(),
             followed_feeds_state: crate::ListState::Idle,
             followed_feeds_read_at: None,
@@ -168,9 +199,12 @@ impl LibraryView {
 #[derive(Debug)]
 pub struct LibraryModel {
     followed: followed::Followed,
+    remote: remote::Remote,
+    routes: Vec<(u64, u8, u64)>,
+    next_request: u64,
     contents: LibraryContents,
     follows: FollowList,
-    sorts: [ListSort; 3],
+    sorts: [ListSort; 4],
     saved_text: String,
     search_text: String,
     message_ids: Option<HashSet<String>>,
@@ -180,9 +214,17 @@ impl Default for LibraryModel {
     fn default() -> Self {
         Self {
             followed: followed::Followed::default(),
+            remote: remote::Remote::default(),
+            routes: Vec::new(),
+            next_request: 1,
             contents: LibraryContents::default(),
             follows: FollowList::default(),
-            sorts: [ListSort::AToZ, ListSort::Newest, ListSort::Newest],
+            sorts: [
+                ListSort::AToZ,
+                ListSort::Newest,
+                ListSort::Newest,
+                ListSort::Newest,
+            ],
             saved_text: String::new(),
             search_text: String::new(),
             message_ids: None,
@@ -202,6 +244,7 @@ impl LibraryModel {
     pub fn with_base_url(base_url: &str) -> Self {
         let mut model = Self::new();
         base_url.clone_into(&mut model.followed.base_url);
+        model.remote = remote::Remote::new(base_url);
         model
     }
 
@@ -218,9 +261,58 @@ impl LibraryModel {
         }
     }
 
+    fn route_effects(
+        &mut self,
+        source: u8,
+        requests: Vec<crate::ListEffect>,
+    ) -> Vec<LibraryEffect> {
+        requests
+            .into_iter()
+            .map(|effect| match effect {
+                crate::ListEffect::Send { request, url } => {
+                    let id = self.next_request;
+                    self.next_request = self.next_request.saturating_add(1);
+                    self.routes.push((id, source, request));
+                    LibraryEffect::Send { request: id, url }
+                }
+                crate::ListEffect::WakeAt { at_ms } => LibraryEffect::WakeAt { at_ms },
+            })
+            .collect()
+    }
+
     fn read_event(&mut self, event: &LibraryEvent) -> Option<Vec<LibraryEffect>> {
         let mut requests = Vec::new();
+        let route = match event {
+            LibraryEvent::Response { request, .. } | LibraryEvent::NetworkFailed { request } => {
+                let index = self.routes.iter().position(|r| r.0 == *request)?;
+                Some(self.routes.remove(index))
+            }
+            _ => None,
+        };
         match event {
+            LibraryEvent::ReadPublicData { .. } => self.routes.retain(|r| r.1 != 2 && r.1 != 3),
+            LibraryEvent::Filter { filter } if self.followed.filter != *filter => {
+                self.routes.retain(|r| r.1 != 2 && r.1 != 3);
+            }
+            LibraryEvent::NodeOptions { options } => self.routes.retain(|r| match r.1 {
+                1 => options.link_facts,
+                2 | 3 => options.list.playlist_links,
+                _ => true,
+            }),
+            _ => {}
+        }
+        let remote_effects = self
+            .remote
+            .event(event, route.filter(|r| r.1 != 0).map(|r| (r.1, r.2)));
+        match event {
+            LibraryEvent::NodeOptions { .. } => {}
+            LibraryEvent::ReadArtistFacts {
+                now_ms, unix_secs, ..
+            }
+            | LibraryEvent::ReadPublicData { now_ms, unix_secs } => {
+                self.followed.now_ms = *now_ms;
+                self.followed.unix_secs = *unix_secs;
+            }
             LibraryEvent::Filter { filter } => self.followed.filter.clone_from(filter),
             LibraryEvent::ReadFollowedFeeds {
                 now_ms,
@@ -233,7 +325,7 @@ impl LibraryModel {
                 self.followed.start(*refresh, &mut requests);
             }
             LibraryEvent::Response {
-                request,
+                request: _,
                 status,
                 retry_after,
                 body,
@@ -241,7 +333,7 @@ impl LibraryModel {
             } => {
                 self.followed.now_ms = *now_ms;
                 self.followed.response(
-                    *request,
+                    route.filter(|r| r.1 == 0).map_or(0, |r| r.2),
                     crate::request::Response {
                         status: *status,
                         retry_after: retry_after.as_deref(),
@@ -251,33 +343,44 @@ impl LibraryModel {
                     &mut requests,
                 );
             }
-            LibraryEvent::NetworkFailed { request } => self.followed.network_failed(*request),
+            LibraryEvent::NetworkFailed { .. } => self
+                .followed
+                .network_failed(route.filter(|r| r.1 == 0).map_or(0, |r| r.2)),
             LibraryEvent::Clock { now_ms, unix_secs } => {
                 self.followed.now_ms = *now_ms;
                 self.followed.unix_secs = *unix_secs;
                 self.followed.clock(&mut requests);
             }
-            LibraryEvent::Closed => self.followed.closed(),
+            LibraryEvent::Closed => {
+                self.followed.closed();
+                self.routes.clear();
+            }
             LibraryEvent::AppPaused => self.followed.pause(),
             LibraryEvent::AppResumed => self.followed.resume(&mut requests),
             _ => return None,
         }
         self.followed.drive(&self.follows.follows, &mut requests);
-        Some(
-            requests
-                .into_iter()
-                .map(|effect| match effect {
-                    crate::ListEffect::Send { request, url } => {
-                        LibraryEffect::Send { request, url }
-                    }
-                    crate::ListEffect::WakeAt { at_ms } => LibraryEffect::WakeAt { at_ms },
-                })
-                .collect(),
-        )
+        let mut effects = self.route_effects(0, requests);
+        for (source, requests) in remote_effects {
+            effects.extend(self.route_effects(source, requests));
+        }
+        Some(effects)
     }
 
     /// Applies one event and gives the effects for the app
     pub fn update(&mut self, event: LibraryEvent) -> Vec<LibraryEffect> {
+        self.share_pause();
+        let effects = self.apply(event);
+        self.share_pause();
+        effects
+    }
+
+    fn share_pause(&mut self) {
+        let [remote, recent] = self.remote.requests_mut();
+        crate::request::Requests::share_pause(&mut [self.followed.requests_mut(), remote, recent]);
+    }
+
+    fn apply(&mut self, event: LibraryEvent) -> Vec<LibraryEffect> {
         if let Some(effects) = self.read_event(&event) {
             return effects;
         }
@@ -341,7 +444,10 @@ impl LibraryModel {
                 .follows
                 .follows
                 .retain(|follow| follow.kind != kind || !same_key(&follow.key, &key)),
-            LibraryEvent::Filter { .. }
+            LibraryEvent::NodeOptions { .. }
+            | LibraryEvent::ReadArtistFacts { .. }
+            | LibraryEvent::ReadPublicData { .. }
+            | LibraryEvent::Filter { .. }
             | LibraryEvent::ReadFollowedFeeds { .. }
             | LibraryEvent::Response { .. }
             | LibraryEvent::NetworkFailed { .. }
@@ -393,16 +499,25 @@ impl LibraryModel {
         let mut requests = Vec::new();
         self.followed.clock(&mut requests);
         self.followed.drive(&self.follows.follows, &mut requests);
-        effects.extend(requests.into_iter().map(|effect| match effect {
-            crate::ListEffect::Send { request, url } => LibraryEffect::Send { request, url },
-            crate::ListEffect::WakeAt { at_ms } => LibraryEffect::WakeAt { at_ms },
-        }));
+        effects.extend(self.route_effects(0, requests));
     }
 
     /// Gives all rows in Library sequence, with Unix dates
     #[must_use]
     pub fn view(&self) -> LibraryView {
         let mut view = LibraryView {
+            has_artist_facts: self.remote.facts.is_some(),
+            artist_facts_read_at: self.remote.facts_at,
+            artist_facts_state: self.remote.facts_state(),
+            has_public_data: self.remote.matching().is_some(),
+            curator_filter: self
+                .remote
+                .matching()
+                .map_or(crate::FilterState::Off, |d| d.curator_filter.clone()),
+            public_filter: self
+                .remote
+                .matching()
+                .map_or(crate::FilterState::Off, |d| d.filter.clone()),
             followed_feeds: self.followed.feeds(&self.follows.follows),
             followed_feeds_state: self.followed.state(),
             followed_feeds_read_at: self.followed.read_at,
@@ -576,5 +691,201 @@ pub fn type_word(
         .to_owned()
     } else {
         stored.to_owned()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn page(rows: &[String], cursor: Option<&str>) -> Vec<u8> {
+        let pagination = cursor.map_or_else(
+            || r#"{"has_more":false,"cursor":null}"#.to_owned(),
+            |c| format!(r#"{{"has_more":true,"cursor":"{c}"}}"#),
+        );
+        format!(
+            r#"{{"data":[{}],"pagination":{pagination},"meta":{{"api_version":"v1","node_pubkey":"test"}}}}"#,
+            rows.join(",")
+        )
+        .into_bytes()
+    }
+    fn feed(guid: &str) -> String {
+        format!(
+            r#"{{"feed_guid":"{guid}","title":"{guid}","copy_count":0,"created_at":0,"updated_at":0,"explicit":false,"feed_url":"https://example.org/feed"}}"#
+        )
+    }
+    fn new_model() -> LibraryModel {
+        let mut model = LibraryModel::with_base_url("https://node.example");
+        model.update(LibraryEvent::NodeOptions {
+            options: crate::node_options(
+                200,
+                br#"{"capabilities":["playlist_links"],"include_params":{"feed_list":["link_facts"]}}"#,
+            ),
+        });
+        model
+    }
+    fn response(request: u64, status: u16, now_ms: u64, body: Vec<u8>) -> LibraryEvent {
+        LibraryEvent::Response {
+            request,
+            status,
+            retry_after: (status == 429).then(|| "30".into()),
+            body,
+            now_ms,
+        }
+    }
+    fn sends(effects: &[LibraryEffect]) -> Vec<(u64, String)> {
+        effects
+            .iter()
+            .filter_map(|e| match e {
+                LibraryEffect::Send { request, url } => Some((*request, url.clone())),
+                _ => None,
+            })
+            .collect()
+    }
+    fn wakes(effects: &[LibraryEffect]) -> Vec<u64> {
+        effects
+            .iter()
+            .filter_map(|e| match e {
+                LibraryEffect::WakeAt { at_ms } => Some(*at_ms),
+                _ => None,
+            })
+            .collect()
+    }
+    fn facts(now_ms: u64, unix_secs: i64) -> LibraryEvent {
+        LibraryEvent::ReadArtistFacts {
+            now_ms,
+            unix_secs,
+            refresh: false,
+        }
+    }
+
+    #[test]
+    fn a_429_pause_covers_the_followed_facts_and_public_reads() {
+        let mut model = new_model();
+        model.update(LibraryEvent::Follow {
+            follow: Follow {
+                kind: FollowKind::Curator,
+                key: "c".into(),
+                name: "C".into(),
+            },
+        });
+        let effects = model.update(LibraryEvent::ReadPublicData {
+            now_ms: 0,
+            unix_secs: 0,
+        });
+        let [(request, _)] = sends(&effects)[..] else {
+            panic!("one curator request: {effects:?}")
+        };
+        let effects = model.update(response(request, 429, 0, page(&[], None)));
+        assert_eq!(wakes(&effects), [30_000]);
+        let effects = model.update(LibraryEvent::ReadFollowedFeeds {
+            now_ms: 1000,
+            unix_secs: 1,
+            refresh: false,
+        });
+        assert!(
+            sends(&effects).is_empty(),
+            "Swift has one pause for all routes"
+        );
+        assert_eq!(wakes(&effects), [30_000]);
+        let effects = model.update(LibraryEvent::Clock {
+            now_ms: 30_000,
+            unix_secs: 30,
+        });
+        let urls: Vec<_> = sends(&effects).into_iter().map(|s| s.1).collect();
+        assert!(
+            urls.iter().any(|u| u.contains("playlist-publishers")),
+            "{urls:?}"
+        );
+        assert!(urls.iter().any(|u| u.contains("/v1/feeds/c?")), "{urls:?}");
+
+        let mut model = new_model();
+        model.update(LibraryEvent::Follow {
+            follow: Follow {
+                kind: FollowKind::Curator,
+                key: "c".into(),
+                name: "C".into(),
+            },
+        });
+        let effects = model.update(LibraryEvent::ReadFollowedFeeds {
+            now_ms: 0,
+            unix_secs: 0,
+            refresh: false,
+        });
+        let [(request, _)] = sends(&effects)[..] else {
+            panic!("one followed request: {effects:?}")
+        };
+        model.update(response(request, 429, 0, page(&[], None)));
+        let effects = model.update(facts(1000, 1));
+        assert!(sends(&effects).is_empty(), "the reverse order also pauses");
+        assert_eq!(wakes(&effects), [30_000]);
+    }
+
+    #[test]
+    fn the_read_intervals_use_elapsed_time() {
+        let mut model = new_model();
+        let effects = model.update(facts(0, 10_000));
+        let [(request, _)] = sends(&effects)[..] else {
+            panic!("one facts request: {effects:?}")
+        };
+        model.update(response(request, 200, 0, page(&[feed("a")], None)));
+        model.update(LibraryEvent::ReadFollowedFeeds {
+            now_ms: 0,
+            unix_secs: 10_000,
+            refresh: false,
+        });
+        assert!(!model.view().followed_feeds_is_due);
+        assert!(
+            sends(&model.update(facts(1000, 20_000))).is_empty(),
+            "a forward wall clock change does not expire the facts"
+        );
+        assert!(!model.view().followed_feeds_is_due);
+        assert_eq!(
+            sends(&model.update(facts(3_600_000, 10_000))).len(),
+            1,
+            "a backward wall clock change does not keep the facts"
+        );
+        model.update(LibraryEvent::Clock {
+            now_ms: 3_600_000,
+            unix_secs: 10_000,
+        });
+        assert!(model.view().followed_feeds_is_due);
+    }
+
+    #[test]
+    fn the_paged_reads_keep_each_page() {
+        let mut model = new_model();
+        let effects = model.update(facts(0, 0));
+        let [(request, _)] = sends(&effects)[..] else {
+            panic!("one facts request: {effects:?}")
+        };
+        let effects = model.update(response(request, 200, 0, page(&[feed("a")], Some("next"))));
+        let [(request, _)] = sends(&effects)[..] else {
+            panic!("a second facts page: {effects:?}")
+        };
+        model.update(response(request, 200, 0, page(&[feed("b")], None)));
+        let guids: Vec<_> = model.remote.facts.as_ref().map_or(vec![], |f| {
+            f.publishers.iter().map(|p| p.feed_guid.as_str()).collect()
+        });
+        assert_eq!(guids, ["a", "b"]);
+
+        let mut effects = model.update(LibraryEvent::ReadPublicData {
+            now_ms: 0,
+            unix_secs: 0,
+        });
+        for (rows, cursor) in [
+            (vec![feed("c1")], Some("c2")),
+            (vec![feed("c2")], None),
+            (vec![], None),
+        ] {
+            let [(request, _)] = sends(&effects)[..] else {
+                panic!("one public request: {effects:?}")
+            };
+            effects = model.update(response(request, 200, 0, page(&rows, cursor)));
+        }
+        let guids: Vec<_> = model.remote.matching().map_or(vec![], |d| {
+            d.curators.iter().map(|c| c.feed_guid.as_str()).collect()
+        });
+        assert_eq!(guids, ["c1", "c2"]);
     }
 }

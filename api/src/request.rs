@@ -166,6 +166,13 @@ impl Default for Requests {
     }
 }
 impl Requests {
+    /// Gives the longest 429 pause to each owner, because Swift has one client for all routes.
+    pub(crate) fn share_pause(owners: &mut [&mut Self]) {
+        let until = owners.iter().filter_map(|r| r.paused_until).max();
+        for owner in owners {
+            owner.paused_until = until;
+        }
+    }
     pub(crate) fn app_is_active(&self) -> bool {
         !self.app_paused
     }

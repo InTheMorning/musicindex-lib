@@ -361,6 +361,16 @@ impl From<Follow> for core::Follow {
 /// An input to the Library model
 #[derive(Clone, Debug, uniffi::Enum)]
 pub enum LibraryEvent {
+    /// Sets the node capabilities.
+    NodeOptions { options: crate::api::NodeOptions },
+    /// Reads the publisher facts with a one-hour cache.
+    ReadArtistFacts {
+        now_ms: u64,
+        unix_secs: i64,
+        refresh: bool,
+    },
+    /// Reads the public curators and playlists.
+    ReadPublicData { now_ms: u64, unix_secs: i64 },
     /// Sets the saved catalog filter for followed feed reads.
     Filter {
         filter: Option<crate::api::ListFilter>,
@@ -426,6 +436,25 @@ impl TryFrom<LibraryEvent> for core::LibraryEvent {
     type Error = LibraryBindingError;
     fn try_from(event: LibraryEvent) -> Result<Self, Self::Error> {
         Ok(match event {
+            LibraryEvent::NodeOptions { options } => Self::NodeOptions {
+                options: musicindex_api::NodeOptions {
+                    list: options.list.into(),
+                    link_facts: options.link_facts,
+                    filter_fields: options.filter_fields.into(),
+                },
+            },
+            LibraryEvent::ReadArtistFacts {
+                now_ms,
+                unix_secs,
+                refresh,
+            } => Self::ReadArtistFacts {
+                now_ms,
+                unix_secs,
+                refresh,
+            },
+            LibraryEvent::ReadPublicData { now_ms, unix_secs } => {
+                Self::ReadPublicData { now_ms, unix_secs }
+            }
             LibraryEvent::Filter { filter } => Self::Filter {
                 filter: filter.and_then(crate::api::ListFilter::parsed),
             },
@@ -516,6 +545,19 @@ impl From<core::LibraryEffect> for LibraryEffect {
 /// The Library rows in stored sequence, with Unix dates
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct LibraryView {
+    /// The publisher facts are available.
+    pub has_artist_facts: bool,
+    /// The start of the last facts read, in Unix seconds.
+    pub artist_facts_read_at: Option<i64>,
+    /// The facts read state.
+    pub artist_facts_state: crate::api::ListState,
+    /// The public data matches the catalog filter.
+    pub has_public_data: bool,
+    /// The curator filter state.
+    pub curator_filter: crate::api::FilterState,
+    /// The public playlist filter state.
+    pub public_filter: crate::api::FilterState,
+
     /// The followed feed GUIDs without duplicates.
     pub followed_feeds: Vec<String>,
     /// The followed feed read state.
@@ -538,6 +580,12 @@ pub struct LibraryView {
 impl From<core::LibraryView> for LibraryView {
     fn from(view: core::LibraryView) -> Self {
         Self {
+            has_artist_facts: view.has_artist_facts,
+            artist_facts_read_at: view.artist_facts_read_at,
+            artist_facts_state: view.artist_facts_state.into(),
+            has_public_data: view.has_public_data,
+            curator_filter: view.curator_filter.into(),
+            public_filter: view.public_filter.into(),
             followed_feeds: view.followed_feeds,
             followed_feeds_state: view.followed_feeds_state.into(),
             followed_feeds_read_at: view.followed_feeds_read_at,
@@ -697,6 +745,8 @@ pub enum LibraryList {
     Releases,
     /// The track list.
     Tracks,
+    /// The public follow and playlist list.
+    Playlists,
 }
 impl From<LibraryList> for core::LibraryList {
     fn from(value: LibraryList) -> Self {
@@ -704,6 +754,7 @@ impl From<LibraryList> for core::LibraryList {
             LibraryList::Artists => Self::Artists,
             LibraryList::Releases => Self::Releases,
             LibraryList::Tracks => Self::Tracks,
+            LibraryList::Playlists => Self::Playlists,
         }
     }
 }
@@ -713,6 +764,7 @@ impl From<core::LibraryList> for LibraryList {
             core::LibraryList::Artists => Self::Artists,
             core::LibraryList::Releases => Self::Releases,
             core::LibraryList::Tracks => Self::Tracks,
+            core::LibraryList::Playlists => Self::Playlists,
         }
     }
 }
@@ -809,6 +861,8 @@ pub struct LibraryArtistRow {
     pub id: String,
     /// The display name.
     pub title: String,
+    /// The publisher image URL.
+    pub artwork_url: Option<String>,
     /// The artist kind.
     pub kind: LibraryArtistKind,
     /// The route values, or no route for an unknown artist.
@@ -827,6 +881,7 @@ impl From<core::LibraryArtistRow> for LibraryArtistRow {
         Self {
             id: value.id,
             title: value.title,
+            artwork_url: value.artwork_url,
             kind: value.kind.into(),
             route: value.route.map(Into::into),
             sort_date: value.sort_date,
@@ -855,7 +910,7 @@ impl From<core::LibrarySection> for LibrarySection {
 /// The sorted Library lists and the search rows
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct LibraryListsView {
-    /// The sort of Artists, Releases and Tracks, in that sequence.
+    /// The sort of Artists, Releases, Tracks and Playlists, in that sequence.
     pub sorts: Vec<ListSort>,
     /// The filtered releases in the current sort.
     pub releases: Vec<LibraryRelease>,
@@ -863,6 +918,8 @@ pub struct LibraryListsView {
     pub tracks: Vec<LibraryTrack>,
     /// The artists from the full Library.
     pub artists: Vec<LibraryArtistRow>,
+    /// The public follow and playlist rows.
+    pub public_rows: Vec<LibraryFollowRow>,
     /// The sections of Artists, Releases and Tracks, in that sequence.
     pub sections: Vec<Vec<LibrarySection>>,
     /// The saved filter fields that the Library cannot apply.
@@ -883,6 +940,7 @@ impl From<core::LibraryListsView> for LibraryListsView {
             releases: value.releases.into_iter().map(Into::into).collect(),
             tracks: value.tracks.into_iter().map(Into::into).collect(),
             artists: value.artists.into_iter().map(Into::into).collect(),
+            public_rows: value.public_rows.into_iter().map(Into::into).collect(),
             sections: value
                 .sections
                 .into_iter()
@@ -1087,4 +1145,100 @@ pub fn library_add_tracks(
         .into_iter()
         .map(Into::into)
         .collect())
+}
+
+/// The binding form of the public Library row data
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct LibraryFollowRoute {
+    /// The route kind.
+    pub kind: FollowKind,
+    /// The feed key.
+    pub key: String,
+    /// The saved route title.
+    pub name: String,
+}
+impl From<core::LibraryFollowRoute> for LibraryFollowRoute {
+    fn from(value: core::LibraryFollowRoute) -> Self {
+        Self {
+            kind: value.kind.into(),
+            key: value.key,
+            name: value.name,
+        }
+    }
+}
+
+/// The binding form of the public Library row data
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct LibraryCuratorData {
+    /// The known roles in their display sequence.
+    pub roles: Vec<String>,
+    /// The curator feed GUID.
+    pub feed_guid: String,
+    /// The curator title.
+    pub title: String,
+    /// The role label.
+    pub label: String,
+    /// The first role token, for the dot.
+    pub role: Option<String>,
+    /// The playlist count.
+    pub count: Option<i64>,
+    /// The playlist count words.
+    pub count_text: Option<String>,
+    /// The newest playlist date in Unix seconds.
+    pub newest_playlist_at: Option<i64>,
+}
+impl From<core::LibraryCuratorData> for LibraryCuratorData {
+    fn from(value: core::LibraryCuratorData) -> Self {
+        Self {
+            roles: value.roles,
+            feed_guid: value.feed_guid,
+            title: value.title,
+            label: value.label,
+            role: value.role,
+            count: value.count,
+            count_text: value.count_text,
+            newest_playlist_at: value.newest_playlist_at,
+        }
+    }
+}
+
+/// The binding form of the public Library row data
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct LibraryFollowRow {
+    /// The stable row ID.
+    pub id: String,
+    /// The saved follow or public playlist identity.
+    pub follow: Follow,
+    /// The display title.
+    pub title: String,
+    /// The name for sorting.
+    pub sort_name: String,
+    /// The date for sorting, in Unix seconds.
+    pub sort_date: Option<i64>,
+    /// The curator details.
+    pub curator: Option<LibraryCuratorData>,
+    /// The note, if available.
+    pub note: Option<String>,
+    /// The artwork URL.
+    pub artwork_url: Option<String>,
+    /// The listener follows this row.
+    pub is_followed: bool,
+    /// The route values.
+    pub route: LibraryFollowRoute,
+}
+impl From<core::LibraryFollowRow> for LibraryFollowRow {
+    fn from(value: core::LibraryFollowRow) -> Self {
+        Self {
+            id: value.id,
+            follow: value.follow.into(),
+            title: value.title,
+            sort_name: value.sort_name,
+            sort_date: value.sort_date,
+            curator: value.curator.map(Into::into),
+            note: value.note,
+            artwork_url: value.artwork_url,
+            is_followed: value.is_followed,
+            route: value.route.into(),
+        }
+    }
 }
