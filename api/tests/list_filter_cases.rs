@@ -35,7 +35,7 @@ fn sends(effects: &[ListEffect]) -> Value {
         effects
             .iter()
             .map(|effect| match effect {
-                ListEffect::Send { request, url } => json!({"request":request,"url":url}),
+                ListEffect::Send { request, url, .. } => json!({"request":request,"url":url}),
                 ListEffect::WakeAt { at_ms } => json!({"wake":at_ms}),
             })
             .collect::<Vec<_>>()

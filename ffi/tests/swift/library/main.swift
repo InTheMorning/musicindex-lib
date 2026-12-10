@@ -313,7 +313,8 @@ func page(_ script: Object) -> FeedPageView {
     var effects = page.update(event: .open(kind: .release, feedGuid: text(script, "feed_guid"), trackGuid: script["track_guid"] as? String))
     for response in script["responses"] as! [Object] {
         precondition(effects.count == 1)
-        guard case .send(let request, let url) = effects[0] else { fatalError("Expected a request") }
+        guard case .send(let request, let url, let body) = effects[0] else { fatalError("Expected a request") }
+        precondition(body == nil)
         if let expected = response["url"] as? String { precondition(url == expected) }
         effects = page.update(event: .response(request: request, status: (response["status"] as? NSNumber)?.uint16Value ?? 200, retryAfter: nil, body: try! JSONSerialization.data(withJSONObject: response["body"] ?? response), nowMs: 0))
     }

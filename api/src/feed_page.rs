@@ -1,7 +1,8 @@
 //! Release and public playlist pages (musicindex ADR 0125 R-VIEW-4)
 //!
-//! The model reads all feed pages before it resolves each different track in
-//! sequence. Rows appear after the first feed answer. The app sends requests
+//! The model reads all feed pages before it resolves the different tracks.
+//! With `track_batch`, each group has a maximum of 100 tracks.
+//! Rows appear after the first feed answer. The app sends requests
 //! and supplies the clock (musicindex ADR 0121 R-IO-1).
 //!
 //! # Examples
@@ -15,10 +16,13 @@
 //! assert_eq!(effects.len(), 1);
 //! ```
 
-use crate::generated::{FeedDetailPage, FeedResponse, TrackDetailPage, TrackResponse};
+use crate::generated::{
+    FeedDetailPage, FeedResponse, TrackBatchPage, TrackBatchPair, TrackBatchRequest,
+    TrackDetailPage, TrackResponse,
+};
 use crate::request::{PagedRequest, Requests, Response};
 use crate::url::{feed_path, track_path, url};
-use crate::{ListEffect, ListState, RowTarget, UNAVAILABLE_TEXT};
+use crate::{ListEffect, ListState, NodeOptions, RowTarget, UNAVAILABLE_TEXT};
 use musicindex_publisher::release_artist::ReleasePublisherRow;
 use musicindex_publisher::row_text::{
     PLAYLIST_WORD, TRACK_NOT_INDEXED, release_credit_line, release_type_word, track_credit_line,
@@ -262,7 +266,9 @@ pub struct FeedPageView {
 /// An input to the feed page model
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum FeedPageEvent {
-    /// Opens a page or retries its failed feed request.
+    /// Sets the options for subsequent requests.
+    NodeOptions { options: NodeOptions },
+    /// Opens a page or retries its failed request.
     Open {
         kind: FeedPageKind,
         feed_guid: String,
@@ -289,6 +295,9 @@ pub enum FeedPageEvent {
     AppResumed { now_ms: u64 },
 }
 
+/// The maximum number of pairs in one group (stophammer ADR 0127 §2)
+const TRACK_BATCH_LIMIT: usize = 100;
+
 type TrackKey = (String, String);
 #[derive(Debug)]
 struct Entry {
@@ -308,6 +317,10 @@ struct OpenPage {
     keys: Vec<TrackKey>,
     tracks: HashMap<TrackKey, Option<TrackResponse>>,
     track_page: PagedRequest,
+    /// The pairs of the open, paused or failed group.
+    group: Option<Vec<TrackKey>>,
+    /// The node refused a group, so the page uses the single route.
+    group_refused: bool,
 }
 impl OpenPage {
     fn new(kind: FeedPageKind, guid: String, track_guid: Option<String>) -> Self {
@@ -321,6 +334,8 @@ impl OpenPage {
             keys: Vec::new(),
             tracks: HashMap::new(),
             track_page: PagedRequest::new(false),
+            group: None,
+            group_refused: false,
         }
     }
     fn active(&self) -> &PagedRequest {
@@ -336,11 +351,52 @@ impl OpenPage {
     fn waiting(&self) -> bool {
         self.feed_page.waiting() || self.track_page.waiting()
     }
-    fn send(&mut self, base: &str, requests: &mut Requests, effects: &mut Vec<ListEffect>) {
+    fn send(
+        &mut self,
+        base: &str,
+        options: &NodeOptions,
+        requests: &mut Requests,
+        effects: &mut Vec<ListEffect>,
+    ) {
         if self.feed_done() {
             if let Some((feed, track)) = self.keys.get(self.tracks.len()) {
-                let path = track_path(feed, track);
-                requests.send(&mut self.track_page, |_| url(base, &path, &[]), effects);
+                if self.track_page.waiting()
+                    && self.group.is_none()
+                    && requests.app_is_active()
+                    && !matches!(requests.state(&self.track_page), ListState::Paused { .. })
+                    && options.track_batch
+                    && self.track_guid.is_none()
+                    && !self.group_refused
+                {
+                    self.group = Some(
+                        self.keys
+                            .iter()
+                            .skip(self.tracks.len())
+                            .take(TRACK_BATCH_LIMIT)
+                            .cloned()
+                            .collect(),
+                    );
+                }
+                if let Some(group) = &self.group {
+                    let body = TrackBatchRequest {
+                        tracks: group
+                            .iter()
+                            .map(|(feed, track)| TrackBatchPair {
+                                feed_guid: feed.clone(),
+                                track_guid: track.clone(),
+                            })
+                            .collect(),
+                    };
+                    requests.send_with_body(
+                        &mut self.track_page,
+                        |_| url(base, "/v1/track-batch", &[]),
+                        Some(serde_json::to_string(&body).expect("track pairs serialize")),
+                        effects,
+                    );
+                } else {
+                    let path = track_path(feed, track);
+                    requests.send(&mut self.track_page, |_| url(base, &path, &[]), effects);
+                }
             }
         } else {
             let path = feed_path(&self.guid);
@@ -402,6 +458,10 @@ impl OpenPage {
         effects: &mut Vec<ListEffect>,
     ) {
         if self.feed_done() {
+            if self.group.is_some() {
+                self.group_response(requests, response, effects);
+                return;
+            }
             let track = requests
                 .response::<TrackDetailPage>(
                     &mut self.track_page,
@@ -449,6 +509,42 @@ impl OpenPage {
         }
     }
 
+    fn group_response(
+        &mut self,
+        requests: &mut Requests,
+        response: Response<'_>,
+        effects: &mut Vec<ListEffect>,
+    ) {
+        if (400..500).contains(&response.status) && response.status != 429 {
+            self.group_refused = true;
+            self.group = None;
+            self.track_page = PagedRequest::new(true);
+            return;
+        }
+        if let Some(rows) = requests.response::<TrackBatchPage>(
+            &mut self.track_page,
+            response,
+            UNAVAILABLE_TEXT,
+            effects,
+        ) {
+            let group = self.group.as_ref().expect("group request");
+            if rows.len() != group.len()
+                || rows
+                    .iter()
+                    .zip(group)
+                    .any(|(row, key)| row.feed_guid != key.0 || row.track_guid != key.1)
+            {
+                self.track_page.fail(UNAVAILABLE_TEXT);
+                return;
+            }
+            for row in rows {
+                self.tracks
+                    .insert((row.feed_guid, row.track_guid), row.track);
+            }
+            self.group = None;
+            self.track_page = PagedRequest::new(self.tracks.len() < self.keys.len());
+        }
+    }
     fn finish_track(&mut self, track: Option<TrackResponse>) {
         if let Some(key) = self.keys.get(self.tracks.len()) {
             self.tracks.insert(key.clone(), track);
@@ -647,6 +743,7 @@ pub struct FeedPage {
     base_url: String,
     open: Option<OpenPage>,
     requests: Requests,
+    options: NodeOptions,
 }
 impl FeedPage {
     /// Makes a model with no open page
@@ -656,12 +753,14 @@ impl FeedPage {
             base_url: base_url.into(),
             open: None,
             requests: Requests::default(),
+            options: NodeOptions::default(),
         }
     }
     /// Applies one event and gives the effects for the app
     pub fn update(&mut self, event: FeedPageEvent) -> Vec<ListEffect> {
         let mut effects = Vec::new();
         match event {
+            FeedPageEvent::NodeOptions { options } => self.options = options,
             FeedPageEvent::Open {
                 kind,
                 feed_guid,
@@ -671,6 +770,7 @@ impl FeedPage {
                     open.kind == kind && open.guid == feed_guid && open.track_guid == track_guid
                 }) {
                     open.feed_page.retry();
+                    open.track_page.retry();
                 } else {
                     self.open = Some(OpenPage::new(kind, feed_guid, track_guid));
                 }
@@ -709,7 +809,9 @@ impl FeedPage {
                 else {
                     return effects;
                 };
-                if open.feed_done() {
+                if open.feed_done() && open.group.is_some() {
+                    open.track_page.fail(UNAVAILABLE_TEXT);
+                } else if open.feed_done() {
                     open.finish_track(None);
                 } else {
                     open.feed_page.fail(UNAVAILABLE_TEXT);
@@ -731,7 +833,12 @@ impl FeedPage {
             }
         }
         if let Some(open) = &mut self.open {
-            open.send(&self.base_url, &mut self.requests, &mut effects);
+            open.send(
+                &self.base_url,
+                &self.options,
+                &mut self.requests,
+                &mut effects,
+            );
         }
         effects
     }

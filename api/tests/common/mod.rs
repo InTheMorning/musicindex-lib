@@ -2,7 +2,13 @@ use musicindex_api::{ListEffect, ListState};
 use serde_json::{Value, json};
 pub fn effect(value: &ListEffect) -> Value {
     match value {
-        ListEffect::Send { request, url } => json!({"type":"send","request":request,"url":url}),
+        ListEffect::Send { request, url, body } => {
+            let mut value = json!({"type":"send","request":request,"url":url});
+            if let Some(body) = body {
+                value["body"] = serde_json::from_str(body).expect("JSON body");
+            }
+            value
+        }
         ListEffect::WakeAt { at_ms } => json!({"type":"wake_at","at_ms":at_ms}),
     }
 }

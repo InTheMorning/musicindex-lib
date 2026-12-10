@@ -61,7 +61,10 @@ func event(_ value: Object) -> SearchListEvent {
 }
 func effect(_ effect: ListEffect) -> Object {
     switch effect {
-    case .send(let request, let url): return ["type": "send", "request": Int64(request), "url": url]
+    case .send(let request, let url, let body):
+        var value: Object = ["type": "send", "request": Int64(request), "url": url]
+        if let body { value["body"] = try! JSONSerialization.jsonObject(with: Data(body.utf8)) }
+        return value
     case .wakeAt(let atMs): return ["type": "wake_at", "at_ms": Int64(atMs)]
     }
 }
@@ -189,7 +192,7 @@ func nodeView(_ value: NodeOptions, _ base: String) -> Object {
         "search_medium": value.list.plan.searchMedium,
         "search_role_filter": value.list.plan.searchRoleFilter,
         "playlist_links": value.list.playlistLinks,
-    ] as Object, "link_facts": value.linkFacts]
+    ] as Object, "track_batch": value.trackBatch, "link_facts": value.linkFacts]
 }
 func recentEvent(_ value: Object) -> RecentFeedsEvent {
     switch text(value, "type") {
@@ -408,7 +411,9 @@ for item in filterFile["list_cases"] as! [Object] {
         }
         let sent: [Object] = effects.map {
             switch $0 {
-            case .send(let request, let url): return ["request": Int64(request), "url": url]
+            case .send(let request, let url, let body):
+                precondition(body == nil)
+                return ["request": Int64(request), "url": url]
             case .wakeAt(let at): return ["wake": Int64(at)]
             }
         }
@@ -460,6 +465,7 @@ func runPageActions(_ path: String) throws {
 }
 func feedEvent(_ value: Object) -> FeedPageEvent {
     switch text(value, "type") {
+    case "node_options": return .nodeOptions(options: nodeOptions(status: 200, body: body(value)))
     case "open": return .open(kind: text(value, "kind") == "release" ? .release : .publicPlaylist, feedGuid: text(value, "feed_guid"), trackGuid: value["track_guid"] as? String)
     case "response": return .response(request: number(value, "request"), status: UInt16(number(value, "status")),
         retryAfter: value["retry_after"] as? String, body: body(value), nowMs: number(value, "now_ms"))

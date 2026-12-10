@@ -284,7 +284,8 @@ fn library_add_cases() {
                     track_guid: script["track_guid"].as_str().map(str::to_owned),
                 });
                 for response in script["responses"].as_array().unwrap() {
-                    let [musicindex_api::ListEffect::Send { request, url }] = effects.as_slice()
+                    let [musicindex_api::ListEffect::Send { request, url, .. }] =
+                        effects.as_slice()
                     else {
                         panic!("Expected one request: {effects:?}")
                     };

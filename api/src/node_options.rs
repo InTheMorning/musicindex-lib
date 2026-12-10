@@ -28,6 +28,8 @@ pub struct NodeOptions {
     pub list: SearchListOptions,
     /// The node supports feed list link facts.
     pub link_facts: bool,
+    /// The node supports grouped track reads.
+    pub track_batch: bool,
     /// The filter parameters of each route and row type.
     pub filter_fields: musicindex_search::saved_filter::FilterFields,
 }
@@ -57,6 +59,7 @@ pub fn node_options(status: u16, body: &[u8]) -> NodeOptions {
     let has = |name: &str| capabilities.contains(&name);
     NodeOptions {
         filter_fields,
+        track_batch: has("track_batch"),
         list: SearchListOptions {
             plan: musicindex_search::plan::PlanOptions {
                 send_exclusions_only: has("search_exclusion_only"),

@@ -11,7 +11,7 @@
 //!
 //! let mut list = RecentFeedsList::new("https://node.example");
 //! let effects = list.update(RecentFeedsEvent::Open { query: RecentFeedsQuery::default() });
-//! assert!(matches!(&effects[0], ListEffect::Send { request: 1, url }
+//! assert!(matches!(&effects[0], ListEffect::Send { request: 1, url, .. }
 //!     if url == "https://node.example/v1/feeds/recent"));
 //! ```
 use crate::list_filter::optional_params;

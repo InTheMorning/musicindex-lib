@@ -272,7 +272,12 @@ impl LibraryModel {
         requests
             .into_iter()
             .map(|effect| match effect {
-                crate::ListEffect::Send { request, url } => {
+                crate::ListEffect::Send {
+                    request,
+                    url,
+                    body: _,
+                } => {
+                    // Library models send only GET requests.
                     let id = self.next_request;
                     self.next_request = self.next_request.saturating_add(1);
                     self.routes.push((id, source, request));

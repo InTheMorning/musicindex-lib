@@ -56,7 +56,9 @@ private fun event(value: JSONObject): SearchListEvent = when (value.text("type")
     else -> error("unknown event $value")
 }
 private fun effect(effect: ListEffect): JSONObject = when (effect) {
-    is ListEffect.Send -> obj("type" to "send", "request" to effect.request.toLong(), "url" to effect.url)
+    is ListEffect.Send -> obj("type" to "send", "request" to effect.request.toLong(), "url" to effect.url).also {
+        effect.body?.let { body -> it.put("body", JSONObject(body)) }
+    }
     is ListEffect.WakeAt -> obj("type" to "wake_at", "at_ms" to effect.atMs.toLong())
 }
 private fun state(state: ListState): String = when (state) {
@@ -188,7 +190,7 @@ private fun nodeView(value: NodeOptions, base: String) = obj(
         "search_medium" to value.list.plan.searchMedium,
         "search_role_filter" to value.list.plan.searchRoleFilter,
         "playlist_links" to value.list.playlistLinks,
-    ), "link_facts" to value.linkFacts,
+    ), "track_batch" to value.trackBatch, "link_facts" to value.linkFacts,
 )
 private fun recentEvent(value: JSONObject): RecentFeedsEvent = when (value.text("type")) {
     "open" -> value.getJSONObject("query").let { query -> RecentFeedsEvent.Open(RecentFeedsQuery(
@@ -434,6 +436,7 @@ private fun runPageActions(path: String) {
     println("Kotlin binding: ${cases.size} page action cases pass.")
 }
 private fun feedEvent(value: JSONObject): FeedPageEvent = when (value.text("type")) {
+    "node_options" -> FeedPageEvent.NodeOptions(nodeOptions(200u, body(value)))
     "open" -> FeedPageEvent.Open(FeedPageKind.valueOf(value.text("kind").uppercase()), value.text("feed_guid"),
         if (value.isNull("track_guid")) null else value.text("track_guid"))
     "response" -> FeedPageEvent.Response(value.getLong("request").toULong(), value.getInt("status").toUShort(),

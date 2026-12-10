@@ -14,7 +14,7 @@ use std::collections::BTreeMap;
 use serde_json::Value;
 
 /// The stophammer revision of `api/openapi/openapi.json`.
-pub const STOPHAMMER_REVISION: &str = "5dcde7ec2ebf3ba07a77030b7cfc06bd816b0577";
+pub const STOPHAMMER_REVISION: &str = "34ab2e3e27c4cd5c0f5c41a1ae25fcb64fb1330a";
 
 /// The path of the copy of the document, from the workspace folder.
 pub const DOCUMENT_PATH: &str = "api/openapi/openapi.json";
@@ -24,13 +24,18 @@ pub const GENERATED_PATH: &str = "api/src/generated.rs";
 
 /// The operations with an inline `200` schema that the crate uses, and the name
 /// of each generated type.
-pub const INLINE_RESPONSES: [(&str, &str); 6] = [
-    ("/v1/search", "SearchPage"),
-    ("/v1/feeds/{guid}", "FeedDetailPage"),
-    ("/v1/feeds/{guid}/tracks/{track_guid}", "TrackDetailPage"),
-    ("/v1/feeds/recent", "RecentFeedsPage"),
-    ("/v1/artist-names", "ArtistNamesPage"),
-    ("/v1/live-items", "LiveItemsPage"),
+pub const INLINE_RESPONSES: [(&str, &str, &str); 7] = [
+    ("/v1/track-batch", "post", "TrackBatchPage"),
+    ("/v1/search", "get", "SearchPage"),
+    ("/v1/feeds/{guid}", "get", "FeedDetailPage"),
+    (
+        "/v1/feeds/{guid}/tracks/{track_guid}",
+        "get",
+        "TrackDetailPage",
+    ),
+    ("/v1/feeds/recent", "get", "RecentFeedsPage"),
+    ("/v1/artist-names", "get", "ArtistNamesPage"),
+    ("/v1/live-items", "get", "LiveItemsPage"),
 ];
 
 /// Gives the text of the generated file for the document text `document`.
@@ -56,14 +61,14 @@ pub fn generate(document: &str) -> Result<String, String> {
         .iter()
         .map(|(name, schema)| (name.clone(), schema.clone()))
         .collect();
-    for (path, name) in INLINE_RESPONSES {
+    for (path, method, name) in INLINE_RESPONSES {
         let pointer = format!(
-            "/paths/{}/get/responses/200/content/application~1json/schema",
+            "/paths/{}/{method}/responses/200/content/application~1json/schema",
             path.replace('~', "~0").replace('/', "~1")
         );
         let schema = document
             .pointer(&pointer)
-            .ok_or_else(|| format!("the document has no 200 schema for GET {path}"))?;
+            .ok_or_else(|| format!("the document has no 200 schema for {method} {path}"))?;
         definitions.insert(name.to_owned(), schema.clone());
     }
     let root: schemars::schema::RootSchema =

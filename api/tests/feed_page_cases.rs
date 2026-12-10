@@ -37,6 +37,9 @@ fn action(value: PageAction) -> &'static str {
 }
 fn event(value: &Value) -> FeedPageEvent {
     match value["type"].as_str().expect("type") {
+        "node_options" => FeedPageEvent::NodeOptions {
+            options: musicindex_api::node_options(200, &body(value)),
+        },
         "open" => FeedPageEvent::Open {
             kind: match kind(value["kind"].as_str().expect("kind")) {
                 PageKind::Release => FeedPageKind::Release,
@@ -281,4 +284,192 @@ fn library_track_cases() {
         let actual = json!({"feed_guid":result.feed_guid,"track_guid":result.track_guid,"title":result.title,"artist":result.artist,"image_url":result.image_url,"audio_url":result.audio_url,"duration_secs":result.duration_secs});
         assert_eq!(actual, case["expected"], "{}", case["name"]);
     }
+}
+
+fn large_playlist(batch: bool) -> (FeedPage, Vec<musicindex_api::ListEffect>, Vec<Value>) {
+    let file = document("feed-page");
+    let case = file["cases"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|case| case["name"] == "playlist-remote-items")
+        .unwrap();
+    let mut page = FeedPage::new("https://node.example");
+    page.update(FeedPageEvent::NodeOptions {
+        options: musicindex_api::NodeOptions {
+            track_batch: batch,
+            ..Default::default()
+        },
+    });
+    page.update(event(&case["steps"][0]["event"]));
+    let mut response = case["steps"][1]["event"].clone();
+    let template = case["steps"][2]["event"]["body"]["data"].clone();
+    let tracks: Vec<_> = (0..250)
+        .map(|index| {
+            let mut track = template.clone();
+            track["feed_guid"] = json!(format!("feed-{index}"));
+            track["track_guid"] = json!(format!("track-{index}"));
+            track
+        })
+        .collect();
+    response["body"]["data"]["remote_items"] = json!(
+        tracks
+            .iter()
+            .enumerate()
+            .map(|(index, track)| json!({
+                "position":index,"source":"remote_item","remote_feed_guid":track["feed_guid"],
+                "remote_track_guid":track["track_guid"]
+            }))
+            .collect::<Vec<_>>()
+    );
+    let effects = page.update(event(&response));
+    (page, effects, tracks)
+}
+fn answer_tracks(request: u64, tracks: &[Value], batch: bool) -> FeedPageEvent {
+    let data = if batch {
+        json!(
+            tracks
+                .iter()
+                .map(|track| json!({
+                    "feed_guid":track["feed_guid"],"track_guid":track["track_guid"],
+                    "track":track,"superseded_by":"ignored"
+                }))
+                .collect::<Vec<_>>()
+        )
+    } else {
+        tracks[0].clone()
+    };
+    FeedPageEvent::Response {
+        request,
+        status: 200,
+        retry_after: None,
+        body: json!({"data":data,"pagination":{"has_more":false},
+            "meta":{"api_version":"1","node_pubkey":"node"}})
+        .to_string()
+        .into_bytes(),
+        now_ms: 0,
+    }
+}
+fn sent(effects: &[musicindex_api::ListEffect]) -> (u64, &str, Option<&str>) {
+    let [musicindex_api::ListEffect::Send { request, url, body }] = effects else {
+        panic!("one request")
+    };
+    (*request, url, body.as_deref())
+}
+#[test]
+fn groups_and_single_requests_give_equal_views_for_250_tracks() {
+    let mut views = Vec::new();
+    for batch in [false, true] {
+        let (mut page, mut effects, tracks) = large_playlist(batch);
+        let size = if batch { 100 } else { 1 };
+        let mut requests = 0;
+        for (index, group) in tracks.chunks(size).enumerate() {
+            let (request, url, body) = sent(&effects);
+            if batch {
+                assert_eq!(url, "https://node.example/v1/track-batch");
+                let body: Value = serde_json::from_str(body.unwrap()).unwrap();
+                assert_eq!(
+                    body["tracks"],
+                    json!(
+                        group
+                            .iter()
+                            .map(|track| json!({
+                                "feed_guid":track["feed_guid"],"track_guid":track["track_guid"]
+                            }))
+                            .collect::<Vec<_>>()
+                    )
+                );
+            } else {
+                assert!(body.is_none());
+                assert_eq!(
+                    url,
+                    format!("https://node.example/v1/feeds/feed-{index}/tracks/track-{index}")
+                );
+            }
+            requests += 1;
+            effects = page.update(answer_tracks(request, group, batch));
+            assert!(
+                page.view().rows[..(index * size + group.len())]
+                    .iter()
+                    .all(|row| !row.pending)
+            );
+        }
+        assert_eq!(requests, if batch { 3 } else { 250 });
+        assert!(effects.is_empty());
+        views.push(page.view());
+    }
+    assert_eq!(views[0], views[1]);
+}
+#[test]
+fn failed_second_group_keeps_loaded_rows_and_retries_the_group() {
+    let (mut page, effects, tracks) = large_playlist(true);
+    let effects = page.update(answer_tracks(sent(&effects).0, &tracks[..100], true));
+    let (_, _, body) = sent(&effects);
+    let expected = body.unwrap().to_owned();
+    let request = sent(&effects).0;
+    assert!(
+        page.update(FeedPageEvent::NetworkFailed { request })
+            .is_empty()
+    );
+    let view = page.view();
+    assert_eq!(
+        view.state,
+        musicindex_api::ListState::Failed {
+            text: musicindex_api::UNAVAILABLE_TEXT.into()
+        }
+    );
+    assert!(view.rows[..100].iter().all(|row| !row.pending));
+    assert!(view.rows[100..].iter().all(|row| row.pending));
+    let effects = page.update(FeedPageEvent::Open {
+        kind: FeedPageKind::PublicPlaylist,
+        feed_guid: "f".into(),
+        track_guid: None,
+    });
+    assert_eq!(sent(&effects).2, Some(expected.as_str()));
+}
+#[test]
+fn app_pause_stops_the_next_group_until_resume() {
+    let (mut page, effects, tracks) = large_playlist(true);
+    let request = sent(&effects).0;
+    assert!(page.update(FeedPageEvent::AppPaused).is_empty());
+    assert!(
+        page.update(answer_tracks(request, &tracks[..100], true))
+            .is_empty()
+    );
+    let effects = page.update(FeedPageEvent::AppResumed { now_ms: 0 });
+    let body: Value = serde_json::from_str(sent(&effects).2.unwrap()).unwrap();
+    assert_eq!(body["tracks"].as_array().unwrap().len(), 100);
+    assert_eq!(body["tracks"][0]["track_guid"], "track-100");
+}
+
+#[test]
+fn changed_options_keep_the_open_group_and_control_subsequent_requests() {
+    let (mut page, effects, tracks) = large_playlist(true);
+    let request = sent(&effects).0;
+    assert!(
+        page.update(FeedPageEvent::NodeOptions {
+            options: musicindex_api::NodeOptions::default()
+        })
+        .is_empty()
+    );
+    let effects = page.update(answer_tracks(request, &tracks[..100], true));
+    assert!(sent(&effects).2.is_none());
+    assert!(page.view().rows[..100].iter().all(|row| !row.pending));
+    page.update(FeedPageEvent::AppPaused);
+    page.update(FeedPageEvent::NodeOptions {
+        options: musicindex_api::NodeOptions {
+            track_batch: true,
+            ..Default::default()
+        },
+    });
+    assert!(
+        page.update(answer_tracks(sent(&effects).0, &tracks[100..101], false))
+            .is_empty()
+    );
+    page.update(FeedPageEvent::NodeOptions {
+        options: musicindex_api::NodeOptions::default(),
+    });
+    let effects = page.update(FeedPageEvent::AppResumed { now_ms: 0 });
+    assert!(sent(&effects).2.is_none());
+    assert!(sent(&effects).1.ends_with("/feed-101/tracks/track-101"));
 }

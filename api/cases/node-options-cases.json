@@ -32,7 +32,8 @@
               "search_role_filter": false,
               "playlist_links": false
             },
-            "link_facts": false
+            "link_facts": false,
+            "track_batch": false
           }
         }
       ]
@@ -67,7 +68,8 @@
               "search_role_filter": false,
               "playlist_links": false
             },
-            "link_facts": false
+            "link_facts": false,
+            "track_batch": false
           }
         }
       ]
@@ -102,7 +104,8 @@
               "search_role_filter": false,
               "playlist_links": false
             },
-            "link_facts": false
+            "link_facts": false,
+            "track_batch": false
           }
         }
       ]
@@ -137,7 +140,8 @@
               "search_role_filter": true,
               "playlist_links": false
             },
-            "link_facts": false
+            "link_facts": false,
+            "track_batch": false
           }
         }
       ]
@@ -172,7 +176,8 @@
               "search_role_filter": false,
               "playlist_links": true
             },
-            "link_facts": false
+            "link_facts": false,
+            "track_batch": false
           }
         }
       ]
@@ -210,7 +215,8 @@
               "search_role_filter": true,
               "playlist_links": true
             },
-            "link_facts": false
+            "link_facts": false,
+            "track_batch": false
           }
         }
       ]
@@ -245,7 +251,8 @@
               "search_role_filter": false,
               "playlist_links": false
             },
-            "link_facts": false
+            "link_facts": false,
+            "track_batch": false
           }
         }
       ]
@@ -282,7 +289,8 @@
               "search_role_filter": false,
               "playlist_links": false
             },
-            "link_facts": true
+            "link_facts": true,
+            "track_batch": false
           }
         }
       ]
@@ -319,7 +327,8 @@
               "search_role_filter": false,
               "playlist_links": false
             },
-            "link_facts": false
+            "link_facts": false,
+            "track_batch": false
           }
         }
       ]
@@ -354,7 +363,8 @@
               "search_role_filter": false,
               "playlist_links": false
             },
-            "link_facts": false
+            "link_facts": false,
+            "track_batch": false
           }
         }
       ]
@@ -379,7 +389,8 @@
               "search_role_filter": false,
               "playlist_links": false
             },
-            "link_facts": false
+            "link_facts": false,
+            "track_batch": false
           }
         }
       ]
@@ -404,7 +415,8 @@
               "search_role_filter": false,
               "playlist_links": false
             },
-            "link_facts": false
+            "link_facts": false,
+            "track_batch": false
           }
         }
       ]
@@ -434,7 +446,8 @@
               "search_role_filter": false,
               "playlist_links": false
             },
-            "link_facts": false
+            "link_facts": false,
+            "track_batch": false
           }
         }
       ]
@@ -459,7 +472,8 @@
               "search_role_filter": false,
               "playlist_links": false
             },
-            "link_facts": false
+            "link_facts": false,
+            "track_batch": false
           }
         }
       ]
@@ -489,7 +503,8 @@
               "search_role_filter": true,
               "playlist_links": false
             },
-            "link_facts": false
+            "link_facts": false,
+            "track_batch": false
           }
         }
       ]
@@ -527,7 +542,8 @@
               "search_role_filter": false,
               "playlist_links": true
             },
-            "link_facts": true
+            "link_facts": true,
+            "track_batch": false
           }
         }
       ]
@@ -562,7 +578,8 @@
               "search_role_filter": false,
               "playlist_links": false
             },
-            "link_facts": false
+            "link_facts": false,
+            "track_batch": false
           }
         }
       ]
@@ -589,7 +606,8 @@
               "search_role_filter": false,
               "playlist_links": false
             },
-            "link_facts": false
+            "link_facts": false,
+            "track_batch": false
           }
         }
       ]
@@ -621,7 +639,44 @@
               "search_role_filter": false,
               "playlist_links": false
             },
-            "link_facts": false
+            "link_facts": false,
+            "track_batch": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Track batch capability",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "source": "Rainbrook a20ed59",
+      "steps": [
+        {
+          "event": {
+            "type": "node_options",
+            "status": 200,
+            "body": {
+              "api_version": "1",
+              "capabilities": [
+                "track_batch"
+              ],
+              "entity_types": [],
+              "include_params": {},
+              "medium_groups": [],
+              "node_pubkey": "node",
+              "search_filters": {}
+            }
+          },
+          "effects": [],
+          "view": {
+            "url": "https://node.example/v1/node/capabilities",
+            "list": {
+              "send_exclusions_only": false,
+              "search_medium": false,
+              "search_role_filter": false,
+              "playlist_links": false
+            },
+            "link_facts": false,
+            "track_batch": true
           }
         }
       ]

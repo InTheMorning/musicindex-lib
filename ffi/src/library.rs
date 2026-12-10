@@ -456,11 +456,7 @@ impl TryFrom<LibraryEvent> for core::LibraryEvent {
     fn try_from(event: LibraryEvent) -> Result<Self, Self::Error> {
         Ok(match event {
             LibraryEvent::NodeOptions { options } => Self::NodeOptions {
-                options: musicindex_api::NodeOptions {
-                    list: options.list.into(),
-                    link_facts: options.link_facts,
-                    filter_fields: options.filter_fields.into(),
-                },
+                options: options.into(),
             },
             LibraryEvent::ReadArtistFacts {
                 now_ms,

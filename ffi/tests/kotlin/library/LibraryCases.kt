@@ -291,6 +291,7 @@ private fun page(script: JSONObject): FeedPageView = FeedPage("https://node.exam
     var effects = page.update(FeedPageEvent.Open(FeedPageKind.RELEASE, script.getString("feed_guid"), script.optional("track_guid") as? String))
     for (response in script.getJSONArray("responses").objects()) {
         val request = effects.single() as ListEffect.Send
+        check(request.body == null)
         if (response.has("url")) check(request.url == response.getString("url"))
         val body = response.optJSONObject("body") ?: response
         effects = page.update(FeedPageEvent.Response(request.request, response.optInt("status", 200).toUShort(), null, body.toString().toByteArray(), 0u))

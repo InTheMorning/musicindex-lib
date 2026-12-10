@@ -10,9 +10,14 @@ pub const UNAVAILABLE_TEXT: &str = "musicindex is not available";
 /// An effect that the app does after a list update.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum ListEffect {
-    /// Send `GET url`, and give the result as a response event or
-    /// a network failure event with `request`.
-    Send { request: u64, url: String },
+    /// Send GET with no body, or POST with a JSON body.
+    /// For POST, set `Content-Type: application/json`.
+    /// Give the result with `request`.
+    Send {
+        request: u64,
+        url: String,
+        body: Option<String>,
+    },
     /// Give a clock event at `at_ms` or later.
     WakeAt { at_ms: u64 },
 }
@@ -71,6 +76,10 @@ page!(ArtistNamesPage, crate::generated::ArtistNameRow);
 page!(
     crate::generated::LiveItemsPage,
     crate::generated::LiveItemListResponse
+);
+page!(
+    crate::generated::TrackBatchPage,
+    crate::generated::TrackBatchResult
 );
 
 #[derive(Debug)]
@@ -201,6 +210,15 @@ impl Requests {
         url: impl FnOnce(Option<&str>) -> String,
         effects: &mut Vec<ListEffect>,
     ) {
+        self.send_with_body(page, url, None, effects);
+    }
+    pub(crate) fn send_with_body(
+        &mut self,
+        page: &mut PagedRequest,
+        url: impl FnOnce(Option<&str>) -> String,
+        body: Option<String>,
+        effects: &mut Vec<ListEffect>,
+    ) {
         if self.app_paused || self.paused_until.is_some() {
             return;
         }
@@ -211,6 +229,7 @@ impl Requests {
             effects.push(ListEffect::Send {
                 request,
                 url: url(cursor.as_deref()),
+                body,
             });
             page.load = Load::Sending { request, cursor };
         }

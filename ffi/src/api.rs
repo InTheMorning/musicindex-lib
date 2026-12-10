@@ -168,8 +168,13 @@ impl From<SearchListEvent> for api::SearchListEvent {
 /// An effect that the app does after [`SearchList::update`].
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
 pub enum ListEffect {
-    /// Send `GET url`, and give the result with `request`.
-    Send { request: u64, url: String },
+    /// Send GET with no body, or POST with a JSON body.
+    /// For POST, set `Content-Type: application/json`.
+    Send {
+        request: u64,
+        url: String,
+        body: Option<String>,
+    },
     /// Give the clock event at `at_ms` or later.
     WakeAt { at_ms: u64 },
 }
@@ -177,7 +182,7 @@ pub enum ListEffect {
 impl From<api::ListEffect> for ListEffect {
     fn from(effect: api::ListEffect) -> Self {
         match effect {
-            api::ListEffect::Send { request, url } => Self::Send { request, url },
+            api::ListEffect::Send { request, url, body } => Self::Send { request, url, body },
             api::ListEffect::WakeAt { at_ms } => Self::WakeAt { at_ms },
         }
     }
@@ -444,6 +449,8 @@ pub struct NodeOptions {
     pub list: SearchListOptions,
     /// The node supports feed list link facts.
     pub link_facts: bool,
+    /// The node supports grouped track reads.
+    pub track_batch: bool,
     pub filter_fields: FilterFields,
 }
 impl From<api::NodeOptions> for NodeOptions {
@@ -451,6 +458,18 @@ impl From<api::NodeOptions> for NodeOptions {
         Self {
             list: value.list.into(),
             link_facts: value.link_facts,
+            track_batch: value.track_batch,
+            filter_fields: value.filter_fields.into(),
+        }
+    }
+}
+
+impl From<NodeOptions> for api::NodeOptions {
+    fn from(value: NodeOptions) -> Self {
+        Self {
+            list: value.list.into(),
+            link_facts: value.link_facts,
+            track_batch: value.track_batch,
             filter_fields: value.filter_fields.into(),
         }
     }
@@ -1576,7 +1595,9 @@ impl From<api::FeedPageView> for FeedPageView {
 /// An event for the feed page binding
 #[derive(Clone, Debug, Eq, PartialEq, uniffi::Enum)]
 pub enum FeedPageEvent {
-    /// Opens a page or retries its failed feed request.
+    /// Sets the options for subsequent requests.
+    NodeOptions { options: NodeOptions },
+    /// Opens a page or retries its failed request.
     Open {
         kind: FeedPageKind,
         feed_guid: String,
@@ -1605,6 +1626,9 @@ pub enum FeedPageEvent {
 impl From<FeedPageEvent> for api::FeedPageEvent {
     fn from(event: FeedPageEvent) -> Self {
         match event {
+            FeedPageEvent::NodeOptions { options } => Self::NodeOptions {
+                options: options.into(),
+            },
             FeedPageEvent::Open {
                 kind,
                 feed_guid,
