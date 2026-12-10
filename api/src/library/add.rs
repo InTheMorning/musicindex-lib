@@ -1,0 +1,217 @@
+//! The resolved Library add values (Rainbrook ADR 0044 items 15 and 45).
+
+use super::{LibraryArtistInputs, LibraryPublisher, LibraryRelease, LibraryTrack};
+use crate::feed_page::library_track;
+use crate::{FeedPageItem, FeedPageRelease, FeedPageView, ListState};
+
+/// The source of a Library add
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[expect(
+    clippy::large_enum_variant,
+    reason = "The value API also serves the Swift and Kotlin bindings."
+)]
+pub enum LibraryAddTarget {
+    /// A resolved release.
+    Release { release: LibraryRelease },
+    /// Resolved tracks in queue sequence.
+    Tracks { tracks: Vec<LibraryTrack> },
+    /// A release page.
+    ReleaseFeed { feed_guid: String },
+    /// One track of a release page.
+    Track {
+        feed_guid: String,
+        track_guid: String,
+    },
+}
+
+/// The resolved items of one Library add
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[expect(
+    clippy::large_enum_variant,
+    reason = "The value API also serves the Swift and Kotlin bindings."
+)]
+pub enum LibraryAddItems {
+    /// A release and its playable tracks.
+    Release { release: LibraryRelease },
+    /// Tracks in input sequence.
+    Tracks { tracks: Vec<LibraryTrack> },
+}
+
+/// A Library add that the page data cannot resolve
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LibraryAddError {
+    /// The page has no playable release.
+    UnplayableRelease,
+    /// The page has no playable target track.
+    UnresolvedTrack,
+}
+impl std::fmt::Display for LibraryAddError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            Self::UnplayableRelease => "The release has no playable tracks",
+            Self::UnresolvedTrack => "The track cannot be resolved",
+        })
+    }
+}
+impl std::error::Error for LibraryAddError {}
+
+impl From<&FeedPageRelease> for LibraryArtistInputs {
+    fn from(release: &FeedPageRelease) -> Self {
+        Self {
+            release_artist: release.release_artist.clone(),
+            release_artist_source: release.release_artist_source.clone(),
+            publishers: release
+                .publishers
+                .iter()
+                .map(|p| LibraryPublisher {
+                    publisher_feed_guid: Some(p.feed_guid.clone()),
+                    remote_feed_title: p.remote_feed_title.clone(),
+                    direction: Some("music_to_publisher".into()),
+                    remote_release_artist: p.remote_release_artist.clone(),
+                    remote_release_artist_source: p.remote_release_artist_source.clone(),
+                    two_way_validated: Some(p.two_way_validated),
+                    role_agreement: p.role_agreement.clone(),
+                    publisher_rel: p.publisher_rel.clone(),
+                    music_rel: p.music_rel.clone(),
+                    ..LibraryPublisher::default()
+                })
+                .collect(),
+        }
+    }
+}
+impl LibraryTrack {
+    /// Makes a Library track with the shared release fallbacks
+    #[must_use]
+    pub fn from_page(item: &FeedPageItem, release: &FeedPageRelease) -> Option<Self> {
+        if item.audio_url.is_empty() || url::Url::parse(&item.audio_url).is_err() {
+            return None;
+        }
+        let track = library_track(item, release);
+        Some(Self {
+            feed_guid: track.feed_guid,
+            track_guid: track.track_guid,
+            title: track.title,
+            artist: track.artist.unwrap_or_default(),
+            artist_inputs: Some(release.into()),
+            release_title: release.title.clone(),
+            type_word: release.type_word.clone().unwrap_or_default(),
+            release_kind: release.release_kind.clone(),
+            track_count: i64::try_from(release.track_count).ok(),
+            release_date: release.release_date,
+            artwork_url: track.image_url.filter(|url| url::Url::parse(url).is_ok()),
+            duration_seconds: track.duration_secs,
+            audio_url: track.audio_url,
+            source: None,
+            medium: None,
+            podcast_guid: None,
+            value_blocks: None,
+            r#match: None,
+            item_guid: None,
+            channel_value_blocks: None,
+        })
+    }
+}
+impl LibraryRelease {
+    /// Makes a Library release from its playable page rows
+    #[must_use]
+    pub fn from_page(feed_guid: &str, view: &FeedPageView) -> Option<Self> {
+        let release = view.release.as_ref()?;
+        let tracks: Vec<_> = view
+            .rows
+            .iter()
+            .filter_map(|row| row.item.as_ref())
+            .filter_map(|item| LibraryTrack::from_page(item, release))
+            .collect();
+        if tracks.is_empty() {
+            return None;
+        }
+        Some(Self {
+            feed_guid: feed_guid.into(),
+            title: release.title.clone(),
+            artist: release.release_artist.clone().unwrap_or_default(),
+            artist_inputs: Some(release.into()),
+            type_word: release.type_word.clone().unwrap_or_default(),
+            release_kind: release.release_kind.clone(),
+            track_count: i64::try_from(release.track_count).ok(),
+            release_date: release.release_date,
+            artwork_url: release
+                .image_url
+                .clone()
+                .filter(|url| url::Url::parse(url).is_ok()),
+            tracks,
+            source: None,
+            medium: None,
+            podcast_guid: None,
+            value_blocks: None,
+        })
+    }
+}
+
+/// Gives the items of a target from an optional resolved page
+///
+/// # Errors
+/// Returns an error when the target has no playable release or track.
+pub fn library_add_items(
+    target: LibraryAddTarget,
+    page: Option<&FeedPageView>,
+) -> Result<LibraryAddItems, LibraryAddError> {
+    match target {
+        LibraryAddTarget::Release { release } => Ok(LibraryAddItems::Release { release }),
+        LibraryAddTarget::Tracks { tracks } => Ok(LibraryAddItems::Tracks { tracks }),
+        LibraryAddTarget::ReleaseFeed { feed_guid } => page
+            .filter(|p| !matches!(p.state, ListState::Failed { .. }))
+            .filter(|p| p.release.as_ref().is_some_and(|r| r.feed_guid == feed_guid))
+            .and_then(|p| LibraryRelease::from_page(&feed_guid, p))
+            .map(|release| LibraryAddItems::Release { release })
+            .ok_or(LibraryAddError::UnplayableRelease),
+        LibraryAddTarget::Track {
+            feed_guid,
+            track_guid,
+        } => {
+            let page = page
+                .filter(|p| !matches!(p.state, ListState::Failed { .. }))
+                .ok_or(LibraryAddError::UnplayableRelease)?;
+            let release = page
+                .release
+                .as_ref()
+                .filter(|r| r.feed_guid == feed_guid)
+                .ok_or(LibraryAddError::UnresolvedTrack)?;
+            let track = page
+                .rows
+                .iter()
+                .filter_map(|row| row.item.as_ref())
+                .find(|item| item.feed_guid == feed_guid && item.track_guid == track_guid)
+                .and_then(|item| LibraryTrack::from_page(item, release))
+                .ok_or(LibraryAddError::UnresolvedTrack)?;
+            Ok(LibraryAddItems::Tracks {
+                tracks: vec![track],
+            })
+        }
+    }
+}
+
+/// Gives queue tracks in input sequence, with one resolved page for each feed
+///
+/// # Errors
+/// Returns an error when a feed has no release or an item has no audio URL.
+pub fn library_add_tracks(
+    items: &[FeedPageItem],
+    pages: &[FeedPageView],
+) -> Result<Vec<LibraryTrack>, LibraryAddError> {
+    items
+        .iter()
+        .map(|item| {
+            let release = pages
+                .iter()
+                .find(|p| {
+                    p.release
+                        .as_ref()
+                        .is_some_and(|r| r.feed_guid == item.feed_guid)
+                })
+                .filter(|p| !matches!(p.state, ListState::Failed { .. }))
+                .and_then(|p| p.release.as_ref())
+                .ok_or(LibraryAddError::UnplayableRelease)?;
+            LibraryTrack::from_page(item, release).ok_or(LibraryAddError::UnresolvedTrack)
+        })
+        .collect()
+}

@@ -39,6 +39,22 @@ pub(crate) fn encode_into(text: &mut String, value: &str) {
     }
 }
 
+pub(crate) fn feed_path(guid: &str) -> String {
+    let mut path = String::from("/v1/feeds/");
+    encode_into(&mut path, guid);
+    path
+}
+pub(crate) fn track_path(feed: &str, track: &str) -> String {
+    let mut path = feed_path(feed);
+    path.push_str("/tracks/");
+    encode_into(&mut path, track);
+    path
+}
+
+pub(crate) fn is_private_key(key: &str) -> bool {
+    key.starts_with("private:")
+}
+
 #[cfg(test)]
 mod tests {
     use super::url;

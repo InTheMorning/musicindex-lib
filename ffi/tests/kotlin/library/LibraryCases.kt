@@ -146,6 +146,26 @@ private fun bytes(v: JSONObject, key: String, root: File): ByteArray? = when {
     else -> null
 }
 private fun event(v: JSONObject, root: File): LibraryEvent = when (v.getString("type")) {
+    "filter" -> LibraryEvent.Filter(v.optJSONObject("filter")?.let { value ->
+        val fields = value.getJSONObject("fields")
+        val search = fields.getJSONObject("search")
+        val lists = fields.getJSONObject("lists")
+        ListFilter(value.getString("text"), FilterFields(
+            search.keys().asSequence().associateWith { key ->
+                search.getJSONArray(key).let { a -> (0 until a.length()).map { a.getString(it) } }
+            },
+            lists.keys().asSequence().associateWith { route ->
+                val types = lists.getJSONObject(route)
+                types.keys().asSequence().associateWith { key ->
+                    types.getJSONArray(key).let { a -> (0 until a.length()).map { a.getString(it) } }
+                }
+            }))
+    })
+    "read_followed_feeds" -> LibraryEvent.ReadFollowedFeeds(v.getLong("now_ms").toULong(), v.getLong("unix_secs"), v.getBoolean("refresh"))
+    "response" -> LibraryEvent.Response(v.getLong("request").toULong(), v.getInt("status").toUShort(), v.optional("retry_after") as? String, v.getJSONObject("body").toString().toByteArray(), v.getLong("now_ms").toULong())
+    "network_failed" -> LibraryEvent.NetworkFailed(v.getLong("request").toULong())
+    "clock" -> LibraryEvent.Clock(v.getLong("now_ms").toULong(), v.getLong("unix_secs"))
+    "add" -> LibraryEvent.Add(addItems(v.getJSONObject("items")))
     "load" -> LibraryEvent.Load(bytes(v, "library", root), bytes(v, "follows", root))
     "add_release" -> LibraryEvent.AddRelease(libraryRelease(v.getJSONObject("release")))
     "add_track" -> LibraryEvent.AddTrack(libraryTrack(v.getJSONObject("track")))
@@ -164,6 +184,8 @@ private fun event(v: JSONObject, root: File): LibraryEvent = when (v.getString("
     else -> error("Unknown Library event: $v")
 }
 private fun obj(e: LibraryEffect): JSONObject = when (e) {
+    is LibraryEffect.Send -> JSONObject().put("type", "send").put("request", e.request.toLong()).put("url", e.url)
+    is LibraryEffect.WakeAt -> JSONObject().put("type", "wake_at").put("at_ms", e.atMs.toLong())
     is LibraryEffect.SaveLibrary -> JSONObject().put("type", "save_library").put("json", JSONObject(String(e.json)))
     is LibraryEffect.SaveFollows -> JSONObject().put("type", "save_follows").put("json", JSONObject(String(e.json)))
 }
@@ -210,15 +232,20 @@ fun main(args: Array<String>) {
     for (list in listOf(LibraryList.RELEASES, LibraryList.TRACKS)) check(libraryListSorts(list).map(::sortText) == listOf("Newest", "Oldest", "AToZ", "ZToA"))
     val file = File(args[0])
     val cases = JSONObject(file.readText()).getJSONArray("cases").objects() +
-        JSONObject(File(file.parentFile, "library-list-cases.json").readText()).getJSONArray("cases").objects()
+        JSONObject(File(file.parentFile, "library-list-cases.json").readText()).getJSONArray("cases").objects() +
+        JSONObject(File(file.parentFile, "library-read-add-cases.json").readText()).getJSONArray("cases").objects()
     for (c in cases) {
-        LibraryModel().use { model ->
+        LibraryModel.withBaseUrl("https://node.example").use { model ->
             for ((index, step) in c.getJSONArray("steps").objects().withIndex()) {
                 val effects = JSONArray(model.update(event(step.getJSONObject("event"), file.parentFile)).map(::obj))
                 val v = model.view()
                 val actual = JSONObject().put("releases", JSONArray(v.releases.map(::obj)))
                     .put("singleTracks", JSONArray(v.singleTracks.map(::obj))).put("follows", JSONArray(v.follows.map(::obj)))
                     .put("allTracks", JSONArray(v.allTracks.map(::obj)))
+                if (step.getJSONObject("view").has("followed_feeds")) {
+                    actual.put("followed_feeds", JSONArray(v.followedFeeds)).put("followed_feeds_state", state(v.followedFeedsState))
+                        .put("followed_feeds_read_at", v.followedFeedsReadAt ?: JSONObject.NULL).put("followed_feeds_is_due", v.followedFeedsIsDue)
+                }
                 if (step.getJSONObject("view").has("lists")) actual.put("lists", obj(v.lists))
                 check(normalized(effects) == normalized(step.getJSONArray("effects"))) { "${c.getString("name")} step $index effects: $effects" }
                 check(normalized(actual) == normalized(step.getJSONObject("view"))) { "${c.getString("name")} step $index view: $actual" }
@@ -232,4 +259,60 @@ fun main(args: Array<String>) {
         }
     }
     println("Library: ${cases.size} cases passed")
+    runAdds(JSONObject(File(file.parentFile, "library-read-add-cases.json").readText()).getJSONArray("add_cases").objects())
+}
+
+private fun state(s: ListState): JSONObject = when(s) {
+    ListState.Idle -> JSONObject().put("type", "idle")
+    ListState.Loading -> JSONObject().put("type", "loading")
+    is ListState.Paused -> JSONObject().put("type", "paused").put("until_ms", s.untilMs.toLong())
+    is ListState.Failed -> JSONObject().put("type", "failed").put("text", s.text)
+}
+private fun addItems(v: JSONObject): LibraryAddItems = if (v.getString("type") == "release")
+    LibraryAddItems.Release(libraryRelease(v.getJSONObject("release"))) else LibraryAddItems.Tracks(v.getJSONArray("tracks").objects().map(::libraryTrack))
+private fun obj(v: LibraryAddItems): JSONObject = when(v) {
+    is LibraryAddItems.Release -> JSONObject().put("type", "release").put("release", obj(v.release))
+    is LibraryAddItems.Tracks -> JSONObject().put("type", "tracks").put("tracks", JSONArray(v.tracks.map(::obj)))
+}
+private fun page(script: JSONObject): FeedPageView = FeedPage("https://node.example").use { page ->
+    var effects = page.update(FeedPageEvent.Open(FeedPageKind.RELEASE, script.getString("feed_guid"), script.optional("track_guid") as? String))
+    for (response in script.getJSONArray("responses").objects()) {
+        val request = effects.single() as ListEffect.Send
+        if (response.has("url")) check(request.url == response.getString("url"))
+        val body = response.optJSONObject("body") ?: response
+        effects = page.update(FeedPageEvent.Response(request.request, response.optInt("status", 200).toUShort(), null, body.toString().toByteArray(), 0u))
+    }
+    check(effects.isEmpty())
+    page.view()
+}
+private fun queueItem(v: JSONObject) = FeedPageItem(v.getString("feed_guid"), v.getString("track_guid"), v.getString("title"), v.optional("artist") as? String,
+    v.optional("image_url") as? String, v.getString("audio_url"), (v.optional("duration_secs") as? Number)?.toLong())
+private fun runAdds(cases: List<JSONObject>) {
+    for (c in cases) {
+        val pages = c.getJSONArray("pages").objects().map(::page)
+        val v = c.getJSONObject("target")
+        try {
+            val result = if (v.getString("type") == "queue") LibraryAddItems.Tracks(libraryAddTracks(c.getJSONArray("queue").objects().map(::queueItem), pages))
+            else {
+                val target = when(v.getString("type")) {
+                    "release" -> LibraryAddTarget.Release(libraryRelease(v.getJSONObject("release")))
+                    "tracks" -> LibraryAddTarget.Tracks(v.getJSONArray("tracks").objects().map(::libraryTrack))
+                    "release_feed" -> LibraryAddTarget.ReleaseFeed(v.getString("feed_guid"))
+                    "track" -> LibraryAddTarget.Track(v.getString("feed_guid"), v.getString("track_guid"))
+                    else -> error("Unknown add target")
+                }
+                libraryAddItems(target, pages.firstOrNull())
+            }
+            check(!c.has("error"))
+            check(normalized(obj(result)) == normalized(c.getJSONObject("expected"))) { "Add case: $c, result: ${obj(result)}" }
+        } catch (error: LibraryAddException) {
+            val name = when(error) {
+                is LibraryAddException.UnplayableRelease -> "unplayable_release"
+                is LibraryAddException.UnresolvedTrack -> "unresolved_track"
+                else -> throw error
+            }
+            check(name == c.getString("error")) { "Add error: $c" }
+        }
+    }
+    println("Library add: ${cases.size} cases passed")
 }

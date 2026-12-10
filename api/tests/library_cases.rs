@@ -28,6 +28,34 @@ fn file(event: &Value, key: &str) -> Option<Vec<u8>> {
 fn event(value: &Value) -> LibraryEvent {
     let text = |key: &str| value[key].as_str().unwrap().to_owned();
     match value["type"].as_str().unwrap() {
+        "filter" => LibraryEvent::Filter {
+            filter: value.get("filter").filter(|v| !v.is_null()).map(|filter| musicindex_api::ListFilter {
+                saved: musicindex_search::saved_filter::SavedFilter::parse(filter["text"].as_str().unwrap()).unwrap(),
+                fields: musicindex_search::saved_filter::FilterFields::from_capabilities(&json!({"search_filters": filter["fields"]["search"], "list_filters": filter["fields"]["lists"]})),
+            }),
+        },
+        "read_followed_feeds" => LibraryEvent::ReadFollowedFeeds {
+            now_ms: value["now_ms"].as_u64().unwrap(),
+            unix_secs: value["unix_secs"].as_i64().unwrap(),
+            refresh: value["refresh"].as_bool().unwrap(),
+        },
+        "response" => LibraryEvent::Response {
+            request: value["request"].as_u64().unwrap(),
+            status: value["status"].as_u64().unwrap().try_into().unwrap(),
+            retry_after: value["retry_after"].as_str().map(str::to_owned),
+            body: serde_json::to_vec(&value["body"]).unwrap(),
+            now_ms: value["now_ms"].as_u64().unwrap(),
+        },
+        "network_failed" => LibraryEvent::NetworkFailed {
+            request: value["request"].as_u64().unwrap(),
+        },
+        "clock" => LibraryEvent::Clock {
+            now_ms: value["now_ms"].as_u64().unwrap(),
+            unix_secs: value["unix_secs"].as_i64().unwrap(),
+        },
+        "add" => LibraryEvent::Add {
+            items: add_items(&value["items"]),
+        },
         "load" => LibraryEvent::Load {
             library: file(value, "library"),
             follows: file(value, "follows"),
@@ -76,19 +104,28 @@ fn library_cases() {
     let stored: Value = serde_json::from_str(include_str!("../cases/library-cases.json")).unwrap();
     let lists: Value =
         serde_json::from_str(include_str!("../cases/library-list-cases.json")).unwrap();
+    let reads: Value =
+        serde_json::from_str(include_str!("../cases/library-read-add-cases.json")).unwrap();
     for case in stored["cases"]
         .as_array()
         .unwrap()
         .iter()
         .chain(lists["cases"].as_array().unwrap())
+        .chain(reads["cases"].as_array().unwrap())
     {
-        let mut model = LibraryModel::new();
+        let mut model = LibraryModel::with_base_url("https://node.example");
         for (index, step) in case["steps"].as_array().unwrap().iter().enumerate() {
             let effects: Vec<_> = model
                 .update(event(&step["event"]))
                 .into_iter()
                 .map(|effect| {
                     let (kind, bytes) = match effect {
+                        LibraryEffect::Send { request, url } => {
+                            return json!({"type": "send", "request": request, "url": url});
+                        }
+                        LibraryEffect::WakeAt { at_ms } => {
+                            return json!({"type": "wake_at", "at_ms": at_ms});
+                        }
                         LibraryEffect::SaveLibrary { json } => ("save_library", json),
                         LibraryEffect::SaveFollows { json } => ("save_follows", json),
                     };
@@ -105,6 +142,12 @@ fn library_cases() {
             );
             let view = model.view();
             let mut actual = json!({"releases": view.releases, "singleTracks": view.single_tracks, "follows": view.follows, "allTracks": view.all_tracks});
+            if step["view"].get("followed_feeds").is_some() {
+                actual["followed_feeds"] = json!(view.followed_feeds);
+                actual["followed_feeds_state"] = state(&view.followed_feeds_state);
+                actual["followed_feeds_read_at"] = json!(view.followed_feeds_read_at);
+                actual["followed_feeds_is_due"] = json!(view.followed_feeds_is_due);
+            }
             if step["view"].get("lists").is_some() {
                 actual["lists"] = json!(view.lists);
             }
@@ -169,4 +212,118 @@ fn iphone_files_keep_each_stored_value() {
         serde_json::from_slice::<Value>(&follows.write()).unwrap(),
         serde_json::from_slice::<Value>(bytes).unwrap()
     );
+}
+
+fn state(state: &musicindex_api::ListState) -> Value {
+    use musicindex_api::ListState;
+    match state {
+        ListState::Idle => json!({"type": "idle"}),
+        ListState::Loading => json!({"type": "loading"}),
+        ListState::Paused { until_ms } => json!({"type": "paused", "until_ms": until_ms}),
+        ListState::Failed { text } => json!({"type": "failed", "text": text}),
+    }
+}
+fn add_items(value: &Value) -> musicindex_api::library::LibraryAddItems {
+    use musicindex_api::library::LibraryAddItems;
+    if value["type"] == "release" {
+        LibraryAddItems::Release {
+            release: serde_json::from_value(value["release"].clone()).unwrap(),
+        }
+    } else {
+        LibraryAddItems::Tracks {
+            tracks: serde_json::from_value(value["tracks"].clone()).unwrap(),
+        }
+    }
+}
+fn item(value: &Value) -> musicindex_api::FeedPageItem {
+    musicindex_api::FeedPageItem {
+        feed_guid: value["feed_guid"].as_str().unwrap().into(),
+        track_guid: value["track_guid"].as_str().unwrap().into(),
+        title: value["title"].as_str().unwrap().into(),
+        artist: value["artist"].as_str().map(str::to_owned),
+        image_url: value["image_url"].as_str().map(str::to_owned),
+        audio_url: value["audio_url"].as_str().unwrap().into(),
+        duration_secs: value["duration_secs"].as_i64(),
+    }
+}
+#[test]
+fn library_add_cases() {
+    use musicindex_api::library::{
+        LibraryAddError, LibraryAddItems, LibraryAddTarget, library_add_items, library_add_tracks,
+    };
+    use musicindex_api::{FeedPage, FeedPageEvent, FeedPageKind};
+    let file: Value =
+        serde_json::from_str(include_str!("../cases/library-read-add-cases.json")).unwrap();
+    for case in file["add_cases"].as_array().unwrap() {
+        let pages: Vec<_> = case["pages"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|script| {
+                let mut page = FeedPage::new("https://node.example");
+                let mut effects = page.update(FeedPageEvent::Open {
+                    kind: FeedPageKind::Release,
+                    feed_guid: script["feed_guid"].as_str().unwrap().into(),
+                    track_guid: script["track_guid"].as_str().map(str::to_owned),
+                });
+                for response in script["responses"].as_array().unwrap() {
+                    let [musicindex_api::ListEffect::Send { request, url }] = effects.as_slice()
+                    else {
+                        panic!("Expected one request: {effects:?}")
+                    };
+                    if let Some(expected_url) = response["url"].as_str() {
+                        assert_eq!(url, expected_url, "{}", case["name"]);
+                    }
+                    effects = page.update(FeedPageEvent::Response {
+                        request: *request,
+                        status: response["status"]
+                            .as_u64()
+                            .unwrap_or(200)
+                            .try_into()
+                            .unwrap(),
+                        retry_after: None,
+                        body: serde_json::to_vec(response.get("body").unwrap_or(response)).unwrap(),
+                        now_ms: 0,
+                    });
+                }
+                assert!(effects.is_empty());
+                page.view()
+            })
+            .collect();
+        let target = &case["target"];
+        let result = if target["type"] == "queue" {
+            let items: Vec<_> = case["queue"].as_array().unwrap().iter().map(item).collect();
+            library_add_tracks(&items, &pages).map(|tracks| LibraryAddItems::Tracks { tracks })
+        } else {
+            let target = match target["type"].as_str().unwrap() {
+                "release" => LibraryAddTarget::Release {
+                    release: serde_json::from_value(target["release"].clone()).unwrap(),
+                },
+                "tracks" => LibraryAddTarget::Tracks {
+                    tracks: serde_json::from_value(target["tracks"].clone()).unwrap(),
+                },
+                "release_feed" => LibraryAddTarget::ReleaseFeed {
+                    feed_guid: target["feed_guid"].as_str().unwrap().into(),
+                },
+                "track" => LibraryAddTarget::Track {
+                    feed_guid: target["feed_guid"].as_str().unwrap().into(),
+                    track_guid: target["track_guid"].as_str().unwrap().into(),
+                },
+                other => panic!("Unknown target: {other}"),
+            };
+            library_add_items(target, pages.first())
+        };
+        match result {
+            Ok(items) => assert_eq!(items, add_items(&case["expected"]), "{}", case["name"]),
+            Err(error) => assert_eq!(
+                match error {
+                    LibraryAddError::UnplayableRelease => "unplayable_release",
+                    LibraryAddError::UnresolvedTrack => "unresolved_track",
+                },
+                case["error"].as_str().unwrap(),
+                "{}",
+                case["name"]
+            ),
+        }
+    }
 }

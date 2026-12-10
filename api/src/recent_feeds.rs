@@ -153,7 +153,7 @@ impl RecentFeedsQueryState {
         let enabled = !query
             .artist_key
             .as_deref()
-            .is_some_and(|key| key.starts_with("private:"));
+            .is_some_and(crate::url::is_private_key);
         Self {
             filter: filter.clone(),
             filter_params,

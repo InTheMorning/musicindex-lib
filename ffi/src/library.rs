@@ -361,6 +361,30 @@ impl From<Follow> for core::Follow {
 /// An input to the Library model
 #[derive(Clone, Debug, uniffi::Enum)]
 pub enum LibraryEvent {
+    /// Sets the saved catalog filter for followed feed reads.
+    Filter {
+        filter: Option<crate::api::ListFilter>,
+    },
+    /// Starts a due read or an explicit refresh.
+    ReadFollowedFeeds {
+        now_ms: u64,
+        unix_secs: i64,
+        refresh: bool,
+    },
+    /// Gives the HTTP response of an open request.
+    Response {
+        request: u64,
+        status: u16,
+        retry_after: Option<String>,
+        body: Vec<u8>,
+        now_ms: u64,
+    },
+    /// The request gave no HTTP response.
+    NetworkFailed { request: u64 },
+    /// Gives the two app clocks.
+    Clock { now_ms: u64, unix_secs: i64 },
+    /// Adds the resolved items.
+    Add { items: LibraryAddItems },
     /// Loads the stored file bytes.
     Load {
         library: Option<Vec<u8>>,
@@ -402,6 +426,36 @@ impl TryFrom<LibraryEvent> for core::LibraryEvent {
     type Error = LibraryBindingError;
     fn try_from(event: LibraryEvent) -> Result<Self, Self::Error> {
         Ok(match event {
+            LibraryEvent::Filter { filter } => Self::Filter {
+                filter: filter.and_then(crate::api::ListFilter::parsed),
+            },
+            LibraryEvent::ReadFollowedFeeds {
+                now_ms,
+                unix_secs,
+                refresh,
+            } => Self::ReadFollowedFeeds {
+                now_ms,
+                unix_secs,
+                refresh,
+            },
+            LibraryEvent::Response {
+                request,
+                status,
+                retry_after,
+                body,
+                now_ms,
+            } => Self::Response {
+                request,
+                status,
+                retry_after,
+                body,
+                now_ms,
+            },
+            LibraryEvent::NetworkFailed { request } => Self::NetworkFailed { request },
+            LibraryEvent::Clock { now_ms, unix_secs } => Self::Clock { now_ms, unix_secs },
+            LibraryEvent::Add { items } => Self::Add {
+                items: items.try_into()?,
+            },
             LibraryEvent::Load { library, follows } => Self::Load { library, follows },
             LibraryEvent::AddRelease { release } => Self::AddRelease {
                 release: release.try_into()?,
@@ -436,9 +490,13 @@ impl TryFrom<LibraryEvent> for core::LibraryEvent {
     }
 }
 
-/// A stored file for the app to write
+/// An effect for the app to do
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
 pub enum LibraryEffect {
+    /// Sends one GET request.
+    Send { request: u64, url: String },
+    /// Gives a clock event at this time or later.
+    WakeAt { at_ms: u64 },
     /// Writes the Library file.
     SaveLibrary { json: Vec<u8> },
     /// Writes the follow file.
@@ -447,6 +505,8 @@ pub enum LibraryEffect {
 impl From<core::LibraryEffect> for LibraryEffect {
     fn from(effect: core::LibraryEffect) -> Self {
         match effect {
+            core::LibraryEffect::Send { request, url } => Self::Send { request, url },
+            core::LibraryEffect::WakeAt { at_ms } => Self::WakeAt { at_ms },
             core::LibraryEffect::SaveLibrary { json } => Self::SaveLibrary { json },
             core::LibraryEffect::SaveFollows { json } => Self::SaveFollows { json },
         }
@@ -456,6 +516,14 @@ impl From<core::LibraryEffect> for LibraryEffect {
 /// The Library rows in stored sequence, with Unix dates
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct LibraryView {
+    /// The followed feed GUIDs without duplicates.
+    pub followed_feeds: Vec<String>,
+    /// The followed feed read state.
+    pub followed_feeds_state: crate::api::ListState,
+    /// The start time of the last full read, in Unix seconds.
+    pub followed_feeds_read_at: Option<i64>,
+    /// `true` when a full read is due.
+    pub followed_feeds_is_due: bool,
     /// The releases, identified by feed GUID.
     pub releases: Vec<LibraryRelease>,
     /// The single tracks, identified by track GUID.
@@ -470,6 +538,10 @@ pub struct LibraryView {
 impl From<core::LibraryView> for LibraryView {
     fn from(view: core::LibraryView) -> Self {
         Self {
+            followed_feeds: view.followed_feeds,
+            followed_feeds_state: view.followed_feeds_state.into(),
+            followed_feeds_read_at: view.followed_feeds_read_at,
+            followed_feeds_is_due: view.followed_feeds_is_due,
             releases: view.releases.into_iter().map(Into::into).collect(),
             single_tracks: view.single_tracks.into_iter().map(Into::into).collect(),
             follows: view.follows.into_iter().map(Into::into).collect(),
@@ -494,7 +566,16 @@ impl LibraryModel {
         Self::default()
     }
 
-    /// Applies one event and gives the required file writes
+    /// Makes an empty Library with the API base URL
+    #[uniffi::constructor]
+    #[must_use]
+    pub fn with_base_url(base_url: &str) -> Self {
+        Self {
+            model: Mutex::new(core::LibraryModel::with_base_url(base_url)),
+        }
+    }
+
+    /// Applies one event and gives the effects for the app
     ///
     /// # Errors
     /// Returns an error if an opaque input field is not valid JSON.
@@ -825,4 +906,185 @@ pub fn library_list_sorts(list: LibraryList) -> Vec<ListSort> {
         .into_iter()
         .map(Into::into)
         .collect()
+}
+
+/// The source of a Library add
+#[derive(Clone, Debug, uniffi::Enum)]
+#[expect(
+    clippy::large_enum_variant,
+    reason = "The value API also serves the Swift and Kotlin bindings."
+)]
+pub enum LibraryAddTarget {
+    /// A resolved release.
+    Release { release: LibraryRelease },
+    /// Resolved tracks.
+    Tracks { tracks: Vec<LibraryTrack> },
+    /// A release page.
+    ReleaseFeed { feed_guid: String },
+    /// One track of a release page.
+    Track {
+        feed_guid: String,
+        track_guid: String,
+    },
+}
+impl TryFrom<LibraryAddTarget> for core::LibraryAddTarget {
+    type Error = LibraryBindingError;
+    fn try_from(value: LibraryAddTarget) -> Result<Self, Self::Error> {
+        Ok(match value {
+            LibraryAddTarget::Release { release } => Self::Release {
+                release: release.try_into()?,
+            },
+            LibraryAddTarget::Tracks { tracks } => Self::Tracks {
+                tracks: tracks
+                    .into_iter()
+                    .map(TryInto::try_into)
+                    .collect::<Result<_, _>>()?,
+            },
+            LibraryAddTarget::ReleaseFeed { feed_guid } => Self::ReleaseFeed { feed_guid },
+            LibraryAddTarget::Track {
+                feed_guid,
+                track_guid,
+            } => Self::Track {
+                feed_guid,
+                track_guid,
+            },
+        })
+    }
+}
+/// The resolved items of one Library add
+#[derive(Clone, Debug, uniffi::Enum)]
+#[expect(
+    clippy::large_enum_variant,
+    reason = "The value API also serves the Swift and Kotlin bindings."
+)]
+pub enum LibraryAddItems {
+    /// A release and its tracks.
+    Release { release: LibraryRelease },
+    /// Tracks in input sequence.
+    Tracks { tracks: Vec<LibraryTrack> },
+}
+impl From<core::LibraryAddItems> for LibraryAddItems {
+    fn from(value: core::LibraryAddItems) -> Self {
+        match value {
+            core::LibraryAddItems::Release { release } => Self::Release {
+                release: release.into(),
+            },
+            core::LibraryAddItems::Tracks { tracks } => Self::Tracks {
+                tracks: tracks.into_iter().map(Into::into).collect(),
+            },
+        }
+    }
+}
+impl TryFrom<LibraryAddItems> for core::LibraryAddItems {
+    type Error = LibraryBindingError;
+    fn try_from(value: LibraryAddItems) -> Result<Self, Self::Error> {
+        Ok(match value {
+            LibraryAddItems::Release { release } => Self::Release {
+                release: release.try_into()?,
+            },
+            LibraryAddItems::Tracks { tracks } => Self::Tracks {
+                tracks: tracks
+                    .into_iter()
+                    .map(TryInto::try_into)
+                    .collect::<Result<_, _>>()?,
+            },
+        })
+    }
+}
+/// A Library add that the binding cannot resolve
+#[derive(Debug, uniffi::Error)]
+pub enum LibraryAddError {
+    /// The page has no playable release.
+    UnplayableRelease,
+    /// The page has no playable target track.
+    UnresolvedTrack,
+    /// A JSON input field cannot be read.
+    InvalidJson { detail: String },
+}
+impl std::fmt::Display for LibraryAddError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::UnplayableRelease => f.write_str("The release has no playable tracks"),
+            Self::UnresolvedTrack => f.write_str("The track cannot be resolved"),
+            Self::InvalidJson { detail } => write!(f, "Invalid Library JSON: {detail}"),
+        }
+    }
+}
+impl std::error::Error for LibraryAddError {}
+impl From<LibraryBindingError> for LibraryAddError {
+    fn from(error: LibraryBindingError) -> Self {
+        match error {
+            LibraryBindingError::InvalidJson { detail } => Self::InvalidJson { detail },
+        }
+    }
+}
+impl From<core::LibraryAddError> for LibraryAddError {
+    fn from(error: core::LibraryAddError) -> Self {
+        match error {
+            core::LibraryAddError::UnplayableRelease => Self::UnplayableRelease,
+            core::LibraryAddError::UnresolvedTrack => Self::UnresolvedTrack,
+        }
+    }
+}
+
+// Add functions keep the request state and the playable items of a page.
+fn add_page(page: crate::api::FeedPageView) -> musicindex_api::FeedPageView {
+    musicindex_api::FeedPageView {
+        kind: page.kind.map(Into::into),
+        state: match page.state {
+            crate::api::ListState::Idle => musicindex_api::ListState::Idle,
+            crate::api::ListState::Loading => musicindex_api::ListState::Loading,
+            crate::api::ListState::Paused { until_ms } => {
+                musicindex_api::ListState::Paused { until_ms }
+            }
+            crate::api::ListState::Failed { text } => musicindex_api::ListState::Failed { text },
+        },
+        header: None,
+        release: page.release.map(Into::into),
+        can_play: page.can_play,
+        rows: page
+            .rows
+            .into_iter()
+            .map(|row| musicindex_api::FeedPageRow {
+                id: row.id,
+                title: row.title,
+                title_is_fallback: row.title_is_fallback,
+                artist: row.artist,
+                artist_is_fallback: row.artist_is_fallback,
+                duration_secs: row.duration_secs,
+                image_url: row.image_url,
+                pending: row.pending,
+                item: row.item.map(Into::into),
+                queue_index: row.queue_index,
+            })
+            .collect(),
+    }
+}
+/// Gives the resolved items of a Library add
+///
+/// # Errors
+/// Returns an error for invalid JSON or an unresolved target.
+#[uniffi::export]
+pub fn library_add_items(
+    target: LibraryAddTarget,
+    page: Option<crate::api::FeedPageView>,
+) -> Result<LibraryAddItems, LibraryAddError> {
+    let page = page.map(add_page);
+    Ok(core::library_add_items(target.try_into()?, page.as_ref())?.into())
+}
+/// Gives queue tracks in input sequence with one page for each feed
+///
+/// # Errors
+/// Returns an error when a release or track cannot be resolved.
+#[uniffi::export]
+pub fn library_add_tracks(
+    items: Vec<crate::api::FeedPageItem>,
+    pages: Vec<crate::api::FeedPageView>,
+) -> Result<Vec<LibraryTrack>, LibraryAddError> {
+    let items: Vec<_> = items.into_iter().map(Into::into).collect();
+    let pages: Vec<_> = pages.into_iter().map(add_page).collect();
+    Ok(core::library_add_tracks(&items, &pages)?
+        .into_iter()
+        .map(Into::into)
+        .collect())
 }

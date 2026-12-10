@@ -415,8 +415,12 @@ load computes the type words again with `release_type_word`. The case file is
 `LibraryView.lists` gives the sorted Artists, Releases and Tracks lists, their letter sections, the
 saved filter result and the Library search rows. The A to Z sorts use `order_key`, and this choice
 is open for the operator ([api task 011](docs/tasks/api-task-011.md)). The case file is
-`api/cases/library-list-cases.json`, and `library_list_sorts` gives the sort menu sequence. No app
-uses it at this time.
+`api/cases/library-list-cases.json`, and `library_list_sorts` gives the sort menu sequence. The
+model also reads the followed feeds with `Send` and `WakeAt` effects, with the saved catalog filter
+on the artist reads and no request for a `private:` key. `library_add_items` and
+`library_add_tracks` make the Library add items from a `FeedPageView`. The case file is
+`api/cases/library-read-add-cases.json` ([api task 012](docs/tasks/api-task-012.md)). No app uses
+it at this time.
 
 The response types in `api/src/generated.rs` come from the stophammer OpenAPI document. The copy
 of the document is `api/openapi/openapi.json`, and the first line of `generated.rs` names its

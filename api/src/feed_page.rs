@@ -17,7 +17,7 @@
 
 use crate::generated::{FeedDetailPage, FeedResponse, TrackDetailPage, TrackResponse};
 use crate::request::{PagedRequest, Requests, Response};
-use crate::url::{encode_into, url};
+use crate::url::{feed_path, track_path, url};
 use crate::{ListEffect, ListState, RowTarget, UNAVAILABLE_TEXT};
 use musicindex_publisher::release_artist::ReleasePublisherRow;
 use musicindex_publisher::row_text::{
@@ -641,18 +641,6 @@ impl OpenPage {
         })
     }
 }
-fn feed_path(guid: &str) -> String {
-    let mut path = String::from("/v1/feeds/");
-    encode_into(&mut path, guid);
-    path
-}
-fn track_path(feed: &str, track: &str) -> String {
-    let mut path = feed_path(feed);
-    path.push_str("/tracks/");
-    encode_into(&mut path, track);
-    path
-}
-
 /// One feed page with its own request state
 #[derive(Debug)]
 pub struct FeedPage {

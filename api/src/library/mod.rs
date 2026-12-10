@@ -2,7 +2,13 @@
 //!
 //! The app reads the files and does each save effect. This module has no I/O.
 
+mod add;
 mod artists;
+mod followed;
+pub use add::{
+    LibraryAddError, LibraryAddItems, LibraryAddTarget, library_add_items, library_add_tracks,
+};
+pub use followed::FOLLOWED_READ_INTERVAL_SECS;
 mod lists;
 mod stored;
 pub use artists::{LibraryArtistKind, LibraryArtistRoute, LibraryArtistRow};
@@ -20,6 +26,28 @@ use stored::{same_key, stored_date, unix_date};
 /// An input to the Library step function
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum LibraryEvent {
+    /// Sets the saved catalog filter for followed feed reads.
+    Filter { filter: Option<crate::ListFilter> },
+    /// Starts a due read or an explicit refresh.
+    ReadFollowedFeeds {
+        now_ms: u64,
+        unix_secs: i64,
+        refresh: bool,
+    },
+    /// Gives the HTTP response of an open request.
+    Response {
+        request: u64,
+        status: u16,
+        retry_after: Option<String>,
+        body: Vec<u8>,
+        now_ms: u64,
+    },
+    /// The request gave no HTTP response.
+    NetworkFailed { request: u64 },
+    /// Gives the two app clocks.
+    Clock { now_ms: u64, unix_secs: i64 },
+    /// Adds the resolved items.
+    Add { items: LibraryAddItems },
     /// Loads the two files, or their empty values.
     Load {
         library: Option<Vec<u8>>,
@@ -58,9 +86,13 @@ pub enum LibraryEvent {
     AppResumed,
 }
 
-/// A file write for the app to do
+/// An effect for the app to do
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum LibraryEffect {
+    /// Sends one GET request.
+    Send { request: u64, url: String },
+    /// Gives a clock event at this time or later.
+    WakeAt { at_ms: u64 },
     /// Writes the Library file.
     SaveLibrary { json: Vec<u8> },
     /// Writes the follow file.
@@ -68,8 +100,16 @@ pub enum LibraryEffect {
 }
 
 /// The Library rows in stored sequence, with Unix dates
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct LibraryView {
+    /// The followed feed GUIDs in follow sequence, without duplicates.
+    pub followed_feeds: Vec<String>,
+    /// The followed feed read state.
+    pub followed_feeds_state: crate::ListState,
+    /// The start time of the last full read, in Unix seconds.
+    pub followed_feeds_read_at: Option<i64>,
+    /// `true` when a full read is due.
+    pub followed_feeds_is_due: bool,
     /// The release rows. Their feed GUIDs are their stable IDs.
     pub releases: Vec<LibraryRelease<i64>>,
     /// The single track rows. Their track GUIDs are their stable IDs.
@@ -80,6 +120,22 @@ pub struct LibraryView {
     pub all_tracks: Vec<LibraryTrack<i64>>,
     /// The sorted lists and the Library search.
     pub lists: LibraryListsView,
+}
+
+impl Default for LibraryView {
+    fn default() -> Self {
+        Self {
+            followed_feeds: Vec::new(),
+            followed_feeds_state: crate::ListState::Idle,
+            followed_feeds_read_at: None,
+            followed_feeds_is_due: true,
+            releases: Vec::new(),
+            single_tracks: Vec::new(),
+            follows: Vec::new(),
+            all_tracks: Vec::new(),
+            lists: LibraryListsView::default(),
+        }
+    }
 }
 
 impl LibraryView {
@@ -111,6 +167,7 @@ impl LibraryView {
 /// The Library contents and follows, with no file access
 #[derive(Debug)]
 pub struct LibraryModel {
+    followed: followed::Followed,
     contents: LibraryContents,
     follows: FollowList,
     sorts: [ListSort; 3],
@@ -122,6 +179,7 @@ pub struct LibraryModel {
 impl Default for LibraryModel {
     fn default() -> Self {
         Self {
+            followed: followed::Followed::default(),
             contents: LibraryContents::default(),
             follows: FollowList::default(),
             sorts: [ListSort::AToZ, ListSort::Newest, ListSort::Newest],
@@ -139,8 +197,90 @@ impl LibraryModel {
         Self::default()
     }
 
-    /// Applies one event and gives the required file writes
+    /// Makes an empty Library with the API base URL
+    #[must_use]
+    pub fn with_base_url(base_url: &str) -> Self {
+        let mut model = Self::new();
+        base_url.clone_into(&mut model.followed.base_url);
+        model
+    }
+
+    fn add(&mut self, items: LibraryAddItems) {
+        match items {
+            LibraryAddItems::Release { release } => {
+                self.contents.add_release(release.map_date(stored_date));
+            }
+            LibraryAddItems::Tracks { tracks } => {
+                for track in tracks {
+                    self.contents.add_track(track.map_date(stored_date));
+                }
+            }
+        }
+    }
+
+    fn read_event(&mut self, event: &LibraryEvent) -> Option<Vec<LibraryEffect>> {
+        let mut requests = Vec::new();
+        match event {
+            LibraryEvent::Filter { filter } => self.followed.filter.clone_from(filter),
+            LibraryEvent::ReadFollowedFeeds {
+                now_ms,
+                unix_secs,
+                refresh,
+            } => {
+                self.followed.now_ms = *now_ms;
+                self.followed.unix_secs = *unix_secs;
+                self.followed.clock(&mut requests);
+                self.followed.start(*refresh, &mut requests);
+            }
+            LibraryEvent::Response {
+                request,
+                status,
+                retry_after,
+                body,
+                now_ms,
+            } => {
+                self.followed.now_ms = *now_ms;
+                self.followed.response(
+                    *request,
+                    crate::request::Response {
+                        status: *status,
+                        retry_after: retry_after.as_deref(),
+                        body,
+                        now_ms: *now_ms,
+                    },
+                    &mut requests,
+                );
+            }
+            LibraryEvent::NetworkFailed { request } => self.followed.network_failed(*request),
+            LibraryEvent::Clock { now_ms, unix_secs } => {
+                self.followed.now_ms = *now_ms;
+                self.followed.unix_secs = *unix_secs;
+                self.followed.clock(&mut requests);
+            }
+            LibraryEvent::Closed => self.followed.closed(),
+            LibraryEvent::AppPaused => self.followed.pause(),
+            LibraryEvent::AppResumed => self.followed.resume(&mut requests),
+            _ => return None,
+        }
+        self.followed.drive(&self.follows.follows, &mut requests);
+        Some(
+            requests
+                .into_iter()
+                .map(|effect| match effect {
+                    crate::ListEffect::Send { request, url } => {
+                        LibraryEffect::Send { request, url }
+                    }
+                    crate::ListEffect::WakeAt { at_ms } => LibraryEffect::WakeAt { at_ms },
+                })
+                .collect(),
+        )
+    }
+
+    /// Applies one event and gives the effects for the app
     pub fn update(&mut self, event: LibraryEvent) -> Vec<LibraryEffect> {
+        if let Some(effects) = self.read_event(&event) {
+            return effects;
+        }
         match &event {
             LibraryEvent::Sort { list, sort } => {
                 self.sorts[list.index()] = *sort;
@@ -172,21 +312,12 @@ impl LibraryModel {
             _ => {}
         }
         if let LibraryEvent::Load { library, follows } = event {
-            self.contents = LibraryContents::read(library.as_deref());
-            self.follows = FollowList::read(follows.as_deref());
-            let before = self.contents.clone();
-            self.contents.with_type_words_again();
-            return if before == self.contents {
-                vec![]
-            } else {
-                vec![LibraryEffect::SaveLibrary {
-                    json: self.contents.write(),
-                }]
-            };
+            return self.load(library.as_deref(), follows.as_deref());
         }
         let before = self.contents.clone();
         let follows_before = self.follows.clone();
         match event {
+            LibraryEvent::Add { items } => self.add(items),
             LibraryEvent::AddRelease { release } => {
                 self.contents.add_release(release.map_date(stored_date));
             }
@@ -210,7 +341,12 @@ impl LibraryModel {
                 .follows
                 .follows
                 .retain(|follow| follow.kind != kind || !same_key(&follow.key, &key)),
-            LibraryEvent::Sort { .. }
+            LibraryEvent::Filter { .. }
+            | LibraryEvent::ReadFollowedFeeds { .. }
+            | LibraryEvent::Response { .. }
+            | LibraryEvent::NetworkFailed { .. }
+            | LibraryEvent::Clock { .. }
+            | LibraryEvent::Sort { .. }
             | LibraryEvent::SavedFilter { .. }
             | LibraryEvent::Search { .. }
             | LibraryEvent::SearchMessage { .. }
@@ -219,6 +355,7 @@ impl LibraryModel {
             | LibraryEvent::AppPaused
             | LibraryEvent::AppResumed => {}
         }
+        self.followed.retain(&self.follows.follows);
         let mut effects = Vec::new();
         if before != self.contents {
             effects.push(LibraryEffect::SaveLibrary {
@@ -230,13 +367,46 @@ impl LibraryModel {
                 json: self.follows.write(),
             });
         }
+        if follows_before != self.follows {
+            self.drive_follows(&mut effects);
+        }
         effects
+    }
+
+    fn load(&mut self, library: Option<&[u8]>, follows: Option<&[u8]>) -> Vec<LibraryEffect> {
+        self.contents = LibraryContents::read(library);
+        self.follows = FollowList::read(follows);
+        self.followed.retain(&self.follows.follows);
+        let before = self.contents.clone();
+        self.contents.with_type_words_again();
+        let mut effects = Vec::new();
+        if before != self.contents {
+            effects.push(LibraryEffect::SaveLibrary {
+                json: self.contents.write(),
+            });
+        }
+        self.drive_follows(&mut effects);
+        effects
+    }
+
+    fn drive_follows(&mut self, effects: &mut Vec<LibraryEffect>) {
+        let mut requests = Vec::new();
+        self.followed.clock(&mut requests);
+        self.followed.drive(&self.follows.follows, &mut requests);
+        effects.extend(requests.into_iter().map(|effect| match effect {
+            crate::ListEffect::Send { request, url } => LibraryEffect::Send { request, url },
+            crate::ListEffect::WakeAt { at_ms } => LibraryEffect::WakeAt { at_ms },
+        }));
     }
 
     /// Gives all rows in Library sequence, with Unix dates
     #[must_use]
     pub fn view(&self) -> LibraryView {
         let mut view = LibraryView {
+            followed_feeds: self.followed.feeds(&self.follows.follows),
+            followed_feeds_state: self.followed.state(),
+            followed_feeds_read_at: self.followed.read_at,
+            followed_feeds_is_due: self.followed.due(),
             releases: self
                 .contents
                 .releases

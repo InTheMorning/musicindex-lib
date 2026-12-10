@@ -3,6 +3,11 @@ import Foundation
 
 typealias Object = [String: Any]
 func text(_ v: Object, _ k: String) -> String { v[k] as! String }
+func equalJson(_ actual: Any, _ expected: Any) -> Bool {
+    let left = try! JSONSerialization.data(withJSONObject: actual, options: [.sortedKeys, .fragmentsAllowed])
+    let right = try! JSONSerialization.data(withJSONObject: expected, options: [.sortedKeys, .fragmentsAllowed])
+    return left == right
+}
 func opaque(_ v: Any?) -> String? {
     guard let v, !(v is NSNull) else { return nil }
     return String(data: try! JSONSerialization.data(withJSONObject: v, options: [.fragmentsAllowed, .sortedKeys]), encoding: .utf8)!
@@ -160,6 +165,19 @@ func bytes(_ v: Object, _ key: String, _ root: URL) -> Data? {
 }
 func event(_ v: Object, _ root: URL) -> LibraryEvent {
     switch text(v, "type") {
+    case "filter":
+        let filter = (v["filter"] as? Object).map { value in
+            let fields = value["fields"] as! Object
+            return ListFilter(text: text(value, "text"), fields: FilterFields(
+                search: fields["search"] as! [String: [String]],
+                lists: fields["lists"] as! [String: [String: [String]]]))
+        }
+        return .filter(filter: filter)
+    case "read_followed_feeds": return .readFollowedFeeds(nowMs: (v["now_ms"] as! NSNumber).uint64Value, unixSecs: (v["unix_secs"] as! NSNumber).int64Value, refresh: v["refresh"] as! Bool)
+    case "response": return .response(request: (v["request"] as! NSNumber).uint64Value, status: (v["status"] as! NSNumber).uint16Value, retryAfter: v["retry_after"] as? String, body: try! JSONSerialization.data(withJSONObject: v["body"]!), nowMs: (v["now_ms"] as! NSNumber).uint64Value)
+    case "network_failed": return .networkFailed(request: (v["request"] as! NSNumber).uint64Value)
+    case "clock": return .clock(nowMs: (v["now_ms"] as! NSNumber).uint64Value, unixSecs: (v["unix_secs"] as! NSNumber).int64Value)
+    case "add": return .add(items: addItems(v["items"] as! Object))
     case "load": return .load(library: bytes(v, "library", root), follows: bytes(v, "follows", root))
     case "add_release": return .addRelease(release: libraryRelease(v["release"] as! Object))
     case "add_track": return .addTrack(track: libraryTrack(v["track"] as! Object))
@@ -180,6 +198,8 @@ func event(_ v: Object, _ root: URL) -> LibraryEvent {
 }
 func object(_ e: LibraryEffect) -> Object {
     switch e {
+    case .send(let request, let url): return ["type": "send", "request": request, "url": url]
+    case .wakeAt(let at): return ["type": "wake_at", "at_ms": at]
     case .saveLibrary(let json): return ["type": "save_library", "json": try! JSONSerialization.jsonObject(with: json)]
     case .saveFollows(let json): return ["type": "save_follows", "json": try! JSONSerialization.jsonObject(with: json)]
     }
@@ -224,18 +244,25 @@ let path = URL(fileURLWithPath: CommandLine.arguments[1])
 let storedCases = (try! JSONSerialization.jsonObject(with: Data(contentsOf: path)) as! Object)["cases"] as! [Object]
 let listPath = path.deletingLastPathComponent().appendingPathComponent("library-list-cases.json")
 let listCases = (try! JSONSerialization.jsonObject(with: Data(contentsOf: listPath)) as! Object)["cases"] as! [Object]
-let cases = storedCases + listCases
+let extraPath = path.deletingLastPathComponent().appendingPathComponent("library-read-add-cases.json")
+let extra = try! JSONSerialization.jsonObject(with: Data(contentsOf: extraPath)) as! Object
+let cases = storedCases + listCases + (extra["cases"] as! [Object])
 for c in cases {
-    let model = LibraryModel()
+    let model = LibraryModel.withBaseUrl(baseUrl: "https://node.example")
     for (index, step) in (c["steps"] as! [Object]).enumerated() {
         let effects = try model.update(event: event(step["event"] as! Object, path.deletingLastPathComponent())).map(object)
         let v = model.view()
         var actual: Object = ["releases": v.releases.map(object), "singleTracks": v.singleTracks.map(object),
                               "follows": v.follows.map(object), "allTracks": v.allTracks.map(object)]
+        if (step["view"] as! Object)["followed_feeds"] != nil {
+            actual["followed_feeds"] = v.followedFeeds
+            actual["followed_feeds_state"] = state(v.followedFeedsState)
+            actual["followed_feeds_read_at"] = v.followedFeedsReadAt.map { $0 as Any } ?? NSNull()
+            actual["followed_feeds_is_due"] = v.followedFeedsIsDue
+        }
         if (step["view"] as! Object)["lists"] != nil { actual["lists"] = object(v.lists) }
-        guard NSArray(array: effects).isEqual(to: step["effects"] as! [Any]),
-              NSDictionary(dictionary: actual).isEqual(to: step["view"] as! Object) else {
-            fatalError("Library case \(c["name"]!) step \(index): \(actual), effects \(effects)")
+        guard equalJson(effects, step["effects"]!), equalJson(actual, step["view"]!) else {
+            fatalError("Library case \(c["name"]!) step \(index): \(actual), effects \(effects), expected \(step)")
         }
         for r in v.releases { precondition(model.containsFeed(feedGuid: r.feedGuid)) }
         for t in v.allTracks { precondition(model.containsTrack(trackGuid: t.trackGuid)) }
@@ -246,3 +273,68 @@ for c in cases {
     }
 }
 print("Library: \(cases.count) cases passed")
+
+func state(_ state: ListState) -> Object {
+    switch state {
+    case .idle: return ["type": "idle"]
+    case .loading: return ["type": "loading"]
+    case .paused(let until): return ["type": "paused", "until_ms": until]
+    case .failed(let text): return ["type": "failed", "text": text]
+    }
+}
+func addItems(_ v: Object) -> LibraryAddItems {
+    if text(v, "type") == "release" { return .release(release: libraryRelease(v["release"] as! Object)) }
+    return .tracks(tracks: (v["tracks"] as! [Object]).map(libraryTrack))
+}
+func object(_ v: LibraryAddItems) -> Object {
+    switch v {
+    case .release(let release): return ["type": "release", "release": object(release)]
+    case .tracks(let tracks): return ["type": "tracks", "tracks": tracks.map(object)]
+    }
+}
+func page(_ script: Object) -> FeedPageView {
+    let page = FeedPage(baseUrl: "https://node.example")
+    var effects = page.update(event: .open(kind: .release, feedGuid: text(script, "feed_guid"), trackGuid: script["track_guid"] as? String))
+    for response in script["responses"] as! [Object] {
+        precondition(effects.count == 1)
+        guard case .send(let request, let url) = effects[0] else { fatalError("Expected a request") }
+        if let expected = response["url"] as? String { precondition(url == expected) }
+        effects = page.update(event: .response(request: request, status: (response["status"] as? NSNumber)?.uint16Value ?? 200, retryAfter: nil, body: try! JSONSerialization.data(withJSONObject: response["body"] ?? response), nowMs: 0))
+    }
+    precondition(effects.isEmpty)
+    return page.view()
+}
+func queueItem(_ v: Object) -> FeedPageItem {
+    FeedPageItem(feedGuid: text(v, "feed_guid"), trackGuid: text(v, "track_guid"), title: text(v, "title"), artist: v["artist"] as? String, imageUrl: v["image_url"] as? String, audioUrl: text(v, "audio_url"), durationSecs: (v["duration_secs"] as? NSNumber)?.int64Value)
+}
+for c in extra["add_cases"] as! [Object] {
+    let pages = (c["pages"] as! [Object]).map(page)
+    let v = c["target"] as! Object
+    do {
+        let result: LibraryAddItems
+        if text(v, "type") == "queue" {
+            result = .tracks(tracks: try libraryAddTracks(items: (c["queue"] as! [Object]).map(queueItem), pages: pages))
+        } else {
+            let target: LibraryAddTarget
+            switch text(v, "type") {
+            case "release": target = .release(release: libraryRelease(v["release"] as! Object))
+            case "tracks": target = .tracks(tracks: (v["tracks"] as! [Object]).map(libraryTrack))
+            case "release_feed": target = .releaseFeed(feedGuid: text(v, "feed_guid"))
+            case "track": target = .track(feedGuid: text(v, "feed_guid"), trackGuid: text(v, "track_guid"))
+            default: fatalError("Unknown add target")
+            }
+            result = try libraryAddItems(target: target, page: pages.first)
+        }
+        precondition(c["error"] == nil)
+        precondition(equalJson(object(result), c["expected"]!), "Add case: \(c)")
+    } catch let error as LibraryAddError {
+        let name: String
+        switch error {
+        case .UnplayableRelease: name = "unplayable_release"
+        case .UnresolvedTrack: name = "unresolved_track"
+        default: fatalError("Unexpected binding error: \(error)")
+        }
+        precondition(name == c["error"] as? String, "Add error: \(c)")
+    }
+}
+print("Library add: \((extra["add_cases"] as! [Object]).count) cases passed")

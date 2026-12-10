@@ -1095,7 +1095,7 @@ pub struct ListFilter {
     pub fields: FilterFields,
 }
 impl ListFilter {
-    fn parsed(self) -> Option<api::ListFilter> {
+    pub(crate) fn parsed(self) -> Option<api::ListFilter> {
         Some(api::ListFilter {
             saved: musicindex_search::saved_filter::SavedFilter::parse(&self.text).ok()?,
             fields: self.fields.into(),
