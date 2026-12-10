@@ -505,6 +505,24 @@ impl LibraryModel {
         effects.extend(self.route_effects(0, requests));
     }
 
+    /// `true` when the Library has a release with this feed GUID. It builds no view.
+    #[must_use]
+    pub fn contains_feed(&self, feed_guid: &str) -> bool {
+        self.contents.contains_feed(feed_guid)
+    }
+
+    /// `true` when the Library has a track with this track GUID. It builds no view.
+    #[must_use]
+    pub fn contains_track(&self, track_guid: &str) -> bool {
+        self.contents.contains_track(track_guid)
+    }
+
+    /// `true` when a follow has this kind and key. It builds no view.
+    #[must_use]
+    pub fn is_followed(&self, kind: FollowKind, key: &str) -> bool {
+        self.follows.is_followed(kind, key)
+    }
+
     /// Gives all rows in Library sequence, with Unix dates
     #[must_use]
     pub fn view(&self) -> LibraryView {
@@ -564,7 +582,17 @@ impl LibraryContents {
             .collect()
     }
 
-    fn contains_track(&self, guid: &str) -> bool {
+    /// `true` when the Library has a release with this feed GUID
+    #[must_use]
+    pub fn contains_feed(&self, feed_guid: &str) -> bool {
+        self.releases
+            .iter()
+            .any(|release| release.feed_guid == feed_guid)
+    }
+
+    /// `true` when the Library has a track with this track GUID
+    #[must_use]
+    pub fn contains_track(&self, guid: &str) -> bool {
         self.single_tracks
             .iter()
             .chain(self.releases.iter().flat_map(|release| &release.tracks))
@@ -772,6 +800,70 @@ mod tests {
             unix_secs,
             refresh: false,
         }
+    }
+
+    #[test]
+    fn membership_calls_equal_the_view_with_an_active_filter_and_search() {
+        let mut model = LibraryModel::new();
+        model.update(LibraryEvent::Load {
+            library: Some(
+                include_bytes!("../../cases/library/iphone-library-current.json").to_vec(),
+            ),
+            follows: Some(include_bytes!("../../cases/library/iphone-follows.json").to_vec()),
+        });
+        model.update(LibraryEvent::SavedFilter {
+            text: "before:1990-01-01".into(),
+        });
+        model.update(LibraryEvent::Search {
+            text: "no such words".into(),
+        });
+        let view = model.view();
+        assert!(view.lists.releases.is_empty() && view.lists.tracks.is_empty());
+        for guid in [
+            "fixture-release",
+            "fixture-1",
+            "fixture-single",
+            "private-1",
+            "absent",
+        ] {
+            assert_eq!(
+                model.contains_feed(guid),
+                view.contains_feed(guid),
+                "{guid}"
+            );
+            assert_eq!(
+                model.contains_track(guid),
+                view.contains_track(guid),
+                "{guid}"
+            );
+        }
+        assert!(model.contains_feed("fixture-release"));
+        assert!(model.contains_track("fixture-2"));
+        assert!(model.contains_track("private-1"));
+        let decomposed = "cafe\u{301}";
+        model.update(LibraryEvent::Follow {
+            follow: Follow {
+                kind: FollowKind::ArtistName,
+                key: "caf\u{e9}".into(),
+                name: "Cafe".into(),
+            },
+        });
+        let view = model.view();
+        for kind in [
+            FollowKind::ArtistName,
+            FollowKind::ArtistPublisher,
+            FollowKind::Playlist,
+            FollowKind::Curator,
+        ] {
+            for key in ["artistName", "playlist", "curator", decomposed, "absent"] {
+                assert_eq!(
+                    model.is_followed(kind, key),
+                    view.is_followed(kind, key),
+                    "{kind:?} {key}"
+                );
+            }
+        }
+        assert!(model.is_followed(FollowKind::ArtistName, decomposed));
     }
 
     #[test]

@@ -671,21 +671,19 @@ impl LibraryModel {
     /// `true` when the Library has a release with this feed GUID
     #[must_use]
     pub fn contains_feed(&self, feed_guid: &str) -> bool {
-        crate::lock(&self.model).view().contains_feed(feed_guid)
+        crate::lock(&self.model).contains_feed(feed_guid)
     }
 
     /// `true` when the Library has a track with this track GUID
     #[must_use]
     pub fn contains_track(&self, track_guid: &str) -> bool {
-        crate::lock(&self.model).view().contains_track(track_guid)
+        crate::lock(&self.model).contains_track(track_guid)
     }
 
     /// `true` when a follow has this kind and key
     #[must_use]
     pub fn is_followed(&self, kind: FollowKind, key: &str) -> bool {
-        crate::lock(&self.model)
-            .view()
-            .is_followed(kind.into(), key)
+        crate::lock(&self.model).is_followed(kind.into(), key)
     }
 }
 
