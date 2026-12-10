@@ -383,6 +383,14 @@ pub enum LibraryEvent {
     Follow { follow: Follow },
     /// Removes a follow.
     Unfollow { kind: FollowKind, key: String },
+    /// Sets the sort of one Library list.
+    Sort { list: LibraryList, sort: ListSort },
+    /// Sets the saved filter text.
+    SavedFilter { text: String },
+    /// Sets the Library search text.
+    Search { text: String },
+    /// Keeps new search rows hidden while a message shows.
+    SearchMessage { shown: bool },
     /// The screen closed.
     Closed,
     /// The app entered the background.
@@ -414,6 +422,13 @@ impl TryFrom<LibraryEvent> for core::LibraryEvent {
                 kind: kind.into(),
                 key,
             },
+            LibraryEvent::Sort { list, sort } => Self::Sort {
+                list: list.into(),
+                sort: sort.into(),
+            },
+            LibraryEvent::SavedFilter { text } => Self::SavedFilter { text },
+            LibraryEvent::Search { text } => Self::Search { text },
+            LibraryEvent::SearchMessage { shown } => Self::SearchMessage { shown },
             LibraryEvent::Closed => Self::Closed,
             LibraryEvent::AppPaused => Self::AppPaused,
             LibraryEvent::AppResumed => Self::AppResumed,
@@ -449,6 +464,8 @@ pub struct LibraryView {
     pub follows: Vec<Follow>,
     /// Each track one time, with release tracks first.
     pub all_tracks: Vec<LibraryTrack>,
+    /// The sorted lists and search result.
+    pub lists: LibraryListsView,
 }
 impl From<core::LibraryView> for LibraryView {
     fn from(view: core::LibraryView) -> Self {
@@ -457,6 +474,7 @@ impl From<core::LibraryView> for LibraryView {
             single_tracks: view.single_tracks.into_iter().map(Into::into).collect(),
             follows: view.follows.into_iter().map(Into::into).collect(),
             all_tracks: view.all_tracks.into_iter().map(Into::into).collect(),
+            lists: view.lists.into(),
         }
     }
 }
@@ -555,4 +573,256 @@ mod tests {
         assert_eq!(model.view(), before);
         assert_eq!(read_json(Some("null".into())).unwrap(), None);
     }
+}
+
+/// The sort of one Library list
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum ListSort {
+    /// The newest date first.
+    Newest,
+    /// The oldest date first.
+    Oldest,
+    /// Names from A to Z.
+    AToZ,
+    /// Names from Z to A.
+    ZToA,
+}
+impl From<ListSort> for core::ListSort {
+    fn from(value: ListSort) -> Self {
+        match value {
+            ListSort::Newest => Self::Newest,
+            ListSort::Oldest => Self::Oldest,
+            ListSort::AToZ => Self::AToZ,
+            ListSort::ZToA => Self::ZToA,
+        }
+    }
+}
+impl From<core::ListSort> for ListSort {
+    fn from(value: core::ListSort) -> Self {
+        match value {
+            core::ListSort::Newest => Self::Newest,
+            core::ListSort::Oldest => Self::Oldest,
+            core::ListSort::AToZ => Self::AToZ,
+            core::ListSort::ZToA => Self::ZToA,
+        }
+    }
+}
+/// One Library list
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum LibraryList {
+    /// The artist list.
+    Artists,
+    /// The release list.
+    Releases,
+    /// The track list.
+    Tracks,
+}
+impl From<LibraryList> for core::LibraryList {
+    fn from(value: LibraryList) -> Self {
+        match value {
+            LibraryList::Artists => Self::Artists,
+            LibraryList::Releases => Self::Releases,
+            LibraryList::Tracks => Self::Tracks,
+        }
+    }
+}
+impl From<core::LibraryList> for LibraryList {
+    fn from(value: core::LibraryList) -> Self {
+        match value {
+            core::LibraryList::Artists => Self::Artists,
+            core::LibraryList::Releases => Self::Releases,
+            core::LibraryList::Tracks => Self::Tracks,
+        }
+    }
+}
+/// The kind of a Library artist row
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum LibraryArtistKind {
+    /// An artist stated by public facts.
+    Stated,
+    /// An artist inferred from public facts.
+    Inferred,
+    /// An artist name.
+    Names,
+    /// A publisher without artist facts.
+    Other,
+    /// No artist is known.
+    NoArtist,
+}
+impl From<LibraryArtistKind> for core::LibraryArtistKind {
+    fn from(value: LibraryArtistKind) -> Self {
+        match value {
+            LibraryArtistKind::Stated => Self::Stated,
+            LibraryArtistKind::Inferred => Self::Inferred,
+            LibraryArtistKind::Names => Self::Names,
+            LibraryArtistKind::Other => Self::Other,
+            LibraryArtistKind::NoArtist => Self::NoArtist,
+        }
+    }
+}
+impl From<core::LibraryArtistKind> for LibraryArtistKind {
+    fn from(value: core::LibraryArtistKind) -> Self {
+        match value {
+            core::LibraryArtistKind::Stated => Self::Stated,
+            core::LibraryArtistKind::Inferred => Self::Inferred,
+            core::LibraryArtistKind::Names => Self::Names,
+            core::LibraryArtistKind::Other => Self::Other,
+            core::LibraryArtistKind::NoArtist => Self::NoArtist,
+        }
+    }
+}
+
+/// The route values for a Library artist
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum LibraryArtistRoute {
+    /// An artist name route.
+    Name { key: String, name: String },
+    /// A publisher route.
+    Publisher { feed_guid: String, name: String },
+}
+impl From<core::LibraryArtistRoute> for LibraryArtistRoute {
+    fn from(value: core::LibraryArtistRoute) -> Self {
+        match value {
+            core::LibraryArtistRoute::Name { key, name } => Self::Name { key, name },
+            core::LibraryArtistRoute::Publisher { feed_guid, name } => {
+                Self::Publisher { feed_guid, name }
+            }
+        }
+    }
+}
+/// One Library search row
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum LibrarySearchRow {
+    /// A release and its matched track title.
+    Release {
+        id: String,
+        release: LibraryRelease,
+        matched_track: Option<String>,
+    },
+    /// A single track.
+    Track { id: String, track: LibraryTrack },
+}
+impl From<core::LibrarySearchRow> for LibrarySearchRow {
+    fn from(value: core::LibrarySearchRow) -> Self {
+        match value {
+            core::LibrarySearchRow::Release {
+                id,
+                release,
+                matched_track,
+            } => Self::Release {
+                id,
+                release: release.into(),
+                matched_track,
+            },
+            core::LibrarySearchRow::Track { id, track } => Self::Track {
+                id,
+                track: track.into(),
+            },
+        }
+    }
+}
+/// One Library artist and its Library item IDs
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct LibraryArtistRow {
+    /// The stable row ID.
+    pub id: String,
+    /// The display name.
+    pub title: String,
+    /// The artist kind.
+    pub kind: LibraryArtistKind,
+    /// The route values, or no route for an unknown artist.
+    pub route: Option<LibraryArtistRoute>,
+    /// The newest date of the items of the artist.
+    pub sort_date: Option<i64>,
+    /// The feed GUIDs in Library sequence.
+    pub feed_guids: Vec<String>,
+    /// The release IDs in Library sequence.
+    pub release_ids: Vec<String>,
+    /// The single track IDs in Library sequence.
+    pub single_track_ids: Vec<String>,
+}
+impl From<core::LibraryArtistRow> for LibraryArtistRow {
+    fn from(value: core::LibraryArtistRow) -> Self {
+        Self {
+            id: value.id,
+            title: value.title,
+            kind: value.kind.into(),
+            route: value.route.map(Into::into),
+            sort_date: value.sort_date,
+            feed_guids: value.feed_guids,
+            release_ids: value.release_ids,
+            single_track_ids: value.single_track_ids,
+        }
+    }
+}
+/// One section of a sorted list
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct LibrarySection {
+    /// The section letter, or an empty string for a date sort.
+    pub letter: String,
+    /// The row IDs in this section.
+    pub ids: Vec<String>,
+}
+impl From<core::LibrarySection> for LibrarySection {
+    fn from(value: core::LibrarySection) -> Self {
+        Self {
+            letter: value.letter,
+            ids: value.ids,
+        }
+    }
+}
+/// The sorted Library lists and the search rows
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct LibraryListsView {
+    /// The sort of Artists, Releases and Tracks, in that sequence.
+    pub sorts: Vec<ListSort>,
+    /// The filtered releases in the current sort.
+    pub releases: Vec<LibraryRelease>,
+    /// The filtered tracks, without private show tracks.
+    pub tracks: Vec<LibraryTrack>,
+    /// The artists from the full Library.
+    pub artists: Vec<LibraryArtistRow>,
+    /// The sections of Artists, Releases and Tracks, in that sequence.
+    pub sections: Vec<Vec<LibrarySection>>,
+    /// The saved filter fields that the Library cannot apply.
+    pub missing: Vec<String>,
+    /// The search rows that show, with a limit of five.
+    pub search: Vec<LibrarySearchRow>,
+    /// The saved filter fields that search cannot apply.
+    pub search_missing: Vec<String>,
+    /// If publisher facts are needed.
+    pub needs_facts: bool,
+    /// The public feeds without artist inputs, in Library sequence.
+    pub missing_feed_guids: Vec<String>,
+}
+impl From<core::LibraryListsView> for LibraryListsView {
+    fn from(value: core::LibraryListsView) -> Self {
+        Self {
+            sorts: value.sorts.into_iter().map(Into::into).collect(),
+            releases: value.releases.into_iter().map(Into::into).collect(),
+            tracks: value.tracks.into_iter().map(Into::into).collect(),
+            artists: value.artists.into_iter().map(Into::into).collect(),
+            sections: value
+                .sections
+                .into_iter()
+                .map(|sections| sections.into_iter().map(Into::into).collect())
+                .collect(),
+            missing: value.missing,
+            search: value.search.into_iter().map(Into::into).collect(),
+            search_missing: value.search_missing,
+            needs_facts: value.needs_facts,
+            missing_feed_guids: value.missing_feed_guids,
+        }
+    }
+}
+
+/// Gives the sort menu sequence of one Library list
+#[uniffi::export]
+#[must_use]
+pub fn library_list_sorts(list: LibraryList) -> Vec<ListSort> {
+    core::LibraryList::from(list)
+        .sorts()
+        .into_iter()
+        .map(Into::into)
+        .collect()
 }

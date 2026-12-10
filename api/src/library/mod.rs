@@ -2,7 +2,11 @@
 //!
 //! The app reads the files and does each save effect. This module has no I/O.
 
+mod artists;
+mod lists;
 mod stored;
+pub use artists::{LibraryArtistKind, LibraryArtistRoute, LibraryArtistRow};
+pub use lists::{LibraryList, LibraryListsView, LibrarySearchRow, LibrarySection, ListSort};
 pub use stored::{
     APPLE_EPOCH_OFFSET, Follow, FollowKind, FollowList, LibraryArtistInputs, LibraryContents,
     LibraryPublisher, LibraryRelease, LibraryTrack,
@@ -38,6 +42,14 @@ pub enum LibraryEvent {
     Follow { follow: Follow },
     /// Removes each follow with this kind and key.
     Unfollow { kind: FollowKind, key: String },
+    /// Sets the sort of one list.
+    Sort { list: LibraryList, sort: ListSort },
+    /// Sets the saved filter text.
+    SavedFilter { text: String },
+    /// Sets the Library search text.
+    Search { text: String },
+    /// Keeps new search rows hidden while a message shows.
+    SearchMessage { shown: bool },
     /// The screen closed.
     Closed,
     /// The app entered the background.
@@ -66,6 +78,8 @@ pub struct LibraryView {
     pub follows: Vec<Follow>,
     /// Each track one time, with release tracks first.
     pub all_tracks: Vec<LibraryTrack<i64>>,
+    /// The sorted lists and the Library search.
+    pub lists: LibraryListsView,
 }
 
 impl LibraryView {
@@ -95,10 +109,27 @@ impl LibraryView {
 }
 
 /// The Library contents and follows, with no file access
-#[derive(Debug, Default)]
+#[derive(Debug)]
 pub struct LibraryModel {
     contents: LibraryContents,
     follows: FollowList,
+    sorts: [ListSort; 3],
+    saved_text: String,
+    search_text: String,
+    message_ids: Option<HashSet<String>>,
+}
+
+impl Default for LibraryModel {
+    fn default() -> Self {
+        Self {
+            contents: LibraryContents::default(),
+            follows: FollowList::default(),
+            sorts: [ListSort::AToZ, ListSort::Newest, ListSort::Newest],
+            saved_text: String::new(),
+            search_text: String::new(),
+            message_ids: None,
+        }
+    }
 }
 
 impl LibraryModel {
@@ -110,6 +141,36 @@ impl LibraryModel {
 
     /// Applies one event and gives the required file writes
     pub fn update(&mut self, event: LibraryEvent) -> Vec<LibraryEffect> {
+        match &event {
+            LibraryEvent::Sort { list, sort } => {
+                self.sorts[list.index()] = *sort;
+                return vec![];
+            }
+            LibraryEvent::SavedFilter { text } => {
+                self.saved_text.clone_from(text);
+                return vec![];
+            }
+            LibraryEvent::Search { text } => {
+                self.search_text.clone_from(text);
+                return vec![];
+            }
+            LibraryEvent::SearchMessage { shown } => {
+                if *shown && self.message_ids.is_none() {
+                    self.message_ids = Some(
+                        self.view()
+                            .lists
+                            .search
+                            .into_iter()
+                            .map(|row| row.id().to_owned())
+                            .collect(),
+                    );
+                } else if !shown {
+                    self.message_ids = None;
+                }
+                return vec![];
+            }
+            _ => {}
+        }
         if let LibraryEvent::Load { library, follows } = event {
             self.contents = LibraryContents::read(library.as_deref());
             self.follows = FollowList::read(follows.as_deref());
@@ -149,7 +210,11 @@ impl LibraryModel {
                 .follows
                 .follows
                 .retain(|follow| follow.kind != kind || !same_key(&follow.key, &key)),
-            LibraryEvent::Load { .. }
+            LibraryEvent::Sort { .. }
+            | LibraryEvent::SavedFilter { .. }
+            | LibraryEvent::Search { .. }
+            | LibraryEvent::SearchMessage { .. }
+            | LibraryEvent::Load { .. }
             | LibraryEvent::Closed
             | LibraryEvent::AppPaused
             | LibraryEvent::AppResumed => {}
@@ -171,7 +236,7 @@ impl LibraryModel {
     /// Gives all rows in Library sequence, with Unix dates
     #[must_use]
     pub fn view(&self) -> LibraryView {
-        LibraryView {
+        let mut view = LibraryView {
             releases: self
                 .contents
                 .releases
@@ -188,7 +253,10 @@ impl LibraryModel {
                 .collect(),
             follows: self.follows.follows.clone(),
             all_tracks: self.contents.all_tracks(),
-        }
+            lists: LibraryListsView::default(),
+        };
+        view.lists = self.lists(&view);
+        view
     }
 }
 

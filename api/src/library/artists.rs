@@ -1,0 +1,304 @@
+//! The artist rows without public facts (Rainbrook ADR 0044).
+
+use super::stored::same_key;
+use super::{FollowKind, LibraryArtistInputs, LibraryView, ListSort};
+use musicindex_publisher::release_artist::{ReleaseArtist, ReleasePublisherRow, release_artist};
+use serde::Serialize;
+
+/// The kind of a Library artist row
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub enum LibraryArtistKind {
+    /// An artist stated by public facts.
+    Stated,
+    /// An artist inferred from public facts.
+    Inferred,
+    /// An artist name.
+    Names,
+    /// A publisher without artist facts.
+    Other,
+    /// No artist is known.
+    NoArtist,
+}
+
+/// The values for an artist route in the app
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub enum LibraryArtistRoute {
+    /// An artist name route.
+    Name { key: String, name: String },
+    /// A publisher route.
+    Publisher { feed_guid: String, name: String },
+}
+
+/// One Library artist and its Library item IDs
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct LibraryArtistRow {
+    /// The stable row ID.
+    pub id: String,
+    /// The display name.
+    pub title: String,
+    /// The artist kind.
+    pub kind: LibraryArtistKind,
+    /// The route values, or no route for an unknown artist.
+    pub route: Option<LibraryArtistRoute>,
+    /// The newest date of the items of the artist.
+    pub sort_date: Option<i64>,
+    /// The feed GUIDs in Library sequence.
+    pub feed_guids: Vec<String>,
+    /// The release IDs in Library sequence.
+    pub release_ids: Vec<String>,
+    /// The single track IDs in Library sequence.
+    pub single_track_ids: Vec<String>,
+}
+impl LibraryArtistInputs {
+    fn artist(&self) -> ReleaseArtist {
+        let links: Vec<_> = self
+            .publishers
+            .iter()
+            .filter(|p| p.direction.as_deref() == Some("music_to_publisher"))
+            .filter_map(|p| {
+                Some(ReleasePublisherRow {
+                    feed_guid: p.publisher_feed_guid.clone()?,
+                    remote_feed_title: p.remote_feed_title.clone(),
+                    remote_release_artist: p.remote_release_artist.clone(),
+                    remote_release_artist_source: p.remote_release_artist_source.clone(),
+                    two_way_validated: p.two_way_validated.unwrap_or(false),
+                    role_agreement: p.role_agreement.clone(),
+                    publisher_rel: p.publisher_rel.clone(),
+                    music_rel: p.music_rel.clone(),
+                })
+            })
+            .collect();
+        release_artist(
+            self.release_artist.as_deref(),
+            self.release_artist_source.as_deref(),
+            &links,
+        )
+    }
+}
+fn row(
+    id: String,
+    title: String,
+    kind: LibraryArtistKind,
+    route: Option<LibraryArtistRoute>,
+) -> LibraryArtistRow {
+    LibraryArtistRow {
+        id,
+        title,
+        kind,
+        route,
+        sort_date: None,
+        feed_guids: vec![],
+        release_ids: vec![],
+        single_track_ids: vec![],
+    }
+}
+fn add(
+    rows: &mut Vec<LibraryArtistRow>,
+    row: LibraryArtistRow,
+    feed: Option<&str>,
+    date: Option<i64>,
+) {
+    // Swift joins rows by canonical equivalence, so an NFC name and an NFD name give one row.
+    let index = rows
+        .iter()
+        .position(|r| same_key(&r.id, &row.id))
+        .unwrap_or_else(|| {
+            rows.push(row);
+            rows.len() - 1
+        });
+    let row = &mut rows[index];
+    if let Some(feed) = feed
+        && !row.feed_guids.iter().any(|guid| guid == feed)
+    {
+        row.feed_guids.push(feed.to_owned());
+    }
+    row.sort_date = row.sort_date.into_iter().chain(date).max();
+}
+type ArtistItem<'a> = (&'a String, Option<&'a LibraryArtistInputs>, Option<i64>);
+
+fn publisher_row(
+    guid: &str,
+    items: &[ArtistItem<'_>],
+    follows: &[&super::Follow],
+) -> LibraryArtistRow {
+    let title = items
+        .iter()
+        .filter_map(|(_, inputs, _)| *inputs)
+        .flat_map(|i| &i.publishers)
+        .find(|p| p.publisher_feed_guid.as_deref() == Some(guid) && p.remote_feed_title.is_some())
+        .and_then(|p| p.remote_feed_title.clone())
+        .or_else(|| {
+            follows
+                .iter()
+                .find(|f| f.kind == FollowKind::ArtistPublisher && f.key == guid)
+                .map(|f| f.name.clone())
+        })
+        .unwrap_or_else(|| guid.to_owned());
+    row(
+        format!("publisher:{guid}"),
+        title.clone(),
+        LibraryArtistKind::Other,
+        Some(LibraryArtistRoute::Publisher {
+            feed_guid: guid.to_owned(),
+            name: title,
+        }),
+    )
+}
+pub(super) fn rows(
+    view: &LibraryView,
+    sort: ListSort,
+) -> (Vec<LibraryArtistRow>, bool, Vec<String>) {
+    let items: Vec<_> = view
+        .releases
+        .iter()
+        .filter(|r| !r.is_private())
+        .map(|r| (&r.feed_guid, r.artist_inputs.as_ref(), r.release_date))
+        .chain(
+            view.single_tracks
+                .iter()
+                .filter(|t| !t.is_private())
+                .map(|t| (&t.feed_guid, t.artist_inputs.as_ref(), t.release_date)),
+        )
+        .collect();
+    let follows: Vec<_> = view
+        .follows
+        .iter()
+        .filter(|f| matches!(f.kind, FollowKind::ArtistName | FollowKind::ArtistPublisher))
+        .collect();
+    let publisher = |guid: &str| publisher_row(guid, &items, &follows);
+    let mut feeds: Vec<(&str, Option<&LibraryArtistInputs>, Option<i64>)> = Vec::new();
+    let mut missing = Vec::new();
+    for (guid, inputs, date) in &items {
+        if inputs.is_none() && !missing.contains(*guid) {
+            missing.push((*guid).clone());
+        }
+        if let Some(existing) = feeds.iter_mut().find(|f| f.0 == guid.as_str()) {
+            existing.1 = existing.1.or(*inputs);
+            existing.2 = existing.2.into_iter().chain(*date).max();
+        } else {
+            feeds.push((guid, *inputs, *date));
+        }
+    }
+    let mut rows = Vec::new();
+    let mut needs = follows
+        .iter()
+        .any(|f| f.kind == FollowKind::ArtistPublisher);
+    for (guid, inputs, date) in feeds {
+        let Some(inputs) = inputs else { continue };
+        match inputs.artist() {
+            ReleaseArtist::Publishers(guids) => {
+                needs = true;
+                for publisher_guid in guids {
+                    add(&mut rows, publisher(&publisher_guid), Some(guid), date);
+                }
+            }
+            ReleaseArtist::Name { key, text } => add(
+                &mut rows,
+                row(
+                    format!("name:{key}"),
+                    text.clone(),
+                    LibraryArtistKind::Names,
+                    Some(LibraryArtistRoute::Name { key, name: text }),
+                ),
+                Some(guid),
+                date,
+            ),
+            ReleaseArtist::NoArtist => add(
+                &mut rows,
+                row(
+                    "noArtist".into(),
+                    "Unknown artist".into(),
+                    LibraryArtistKind::NoArtist,
+                    None,
+                ),
+                Some(guid),
+                date,
+            ),
+        }
+    }
+    // Facts can be needed by an input that a preceding item of the same feed hides.
+    needs |= items
+        .iter()
+        .filter_map(|(_, inputs, _)| *inputs)
+        .any(|i| matches!(i.artist(), ReleaseArtist::Publishers(_)));
+    for follow in &follows {
+        if follow.kind == FollowKind::ArtistPublisher {
+            add(&mut rows, publisher(&follow.key), None, None);
+        } else {
+            add(
+                &mut rows,
+                row(
+                    format!("name:{}", follow.key),
+                    follow.name.clone(),
+                    LibraryArtistKind::Names,
+                    Some(LibraryArtistRoute::Name {
+                        key: follow.key.clone(),
+                        name: follow.name.clone(),
+                    }),
+                ),
+                None,
+                None,
+            );
+        }
+    }
+    let rows = sorted_rows(rows, view, sort);
+    (rows, needs, missing)
+}
+
+fn sorted_rows(
+    mut rows: Vec<LibraryArtistRow>,
+    view: &LibraryView,
+    sort: ListSort,
+) -> Vec<LibraryArtistRow> {
+    let mut unknown = Vec::new();
+    rows.retain(|r| {
+        if r.kind == LibraryArtistKind::NoArtist {
+            unknown.push(r.clone());
+            false
+        } else {
+            true
+        }
+    });
+    let mut rows = sort.sorted(rows, |r| &r.title, |r| r.sort_date);
+    rows.extend(unknown);
+    for row in &mut rows {
+        row.release_ids = view
+            .releases
+            .iter()
+            .filter(|r| row.feed_guids.contains(&r.feed_guid))
+            .map(|r| r.feed_guid.clone())
+            .collect();
+        row.single_track_ids = view
+            .single_tracks
+            .iter()
+            .filter(|t| row.feed_guids.contains(&t.feed_guid))
+            .map(|t| t.track_guid.clone())
+            .collect();
+    }
+    rows
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn canonically_equal_names_give_one_row() {
+        let mut rows = Vec::new();
+        for (key, feed) in [("caf\u{e9}", "r1"), ("cafe\u{301}", "r2")] {
+            let id = format!("name:{key}");
+            add(
+                &mut rows,
+                row(id, key.into(), LibraryArtistKind::Names, None),
+                Some(feed),
+                None,
+            );
+        }
+        assert_eq!(
+            rows.len(),
+            1,
+            "an NFC name and an NFD name must give one artist row"
+        );
+        assert_eq!(rows[0].feed_guids, ["r1", "r2"]);
+    }
+}

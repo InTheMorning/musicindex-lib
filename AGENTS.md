@@ -411,7 +411,11 @@ A stored date stays the same JSON number. Thus `serde_json` has the feature `flo
 load computes the type words again with `release_type_word`. The case file is
 `api/cases/library-cases.json`, and the iPhone fixtures are in `api/cases/library/`
 ([api task 010](docs/tasks/api-task-010.md)). The binding in `ffi/src/library.rs` exports
-`LibraryModel` with `update`, `view`, `contains_feed`, `contains_track` and `is_followed`. No app
+`LibraryModel` with `update`, `view`, `contains_feed`, `contains_track` and `is_followed`.
+`LibraryView.lists` gives the sorted Artists, Releases and Tracks lists, their letter sections, the
+saved filter result and the Library search rows. The A to Z sorts use `order_key`, and this choice
+is open for the operator ([api task 011](docs/tasks/api-task-011.md)). The case file is
+`api/cases/library-list-cases.json`, and `library_list_sorts` gives the sort menu sequence. No app
 uses it at this time.
 
 The response types in `api/src/generated.rs` come from the stophammer OpenAPI document. The copy

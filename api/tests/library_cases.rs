@@ -55,6 +55,15 @@ fn event(value: &Value) -> LibraryEvent {
             kind: serde_json::from_value(value["kind"].clone()).unwrap(),
             key: text("key"),
         },
+        "sort" => LibraryEvent::Sort {
+            list: serde_json::from_value(value["list"].clone()).unwrap(),
+            sort: serde_json::from_value(value["sort"].clone()).unwrap(),
+        },
+        "saved_filter" => LibraryEvent::SavedFilter { text: text("text") },
+        "search" => LibraryEvent::Search { text: text("text") },
+        "search_message" => LibraryEvent::SearchMessage {
+            shown: value["shown"].as_bool().unwrap(),
+        },
         "closed" => LibraryEvent::Closed,
         "app_paused" => LibraryEvent::AppPaused,
         "app_resumed" => LibraryEvent::AppResumed,
@@ -64,8 +73,15 @@ fn event(value: &Value) -> LibraryEvent {
 
 #[test]
 fn library_cases() {
-    let cases: Value = serde_json::from_str(include_str!("../cases/library-cases.json")).unwrap();
-    for case in cases["cases"].as_array().unwrap() {
+    let stored: Value = serde_json::from_str(include_str!("../cases/library-cases.json")).unwrap();
+    let lists: Value =
+        serde_json::from_str(include_str!("../cases/library-list-cases.json")).unwrap();
+    for case in stored["cases"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .chain(lists["cases"].as_array().unwrap())
+    {
         let mut model = LibraryModel::new();
         for (index, step) in case["steps"].as_array().unwrap().iter().enumerate() {
             let effects: Vec<_> = model
@@ -88,7 +104,10 @@ fn library_cases() {
                 case["name"]
             );
             let view = model.view();
-            let actual = json!({"releases": view.releases, "singleTracks": view.single_tracks, "follows": view.follows, "allTracks": view.all_tracks});
+            let mut actual = json!({"releases": view.releases, "singleTracks": view.single_tracks, "follows": view.follows, "allTracks": view.all_tracks});
+            if step["view"].get("lists").is_some() {
+                actual["lists"] = json!(view.lists);
+            }
             assert_eq!(actual, step["view"], "{} step {index} view", case["name"]);
             for release in &view.releases {
                 assert_eq!(release.id(), release.feed_guid);

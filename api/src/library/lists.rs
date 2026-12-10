@@ -1,0 +1,339 @@
+//! The Library lists and search (Rainbrook ADR 0044 and ADR 0046).
+
+use super::{LibraryArtistRow, LibraryModel, LibraryRelease, LibraryTrack, LibraryView};
+use crate::SearchSort;
+use musicindex_search::{
+    kind::ReleaseKind,
+    library_match::{LibraryItem, library_match},
+    name_order::order_key,
+    query::SearchQuery,
+    saved_filter::SavedFilter,
+};
+use serde::{Deserialize, Serialize};
+use std::collections::HashSet;
+
+/// The sort of one Library list
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ListSort {
+    /// The newest date first.
+    #[default]
+    Newest,
+    /// The oldest date first.
+    Oldest,
+    /// Names from A to Z.
+    AToZ,
+    /// Names from Z to A.
+    ZToA,
+}
+impl ListSort {
+    pub(super) fn sorted<T>(
+        self,
+        rows: Vec<T>,
+        name: impl Fn(&T) -> &str,
+        date: impl Fn(&T) -> Option<i64>,
+    ) -> Vec<T> {
+        let sort = match self {
+            Self::Newest => SearchSort::Newest,
+            Self::Oldest => SearchSort::Oldest,
+            Self::AToZ => SearchSort::AToZ,
+            Self::ZToA => SearchSort::ZToA,
+        };
+        sort.sorted_by(rows, name, date)
+    }
+}
+
+/// A Library list with its own sort
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum LibraryList {
+    /// The artist list.
+    Artists,
+    /// The release list.
+    Releases,
+    /// The track list.
+    Tracks,
+}
+impl LibraryList {
+    pub(super) const fn index(self) -> usize {
+        match self {
+            Self::Artists => 0,
+            Self::Releases => 1,
+            Self::Tracks => 2,
+        }
+    }
+    /// Gives the sort menu sequence
+    #[must_use]
+    pub const fn sorts(self) -> [ListSort; 4] {
+        match self {
+            Self::Artists => [
+                ListSort::AToZ,
+                ListSort::ZToA,
+                ListSort::Newest,
+                ListSort::Oldest,
+            ],
+            _ => [
+                ListSort::Newest,
+                ListSort::Oldest,
+                ListSort::AToZ,
+                ListSort::ZToA,
+            ],
+        }
+    }
+}
+
+/// One section of a sorted list
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
+pub struct LibrarySection {
+    /// The section letter, or an empty string for a date sort.
+    pub letter: String,
+    /// The row IDs in this section.
+    pub ids: Vec<String>,
+}
+
+/// One Library search result
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum LibrarySearchRow {
+    /// A release and the first matched track title, if needed.
+    Release {
+        id: String,
+        release: LibraryRelease,
+        matched_track: Option<String>,
+    },
+    /// A single track.
+    Track { id: String, track: LibraryTrack },
+}
+impl LibrarySearchRow {
+    /// Gives the stable search row ID
+    #[must_use]
+    pub fn id(&self) -> &str {
+        match self {
+            Self::Release { id, .. } | Self::Track { id, .. } => id,
+        }
+    }
+}
+
+/// The sorted Library lists and search result
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
+pub struct LibraryListsView {
+    /// The sort of Artists, Releases and Tracks, in that sequence.
+    pub sorts: [ListSort; 3],
+    /// The filtered releases in the current sort.
+    pub releases: Vec<LibraryRelease>,
+    /// The filtered tracks, without private show tracks.
+    pub tracks: Vec<LibraryTrack>,
+    /// The artists from the full Library.
+    pub artists: Vec<LibraryArtistRow>,
+    /// The sections of Artists, Releases and Tracks, in that sequence.
+    pub sections: [Vec<LibrarySection>; 3],
+    /// The saved filter fields that the Library cannot apply.
+    pub missing: Vec<String>,
+    /// The search rows that show, with a limit of five.
+    pub search: Vec<LibrarySearchRow>,
+    /// The saved filter fields that search cannot apply.
+    pub search_missing: Vec<String>,
+    /// If publisher facts are needed.
+    pub needs_facts: bool,
+    /// The public feeds without artist inputs, in Library sequence.
+    pub missing_feed_guids: Vec<String>,
+}
+
+fn host(source: Option<&serde_json::Value>) -> Option<String> {
+    let feed = source?.get("privateFeed")?;
+    let url = feed.get("_0").unwrap_or(feed).get("url")?.as_str()?;
+    url::Url::parse(url).ok()?.host_str().map(str::to_owned)
+}
+fn kind(value: Option<&str>) -> Option<ReleaseKind> {
+    match value {
+        Some("album") => Some(ReleaseKind::Album),
+        Some("ep") => Some(ReleaseKind::Ep),
+        Some("single") => Some(ReleaseKind::Single),
+        _ => None,
+    }
+}
+fn track_item(track: &LibraryTrack, id: String, release: Option<&LibraryRelease>) -> LibraryItem {
+    LibraryItem {
+        id,
+        title: track.title.clone(),
+        artist: track.artist.clone(),
+        release_title: release.map_or_else(|| track.release_title.clone(), |r| r.title.clone()),
+        feed_host: host(track.source.as_ref())
+            .or_else(|| host(release.and_then(|r| r.source.as_ref()))),
+        kind: kind(
+            track
+                .release_kind
+                .as_deref()
+                .or_else(|| release.and_then(|r| r.release_kind.as_deref())),
+        ),
+        release_date: track
+            .release_date
+            .or_else(|| release.and_then(|r| r.release_date)),
+        duration_secs: track
+            .duration_seconds
+            .map(|d| u32::try_from(d).unwrap_or(if d < 0 { 0 } else { u32::MAX })),
+    }
+}
+fn items(view: &LibraryView) -> Vec<LibraryItem> {
+    let mut items = Vec::new();
+    for release in &view.releases {
+        items.push(LibraryItem {
+            id: format!("release:{}", release.feed_guid),
+            title: release.title.clone(),
+            artist: release.artist.clone(),
+            feed_host: host(release.source.as_ref()),
+            kind: kind(release.release_kind.as_deref()),
+            release_date: release.release_date,
+            ..LibraryItem::default()
+        });
+        items.extend(release.tracks.iter().map(|track| {
+            track_item(
+                track,
+                format!("releaseTrack:{}:{}", release.feed_guid, track.track_guid),
+                Some(release),
+            )
+        }));
+    }
+    items.extend(
+        view.single_tracks
+            .iter()
+            .map(|track| track_item(track, format!("track:{}", track.track_guid), None)),
+    );
+    items
+}
+fn sections<'a>(
+    rows: impl Iterator<Item = (&'a str, &'a str)>,
+    sort: ListSort,
+) -> Vec<LibrarySection> {
+    let mut groups = std::collections::BTreeMap::<String, Vec<String>>::new();
+    for (id, name) in rows {
+        let letter = if matches!(sort, ListSort::AToZ | ListSort::ZToA) {
+            order_key(name)
+                .chars()
+                .next()
+                .filter(char::is_ascii_lowercase)
+                .map_or_else(|| "#".into(), |c| c.to_ascii_uppercase().to_string())
+        } else {
+            String::new()
+        };
+        groups.entry(letter).or_default().push(id.to_owned());
+    }
+    let mut result: Vec<_> = groups
+        .into_iter()
+        .map(|(letter, ids)| LibrarySection { letter, ids })
+        .collect();
+    if sort == ListSort::ZToA {
+        result.reverse();
+    }
+    result
+}
+fn search_rows(view: &LibraryView, matched: &HashSet<&str>) -> Vec<LibrarySearchRow> {
+    let mut search = Vec::new();
+    for release in &view.releases {
+        let id = format!("release:{}", release.feed_guid);
+        let direct = matched.contains(id.as_str());
+        let track = release.tracks.iter().find(|t| {
+            matched
+                .contains(format!("releaseTrack:{}:{}", release.feed_guid, t.track_guid).as_str())
+        });
+        if direct || track.is_some() {
+            search.push(LibrarySearchRow::Release {
+                id,
+                release: release.clone(),
+                matched_track: if direct {
+                    None
+                } else {
+                    track.map(|t| t.title.clone())
+                },
+            });
+        }
+    }
+    search.extend(
+        view.single_tracks
+            .iter()
+            .filter(|t| matched.contains(format!("track:{}", t.track_guid).as_str()))
+            .map(|t| LibrarySearchRow::Track {
+                id: format!("track:{}", t.track_guid),
+                track: t.clone(),
+            }),
+    );
+    search.truncate(5);
+    search
+}
+impl LibraryModel {
+    pub(super) fn lists(&self, view: &LibraryView) -> LibraryListsView {
+        let filter = SavedFilter::parse(&self.saved_text).unwrap_or_default();
+        let items = items(view);
+        let kept: HashSet<_> = items
+            .iter()
+            .filter(|item| filter.keeps_library_row(item))
+            .map(|item| item.id.as_str())
+            .collect();
+        let releases = self.sorts[1].sorted(
+            view.releases
+                .iter()
+                .filter(|r| kept.contains(format!("release:{}", r.feed_guid).as_str()))
+                .cloned()
+                .collect(),
+            |r| &r.title,
+            |r| r.release_date,
+        );
+        let mut seen = HashSet::new();
+        let tracks = view
+            .releases
+            .iter()
+            .flat_map(|r| {
+                r.tracks
+                    .iter()
+                    .map(|t| (format!("releaseTrack:{}:{}", r.feed_guid, t.track_guid), t))
+            })
+            .chain(
+                view.single_tracks
+                    .iter()
+                    .map(|t| (format!("track:{}", t.track_guid), t)),
+            )
+            .filter(|(id, t)| kept.contains(id.as_str()) && seen.insert(&t.track_guid))
+            .map(|(_, t)| t)
+            .filter(|t| !t.is_private() || matches!(t.medium.as_deref(), Some("music" | "musicL")))
+            .cloned()
+            .collect();
+        let tracks = self.sorts[2].sorted(tracks, |t| &t.title, |t| t.release_date);
+        let (artists, needs_facts, missing_feed_guids) = super::artists::rows(view, self.sorts[0]);
+        let matched: HashSet<_> = library_match(&SearchQuery::parse(&self.search_text), &items)
+            .into_iter()
+            .filter(|id| kept.contains(id))
+            .collect();
+        let mut search = search_rows(view, &matched);
+        if let Some(ids) = &self.message_ids {
+            search.retain(|row| ids.contains(row.id()));
+        }
+        let sections = [
+            sections(
+                artists.iter().map(|r| (r.id.as_str(), r.title.as_str())),
+                self.sorts[0],
+            ),
+            sections(
+                releases
+                    .iter()
+                    .map(|r| (r.feed_guid.as_str(), r.title.as_str())),
+                self.sorts[1],
+            ),
+            sections(
+                tracks
+                    .iter()
+                    .map(|t| (t.track_guid.as_str(), t.title.as_str())),
+                self.sorts[2],
+            ),
+        ];
+        LibraryListsView {
+            sorts: self.sorts,
+            releases,
+            tracks,
+            artists,
+            sections,
+            missing: filter.library_missing(),
+            search,
+            search_missing: filter.library_missing(),
+            needs_facts,
+            missing_feed_guids,
+        }
+    }
+}

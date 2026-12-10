@@ -113,23 +113,34 @@ impl SearchSort {
 
     /// Gives `rows` in this sort. Rows that are equal in the sort keep their
     /// sequence.
-    fn sorted(self, mut rows: Vec<SearchListRow>) -> Vec<SearchListRow> {
+    fn sorted(self, rows: Vec<SearchListRow>) -> Vec<SearchListRow> {
+        self.sorted_by(rows, |row| &row.title, |row| row.pub_date)
+    }
+
+    pub(crate) fn sorted_by<T>(
+        self,
+        mut rows: Vec<T>,
+        name: impl Fn(&T) -> &str,
+        date: impl Fn(&T) -> Option<i64>,
+    ) -> Vec<T> {
         match self {
             Self::Relevance => {}
             Self::AToZ | Self::ZToA => {
-                let mut keyed: Vec<(String, SearchListRow)> = rows
+                let mut keyed: Vec<_> = rows
                     .into_iter()
-                    .map(|row| (order_key(&row.title), row))
+                    .map(|row| (order_key(name(&row)), row))
                     .collect();
-                if self == Self::AToZ {
-                    keyed.sort_by(|left, right| left.0.cmp(&right.0));
-                } else {
-                    keyed.sort_by(|left, right| right.0.cmp(&left.0));
-                }
+                keyed.sort_by(|left, right| {
+                    if self == Self::AToZ {
+                        left.0.cmp(&right.0)
+                    } else {
+                        right.0.cmp(&left.0)
+                    }
+                });
                 rows = keyed.into_iter().map(|(_, row)| row).collect();
             }
             Self::Newest | Self::Oldest => {
-                rows.sort_by(|left, right| match (left.pub_date, right.pub_date) {
+                rows.sort_by(|left, right| match (date(left), date(right)) {
                     (Some(left), Some(right)) if self == Self::Newest => right.cmp(&left),
                     (Some(left), Some(right)) => left.cmp(&right),
                     (Some(_), None) => Ordering::Less,

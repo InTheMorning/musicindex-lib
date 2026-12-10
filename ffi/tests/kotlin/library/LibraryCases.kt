@@ -154,6 +154,10 @@ private fun event(v: JSONObject, root: File): LibraryEvent = when (v.getString("
     "set_artist_inputs" -> LibraryEvent.SetArtistInputs(v.getString("feed_guid"), libraryArtistInputs(v.getJSONObject("inputs")))
     "follow" -> LibraryEvent.Follow(follow(v.getJSONObject("follow")))
     "unfollow" -> LibraryEvent.Unfollow(kind(v.getString("kind")), v.getString("key"))
+    "sort" -> LibraryEvent.Sort(libraryList(v.getString("list")), sort(v.getString("sort")))
+    "saved_filter" -> LibraryEvent.SavedFilter(v.getString("text"))
+    "search" -> LibraryEvent.Search(v.getString("text"))
+    "search_message" -> LibraryEvent.SearchMessage(v.getBoolean("shown"))
     "closed" -> LibraryEvent.Closed
     "app_paused" -> LibraryEvent.AppPaused
     "app_resumed" -> LibraryEvent.AppResumed
@@ -170,9 +174,43 @@ private fun normalized(v: Any?): Any? = when (v) {
     JSONObject.NULL -> null
     else -> v
 }
+private fun libraryList(s: String): LibraryList = when(s) {
+    "Artists" -> LibraryList.ARTISTS; "Releases" -> LibraryList.RELEASES; "Tracks" -> LibraryList.TRACKS; else -> error(s)
+}
+private fun sort(s: String): ListSort = when(s) {
+    "Newest" -> ListSort.NEWEST; "Oldest" -> ListSort.OLDEST; "AToZ" -> ListSort.A_TO_Z; "ZToA" -> ListSort.Z_TO_A; else -> error(s)
+}
+private fun sortText(s: ListSort): String = when(s) {
+    ListSort.NEWEST -> "Newest"; ListSort.OLDEST -> "Oldest"; ListSort.A_TO_Z -> "AToZ"; ListSort.Z_TO_A -> "ZToA"
+}
+private fun obj(r: LibraryArtistRow): JSONObject = JSONObject().apply {
+    put("id", r.id); put("title", r.title)
+    put("kind", when(r.kind) { LibraryArtistKind.STATED -> "Stated"; LibraryArtistKind.INFERRED -> "Inferred"; LibraryArtistKind.NAMES -> "Names"; LibraryArtistKind.OTHER -> "Other"; LibraryArtistKind.NO_ARTIST -> "NoArtist" })
+    put("route", when(val route = r.route) {
+        null -> JSONObject.NULL
+        is LibraryArtistRoute.Name -> JSONObject().put("Name", JSONObject().put("key", route.key).put("name", route.name))
+        is LibraryArtistRoute.Publisher -> JSONObject().put("Publisher", JSONObject().put("feed_guid", route.feedGuid).put("name", route.name))
+    })
+    put("sort_date", r.sortDate ?: JSONObject.NULL)
+    put("feed_guids", JSONArray(r.feedGuids)); put("release_ids", JSONArray(r.releaseIds)); put("single_track_ids", JSONArray(r.singleTrackIds))
+}
+private fun obj(r: LibrarySearchRow): JSONObject = when(r) {
+    is LibrarySearchRow.Release -> JSONObject().put("kind", "release").put("id", r.id).put("release", obj(r.release)).put("matched_track", r.matchedTrack ?: JSONObject.NULL)
+    is LibrarySearchRow.Track -> JSONObject().put("kind", "track").put("id", r.id).put("track", obj(r.track))
+}
+private fun obj(v: LibraryListsView): JSONObject = JSONObject().apply {
+    put("sorts", JSONArray(v.sorts.map(::sortText))); put("releases", JSONArray(v.releases.map(::obj)))
+    put("tracks", JSONArray(v.tracks.map(::obj))); put("artists", JSONArray(v.artists.map(::obj)))
+    put("sections", JSONArray(v.sections.map { rows -> JSONArray(rows.map { JSONObject().put("letter", it.letter).put("ids", JSONArray(it.ids)) }) }))
+    put("missing", JSONArray(v.missing)); put("search", JSONArray(v.search.map(::obj))); put("search_missing", JSONArray(v.searchMissing))
+    put("needs_facts", v.needsFacts); put("missing_feed_guids", JSONArray(v.missingFeedGuids))
+}
 fun main(args: Array<String>) {
+    check(libraryListSorts(LibraryList.ARTISTS).map(::sortText) == listOf("AToZ", "ZToA", "Newest", "Oldest"))
+    for (list in listOf(LibraryList.RELEASES, LibraryList.TRACKS)) check(libraryListSorts(list).map(::sortText) == listOf("Newest", "Oldest", "AToZ", "ZToA"))
     val file = File(args[0])
-    val cases = JSONObject(file.readText()).getJSONArray("cases").objects()
+    val cases = JSONObject(file.readText()).getJSONArray("cases").objects() +
+        JSONObject(File(file.parentFile, "library-list-cases.json").readText()).getJSONArray("cases").objects()
     for (c in cases) {
         LibraryModel().use { model ->
             for ((index, step) in c.getJSONArray("steps").objects().withIndex()) {
@@ -181,6 +219,7 @@ fun main(args: Array<String>) {
                 val actual = JSONObject().put("releases", JSONArray(v.releases.map(::obj)))
                     .put("singleTracks", JSONArray(v.singleTracks.map(::obj))).put("follows", JSONArray(v.follows.map(::obj)))
                     .put("allTracks", JSONArray(v.allTracks.map(::obj)))
+                if (step.getJSONObject("view").has("lists")) actual.put("lists", obj(v.lists))
                 check(normalized(effects) == normalized(step.getJSONArray("effects"))) { "${c.getString("name")} step $index effects: $effects" }
                 check(normalized(actual) == normalized(step.getJSONObject("view"))) { "${c.getString("name")} step $index view: $actual" }
                 v.releases.forEach { check(model.containsFeed(it.feedGuid)) }
