@@ -7,6 +7,7 @@ mod artists;
 mod followed;
 mod public;
 mod remote;
+pub(crate) use add::can_add_release;
 pub use add::{
     LibraryAddError, LibraryAddItems, LibraryAddTarget, library_add_items, library_add_tracks,
 };

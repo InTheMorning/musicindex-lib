@@ -500,7 +500,8 @@ func feedView(_ view: FeedPageView) -> Object {
         ] } ?? null,
     ] }
     return ["kind":nullable(view.kind.map { $0 == .release ? "release" : "public_playlist" }),
-        "state":state(view.state), "header":header, "release":view.release.map(releaseJSON) ?? null, "rows":rows, "can_play":view.canPlay]
+        "state":state(view.state), "header":header, "release":view.release.map(releaseJSON) ?? null, "rows":rows, "can_play":view.canPlay,
+        "can_add_release":view.canAddRelease]
 }
 
 func releaseJSON(_ r: FeedPageRelease) -> Object {

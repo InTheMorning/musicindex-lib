@@ -296,8 +296,16 @@ private fun page(script: JSONObject): FeedPageView = FeedPage("https://node.exam
         val body = response.optJSONObject("body") ?: response
         effects = page.update(FeedPageEvent.Response(request.request, response.optInt("status", 200).toUShort(), null, body.toString().toByteArray(), 0u))
     }
-    check(effects.isEmpty())
-    page.view()
+    val view = page.view()
+    if (script.has("end_state")) {
+        val actual = when (view.state) {
+            is ListState.Loading -> "loading"
+            is ListState.Paused -> "paused"
+            else -> "ended"
+        }
+        check(actual == script.getString("end_state")) { "Add page state: $actual" }
+    } else check(effects.isEmpty())
+    if (script.optBoolean("replace_state_with_idle")) view.copy(state = ListState.Idle) else view
 }
 private fun queueItem(v: JSONObject) = FeedPageItem(v.getString("feed_guid"), v.getString("track_guid"), v.getString("title"), v.optional("artist") as? String,
     v.optional("image_url") as? String, v.getString("audio_url"), (v.optional("duration_secs") as? Number)?.toLong())

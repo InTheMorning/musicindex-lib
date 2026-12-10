@@ -1072,7 +1072,7 @@ impl TryFrom<LibraryAddItems> for core::LibraryAddItems {
 /// A Library add that the binding cannot resolve
 #[derive(Debug, uniffi::Error)]
 pub enum LibraryAddError {
-    /// The page has no playable release.
+    /// The page has no complete release with a playable track.
     UnplayableRelease,
     /// The page has no playable target track.
     UnresolvedTrack,
@@ -1082,7 +1082,9 @@ pub enum LibraryAddError {
 impl std::fmt::Display for LibraryAddError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            Self::UnplayableRelease => f.write_str("The release has no playable tracks"),
+            Self::UnplayableRelease => {
+                f.write_str("The page has no complete release with a playable track")
+            }
             Self::UnresolvedTrack => f.write_str("The track cannot be resolved"),
             Self::InvalidJson { detail } => write!(f, "Invalid Library JSON: {detail}"),
         }
@@ -1120,6 +1122,7 @@ fn add_page(page: crate::api::FeedPageView) -> musicindex_api::FeedPageView {
         header: None,
         release: page.release.map(Into::into),
         can_play: page.can_play,
+        can_add_release: page.can_add_release,
         rows: page
             .rows
             .into_iter()

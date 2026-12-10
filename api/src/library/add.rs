@@ -2,7 +2,7 @@
 
 use super::{LibraryArtistInputs, LibraryPublisher, LibraryRelease, LibraryTrack};
 use crate::feed_page::library_track;
-use crate::{FeedPageItem, FeedPageRelease, FeedPageView, ListState};
+use crate::{FeedPageItem, FeedPageRelease, FeedPageRow, FeedPageView, ListState};
 
 /// The source of a Library add
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -40,7 +40,7 @@ pub enum LibraryAddItems {
 /// A Library add that the page data cannot resolve
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LibraryAddError {
-    /// The page has no playable release.
+    /// The page has no complete release with a playable track.
     UnplayableRelease,
     /// The page has no playable target track.
     UnresolvedTrack,
@@ -48,7 +48,7 @@ pub enum LibraryAddError {
 impl std::fmt::Display for LibraryAddError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(match self {
-            Self::UnplayableRelease => "The release has no playable tracks",
+            Self::UnplayableRelease => "The page has no complete release with a playable track",
             Self::UnresolvedTrack => "The track cannot be resolved",
         })
     }
@@ -79,11 +79,30 @@ impl From<&FeedPageRelease> for LibraryArtistInputs {
         }
     }
 }
+fn has_audio(item: &FeedPageItem) -> bool {
+    url::Url::parse(&item.audio_url).is_ok()
+}
+/// Tells if a page has a complete release with a playable track.
+///
+/// A page with one selected track has fewer rows than the release has entries.
+pub(crate) fn can_add_release(
+    state: &ListState,
+    release: Option<&FeedPageRelease>,
+    rows: &[FeedPageRow],
+) -> bool {
+    *state == ListState::Idle
+        && release.is_some_and(|release| release.track_count == rows.len() as u64)
+        && rows.iter().all(|row| !row.pending)
+        && rows
+            .iter()
+            .filter_map(|row| row.item.as_ref())
+            .any(has_audio)
+}
 impl LibraryTrack {
     /// Makes a Library track with the shared release fallbacks
     #[must_use]
     pub fn from_page(item: &FeedPageItem, release: &FeedPageRelease) -> Option<Self> {
-        if item.audio_url.is_empty() || url::Url::parse(&item.audio_url).is_err() {
+        if !has_audio(item) {
             return None;
         }
         let track = library_track(item, release);
@@ -150,7 +169,7 @@ impl LibraryRelease {
 /// Gives the items of a target from an optional resolved page
 ///
 /// # Errors
-/// Returns an error when the target has no playable release or track.
+/// Returns an error when the target has no complete release or no playable track.
 pub fn library_add_items(
     target: LibraryAddTarget,
     page: Option<&FeedPageView>,
@@ -159,7 +178,7 @@ pub fn library_add_items(
         LibraryAddTarget::Release { release } => Ok(LibraryAddItems::Release { release }),
         LibraryAddTarget::Tracks { tracks } => Ok(LibraryAddItems::Tracks { tracks }),
         LibraryAddTarget::ReleaseFeed { feed_guid } => page
-            .filter(|p| !matches!(p.state, ListState::Failed { .. }))
+            .filter(|p| can_add_release(&p.state, p.release.as_ref(), &p.rows))
             .filter(|p| p.release.as_ref().is_some_and(|r| r.feed_guid == feed_guid))
             .and_then(|p| LibraryRelease::from_page(&feed_guid, p))
             .map(|release| LibraryAddItems::Release { release })

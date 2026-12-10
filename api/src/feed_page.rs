@@ -20,6 +20,7 @@ use crate::generated::{
     FeedDetailPage, FeedResponse, TrackBatchPage, TrackBatchPair, TrackBatchRequest,
     TrackDetailPage, TrackResponse,
 };
+use crate::library::can_add_release;
 use crate::request::{PagedRequest, Requests, Response};
 use crate::url::{feed_path, track_path, url};
 use crate::{ListEffect, ListState, NodeOptions, RowTarget, UNAVAILABLE_TEXT};
@@ -261,6 +262,8 @@ pub struct FeedPageView {
     pub rows: Vec<FeedPageRow>,
     /// `true` when one row or more has a playable item.
     pub can_play: bool,
+    /// `true` when the page has a complete release that the Library can add.
+    pub can_add_release: bool,
 }
 
 /// An input to the feed page model
@@ -856,19 +859,19 @@ impl FeedPage {
                 release: None,
                 rows: Vec::new(),
                 can_play: false,
+                can_add_release: false,
             };
         };
         let rows = open.rows();
         let can_play = rows.iter().any(|row| row.item.is_some());
+        let state = self.requests.state(open.active());
+        let release = open.release();
         FeedPageView {
             kind: Some(open.kind),
-            state: self.requests.state(if open.feed_done() {
-                &open.track_page
-            } else {
-                &open.feed_page
-            }),
+            can_add_release: can_add_release(&state, release.as_ref(), &rows),
+            state,
             header: open.header(can_play),
-            release: open.release(),
+            release,
             rows,
             can_play,
         }

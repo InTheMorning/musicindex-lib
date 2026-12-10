@@ -113,7 +113,7 @@ fn view(value: &FeedPageView) -> Value {
         "item":row.item.as_ref().map(|item| json!({"feed_guid":item.feed_guid,"track_guid":item.track_guid,
             "title":item.title,"artist":item.artist,"image_url":item.image_url,"audio_url":item.audio_url,"duration_secs":item.duration_secs}))
     })).collect();
-    json!({"kind":value.kind.map(|kind| kind_text(kind.into())),"state":state(&value.state),"header":header,"release":release,"rows":rows,"can_play":value.can_play})
+    json!({"kind":value.kind.map(|kind| kind_text(kind.into())),"state":state(&value.state),"header":header,"release":release,"rows":rows,"can_play":value.can_play,"can_add_release":value.can_add_release})
 }
 #[test]
 fn feed_page_cases() {

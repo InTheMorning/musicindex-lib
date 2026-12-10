@@ -1579,6 +1579,9 @@ pub struct FeedPageView {
     pub rows: Vec<FeedPageRow>,
     /// `true` when one row or more has a playable item.
     pub can_play: bool,
+    /// `true` when the page has a complete release that the Library can add.
+    #[uniffi(default = false)]
+    pub can_add_release: bool,
 }
 impl From<api::FeedPageView> for FeedPageView {
     fn from(value: api::FeedPageView) -> Self {
@@ -1589,6 +1592,7 @@ impl From<api::FeedPageView> for FeedPageView {
             release: value.release.map(Into::into),
             rows: value.rows.into_iter().map(Into::into).collect(),
             can_play: value.can_play,
+            can_add_release: value.can_add_release,
         }
     }
 }

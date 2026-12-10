@@ -25,7 +25,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -221,7 +222,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -352,7 +354,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -483,7 +486,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": true
           }
         }
       ]
@@ -512,7 +516,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -629,7 +634,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -709,7 +715,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -814,7 +821,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": true
           }
         }
       ]
@@ -843,7 +851,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -942,7 +951,8 @@
               "track_count": 1,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -1026,7 +1036,8 @@
               "track_count": 1,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         }
       ]
@@ -1055,7 +1066,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -1201,7 +1213,8 @@
               }
             ],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -1324,7 +1337,8 @@
               }
             ],
             "can_play": true,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -1449,7 +1463,8 @@
               }
             ],
             "can_play": true,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         }
       ]
@@ -1478,7 +1493,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -1594,7 +1610,8 @@
               }
             ],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -1693,7 +1710,8 @@
               }
             ],
             "can_play": true,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -1794,7 +1812,8 @@
               }
             ],
             "can_play": true,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         }
       ]
@@ -1823,7 +1842,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -1892,7 +1912,8 @@
               "track_count": 0,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         }
       ]
@@ -1921,7 +1942,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -2020,7 +2042,8 @@
               "track_count": 1,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -2088,7 +2111,8 @@
               "track_count": 1,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -2152,7 +2176,8 @@
               "track_count": 1,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -2217,7 +2242,8 @@
               "track_count": 1,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -2310,7 +2336,8 @@
               "track_count": 1,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": true
           }
         }
       ]
@@ -2339,7 +2366,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -2357,7 +2385,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -2379,7 +2408,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -2452,7 +2482,8 @@
               "track_count": 0,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         }
       ]
@@ -2481,7 +2512,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -2580,7 +2612,8 @@
               "track_count": 1,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -2691,7 +2724,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -2802,7 +2836,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -2915,7 +2950,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": true
           }
         }
       ]
@@ -2944,7 +2980,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -3061,7 +3098,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -3174,7 +3212,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": true
           }
         }
       ]
@@ -3203,7 +3242,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -3320,7 +3360,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -3400,7 +3441,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -3471,7 +3513,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         }
       ]
@@ -3492,7 +3535,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -3508,7 +3552,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -3529,7 +3574,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -3543,7 +3589,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -3561,7 +3608,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -3583,7 +3631,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         }
       ]
@@ -3612,7 +3661,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -3627,7 +3677,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -3649,7 +3700,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -3667,7 +3719,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         }
       ]
@@ -3696,7 +3749,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -3720,7 +3774,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -3734,7 +3789,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -3749,7 +3805,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -3770,7 +3827,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -3843,7 +3901,8 @@
               "track_count": 0,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         }
       ]
@@ -3872,7 +3931,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -3951,7 +4011,8 @@
               "track_count": 0,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -4030,7 +4091,8 @@
               "track_count": 0,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -4109,7 +4171,8 @@
               "track_count": 0,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -4188,7 +4251,8 @@
               "track_count": 0,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -4267,7 +4331,8 @@
               "track_count": 0,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -4346,7 +4411,8 @@
               "track_count": 0,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -4425,7 +4491,8 @@
               "track_count": 0,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -4504,7 +4571,8 @@
               "track_count": 0,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -4583,7 +4651,8 @@
               "track_count": 0,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -4656,7 +4725,8 @@
               "track_count": 0,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         }
       ]
@@ -4685,7 +4755,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -4784,7 +4855,8 @@
               "track_count": 1,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -4846,7 +4918,8 @@
               "track_count": 1,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -4912,7 +4985,8 @@
               "track_count": 1,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -5023,7 +5097,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -5100,7 +5175,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -5171,7 +5247,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         }
       ]
@@ -5200,7 +5277,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -5273,7 +5351,8 @@
               "track_count": 0,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         }
       ]
@@ -5302,7 +5381,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -5419,7 +5499,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -5489,7 +5570,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -5594,7 +5676,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -5680,7 +5763,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -5793,7 +5877,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": true
           }
         }
       ]
@@ -5822,7 +5907,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -5921,7 +6007,8 @@
               "track_count": 1,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -6006,7 +6093,8 @@
               "track_count": 1,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         }
       ]
@@ -6035,7 +6123,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -6134,7 +6223,8 @@
               "track_count": 1,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -6156,7 +6246,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -6174,7 +6265,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -6229,7 +6321,8 @@
             },
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         }
       ]
@@ -6258,7 +6351,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -6504,7 +6598,8 @@
                   "music_rel": "author"
                 }
               ]
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -6646,7 +6741,8 @@
                   "music_rel": "author"
                 }
               ]
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -6788,7 +6884,8 @@
                   "music_rel": "author"
                 }
               ]
-            }
+            },
+            "can_add_release": true
           }
         }
       ]
@@ -6817,7 +6914,8 @@
             "header": null,
             "release": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -6937,7 +7035,8 @@
                 "queue_index": null
               }
             ],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         }
       ]
@@ -6966,7 +7065,8 @@
             "header": null,
             "release": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -7030,7 +7130,8 @@
               "publishers": []
             },
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         }
       ]
@@ -7059,7 +7160,8 @@
             "header": null,
             "release": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -7148,7 +7250,8 @@
                 "queue_index": null
               }
             ],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -7170,7 +7273,8 @@
             "header": null,
             "release": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -7258,7 +7362,8 @@
                 "queue_index": null
               }
             ],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -7280,7 +7385,8 @@
             "header": null,
             "release": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -7401,7 +7507,8 @@
                 "queue_index": null
               }
             ],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         }
       ]
@@ -7430,7 +7537,8 @@
             "header": null,
             "release": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -7570,7 +7678,8 @@
               ]
             },
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         }
       ]
@@ -7599,7 +7708,8 @@
             "header": null,
             "release": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -7664,7 +7774,8 @@
               "publishers": []
             },
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -7686,7 +7797,8 @@
             "header": null,
             "release": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -7739,7 +7851,8 @@
             },
             "release": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         }
       ]
@@ -7768,7 +7881,8 @@
             "header": null,
             "release": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -7831,7 +7945,8 @@
               "publishers": []
             },
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -7853,7 +7968,8 @@
             "header": null,
             "release": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -7900,7 +8016,8 @@
             },
             "release": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         }
       ]
@@ -7929,7 +8046,8 @@
             "header": null,
             "release": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -8008,7 +8126,8 @@
             },
             "release": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         }
       ]
@@ -8037,7 +8156,8 @@
             "header": null,
             "release": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -8112,7 +8232,8 @@
                 "queue_index": null
               }
             ],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -8174,7 +8295,8 @@
                 "queue_index": null
               }
             ],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         }
       ]
@@ -8203,7 +8325,8 @@
             "header": null,
             "release": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -8327,7 +8450,8 @@
                 "queue_index": null
               }
             ],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -8444,7 +8568,8 @@
                 "queue_index": null
               }
             ],
-            "can_play": true
+            "can_play": true,
+            "can_add_release": false
           }
         },
         {
@@ -8561,7 +8686,8 @@
                 "queue_index": null
               }
             ],
-            "can_play": true
+            "can_play": true,
+            "can_add_release": false
           }
         },
         {
@@ -8680,7 +8806,8 @@
                 "queue_index": 1
               }
             ],
-            "can_play": true
+            "can_play": true,
+            "can_add_release": true
           }
         }
       ]
@@ -8709,7 +8836,8 @@
             "header": null,
             "release": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -8820,7 +8948,8 @@
                 "queue_index": null
               }
             ],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -8892,7 +9021,8 @@
                 "queue_index": null
               }
             ],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -8958,7 +9088,8 @@
                 "queue_index": null
               }
             ],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         }
       ]
@@ -8987,7 +9118,8 @@
             "header": null,
             "release": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -9075,7 +9207,8 @@
                 "queue_index": null
               }
             ],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -9162,7 +9295,8 @@
                 "queue_index": 0
               }
             ],
-            "can_play": true
+            "can_play": true,
+            "can_add_release": true
           }
         }
       ]
@@ -9191,7 +9325,8 @@
             "header": null,
             "release": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -9266,7 +9401,8 @@
                 "queue_index": null
               }
             ],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -9328,7 +9464,8 @@
                 "queue_index": null
               }
             ],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         }
       ]
@@ -9357,7 +9494,8 @@
             "header": null,
             "release": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -9431,7 +9569,8 @@
                 "queue_index": null
               }
             ],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -9499,7 +9638,8 @@
                 "queue_index": null
               }
             ],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         }
       ]
@@ -9528,7 +9668,8 @@
             "header": null,
             "release": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -9616,7 +9757,8 @@
                 "queue_index": null
               }
             ],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -9674,7 +9816,8 @@
                 "queue_index": null
               }
             ],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         }
       ]
@@ -9704,7 +9847,8 @@
             "header": null,
             "release": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -9800,7 +9944,8 @@
                 "queue_index": null
               }
             ],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -9892,7 +10037,8 @@
                 "title_is_fallback": false
               }
             ],
-            "can_play": true
+            "can_play": true,
+            "can_add_release": false
           }
         }
       ]
@@ -9922,7 +10068,8 @@
             "header": null,
             "release": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -9995,7 +10142,8 @@
               "publishers": []
             },
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         }
       ]
@@ -10025,7 +10173,8 @@
             "header": null,
             "release": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -10108,7 +10257,8 @@
               "publishers": []
             },
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -10204,7 +10354,8 @@
                 "queue_index": null
               }
             ],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -10296,7 +10447,8 @@
                 "title_is_fallback": false
               }
             ],
-            "can_play": true
+            "can_play": true,
+            "can_add_release": false
           }
         }
       ]
@@ -10326,7 +10478,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -10344,7 +10497,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -10367,7 +10521,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -10463,7 +10618,8 @@
                 "queue_index": null
               }
             ],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -10555,7 +10711,8 @@
                 "title_is_fallback": false
               }
             ],
-            "can_play": true
+            "can_play": true,
+            "can_add_release": false
           }
         }
       ]
@@ -10581,7 +10738,8 @@
             "header": null,
             "release": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -10603,7 +10761,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -10811,7 +10970,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -10970,7 +11130,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": true
           }
         }
       ]
@@ -10996,7 +11157,8 @@
             "header": null,
             "release": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -11018,7 +11180,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -11226,7 +11389,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -11364,7 +11528,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": true
           }
         }
       ]
@@ -11390,7 +11555,8 @@
             "header": null,
             "release": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -11412,7 +11578,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -11620,7 +11787,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -11711,7 +11879,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -11818,7 +11987,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -11977,7 +12147,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": true
           }
         }
       ]
@@ -12003,7 +12174,8 @@
             "header": null,
             "release": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -12025,7 +12197,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -12233,7 +12406,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -12321,7 +12495,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -12428,7 +12603,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -12587,7 +12763,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": true
           }
         }
       ]
@@ -12613,7 +12790,8 @@
             "header": null,
             "release": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -12635,7 +12813,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -12843,7 +13022,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -12934,7 +13114,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -13041,7 +13222,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -13200,7 +13382,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": true
           }
         }
       ]
@@ -13226,7 +13409,8 @@
             "header": null,
             "release": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -13248,7 +13432,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -13456,7 +13641,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -13579,7 +13765,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -13686,7 +13873,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -13845,7 +14033,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": true
           }
         }
       ]
@@ -13871,7 +14060,8 @@
             "header": null,
             "release": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -13893,7 +14083,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -14101,7 +14292,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -14243,7 +14435,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -14350,7 +14543,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -14509,7 +14703,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": true
           }
         }
       ]
@@ -14535,7 +14730,8 @@
             "header": null,
             "release": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -14557,7 +14753,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -14765,7 +14962,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -14862,7 +15060,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -14993,7 +15192,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -15124,7 +15324,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": true
           }
         }
       ]
@@ -15150,7 +15351,8 @@
             "header": null,
             "release": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -15172,7 +15374,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -15380,7 +15583,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -15477,7 +15681,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -15608,7 +15813,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -15739,7 +15945,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": true
           }
         }
       ]
@@ -15765,7 +15972,8 @@
             "header": null,
             "release": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -15787,7 +15995,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -15995,7 +16204,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -16092,7 +16302,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -16198,7 +16409,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -16357,7 +16569,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": true
           }
         }
       ]
@@ -16383,7 +16596,8 @@
             "header": null,
             "release": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -16405,7 +16619,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -16613,7 +16828,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -16627,7 +16843,8 @@
             "header": null,
             "release": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -16696,7 +16913,8 @@
             "header": null,
             "release": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -16718,7 +16936,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -16926,7 +17145,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         }
       ]
@@ -16952,7 +17172,8 @@
             "header": null,
             "release": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -16975,7 +17196,8 @@
             "header": null,
             "release": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -17071,7 +17293,8 @@
                 "queue_index": null
               }
             ],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -17163,7 +17386,8 @@
                 "title_is_fallback": false
               }
             ],
-            "can_play": true
+            "can_play": true,
+            "can_add_release": false
           }
         }
       ]
@@ -17192,7 +17416,8 @@
             "header": null,
             "rows": [],
             "can_play": false,
-            "release": null
+            "release": null,
+            "can_add_release": false
           }
         },
         {
@@ -17388,7 +17613,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -17480,7 +17706,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -17619,7 +17846,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": false
           }
         },
         {
@@ -17757,7 +17985,8 @@
               "track_count": 2,
               "type_word": "Album",
               "publishers": []
-            }
+            },
+            "can_add_release": true
           }
         }
       ]
@@ -17783,7 +18012,8 @@
             "header": null,
             "release": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -17805,7 +18035,8 @@
             "header": null,
             "release": null,
             "rows": [],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -17928,7 +18159,8 @@
                 "queue_index": null
               }
             ],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         },
         {
@@ -18016,7 +18248,8 @@
                 "queue_index": null
               }
             ],
-            "can_play": false
+            "can_play": false,
+            "can_add_release": false
           }
         }
       ]

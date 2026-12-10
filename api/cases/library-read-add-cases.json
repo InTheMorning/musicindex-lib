@@ -10502,6 +10502,635 @@
           }
         }
       }
+    },
+    {
+      "name": "Release feed rejects a loading page",
+      "target": {
+        "type": "release_feed",
+        "feed_guid": "r"
+      },
+      "pages": [
+        {
+          "feed_guid": "r",
+          "responses": [
+            {
+              "body": {
+                "data": {
+                  "feed_guid": "r",
+                  "feed_url": "https://example.org/rss",
+                  "title": "Release",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "updated_at": 0,
+                  "explicit": false,
+                  "release_artist": "Artist",
+                  "release_kind": "ep",
+                  "release_date": 123,
+                  "image_url": "https://example.org/art.jpg",
+                  "tracks": [
+                    {
+                      "track_guid": "t",
+                      "title": "Track"
+                    },
+                    {
+                      "track_guid": "u",
+                      "title": "Second"
+                    }
+                  ]
+                },
+                "pagination": {
+                  "has_more": false,
+                  "cursor": null
+                },
+                "meta": {
+                  "api_version": "v1",
+                  "node_pubkey": "test"
+                }
+              },
+              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+            },
+            {
+              "body": {
+                "data": {
+                  "feed_guid": "r",
+                  "track_guid": "t",
+                  "title": "Track",
+                  "feed_title": "Release",
+                  "created_at": 0,
+                  "updated_at": 0,
+                  "explicit": false,
+                  "enclosure_url": "https://example.org/t.mp3",
+                  "duration_secs": 42
+                },
+                "pagination": {
+                  "has_more": false,
+                  "cursor": null
+                },
+                "meta": {
+                  "api_version": "v1",
+                  "node_pubkey": "test"
+                }
+              },
+              "url": "https://node.example/v1/feeds/r/tracks/t"
+            }
+          ],
+          "end_state": "loading"
+        }
+      ],
+      "error": "unplayable_release"
+    },
+    {
+      "name": "Release feed rejects a paused page",
+      "target": {
+        "type": "release_feed",
+        "feed_guid": "r"
+      },
+      "pages": [
+        {
+          "feed_guid": "r",
+          "responses": [
+            {
+              "body": {
+                "data": {
+                  "feed_guid": "r",
+                  "feed_url": "https://example.org/rss",
+                  "title": "Release",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "updated_at": 0,
+                  "explicit": false,
+                  "release_artist": "Artist",
+                  "release_kind": "ep",
+                  "release_date": 123,
+                  "image_url": "https://example.org/art.jpg",
+                  "tracks": [
+                    {
+                      "track_guid": "t",
+                      "title": "Track"
+                    },
+                    {
+                      "track_guid": "u",
+                      "title": "Second"
+                    }
+                  ]
+                },
+                "pagination": {
+                  "has_more": false,
+                  "cursor": null
+                },
+                "meta": {
+                  "api_version": "v1",
+                  "node_pubkey": "test"
+                }
+              },
+              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+            },
+            {
+              "body": {
+                "data": {
+                  "feed_guid": "r",
+                  "track_guid": "t",
+                  "title": "Track",
+                  "feed_title": "Release",
+                  "created_at": 0,
+                  "updated_at": 0,
+                  "explicit": false,
+                  "enclosure_url": "https://example.org/t.mp3",
+                  "duration_secs": 42
+                },
+                "pagination": {
+                  "has_more": false,
+                  "cursor": null
+                },
+                "meta": {
+                  "api_version": "v1",
+                  "node_pubkey": "test"
+                }
+              },
+              "url": "https://node.example/v1/feeds/r/tracks/t"
+            },
+            {
+              "body": {},
+              "url": "https://node.example/v1/feeds/r/tracks/u",
+              "status": 429
+            }
+          ],
+          "end_state": "paused"
+        }
+      ],
+      "error": "unplayable_release"
+    },
+    {
+      "name": "Release feed rejects a pending row in an idle page",
+      "target": {
+        "type": "release_feed",
+        "feed_guid": "r"
+      },
+      "pages": [
+        {
+          "feed_guid": "r",
+          "responses": [
+            {
+              "body": {
+                "data": {
+                  "feed_guid": "r",
+                  "feed_url": "https://example.org/rss",
+                  "title": "Release",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "updated_at": 0,
+                  "explicit": false,
+                  "release_artist": "Artist",
+                  "release_kind": "ep",
+                  "release_date": 123,
+                  "image_url": "https://example.org/art.jpg",
+                  "tracks": [
+                    {
+                      "track_guid": "t",
+                      "title": "Track"
+                    },
+                    {
+                      "track_guid": "u",
+                      "title": "Second"
+                    }
+                  ]
+                },
+                "pagination": {
+                  "has_more": false,
+                  "cursor": null
+                },
+                "meta": {
+                  "api_version": "v1",
+                  "node_pubkey": "test"
+                }
+              },
+              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+            },
+            {
+              "body": {
+                "data": {
+                  "feed_guid": "r",
+                  "track_guid": "t",
+                  "title": "Track",
+                  "feed_title": "Release",
+                  "created_at": 0,
+                  "updated_at": 0,
+                  "explicit": false,
+                  "enclosure_url": "https://example.org/t.mp3",
+                  "duration_secs": 42
+                },
+                "pagination": {
+                  "has_more": false,
+                  "cursor": null
+                },
+                "meta": {
+                  "api_version": "v1",
+                  "node_pubkey": "test"
+                }
+              },
+              "url": "https://node.example/v1/feeds/r/tracks/t"
+            }
+          ],
+          "end_state": "loading",
+          "replace_state_with_idle": true
+        }
+      ],
+      "error": "unplayable_release"
+    },
+    {
+      "name": "Release feed continues without a track that is not indexed",
+      "target": {
+        "type": "release_feed",
+        "feed_guid": "r"
+      },
+      "pages": [
+        {
+          "feed_guid": "r",
+          "responses": [
+            {
+              "body": {
+                "data": {
+                  "feed_guid": "r",
+                  "feed_url": "https://example.org/rss",
+                  "title": "Release",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "updated_at": 0,
+                  "explicit": false,
+                  "release_artist": "Artist",
+                  "release_kind": "ep",
+                  "release_date": 123,
+                  "image_url": "https://example.org/art.jpg",
+                  "tracks": [
+                    {
+                      "track_guid": "t",
+                      "title": "Track"
+                    },
+                    {
+                      "track_guid": "u",
+                      "title": "Second"
+                    }
+                  ]
+                },
+                "pagination": {
+                  "has_more": false,
+                  "cursor": null
+                },
+                "meta": {
+                  "api_version": "v1",
+                  "node_pubkey": "test"
+                }
+              },
+              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+            },
+            {
+              "body": {
+                "data": {
+                  "feed_guid": "r",
+                  "track_guid": "t",
+                  "title": "Track",
+                  "feed_title": "Release",
+                  "created_at": 0,
+                  "updated_at": 0,
+                  "explicit": false,
+                  "enclosure_url": "https://example.org/t.mp3",
+                  "duration_secs": 42
+                },
+                "pagination": {
+                  "has_more": false,
+                  "cursor": null
+                },
+                "meta": {
+                  "api_version": "v1",
+                  "node_pubkey": "test"
+                }
+              },
+              "url": "https://node.example/v1/feeds/r/tracks/t"
+            },
+            {
+              "body": {},
+              "url": "https://node.example/v1/feeds/r/tracks/u",
+              "status": 404
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "type": "release",
+        "release": {
+          "feedGuid": "r",
+          "title": "Release",
+          "artist": "Artist",
+          "typeWord": "EP",
+          "releaseKind": "ep",
+          "trackCount": 2,
+          "releaseDate": 123,
+          "artworkURL": "https://example.org/art.jpg",
+          "tracks": [
+            {
+              "feedGuid": "r",
+              "trackGuid": "t",
+              "title": "Track",
+              "artist": "Artist",
+              "releaseTitle": "Release",
+              "typeWord": "EP",
+              "releaseKind": "ep",
+              "trackCount": 2,
+              "releaseDate": 123,
+              "artworkURL": "https://example.org/art.jpg",
+              "audioURL": "https://example.org/t.mp3",
+              "artistInputs": {
+                "releaseArtist": "Artist",
+                "publishers": []
+              },
+              "durationSeconds": 42
+            }
+          ],
+          "artistInputs": {
+            "releaseArtist": "Artist",
+            "publishers": []
+          }
+        }
+      }
+    },
+    {
+      "name": "Release feed rejects a page with one selected track",
+      "target": {
+        "type": "release_feed",
+        "feed_guid": "r"
+      },
+      "pages": [
+        {
+          "feed_guid": "r",
+          "responses": [
+            {
+              "body": {
+                "data": {
+                  "feed_guid": "r",
+                  "feed_url": "https://example.org/rss",
+                  "title": "Release",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "updated_at": 0,
+                  "explicit": false,
+                  "release_artist": "Artist",
+                  "release_kind": "ep",
+                  "release_date": 123,
+                  "image_url": "https://example.org/art.jpg",
+                  "tracks": [
+                    {
+                      "track_guid": "t",
+                      "title": "Track"
+                    },
+                    {
+                      "track_guid": "u",
+                      "title": "Second"
+                    }
+                  ]
+                },
+                "pagination": {
+                  "has_more": false,
+                  "cursor": null
+                },
+                "meta": {
+                  "api_version": "v1",
+                  "node_pubkey": "test"
+                }
+              },
+              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+            },
+            {
+              "body": {
+                "data": {
+                  "feed_guid": "r",
+                  "track_guid": "t",
+                  "title": "Track",
+                  "feed_title": "Release",
+                  "created_at": 0,
+                  "updated_at": 0,
+                  "explicit": false,
+                  "enclosure_url": "https://example.org/t.mp3",
+                  "duration_secs": 42
+                },
+                "pagination": {
+                  "has_more": false,
+                  "cursor": null
+                },
+                "meta": {
+                  "api_version": "v1",
+                  "node_pubkey": "test"
+                }
+              },
+              "url": "https://node.example/v1/feeds/r/tracks/t"
+            }
+          ],
+          "track_guid": "t"
+        }
+      ],
+      "error": "unplayable_release"
+    },
+    {
+      "name": "Track is possible in a loading page",
+      "target": {
+        "type": "track",
+        "feed_guid": "r",
+        "track_guid": "t"
+      },
+      "pages": [
+        {
+          "feed_guid": "r",
+          "responses": [
+            {
+              "body": {
+                "data": {
+                  "feed_guid": "r",
+                  "feed_url": "https://example.org/rss",
+                  "title": "Release",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "updated_at": 0,
+                  "explicit": false,
+                  "release_artist": "Artist",
+                  "release_kind": "ep",
+                  "release_date": 123,
+                  "image_url": "https://example.org/art.jpg",
+                  "tracks": [
+                    {
+                      "track_guid": "t",
+                      "title": "Track"
+                    },
+                    {
+                      "track_guid": "u",
+                      "title": "Second"
+                    }
+                  ]
+                },
+                "pagination": {
+                  "has_more": false,
+                  "cursor": null
+                },
+                "meta": {
+                  "api_version": "v1",
+                  "node_pubkey": "test"
+                }
+              },
+              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+            },
+            {
+              "body": {
+                "data": {
+                  "feed_guid": "r",
+                  "track_guid": "t",
+                  "title": "Track",
+                  "feed_title": "Release",
+                  "created_at": 0,
+                  "updated_at": 0,
+                  "explicit": false,
+                  "enclosure_url": "https://example.org/t.mp3",
+                  "duration_secs": 42
+                },
+                "pagination": {
+                  "has_more": false,
+                  "cursor": null
+                },
+                "meta": {
+                  "api_version": "v1",
+                  "node_pubkey": "test"
+                }
+              },
+              "url": "https://node.example/v1/feeds/r/tracks/t"
+            }
+          ],
+          "end_state": "loading"
+        }
+      ],
+      "expected": {
+        "type": "tracks",
+        "tracks": [
+          {
+            "feedGuid": "r",
+            "trackGuid": "t",
+            "title": "Track",
+            "artist": "Artist",
+            "releaseTitle": "Release",
+            "typeWord": "EP",
+            "releaseKind": "ep",
+            "trackCount": 2,
+            "releaseDate": 123,
+            "artworkURL": "https://example.org/art.jpg",
+            "audioURL": "https://example.org/t.mp3",
+            "artistInputs": {
+              "releaseArtist": "Artist",
+              "publishers": []
+            },
+            "durationSeconds": 42
+          }
+        ]
+      }
+    },
+    {
+      "name": "Track is possible in a paused page",
+      "target": {
+        "type": "track",
+        "feed_guid": "r",
+        "track_guid": "t"
+      },
+      "pages": [
+        {
+          "feed_guid": "r",
+          "responses": [
+            {
+              "body": {
+                "data": {
+                  "feed_guid": "r",
+                  "feed_url": "https://example.org/rss",
+                  "title": "Release",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "updated_at": 0,
+                  "explicit": false,
+                  "release_artist": "Artist",
+                  "release_kind": "ep",
+                  "release_date": 123,
+                  "image_url": "https://example.org/art.jpg",
+                  "tracks": [
+                    {
+                      "track_guid": "t",
+                      "title": "Track"
+                    },
+                    {
+                      "track_guid": "u",
+                      "title": "Second"
+                    }
+                  ]
+                },
+                "pagination": {
+                  "has_more": false,
+                  "cursor": null
+                },
+                "meta": {
+                  "api_version": "v1",
+                  "node_pubkey": "test"
+                }
+              },
+              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+            },
+            {
+              "body": {
+                "data": {
+                  "feed_guid": "r",
+                  "track_guid": "t",
+                  "title": "Track",
+                  "feed_title": "Release",
+                  "created_at": 0,
+                  "updated_at": 0,
+                  "explicit": false,
+                  "enclosure_url": "https://example.org/t.mp3",
+                  "duration_secs": 42
+                },
+                "pagination": {
+                  "has_more": false,
+                  "cursor": null
+                },
+                "meta": {
+                  "api_version": "v1",
+                  "node_pubkey": "test"
+                }
+              },
+              "url": "https://node.example/v1/feeds/r/tracks/t"
+            },
+            {
+              "body": {},
+              "url": "https://node.example/v1/feeds/r/tracks/u",
+              "status": 429
+            }
+          ],
+          "end_state": "paused"
+        }
+      ],
+      "expected": {
+        "type": "tracks",
+        "tracks": [
+          {
+            "feedGuid": "r",
+            "trackGuid": "t",
+            "title": "Track",
+            "artist": "Artist",
+            "releaseTitle": "Release",
+            "typeWord": "EP",
+            "releaseKind": "ep",
+            "trackCount": 2,
+            "releaseDate": 123,
+            "artworkURL": "https://example.org/art.jpg",
+            "audioURL": "https://example.org/t.mp3",
+            "artistInputs": {
+              "releaseArtist": "Artist",
+              "publishers": []
+            },
+            "durationSeconds": 42
+          }
+        ]
+      }
     }
   ]
 }

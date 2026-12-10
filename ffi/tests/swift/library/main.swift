@@ -318,8 +318,18 @@ func page(_ script: Object) -> FeedPageView {
         if let expected = response["url"] as? String { precondition(url == expected) }
         effects = page.update(event: .response(request: request, status: (response["status"] as? NSNumber)?.uint16Value ?? 200, retryAfter: nil, body: try! JSONSerialization.data(withJSONObject: response["body"] ?? response), nowMs: 0))
     }
-    precondition(effects.isEmpty)
-    return page.view()
+    var view = page.view()
+    if let expected = script["end_state"] as? String {
+        let actual: String
+        switch view.state {
+        case .loading: actual = "loading"
+        case .paused: actual = "paused"
+        case .idle, .failed: actual = "ended"
+        }
+        precondition(actual == expected, "Add page state: \(actual)")
+    } else { precondition(effects.isEmpty) }
+    if script["replace_state_with_idle"] as? Bool == true { view.state = .idle }
+    return view
 }
 func queueItem(_ v: Object) -> FeedPageItem {
     FeedPageItem(feedGuid: text(v, "feed_guid"), trackGuid: text(v, "track_guid"), title: text(v, "title"), artist: v["artist"] as? String, imageUrl: v["image_url"] as? String, audioUrl: text(v, "audio_url"), durationSecs: (v["duration_secs"] as? NSNumber)?.int64Value)

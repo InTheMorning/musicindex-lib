@@ -422,7 +422,9 @@ is open for the operator ([api task 011](docs/tasks/api-task-011.md)). The case 
 model also reads the followed feeds with `Send` and `WakeAt` effects, with the saved catalog filter
 on the artist reads and no request for a `private:` key. `followed_feeds_by_follow` gives the GUIDs of each
 follow with a cached read ([api task 014](docs/tasks/api-task-014.md)). `library_add_items` and
-`library_add_tracks` make the Library add items from a `FeedPageView`. The case file is
+`library_add_tracks` make the Library add items from a `FeedPageView`. A release add needs a complete
+page, and `FeedPageView.can_add_release` tells when the page is complete
+([api task 017](docs/tasks/api-task-017.md)). The case file is
 `api/cases/library-read-add-cases.json` ([api task 012](docs/tasks/api-task-012.md)). The model
 also reads the publisher facts and the public curators and playlists. `LibraryListsView.public_rows`
 gives the public follow rows, and the Playlists list has a fourth sort. The followed, facts and

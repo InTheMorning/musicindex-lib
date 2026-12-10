@@ -268,7 +268,7 @@ fn library_add_cases() {
     use musicindex_api::library::{
         LibraryAddError, LibraryAddItems, LibraryAddTarget, library_add_items, library_add_tracks,
     };
-    use musicindex_api::{FeedPage, FeedPageEvent, FeedPageKind};
+    use musicindex_api::{FeedPage, FeedPageEvent, FeedPageKind, ListState};
     let file: Value =
         serde_json::from_str(include_str!("../cases/library-read-add-cases.json")).unwrap();
     for case in file["add_cases"].as_array().unwrap() {
@@ -304,8 +304,21 @@ fn library_add_cases() {
                         now_ms: 0,
                     });
                 }
-                assert!(effects.is_empty());
-                page.view()
+                let mut view = page.view();
+                if let Some(state) = script["end_state"].as_str() {
+                    let actual = match view.state {
+                        ListState::Loading => "loading",
+                        ListState::Paused { .. } => "paused",
+                        ListState::Idle | ListState::Failed { .. } => "ended",
+                    };
+                    assert_eq!(actual, state, "{}", case["name"]);
+                } else {
+                    assert!(effects.is_empty());
+                }
+                if script["replace_state_with_idle"] == true {
+                    view.state = ListState::Idle;
+                }
+                view
             })
             .collect();
         let target = &case["target"];

@@ -455,6 +455,7 @@ private fun feedTarget(value: SearchListRowTarget): JSONObject = when (value) {
 }
 private fun feedView(view: FeedPageView): JSONObject = obj(
     "kind" to view.kind?.name?.lowercase(), "state" to state(view.state), "can_play" to view.canPlay,
+    "can_add_release" to view.canAddRelease,
     "release" to view.release?.let { releaseJSON(it) },
     "header" to view.header?.let { h -> obj(
         "kind" to h.kind.name.lowercase(), "title" to h.title, "type_word" to h.typeWord, "image_url" to h.imageUrl,
