@@ -1,4 +1,5 @@
-use std::io::Cursor;
+use std::fs::File;
+use std::io::{self, Cursor, Read, Seek, SeekFrom};
 use std::path::Path;
 use std::time::Duration;
 
@@ -11,7 +12,7 @@ use lofty::tag::{ItemKey, ItemValue, Tag, TagType};
 use serde::Serialize;
 
 use crate::audio::convert_old_frames;
-use crate::id3v2::{TagProblems, read_id3v2};
+use crate::id3v2::{OVERSIZED_TAG, TagProblems, read_id3v2};
 
 pub const MUSICINDEX_VOCABULARY: &[MusicIndexFrame] = &[
     MusicIndexFrame::new("Publisher", "TXXX:V4V_PUBLISHER"),
@@ -154,13 +155,26 @@ pub(crate) fn measured_length(path: &Path) -> Option<Duration> {
 /// A file with no ID3v2 tag, or with a correct ID3v2.4 tag and no ID3v1 tag,
 /// goes to `lofty` without a change. A correct tag has no bad frame, no plain
 /// frame size and no frame of an older version. For each other file with an ID3v2 tag,
-/// `lofty` reads a copy in memory: an ID3v2.4 tag of the good frames, then
-/// the bytes after the old tag, with no ID3v1 tag.
+/// `lofty` reads an ID3v2.4 tag of the good frames, then the audio bytes,
+/// with no ID3v1 tag.
 fn read_tagged_file(path: &Path) -> Result<(TaggedFile, TagProblems)> {
     let read = read_id3v2(path)?;
     let context = || format!("read tags from {}", path.display());
     if read.problems.bad_tag.is_some() {
-        let mut tagged_file = lofty::read_from_path(path).with_context(context)?;
+        let mut tagged_file = if read.problems.bad_tag.as_deref() == Some(OVERSIZED_TAG) {
+            // `lofty` must not read the large tag, so it reads only the
+            // bytes after the tag.
+            let file = File::open(path).with_context(context)?;
+            let end = file.metadata().with_context(context)?.len();
+            let start = read.tag_len.min(end);
+            Probe::new(TagRegionReader::new(Vec::new(), file, start, end))
+                .guess_file_type()
+                .with_context(context)?
+                .read()
+                .with_context(context)?
+        } else {
+            lofty::read_from_path(path).with_context(context)?
+        };
         tagged_file.remove(TagType::Id3v2);
         tagged_file.remove(TagType::Id3v1);
         return Ok((tagged_file, read.problems));
@@ -178,23 +192,25 @@ fn read_tagged_file(path: &Path) -> Result<(TaggedFile, TagProblems)> {
         return Ok((tagged_file, read.problems));
     }
 
-    let bytes = std::fs::read(path).with_context(context)?;
-    let start = usize::try_from(read.tag_len)
-        .ok()
-        .filter(|start| *start <= bytes.len())
-        .with_context(context)?;
-    let end = if read.has_id3v1 && bytes.len() >= start + ID3V1_LEN {
-        bytes.len() - ID3V1_LEN
+    let file = File::open(path).with_context(context)?;
+    let len = file.metadata().with_context(context)?.len();
+    let start = read.tag_len;
+    anyhow::ensure!(
+        start <= len,
+        "the tag is past the end of {}",
+        path.display()
+    );
+    let end = if read.has_id3v1 && len - start >= ID3V1_LEN {
+        len - ID3V1_LEN
     } else {
-        bytes.len()
+        len
     };
-    let mut copy = Vec::with_capacity(bytes.len());
+    let mut tag_bytes = Vec::new();
     if tag.frames().next().is_some() {
-        tag.write_to(&mut copy, id3::Version::Id3v24)
+        tag.write_to(&mut tag_bytes, id3::Version::Id3v24)
             .with_context(context)?;
     }
-    copy.extend_from_slice(&bytes[start..end]);
-    let tagged_file = Probe::new(Cursor::new(copy))
+    let tagged_file = Probe::new(TagRegionReader::new(tag_bytes, file, start, end))
         .guess_file_type()
         .with_context(context)?
         .read()
@@ -203,7 +219,82 @@ fn read_tagged_file(path: &Path) -> Result<(TaggedFile, TagProblems)> {
 }
 
 /// The length in bytes of an ID3v1 tag at the end of a file.
-const ID3V1_LEN: usize = 128;
+const ID3V1_LEN: u64 = 128;
+
+/// A reader of the bytes of `tag`, then the bytes `start..end` of `file`.
+/// `lofty` reads a repaired tag and the audio through it, so the audio body
+/// stays in the file and is not copied into memory.
+struct TagRegionReader {
+    tag: Cursor<Vec<u8>>,
+    file: File,
+    start: u64,
+    end: u64,
+    position: u64,
+}
+
+impl TagRegionReader {
+    fn new(tag: Vec<u8>, file: File, start: u64, end: u64) -> Self {
+        Self {
+            tag: Cursor::new(tag),
+            file,
+            start,
+            end,
+            position: 0,
+        }
+    }
+
+    fn len(&self) -> u64 {
+        self.tag.get_ref().len() as u64 + self.end - self.start
+    }
+}
+
+impl Read for TagRegionReader {
+    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        let tag_len = self.tag.get_ref().len() as u64;
+        let mut count = 0;
+        if self.position < tag_len {
+            self.tag.set_position(self.position);
+            count = self.tag.read(buf)?;
+            self.position += count as u64;
+        }
+        if count == buf.len() {
+            return Ok(count);
+        }
+        let offset = self.position - tag_len;
+        let remaining = (self.end - self.start).saturating_sub(offset);
+        if remaining == 0 {
+            return Ok(count);
+        }
+        let result = (|| {
+            self.file.seek(SeekFrom::Start(self.start + offset))?;
+            let limit = usize::try_from(remaining)
+                .unwrap_or(usize::MAX)
+                .min(buf.len() - count);
+            self.file.read(&mut buf[count..count + limit])
+        })();
+        match result {
+            Ok(n) => {
+                self.position += n as u64;
+                Ok(count + n)
+            }
+            Err(_) if count > 0 => Ok(count),
+            Err(error) => Err(error),
+        }
+    }
+}
+
+impl Seek for TagRegionReader {
+    fn seek(&mut self, from: SeekFrom) -> io::Result<u64> {
+        let position = match from {
+            SeekFrom::Start(n) => i128::from(n),
+            SeekFrom::End(n) => i128::from(self.len()) + i128::from(n),
+            SeekFrom::Current(n) => i128::from(self.position) + i128::from(n),
+        };
+        self.position = u64::try_from(position)
+            .map_err(|_| io::Error::new(io::ErrorKind::InvalidInput, "invalid seek"))?;
+        Ok(self.position)
+    }
+}
 
 /// Selects the display picture: the front cover, else the first picture
 /// (ADR 0008 §The Embedded Image). The tags are examined in their order.
@@ -415,5 +506,35 @@ mod tests {
         assert_eq!(render_item_value("PRIV", &binary), "4 bytes");
         assert_eq!(render_item_value("UFID", &binary), "4 bytes");
         assert_eq!(render_item_value("APIC", &binary), "4 bytes");
+    }
+}
+
+#[cfg(test)]
+mod region_reader_tests {
+    use super::*;
+    use std::io::Write;
+
+    #[test]
+    fn seeks_across_tag_and_file_region_like_cursor() {
+        let mut file = tempfile::tempfile().unwrap();
+        file.write_all(b"--abcdef++").unwrap();
+        let mut reader = TagRegionReader::new(b"123".to_vec(), file, 2, 8);
+        let mut expected = Cursor::new(b"123abcdef".to_vec());
+        for seek in [
+            SeekFrom::Start(1),
+            SeekFrom::Current(3),
+            SeekFrom::End(-7),
+            SeekFrom::Current(-2),
+            SeekFrom::End(1),
+            SeekFrom::Start(0),
+        ] {
+            assert_eq!(reader.seek(seek).unwrap(), expected.seek(seek).unwrap());
+            let mut actual_bytes = [0; 4];
+            let mut expected_bytes = [0; 4];
+            let actual_len = reader.read(&mut actual_bytes).unwrap();
+            let expected_len = expected.read(&mut expected_bytes).unwrap();
+            assert_eq!(&actual_bytes[..actual_len], &expected_bytes[..expected_len]);
+        }
+        assert!(reader.seek(SeekFrom::End(-100)).is_err());
     }
 }

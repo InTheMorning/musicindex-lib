@@ -17,6 +17,12 @@ use crate::frames;
 /// The length of the ID3v2 tag header and of the ID3v2.4 footer.
 const HEADER_LEN: usize = 10;
 
+/// The largest tag body that the frame loop reads into memory. A larger tag
+/// is a bad tag, so a read shows no ID3v2 frame and a write refuses the file.
+const MAX_TAG_SIZE: usize = 64 * 1024 * 1024;
+/// The bad tag cause of a tag body that is larger than [`MAX_TAG_SIZE`].
+pub(crate) const OVERSIZED_TAG: &str = "the tag size exceeds 64 MiB";
+
 /// The length of an ID3v1 tag at the end of a file.
 const ID3V1_LEN: u64 = 128;
 
@@ -192,6 +198,13 @@ pub fn read_id3v2(path: &Path) -> Result<Id3v2Read> {
             return Ok(read);
         }
     };
+    if header.size > MAX_TAG_SIZE {
+        // The length lets a read skip the tag and read the audio after it.
+        read.version = Some(header.major);
+        read.tag_len = header.total_len();
+        read.problems.bad_tag = Some(OVERSIZED_TAG.to_owned());
+        return Ok(read);
+    }
     let mut body = vec![0u8; header.size];
     file.read_exact(&mut body)
         .with_context(|| format!("read the ID3 tag of {}", path.display()))?;

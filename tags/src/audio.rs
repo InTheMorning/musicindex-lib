@@ -1,5 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
+use std::io::{Read, Seek, SeekFrom, Write};
 use std::path::Path;
 
 use anyhow::{Context, Result, anyhow};
@@ -848,32 +849,49 @@ fn write_id3_tag_safely(
         .with_context(|| format!("encode ID3v2.4 tags for {}", path.display()))?;
     let target = fs::canonicalize(path)
         .with_context(|| format!("resolve the tag write target {}", path.display()))?;
-    let original = fs::read(&target).with_context(|| format!("read {}", target.display()))?;
-    let start = usize::try_from(old_tag_len)
-        .ok()
-        .filter(|start| *start <= original.len())
-        .with_context(|| format!("the old tag of {} is past its end", target.display()))?;
-    let end = if remove_id3v1 && original.len() - start >= ID3V1_LEN {
-        original.len() - ID3V1_LEN
+    let mut original =
+        fs::File::open(&target).with_context(|| format!("read {}", target.display()))?;
+    let len = original
+        .metadata()
+        .with_context(|| format!("read {}", target.display()))?
+        .len();
+    anyhow::ensure!(
+        old_tag_len <= len,
+        "the old tag of {} is past its end",
+        target.display()
+    );
+    let end = if remove_id3v1 && len - old_tag_len >= ID3V1_LEN as u64 {
+        len - ID3V1_LEN as u64
     } else {
-        original.len()
+        len
     };
-    bytes.extend_from_slice(&original[start..end]);
+    original
+        .seek(SeekFrom::Start(old_tag_len))
+        .with_context(|| format!("seek {}", target.display()))?;
     let permissions = fs::metadata(&target)
         .with_context(|| format!("read the mode of {}", target.display()))?
         .permissions();
 
     let staged = staged_tag_path(&target)?;
-    let written = fs::write(&staged, &bytes)
-        .with_context(|| format!("write {}", staged.display()))
-        .and_then(|()| {
-            fs::set_permissions(&staged, permissions)
-                .with_context(|| format!("set the mode of {}", staged.display()))
-        })
-        .and_then(|()| {
-            fs::rename(&staged, &target)
-                .with_context(|| format!("replace {} with {}", target.display(), staged.display()))
-        });
+    let written = (|| -> Result<()> {
+        let mut output = fs::File::create(&staged)?;
+        output.write_all(&bytes)?;
+        let copied = std::io::copy(&mut original.take(end - old_tag_len), &mut output)?;
+        anyhow::ensure!(
+            copied == end - old_tag_len,
+            "the original file became shorter"
+        );
+        Ok(())
+    })()
+    .with_context(|| format!("write {}", staged.display()))
+    .and_then(|()| {
+        fs::set_permissions(&staged, permissions)
+            .with_context(|| format!("set the mode of {}", staged.display()))
+    })
+    .and_then(|()| {
+        fs::rename(&staged, &target)
+            .with_context(|| format!("replace {} with {}", target.display(), staged.display()))
+    });
     if written.is_err() {
         let _ = fs::remove_file(&staged);
     }
@@ -3116,6 +3134,32 @@ mod tests {
                 Some(expected)
             );
             assert_eq!(changes.removed, removed, "{day_month} {time}");
+        }
+    }
+}
+
+#[cfg(test)]
+mod streamed_write_tests {
+    use super::*;
+
+    #[test]
+    fn staged_write_matches_concatenated_bytes() {
+        for has_v1 in [false, true] {
+            let dir = tempfile::tempdir().unwrap();
+            let path = dir.path().join("audio.mp3");
+            let mut original = b"old tag and audio".to_vec();
+            if has_v1 {
+                original.extend_from_slice(&[42; 128]);
+            }
+            fs::write(&path, &original).unwrap();
+            let mut tag = Tag::new();
+            tag.set_title("Title");
+            let mut expected = Vec::new();
+            tag.write_to(&mut expected, Version::Id3v24).unwrap();
+            let end = original.len() - if has_v1 { 128 } else { 0 };
+            expected.extend_from_slice(&original[3..end]);
+            write_id3_tag_safely(&path, &tag, 3, has_v1).unwrap();
+            assert_eq!(fs::read(&path).unwrap(), expected);
         }
     }
 }

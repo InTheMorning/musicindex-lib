@@ -853,3 +853,45 @@ fn a_tlen_that_is_not_a_whole_number_gets_the_measured_length() -> Result<()> {
     );
     Ok(())
 }
+
+#[test]
+fn oversized_tag_is_bad_and_audio_remains_readable() -> Result<()> {
+    use std::io::{Seek, SeekFrom, Write};
+    let dir = TempDir::new()?;
+    let path = dir.path().join("oversized.mp3");
+    let size = 64 * 1024 * 1024 + 1;
+    let mut file = std::fs::File::create(&path)?;
+    file.write_all(&[b'I', b'D', b'3', 4, 0, 0])?;
+    file.write_all(&syncsafe(size))?;
+    file.seek(SeekFrom::Start(10 + size as u64))?;
+    file.write_all(&audio())?;
+    drop(file);
+    let read = read_id3v2(&path)?;
+    assert!(read.problems.bad_tag.is_some());
+    assert_eq!(read.tag.frames().count(), 0);
+    let (display, problems) = read_tags_checked(&path)?;
+    assert!(problems.bad_tag.is_some());
+    assert!(display.tags.is_empty());
+    assert!(display.musicindex.is_empty());
+    assert!(display.duration.is_some());
+    Ok(())
+}
+
+#[test]
+fn repaired_read_matches_concatenated_tag_and_audio() -> Result<()> {
+    let dir = TempDir::new()?;
+    let body = frame23("TIT2", &latin1("A title"));
+    let path = mp3(&dir, "old.mp3", &tag(3, 0, &body), true);
+    let expected_path = dir.path().join("expected.mp3");
+    let mut new_tag = Tag::new();
+    new_tag.set_title("A title");
+    let mut expected = Vec::new();
+    new_tag.write_to(&mut expected, Version::Id3v24)?;
+    expected.extend(audio());
+    std::fs::write(&expected_path, expected)?;
+    assert_eq!(
+        read_tags_checked(&path)?.0,
+        read_tags_checked(&expected_path)?.0
+    );
+    Ok(())
+}
