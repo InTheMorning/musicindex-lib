@@ -75,7 +75,9 @@ the node has the capability `track_batch`. Without the capability, the requests 
 11. A different status, no connection, or a body that is not readable: the page state is `Failed` with
     `UNAVAILABLE_TEXT`. The rows with no answer stay pending. The loaded rows stay.
     `FeedPageEvent::Open` for the same page sends the same group again.
-12. A failed single request keeps its behavior: the "not indexed" row, and then the next track.
+12. A single request with status 404 gives a row without a track, and then the next track follows. Each other
+    failure, with the exception of 429, follows the rule of item 11 for that track. [Api task 018](api-task-018.md)
+    changed this item. Before that task, each failure gave a row without a track.
 
 ## Acceptance Criteria
 

@@ -128,7 +128,7 @@ They use `library_track` and `FeedPageRelease`.
 No new base component was needed.
 
 A failed page gives `UnplayableRelease`, and the binding keeps the supplied page state.
-A failed track read after a 200 feed response gives `UnresolvedTrack`.
+A track read with status 404 after a 200 feed response gives `UnresolvedTrack`.
 Removed follows lose their finished state and their open requests.
 A follow added again during the read must complete a new read.
 A restart during a 429 pause gives `WakeAt` for the pause end.
@@ -194,8 +194,8 @@ The corrections below are implemented. The Swift files are the source of truth f
 
 1. A failed page gives `unplayableRelease`. `library_add_items` and `library_add_tracks` give `UnplayableRelease`
    when the `FeedPageView` has the state `Failed`, for each target kind and each queue item. This is the rule of
-   Swift `ListRunner.resolved` in `SearchListRunner.swift`. A page that has a release and a failed track request
-   still gives `UnresolvedTrack` for a track target (`LibraryAddTargetTests.testFailedReadsThrow`). The binding in
+   Swift `ListRunner.resolved` in `SearchListRunner.swift`. A page with a failed track request also has the
+   state `Failed` ([api task 018](api-task-018.md)). A track with status 404 gives `UnresolvedTrack`. The binding in
    `ffi/src/library.rs` must keep the state of the supplied page view. It must not change the state to `Idle`.
 2. Removed follows during a read. When a follow leaves the list during a read, remove it from the finished follows
    of the read. If the open request is for that follow, stop that request: the model ignores its response and sends

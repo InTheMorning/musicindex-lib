@@ -9849,7 +9849,7 @@
           ]
         }
       ],
-      "error": "unresolved_track"
+      "error": "unplayable_release"
     },
     {
       "name": "Track target uses release data with invalid artwork",
@@ -11131,6 +11131,140 @@
           }
         ]
       }
+    },
+    {
+      "name": "Track rejects a track that is not indexed",
+      "target": {
+        "type": "track",
+        "feed_guid": "r",
+        "track_guid": "t"
+      },
+      "pages": [
+        {
+          "feed_guid": "r",
+          "track_guid": "t",
+          "responses": [
+            {
+              "body": {
+                "data": {
+                  "feed_guid": "r",
+                  "feed_url": "https://example.org/rss",
+                  "title": "Release",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "updated_at": 0,
+                  "explicit": false,
+                  "release_artist": "Artist",
+                  "release_kind": "ep",
+                  "release_date": 123,
+                  "image_url": "https://example.org/art.jpg",
+                  "tracks": [
+                    {
+                      "track_guid": "t",
+                      "title": "Track"
+                    }
+                  ]
+                },
+                "pagination": {
+                  "has_more": false,
+                  "cursor": null
+                },
+                "meta": {
+                  "api_version": "v1",
+                  "node_pubkey": "test"
+                }
+              },
+              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+            },
+            {
+              "body": {},
+              "url": "https://node.example/v1/feeds/r/tracks/t",
+              "status": 404
+            }
+          ]
+        }
+      ],
+      "error": "unresolved_track"
+    },
+    {
+      "name": "Release feed rejects a page with a failed track request",
+      "target": {
+        "type": "release_feed",
+        "feed_guid": "r"
+      },
+      "pages": [
+        {
+          "feed_guid": "r",
+          "responses": [
+            {
+              "body": {
+                "data": {
+                  "feed_guid": "r",
+                  "feed_url": "https://example.org/rss",
+                  "title": "Release",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "updated_at": 0,
+                  "explicit": false,
+                  "release_artist": "Artist",
+                  "release_kind": "ep",
+                  "release_date": 123,
+                  "image_url": "https://example.org/art.jpg",
+                  "tracks": [
+                    {
+                      "track_guid": "t",
+                      "title": "Track"
+                    },
+                    {
+                      "track_guid": "u",
+                      "title": "Second"
+                    }
+                  ]
+                },
+                "pagination": {
+                  "has_more": false,
+                  "cursor": null
+                },
+                "meta": {
+                  "api_version": "v1",
+                  "node_pubkey": "test"
+                }
+              },
+              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+            },
+            {
+              "body": {
+                "data": {
+                  "feed_guid": "r",
+                  "track_guid": "t",
+                  "title": "Track",
+                  "feed_title": "Release",
+                  "created_at": 0,
+                  "updated_at": 0,
+                  "explicit": false,
+                  "enclosure_url": "https://example.org/t.mp3",
+                  "duration_secs": 42
+                },
+                "pagination": {
+                  "has_more": false,
+                  "cursor": null
+                },
+                "meta": {
+                  "api_version": "v1",
+                  "node_pubkey": "test"
+                }
+              },
+              "url": "https://node.example/v1/feeds/r/tracks/t"
+            },
+            {
+              "body": {},
+              "url": "https://node.example/v1/feeds/r/tracks/u",
+              "status": 503
+            }
+          ]
+        }
+      ],
+      "error": "unplayable_release"
     }
   ]
 }

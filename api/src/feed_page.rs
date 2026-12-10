@@ -465,16 +465,15 @@ impl OpenPage {
                 self.group_response(requests, response, effects);
                 return;
             }
-            let track = requests
-                .response::<TrackDetailPage>(
-                    &mut self.track_page,
-                    response,
-                    UNAVAILABLE_TEXT,
-                    effects,
-                )
-                .and_then(|tracks| tracks.into_iter().next());
-            if !matches!(requests.state(&self.track_page), ListState::Paused { .. }) {
-                self.finish_track(track);
+            if response.status == 404 {
+                self.finish_track(None);
+            } else if let Some(tracks) = requests.response::<TrackDetailPage>(
+                &mut self.track_page,
+                response,
+                UNAVAILABLE_TEXT,
+                effects,
+            ) {
+                self.finish_track(tracks.into_iter().next());
             }
             return;
         }
@@ -812,10 +811,8 @@ impl FeedPage {
                 else {
                     return effects;
                 };
-                if open.feed_done() && open.group.is_some() {
+                if open.feed_done() {
                     open.track_page.fail(UNAVAILABLE_TEXT);
-                } else if open.feed_done() {
-                    open.finish_track(None);
                 } else {
                     open.feed_page.fail(UNAVAILABLE_TEXT);
                 }

@@ -54,9 +54,9 @@ There is no `Filter` event. The saved filter of ADR 0128 applies to the catalog 
    - The URL is `GET {base}/v1/feeds/{feed_guid}/tracks/{track_guid}`, each GUID encoded as one path segment.
    - The model sends one request for each different pair of feed GUID and track GUID.
 4. A track answer with the status 200 and a valid body resolves the track. A track answer with the status 429
-   pauses all requests, as in the other lists, and the same track is sent again after the pause. Each other status,
-   a body that is not valid, and `NetworkFailed` make the track not resolved (Rainbrook ADR 0037 item 3). The
-   model then sends the next track.
+   pauses all requests, as in the other lists, and the same track is sent again after the pause. The status 404
+   makes the track not resolved (Rainbrook ADR 0037 item 3), and the model then sends the next track. Each other
+   failure stops the page with the state `Failed` ([api task 018](api-task-018.md)).
 5. A feed answer with the status 429 pauses, as in the other lists. Each other failure of a feed request gives the
    state `Failed` with `UNAVAILABLE_TEXT`. An `Open` with the same kind and GUID sends the failed request again.
 
@@ -95,7 +95,7 @@ it is not a fallback, else `None`), `image_url` (the row image URL), `audio_url`
 `FeedPageView`:
 
 - `kind: Option<FeedPageKind>` and `state: ListState`. The state is `Loading` while a feed request or a track request
-  is open or waits, `Paused` in a 429 pause, `Failed` after a feed failure, else `Idle`.
+  is open or waits, `Paused` in a 429 pause, `Failed` after a feed or track failure, else `Idle`.
 - `header: Option<FeedPageHeader>`, after the first feed answer.
 - `rows: Vec<FeedPageRow>`.
 - `can_play: bool`: true when one row or more has an item (Rainbrook ADR 0037 §The pages item 2).

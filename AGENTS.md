@@ -395,8 +395,10 @@ network call, no clock and no timer (musicindex ADR 0121 R-IO-1). The case file 
 `FeedPage` holds one release page or one public playlist page (musicindex ADR 0125 R-VIEW-4). It reads
 the feed and all its pages, then each track that the feed names. `FeedPageEvent::NodeOptions` gives the node
 options. With `track_batch`, one POST request reads a maximum of 100 tracks (stophammer ADR 0127). Without it,
-one request reads one track. An `Open` for the same page sends a failed group again
-([api task 016](docs/tasks/api-task-016.md)). `ListEffect::Send` has a `body` only for a POST request. Its view gives
+one request reads one track. Status 404 gives a row without a track, and status 429 gives a pause. Each other failure
+gives the state `Failed`, and the rows with no answer stay pending. An `Open` for the same page sends the failed
+request again ([api task 016](docs/tasks/api-task-016.md) and [api task 018](docs/tasks/api-task-018.md)).
+`ListEffect::Send` has a `body` only for a POST request. Its view gives
 the rows with their playable items, the header, `can_play` and, for a release, the release record that
 the Library saves. `library_track` gives a Library track from a playable item and the release record
 (Rainbrook ADR 0044 item 45). An `Open` with a track GUID reads the feed pages and then only that
