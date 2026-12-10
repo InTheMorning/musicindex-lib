@@ -208,6 +208,14 @@ Each remote split gets the `ResolvedItem.image_url` of its song, or `None` when 
 cannot read the song feed (musicindex ADR 0099 R-IMAGE-4).
 `download_enclosure` writes one enclosure through a temporary file and gives the SHA-256
 hash.
+The feed read and the download refuse each address that is not public, at each redirect hop
+(musicindex ADR 0136 R-PUBLIC-1). The clients use `check_url_without_dns` of
+`musicindex-fetch-guard` at each hop and a DNS resolver that refuses an answer with a
+nonpublic address. They use no proxy. `ReaderConfig.internal_addresses` and
+`EnclosureConfig.internal_addresses` permit internal addresses. Only tests and local tools
+set them. A decoded feed body stops at `ReaderConfig.max_feed_bytes` (default 32 MiB), and
+an enclosure stops at `EnclosureConfig.max_bytes` (default 1 GiB) (musicindex ADR 0136
+R-SIZE-1). A refusal gives `Blocked`, and a body over the limit gives `TooLarge`.
 
 `musicindex-tags` has no dependency on `stophammer-parser` (musicindex ADR 0092 R-STATION-2
 item 2).

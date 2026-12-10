@@ -142,6 +142,23 @@ fn is_public_ipv6(v6: Ipv6Addr) -> bool {
     !(ula || link_local || multicast || documentation)
 }
 
+/// Examines a URL without a DNS lookup
+///
+/// The scheme must be `http` or `https`. The URL must have a host and no credentials.
+/// A literal address must be public. A host name also needs a DNS address check.
+///
+/// # Errors
+///
+/// Gives the [`GuardError`] of the first check that fails.
+pub fn check_url_without_dns(url: &Url) -> Result<(), GuardError> {
+    if let Target::Ip(_, addr) = target_of(url)?
+        && !is_public_ip(addr.ip())
+    {
+        return Err(GuardError::Address(addr.ip()));
+    }
+    Ok(())
+}
+
 /// Examines `url` and gives the addresses of its host.
 ///
 /// The scheme must be `http` or `https`. The URL must have no user name and no
@@ -152,6 +169,7 @@ fn is_public_ipv6(v6: Ipv6Addr) -> bool {
 ///
 /// The [`GuardError`] of the first check that fails.
 pub fn check_url(url: &Url) -> Result<CheckedHost, GuardError> {
+    check_url_without_dns(url)?;
     match target_of(url)? {
         Target::Ip(host, addr) => checked(host, vec![addr], AddressRule::Public),
         Target::Domain(host, port) => {

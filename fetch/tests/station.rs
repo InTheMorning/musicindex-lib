@@ -14,12 +14,32 @@ use std::thread;
 use std::time::Duration;
 
 use musicindex_fetch::{
-    DownloadError, FeedDocument, FeedError, FeedReader, MAX_IMAGE_URL_CHARS, Progress,
-    ReaderConfig, RemoteItemRef, ResolveError, download_enclosure, download_enclosure_observed,
-    enclosure_client, image_url, song_list, track_mp3_url,
+    Download, DownloadError, EnclosureConfig, FeedDocument, FeedError, FeedReader, FetchDocument,
+    HttpFetch, MAX_IMAGE_URL_CHARS, Progress, ReaderConfig, RemoteItemRef, ResolveError,
+    download_enclosure_observed, download_enclosure_with, enclosure_client_with, image_url,
+    song_list, track_mp3_url,
 };
 use musicindex_tags::SplitTarget;
 use serde_json::json;
+
+fn internal_config() -> EnclosureConfig {
+    EnclosureConfig {
+        internal_addresses: true,
+        ..EnclosureConfig::new("test")
+    }
+}
+
+fn internal_download(
+    url: &str,
+    path: &std::path::Path,
+    user_agent: &str,
+) -> Result<Download, DownloadError> {
+    let client = enclosure_client_with(&EnclosureConfig {
+        internal_addresses: true,
+        ..EnclosureConfig::new(user_agent)
+    })?;
+    download_enclosure_with(&client, url, path)
+}
 
 /// One answer of the test server.
 #[derive(Clone)]
@@ -121,6 +141,7 @@ impl Server {
 
     fn reader(&self) -> FeedReader {
         FeedReader::new(ReaderConfig {
+            internal_addresses: true,
             min_interval: Duration::ZERO,
             musicindex_base_url: self.base.clone(),
             ..ReaderConfig::default()
@@ -424,7 +445,7 @@ fn a_failed_download_leaves_no_file() {
     let server = Server::start(HashMap::new());
     let folder = tempfile::TempDir::new().expect("temporary folder");
     let path = folder.path().join("songs/missing.mp3");
-    let result = download_enclosure(&server.url("/audio/missing.mp3"), &path, "test");
+    let result = internal_download(&server.url("/audio/missing.mp3"), &path, "test");
     assert!(matches!(
         result,
         Err(DownloadError::Status { status: 404, .. })
@@ -453,7 +474,7 @@ fn a_cut_download_leaves_no_new_file() {
     let folder = tempfile::TempDir::new().expect("temporary folder");
     let path = folder.path().join("cut.mp3");
     std::fs::write(&path, b"old file").expect("write the old file");
-    let result = download_enclosure(&server.url("/audio/cut.mp3"), &path, "test");
+    let result = internal_download(&server.url("/audio/cut.mp3"), &path, "test");
     assert!(result.is_err(), "the cut body gave {result:?}");
     assert_eq!(
         std::fs::read(&path).expect("read the old file"),
@@ -478,8 +499,7 @@ fn a_good_download_gives_the_sha256_hash() {
     let server = Server::start(HashMap::from([("/audio/a.mp3", ok(audio.clone()))]));
     let folder = tempfile::TempDir::new().expect("temporary folder");
     let path = folder.path().join("a.mp3");
-    let download =
-        download_enclosure(&server.url("/audio/a.mp3"), &path, "test").expect("download");
+    let download = internal_download(&server.url("/audio/a.mp3"), &path, "test").expect("download");
     // The SHA-256 hash of the bytes, from `sha256sum`.
     let expected = "9c78bdd8559354187b2450347cc6f39f5b43ca6cf284c29449ed7ad2f4b9f32d";
     assert_eq!(
@@ -497,7 +517,7 @@ fn long_audio() -> Vec<u8> {
 
 /// Downloads `url` with an observer that continues, and gives each progress.
 fn observed_progress(url: &str, path: &std::path::Path) -> Vec<Progress> {
-    let client = enclosure_client("test").expect("make the client");
+    let client = enclosure_client_with(&internal_config()).expect("make the client");
     let mut seen = Vec::new();
     download_enclosure_observed(&client, url, path, &mut |progress| {
         seen.push(progress);
@@ -569,7 +589,7 @@ fn assert_stop_keeps_the_old_file(stop_at: usize) -> usize {
     let folder = tempfile::TempDir::new().expect("temporary folder");
     let path = folder.path().join("long.mp3");
     std::fs::write(&path, b"old file").expect("write the old file");
-    let client = enclosure_client("test").expect("make the client");
+    let client = enclosure_client_with(&internal_config()).expect("make the client");
     let mut calls = 0;
     let result =
         download_enclosure_observed(&client, &server.url("/audio/long.mp3"), &path, &mut |_| {
@@ -959,7 +979,7 @@ fn a_download_keeps_the_bytes_of_the_answer() {
     let folder = tempfile::TempDir::new().expect("temporary folder");
     let path = folder.path().join("gzip.mp3");
     let download =
-        download_enclosure(&server.url("/audio/gzip.mp3"), &path, "test").expect("download");
+        internal_download(&server.url("/audio/gzip.mp3"), &path, "test").expect("download");
     assert_eq!(std::fs::read(&path).expect("read the file"), body);
     assert_eq!(download.bytes, body.len() as u64);
 }
@@ -980,7 +1000,7 @@ fn a_download_follows_a_location_with_a_space() {
     });
     let folder = tempfile::TempDir::new().expect("temporary folder");
     let path = folder.path().join("song.mp3");
-    let download = download_enclosure(&server.url("/audio/old.mp3"), &path, "test")
+    let download = internal_download(&server.url("/audio/old.mp3"), &path, "test")
         .expect("musicindex ADR 0092 R-STATION-1 item 4: follow the redirect");
     assert_eq!(std::fs::read(&path).expect("read the file"), audio);
     assert_eq!(download.bytes, audio.len() as u64);
@@ -1290,5 +1310,202 @@ fn a_resolved_item_gives_its_image_url() {
             .as_deref(),
         Some("https://example.com/m.jpg"),
         "musicindex ADR 0096 R-IMAGE-1"
+    );
+}
+
+#[test]
+fn default_clients_refuse_loopback_before_a_request() {
+    let server = Server::start(HashMap::from([("/body", ok("body"))]));
+    let folder = tempfile::tempdir().unwrap();
+    let path = folder.path().join("body");
+    let url = server.url("/body");
+    let mut fetch = HttpFetch::new(&ReaderConfig::default()).unwrap();
+    assert!(
+        matches!(fetch.fetch(&url), Err(FeedError::Blocked { url: refused, reason })
+        if refused == url && reason.contains("127.0.0.1")),
+        "ADR 0136 R-PUBLIC-1: default clients refuse loopback before a request"
+    );
+    assert!(
+        matches!(musicindex_fetch::download_enclosure(&url, &path, "test"),
+        Err(DownloadError::Blocked { url: refused, reason })
+        if refused == url && reason.contains("127.0.0.1")),
+        "ADR 0136 R-PUBLIC-1: default clients refuse loopback before a request"
+    );
+    assert_eq!(
+        server.count("/body"),
+        0,
+        "ADR 0136 R-PUBLIC-1: default clients refuse loopback before a request"
+    );
+    assert!(
+        !path.exists(),
+        "ADR 0136 R-PUBLIC-1: default clients refuse loopback before a request"
+    );
+}
+
+#[test]
+fn default_clients_refuse_localhost_through_dns() {
+    let server = Server::start(HashMap::from([("/body", ok("body"))]));
+    let url = server.url("/body").replace("127.0.0.1", "localhost");
+    let folder = tempfile::tempdir().unwrap();
+    let mut fetch = HttpFetch::new(&ReaderConfig::default()).unwrap();
+    assert!(
+        matches!(fetch.fetch(&url), Err(FeedError::Blocked { .. })),
+        "ADR 0136 R-PUBLIC-1: default clients refuse localhost through dns"
+    );
+    assert!(
+        matches!(
+            musicindex_fetch::download_enclosure(&url, &folder.path().join("body"), "test"),
+            Err(DownloadError::Blocked { .. })
+        ),
+        "ADR 0136 R-PUBLIC-1: default clients refuse localhost through dns"
+    );
+    assert_eq!(
+        server.count("/body"),
+        0,
+        "ADR 0136 R-PUBLIC-1: default clients refuse localhost through dns"
+    );
+}
+
+#[test]
+fn internal_clients_follow_a_redirect_to_another_server() {
+    let target = Server::start(HashMap::from([("/body", ok("body"))]));
+    let source = Server::start(HashMap::from([(
+        "/redirect",
+        redirect(target.url("/body")),
+    )]));
+    let mut fetch = HttpFetch::new(&ReaderConfig {
+        internal_addresses: true,
+        ..ReaderConfig::default()
+    })
+    .unwrap();
+    assert_eq!(
+        fetch.fetch(&source.url("/redirect")).unwrap(),
+        b"body",
+        "ADR 0136 R-PUBLIC-1: internal clients follow a redirect to another server"
+    );
+    let folder = tempfile::tempdir().unwrap();
+    internal_download(
+        &source.url("/redirect"),
+        &folder.path().join("body"),
+        "test",
+    )
+    .unwrap();
+    assert_eq!(
+        std::fs::read(folder.path().join("body")).unwrap(),
+        b"body",
+        "ADR 0136 R-PUBLIC-1: internal clients follow a redirect to another server"
+    );
+    assert_eq!(
+        target.count("/body"),
+        2,
+        "ADR 0136 R-PUBLIC-1: internal clients follow a redirect to another server"
+    );
+}
+
+#[test]
+fn feed_limit_applies_to_decoded_bytes_and_accepts_the_exact_limit() {
+    let gzip = gzip_bytes(&"a".repeat(1025));
+    assert!(
+        gzip.len() < 1024,
+        "ADR 0136 R-SIZE-1: feed limit applies to decoded bytes and accepts the exact limit"
+    );
+    let server = Server::start(HashMap::from([
+        ("/exact", ok(vec![b'a'; 1024])),
+        ("/large", ok(vec![b'a'; 1025])),
+        ("/gzip", compressed(gzip, "gzip")),
+    ]));
+    let mut fetch = HttpFetch::new(&ReaderConfig {
+        internal_addresses: true,
+        max_feed_bytes: 1024,
+        ..ReaderConfig::default()
+    })
+    .unwrap();
+    assert_eq!(
+        fetch.fetch(&server.url("/exact")).unwrap().len(),
+        1024,
+        "ADR 0136 R-SIZE-1: feed limit applies to decoded bytes and accepts the exact limit"
+    );
+    for path in ["/large", "/gzip"] {
+        let url = server.url(path);
+        assert!(
+            matches!(fetch.fetch(&url), Err(FeedError::TooLarge { url: refused, max_bytes: 1024 }) if refused == url),
+            "ADR 0136 R-SIZE-1: feed limit applies to decoded bytes and accepts the exact limit"
+        );
+    }
+}
+
+#[test]
+fn enclosure_limit_removes_temporary_files_and_keeps_an_existing_file() {
+    for send_length in [false, true] {
+        let server = Server::start(HashMap::from([(
+            "/large",
+            Answer {
+                send_length,
+                ..ok(vec![b'a'; 1025])
+            },
+        )]));
+        let client = enclosure_client_with(&EnclosureConfig {
+            max_bytes: 1024,
+            ..internal_config()
+        })
+        .unwrap();
+        for existing in [false, true] {
+            let folder = tempfile::tempdir().unwrap();
+            let path = folder.path().join("body");
+            if existing {
+                std::fs::write(&path, b"old file").unwrap();
+            }
+            let url = server.url("/large");
+            let mut reports = 0;
+            let result = download_enclosure_observed(&client, &url, &path, &mut |_| {
+                reports += 1;
+                ControlFlow::Continue(())
+            });
+            assert!(
+                matches!(result, Err(DownloadError::TooLarge { url: refused, max_bytes: 1024 }) if refused == url),
+                "ADR 0136 R-SIZE-1: enclosure limit removes temporary files and keeps an existing file"
+            );
+            if send_length {
+                assert_eq!(
+                    reports, 0,
+                    "ADR 0136 R-SIZE-1: enclosure limit removes temporary files and keeps an existing file"
+                );
+            }
+            if existing {
+                assert_eq!(
+                    std::fs::read(&path).unwrap(),
+                    b"old file",
+                    "ADR 0136 R-SIZE-1: enclosure limit removes temporary files and keeps an existing file"
+                );
+            } else {
+                assert!(
+                    !path.exists(),
+                    "ADR 0136 R-SIZE-1: enclosure limit removes temporary files and keeps an existing file"
+                );
+            }
+            assert_eq!(
+                std::fs::read_dir(folder.path()).unwrap().count(),
+                usize::from(existing),
+                "ADR 0136 R-SIZE-1: enclosure limit removes temporary files and keeps an existing file"
+            );
+        }
+    }
+}
+
+#[test]
+fn enclosure_limit_accepts_the_exact_limit() {
+    let server = Server::start(HashMap::from([("/exact", ok(vec![b'a'; 1024]))]));
+    let client = enclosure_client_with(&EnclosureConfig {
+        max_bytes: 1024,
+        ..internal_config()
+    })
+    .unwrap();
+    let folder = tempfile::tempdir().unwrap();
+    let download =
+        download_enclosure_with(&client, &server.url("/exact"), &folder.path().join("body"))
+            .unwrap();
+    assert_eq!(
+        download.bytes, 1024,
+        "ADR 0136 R-SIZE-1: enclosure limit accepts the exact limit"
     );
 }

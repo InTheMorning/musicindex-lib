@@ -1775,6 +1775,7 @@ dependencies = [
  "chrono",
  "flate2",
  "musicindex-feed",
+ "musicindex-fetch-guard",
  "musicindex-tags",
  "musicindex-value",
  "reqwest",
@@ -1782,6 +1783,7 @@ dependencies = [
  "sha2",
  "stophammer-parser",
  "tempfile",
+ "tokio",
 ]
 
 [[package]]

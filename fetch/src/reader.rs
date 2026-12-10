@@ -2,6 +2,7 @@
 
 use std::collections::{BTreeSet, HashMap};
 use std::fmt;
+use std::io::Read;
 use std::sync::Arc;
 use std::thread;
 use std::time::{Duration, Instant};
@@ -17,6 +18,9 @@ pub const RSS_HOST_INTERVAL: Duration = Duration::from_secs(2);
 /// The base URL of the MusicIndex API.
 pub const DEFAULT_MUSICINDEX_BASE_URL: &str = "https://api.musicindex.org";
 
+/// The default decoded feed body limit: 32 MiB.
+pub const DEFAULT_MAX_FEED_BYTES: u64 = 32 * 1024 * 1024;
+
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 const OPERATION_TIMEOUT: Duration = Duration::from_secs(30);
 
@@ -29,11 +33,17 @@ pub struct ReaderConfig {
     pub musicindex_base_url: String,
     /// The `User-Agent` of each request of [`HttpFetch`].
     pub user_agent: String,
+    /// Permits internal addresses at each hop. The default is `false`.
+    pub internal_addresses: bool,
+    /// The decoded body limit in bytes. The default is [`DEFAULT_MAX_FEED_BYTES`].
+    pub max_feed_bytes: u64,
 }
 
 impl Default for ReaderConfig {
     fn default() -> Self {
         Self {
+            internal_addresses: false,
+            max_feed_bytes: DEFAULT_MAX_FEED_BYTES,
             min_interval: RSS_HOST_INTERVAL,
             musicindex_base_url: DEFAULT_MUSICINDEX_BASE_URL.to_owned(),
             user_agent: concat!("musicindex-fetch/", env!("CARGO_PKG_VERSION")).to_owned(),
@@ -62,7 +72,22 @@ impl std::error::Error for HostThrottled {}
 /// The error of one feed read or of one MusicIndex lookup. The reader keeps
 /// the error of each URL, so the type is `Clone`.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum FeedError {
+    /// The address guard refused the URL or a redirect.
+    Blocked {
+        /// The requested URL.
+        url: String,
+        /// The cause text of the shared address guard.
+        reason: String,
+    },
+    /// The decoded body is larger than the configured limit.
+    TooLarge {
+        /// The requested URL.
+        url: String,
+        /// The decoded body limit in bytes.
+        max_bytes: u64,
+    },
     /// The URL is not an HTTP or HTTPS URL with a host.
     BadUrl {
         /// The URL.
@@ -109,6 +134,10 @@ pub enum FeedError {
 impl fmt::Display for FeedError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            Self::Blocked { url, reason } => write!(f, "GET {url}: {reason}"),
+            Self::TooLarge { url, max_bytes } => {
+                write!(f, "{url} exceeds the limit of {max_bytes} bytes")
+            }
             Self::BadUrl { url } => write!(f, "{url} is not an HTTP or HTTPS URL"),
             Self::Throttled(throttled) => throttled.fmt(f),
             Self::HostStopped { url, host } => write!(
@@ -178,9 +207,14 @@ where
 }
 
 /// The HTTP implementation of [`FetchDocument`], with `reqwest`.
+///
+/// Each hop requires public addresses unless the configuration permits internal addresses.
+/// The decoded body limit is [`ReaderConfig::max_feed_bytes`].
 #[derive(Clone, Debug)]
 pub struct HttpFetch {
     client: Client,
+    internal_addresses: bool,
+    max_feed_bytes: u64,
 }
 
 impl HttpFetch {
@@ -189,26 +223,50 @@ impl HttpFetch {
     /// that the server compresses with Brotli, deflate or gzip. Some servers
     /// compress a feed also when the request has no `Accept-Encoding`.
     ///
+    /// Each hop requires public addresses unless `internal_addresses` is true.
+    /// The decoded body limit is `max_feed_bytes`.
+    ///
     /// # Errors
     ///
     /// Gives an error when `reqwest` cannot make the client.
     pub fn new(config: &ReaderConfig) -> Result<Self, reqwest::Error> {
-        let client = Client::builder()
+        let client = crate::client::client_builder(config.internal_addresses)
             .user_agent(config.user_agent.clone())
             .connect_timeout(CONNECT_TIMEOUT)
             .timeout(OPERATION_TIMEOUT)
             .build()?;
-        Ok(Self { client })
+        Ok(Self {
+            client,
+            internal_addresses: config.internal_addresses,
+            max_feed_bytes: config.max_feed_bytes,
+        })
     }
 }
 
 impl FetchDocument for HttpFetch {
     fn fetch(&mut self, url: &str) -> Result<Vec<u8>, FeedError> {
-        let transport = |error: reqwest::Error| FeedError::Transport {
+        let parsed = reqwest::Url::parse(url).map_err(|_| FeedError::BadUrl {
             url: url.to_owned(),
-            message: error.to_string(),
-        };
-        let response = self.client.get(url).send().map_err(transport)?;
+        })?;
+        crate::client::check_url(&parsed, self.internal_addresses).map_err(|reason| {
+            FeedError::Blocked {
+                url: url.to_owned(),
+                reason: reason.to_string(),
+            }
+        })?;
+        let response = self.client.get(parsed).send().map_err(|error| {
+            if let Some(reason) = crate::client::blocked_reason(&error) {
+                FeedError::Blocked {
+                    url: url.to_owned(),
+                    reason,
+                }
+            } else {
+                FeedError::Transport {
+                    url: url.to_owned(),
+                    message: error.to_string(),
+                }
+            }
+        })?;
         let status = response.status();
         if status == StatusCode::TOO_MANY_REQUESTS {
             let retry_after = response
@@ -229,7 +287,21 @@ impl FetchDocument for HttpFetch {
                 status: status.as_u16(),
             });
         }
-        Ok(response.bytes().map_err(transport)?.to_vec())
+        let mut body = Vec::new();
+        response
+            .take(self.max_feed_bytes.saturating_add(1))
+            .read_to_end(&mut body)
+            .map_err(|error| FeedError::Transport {
+                url: url.to_owned(),
+                message: error.to_string(),
+            })?;
+        if body.len() as u64 > self.max_feed_bytes {
+            return Err(FeedError::TooLarge {
+                url: url.to_owned(),
+                max_bytes: self.max_feed_bytes,
+            });
+        }
+        Ok(body)
     }
 }
 
