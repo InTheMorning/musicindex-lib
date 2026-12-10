@@ -867,13 +867,14 @@ fn oversized_tag_is_bad_and_audio_remains_readable() -> Result<()> {
     file.write_all(&audio())?;
     drop(file);
     let read = read_id3v2(&path)?;
-    assert!(read.problems.bad_tag.is_some());
-    assert_eq!(read.tag.frames().count(), 0);
+    let rule = "ADR 0136 R-SIZE-2: a tag header size larger than 64 MiB must give a bad tag with no ID3v2 frame, and the audio must stay readable. Keep the size check before the allocation in read_id3v2.";
+    assert!(read.problems.bad_tag.is_some(), "{rule}");
+    assert_eq!(read.tag.frames().count(), 0, "{rule}");
     let (display, problems) = read_tags_checked(&path)?;
-    assert!(problems.bad_tag.is_some());
-    assert!(display.tags.is_empty());
-    assert!(display.musicindex.is_empty());
-    assert!(display.duration.is_some());
+    assert!(problems.bad_tag.is_some(), "{rule}");
+    assert!(display.tags.is_empty(), "{rule}");
+    assert!(display.musicindex.is_empty(), "{rule}");
+    assert!(display.duration.is_some(), "{rule}");
     Ok(())
 }
 

@@ -1,6 +1,7 @@
 # Task 001: Tag Read And Tag Write With No Copy Of The Audio
 
-Owner: musicindex ADR 0101 R-TAG-7 and R-TAG-8 (the frame loop and the ID3v2.4 write). The source is finding 5 of
+Owner: musicindex ADR 0136 R-SIZE-2 (musicindex b10ebe1). Also: ADR 0101 R-TAG-7 and R-TAG-8 (the frame loop
+and the ID3v2.4 write). The source is finding 5 of
 the security audit of 2026-12-09, in
 `../musicindex-live-publisher/docs/reviews/security-audit-2026-12-09-musicindex-lib-handoff.md` (publisher
 `d6752c3`).
@@ -52,7 +53,8 @@ Mechanical:
    ID3v2 frames.
 5. A new test of the write: the written file is equal byte for byte to the result of the old code for one fixture
    with an ID3v1 tag and for one with no ID3v1 tag.
-6. `grep -n "fs::read(" tags/src/track.rs tags/src/audio.rs` shows no call outside the test modules.
+6. The test `tags/tests/no_audio_copy.rs` finds no `fs::read(` in `tags/src/track.rs` and `tags/src/audio.rs`
+   outside the test modules.
 7. The gate of `project-baseline` passes in `tags/`: `cargo build && cargo test`,
    `cargo clippy --all-targets -- -D warnings` and `cargo fmt -- --check`.
 
@@ -70,4 +72,4 @@ Visual: none.
 Complete on 2026-12-10. The tag read and the tag write stream the audio bytes. `read_id3v2` gives a tag body larger
 than 64 MiB as a bad tag, with the length of the tag, so the display read skips the tag and reads the audio. The
 main session moved that check from `TagHeader::parse` into `read_id3v2`, so `track.rs` does not read the header
-again. The tests cover the seeks of the reader, a repaired read, a tag that is too large and the staged write.
+again. The failure messages of the tests of criteria 4 and 6 name ADR 0136 R-SIZE-2. The tests cover the seeks of the reader, a repaired read, a tag that is too large and the staged write.

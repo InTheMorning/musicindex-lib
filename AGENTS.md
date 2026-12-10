@@ -150,8 +150,8 @@ The table `OLD_FRAME_IDS` in `tags/src/audio.rs` converts or removes the frames 
 version.
 
 The frame loop reads a tag body of at most 64 MiB. A larger tag is a bad tag, so the read shows no ID3v2 frame and
-a write refuses the file. The read and the write keep no copy of the audio body in memory (operator choice of
-2026-12-09, [tags task 001](docs/tasks/tags-task-001.md)).
+a write refuses the file. The read and the write keep no copy of the audio body in memory (musicindex ADR 0136
+R-SIZE-2, [tags task 001](docs/tasks/tags-task-001.md)).
 
 A write removes a bad frame, and writes a bad frame of the suite again from the data of the
 app (R-TAG-9). `KnownBadFrame` is the list of known bad frames. Each entry needs a test file in
