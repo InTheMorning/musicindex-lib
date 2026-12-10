@@ -1728,6 +1728,7 @@ dependencies = [
  "musicindex-search",
  "serde",
  "serde_json",
+ "unicode-normalization",
  "url",
 ]
 
@@ -1809,6 +1810,7 @@ dependencies = [
  "musicindex-search",
  "musicindex-stream",
  "musicindex-value",
+ "serde_json",
  "uniffi",
  "url",
 ]

@@ -12,7 +12,9 @@ musicindex-relay-client = { path = "../relay-client" }
 musicindex-publisher = { path = "../publisher" }
 musicindex-search = { path = "../search" }
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+# The Library keeps each stored date as the same JSON number (api task 010 item 3).
+serde_json = { version = "1", features = ["float_roundtrip"] }
+unicode-normalization = "0.1"
 url = "2"
 
 [dev-dependencies]

@@ -34,7 +34,7 @@ module musicindex_ffiFFI {
 }
 MAP
 
-for subject in value search publisher relay stream nwc feed api; do
+for subject in value search publisher relay stream nwc feed api library; do
     swiftc -swift-version 6 -O -module-cache-path "$out/module-cache" -I "$out/include" \
         "$out/gen/musicindex_ffi.swift" "ffi/tests/swift/$subject/main.swift" \
         target/release/libmusicindex_ffi.a -lm -ldl -lpthread \
@@ -52,3 +52,5 @@ done
     api/cases/node-options-cases.json api/cases/recent-feeds-cases.json api/cases/artist-names-cases.json \
     api/cases/live-tab-cases.json api/cases/feed-page-cases.json \
     api/cases/page-actions-cases.json api/cases/list-filter-cases.json
+
+"$out/library-cases" api/cases/library-cases.json

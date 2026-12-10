@@ -1,0 +1,370 @@
+//! The iPhone stored form (Rainbrook ADR 0044 item 4).
+
+use serde::{Deserialize, Serialize};
+use serde_json::{Number, Value};
+
+/// The offset from the Apple date epoch to the Unix epoch
+pub const APPLE_EPOCH_OFFSET: i64 = 978_307_200;
+
+/// The artist inputs of a stored release
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LibraryArtistInputs {
+    /// The stated artist.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub release_artist: Option<String>,
+    /// The source of the stated artist.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub release_artist_source: Option<String>,
+    /// The publisher links, in stored sequence.
+    pub publishers: Vec<LibraryPublisher>,
+}
+
+/// A publisher link with the iPhone JSON keys
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LibraryPublisher {
+    /// The `publisher_feed_guid` value.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub publisher_feed_guid: Option<String>,
+    /// The `remote_feed_title` value.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub remote_feed_title: Option<String>,
+    /// The `direction` value.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub direction: Option<String>,
+    /// The `music_feed_guid` value.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub music_feed_guid: Option<String>,
+    /// The `remote_release_artist` value.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub remote_release_artist: Option<String>,
+    /// The `remote_release_artist_source` value.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub remote_release_artist_source: Option<String>,
+    /// The `two_way_validated` value.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub two_way_validated: Option<bool>,
+    /// The `role_agreement` value.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub role_agreement: Option<String>,
+    /// The `publisher_rel` value.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub publisher_rel: Option<String>,
+    /// The `music_rel` value.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub music_rel: Option<String>,
+}
+
+/// A Library track with stored dates, or Unix dates in a view
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", bound(deserialize = "D: Deserialize<'de>"))]
+pub struct LibraryTrack<D = i64> {
+    /// The `feed_guid` value.
+    pub feed_guid: String,
+    /// The `track_guid` value.
+    pub track_guid: String,
+    /// The `title` value.
+    pub title: String,
+    /// The `artist` value.
+    pub artist: String,
+    /// The `artist_inputs` value.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub artist_inputs: Option<LibraryArtistInputs>,
+    /// The `release_title` value.
+    pub release_title: String,
+    /// The `type_word` value.
+    pub type_word: String,
+    /// The `release_kind` value.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub release_kind: Option<String>,
+    /// The `track_count` value.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub track_count: Option<i64>,
+    /// The `source` value.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source: Option<Value>,
+    /// The `medium` value.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub medium: Option<String>,
+    /// The `podcast_guid` value.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub podcast_guid: Option<String>,
+    /// The `value_blocks` value.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub value_blocks: Option<Value>,
+    /// The `release_date` value.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub release_date: Option<D>,
+    /// The `artwork_url` value.
+    #[serde(rename = "artworkURL")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub artwork_url: Option<String>,
+    /// The `duration_seconds` value.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub duration_seconds: Option<i64>,
+    /// The `audio_url` value.
+    #[serde(rename = "audioURL")]
+    pub audio_url: String,
+    /// The `match` value.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub r#match: Option<String>,
+    /// The `item_guid` value.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub item_guid: Option<String>,
+    /// The `channel_value_blocks` value.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub channel_value_blocks: Option<Value>,
+}
+
+impl<D> LibraryTrack<D> {
+    /// Gives the stable GUID of the row
+    #[must_use]
+    pub fn id(&self) -> &str {
+        &self.track_guid
+    }
+
+    /// `true` when the source is a private feed
+    #[must_use]
+    pub fn is_private(&self) -> bool {
+        self.source
+            .as_ref()
+            .is_some_and(|source| source.get("privateFeed").is_some())
+    }
+
+    pub(crate) fn map_date<T>(self, convert: impl Fn(D) -> T + Copy) -> LibraryTrack<T> {
+        LibraryTrack {
+            feed_guid: self.feed_guid,
+            track_guid: self.track_guid,
+            title: self.title,
+            artist: self.artist,
+            artist_inputs: self.artist_inputs,
+            release_title: self.release_title,
+            type_word: self.type_word,
+            release_kind: self.release_kind,
+            track_count: self.track_count,
+            source: self.source,
+            medium: self.medium,
+            podcast_guid: self.podcast_guid,
+            value_blocks: self.value_blocks,
+            release_date: self.release_date.map(convert),
+            artwork_url: self.artwork_url,
+            duration_seconds: self.duration_seconds,
+            audio_url: self.audio_url,
+            r#match: self.r#match,
+            item_guid: self.item_guid,
+            channel_value_blocks: self.channel_value_blocks,
+        }
+    }
+}
+
+/// A Library release with stored dates, or Unix dates in a view
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", bound(deserialize = "D: Deserialize<'de>"))]
+pub struct LibraryRelease<D = i64> {
+    /// The `feed_guid` value.
+    pub feed_guid: String,
+    /// The `title` value.
+    pub title: String,
+    /// The `artist` value.
+    pub artist: String,
+    /// The `artist_inputs` value.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub artist_inputs: Option<LibraryArtistInputs>,
+    /// The `type_word` value.
+    pub type_word: String,
+    /// The `release_kind` value.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub release_kind: Option<String>,
+    /// The `track_count` value.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub track_count: Option<i64>,
+    /// The `source` value.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source: Option<Value>,
+    /// The `medium` value.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub medium: Option<String>,
+    /// The `podcast_guid` value.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub podcast_guid: Option<String>,
+    /// The `value_blocks` value.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub value_blocks: Option<Value>,
+    /// The `release_date` value.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub release_date: Option<D>,
+    /// The `artwork_url` value.
+    #[serde(rename = "artworkURL")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub artwork_url: Option<String>,
+    /// The `tracks` value.
+    pub tracks: Vec<LibraryTrack<D>>,
+}
+
+impl<D> LibraryRelease<D> {
+    /// Gives the stable GUID of the row
+    #[must_use]
+    pub fn id(&self) -> &str {
+        &self.feed_guid
+    }
+
+    /// `true` when the source is a private feed
+    #[must_use]
+    pub fn is_private(&self) -> bool {
+        self.source
+            .as_ref()
+            .is_some_and(|source| source.get("privateFeed").is_some())
+    }
+
+    pub(crate) fn map_date<T>(self, convert: impl Fn(D) -> T + Copy) -> LibraryRelease<T> {
+        LibraryRelease {
+            feed_guid: self.feed_guid,
+            title: self.title,
+            artist: self.artist,
+            artist_inputs: self.artist_inputs,
+            type_word: self.type_word,
+            release_kind: self.release_kind,
+            track_count: self.track_count,
+            source: self.source,
+            medium: self.medium,
+            podcast_guid: self.podcast_guid,
+            value_blocks: self.value_blocks,
+            release_date: self.release_date.map(convert),
+            artwork_url: self.artwork_url,
+            tracks: self
+                .tracks
+                .into_iter()
+                .map(|track| track.map_date(convert))
+                .collect(),
+        }
+    }
+}
+
+/// The Library file with dates in the Apple epoch
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LibraryContents {
+    /// The releases in Library sequence.
+    pub releases: Vec<LibraryRelease<Number>>,
+    /// The single tracks in Library sequence.
+    pub single_tracks: Vec<LibraryTrack<Number>>,
+}
+
+/// A kind of follow
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum FollowKind {
+    /// An artist name.
+    ArtistName,
+    /// An artist publisher feed.
+    ArtistPublisher,
+    /// A public playlist.
+    Playlist,
+    /// A curator feed.
+    Curator,
+}
+
+/// A follow identified by its kind and key
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Follow {
+    /// The follow kind.
+    pub kind: FollowKind,
+    /// The name key or feed GUID.
+    pub key: String,
+    /// The display name.
+    pub name: String,
+}
+
+/// The follows in add sequence
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct FollowList {
+    /// The stored follows.
+    pub follows: Vec<Follow>,
+}
+
+impl LibraryContents {
+    /// Reads file bytes, with an empty value for missing or unreadable data
+    #[must_use]
+    pub fn read(bytes: Option<&[u8]>) -> Self {
+        bytes
+            .and_then(|bytes| serde_json::from_slice(bytes).ok())
+            .unwrap_or_default()
+    }
+
+    /// Gives compact JSON bytes with the iPhone keys
+    ///
+    /// # Panics
+    /// Panics if serialization of these JSON-compatible fields fails.
+    #[must_use]
+    pub fn write(&self) -> Vec<u8> {
+        serde_json::to_vec(self).expect("Library fields always serialize")
+    }
+}
+
+impl FollowList {
+    /// Reads file bytes, with an empty value for missing or unreadable data
+    #[must_use]
+    pub fn read(bytes: Option<&[u8]>) -> Self {
+        bytes
+            .and_then(|bytes| serde_json::from_slice(bytes).ok())
+            .unwrap_or_default()
+    }
+
+    /// Gives compact JSON bytes with the iPhone keys
+    ///
+    /// # Panics
+    /// Panics if serialization of these JSON-compatible fields fails.
+    #[must_use]
+    pub fn write(&self) -> Vec<u8> {
+        serde_json::to_vec(self).expect("Follow fields always serialize")
+    }
+
+    /// `true` when a follow has the given kind and key
+    #[must_use]
+    pub fn is_followed(&self, kind: FollowKind, key: &str) -> bool {
+        self.follows
+            .iter()
+            .any(|follow| follow.kind == kind && same_key(&follow.key, key))
+    }
+}
+
+/// `true` when two keys are canonically equivalent
+///
+/// Swift `String` equality uses canonical equivalence, so `FollowList` of Rainbrook uses it for the key.
+pub(crate) fn same_key(left: &str, right: &str) -> bool {
+    use unicode_normalization::UnicodeNormalization;
+    left == right || left.nfc().eq(right.nfc())
+}
+
+pub(crate) fn unix_date(date: &Number) -> i64 {
+    if let Some(seconds) = date.as_i64() {
+        return seconds.saturating_add(APPLE_EPOCH_OFFSET);
+    }
+    // Swift truncates the Unix date after it adds the epoch offset.
+    #[expect(clippy::cast_possible_truncation, clippy::cast_precision_loss)]
+    {
+        (date.as_f64().unwrap_or_default() + APPLE_EPOCH_OFFSET as f64) as i64
+    }
+}
+
+pub(crate) fn stored_date(date: i64) -> Number {
+    let seconds = i128::from(date) - i128::from(APPLE_EPOCH_OFFSET);
+    serde_json::from_str(&seconds.to_string()).expect("The date fits a JSON number")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::LibraryContents;
+
+    #[test]
+    fn a_write_keeps_the_stored_date_number() {
+        // A Swift `Date` is a `Double`. The write must give the same number, not a number one unit away.
+        let bytes = br#"{"releases":[{"feedGuid":"r","title":"R","artist":"A","typeWord":"Album","tracks":[],"releaseDate":978307100.1234567}],"singleTracks":[]}"#;
+        let written = LibraryContents::read(Some(bytes)).write();
+        let text = String::from_utf8(written).unwrap();
+        assert!(
+            text.contains(r#""releaseDate":978307100.1234567"#),
+            "api task 010 item 3: the write changed the stored date. Keep the serde_json feature float_roundtrip in api/Cargo.toml. The write gave {text}"
+        );
+    }
+}

@@ -404,6 +404,16 @@ ADR 0040 item 32). The case files are `api/cases/feed-page-cases.json`,
 binding exports them as `FeedPage`, `feed_page_library_track` and `page_actions`. No app uses them at
 this time.
 
+`LibraryModel` in `api/src/library/` holds the Library contents and the follow list of the client
+apps (musicindex ADR 0125, Rainbrook ADR 0044). It reads and writes the iPhone files `library.json`
+and `follows.json` as bytes, also a file from before 2026-12-07. The app reads and writes the files.
+A stored date stays the same JSON number. Thus `serde_json` has the feature `float_roundtrip`. The
+load computes the type words again with `release_type_word`. The case file is
+`api/cases/library-cases.json`, and the iPhone fixtures are in `api/cases/library/`
+([api task 010](docs/tasks/api-task-010.md)). The binding in `ffi/src/library.rs` exports
+`LibraryModel` with `update`, `view`, `contains_feed`, `contains_track` and `is_followed`. No app
+uses it at this time.
+
 The response types in `api/src/generated.rs` come from the stophammer OpenAPI document. The copy
 of the document is `api/openapi/openapi.json`, and the first line of `generated.rs` names its
 revision. `api-codegen/` holds the tool crate `musicindex-api-codegen`, which writes the file with

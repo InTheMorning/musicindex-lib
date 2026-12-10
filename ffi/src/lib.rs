@@ -11,6 +11,7 @@
 
 pub mod api;
 pub mod feed;
+pub mod library;
 pub mod nwc;
 pub mod publisher;
 pub mod relay;
