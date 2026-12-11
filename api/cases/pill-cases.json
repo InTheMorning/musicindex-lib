@@ -1,0 +1,2456 @@
+{
+  "cases": [
+    {
+      "name": "track text for 1",
+      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "source": "api task 024 acceptance criteria",
+      "steps": [
+        {
+          "event": {
+            "type": "removed",
+            "undo": 1,
+            "removal": {
+              "item": "track",
+              "title": "Night Drive",
+              "count": 1
+            },
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Removed \"Night Drive\"",
+              "undo": 1,
+              "ends_at_ms": 10100
+            },
+            "undo": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "track text for 3",
+      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "source": "api task 024 acceptance criteria",
+      "steps": [
+        {
+          "event": {
+            "type": "removed",
+            "undo": 1,
+            "removal": {
+              "item": "track",
+              "title": "Night Drive",
+              "count": 3
+            },
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Removed 3 tracks",
+              "undo": 1,
+              "ends_at_ms": 10100
+            },
+            "undo": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "release text for 1",
+      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "source": "api task 024 acceptance criteria",
+      "steps": [
+        {
+          "event": {
+            "type": "removed",
+            "undo": 1,
+            "removal": {
+              "item": "release",
+              "title": "Night Drive",
+              "count": 1
+            },
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Removed \"Night Drive\"",
+              "undo": 1,
+              "ends_at_ms": 10100
+            },
+            "undo": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "release text for 3",
+      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "source": "api task 024 acceptance criteria",
+      "steps": [
+        {
+          "event": {
+            "type": "removed",
+            "undo": 1,
+            "removal": {
+              "item": "release",
+              "title": "Night Drive",
+              "count": 3
+            },
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Removed 3 releases",
+              "undo": 1,
+              "ends_at_ms": 10100
+            },
+            "undo": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "artist text for 1",
+      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "source": "api task 024 acceptance criteria",
+      "steps": [
+        {
+          "event": {
+            "type": "removed",
+            "undo": 1,
+            "removal": {
+              "item": "artist",
+              "title": "Night Drive",
+              "count": 1
+            },
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Removed \"Night Drive\"",
+              "undo": 1,
+              "ends_at_ms": 10100
+            },
+            "undo": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "artist text for 3",
+      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "source": "api task 024 acceptance criteria",
+      "steps": [
+        {
+          "event": {
+            "type": "removed",
+            "undo": 1,
+            "removal": {
+              "item": "artist",
+              "title": "Night Drive",
+              "count": 3
+            },
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Removed 3 artists",
+              "undo": 1,
+              "ends_at_ms": 10100
+            },
+            "undo": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "download text for 1",
+      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "source": "api task 024 acceptance criteria",
+      "steps": [
+        {
+          "event": {
+            "type": "removed",
+            "undo": 1,
+            "removal": {
+              "item": "download",
+              "title": "Night Drive",
+              "count": 1
+            },
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Removed the download of \"Night Drive\"",
+              "undo": 1,
+              "ends_at_ms": 10100
+            },
+            "undo": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "download text for 3",
+      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "source": "api task 024 acceptance criteria",
+      "steps": [
+        {
+          "event": {
+            "type": "removed",
+            "undo": 1,
+            "removal": {
+              "item": "download",
+              "title": "Night Drive",
+              "count": 3
+            },
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Removed 3 downloads",
+              "undo": 1,
+              "ends_at_ms": 10100
+            },
+            "undo": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "playlist text for 1",
+      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "source": "api task 024 acceptance criteria",
+      "steps": [
+        {
+          "event": {
+            "type": "removed",
+            "undo": 1,
+            "removal": {
+              "item": "playlist",
+              "title": "Night Drive",
+              "count": 1
+            },
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Deleted \"Night Drive\"",
+              "undo": 1,
+              "ends_at_ms": 10100
+            },
+            "undo": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "playlist text for 3",
+      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "source": "api task 024 acceptance criteria",
+      "steps": [
+        {
+          "event": {
+            "type": "removed",
+            "undo": 1,
+            "removal": {
+              "item": "playlist",
+              "title": "Night Drive",
+              "count": 3
+            },
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Deleted 3 playlists",
+              "undo": 1,
+              "ends_at_ms": 10100
+            },
+            "undo": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "station text for 1",
+      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "source": "api task 024 acceptance criteria",
+      "steps": [
+        {
+          "event": {
+            "type": "removed",
+            "undo": 1,
+            "removal": {
+              "item": "station",
+              "title": "Night Drive",
+              "count": 1
+            },
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Deleted \"Night Drive\"",
+              "undo": 1,
+              "ends_at_ms": 10100
+            },
+            "undo": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "station text for 3",
+      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "source": "api task 024 acceptance criteria",
+      "steps": [
+        {
+          "event": {
+            "type": "removed",
+            "undo": 1,
+            "removal": {
+              "item": "station",
+              "title": "Night Drive",
+              "count": 3
+            },
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Deleted 3 stations",
+              "undo": 1,
+              "ends_at_ms": 10100
+            },
+            "undo": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "next text for 1",
+      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "source": "api task 024 acceptance criteria",
+      "steps": [
+        {
+          "event": {
+            "type": "added_to_up_next",
+            "place": "next",
+            "tracks": 1,
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Plays next",
+              "undo": null,
+              "ends_at_ms": 3100
+            },
+            "undo": null
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 3099
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Plays next",
+              "undo": null,
+              "ends_at_ms": 3100
+            },
+            "undo": null
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 3100
+          },
+          "result": null,
+          "view": {
+            "pill": null,
+            "undo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "next text for 3",
+      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "source": "api task 024 acceptance criteria",
+      "steps": [
+        {
+          "event": {
+            "type": "added_to_up_next",
+            "place": "next",
+            "tracks": 3,
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "3 tracks play next",
+              "undo": null,
+              "ends_at_ms": 3100
+            },
+            "undo": null
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 3099
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "3 tracks play next",
+              "undo": null,
+              "ends_at_ms": 3100
+            },
+            "undo": null
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 3100
+          },
+          "result": null,
+          "view": {
+            "pill": null,
+            "undo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "end text for 1",
+      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "source": "api task 024 acceptance criteria",
+      "steps": [
+        {
+          "event": {
+            "type": "added_to_up_next",
+            "place": "end",
+            "tracks": 1,
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Added to Up Next",
+              "undo": null,
+              "ends_at_ms": 3100
+            },
+            "undo": null
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 3099
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Added to Up Next",
+              "undo": null,
+              "ends_at_ms": 3100
+            },
+            "undo": null
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 3100
+          },
+          "result": null,
+          "view": {
+            "pill": null,
+            "undo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "end text for 3",
+      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "source": "api task 024 acceptance criteria",
+      "steps": [
+        {
+          "event": {
+            "type": "added_to_up_next",
+            "place": "end",
+            "tracks": 3,
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Added 3 tracks to Up Next",
+              "undo": null,
+              "ends_at_ms": 3100
+            },
+            "undo": null
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 3099
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Added 3 tracks to Up Next",
+              "undo": null,
+              "ends_at_ms": 3100
+            },
+            "undo": null
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 3100
+          },
+          "result": null,
+          "view": {
+            "pill": null,
+            "undo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "timeout retains undo and rejects repeated undo",
+      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "source": "api task 024 acceptance criteria",
+      "steps": [
+        {
+          "event": {
+            "type": "removed",
+            "undo": 1,
+            "removal": {
+              "item": "track",
+              "title": "Night Drive",
+              "count": 1
+            },
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Removed \"Night Drive\"",
+              "undo": 1,
+              "ends_at_ms": 10100
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 10099
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Removed \"Night Drive\"",
+              "undo": 1,
+              "ends_at_ms": 10100
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 10100
+          },
+          "result": null,
+          "view": {
+            "pill": null,
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "undo",
+            "undo": 2
+          },
+          "result": null,
+          "view": {
+            "pill": null,
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "undo",
+            "undo": 1
+          },
+          "result": {
+            "type": "put_back",
+            "undo": 1
+          },
+          "view": {
+            "pill": null,
+            "undo": null
+          }
+        },
+        {
+          "event": {
+            "type": "undo",
+            "undo": 1
+          },
+          "result": null,
+          "view": {
+            "pill": null,
+            "undo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "replacement discards old undo and rejects its number",
+      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "source": "api task 024 acceptance criteria",
+      "steps": [
+        {
+          "event": {
+            "type": "removed",
+            "undo": 1,
+            "removal": {
+              "item": "track",
+              "title": "Night Drive",
+              "count": 1
+            },
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Removed \"Night Drive\"",
+              "undo": 1,
+              "ends_at_ms": 10100
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "removed",
+            "undo": 2,
+            "removal": {
+              "item": "track",
+              "title": "Night Drive",
+              "count": 1
+            },
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 200
+          },
+          "result": {
+            "type": "discard",
+            "undo": 1
+          },
+          "view": {
+            "pill": {
+              "number": 2,
+              "text": "Removed \"Night Drive\"",
+              "undo": 2,
+              "ends_at_ms": 10200
+            },
+            "undo": 2
+          }
+        },
+        {
+          "event": {
+            "type": "undo",
+            "undo": 1
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 2,
+              "text": "Removed \"Night Drive\"",
+              "undo": 2,
+              "ends_at_ms": 10200
+            },
+            "undo": 2
+          }
+        },
+        {
+          "event": {
+            "type": "undo",
+            "undo": 2
+          },
+          "result": {
+            "type": "put_back",
+            "undo": 2
+          },
+          "view": {
+            "pill": null,
+            "undo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "accessibility minimum 500",
+      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "source": "api task 024 acceptance criteria",
+      "steps": [
+        {
+          "event": {
+            "type": "removed",
+            "undo": 1,
+            "removal": {
+              "item": "track",
+              "title": "Night Drive",
+              "count": 1
+            },
+            "time": {
+              "type": "at_least",
+              "ms": 500
+            },
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Removed \"Night Drive\"",
+              "undo": 1,
+              "ends_at_ms": 10100
+            },
+            "undo": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "accessibility minimum 20000",
+      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "source": "api task 024 acceptance criteria",
+      "steps": [
+        {
+          "event": {
+            "type": "removed",
+            "undo": 1,
+            "removal": {
+              "item": "track",
+              "title": "Night Drive",
+              "count": 1
+            },
+            "time": {
+              "type": "at_least",
+              "ms": 20000
+            },
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Removed \"Night Drive\"",
+              "undo": 1,
+              "ends_at_ms": 20100
+            },
+            "undo": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "short pills pause the remaining undo time",
+      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "source": "api task 024 acceptance criteria",
+      "steps": [
+        {
+          "event": {
+            "type": "removed",
+            "undo": 1,
+            "removal": {
+              "item": "track",
+              "title": "Night Drive",
+              "count": 1
+            },
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Removed \"Night Drive\"",
+              "undo": 1,
+              "ends_at_ms": 10100
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "added_to_up_next",
+            "place": "next",
+            "tracks": 1,
+            "now_ms": 8100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 2,
+              "text": "Plays next",
+              "undo": null,
+              "ends_at_ms": 11100
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "added_to_up_next",
+            "place": "next",
+            "tracks": 1,
+            "now_ms": 9000
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 3,
+              "text": "Plays next",
+              "undo": null,
+              "ends_at_ms": 12000
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 11100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 3,
+              "text": "Plays next",
+              "undo": null,
+              "ends_at_ms": 12000
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 12000
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Removed \"Night Drive\"",
+              "undo": 1,
+              "ends_at_ms": 14000
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 13999
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Removed \"Night Drive\"",
+              "undo": 1,
+              "ends_at_ms": 14000
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 14000
+          },
+          "result": null,
+          "view": {
+            "pill": null,
+            "undo": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "late clock resumes from the time the short pill leaves",
+      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "source": "api task 024 acceptance criteria",
+      "steps": [
+        {
+          "event": {
+            "type": "removed",
+            "undo": 1,
+            "removal": {
+              "item": "track",
+              "title": "Night Drive",
+              "count": 1
+            },
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Removed \"Night Drive\"",
+              "undo": 1,
+              "ends_at_ms": 10100
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "added_to_up_next",
+            "place": "next",
+            "tracks": 1,
+            "now_ms": 8100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 2,
+              "text": "Plays next",
+              "undo": null,
+              "ends_at_ms": 11100
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 15000
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Removed \"Night Drive\"",
+              "undo": 1,
+              "ends_at_ms": 17000
+            },
+            "undo": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "expired undo is not covered at 10100",
+      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "source": "api task 024 acceptance criteria",
+      "steps": [
+        {
+          "event": {
+            "type": "removed",
+            "undo": 1,
+            "removal": {
+              "item": "track",
+              "title": "Night Drive",
+              "count": 1
+            },
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Removed \"Night Drive\"",
+              "undo": 1,
+              "ends_at_ms": 10100
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "added_to_up_next",
+            "place": "next",
+            "tracks": 1,
+            "now_ms": 10100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 2,
+              "text": "Plays next",
+              "undo": null,
+              "ends_at_ms": 13100
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 13100
+          },
+          "result": null,
+          "view": {
+            "pill": null,
+            "undo": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "expired undo is not covered at 10101",
+      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "source": "api task 024 acceptance criteria",
+      "steps": [
+        {
+          "event": {
+            "type": "removed",
+            "undo": 1,
+            "removal": {
+              "item": "track",
+              "title": "Night Drive",
+              "count": 1
+            },
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Removed \"Night Drive\"",
+              "undo": 1,
+              "ends_at_ms": 10100
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "added_to_up_next",
+            "place": "next",
+            "tracks": 1,
+            "now_ms": 10101
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 2,
+              "text": "Plays next",
+              "undo": null,
+              "ends_at_ms": 13101
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 13101
+          },
+          "result": null,
+          "view": {
+            "pill": null,
+            "undo": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "removal replaces a short pill and covered undo",
+      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "source": "api task 024 acceptance criteria",
+      "steps": [
+        {
+          "event": {
+            "type": "removed",
+            "undo": 1,
+            "removal": {
+              "item": "track",
+              "title": "Night Drive",
+              "count": 1
+            },
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Removed \"Night Drive\"",
+              "undo": 1,
+              "ends_at_ms": 10100
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "added_to_up_next",
+            "place": "next",
+            "tracks": 1,
+            "now_ms": 1000
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 2,
+              "text": "Plays next",
+              "undo": null,
+              "ends_at_ms": 4000
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "removed",
+            "undo": 2,
+            "removal": {
+              "item": "track",
+              "title": "Night Drive",
+              "count": 1
+            },
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 2000
+          },
+          "result": {
+            "type": "discard",
+            "undo": 1
+          },
+          "view": {
+            "pill": {
+              "number": 3,
+              "text": "Removed \"Night Drive\"",
+              "undo": 2,
+              "ends_at_ms": 12000
+            },
+            "undo": 2
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 4000
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 3,
+              "text": "Removed \"Night Drive\"",
+              "undo": 2,
+              "ends_at_ms": 12000
+            },
+            "undo": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "removal replaces a short pill with no pending undo",
+      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "source": "api task 024 acceptance criteria",
+      "steps": [
+        {
+          "event": {
+            "type": "added_to_up_next",
+            "place": "next",
+            "tracks": 1,
+            "now_ms": 0
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Plays next",
+              "undo": null,
+              "ends_at_ms": 3000
+            },
+            "undo": null
+          }
+        },
+        {
+          "event": {
+            "type": "removed",
+            "undo": 1,
+            "removal": {
+              "item": "track",
+              "title": "Night Drive",
+              "count": 1
+            },
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 2,
+              "text": "Removed \"Night Drive\"",
+              "undo": 1,
+              "ends_at_ms": 10100
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 3000
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 2,
+              "text": "Removed \"Night Drive\"",
+              "undo": 1,
+              "ends_at_ms": 10100
+            },
+            "undo": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "undo below a short pill preserves only the short pill",
+      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "source": "api task 024 acceptance criteria",
+      "steps": [
+        {
+          "event": {
+            "type": "removed",
+            "undo": 1,
+            "removal": {
+              "item": "track",
+              "title": "Night Drive",
+              "count": 1
+            },
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Removed \"Night Drive\"",
+              "undo": 1,
+              "ends_at_ms": 10100
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "added_to_up_next",
+            "place": "next",
+            "tracks": 1,
+            "now_ms": 1000
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 2,
+              "text": "Plays next",
+              "undo": null,
+              "ends_at_ms": 4000
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "undo",
+            "undo": 9
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 2,
+              "text": "Plays next",
+              "undo": null,
+              "ends_at_ms": 4000
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "undo",
+            "undo": 1
+          },
+          "result": {
+            "type": "put_back",
+            "undo": 1
+          },
+          "view": {
+            "pill": {
+              "number": 2,
+              "text": "Plays next",
+              "undo": null,
+              "ends_at_ms": 4000
+            },
+            "undo": null
+          }
+        },
+        {
+          "event": {
+            "type": "undo",
+            "undo": 1
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 2,
+              "text": "Plays next",
+              "undo": null,
+              "ends_at_ms": 4000
+            },
+            "undo": null
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 4000
+          },
+          "result": null,
+          "view": {
+            "pill": null,
+            "undo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "action affects only a visible pill without a time limit",
+      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "source": "api task 024 acceptance criteria",
+      "steps": [
+        {
+          "event": {
+            "type": "removed",
+            "undo": 1,
+            "removal": {
+              "item": "track",
+              "title": "Night Drive",
+              "count": 1
+            },
+            "time": {
+              "type": "until_next_action"
+            },
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Removed \"Night Drive\"",
+              "undo": 1,
+              "ends_at_ms": null
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 50000
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Removed \"Night Drive\"",
+              "undo": 1,
+              "ends_at_ms": null
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "added_to_up_next",
+            "place": "next",
+            "tracks": 1,
+            "now_ms": 50000
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 2,
+              "text": "Plays next",
+              "undo": null,
+              "ends_at_ms": 53000
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "action"
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 2,
+              "text": "Plays next",
+              "undo": null,
+              "ends_at_ms": 53000
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 53000
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Removed \"Night Drive\"",
+              "undo": 1,
+              "ends_at_ms": null
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "action"
+          },
+          "result": null,
+          "view": {
+            "pill": null,
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "undo",
+            "undo": 1
+          },
+          "result": {
+            "type": "put_back",
+            "undo": 1
+          },
+          "view": {
+            "pill": null,
+            "undo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "action keeps a timed pill and a covered timed pill",
+      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "source": "api task 024 acceptance criteria",
+      "steps": [
+        {
+          "event": {
+            "type": "removed",
+            "undo": 1,
+            "removal": {
+              "item": "track",
+              "title": "Night Drive",
+              "count": 1
+            },
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Removed \"Night Drive\"",
+              "undo": 1,
+              "ends_at_ms": 10100
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "action"
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Removed \"Night Drive\"",
+              "undo": 1,
+              "ends_at_ms": 10100
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "added_to_up_next",
+            "place": "next",
+            "tracks": 1,
+            "now_ms": 8100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 2,
+              "text": "Plays next",
+              "undo": null,
+              "ends_at_ms": 11100
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "action"
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 2,
+              "text": "Plays next",
+              "undo": null,
+              "ends_at_ms": 11100
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 11100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Removed \"Night Drive\"",
+              "undo": 1,
+              "ends_at_ms": 13100
+            },
+            "undo": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "background clears empty",
+      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "source": "api task 024 acceptance criteria",
+      "steps": [
+        {
+          "event": {
+            "type": "background"
+          },
+          "result": null,
+          "view": {
+            "pill": null,
+            "undo": null
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 50000
+          },
+          "result": null,
+          "view": {
+            "pill": null,
+            "undo": null
+          }
+        },
+        {
+          "event": {
+            "type": "undo",
+            "undo": 1
+          },
+          "result": null,
+          "view": {
+            "pill": null,
+            "undo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "background clears visible",
+      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "source": "api task 024 acceptance criteria",
+      "steps": [
+        {
+          "event": {
+            "type": "removed",
+            "undo": 1,
+            "removal": {
+              "item": "track",
+              "title": "Night Drive",
+              "count": 1
+            },
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Removed \"Night Drive\"",
+              "undo": 1,
+              "ends_at_ms": 10100
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "background"
+          },
+          "result": {
+            "type": "discard",
+            "undo": 1
+          },
+          "view": {
+            "pill": null,
+            "undo": null
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 50000
+          },
+          "result": null,
+          "view": {
+            "pill": null,
+            "undo": null
+          }
+        },
+        {
+          "event": {
+            "type": "undo",
+            "undo": 1
+          },
+          "result": null,
+          "view": {
+            "pill": null,
+            "undo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "background clears expired",
+      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "source": "api task 024 acceptance criteria",
+      "steps": [
+        {
+          "event": {
+            "type": "removed",
+            "undo": 1,
+            "removal": {
+              "item": "track",
+              "title": "Night Drive",
+              "count": 1
+            },
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Removed \"Night Drive\"",
+              "undo": 1,
+              "ends_at_ms": 10100
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 10100
+          },
+          "result": null,
+          "view": {
+            "pill": null,
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "background"
+          },
+          "result": {
+            "type": "discard",
+            "undo": 1
+          },
+          "view": {
+            "pill": null,
+            "undo": null
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 50000
+          },
+          "result": null,
+          "view": {
+            "pill": null,
+            "undo": null
+          }
+        },
+        {
+          "event": {
+            "type": "undo",
+            "undo": 1
+          },
+          "result": null,
+          "view": {
+            "pill": null,
+            "undo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "background clears covered",
+      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "source": "api task 024 acceptance criteria",
+      "steps": [
+        {
+          "event": {
+            "type": "removed",
+            "undo": 1,
+            "removal": {
+              "item": "track",
+              "title": "Night Drive",
+              "count": 1
+            },
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Removed \"Night Drive\"",
+              "undo": 1,
+              "ends_at_ms": 10100
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "added_to_up_next",
+            "place": "next",
+            "tracks": 1,
+            "now_ms": 1000
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 2,
+              "text": "Plays next",
+              "undo": null,
+              "ends_at_ms": 4000
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "background"
+          },
+          "result": {
+            "type": "discard",
+            "undo": 1
+          },
+          "view": {
+            "pill": null,
+            "undo": null
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 50000
+          },
+          "result": null,
+          "view": {
+            "pill": null,
+            "undo": null
+          }
+        },
+        {
+          "event": {
+            "type": "undo",
+            "undo": 1
+          },
+          "result": null,
+          "view": {
+            "pill": null,
+            "undo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "background clears short",
+      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "source": "api task 024 acceptance criteria",
+      "steps": [
+        {
+          "event": {
+            "type": "added_to_up_next",
+            "place": "next",
+            "tracks": 1,
+            "now_ms": 1000
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Plays next",
+              "undo": null,
+              "ends_at_ms": 4000
+            },
+            "undo": null
+          }
+        },
+        {
+          "event": {
+            "type": "background"
+          },
+          "result": null,
+          "view": {
+            "pill": null,
+            "undo": null
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 50000
+          },
+          "result": null,
+          "view": {
+            "pill": null,
+            "undo": null
+          }
+        },
+        {
+          "event": {
+            "type": "undo",
+            "undo": 1
+          },
+          "result": null,
+          "view": {
+            "pill": null,
+            "undo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "background clears covered_without_limit",
+      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "source": "api task 024 acceptance criteria",
+      "steps": [
+        {
+          "event": {
+            "type": "removed",
+            "undo": 1,
+            "removal": {
+              "item": "track",
+              "title": "Night Drive",
+              "count": 1
+            },
+            "time": {
+              "type": "until_next_action"
+            },
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Removed \"Night Drive\"",
+              "undo": 1,
+              "ends_at_ms": null
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "added_to_up_next",
+            "place": "next",
+            "tracks": 1,
+            "now_ms": 1000
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 2,
+              "text": "Plays next",
+              "undo": null,
+              "ends_at_ms": 4000
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "background"
+          },
+          "result": {
+            "type": "discard",
+            "undo": 1
+          },
+          "view": {
+            "pill": null,
+            "undo": null
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 50000
+          },
+          "result": null,
+          "view": {
+            "pill": null,
+            "undo": null
+          }
+        },
+        {
+          "event": {
+            "type": "undo",
+            "undo": 1
+          },
+          "result": null,
+          "view": {
+            "pill": null,
+            "undo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "pill numbers continue after background and undo",
+      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "source": "api task 024 acceptance criteria",
+      "steps": [
+        {
+          "event": {
+            "type": "removed",
+            "undo": 1,
+            "removal": {
+              "item": "track",
+              "title": "Night Drive",
+              "count": 1
+            },
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Removed \"Night Drive\"",
+              "undo": 1,
+              "ends_at_ms": 10100
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "background"
+          },
+          "result": {
+            "type": "discard",
+            "undo": 1
+          },
+          "view": {
+            "pill": null,
+            "undo": null
+          }
+        },
+        {
+          "event": {
+            "type": "removed",
+            "undo": 2,
+            "removal": {
+              "item": "track",
+              "title": "Night Drive",
+              "count": 1
+            },
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 2,
+              "text": "Removed \"Night Drive\"",
+              "undo": 2,
+              "ends_at_ms": 10100
+            },
+            "undo": 2
+          }
+        },
+        {
+          "event": {
+            "type": "undo",
+            "undo": 2
+          },
+          "result": {
+            "type": "put_back",
+            "undo": 2
+          },
+          "view": {
+            "pill": null,
+            "undo": null
+          }
+        },
+        {
+          "event": {
+            "type": "added_to_up_next",
+            "place": "next",
+            "tracks": 1,
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 3,
+              "text": "Plays next",
+              "undo": null,
+              "ends_at_ms": 3100
+            },
+            "undo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "time arithmetic saturates",
+      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "source": "api task 024 acceptance criteria",
+      "steps": [
+        {
+          "event": {
+            "type": "removed",
+            "undo": 1,
+            "removal": {
+              "item": "track",
+              "title": "Night Drive",
+              "count": 1
+            },
+            "time": {
+              "type": "at_least",
+              "ms": 18446744073709551615
+            },
+            "now_ms": 18446744073709551610
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Removed \"Night Drive\"",
+              "undo": 1,
+              "ends_at_ms": 18446744073709551615
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "added_to_up_next",
+            "place": "next",
+            "tracks": 1,
+            "now_ms": 18446744073709551612
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 2,
+              "text": "Plays next",
+              "undo": null,
+              "ends_at_ms": 18446744073709551615
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 18446744073709551615
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Removed \"Night Drive\"",
+              "undo": 1,
+              "ends_at_ms": 18446744073709551615
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 18446744073709551615
+          },
+          "result": null,
+          "view": {
+            "pill": null,
+            "undo": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "a late clock removes the undo pill and the next removal discards its undo",
+      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "source": "api task 024 acceptance criteria",
+      "steps": [
+        {
+          "event": {
+            "type": "removed",
+            "undo": 1,
+            "removal": {
+              "item": "track",
+              "title": "Night Drive",
+              "count": 1
+            },
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Removed \"Night Drive\"",
+              "undo": 1,
+              "ends_at_ms": 10100
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 10101
+          },
+          "result": null,
+          "view": {
+            "pill": null,
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "removed",
+            "undo": 2,
+            "removal": {
+              "item": "track",
+              "title": "Night Drive",
+              "count": 1
+            },
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 11000
+          },
+          "result": {
+            "type": "discard",
+            "undo": 1
+          },
+          "view": {
+            "pill": {
+              "number": 2,
+              "text": "Removed \"Night Drive\"",
+              "undo": 2,
+              "ends_at_ms": 21000
+            },
+            "undo": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "a short pill does not bring back an undo pill that a clock removed",
+      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "source": "api task 024 acceptance criteria",
+      "steps": [
+        {
+          "event": {
+            "type": "removed",
+            "undo": 1,
+            "removal": {
+              "item": "track",
+              "title": "Night Drive",
+              "count": 1
+            },
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Removed \"Night Drive\"",
+              "undo": 1,
+              "ends_at_ms": 10100
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 10100
+          },
+          "result": null,
+          "view": {
+            "pill": null,
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "added_to_up_next",
+            "place": "next",
+            "tracks": 1,
+            "now_ms": 11000
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 2,
+              "text": "Plays next",
+              "undo": null,
+              "ends_at_ms": 14000
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 14000
+          },
+          "result": null,
+          "view": {
+            "pill": null,
+            "undo": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "a short pill does not bring back an undo pill that an action removed",
+      "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
+      "source": "api task 024 acceptance criteria",
+      "steps": [
+        {
+          "event": {
+            "type": "removed",
+            "undo": 1,
+            "removal": {
+              "item": "track",
+              "title": "Night Drive",
+              "count": 1
+            },
+            "time": {
+              "type": "until_next_action"
+            },
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Removed \"Night Drive\"",
+              "undo": 1,
+              "ends_at_ms": null
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "action"
+          },
+          "result": null,
+          "view": {
+            "pill": null,
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "added_to_up_next",
+            "place": "next",
+            "tracks": 1,
+            "now_ms": 11000
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 2,
+              "text": "Plays next",
+              "undo": null,
+              "ends_at_ms": 14000
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 14000
+          },
+          "result": null,
+          "view": {
+            "pill": null,
+            "undo": 1
+          }
+        }
+      ]
+    }
+  ]
+}

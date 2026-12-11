@@ -396,6 +396,12 @@ them ([api task 019](docs/tasks/api-task-019.md), [api task 020](docs/tasks/api-
 are in [api task 001](docs/tasks/api-task-001.md) and [api task 002](docs/tasks/api-task-002.md). Rainbrook and
 Rainbrook for Android use the crate.
 
+`PillModel` keeps one pending undo and gives the removal and Up Next pill texts (musicindex ADR 0139 R-NOTICE-2
+and R-NOTICE-4). A short pill pauses the covered undo pill and then returns it with its remaining time.
+The undo stays after its pill leaves. The app keeps the clock, the timer and the data that it puts back.
+`ffi/src/api.rs` exports the model and its types for the two phone apps. The Rust, Swift and Kotlin tests read
+`api/cases/pill-cases.json` ([api task 024](docs/tasks/api-task-024.md)).
+
 `ArtistBrowseList` holds the list of the Artists browse tab (musicindex ADR 0138 R-ARTIST-3). It gives the
 three artist kinds in one sequence, from A to Z or with the newest release first. `Jump` goes to a letter, and
 `LoadEarlier` reads the rows before it. After a page with no visible row, it reads the next page automatically, with

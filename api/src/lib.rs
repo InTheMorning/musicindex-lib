@@ -64,3 +64,9 @@ pub use feed_page::{
 
 pub mod library;
 pub use library::{LibraryEffect, LibraryEvent, LibraryModel, LibraryView};
+
+pub mod pill;
+pub use pill::{
+    Pill, PillEvent, PillModel, PillView, Removal, RemovedItem, SHORT_PILL_MS, UNDO_PILL_MS,
+    UndoEnd, UndoPillTime, UpNextPlace,
+};

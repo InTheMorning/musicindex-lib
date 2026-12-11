@@ -126,7 +126,7 @@ private fun expectedView(step: JSONObject): JSONObject {
 }
 
 fun main(args: Array<String>) {
-    check(args.size == 11) { "Give the eleven API case files." }
+    check(args.size == 12) { "Give the twelve API case files." }
     val file = JSONObject(File(args[0]).readText())
     val baseUrl = file.text("base_url")
     val cases = file.getJSONArray("cases").objects()
@@ -312,6 +312,7 @@ private fun namesView(view: ArtistNamesView) = obj(
 )
 private fun runListCases(path: String) {
     if (path.contains("feed-page")) runLibraryTracks(File(File(path).parentFile, "library-track-cases.json").path)
+    if (path.contains("pill-cases")) { runPillCases(path); return }
     if (path.contains("letter-rail")) { runRailCases(path); return }
     if (path.contains("page-actions")) { runPageActions(path); return }
     val file = JSONObject(File(path).readText())
@@ -666,4 +667,58 @@ private fun runRailCases(path: String) {
         }
     }
     println("Kotlin binding: letter-rail-cases.json passes.")
+}
+
+// musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4.
+private fun JSONObject.unsigned(key: String) = get(key).toString().toULong()
+private fun ULong.jsonNumber() = java.math.BigInteger(toString())
+private fun pillEvent(value: JSONObject): PillEvent = when (value.text("type")) {
+    "removed" -> {
+        val removal = value.getJSONObject("removal")
+        val time = value.getJSONObject("time")
+        val duration = when (time.text("type")) {
+            "usual" -> UndoPillTime.Usual
+            "at_least" -> UndoPillTime.AtLeast(time.unsigned("ms"))
+            "until_next_action" -> UndoPillTime.UntilNextAction
+            else -> error("unknown pill time")
+        }
+        PillEvent.Removed(value.unsigned("undo"),
+            Removal(RemovedItem.valueOf(removal.text("item").uppercase()), removal.text("title"),
+                    removal.getLong("count").toUInt()), duration, value.unsigned("now_ms"))
+    }
+    "added_to_up_next" -> PillEvent.AddedToUpNext(UpNextPlace.valueOf(value.text("place").uppercase()),
+        value.getLong("tracks").toUInt(), value.unsigned("now_ms"))
+    "clock" -> PillEvent.Clock(value.unsigned("now_ms"))
+    "action" -> PillEvent.Action
+    "undo" -> PillEvent.Undo(value.unsigned("undo"))
+    "background" -> PillEvent.Background
+    else -> error("unknown pill event")
+}
+private fun runPillCases(path: String) {
+    val cases = JSONObject(File(path).readText()).getJSONArray("cases").objects()
+    check(cases.isNotEmpty())
+    for (c in cases) {
+        for (key in listOf("name", "owner", "source")) check(c.text(key).isNotEmpty())
+        val model = PillModel()
+        check(model.view().pill == null && model.view().undo == null)
+        val steps = c.getJSONArray("steps").objects()
+        check(steps.isNotEmpty())
+        for ((index, step) in steps.withIndex()) {
+            val result = when (val effect = model.update(pillEvent(step.getJSONObject("event")))) {
+                is UndoEnd.PutBack -> obj("type" to "put_back", "undo" to effect.undo.jsonNumber())
+                is UndoEnd.Discard -> obj("type" to "discard", "undo" to effect.undo.jsonNumber())
+                null -> null
+            }
+            val view = model.view()
+            val actual = obj("pill" to view.pill?.let { pill -> obj(
+                "number" to pill.number.jsonNumber(), "text" to pill.text,
+                "undo" to pill.undo?.jsonNumber(), "ends_at_ms" to pill.endsAtMs?.jsonNumber(),
+            ) }, "undo" to view.undo?.jsonNumber())
+            val label = "${c.text("name")} step $index"
+            check(json(result) == json(step.get("result"))) { "$label: result $result" }
+            check(json(actual) == json(step.getJSONObject("view"))) { "$label: view $actual" }
+        }
+        model.close()
+    }
+    println("Kotlin binding: ${cases.size} pill cases pass.")
 }

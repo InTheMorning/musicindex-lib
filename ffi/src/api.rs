@@ -2241,3 +2241,231 @@ pub fn rail_marked_letter(letter: &str, positions: u32) -> Option<String> {
 pub fn rail_letter_step(letter: &str, offset: i32) -> String {
     api::rail_letter_step(letter, offset).to_string()
 }
+
+// musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4. The crate owns each rule.
+
+/// The type of a removed item
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum RemovedItem {
+    Track,
+    Release,
+    Artist,
+    Download,
+    Playlist,
+    Station,
+}
+
+/// The time of an undo pill
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum UndoPillTime {
+    /// 10 seconds.
+    Usual,
+    /// The larger value of 10 seconds and `ms`, for the accessibility settings of Android.
+    AtLeast { ms: u64 },
+    /// No end time, for a screen reader.
+    UntilNextAction,
+}
+
+/// The position of added tracks in Up Next
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum UpNextPlace {
+    /// **Play Next**.
+    Next,
+    /// **Add to Queue**.
+    End,
+}
+
+/// An app event for the pill model
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum PillEvent {
+    /// A removal. The app gives a different `undo` number to each removal.
+    Removed {
+        undo: u64,
+        removal: Removal,
+        time: UndoPillTime,
+        now_ms: u64,
+    },
+    /// **Play Next** or **Add to Queue**. It does not end the undo.
+    AddedToUpNext {
+        place: UpNextPlace,
+        tracks: u32,
+        now_ms: u64,
+    },
+    /// The app sends it at `ends_at_ms` of the pill.
+    Clock { now_ms: u64 },
+    /// An action that is not a removal, an addition to Up Next or an undo.
+    Action,
+    /// **Undo** in the pill, or the system undo after the pill leaves.
+    Undo { undo: u64 },
+    /// The app goes to the background. The undo ends.
+    Background,
+}
+
+/// The app operation that ends a pending undo
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum UndoEnd {
+    /// The app puts back the data and keeps the files.
+    PutBack { undo: u64 },
+    /// The app deletes the data and the files of a removed download.
+    Discard { undo: u64 },
+}
+
+/// The removed items that the app can put back
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct Removal {
+    pub item: RemovedItem,
+    /// The item title, used only when the count is 1.
+    pub title: String,
+    pub count: u32,
+}
+
+/// A pill that the app shows
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct Pill {
+    /// The app announces the pill one time for each number. A pill that comes back keeps its number.
+    pub number: u64,
+    pub text: String,
+    /// The removal number, or no value for a short pill.
+    pub undo: Option<u64>,
+    /// The end time, or no value for a pill that stays until the next action.
+    pub ends_at_ms: Option<u64>,
+}
+
+/// The pill on the screen and the pending undo
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct PillView {
+    pub pill: Option<Pill>,
+    /// The pending undo, also after its pill leaves.
+    pub undo: Option<u64>,
+}
+
+impl From<RemovedItem> for api::RemovedItem {
+    fn from(value: RemovedItem) -> Self {
+        match value {
+            RemovedItem::Track => Self::Track,
+            RemovedItem::Release => Self::Release,
+            RemovedItem::Artist => Self::Artist,
+            RemovedItem::Download => Self::Download,
+            RemovedItem::Playlist => Self::Playlist,
+            RemovedItem::Station => Self::Station,
+        }
+    }
+}
+
+impl From<UndoPillTime> for api::UndoPillTime {
+    fn from(value: UndoPillTime) -> Self {
+        match value {
+            UndoPillTime::Usual => Self::Usual,
+            UndoPillTime::AtLeast { ms } => Self::AtLeast { ms },
+            UndoPillTime::UntilNextAction => Self::UntilNextAction,
+        }
+    }
+}
+
+impl From<UpNextPlace> for api::UpNextPlace {
+    fn from(value: UpNextPlace) -> Self {
+        match value {
+            UpNextPlace::Next => Self::Next,
+            UpNextPlace::End => Self::End,
+        }
+    }
+}
+
+impl From<PillEvent> for api::PillEvent {
+    fn from(value: PillEvent) -> Self {
+        match value {
+            PillEvent::Removed {
+                undo,
+                removal,
+                time,
+                now_ms,
+            } => Self::Removed {
+                undo,
+                removal: removal.into(),
+                time: time.into(),
+                now_ms,
+            },
+            PillEvent::AddedToUpNext {
+                place,
+                tracks,
+                now_ms,
+            } => Self::AddedToUpNext {
+                place: place.into(),
+                tracks,
+                now_ms,
+            },
+            PillEvent::Clock { now_ms } => Self::Clock { now_ms },
+            PillEvent::Action => Self::Action,
+            PillEvent::Undo { undo } => Self::Undo { undo },
+            PillEvent::Background => Self::Background,
+        }
+    }
+}
+
+impl From<api::UndoEnd> for UndoEnd {
+    fn from(value: api::UndoEnd) -> Self {
+        match value {
+            api::UndoEnd::PutBack { undo } => Self::PutBack { undo },
+            api::UndoEnd::Discard { undo } => Self::Discard { undo },
+        }
+    }
+}
+
+impl From<Removal> for api::Removal {
+    fn from(value: Removal) -> Self {
+        Self {
+            item: value.item.into(),
+            title: value.title,
+            count: value.count,
+        }
+    }
+}
+
+impl From<api::Pill> for Pill {
+    fn from(value: api::Pill) -> Self {
+        Self {
+            number: value.number,
+            text: value.text,
+            undo: value.undo,
+            ends_at_ms: value.ends_at_ms,
+        }
+    }
+}
+
+impl From<api::PillView> for PillView {
+    fn from(value: api::PillView) -> Self {
+        Self {
+            pill: value.pill.map(Into::into),
+            undo: value.undo,
+        }
+    }
+}
+
+/// One pending undo and its pill, with no clock or timer
+#[derive(Debug, Default, uniffi::Object)]
+pub struct PillModel {
+    model: Mutex<api::PillModel>,
+}
+
+#[uniffi::export]
+impl PillModel {
+    /// Makes an empty model
+    #[uniffi::constructor]
+    #[must_use]
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Applies an event and gives the app operation for an undo that ends
+    pub fn update(&self, event: PillEvent) -> Option<UndoEnd> {
+        crate::lock(&self.model)
+            .update(event.into())
+            .map(Into::into)
+    }
+
+    /// Gives the complete view
+    #[must_use]
+    pub fn view(&self) -> PillView {
+        crate::lock(&self.model).view().into()
+    }
+}

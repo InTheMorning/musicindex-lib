@@ -128,7 +128,7 @@ func expectedView(_ step: Object) -> Object {
             "sort": step["sort"] ?? "relevance"]
 }
 
-precondition(CommandLine.arguments.count == 12, "Give the eleven API case files.")
+precondition(CommandLine.arguments.count == 13, "Give the twelve API case files.")
 var differences: [String] = []
 let data = try Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1]))
 let file = try JSONSerialization.jsonObject(with: data) as! Object
@@ -320,6 +320,7 @@ func namesView(_ view: ArtistNamesView) -> Object {
 }
 for path in CommandLine.arguments.dropFirst(2).dropLast() {
     if path.contains("feed-page") { try runLibraryTracks(URL(fileURLWithPath: path).deletingLastPathComponent().appendingPathComponent("library-track-cases.json").path) }
+    if path.contains("pill-cases") { try runPillCases(path); continue }
     if path.contains("letter-rail") { try runRailCases(path); continue }
     if path.contains("page-actions") { try runPageActions(path); continue }
     let file = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: path))) as! Object
@@ -711,4 +712,67 @@ func runRailCases(_ path: String) throws {
         }
     }
     print("Swift binding: letter-rail-cases.json passes.")
+}
+
+// musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4.
+func pillEvent(_ value: Object) -> PillEvent {
+    switch text(value, "type") {
+    case "removed":
+        let removal = value["removal"] as! Object
+        let items: [String: RemovedItem] = ["track": .track, "release": .release, "artist": .artist,
+            "download": .download, "playlist": .playlist, "station": .station]
+        let time = value["time"] as! Object
+        let duration: UndoPillTime
+        switch text(time, "type") {
+        case "usual": duration = .usual
+        case "at_least": duration = .atLeast(ms: number(time, "ms"))
+        case "until_next_action": duration = .untilNextAction
+        default: fatalError("unknown pill time")
+        }
+        return .removed(undo: number(value, "undo"),
+            removal: Removal(item: items[text(removal, "item")]!, title: text(removal, "title"),
+                             count: UInt32(number(removal, "count"))),
+            time: duration, nowMs: number(value, "now_ms"))
+    case "added_to_up_next":
+        let places: [String: UpNextPlace] = ["next": .next, "end": .end]
+        return .addedToUpNext(place: places[text(value, "place")]!, tracks: UInt32(number(value, "tracks")),
+                              nowMs: number(value, "now_ms"))
+    case "clock": return .clock(nowMs: number(value, "now_ms"))
+    case "action": return .action
+    case "undo": return .undo(undo: number(value, "undo"))
+    case "background": return .background
+    default: fatalError("unknown pill event")
+    }
+}
+func runPillCases(_ path: String) throws {
+    let file = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: path))) as! Object
+    let cases = file["cases"] as! [Object]
+    precondition(!cases.isEmpty)
+    for c in cases {
+        for key in ["name", "owner", "source"] { precondition(!text(c, key).isEmpty) }
+        let model = PillModel()
+        precondition(model.view().pill == nil && model.view().undo == nil)
+        let steps = c["steps"] as! [Object]
+        precondition(!steps.isEmpty)
+        for (index, step) in steps.enumerated() {
+            let result: Any
+            switch model.update(event: pillEvent(step["event"] as! Object)) {
+            case .putBack(let undo): result = ["type": "put_back", "undo": undo] as Object
+            case .discard(let undo): result = ["type": "discard", "undo": undo] as Object
+            case nil: result = null
+            }
+            let view = model.view()
+            let shown = view.pill.map { pill in [
+                "number": pill.number, "text": pill.text, "undo": nullable(pill.undo),
+                "ends_at_ms": nullable(pill.endsAtMs),
+            ] as Object }
+            let actual: Object = ["result": result, "view": ["pill": nullable(shown), "undo": nullable(view.undo)]]
+            let expected: Object = ["result": step["result"]!, "view": step["view"]!]
+            // JSON keeps the full UInt64 range for the saturation case.
+            let actualData = try JSONSerialization.data(withJSONObject: actual, options: [.sortedKeys])
+            let expectedData = try JSONSerialization.data(withJSONObject: expected, options: [.sortedKeys])
+            precondition(actualData == expectedData, "\(text(c, "name")) step \(index): \(actual) differs from \(expected)")
+        }
+    }
+    print("Swift binding: \(cases.count) pill cases pass.")
 }
