@@ -239,3 +239,6 @@ These points stay open:
   Swift accepts it.
 - Rust `trim` removes the Unicode `White_Space` characters.
   The character set of Swift `.whitespacesAndNewlines` was not examined on an Apple system.
+
+Orchestrator choice on 2026-12-11 for the zone identifier and the trim set: no change.
+The refusal of `https://[fe80::1%25en0]/` is the shared rule for the two apps.
