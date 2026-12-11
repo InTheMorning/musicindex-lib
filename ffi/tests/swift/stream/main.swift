@@ -211,7 +211,7 @@ if !differences.isEmpty {
 let sessionFile=URL(fileURLWithPath:CommandLine.arguments[1]).appendingPathComponent("display-session-cases.json")
 let sessionCases=(try JSONSerialization.jsonObject(with:Data(contentsOf:sessionFile)) as! Object)["sessions"] as! [Object]
 for c in sessionCases {
-    let session=DisplaySession(event:try parseRelayEvent(uri:text(c,"event_url")))
+    let session=DisplaySession(event:try (c["event_url"] as? String).map { try parseRelayEvent(uri:$0) })
     let tracks=c["tracks"] as! Object
     var closed=false
     for (index,step) in (c["steps"] as! [Object]).enumerated() {
@@ -222,6 +222,7 @@ for c in sessionCases {
             let event: DisplayEvent
             if kind == "fire" { event = .fire(id:UInt64(number(e["id"]))) }
             else if kind == "alternate_stream" { event = .alternateStream }
+            else if kind == "event_changed" { event = .eventChanged(event:try (e["event_url"] as? String).map { try parseRelayEvent(uri:$0) }) }
             else if kind == "icy" { event = .icyText(value:IcyText(text:text(e,"text"),titleAlone:optionalText(e,"title_alone"),segmentFrame:optionalText(e,"play_id").map { SegmentFrame(playId:$0) })) }
             else {
                 let body: Data

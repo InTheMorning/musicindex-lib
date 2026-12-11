@@ -583,6 +583,10 @@ pub enum DisplayEvent {
     },
     /// The player started the alternate stream.
     AlternateStream,
+    /// The playback got a new relay event, or lost it.
+    EventChanged {
+        event: Option<crate::relay::RelayEvent>,
+    },
 }
 /// The binding type for `DisplayWait`
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
@@ -670,10 +674,10 @@ impl DisplaySession {
     /// Starts a display session
     #[uniffi::constructor]
     #[must_use]
-    pub fn new(event: crate::relay::RelayEvent) -> Self {
+    pub fn new(event: Option<crate::relay::RelayEvent>) -> Self {
         Self {
             model: Mutex::new(musicindex_stream::display_session::DisplaySession::new(
-                event.into(),
+                event.map(Into::into),
             )),
         }
     }
@@ -703,6 +707,9 @@ impl DisplaySession {
             DisplayEvent::IcyText { value } => E::IcyText(value.into()),
             DisplayEvent::Fire { id } => E::Fire { id },
             DisplayEvent::AlternateStream => E::AlternateStream,
+            DisplayEvent::EventChanged { event } => E::EventChanged {
+                event: event.map(Into::into),
+            },
         };
         crate::lock(&self.model).update(event).into()
     }

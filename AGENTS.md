@@ -420,10 +420,12 @@ ADR 0085 R-DATE-1). The app gives its name to `source_name`. The case files are 
 
 The module `display_session` of `stream/` holds the relay display session (Rainbrook ADR 0008, ADR 0011, ADR 0018 and
 ADR 0028 rule 13). `DisplaySession` takes the relay events and gives the waits and the shown track. The app runs each
-wait on its audio clock and sends `Fire`. A fire of a timed track removes the older timed waits, as the Swift app does.
-`AlternateStream` removes the ICY state and the timed track, and the relay states and the waits stay (Rainbrook ADR 0017
-§The fallback).
-The case file is `stream/cases/display-session-cases.json` ([api task 026](docs/tasks/api-task-026.md)).
+wait on its audio clock and sends `Fire`. A fire of a timed track removes the older timed waits, as the Swift app
+does. `AlternateStream` removes the ICY state and the timed track, and the relay states and the waits stay (Rainbrook
+ADR 0017 §The fallback). The app makes one session for each playback, also with no relay event (Rainbrook ADR 0011
+§The session). `EventChanged` sets a new relay event or no event. It removes the relay states, the timed track and the
+waits, and the ICY state stays (Rainbrook ADR 0036). The case file is `stream/cases/display-session-cases.json`
+([api task 026](docs/tasks/api-task-026.md)).
 
 `ArtistBrowseList` holds the list of the Artists browse tab (musicindex ADR 0138 R-ARTIST-3). It gives the
 three artist kinds in one sequence, from A to Z or with the newest release first. `Jump` goes to a letter, and

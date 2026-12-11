@@ -3984,6 +3984,338 @@
           }
         }
       ]
+    },
+    {
+      "name": "anEventChangeKeepsThePlayIdFrameStateOfAnHlsSession",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "tracks": {
+        "hls1": {
+          "artist": "Artist One",
+          "title": "One",
+          "artwork": null,
+          "playId": "ls-7-1"
+        },
+        "hls3": {
+          "artist": "Artist Three",
+          "title": "Three",
+          "artwork": null,
+          "playId": "ls-7-3"
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "event",
+            "track": "hls1"
+          },
+          "result": {
+            "waits": [
+              {
+                "id": 1,
+                "milliseconds": 2500
+              }
+            ],
+            "changed": false
+          },
+          "view": {
+            "shown": null,
+            "has_icy": false,
+            "relay_track": null,
+            "lines": null,
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "icy",
+            "text": "Artist One - One",
+            "title_alone": "One",
+            "play_id": "ls-7-1"
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Artist One",
+              "title": "One",
+              "artwork_url": null
+            },
+            "has_icy": true,
+            "relay_track": "hls1",
+            "lines": {
+              "title": "One",
+              "artist": "Artist One",
+              "artwork": null,
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "event_changed",
+            "event_url": "https://api.musicindex.org/v1/liveitems/Bq9mM2Lr0V4tYtqk1x7zWg"
+          },
+          "result": {
+            "waits": [],
+            "changed": false
+          },
+          "view": {
+            "shown": {
+              "artist": "Artist One",
+              "title": "One",
+              "artwork_url": null
+            },
+            "has_icy": true,
+            "relay_track": null,
+            "lines": {
+              "title": "One",
+              "artist": "Artist One",
+              "artwork": null,
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "event",
+            "track": "hls3"
+          },
+          "result": {
+            "waits": [],
+            "changed": false
+          },
+          "view": {
+            "shown": {
+              "artist": "Artist One",
+              "title": "One",
+              "artwork_url": null
+            },
+            "has_icy": true,
+            "relay_track": null,
+            "lines": {
+              "title": "One",
+              "artist": "Artist One",
+              "artwork": null,
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "icy",
+            "text": "Artist Three - Three",
+            "title_alone": "Three"
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Artist Three",
+              "title": "Three",
+              "artwork_url": null
+            },
+            "has_icy": true,
+            "relay_track": null,
+            "lines": {
+              "title": "Three",
+              "artist": "Artist Three",
+              "artwork": null,
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "anEventChangeAfterIcyTextKeepsTheIcyLinesAndRemovesTheWaits",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "tracks": {
+        "one": {
+          "artist": "Artist One",
+          "title": "One",
+          "artwork": null
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "event",
+            "track": "one"
+          },
+          "result": {
+            "waits": [
+              {
+                "id": 1,
+                "milliseconds": 2500
+              }
+            ],
+            "changed": false
+          },
+          "view": {
+            "shown": null,
+            "has_icy": false,
+            "relay_track": null,
+            "lines": null,
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "event_changed",
+            "event_url": "https://api.musicindex.org/v1/liveitems/Bq9mM2Lr0V4tYtqk1x7zWg"
+          },
+          "result": {
+            "waits": [],
+            "changed": false
+          },
+          "view": {
+            "shown": null,
+            "has_icy": false,
+            "relay_track": null,
+            "lines": null,
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "fire",
+            "id": 1
+          },
+          "result": {
+            "waits": [],
+            "changed": false
+          },
+          "view": {
+            "shown": null,
+            "has_icy": false,
+            "relay_track": null,
+            "lines": null,
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "event",
+            "track": "one"
+          },
+          "result": {
+            "waits": [
+              {
+                "id": 2,
+                "milliseconds": 2500
+              }
+            ],
+            "changed": false
+          },
+          "view": {
+            "shown": null,
+            "has_icy": false,
+            "relay_track": null,
+            "lines": null,
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "icy",
+            "text": "Artist One - One"
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Artist One",
+              "title": "One",
+              "artwork_url": null
+            },
+            "has_icy": true,
+            "relay_track": "one",
+            "lines": {
+              "title": "One",
+              "artist": "Artist One",
+              "artwork": null,
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "event_changed",
+            "event_url": null
+          },
+          "result": {
+            "waits": [],
+            "changed": false
+          },
+          "view": {
+            "shown": {
+              "artist": "Artist One",
+              "title": "One",
+              "artwork_url": null
+            },
+            "has_icy": true,
+            "relay_track": null,
+            "lines": {
+              "title": "One",
+              "artist": "Artist One",
+              "artwork": null,
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "aSessionWithNoEventShowsTheIcyLines",
+      "event_url": null,
+      "tracks": {},
+      "steps": [
+        {
+          "event": {
+            "type": "icy",
+            "text": "Artist Four - Four"
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Artist Four",
+              "title": "Four",
+              "artwork_url": null
+            },
+            "has_icy": true,
+            "relay_track": null,
+            "lines": {
+              "title": "Four",
+              "artist": "Artist Four",
+              "artwork": null,
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        }
+      ]
     }
   ]
 }

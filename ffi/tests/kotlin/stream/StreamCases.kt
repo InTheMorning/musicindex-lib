@@ -180,7 +180,7 @@ fun main(args: Array<String>) {
 private fun displaySessionCases(root: String) {
     val cases=JSONObject(File(root,"display-session-cases.json").readText()).getJSONArray("sessions").objects()
     for(c in cases) {
-        val session=DisplaySession(parseRelayEvent(c.text("event_url")))
+        val session=DisplaySession(c.optional("event_url")?.let { parseRelayEvent(it) })
         val tracks=c.getJSONObject("tracks")
         var closed=false
         for((index,step) in c.getJSONArray("steps").objects().withIndex()) {
@@ -191,6 +191,7 @@ private fun displaySessionCases(root: String) {
                 val event=when(kind) {
                     "fire" -> DisplayEvent.Fire(e.getLong("id").toULong())
                     "alternate_stream" -> DisplayEvent.AlternateStream
+                    "event_changed" -> DisplayEvent.EventChanged(e.optional("event_url")?.let { parseRelayEvent(it) })
                     "icy" -> DisplayEvent.IcyText(IcyText(e.text("text"),e.optional("title_alone"),e.optional("play_id")?.let { SegmentFrame(it) }))
                     else -> {
                         val body=e.optional("body_text") ?: obj("track" to e.optional("track")?.let { tracks.get(it) }).toString()

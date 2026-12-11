@@ -397,7 +397,8 @@ fn display_session_cases() {
     let file: Value =
         serde_json::from_str(include_str!("../cases/display-session-cases.json")).unwrap();
     for c in file["sessions"].as_array().unwrap() {
-        let mut session = DisplaySession::new(parse_relay_event(s(c, "event_url")).unwrap());
+        let relay_event = |value: &Value| value.as_str().map(|url| parse_relay_event(url).unwrap());
+        let mut session = DisplaySession::new(relay_event(&c["event_url"]));
         let mut closed = false;
         for (index, step) in c["steps"].as_array().unwrap().iter().enumerate() {
             let e = &step["event"];
@@ -413,6 +414,9 @@ fn display_session_cases() {
             } else {
                 let event = match kind {
                     "alternate_stream" => E::AlternateStream,
+                    "event_changed" => E::EventChanged {
+                        event: relay_event(&e["event_url"]),
+                    },
                     "fire" => E::Fire {
                         id: e["id"].as_u64().unwrap(),
                     },

@@ -10,7 +10,7 @@
 //! use musicindex_stream::display_session::{DisplaySession, DisplayEvent};
 //!
 //! let event = parse_relay_event("https://relay.example/v1/liveitems/demo")?;
-//! let mut session = DisplaySession::new(event);
+//! let mut session = DisplaySession::new(Some(event));
 //! assert!(!session.update(DisplayEvent::Fire { id: 99 }).changed);
 //! assert!(session.view().shown.is_none());
 //! # Ok::<(), Box<dyn std::error::Error>>(())
@@ -44,6 +44,11 @@ pub enum DisplayEvent {
     /// The ICY state and the timed track go. The list of relay states and each wait stay, as in Swift.
     /// A wait that fires after this event sets the timed track.
     AlternateStream,
+    /// The playback got a new relay event, or lost it (Rainbrook ADR 0011 and ADR 0036)
+    ///
+    /// The session keeps the ICY state. The relay states, the relay track, the timed track and
+    /// each wait go, as in Swift `TrackInfoModel.applyEvent`.
+    EventChanged { event: Option<RelayEvent> },
 }
 /// One wait for the app
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -93,16 +98,18 @@ enum Pending {
 /// The relay display state of one playback
 #[derive(Clone, Debug)]
 pub struct DisplaySession {
-    event: RelayEvent,
+    event: Option<RelayEvent>,
     sync: IcySync,
     timed: Option<TrackDisplay>,
     pending: Vec<(u64, Pending)>,
     next_id: u64,
 }
 impl DisplaySession {
-    /// Starts a display session
+    /// Starts the display session of one playback
+    ///
+    /// With no relay event, the lines come from the ICY text, and no artwork URL comes from a relay.
     #[must_use]
-    pub fn new(event: RelayEvent) -> Self {
+    pub fn new(event: Option<RelayEvent>) -> Self {
         Self {
             event,
             sync: IcySync::new(),
@@ -181,6 +188,12 @@ impl DisplaySession {
                 self.sync.reset_icy();
                 self.timed = None;
             }
+            DisplayEvent::EventChanged { event } => {
+                self.event = event;
+                self.pending.clear();
+                self.sync.clear_states();
+                self.timed = None;
+            }
             DisplayEvent::Fire { id } => {
                 if let Some(index) = self
                     .pending
@@ -227,7 +240,10 @@ impl DisplaySession {
             artist: lines.artist.clone(),
             title: lines.title.clone(),
             artwork_url: match &lines.artwork {
-                Some(Artwork::Relay { sha256, .. }) => artwork_url(&self.event, sha256),
+                Some(Artwork::Relay { sha256, .. }) => self
+                    .event
+                    .as_ref()
+                    .and_then(|event| artwork_url(event, sha256)),
                 Some(Artwork::Url { url }) => Some(url.clone()),
                 None => None,
             },
