@@ -24,14 +24,17 @@ pub use search_list::{
 mod request;
 pub use request::{ListEffect, ListState, UNAVAILABLE_TEXT};
 
+pub mod letter_rail;
+pub use letter_rail::{rail_letter_at, rail_letter_step, rail_letters, rail_marked_letter};
+
 pub mod artist_browse;
 pub mod artist_names;
 pub mod node_options;
 pub mod recent_feeds;
 pub mod recent_tracks;
 pub use artist_browse::{
-    ArtistBrowseEvent, ArtistBrowseJump, ArtistBrowseList, ArtistBrowseRow, ArtistBrowseSort,
-    ArtistBrowseView,
+    ArtistBrowseEvent, ArtistBrowseGroup, ArtistBrowseJump, ArtistBrowseList, ArtistBrowseRow,
+    ArtistBrowseSort, ArtistBrowseView,
 };
 pub use artist_names::{
     ArtistNameListRow, ArtistNamesEvent, ArtistNamesList, ArtistNamesView, NAME_ROW_LIMIT,

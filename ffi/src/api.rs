@@ -417,6 +417,22 @@ impl SearchList {
     pub fn view(&self) -> SearchListView {
         crate::lock(&self.list).view().into()
     }
+    /// Tells if the app sends `LoadMore` at the visible end of `scope`
+    ///
+    /// `last_row` is the ID of the last row and `rows` is the number of rows when the
+    /// app saw the end. A sort can put a new row above the last row, so the number
+    /// also counts. A new row, a load, a failure and a page that the node repeats give
+    /// `false`. A request of this scope that waits for a 429 pause also gives `false`.
+    /// In the pause of a different scope, `LoadMore` waits for the end of the pause
+    /// (Rainbrook ADR 0050 item 18).
+    #[must_use]
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "UniFFI requires an owned optional string."
+    )]
+    pub fn needs_more(&self, scope: SearchListScope, last_row: Option<String>, rows: u32) -> bool {
+        crate::lock(&self.list).needs_more(scope.into(), last_row.as_deref(), rows)
+    }
 }
 
 #[cfg(test)]
@@ -697,6 +713,20 @@ impl RecentFeedsList {
     pub fn view(&self) -> RecentFeedsView {
         crate::lock(&self.list).view().into()
     }
+    /// Tells if the app sends `LoadMore` at the visible end of the list
+    ///
+    /// `last_row` is the ID of the last row when the app saw the end, or `None`
+    /// for a list with no row. A new row at the end gives `false`. A load, a request
+    /// that waits for a 429 pause, a failure and a page that the node repeats also
+    /// give `false` (Rainbrook ADR 0050 item 18).
+    #[must_use]
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "UniFFI requires an owned optional string."
+    )]
+    pub fn needs_more(&self, last_row: Option<String>) -> bool {
+        crate::lock(&self.list).needs_more(last_row.as_deref())
+    }
 }
 
 /// The binding form of `musicindex_api::ArtistNameListRow`.
@@ -898,6 +928,20 @@ pub struct ArtistBrowseJump {
     pub row_id: String,
 }
 
+/// The rows below one letter heading (Rainbrook ADR 0050 item 21)
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+pub struct ArtistBrowseGroup {
+    /// The ID of the group. No other group of the view has it, also when the letter
+    /// occurs again. It stays the same while the list gets rows at its two ends.
+    pub id: String,
+    /// The heading letter.
+    pub letter: String,
+    /// The index of the first row in `rows` of the view.
+    pub first_row: u32,
+    /// The number of rows.
+    pub rows: u32,
+}
+
 /// The binding form of `musicindex_api::ArtistBrowseView`.
 #[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
 #[expect(
@@ -929,6 +973,12 @@ pub struct ArtistBrowseView {
     pub can_load_earlier: bool,
     /// The last letter jump, or `None` while its row is not known.
     pub jump: Option<ArtistBrowseJump>,
+    /// The groups of `rows` in their sequence. `Newest` gives no group.
+    #[uniffi(default = [])]
+    pub groups: Vec<ArtistBrowseGroup>,
+    /// The app shows the letter rail (Rainbrook ADR 0050 item 21).
+    #[uniffi(default = false)]
+    pub shows_letter_rail: bool,
 }
 impl From<api::ArtistBrowseView> for ArtistBrowseView {
     fn from(value: api::ArtistBrowseView) -> Self {
@@ -943,6 +993,17 @@ impl From<api::ArtistBrowseView> for ArtistBrowseView {
             earlier_state: value.earlier_state.into(),
             has_earlier: value.has_earlier,
             can_load_earlier: value.can_load_earlier,
+            groups: value
+                .groups
+                .into_iter()
+                .map(|group| ArtistBrowseGroup {
+                    id: group.id,
+                    letter: group.letter,
+                    first_row: group.first_row,
+                    rows: group.rows,
+                })
+                .collect(),
+            shows_letter_rail: value.shows_letter_rail,
             jump: value.jump.map(|jump| ArtistBrowseJump {
                 number: jump.number,
                 row_id: jump.row_id,
@@ -1048,6 +1109,32 @@ impl ArtistBrowseList {
     #[must_use]
     pub fn view(&self) -> ArtistBrowseView {
         crate::lock(&self.list).view().into()
+    }
+    /// Tells if the app sends `LoadMore` at the visible end of the list
+    ///
+    /// `last_row` is the ID of the last row when the app saw the end, or `None`
+    /// for a list with no row. A new row at the end gives `false`. A load, a request
+    /// that waits for a 429 pause, a failure and a page that the node repeats also
+    /// give `false` (Rainbrook ADR 0050 item 18).
+    #[must_use]
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "UniFFI requires an owned optional string."
+    )]
+    pub fn needs_more(&self, last_row: Option<String>) -> bool {
+        crate::lock(&self.list).needs_more(last_row.as_deref())
+    }
+    /// Tells if the app sends `LoadEarlier` at the visible start of the list
+    ///
+    /// `first_row` is the ID of the first row when the app saw the start. The other
+    /// rules are the rules of `needs_more` (Rainbrook ADR 0050 items 18 and 24).
+    #[must_use]
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "UniFFI requires an owned optional string."
+    )]
+    pub fn needs_earlier(&self, first_row: Option<String>) -> bool {
+        crate::lock(&self.list).needs_earlier(first_row.as_deref())
     }
 }
 
@@ -1201,6 +1288,20 @@ impl RecentTracksList {
     #[must_use]
     pub fn view(&self) -> RecentTracksView {
         crate::lock(&self.list).view().into()
+    }
+    /// Tells if the app sends `LoadMore` at the visible end of the list
+    ///
+    /// `last_row` is the ID of the last row when the app saw the end, or `None`
+    /// for a list with no row. A new row at the end gives `false`. A load, a request
+    /// that waits for a 429 pause, a failure and a page that the node repeats also
+    /// give `false` (Rainbrook ADR 0050 item 18).
+    #[must_use]
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "UniFFI requires an owned optional string."
+    )]
+    pub fn needs_more(&self, last_row: Option<String>) -> bool {
+        crate::lock(&self.list).needs_more(last_row.as_deref())
     }
 }
 
@@ -2097,4 +2198,46 @@ pub fn page_actions(kind: PageKind, can_play: bool, has_funding: bool) -> Vec<Pa
         .into_iter()
         .map(Into::into)
         .collect()
+}
+
+/// Gives the letters that a rail with `positions` positions shows
+///
+/// The number of letters is a minimum of 2 and a maximum of 27, with equal steps
+/// between them. 27 positions give each letter (Rainbrook ADR 0050 item 27).
+#[uniffi::export]
+#[must_use]
+pub fn rail_letters(positions: u32) -> Vec<String> {
+    api::rail_letters(positions)
+        .into_iter()
+        .map(|letter| letter.to_string())
+        .collect()
+}
+
+/// Gives the letter at `fraction` of the rail height, from 0 at the top to 1
+///
+/// Each of the 27 letters has an equal part of the height, also a letter that the
+/// rail does not show (Rainbrook ADR 0050 item 27).
+#[uniffi::export]
+#[must_use]
+pub fn rail_letter_at(fraction: f64) -> String {
+    api::rail_letter_at(fraction).to_string()
+}
+
+/// Gives the letter that a rail with `positions` positions marks for `letter`
+///
+/// A letter that the rail does not show gives the shown letter before it (Rainbrook
+/// ADR 0050 item 26). `None` is a text that is no rail letter.
+#[uniffi::export]
+#[must_use]
+pub fn rail_marked_letter(letter: &str, positions: u32) -> Option<String> {
+    api::rail_marked_letter(letter, positions).map(|letter| letter.to_string())
+}
+
+/// Gives the letter at `offset` letters from `letter`, with a stop at each end
+///
+/// A text that is no rail letter starts at `#` (Rainbrook ADR 0050 item 29).
+#[uniffi::export]
+#[must_use]
+pub fn rail_letter_step(letter: &str, offset: i32) -> String {
+    api::rail_letter_step(letter, offset).to_string()
 }

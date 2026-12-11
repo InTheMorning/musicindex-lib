@@ -128,7 +128,7 @@ func expectedView(_ step: Object) -> Object {
             "sort": step["sort"] ?? "relevance"]
 }
 
-precondition(CommandLine.arguments.count == 11, "Give the ten API case files.")
+precondition(CommandLine.arguments.count == 12, "Give the eleven API case files.")
 var differences: [String] = []
 let data = try Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1]))
 let file = try JSONSerialization.jsonObject(with: data) as! Object
@@ -153,6 +153,12 @@ for c in cases {
         let effects = list.update(event: event(step["event"] as! Object)).map(effect)
         if !equal(effects, step["effects"]!) {
             differences.append("\(label) step \(index): effects \(effects) differ from \(step["effects"]!)")
+        }
+        for check in (step["needs"] as? [Object]) ?? [] {
+            precondition(text(check, "edge") == "end")
+            let actual = list.needsMore(scope: scope(text(check, "scope")), lastRow: check["row"] as? String,
+                                        rows: UInt32(number(check, "rows")))
+            precondition(actual == (check["expected"] as! Bool), "\(label) step \(index): needs \(check)")
         }
         let view = list.view()
         let actual = actualView(view)
@@ -290,6 +296,8 @@ func browseView(_ view: ArtistBrowseView) -> Object {
         "subtitle": row.subtitle, "heading": nullable(row.heading), "target": browseTarget(row.target),
      ] as Object }, "state": state(view.state), "has_more": view.hasMore, "can_load_more": view.canLoadMore,
      "earlier_state": state(view.earlierState), "has_earlier": view.hasEarlier, "can_load_earlier": view.canLoadEarlier,
+     "groups": view.groups.map { ["id": $0.id, "letter": $0.letter, "first_row": Int64($0.firstRow), "rows": Int64($0.rows)] as Object },
+     "shows_letter_rail": view.showsLetterRail,
      "jump": view.jump.map { ["number": Int64($0.number), "row_id": $0.rowId] as Object } ?? null]
 }
 func recentView(_ view: RecentFeedsView) -> Object {
@@ -312,6 +320,7 @@ func namesView(_ view: ArtistNamesView) -> Object {
 }
 for path in CommandLine.arguments.dropFirst(2).dropLast() {
     if path.contains("feed-page") { try runLibraryTracks(URL(fileURLWithPath: path).deletingLastPathComponent().appendingPathComponent("library-track-cases.json").path) }
+    if path.contains("letter-rail") { try runRailCases(path); continue }
     if path.contains("page-actions") { try runPageActions(path); continue }
     let file = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: path))) as! Object
     let base = text(file, "base_url")
@@ -352,6 +361,21 @@ for path in CommandLine.arguments.dropFirst(2).dropLast() {
             }
             precondition(equal(effects, step["effects"]!), "\(path) \(text(c, "name")) step \(index): effects \(effects)")
             precondition(equal(actual, step["view"]!), "\(path) \(text(c, "name")) step \(index): view \(actual)")
+            for check in (step["needs"] as? [Object]) ?? [] {
+                let row = check["row"] as? String
+                let actual: Bool
+                if path.contains("artist-browse") {
+                    switch text(check, "edge") {
+                    case "start": actual = browse.needsEarlier(firstRow: row)
+                    case "end": actual = browse.needsMore(lastRow: row)
+                    default: fatalError("unknown edge")
+                    }
+                } else {
+                    precondition(text(check, "edge") == "end")
+                    actual = path.contains("recent-tracks") ? tracks.needsMore(lastRow: row) : recent.needsMore(lastRow: row)
+                }
+                precondition(actual == (check["expected"] as! Bool), "\(path) step \(index): needs \(check)")
+            }
             count += 1
         }
     }
@@ -657,4 +681,34 @@ func runLibraryTracks(_ path: String) throws {
         precondition(equal(actual, c["expected"]!), "Library track: \(c)")
     }
     print("Swift binding: \(cases.count) Library track cases pass.")
+}
+
+// Rainbrook ADR 0050 items 22, 23, 26, 27 and 29.
+func runRailCases(_ path: String) throws {
+    let file = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: path))) as! Object
+    for key in ["letters", "at", "marked", "step"] {
+        let cases = file[key] as! [Object]
+        precondition(!cases.isEmpty)
+        for c in cases {
+            let actual: Any
+            switch key {
+            case "letters": actual = railLetters(positions: UInt32(number(c, "positions")))
+            case "at":
+                let fraction: Double
+                switch c["fraction"] as? String {
+                case "nan": fraction = .nan
+                case "infinity": fraction = .infinity
+                case "-infinity": fraction = -.infinity
+                default:
+                    // NSDecimalNumber.doubleValue can change the f64 value at a letter boundary.
+                    fraction = Double((c["fraction"] as! NSNumber).stringValue)!
+                }
+                actual = railLetterAt(fraction: fraction)
+            case "marked": actual = nullable(railMarkedLetter(letter: text(c, "letter"), positions: UInt32(number(c, "positions"))))
+            default: actual = railLetterStep(letter: text(c, "letter"), offset: (c["offset"] as! NSNumber).int32Value)
+            }
+            precondition(equal(actual, c["expected"]!), "\(text(c, "owner")): \(text(c, "name"))")
+        }
+    }
+    print("Swift binding: letter-rail-cases.json passes.")
 }

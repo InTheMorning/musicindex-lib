@@ -245,6 +245,22 @@ fn search_list_cases() {
                 ));
             }
             let view = list.view();
+            for check in step["needs"].as_array().into_iter().flatten() {
+                let row = check["row"].as_str();
+                assert_eq!(check["edge"], "end");
+                let actual = list.needs_more(
+                    scope(check["scope"].as_str().expect("scope")),
+                    row,
+                    u32::try_from(check["rows"].as_u64().expect("rows")).expect("rows"),
+                );
+                assert_eq!(
+                    actual,
+                    check["expected"].as_bool().expect("expected"),
+                    "{} step {index} needs {check}",
+                    case["name"]
+                );
+            }
+
             let actual = actual_view(&view);
             let expected = expected_view(step);
             if actual != expected {

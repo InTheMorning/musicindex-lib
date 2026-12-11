@@ -126,7 +126,7 @@ private fun expectedView(step: JSONObject): JSONObject {
 }
 
 fun main(args: Array<String>) {
-    check(args.size == 10) { "Give the ten API case files." }
+    check(args.size == 11) { "Give the eleven API case files." }
     val file = JSONObject(File(args[0]).readText())
     val baseUrl = file.text("base_url")
     val cases = file.getJSONArray("cases").objects()
@@ -150,6 +150,12 @@ fun main(args: Array<String>) {
             val effects = JSONArray(list.update(event(step.getJSONObject("event"))).map { effect(it) })
             if (json(effects) != json(step.getJSONArray("effects"))) {
                 differences += "$label step $index: effects $effects differ from ${step.getJSONArray("effects")}"
+            }
+            for (check in step.optJSONArray("needs")?.objects().orEmpty()) {
+                check(check.text("edge") == "end")
+                val actual = list.needsMore(scope(check.text("scope")), check.optString("row").takeUnless { check.isNull("row") },
+                    check.getLong("rows").toUInt())
+                check(actual == check.getBoolean("expected")) { "$label step $index: needs $check" }
             }
             val view = list.view()
             val actual = actualView(view)
@@ -284,6 +290,8 @@ private fun browseView(view: ArtistBrowseView) = obj(
         "hollow" to row.hollow, "subtitle" to row.subtitle, "heading" to row.heading, "target" to browseTarget(row.target),
     ) }), "state" to state(view.state), "has_more" to view.hasMore, "can_load_more" to view.canLoadMore,
     "earlier_state" to state(view.earlierState), "has_earlier" to view.hasEarlier, "can_load_earlier" to view.canLoadEarlier,
+    "groups" to JSONArray(view.groups.map { obj("id" to it.id, "letter" to it.letter, "first_row" to it.firstRow.toLong(), "rows" to it.rows.toLong()) }),
+    "shows_letter_rail" to view.showsLetterRail,
     "jump" to view.jump?.let { obj("number" to it.number.toLong(), "row_id" to it.rowId) },
 )
 private fun recentView(view: RecentFeedsView) = obj(
@@ -304,6 +312,7 @@ private fun namesView(view: ArtistNamesView) = obj(
 )
 private fun runListCases(path: String) {
     if (path.contains("feed-page")) runLibraryTracks(File(File(path).parentFile, "library-track-cases.json").path)
+    if (path.contains("letter-rail")) { runRailCases(path); return }
     if (path.contains("page-actions")) { runPageActions(path); return }
     val file = JSONObject(File(path).readText())
     val base = file.text("base_url")
@@ -347,6 +356,20 @@ private fun runListCases(path: String) {
             }
             check(json(actual) == json(step.getJSONObject("view"))) {
                 "$path ${c.text("name")} step $index: view $actual"
+            }
+            for (check in step.optJSONArray("needs")?.objects().orEmpty()) {
+                val row = check.optString("row").takeUnless { check.isNull("row") }
+                val actual = if (path.contains("artist-browse")) {
+                    when (check.text("edge")) {
+                        "start" -> browse.needsEarlier(row)
+                        "end" -> browse.needsMore(row)
+                        else -> error("unknown edge")
+                    }
+                } else {
+                    check(check.text("edge") == "end")
+                    if (path.contains("recent-tracks")) tracks.needsMore(row) else recent.needsMore(row)
+                }
+                check(actual == check.getBoolean("expected")) { "$path step $index: needs $check" }
             }
             count += 1
         }
@@ -619,4 +642,28 @@ private fun runLibraryTracks(path: String) {
         check(json(actual) == json(c.getJSONObject("expected"))) { "Library track: $c" }
     }
     println("Kotlin binding: ${cases.size} Library track cases pass.")
+}
+
+// Rainbrook ADR 0050 items 22, 23, 26, 27 and 29.
+private fun runRailCases(path: String) {
+    val file = JSONObject(File(path).readText())
+    for (key in listOf("letters", "at", "marked", "step")) {
+        val cases = file.getJSONArray(key).objects()
+        check(cases.isNotEmpty())
+        for (c in cases) {
+            val actual: Any? = when (key) {
+                "letters" -> JSONArray(railLetters(c.getLong("positions").toUInt()))
+                "at" -> railLetterAt(when (c.get("fraction")) {
+                    "nan" -> Double.NaN
+                    "infinity" -> Double.POSITIVE_INFINITY
+                    "-infinity" -> Double.NEGATIVE_INFINITY
+                    else -> c.getDouble("fraction")
+                })
+                "marked" -> railMarkedLetter(c.text("letter"), c.getLong("positions").toUInt())
+                else -> railLetterStep(c.text("letter"), c.getInt("offset"))
+            }
+            check(json(actual) == json(c.get("expected"))) { "${c.text("owner")}: ${c.text("name")}" }
+        }
+    }
+    println("Kotlin binding: letter-rail-cases.json passes.")
 }

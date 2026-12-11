@@ -98,6 +98,10 @@ fn view(view: &ArtistBrowseView) -> Value {
         "earlier_state": state(&view.earlier_state),
         "has_earlier": view.has_earlier,
         "can_load_earlier": view.can_load_earlier,
+        "groups": view.groups.iter().map(|group| json!({
+            "id": group.id, "letter": group.letter, "first_row": group.first_row, "rows": group.rows,
+        })).collect::<Vec<_>>(),
+        "shows_letter_rail": view.shows_letter_rail,
         "jump": view.jump.as_ref().map(|jump| json!({"number": jump.number, "row_id": jump.row_id})),
     })
 }
@@ -118,6 +122,20 @@ fn cases() {
                 .collect();
             assert_eq!(json!(effects), step["effects"], "{label} effects");
             assert_eq!(view(&list.view()), step["view"], "{label} view");
+            for check in step["needs"].as_array().into_iter().flatten() {
+                let row = check["row"].as_str();
+                let actual = match check["edge"].as_str().expect("edge") {
+                    "start" => list.needs_earlier(row),
+                    "end" => list.needs_more(row),
+                    other => panic!("unknown edge {other}"),
+                };
+                assert_eq!(
+                    actual,
+                    check["expected"].as_bool().expect("expected"),
+                    "{} step {index} needs {check}",
+                    case["name"]
+                );
+            }
         }
     }
 }

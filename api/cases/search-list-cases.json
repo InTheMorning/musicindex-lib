@@ -31,6 +31,7 @@
               "url": "https://node.example/v1/search?type=publisher&q=rain&include=link_facts"
             }
           ],
+          "needs": [{"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {
             "releases": {
               "state": "loading"
@@ -83,6 +84,7 @@
             "now_ms": 0
           },
           "effects": [],
+          "needs": [{"edge": "end", "row": "feed::f1", "expected": false, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": "feed::f1", "expected": false, "scope": "releases", "rows": 2}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {
             "releases": {
               "rows": [
@@ -144,6 +146,7 @@
             "now_ms": 0
           },
           "effects": [],
+          "needs": [{"edge": "end", "row": "feed::f1", "expected": false, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": "feed::f1", "expected": false, "scope": "releases", "rows": 2}, {"edge": "end", "row": "track:f1:t1", "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": "track:f1:t1", "expected": false, "scope": "tracks", "rows": 2}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {
             "releases": {
               "rows": [
@@ -227,6 +230,7 @@
             "now_ms": 0
           },
           "effects": [],
+          "needs": [{"edge": "end", "row": "feed::f1", "expected": false, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": "feed::f1", "expected": false, "scope": "releases", "rows": 2}, {"edge": "end", "row": "track:f1:t1", "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": "track:f1:t1", "expected": false, "scope": "tracks", "rows": 2}, {"edge": "end", "row": "publisher::p1", "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": "publisher::p1", "expected": false, "scope": "artists", "rows": 2}, {"edge": "end", "row": "publisher::p2", "expected": false, "scope": "labels", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": "publisher::p2", "expected": false, "scope": "labels", "rows": 2}],
           "view": {
             "releases": {
               "rows": [
@@ -379,6 +383,7 @@
               "url": "https://node.example/v1/search?type=publisher&q=rain&include=link_facts"
             }
           ],
+          "needs": [{"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {
             "releases": {
               "state": "loading"
@@ -413,6 +418,7 @@
             "now_ms": 0
           },
           "effects": [],
+          "needs": [{"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {
             "releases": {
               "state": "loading"
@@ -445,6 +451,7 @@
             "now_ms": 0
           },
           "effects": [],
+          "needs": [{"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {
             "releases": {
               "state": "loading"
@@ -486,6 +493,7 @@
             "now_ms": 0
           },
           "effects": [],
+          "needs": [{"edge": "end", "row": "feed::f2", "expected": true, "scope": "releases", "rows": 2}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": "feed::f2", "expected": false, "scope": "releases", "rows": 3}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {
             "releases": {
               "rows": [
@@ -515,6 +523,7 @@
               "url": "https://node.example/v1/search?type=feed&q=rain&cursor=c2"
             }
           ],
+          "needs": [{"edge": "end", "row": "feed::f2", "expected": false, "scope": "releases", "rows": 2}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": "feed::f2", "expected": false, "scope": "releases", "rows": 3}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {
             "releases": {
               "rows": [
@@ -538,6 +547,7 @@
             "scope": "releases"
           },
           "effects": [],
+          "needs": [{"edge": "end", "row": "feed::f2", "expected": false, "scope": "releases", "rows": 2}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": "feed::f2", "expected": false, "scope": "releases", "rows": 3}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {
             "releases": {
               "rows": [
@@ -589,6 +599,7 @@
             "now_ms": 0
           },
           "effects": [],
+          "needs": [{"edge": "end", "row": "feed::f3", "expected": false, "scope": "releases", "rows": 3}, {"edge": "end", "row": "feed::f2", "expected": false, "scope": "releases", "rows": 2}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": "feed::f3", "expected": false, "scope": "releases", "rows": 4}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {
             "releases": {
               "rows": [
@@ -612,6 +623,7 @@
             "scope": "releases"
           },
           "effects": [],
+          "needs": [{"edge": "end", "row": "feed::f3", "expected": false, "scope": "releases", "rows": 3}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": "feed::f3", "expected": false, "scope": "releases", "rows": 4}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {
             "releases": {
               "rows": [
@@ -1796,6 +1808,7 @@
               "url": "https://node.example/v1/search?type=publisher&q=rain&include=link_facts"
             }
           ],
+          "needs": [{"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {
             "releases": {
               "state": "loading"
@@ -1826,6 +1839,7 @@
               "at_ms": 6000
             }
           ],
+          "needs": [{"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {
             "releases": {
               "state": "paused:6000"
@@ -1860,6 +1874,7 @@
             "now_ms": 0
           },
           "effects": [],
+          "needs": [{"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {
             "releases": {
               "state": "paused:6000"
@@ -1892,6 +1907,7 @@
             "now_ms": 0
           },
           "effects": [],
+          "needs": [{"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {
             "releases": {
               "state": "paused:6000"
@@ -1909,6 +1925,7 @@
               "at_ms": 6000
             }
           ],
+          "needs": [{"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {
             "releases": {
               "state": "paused:6000"
@@ -1927,6 +1944,7 @@
               "url": "https://node.example/v1/search?type=feed&q=rain"
             }
           ],
+          "needs": [{"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {
             "releases": {
               "state": "loading"
@@ -1964,6 +1982,7 @@
             "now_ms": 0
           },
           "effects": [],
+          "needs": [{"edge": "end", "row": "feed::f1", "expected": false, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": "feed::f1", "expected": false, "scope": "releases", "rows": 2}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {
             "releases": {
               "rows": [
@@ -2199,6 +2218,7 @@
               "url": "https://node.example/v1/search?type=publisher&q=rain&include=link_facts"
             }
           ],
+          "needs": [{"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {
             "releases": {
               "state": "loading"
@@ -2219,6 +2239,7 @@
             "type": "closed"
           },
           "effects": [],
+          "needs": [{"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {}
         },
         {
@@ -2252,6 +2273,7 @@
             "now_ms": 0
           },
           "effects": [],
+          "needs": [{"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {}
         },
         {
@@ -2264,6 +2286,7 @@
             "now_ms": 0
           },
           "effects": [],
+          "needs": [{"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {}
         },
         {
@@ -2288,6 +2311,7 @@
               "url": "https://node.example/v1/search?type=publisher&q=rain&include=link_facts"
             }
           ],
+          "needs": [{"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {
             "releases": {
               "state": "loading"
@@ -2337,6 +2361,7 @@
             "now_ms": 0
           },
           "effects": [],
+          "needs": [{"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {
             "releases": {
               "state": "loading"
@@ -2381,6 +2406,7 @@
               "url": "https://node.example/v1/search?type=publisher&q=rain&include=link_facts"
             }
           ],
+          "needs": [{"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {
             "releases": {
               "state": "loading"
@@ -2401,6 +2427,7 @@
             "type": "app_paused"
           },
           "effects": [],
+          "needs": [{"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {
             "releases": {
               "state": "loading"
@@ -2444,6 +2471,7 @@
             "now_ms": 0
           },
           "effects": [],
+          "needs": [{"edge": "end", "row": "feed::f1", "expected": true, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": "feed::f1", "expected": false, "scope": "releases", "rows": 2}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {
             "releases": {
               "rows": [
@@ -2474,6 +2502,7 @@
             "scope": "releases"
           },
           "effects": [],
+          "needs": [{"edge": "end", "row": "feed::f1", "expected": false, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": "feed::f1", "expected": false, "scope": "releases", "rows": 2}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {
             "releases": {
               "rows": [
@@ -2504,6 +2533,7 @@
             "text": "snow"
           },
           "effects": [],
+          "needs": [{"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": "feed::f1", "expected": false, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {
             "releases": {
               "state": "loading"
@@ -2541,6 +2571,7 @@
               "url": "https://node.example/v1/search?type=publisher&q=snow&include=link_facts"
             }
           ],
+          "needs": [{"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {
             "releases": {
               "state": "loading"
@@ -2909,6 +2940,7 @@
               "url": "https://node.example/v1/search?type=publisher&q=rain&include=link_facts"
             }
           ],
+          "needs": [{"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {
             "releases": {
               "state": "loading"
@@ -2934,6 +2966,7 @@
             "now_ms": 0
           },
           "effects": [],
+          "needs": [{"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {
             "releases": {
               "state": "failed:musicindex is not available",
@@ -2962,6 +2995,7 @@
             "now_ms": 0
           },
           "effects": [],
+          "needs": [{"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {
             "releases": {
               "state": "failed:musicindex is not available",
@@ -2989,6 +3023,7 @@
             "now_ms": 0
           },
           "effects": [],
+          "needs": [{"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {
             "releases": {
               "state": "failed:musicindex is not available",
@@ -3107,6 +3142,7 @@
               "url": "https://node.example/v1/search?type=publisher&q=rain&include=link_facts"
             }
           ],
+          "needs": [{"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {
             "releases": {
               "state": "loading"
@@ -3141,6 +3177,7 @@
             "now_ms": 0
           },
           "effects": [],
+          "needs": [{"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {
             "releases": {
               "state": "loading"
@@ -3173,6 +3210,7 @@
             "now_ms": 0
           },
           "effects": [],
+          "needs": [{"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {
             "releases": {
               "state": "loading"
@@ -3207,6 +3245,7 @@
             "now_ms": 0
           },
           "effects": [],
+          "needs": [{"edge": "end", "row": "feed::f1", "expected": true, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": "feed::f1", "expected": false, "scope": "releases", "rows": 2}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {
             "releases": {
               "rows": [
@@ -3234,6 +3273,7 @@
               "url": "https://node.example/v1/search?type=feed&q=rain&cursor=c2"
             }
           ],
+          "needs": [{"edge": "end", "row": "feed::f1", "expected": false, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": "feed::f1", "expected": false, "scope": "releases", "rows": 2}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {
             "releases": {
               "rows": [
@@ -3255,6 +3295,7 @@
             "request": 4
           },
           "effects": [],
+          "needs": [{"edge": "end", "row": "feed::f1", "expected": false, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": "feed::f1", "expected": false, "scope": "releases", "rows": 2}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {
             "releases": {
               "rows": [
@@ -3277,6 +3318,7 @@
             "request": 4
           },
           "effects": [],
+          "needs": [{"edge": "end", "row": "feed::f1", "expected": false, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": "feed::f1", "expected": false, "scope": "releases", "rows": 2}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {
             "releases": {
               "rows": [
@@ -3305,6 +3347,7 @@
               "url": "https://node.example/v1/search?type=feed&q=rain&cursor=c2"
             }
           ],
+          "needs": [{"edge": "end", "row": "feed::f1", "expected": false, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": "feed::f1", "expected": false, "scope": "releases", "rows": 2}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {
             "releases": {
               "rows": [
@@ -3803,6 +3846,7 @@
               "url": "https://node.example/v1/search?type=publisher&q=rain&include=link_facts"
             }
           ],
+          "needs": [{"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {
             "releases": {
               "state": "loading"
@@ -3877,6 +3921,7 @@
             "now_ms": 0
           },
           "effects": [],
+          "needs": [{"edge": "end", "row": "feed::f5", "expected": false, "scope": "releases", "rows": 5}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": "feed::f5", "expected": false, "scope": "releases", "rows": 6}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {
             "releases": {
               "rows": [
@@ -3926,6 +3971,7 @@
             "now_ms": 0
           },
           "effects": [],
+          "needs": [{"edge": "end", "row": "feed::f5", "expected": false, "scope": "releases", "rows": 5}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": "feed::f5", "expected": false, "scope": "releases", "rows": 6}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {
             "releases": {
               "rows": [
@@ -3972,6 +4018,7 @@
             "now_ms": 0
           },
           "effects": [],
+          "needs": [{"edge": "end", "row": "feed::f5", "expected": false, "scope": "releases", "rows": 5}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": "feed::f5", "expected": false, "scope": "releases", "rows": 6}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {
             "releases": {
               "rows": [
@@ -3999,6 +4046,7 @@
             "sort": "a_to_z"
           },
           "effects": [],
+          "needs": [{"edge": "end", "row": "feed::f1", "expected": false, "scope": "releases", "rows": 5}, {"edge": "end", "row": "feed::f5", "expected": false, "scope": "releases", "rows": 5}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": "feed::f1", "expected": false, "scope": "releases", "rows": 6}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {
             "releases": {
               "rows": [
@@ -4027,6 +4075,7 @@
             "sort": "z_to_a"
           },
           "effects": [],
+          "needs": [{"edge": "end", "row": "feed::f5", "expected": false, "scope": "releases", "rows": 5}, {"edge": "end", "row": "feed::f1", "expected": false, "scope": "releases", "rows": 5}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": "feed::f5", "expected": false, "scope": "releases", "rows": 6}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {
             "releases": {
               "rows": [
@@ -4055,6 +4104,7 @@
             "sort": "newest"
           },
           "effects": [],
+          "needs": [{"edge": "end", "row": "feed::f2", "expected": false, "scope": "releases", "rows": 5}, {"edge": "end", "row": "feed::f5", "expected": false, "scope": "releases", "rows": 5}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": "feed::f2", "expected": false, "scope": "releases", "rows": 6}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {
             "releases": {
               "rows": [
@@ -4083,6 +4133,7 @@
             "sort": "oldest"
           },
           "effects": [],
+          "needs": [{"edge": "end", "row": "feed::f2", "expected": false, "scope": "releases", "rows": 5}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": "feed::f2", "expected": false, "scope": "releases", "rows": 6}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {
             "releases": {
               "rows": [
@@ -4127,6 +4178,7 @@
               "url": "https://node.example/v1/search?type=publisher&q=snow&include=link_facts"
             }
           ],
+          "needs": [{"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": "feed::f2", "expected": false, "scope": "releases", "rows": 5}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {
             "releases": {
               "state": "loading"
@@ -4149,6 +4201,7 @@
             "sort": "relevance"
           },
           "effects": [],
+          "needs": [{"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {
             "releases": {
               "state": "loading"
@@ -4768,6 +4821,7 @@
               "url": "https://node.example/v1/search?type=publisher&q=rain&include=link_facts"
             }
           ],
+          "needs": [{"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {
             "releases": {
               "state": "loading"
@@ -4802,6 +4856,7 @@
             "now_ms": 0
           },
           "effects": [],
+          "needs": [{"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {
             "tracks": {
               "state": "loading"
@@ -4833,6 +4888,7 @@
             "now_ms": 0
           },
           "effects": [],
+          "needs": [{"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {
             "artists": {
               "state": "loading"
@@ -4882,6 +4938,7 @@
             "now_ms": 0
           },
           "effects": [],
+          "needs": [{"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}],
           "view": {},
           "publishers": [
             "publisher::q1",
@@ -5302,6 +5359,50 @@
           }
         }
       }
+    },
+    {
+      "name": "A sorted insertion changes the count and a cursor that the node repeats stops continuation",
+      "owner": "Rainbrook ADR 0050 item 18",
+      "source": "docs/tasks/api-task-023.md",
+      "steps": [
+        {"event": {"type": "open", "text": "rain"}, "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/search?type=feed&q=rain"}, {"type": "send", "request": 2, "url": "https://node.example/v1/search?type=track&q=rain"}, {"type": "send", "request": 3, "url": "https://node.example/v1/search?type=publisher&q=rain&include=link_facts"}], "needs": [{"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}], "view": {"releases": {"state": "loading"}, "tracks": {"state": "loading"}, "artists": {"state": "loading"}, "labels": {"state": "loading"}}},
+        {"event": {"type": "response", "request": 2, "status": 200, "retry_after": null, "body": {"data": [], "pagination": {"has_more": false}, "meta": {"api_version": "v1", "node_pubkey": "node-pubkey"}}, "now_ms": 0}, "effects": [], "needs": [{"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}], "view": {"releases": {"state": "loading"}, "tracks": {}, "artists": {"state": "loading"}, "labels": {"state": "loading"}}},
+        {"event": {"type": "response", "request": 3, "status": 200, "retry_after": null, "body": {"data": [], "pagination": {"has_more": false}, "meta": {"api_version": "v1", "node_pubkey": "node-pubkey"}}, "now_ms": 0}, "effects": [], "needs": [{"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}], "view": {"releases": {"state": "loading"}}},
+        {"event": {"type": "response", "request": 1, "status": 200, "retry_after": null, "body": {"data": [{"entity_type": "feed", "entity_id": "f1", "quality_score": 0, "rank": 1.0, "title": "Release 1"}, {"entity_type": "feed", "entity_id": "f2", "quality_score": 0, "rank": 1.0, "title": "Release 2"}], "pagination": {"has_more": true, "cursor": "c2"}, "meta": {"api_version": "v1", "node_pubkey": "node-pubkey"}}, "now_ms": 0}, "effects": [], "needs": [{"edge": "end", "row": "feed::f2", "expected": true, "scope": "releases", "rows": 2}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "releases", "rows": 2}, {"edge": "end", "row": "feed::f2", "expected": false, "scope": "releases", "rows": 3}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}], "view": {"releases": {"rows": ["feed::f1", "feed::f2"], "has_more": true, "can_load_more": true}}, "all": {"releases": ["feed::f1", "feed::f2"]}},
+        {"event": {"type": "sort", "sort": "a_to_z"}, "effects": [], "needs": [{"edge": "end", "row": "feed::f2", "expected": true, "scope": "releases", "rows": 2}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "releases", "rows": 2}, {"edge": "end", "row": "feed::f2", "expected": false, "scope": "releases", "rows": 3}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}], "view": {"releases": {"rows": ["feed::f1", "feed::f2"], "has_more": true, "can_load_more": true}}, "all": {"releases": ["feed::f1", "feed::f2"]}, "sort": "a_to_z"},
+        {"event": {"type": "load_more", "scope": "releases"}, "effects": [{"type": "send", "request": 4, "url": "https://node.example/v1/search?type=feed&q=rain&cursor=c2"}], "needs": [{"edge": "end", "row": "feed::f2", "expected": false, "scope": "releases", "rows": 2}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "releases", "rows": 2}, {"edge": "end", "row": "feed::f2", "expected": false, "scope": "releases", "rows": 3}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}], "view": {"releases": {"rows": ["feed::f1", "feed::f2"], "state": "loading", "has_more": true}}, "all": {"releases": ["feed::f1", "feed::f2"]}, "sort": "a_to_z"},
+        {"event": {"type": "response", "request": 4, "status": 200, "retry_after": null, "body": {"data": [{"entity_type": "feed", "entity_id": "f0", "quality_score": 0, "rank": 1.0, "title": "Release 0"}], "pagination": {"has_more": true, "cursor": "c3"}, "meta": {"api_version": "1", "node_pubkey": "node"}}, "now_ms": 0}, "effects": [], "needs": [{"edge": "end", "row": "feed::f2", "expected": true, "scope": "releases", "rows": 3}, {"edge": "end", "row": "feed::f2", "expected": false, "scope": "releases", "rows": 2}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "releases", "rows": 3}, {"edge": "end", "row": "feed::f2", "expected": false, "scope": "releases", "rows": 4}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}], "view": {"releases": {"rows": ["feed::f0", "feed::f1", "feed::f2"], "has_more": true, "can_load_more": true}}, "all": {"releases": ["feed::f0", "feed::f1", "feed::f2"]}, "sort": "a_to_z"},
+        {"event": {"type": "load_more", "scope": "releases"}, "effects": [{"type": "send", "request": 5, "url": "https://node.example/v1/search?type=feed&q=rain&cursor=c3"}], "needs": [{"edge": "end", "row": "feed::f2", "expected": false, "scope": "releases", "rows": 3}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "releases", "rows": 3}, {"edge": "end", "row": "feed::f2", "expected": false, "scope": "releases", "rows": 4}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}], "view": {"releases": {"rows": ["feed::f0", "feed::f1", "feed::f2"], "state": "loading", "has_more": true}}, "all": {"releases": ["feed::f0", "feed::f1", "feed::f2"]}, "sort": "a_to_z"},
+        {"event": {"type": "response", "request": 5, "status": 200, "retry_after": null, "body": {"data": [{"entity_type": "feed", "entity_id": "f0", "quality_score": 0, "rank": 1.0, "title": "Release 0"}], "pagination": {"has_more": true, "cursor": "c4"}, "meta": {"api_version": "1", "node_pubkey": "node"}}, "now_ms": 0}, "effects": [], "needs": [{"edge": "end", "row": "feed::f2", "expected": true, "scope": "releases", "rows": 3}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "releases", "rows": 3}, {"edge": "end", "row": "feed::f2", "expected": false, "scope": "releases", "rows": 4}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}], "view": {"releases": {"rows": ["feed::f0", "feed::f1", "feed::f2"], "has_more": true, "can_load_more": true}}, "all": {"releases": ["feed::f0", "feed::f1", "feed::f2"]}, "sort": "a_to_z"},
+        {"event": {"type": "sort", "sort": "z_to_a"}, "effects": [], "needs": [{"edge": "end", "row": "feed::f0", "expected": true, "scope": "releases", "rows": 3}, {"edge": "end", "row": "feed::f2", "expected": false, "scope": "releases", "rows": 3}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "releases", "rows": 3}, {"edge": "end", "row": "feed::f0", "expected": false, "scope": "releases", "rows": 4}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}], "view": {"releases": {"rows": ["feed::f2", "feed::f1", "feed::f0"], "has_more": true, "can_load_more": true}}, "all": {"releases": ["feed::f2", "feed::f1", "feed::f0"]}, "sort": "z_to_a"},
+        {"event": {"type": "load_more", "scope": "releases"}, "effects": [{"type": "send", "request": 6, "url": "https://node.example/v1/search?type=feed&q=rain&cursor=c4"}], "needs": [{"edge": "end", "row": "feed::f0", "expected": false, "scope": "releases", "rows": 3}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "releases", "rows": 3}, {"edge": "end", "row": "feed::f0", "expected": false, "scope": "releases", "rows": 4}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}], "view": {"releases": {"rows": ["feed::f2", "feed::f1", "feed::f0"], "state": "loading", "has_more": true}}, "all": {"releases": ["feed::f2", "feed::f1", "feed::f0"]}, "sort": "z_to_a"},
+        {"event": {"type": "response", "request": 6, "status": 200, "retry_after": null, "body": {"data": [{"entity_type": "feed", "entity_id": "f0", "quality_score": 0, "rank": 1.0, "title": "Release 0"}], "pagination": {"has_more": true, "cursor": "c4"}, "meta": {"api_version": "1", "node_pubkey": "node"}}, "now_ms": 0}, "effects": [], "needs": [{"edge": "end", "row": "feed::f0", "expected": false, "scope": "releases", "rows": 3}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "releases", "rows": 3}, {"edge": "end", "row": "feed::f0", "expected": false, "scope": "releases", "rows": 4}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}], "view": {"releases": {"rows": ["feed::f2", "feed::f1", "feed::f0"], "has_more": true, "can_load_more": true}}, "all": {"releases": ["feed::f2", "feed::f1", "feed::f0"]}, "sort": "z_to_a"},
+        {"event": {"type": "load_more", "scope": "releases"}, "effects": [{"type": "send", "request": 7, "url": "https://node.example/v1/search?type=feed&q=rain&cursor=c4"}], "needs": [{"edge": "end", "row": "feed::f0", "expected": false, "scope": "releases", "rows": 3}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "releases", "rows": 3}, {"edge": "end", "row": "feed::f0", "expected": false, "scope": "releases", "rows": 4}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}], "view": {"releases": {"rows": ["feed::f2", "feed::f1", "feed::f0"], "state": "loading", "has_more": true}}, "all": {"releases": ["feed::f2", "feed::f1", "feed::f0"]}, "sort": "z_to_a"},
+        {"event": {"type": "response", "request": 7, "status": 200, "retry_after": null, "body": {"data": [], "pagination": {"has_more": true, "cursor": "c3"}, "meta": {"api_version": "1", "node_pubkey": "node"}}, "now_ms": 0}, "effects": [], "needs": [{"edge": "end", "row": "feed::f0", "expected": false, "scope": "releases", "rows": 3}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "releases", "rows": 3}, {"edge": "end", "row": "feed::f0", "expected": false, "scope": "releases", "rows": 4}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}], "view": {"releases": {"rows": ["feed::f2", "feed::f1", "feed::f0"], "has_more": true, "can_load_more": true}}, "all": {"releases": ["feed::f2", "feed::f1", "feed::f0"]}, "sort": "z_to_a"}
+      ]
+    },
+    {
+      "name": "A scope with no row in view can continue",
+      "owner": "Rainbrook ADR 0050 item 18",
+      "source": "docs/tasks/api-task-023.md",
+      "steps": [
+        {"event": {"type": "open", "text": "rain"}, "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/search?type=feed&q=rain"}, {"type": "send", "request": 2, "url": "https://node.example/v1/search?type=track&q=rain"}, {"type": "send", "request": 3, "url": "https://node.example/v1/search?type=publisher&q=rain&include=link_facts"}], "needs": [{"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}], "view": {"releases": {"state": "loading"}, "tracks": {"state": "loading"}, "artists": {"state": "loading"}, "labels": {"state": "loading"}}},
+        {"event": {"type": "response", "request": 1, "status": 200, "retry_after": null, "body": {"data": [], "pagination": {"has_more": false}, "meta": {"api_version": "v1", "node_pubkey": "node-pubkey"}}, "now_ms": 0}, "effects": [], "needs": [{"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}], "view": {"tracks": {"state": "loading"}, "artists": {"state": "loading"}, "labels": {"state": "loading"}}},
+        {"event": {"type": "response", "request": 2, "status": 200, "retry_after": null, "body": {"data": [], "pagination": {"has_more": false}, "meta": {"api_version": "v1", "node_pubkey": "node-pubkey"}}, "now_ms": 0}, "effects": [], "needs": [{"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "labels", "rows": 1}], "view": {"artists": {"state": "loading"}, "labels": {"state": "loading"}}},
+        {"event": {"type": "response", "request": 3, "status": 200, "retry_after": null, "body": {"data": [{"entity_type": "publisher", "entity_id": "q1", "quality_score": 0, "rank": 1.0, "title": "Rain Artist", "stated_rels": ["artist"], "agreed_roles": [], "two_way_link_count": 0, "first_named_count": 0}, {"entity_type": "publisher", "entity_id": "q2", "quality_score": 0, "rank": 1.0, "title": "Rainy Day Band"}], "pagination": {"has_more": true, "cursor": "next"}, "meta": {"api_version": "v1", "node_pubkey": "node-pubkey"}}, "now_ms": 0}, "effects": [], "needs": [{"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 1}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": false, "scope": "tracks", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 1}, {"edge": "end", "row": null, "expected": true, "scope": "artists", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": true, "scope": "artists", "rows": 0}, {"edge": "end", "row": null, "expected": true, "scope": "artists", "rows": 1}, {"edge": "end", "row": null, "expected": true, "scope": "labels", "rows": 0}, {"edge": "end", "row": "missing-row", "expected": true, "scope": "labels", "rows": 0}, {"edge": "end", "row": null, "expected": true, "scope": "labels", "rows": 1}], "view": {"artists": {"has_more": true, "can_load_more": true}, "labels": {"has_more": true, "can_load_more": true}}, "publishers": ["publisher::q1", "publisher::q2"], "all": {"publishers": ["publisher::q1", "publisher::q2"]}}
+      ]
+    },
+    {
+      "name": "A scope continues in the 429 pause of a different scope, and its request waits for the end of the pause",
+      "owner": "Rainbrook ADR 0050 item 18",
+      "source": "docs/tasks/api-task-023.md",
+      "steps": [
+        {"event": {"type": "open", "text": "rain"}, "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/search?type=feed&q=rain"}, {"type": "send", "request": 2, "url": "https://node.example/v1/search?type=track&q=rain"}, {"type": "send", "request": 3, "url": "https://node.example/v1/search?type=publisher&q=rain&include=link_facts"}], "needs": [{"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}], "view": {"releases": {"state": "loading"}, "tracks": {"state": "loading"}, "artists": {"state": "loading"}, "labels": {"state": "loading"}}},
+        {"event": {"type": "response", "request": 1, "status": 200, "retry_after": null, "body": {"data": [], "pagination": {"has_more": true, "cursor": "c2"}, "meta": {"api_version": "v1", "node_pubkey": "node-pubkey"}}, "now_ms": 0}, "effects": [], "needs": [{"edge": "end", "row": null, "expected": true, "scope": "releases", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}], "view": {"releases": {"has_more": true, "can_load_more": true}, "tracks": {"state": "loading"}, "artists": {"state": "loading"}, "labels": {"state": "loading"}}},
+        {"event": {"type": "response", "request": 2, "status": 429, "retry_after": "5", "body_text": "", "now_ms": 1000}, "effects": [{"type": "wake_at", "at_ms": 6000}], "needs": [{"edge": "end", "row": null, "expected": true, "scope": "releases", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}], "view": {"releases": {"has_more": true, "can_load_more": true}, "tracks": {"state": "paused:6000"}, "artists": {"state": "loading"}, "labels": {"state": "loading"}}},
+        {"event": {"type": "load_more", "scope": "releases"}, "effects": [], "needs": [{"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}], "view": {"releases": {"state": "paused:6000", "has_more": true}, "tracks": {"state": "paused:6000"}, "artists": {"state": "loading"}, "labels": {"state": "loading"}}},
+        {"event": {"type": "clock", "now_ms": 6000}, "effects": [{"type": "send", "request": 4, "url": "https://node.example/v1/search?type=feed&q=rain&cursor=c2"}, {"type": "send", "request": 5, "url": "https://node.example/v1/search?type=track&q=rain"}], "needs": [{"edge": "end", "row": null, "expected": false, "scope": "releases", "rows": 0}, {"edge": "end", "row": null, "expected": false, "scope": "tracks", "rows": 0}], "view": {"releases": {"state": "loading", "has_more": true}, "tracks": {"state": "loading"}, "artists": {"state": "loading"}, "labels": {"state": "loading"}}}
+      ]
     }
   ]
 }

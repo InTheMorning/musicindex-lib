@@ -52,6 +52,6 @@ done
     api/cases/node-options-cases.json api/cases/recent-feeds-cases.json api/cases/artist-names-cases.json \
     api/cases/live-tab-cases.json api/cases/feed-page-cases.json \
     api/cases/page-actions-cases.json api/cases/artist-browse-cases.json \
-    api/cases/recent-tracks-cases.json api/cases/list-filter-cases.json
+    api/cases/recent-tracks-cases.json api/cases/letter-rail-cases.json api/cases/list-filter-cases.json
 
 "$out/library-cases" api/cases/library-cases.json

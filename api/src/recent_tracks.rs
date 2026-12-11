@@ -27,7 +27,7 @@ use musicindex_search::saved_filter::ListRoute;
 
 use crate::generated::{ArtistTrackItem, RecentTracksPage};
 use crate::list_filter::optional_params;
-use crate::request::{PagedRequest, Requests, Response};
+use crate::request::{PagedRequest, Requests, Response, at_edge};
 use crate::search_list::track_row_id;
 use crate::url::url;
 use crate::{FilterState, ListEffect, ListFilter, ListState, RowTarget, UNAVAILABLE_TEXT};
@@ -300,6 +300,20 @@ impl RecentTracksList {
 
     fn waiting(&self) -> bool {
         self.open.as_ref().is_some_and(|open| open.page.waiting())
+    }
+
+    /// Tells if the app sends `LoadMore` at the visible end of the list
+    ///
+    /// `last_row` is the ID of the last row when the app saw the end, or `None`
+    /// for a list with no row. A new row at the end gives `false`. A load, a request
+    /// that waits for a 429 pause, a failure and a page that the node repeats also
+    /// give `false` (Rainbrook ADR 0050 item 18).
+    #[must_use]
+    pub fn needs_more(&self, last_row: Option<&str>) -> bool {
+        self.open.as_ref().is_some_and(|open| {
+            open.page.can_continue()
+                && at_edge(open.rows.last().map(|row| row.id.as_str()), last_row)
+        })
     }
 
     /// Gives the rows and the state of the list

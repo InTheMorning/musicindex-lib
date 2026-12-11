@@ -3,6 +3,7 @@
 use crate::generated::{ArtistNamesPage, Pagination, RecentFeedsPage, SearchPage};
 use crate::paging::{PAGE_LIMIT, retry_after_secs};
 use serde::de::DeserializeOwned;
+use std::collections::HashSet;
 
 /// The text of an unavailable list
 pub const UNAVAILABLE_TEXT: &str = "musicindex is not available";
@@ -86,6 +87,12 @@ page!(
     crate::generated::TrackBatchResult
 );
 
+/// `true` when the app saw the list edge `seen` and no new row came there. `row` is
+/// the ID of the row that is now at that edge. A list with no row has no new row.
+pub(crate) fn at_edge(row: Option<&str>, seen: Option<&str>) -> bool {
+    row.is_none() || row == seen
+}
+
 #[derive(Debug)]
 pub(crate) struct PagedRequest {
     load: Load,
@@ -94,6 +101,8 @@ pub(crate) struct PagedRequest {
     page_limit: Option<u32>,
     pub(crate) has_more: bool,
     next_cursor: Option<String>,
+    /// The cursor of each page that the node gave. `None` is the first page.
+    read_cursors: HashSet<Option<String>>,
 }
 impl PagedRequest {
     pub(crate) fn new(enabled: bool) -> Self {
@@ -107,6 +116,7 @@ impl PagedRequest {
             page_limit: Some(PAGE_LIMIT),
             has_more: false,
             next_cursor: None,
+            read_cursors: HashSet::new(),
         }
     }
     /// Sets the maximum count of pages. `None` reads to the last page of the node.
@@ -135,6 +145,12 @@ impl PagedRequest {
     /// `true` when the node gave its last page.
     pub(crate) fn ended(&self) -> bool {
         self.pages > 0 && self.idle() && !self.has_next_page()
+    }
+    /// `true` when the app can read the next page with no action by the person. A
+    /// failure and a page that the node repeats give `false`, and `can_load_more`
+    /// permits them.
+    pub(crate) fn can_continue(&self) -> bool {
+        self.idle() && self.has_next_page() && !self.read_cursors.contains(&self.next_cursor)
     }
     pub(crate) fn can_load_more(&self) -> bool {
         match self.load {
@@ -174,6 +190,7 @@ impl PagedRequest {
         };
     }
     fn page(&mut self, pagination: Pagination) {
+        self.read_cursors.insert(self.cursor());
         self.pages += 1;
         self.has_more = pagination.has_more;
         self.next_cursor = pagination.cursor;

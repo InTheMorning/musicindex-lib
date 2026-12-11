@@ -54,6 +54,18 @@ fn cases() {
                 case["name"]
             );
             let view = list.view();
+            for check in step["needs"].as_array().into_iter().flatten() {
+                let row = check["row"].as_str();
+                assert_eq!(check["edge"], "end");
+                let actual = list.needs_more(row);
+                assert_eq!(
+                    actual,
+                    check["expected"].as_bool().expect("expected"),
+                    "{} step {index} needs {check}",
+                    case["name"]
+                );
+            }
+
             let rows: Vec<_> = view.rows.iter().map(|row| json!({
                 "id": row.id, "feed_guid": row.feed_guid, "title": row.title, "image_url": row.image_url,
                 "release_date": row.release_date, "subtitle": row.subtitle, "subtitle_is_fallback": row.subtitle_is_fallback,

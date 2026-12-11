@@ -407,6 +407,13 @@ no limit (Rainbrook ADR 0050 item 18). `ArtistNamesList` stays the list of the s
 when `NodeOptions.recent_tracks` is `true`. The node with this route is not deployed
 ([api task 022](docs/tasks/api-task-022.md)).
 
+The crate holds the shared logic of the browse tabs (Rainbrook ADR 0050 items 18 to 29). `needs_more` tells the app
+to send `LoadMore` at the visible end of one of the four lists. `needs_earlier` does the same for `LoadEarlier` at the
+start of `ArtistBrowseList`. `ArtistBrowseView` gives the letter groups and `shows_letter_rail`. `rail_letters`,
+`rail_letter_at`, `rail_marked_letter` and `rail_letter_step` give the letters of the rail. Each app keeps the scroll
+position, the selected letter, the dimensions and the words for the screen reader. The case file of the rail is
+`api/cases/letter-rail-cases.json` ([api task 023](docs/tasks/api-task-023.md)).
+
 `FeedPage` holds one release page or one public playlist page (musicindex ADR 0125 R-VIEW-4). It reads
 the feed and all its pages, then each track that the feed names. `FeedPageEvent::NodeOptions` gives the node
 options. With `track_batch`, one POST request reads a maximum of 100 tracks (stophammer ADR 0127). Without it,

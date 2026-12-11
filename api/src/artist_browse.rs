@@ -21,7 +21,7 @@
 //! assert!(matches!(&effects[0], ListEffect::Send { url, .. }
 //!     if url.ends_with("/v1/artist-names?limit=200&include=link_facts")));
 //! ```
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use musicindex_publisher::kind::{ArtistGroup, ArtistRowKind, PublisherRow, artist_group};
 use musicindex_publisher::row_text::{RowDot, artist_row_line, artist_row_type_word};
@@ -31,7 +31,7 @@ use musicindex_search::saved_filter::ListRoute;
 use crate::artist_names::row_id;
 use crate::generated::{ArtistNameRow, ArtistNamesPage};
 use crate::list_filter::optional_params;
-use crate::request::{PagedRequest, Requests, Response};
+use crate::request::{PagedRequest, Requests, Response, at_edge};
 use crate::url::url;
 use crate::{FilterState, ListEffect, ListFilter, ListState, RowTarget, UNAVAILABLE_TEXT};
 
@@ -118,6 +118,20 @@ pub struct ArtistBrowseJump {
     pub row_id: String,
 }
 
+/// The rows below one letter heading (Rainbrook ADR 0050 item 21)
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct ArtistBrowseGroup {
+    /// The ID of the group. No other group of the view has it, also when the letter
+    /// occurs again. It stays the same while the list gets rows at its two ends.
+    pub id: String,
+    /// The heading letter.
+    pub letter: String,
+    /// The index of the first row in [`ArtistBrowseView::rows`].
+    pub first_row: u32,
+    /// The number of rows.
+    pub rows: u32,
+}
+
 /// The view of the artist browse list
 #[derive(Clone, Debug, Eq, PartialEq)]
 #[expect(
@@ -149,6 +163,11 @@ pub struct ArtistBrowseView {
     pub can_load_earlier: bool,
     /// The last letter jump, or `None` while its row is not known.
     pub jump: Option<ArtistBrowseJump>,
+    /// The groups of `rows` in their sequence. [`ArtistBrowseSort::Newest`] gives no
+    /// group.
+    pub groups: Vec<ArtistBrowseGroup>,
+    /// The app shows the letter rail (Rainbrook ADR 0050 item 21).
+    pub shows_letter_rail: bool,
 }
 
 /// The place of a page in the list.
@@ -170,6 +189,9 @@ struct OpenBrowse {
     /// The request for the rows before `start`, or `None` before its first page.
     earlier: Option<PagedRequest>,
     rows: Vec<ArtistBrowseRow>,
+    groups: Vec<ArtistBrowseGroup>,
+    /// The number of groups that the list made for each letter.
+    group_counts: HashMap<String, u32>,
     /// The ID of each row that the node gave, also of a row that the list hides.
     ids: HashSet<String>,
     /// The number and the letter of the last jump.
@@ -187,6 +209,8 @@ impl OpenBrowse {
             start,
             earlier: None,
             rows: Vec::new(),
+            groups: Vec::new(),
+            group_counts: HashMap::new(),
             ids: HashSet::new(),
             jump: None,
         }
@@ -305,6 +329,38 @@ impl OpenBrowse {
         }
     }
 
+    /// Adds `row` to the group at `side`, or makes a new group. A list gives each ID
+    /// only one time, because it removes no group.
+    fn add_group_row(&mut self, row: &ArtistBrowseRow, side: Side) {
+        let Some(letter) = &row.heading else {
+            return;
+        };
+        let edge = match side {
+            Side::Later => self.groups.last_mut(),
+            Side::Earlier => self.groups.first_mut(),
+        };
+        if let Some(group) = edge.filter(|group| &group.letter == letter) {
+            group.rows += 1;
+            return;
+        }
+        let count = self.group_counts.entry(letter.clone()).or_default();
+        *count += 1;
+        let group = ArtistBrowseGroup {
+            id: if *count == 1 {
+                letter.clone()
+            } else {
+                format!("{letter}-{count}")
+            },
+            letter: letter.clone(),
+            first_row: 0,
+            rows: 1,
+        };
+        match side {
+            Side::Later => self.groups.push(group),
+            Side::Earlier => self.groups.insert(0, group),
+        }
+    }
+
     fn response(
         &mut self,
         side: Side,
@@ -330,6 +386,14 @@ impl OpenBrowse {
         // A page with no new row stops the automatic read. A node that repeats a
         // page thus cannot keep the crate in a loop.
         let progress = self.ids.len() > known;
+        for row in &rows {
+            self.add_group_row(row, side);
+        }
+        let mut first_row = 0;
+        for group in &mut self.groups {
+            group.first_row = first_row;
+            first_row += group.rows;
+        }
         match side {
             Side::Later => self.rows.append(&mut rows),
             Side::Earlier => {
@@ -588,6 +652,34 @@ impl ArtistBrowseList {
         }
     }
 
+    /// Tells if the app sends `LoadMore` at the visible end of the list
+    ///
+    /// `last_row` is the ID of the last row when the app saw the end, or `None`
+    /// for a list with no row. A new row at the end gives `false`. A load, a request
+    /// that waits for a 429 pause, a failure and a page that the node repeats also
+    /// give `false` (Rainbrook ADR 0050 item 18).
+    #[must_use]
+    pub fn needs_more(&self, last_row: Option<&str>) -> bool {
+        self.open.as_ref().is_some_and(|open| {
+            open.later.can_continue()
+                && at_edge(open.rows.last().map(|row| row.id.as_str()), last_row)
+        })
+    }
+
+    /// Tells if the app sends `LoadEarlier` at the visible start of the list
+    ///
+    /// `first_row` is the ID of the first row when the app saw the start. The other
+    /// rules are the rules of `needs_more` (Rainbrook ADR 0050 items 18 and 24).
+    #[must_use]
+    pub fn needs_earlier(&self, first_row: Option<&str>) -> bool {
+        self.open.as_ref().is_some_and(|open| {
+            open.earlier
+                .as_ref()
+                .map_or_else(|| open.can_load_earlier(), PagedRequest::can_continue)
+                && at_edge(open.rows.first().map(|row| row.id.as_str()), first_row)
+        })
+    }
+
     /// Gives the rows and the state of the list
     #[must_use]
     pub fn view(&self) -> ArtistBrowseView {
@@ -603,6 +695,8 @@ impl ArtistBrowseList {
             has_earlier: false,
             can_load_earlier: false,
             jump: None,
+            groups: Vec::new(),
+            shows_letter_rail: false,
         };
         let Some(open) = &self.open else {
             view.filter = optional_params(self.filter.as_ref(), ListRoute::ArtistNames, None).0;
@@ -622,6 +716,9 @@ impl ArtistBrowseList {
         view.has_earlier = open.has_earlier();
         view.can_load_earlier = open.can_load_earlier();
         view.jump = open.jump_view();
+        view.groups.clone_from(&open.groups);
+        view.shows_letter_rail =
+            open.sort == ArtistBrowseSort::AToZ && (!open.rows.is_empty() || open.jump.is_some());
         view
     }
 }

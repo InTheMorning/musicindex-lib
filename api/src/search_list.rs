@@ -628,6 +628,28 @@ impl SearchList {
         }
     }
 
+    /// Tells if the app sends `LoadMore` at the visible end of `scope`
+    ///
+    /// `last_row` is the ID of the last row and `rows` is the number of rows when the
+    /// app saw the end. A sort can put a new row above the last row, so the number
+    /// also counts. A new row, a load, a failure and a page that the node repeats give
+    /// `false`. A request of this scope that waits for a 429 pause also gives `false`.
+    /// In the pause of a different scope, `LoadMore` waits for the end of the pause
+    /// (Rainbrook ADR 0050 item 18).
+    #[must_use]
+    pub fn needs_more(&self, scope: SearchScope, last_row: Option<&str>, rows: u32) -> bool {
+        if !self
+            .search
+            .as_ref()
+            .is_some_and(|search| search.entities[scope.entity_index()].page.can_continue())
+        {
+            return false;
+        }
+        let shown = self.scope_view(scope).rows;
+        shown.is_empty()
+            || (shown.len() == rows as usize && shown.last().map(|row| row.id.as_str()) == last_row)
+    }
+
     fn scope_view(&self, scope: SearchScope) -> SearchScopeView {
         let Some(search) = &self.search else {
             return SearchScopeView {

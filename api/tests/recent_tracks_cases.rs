@@ -85,6 +85,17 @@ fn cases() {
                 .collect();
             assert_eq!(json!(effects), step["effects"], "{label} effects");
             assert_eq!(view(&list.view()), step["view"], "{label} view");
+            for check in step["needs"].as_array().into_iter().flatten() {
+                let row = check["row"].as_str();
+                assert_eq!(check["edge"], "end");
+                let actual = list.needs_more(row);
+                assert_eq!(
+                    actual,
+                    check["expected"].as_bool().expect("expected"),
+                    "{} step {index} needs {check}",
+                    case["name"]
+                );
+            }
         }
     }
 }
