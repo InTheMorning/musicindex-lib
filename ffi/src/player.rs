@@ -1179,6 +1179,9 @@ pub fn source_name(
     app_name: &str,
 ) -> SourceName {
     let live_item = live_item.map(|v| musicindex_api::LiveTabRow {
+        group: v.group.into(),
+        status: v.status,
+        added: v.added,
         id: v.id,
         section: match v.section {
             crate::api::LiveTabSection::LiveNow => musicindex_api::LiveTabSection::LiveNow,

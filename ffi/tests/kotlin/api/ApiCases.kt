@@ -126,7 +126,7 @@ private fun expectedView(step: JSONObject): JSONObject {
 }
 
 fun main(args: Array<String>) {
-    check(args.size == 12) { "Give the twelve API case files." }
+    check(args.size == 13) { "Give the thirteen API case files." }
     val file = JSONObject(File(args[0]).readText())
     val baseUrl = file.text("base_url")
     val cases = file.getJSONArray("cases").objects()
@@ -314,6 +314,7 @@ private fun runListCases(path: String) {
     if (path.contains("feed-page")) runLibraryTracks(File(File(path).parentFile, "library-track-cases.json").path)
     if (path.contains("pill-cases")) { runPillCases(path); return }
     if (path.contains("letter-rail")) { runRailCases(path); return }
+    if (path.contains("station-cases")) { runStationCases(path); return }
     if (path.contains("page-actions")) { runPageActions(path); return }
     val file = JSONObject(File(path).readText())
     val base = file.text("base_url")
@@ -355,8 +356,12 @@ private fun runListCases(path: String) {
             check(json(effects) == json(step.getJSONArray("effects"))) {
                 "$path ${c.text("name")} step $index: effects $effects"
             }
-            check(json(actual) == json(step.getJSONObject("view"))) {
+            if (step.has("expect")) { checkSubset(actual, step.get("expect")) } else {
+            val expected = step.getJSONObject("view")
+            if (path.contains("live-tab") && !expected.has("filter")) expected.put("filter", "off")
+            check(json(actual) == json(expected)) {
                 "$path ${c.text("name")} step $index: view $actual"
+            }
             }
             for (check in step.optJSONArray("needs")?.objects().orEmpty()) {
                 val row = check.optString("row").takeUnless { check.isNull("row") }
@@ -383,6 +388,9 @@ private fun liveEvent(value: JSONObject): LiveTabEvent {
     val unix = value.optLong("unix_secs", 0)
     fun strings(key: String) = value.getJSONArray(key).let { rows -> (0 until rows.length()).map { rows.getString(it) } }
     return when (value.text("type")) {
+        "segment" -> LiveTabEvent.Segment(liveSegment(value.text("segment")), now, unix)
+        "stations" -> LiveTabEvent.Stations(strings("feed_guids"))
+        "filter" -> LiveTabEvent.Filter(if (value.isNull("text")) null else ListFilter(value.text("text"), filterFields(value.optJSONObject("capabilities") ?: JSONObject())))
         "open" -> LiveTabEvent.Open(strings("feeds"), strings("artist_keys"), now, unix)
         "follows" -> LiveTabEvent.Follows(strings("feeds"), strings("artist_keys"), now, unix)
         "response" -> LiveTabEvent.Response(value.getLong("request").toULong(), value.getInt("status").toUShort(),
@@ -396,6 +404,7 @@ private fun liveEvent(value: JSONObject): LiveTabEvent {
     }
 }
 private fun liveRow(row: LiveTabRow): JSONObject = obj(
+    "group" to if (row.group == MediumGroup.MUSIC) "music" else "podcast", "status" to row.status, "added" to row.added,
     "id" to row.id, "section" to when (row.section) {
         LiveTabSection.LIVE_NOW -> "live_now"
         LiveTabSection.STARTING_SOON -> "starting_soon"
@@ -406,6 +415,8 @@ private fun liveRow(row: LiveTabRow): JSONObject = obj(
     "live_values" to JSONArray(row.liveValues.map { obj("uri" to it.uri, "protocol" to it.protocol) }),
 )
 private fun liveView(view: LiveTabView) = obj(
+    "segments" to JSONArray(view.segments.map { liveSegmentText(it) }), "segment" to liveSegmentText(view.segment),
+    "music" to catalogView(view.music), "podcasts" to catalogView(view.podcasts), "filter" to filterState(view.filter),
     "live_now" to JSONArray(view.liveNow.map { liveRow(it) }),
     "starting_soon" to JSONArray(view.startingSoon.map { liveRow(it) }),
     "recently_live" to JSONArray(view.recentlyLive.map { liveRow(it) }),
@@ -450,6 +461,7 @@ private fun runFilterCases(path: String) {
         val recent = RecentFeedsList("https://node.example")
         val names = ArtistNamesList("https://node.example")
         val live = LiveTabList("https://node.example")
+        live.update(LiveTabEvent.Segment(LiveSegment.MY_STATIONS,0u,0))
         val search = SearchList("https://node.example", SearchListOptions(SearchPlanOptions(false, false, false), false))
         for (step in item.getJSONArray("steps").objects()) {
             val event = step.getJSONObject("event")
@@ -721,4 +733,90 @@ private fun runPillCases(path: String) {
         model.close()
     }
     println("Kotlin binding: ${cases.size} pill cases pass.")
+}
+
+private fun liveSegment(text: String) = when (text) {
+    "my_stations" -> LiveSegment.MY_STATIONS; "music" -> LiveSegment.MUSIC; "podcasts" -> LiveSegment.PODCASTS; else -> error("segment")
+}
+private fun liveSegmentText(value: LiveSegment) = when (value) {
+    LiveSegment.MY_STATIONS -> "my_stations"; LiveSegment.MUSIC -> "music"; LiveSegment.PODCASTS -> "podcasts"
+}
+private fun catalogView(view: LiveSegmentView) = obj(
+    "filter" to filterState(view.filter), "missing" to JSONArray((view.filter as? FilterState.Partial)?.missing.orEmpty()),
+    "live_now" to JSONArray(view.liveNow.map { liveRow(it) }), "starting_soon" to JSONArray(view.startingSoon.map { liveRow(it) }),
+    "state" to state(view.state), "read_at_ms" to view.readAtMs?.toLong(),
+)
+private fun checkSubset(actual: Any?, expected: Any?, context: String = "case") {
+    when (expected) {
+        is JSONObject -> { check(actual is JSONObject) { "$context: expected object, got $actual" }; for (key in expected.keySet()) { check(actual.has(key)) { "$context: missing $key" }; checkSubset(actual.get(key), expected.get(key), "$context.$key") } }
+        is JSONArray -> { check(actual is JSONArray && actual.length() == expected.length()) { "$context: array $actual" }; for (i in 0 until expected.length()) checkSubset(actual.get(i), expected.get(i), "$context[$i]") }
+        else -> check(actual.toString() == expected.toString()) { "$context: $actual != $expected" }
+    }
+}
+private fun stationState(value: StationState): JSONObject = when (value) {
+    StationState.Unread -> obj("type" to "unread")
+    StationState.Loading -> obj("type" to "loading")
+    StationState.OffAir -> obj("type" to "off_air")
+    is StationState.Failed -> obj("type" to "failed", "text" to value.text)
+    is StationState.Ready -> obj("type" to "ready", "live_item_guid" to value.liveItemGuid, "status" to value.status)
+}
+private fun stationValues(values: List<LiveValueTag>) = JSONArray(values.map { obj("uri" to it.uri, "protocol" to it.protocol) })
+private fun stationView(value: StationListView) = obj(
+    "selected" to value.selected, "feed_guids" to JSONArray(value.feedGuids), "is_full" to value.isFull,
+    "rows" to JSONArray(value.rows.map { r -> obj(
+        "id" to r.id, "kind" to when (val k = r.kind) {
+            StationKind.Typed -> obj("type" to "typed")
+            is StationKind.Feed -> obj("type" to "feed", "group" to if (k.group == MediumGroup.MUSIC) "music" else "podcast", "feed_guid" to k.feedGuid)
+        }, "name" to r.name, "image_url" to r.imageUrl, "state" to stationState(r.state), "streams" to JSONArray(r.streams),
+        "live_values" to stationValues(r.liveValues), "track_info" to r.trackInfo, "can_play" to r.canPlay, "shows_live_dot" to r.showsLiveDot,
+    ) }),
+)
+private fun storedStation(value: Station): JSONObject {
+    val result = obj("id" to value.id)
+    when (val s = value.source) {
+        is StationSource.Feed -> { result.put("kind","feed").put("feedGuid",s.feedGuid).put("group",if(s.group == MediumGroup.MUSIC) "music" else "podcast").put("liveItemGuid",s.liveItemGuid).put("title",s.title); s.imageUrl?.let { result.put("imageUrl",it) } }
+        is StationSource.Typed -> { result.put("name",s.name).put("stream",s.stream); s.alternateStream?.let { result.put("alternateStream",it) }; s.trackInfo?.let { result.put("trackInfo",it) } }
+    }
+    return result
+}
+private fun stationResult(value: StationResult) = obj(
+    "changed" to value.changed, "error" to value.error?.let { stationErrorText(it,"Test App") },
+    "deletion" to value.deletion?.let { obj("station" to storedStation(it.station),"index" to it.index.toLong(),"was_selected" to it.wasSelected) },
+    "play" to value.play?.let { obj("id" to it.id,"streams" to JSONArray(it.streams),"live_values" to stationValues(it.liveValues),"track_info" to it.trackInfo) },
+    "effects" to JSONArray(value.effects.map { effect(it) }),
+)
+private fun stationEvent(v: JSONObject, deletion: StationDeletion?): StationEvent {
+    val id=v.optString("id",""); val now=v.optLong("now_ms",0).toULong()
+    fun t(key: String)=v.optString(key,"")
+    return when (v.text("type")) {
+        "add_feed" -> StationEvent.AddFeed(id,t("feed_guid"),if(t("group")=="podcast") MediumGroup.PODCAST else MediumGroup.MUSIC,t("live_item_guid"),t("title"),if(v.isNull("image_url")) null else t("image_url"))
+        "add_typed" -> StationEvent.AddTyped(id,t("name"),t("stream"),t("alternate_stream"),t("track_info"))
+        "update_typed" -> StationEvent.UpdateTyped(id,t("name"),t("stream"),t("alternate_stream"),t("track_info"))
+        "delete" -> StationEvent.Delete(id); "select" -> StationEvent.Select(id); "restore" -> StationEvent.Restore(deletion!!)
+        "open" -> StationEvent.Open(now); "play" -> StationEvent.Play(id,now); "clock" -> StationEvent.Clock(now)
+        "network_failed" -> StationEvent.NetworkFailed(v.getLong("request").toULong())
+        "response" -> StationEvent.Response(v.getLong("request").toULong(),v.getInt("status").toUShort(),if(v.isNull("retry_after")) null else t("retry_after"),body(v),now)
+        else -> error("station event")
+    }
+}
+private fun runStationCases(path: String) {
+    val file=JSONObject(File(path).readText());val cases=file.getJSONArray("cases").objects()
+    for (c in cases) {
+        val stored=if(c.has("json")) c.getString("json") else (c.optJSONArray("stored") ?: JSONArray()).toString()
+        val list=try { StationList.read(file.text("base_url"),stored,if(c.isNull("selected")) null else c.text("selected")) }
+        catch(e: StationReadException) { check(c.flag("read_error")) { "${c.text("name")}: $e" };continue }
+        check(!c.flag("read_error"))
+        if(c.has("view")) checkSubset(stationView(list.view()),c.get("view"),c.text("name"))
+        var deletion: StationDeletion?=null;val deletions=mutableMapOf<String,StationDeletion>()
+        for((i,step) in c.getJSONArray("steps").objects().withIndex()) {
+            val event=step.getJSONObject("event");val used=deletions[event.optString("deletion")] ?: deletion
+            val result=list.update(stationEvent(event,used))
+            if(result.deletion!=null) deletion=result.deletion
+            if(step.has("save_deletion")) deletions[step.getString("save_deletion")]=result.deletion!!
+            val expected=step.getJSONObject("expect")
+            if(expected.has("stored")) check(json(JSONArray(list.toJson()))==json(expected.getJSONArray("stored"))) { "${c.text("name")} step $i: stored array" }
+            checkSubset(obj("result" to stationResult(result),"view" to stationView(list.view()),"stored" to JSONArray(list.toJson())),step.get("expect"),"${c.text("name")} step $i")
+        }
+    }
+    println("Kotlin binding: ${cases.size} station cases pass.")
 }

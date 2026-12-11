@@ -436,6 +436,16 @@ no limit (Rainbrook ADR 0050 item 18). `ArtistNamesList` stays the list of the s
 when `NodeOptions.recent_tracks` is `true`. The node with this route is not deployed
 ([api task 022](docs/tasks/api-task-022.md)).
 
+`LiveTabList` holds the Live tab with the segments My Stations, Music and Podcasts (musicindex ADR 0140 R-LIVETAB-1 to
+R-LIVETAB-3). Music shows first. The tab reads `/v1/live-items` for Music and `/podcast/v1/live-items` for Podcasts
+when the segment opens, and each 60 s while it shows. A 404 answer from the podcast route removes the segment
+Podcasts. My Stations shows the station list and the followed sections. The module `station` holds `StationList`, with
+the stations from a feed and the typed stations, and a maximum of 20 stations (R-STATION-1 to R-STATION-4). A station
+from a feed stores no stream. The refresh takes the feed answer and selects the live item. The app keeps the store of
+the JSON array, the network and the player. The case files are `api/cases/live-tab-cases.json` and
+`api/cases/station-cases.json`, and `ffi/src/station.rs` exports the model
+([api task 027](docs/tasks/api-task-027.md)).
+
 The crate holds the shared logic of the browse tabs (Rainbrook ADR 0050 items 18 to 29). `needs_more` tells the app
 to send `LoadMore` at the visible end of one of the four lists. `needs_earlier` does the same for `LoadEarlier` at the
 start of `ArtistBrowseList`. `ArtistBrowseView` gives the letter groups and `shows_letter_rail`. `rail_letters`,

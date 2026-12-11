@@ -1320,6 +1320,51 @@ pub fn node_options(status: u16, body: Vec<u8>) -> NodeOptions {
     api::node_options(status, &body).into()
 }
 
+/// The binding of `LiveSegment`
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Enum)]
+pub enum LiveSegment {
+    MyStations,
+    Music,
+    Podcasts,
+}
+impl From<api::LiveSegment> for LiveSegment {
+    fn from(value: api::LiveSegment) -> Self {
+        match value {
+            api::LiveSegment::MyStations => Self::MyStations,
+            api::LiveSegment::Music => Self::Music,
+            api::LiveSegment::Podcasts => Self::Podcasts,
+        }
+    }
+}
+impl From<LiveSegment> for api::LiveSegment {
+    fn from(value: LiveSegment) -> Self {
+        match value {
+            LiveSegment::MyStations => Self::MyStations,
+            LiveSegment::Music => Self::Music,
+            LiveSegment::Podcasts => Self::Podcasts,
+        }
+    }
+}
+/// The binding of `LiveSegmentView`
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct LiveSegmentView {
+    pub filter: FilterState,
+    pub live_now: Vec<LiveTabRow>,
+    pub starting_soon: Vec<LiveTabRow>,
+    pub state: ListState,
+    pub read_at_ms: Option<u64>,
+}
+impl From<api::LiveSegmentView> for LiveSegmentView {
+    fn from(value: api::LiveSegmentView) -> Self {
+        Self {
+            filter: value.filter.into(),
+            live_now: value.live_now.into_iter().map(Into::into).collect(),
+            starting_soon: value.starting_soon.into_iter().map(Into::into).collect(),
+            state: value.state.into(),
+            read_at_ms: value.read_at_ms,
+        }
+    }
+}
 /// A section of live items
 #[derive(Clone, Copy, Debug, Eq, PartialEq, uniffi::Enum)]
 pub enum LiveTabSection {
@@ -1334,6 +1379,9 @@ pub enum LiveTabSection {
 /// One live item of the tab
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct LiveTabRow {
+    pub group: crate::station::MediumGroup,
+    pub status: String,
+    pub added: bool,
     /// The live item GUID.
     pub id: String,
     /// The section of the row.
@@ -1363,8 +1411,18 @@ pub struct LiveTabRow {
 /// An event for the Live tab
 #[derive(Clone, Debug, Eq, PartialEq, uniffi::Enum)]
 pub enum LiveTabEvent {
+    Segment {
+        segment: LiveSegment,
+        now_ms: u64,
+        unix_secs: i64,
+    },
+    Stations {
+        feed_guids: Vec<String>,
+    },
     /// Changes the saved filter.
-    Filter { filter: Option<ListFilter> },
+    Filter {
+        filter: Option<ListFilter>,
+    },
     /// Opens the tab with the current follows and the two app clocks.
     Open {
         feeds: Vec<String>,
@@ -1388,20 +1446,32 @@ pub enum LiveTabEvent {
         now_ms: u64,
     },
     /// The request gave no HTTP response.
-    NetworkFailed { request: u64 },
+    NetworkFailed {
+        request: u64,
+    },
     /// Gives the two app clocks.
-    Clock { now_ms: u64, unix_secs: i64 },
+    Clock {
+        now_ms: u64,
+        unix_secs: i64,
+    },
     /// Closes the tab and stops its read.
     Closed,
     /// Stops new requests until the app resumes.
     AppPaused,
     /// Resumes requests and gives the two app clocks.
-    AppResumed { now_ms: u64, unix_secs: i64 },
+    AppResumed {
+        now_ms: u64,
+        unix_secs: i64,
+    },
 }
 
 /// The rows and state of the Live tab
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct LiveTabView {
+    pub segments: Vec<LiveSegment>,
+    pub segment: LiveSegment,
+    pub music: LiveSegmentView,
+    pub podcasts: LiveSegmentView,
     /// The state of the saved filter.
     pub filter: FilterState,
     /// Items that are live now.
@@ -1430,6 +1500,16 @@ impl From<api::LiveTabSection> for LiveTabSection {
 impl From<LiveTabEvent> for api::LiveTabEvent {
     fn from(value: LiveTabEvent) -> Self {
         match value {
+            LiveTabEvent::Segment {
+                segment,
+                now_ms,
+                unix_secs,
+            } => Self::Segment {
+                segment: segment.into(),
+                now_ms,
+                unix_secs,
+            },
+            LiveTabEvent::Stations { feed_guids } => Self::Stations { feed_guids },
             LiveTabEvent::Filter { filter } => Self::Filter {
                 filter: filter.and_then(ListFilter::parsed),
             },
@@ -1481,6 +1561,9 @@ impl From<LiveTabEvent> for api::LiveTabEvent {
 impl From<api::LiveTabRow> for LiveTabRow {
     fn from(value: api::LiveTabRow) -> Self {
         Self {
+            group: value.group.into(),
+            status: value.status,
+            added: value.added,
             id: value.id,
             section: value.section.into(),
             feed_guid: value.feed_guid,
@@ -1506,6 +1589,10 @@ impl From<api::LiveTabRow> for LiveTabRow {
 impl From<api::LiveTabView> for LiveTabView {
     fn from(value: api::LiveTabView) -> Self {
         Self {
+            segments: value.segments.into_iter().map(Into::into).collect(),
+            segment: value.segment.into(),
+            music: value.music.into(),
+            podcasts: value.podcasts.into(),
             filter: value.filter.into(),
             live_now: value.live_now.into_iter().map(Into::into).collect(),
             starting_soon: value.starting_soon.into_iter().map(Into::into).collect(),

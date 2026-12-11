@@ -16,6 +16,7 @@ serde = { version = "1", features = ["derive"] }
 # The Library keeps each stored date as the same JSON number (api task 010 item 3).
 serde_json = { version = "1", features = ["float_roundtrip"] }
 unicode-normalization = "0.1"
+unicode-segmentation = "1"
 url = "2"
 
 [dev-dependencies]

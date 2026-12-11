@@ -83,6 +83,11 @@ fn list_filter_cases() {
         let mut recent = RecentFeedsList::new("https://node.example");
         let mut names = ArtistNamesList::new("https://node.example");
         let mut live = LiveTabList::new("https://node.example");
+        live.update(LiveTabEvent::Segment {
+            segment: musicindex_api::LiveSegment::MyStations,
+            now_ms: 0,
+            unix_secs: 0,
+        });
         let mut search = SearchList::new("https://node.example", SearchListOptions::default());
         for step in case["steps"].as_array().expect("steps") {
             let event = &step["event"];

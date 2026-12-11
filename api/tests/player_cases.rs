@@ -254,6 +254,9 @@ fn screen_cases() {
             "source_name" => {
                 let l = &c["live_item"];
                 let live = (!l.is_null()).then(|| musicindex_api::LiveTabRow {
+                    group: musicindex_api::MediumGroup::Music,
+                    status: "live".into(),
+                    added: false,
                     id: "live".into(),
                     section: musicindex_api::LiveTabSection::LiveNow,
                     feed_guid: "feed".into(),

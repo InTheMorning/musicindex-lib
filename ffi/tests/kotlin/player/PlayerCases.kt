@@ -176,7 +176,7 @@ private fun screenCases(root: String) {
                 }
                 c.getString("type")=="seek_row" -> seekRowJson(playerSeekRow(screenNumber(c.get("position")),screenNumber(c.get("duration_seconds"))))
                 c.getString("type")=="source_name" -> {
-                    val live=if(c.isNull("live_item")) null else c.getJSONObject("live_item").let { l -> LiveTabRow("live",LiveTabSection.LIVE_NOW,"feed",l.getString("title"),l.optionalString("feed_title"),null,null,null,null,emptyList(),true,true) }
+                    val live=if(c.isNull("live_item")) null else c.getJSONObject("live_item").let { l -> LiveTabRow(MediumGroup.MUSIC,"live",false,"live",LiveTabSection.LIVE_NOW,"feed",l.getString("title"),l.optionalString("feed_title"),null,null,null,null,emptyList(),true,true) }
                     val n=sourceName(live,c.optionalString("queue_context_title"),c.optionalString("station_name"),c.getString("app_name"))
                     obj("title" to n.title,"subtitle" to n.subtitle)
                 }

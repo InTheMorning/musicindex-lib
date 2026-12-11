@@ -2,7 +2,8 @@
 mod common;
 use common::{body, document, effect, state};
 use musicindex_api::{
-    LiveTabEvent, LiveTabList, LiveTabRow, LiveTabSection, PublisherLink, RecentFeedRow,
+    LiveSegment, LiveSegmentView, LiveTabEvent, LiveTabList, LiveTabRow, LiveTabSection,
+    PublisherLink, RecentFeedRow,
 };
 use serde_json::{Value, json};
 
@@ -10,6 +11,25 @@ fn event(value: &Value) -> LiveTabEvent {
     let now_ms = value["now_ms"].as_u64().unwrap_or_default();
     let unix_secs = value["unix_secs"].as_i64().unwrap_or_default();
     match value["type"].as_str().expect("type") {
+        "segment" => LiveTabEvent::Segment {
+            segment: segment(value["segment"].as_str().expect("segment")),
+            now_ms,
+            unix_secs,
+        },
+        "stations" => LiveTabEvent::Stations {
+            feed_guids: serde_json::from_value(value["feed_guids"].clone()).expect("GUIDs"),
+        },
+        "filter" => LiveTabEvent::Filter {
+            filter: value["text"]
+                .as_str()
+                .map(|text| musicindex_api::ListFilter {
+                    saved: musicindex_search::saved_filter::SavedFilter::parse(text)
+                        .expect("saved filter"),
+                    fields: musicindex_search::saved_filter::FilterFields::from_capabilities(
+                        &value["capabilities"],
+                    ),
+                }),
+        },
         "open" | "follows" => {
             let feeds = value["feeds"]
                 .as_array()
@@ -62,7 +82,7 @@ fn row(r: &LiveTabRow) -> Value {
         LiveTabSection::StartingSoon => "starting_soon",
         LiveTabSection::RecentlyLive => "recently_live",
     };
-    json!({"id":r.id,"section":section,"feed_guid":r.feed_guid,"title":r.title,"feed_title":r.feed_title,
+    json!({"group":r.group,"status":r.status,"added":r.added,"id":r.id,"section":section,"feed_guid":r.feed_guid,"title":r.title,"feed_title":r.feed_title,
         "image_url":r.image_url,"scheduled_start":r.scheduled_start,"scheduled_end":r.scheduled_end,
         "stream_url":r.stream_url,"live_values":r.live_values.iter().map(|v| json!({"uri":v.uri,"protocol":v.protocol})).collect::<Vec<_>>(),
         "shows_live_dot":r.shows_live_dot,"can_play":r.can_play})
@@ -94,12 +114,69 @@ fn cases() {
                 case["name"]
             );
             let v = list.view();
-            let actual = json!({"live_now":v.live_now.iter().map(row).collect::<Vec<_>>(),
+            let actual = json!({"segments":v.segments.iter().copied().map(segment_text).collect::<Vec<_>>(),"segment":segment_text(v.segment),"music":catalog(&v.music),"podcasts":catalog(&v.podcasts),"filter":filter(&v.filter),"live_now":v.live_now.iter().map(row).collect::<Vec<_>>(),
                 "starting_soon":v.starting_soon.iter().map(row).collect::<Vec<_>>(),
                 "recently_live":v.recently_live.iter().map(row).collect::<Vec<_>>(),
                 "new_releases":v.new_releases.iter().map(release).collect::<Vec<_>>(),
                 "state":state(&v.state),"read_at_ms":v.read_at_ms});
-            assert_eq!(actual, step["view"], "{} step {index} view", case["name"]);
+            if let Some(expected) = step.get("expect") {
+                subset(&actual, expected, &format!("{} step {index}", case["name"]));
+            } else {
+                let mut expected = step["view"].clone();
+                expected
+                    .as_object_mut()
+                    .expect("view")
+                    .entry("filter")
+                    .or_insert(json!("off"));
+                assert_eq!(actual, expected, "{} step {index} view", case["name"]);
+            }
         }
+    }
+}
+
+fn segment(value: &str) -> LiveSegment {
+    match value {
+        "my_stations" => LiveSegment::MyStations,
+        "music" => LiveSegment::Music,
+        "podcasts" => LiveSegment::Podcasts,
+        _ => panic!("segment"),
+    }
+}
+fn segment_text(value: LiveSegment) -> &'static str {
+    match value {
+        LiveSegment::MyStations => "my_stations",
+        LiveSegment::Music => "music",
+        LiveSegment::Podcasts => "podcasts",
+    }
+}
+fn filter(value: &musicindex_api::FilterState) -> &'static str {
+    match value {
+        musicindex_api::FilterState::Off => "off",
+        musicindex_api::FilterState::Full => "full",
+        musicindex_api::FilterState::Partial { .. } => "partial",
+        musicindex_api::FilterState::NoRow => "no_row",
+        musicindex_api::FilterState::TooManyExclusions { .. } => "too_many_exclusions",
+    }
+}
+fn catalog(v: &LiveSegmentView) -> Value {
+    json!({"filter":filter(&v.filter),"missing": match &v.filter { musicindex_api::FilterState::Partial { missing, .. } => missing.clone(), _ => vec![] },"live_now":v.live_now.iter().map(row).collect::<Vec<_>>(),"starting_soon":v.starting_soon.iter().map(row).collect::<Vec<_>>(),"state":state(&v.state),"read_at_ms":v.read_at_ms})
+}
+fn subset(actual: &Value, expected: &Value, context: &str) {
+    if let Some(object) = expected.as_object() {
+        for (key, value) in object {
+            assert!(actual.get(key).is_some(), "{context}: missing {key}");
+            subset(&actual[key], value, &format!("{context}.{key}"));
+        }
+    } else if let Some(rows) = expected.as_array() {
+        assert_eq!(
+            actual.as_array().map(Vec::len),
+            Some(rows.len()),
+            "{context}"
+        );
+        for (i, row) in rows.iter().enumerate() {
+            subset(&actual[i], row, &format!("{context}[{i}]"));
+        }
+    } else {
+        assert_eq!(actual, expected, "{context}");
     }
 }

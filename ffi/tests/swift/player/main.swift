@@ -193,7 +193,7 @@ for subject in ["transport","play-time","screen"] {
         } else if text(c,"type") == "seek_row" {
             actual=seekRowJSON(playerSeekRow(position:screenNumber(c["position"]!),durationSeconds:screenNumber(c["duration_seconds"]!)))
         } else if text(c,"type") == "source_name" {
-            let live=(c["live_item"] as? Object).map { l in LiveTabRow(id:"live",section:.liveNow,feedGuid:"feed",title:text(l,"title"),feedTitle:l["feed_title"] as? String,imageUrl:nil,scheduledStart:nil,scheduledEnd:nil,streamUrl:nil,liveValues:[],showsLiveDot:true,canPlay:true) }
+            let live=(c["live_item"] as? Object).map { l in LiveTabRow(group:.music,status:"live",added:false,id:"live",section:.liveNow,feedGuid:"feed",title:text(l,"title"),feedTitle:l["feed_title"] as? String,imageUrl:nil,scheduledStart:nil,scheduledEnd:nil,streamUrl:nil,liveValues:[],showsLiveDot:true,canPlay:true) }
             let name=sourceName(liveItem:live,queueContextTitle:c["queue_context_title"] as? String,stationName:c["station_name"] as? String,appName:text(c,"app_name"))
             actual=["title":name.title,"subtitle":nullable(name.subtitle)] as Object
         } else {

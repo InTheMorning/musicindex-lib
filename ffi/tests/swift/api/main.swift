@@ -128,7 +128,7 @@ func expectedView(_ step: Object) -> Object {
             "sort": step["sort"] ?? "relevance"]
 }
 
-precondition(CommandLine.arguments.count == 13, "Give the twelve API case files.")
+precondition(CommandLine.arguments.count == 14, "Give the thirteen API case files.")
 var differences: [String] = []
 let data = try Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1]))
 let file = try JSONSerialization.jsonObject(with: data) as! Object
@@ -320,6 +320,7 @@ func namesView(_ view: ArtistNamesView) -> Object {
 }
 for path in CommandLine.arguments.dropFirst(2).dropLast() {
     if path.contains("feed-page") { try runLibraryTracks(URL(fileURLWithPath: path).deletingLastPathComponent().appendingPathComponent("library-track-cases.json").path) }
+    if path.contains("station-cases") { try runStationCases(path); continue }
     if path.contains("pill-cases") { try runPillCases(path); continue }
     if path.contains("letter-rail") { try runRailCases(path); continue }
     if path.contains("page-actions") { try runPageActions(path); continue }
@@ -361,7 +362,11 @@ for path in CommandLine.arguments.dropFirst(2).dropLast() {
                 actual = namesView(names.view())
             }
             precondition(equal(effects, step["effects"]!), "\(path) \(text(c, "name")) step \(index): effects \(effects)")
-            precondition(equal(actual, step["view"]!), "\(path) \(text(c, "name")) step \(index): view \(actual)")
+            if let expected = step["expect"] as? Object { checkSubset(actual, expected) } else {
+            var expected = step["view"] as! Object
+            if path.contains("live-tab") { expected["filter"] = expected["filter"] ?? "off" }
+            precondition(equal(actual, expected), "\(path) \(text(c, "name")) step \(index): view \(actual)")
+            }
             for check in (step["needs"] as? [Object]) ?? [] {
                 let row = check["row"] as? String
                 let actual: Bool
@@ -387,6 +392,9 @@ func liveEvent(_ value: Object) -> LiveTabEvent {
     let now = (value["now_ms"] as? NSNumber)?.uint64Value ?? 0
     let unix = (value["unix_secs"] as? NSNumber)?.int64Value ?? 0
     switch text(value, "type") {
+    case "segment": return .segment(segment: liveSegment(text(value, "segment")), nowMs: now, unixSecs: unix)
+    case "stations": return .stations(feedGuids: value["feed_guids"] as! [String])
+    case "filter": return .filter(filter: (value["text"] as? String).map { ListFilter(text: $0, fields: filterFields(value["capabilities"] as? Object ?? [:])) })
     case "open": return .open(feeds: value["feeds"] as! [String], artistKeys: value["artist_keys"] as! [String], nowMs: now, unixSecs: unix)
     case "follows": return .follows(feeds: value["feeds"] as! [String], artistKeys: value["artist_keys"] as! [String], nowMs: now, unixSecs: unix)
     case "response": return .response(request: number(value, "request"), status: UInt16(number(value, "status")),
@@ -406,7 +414,7 @@ func liveRow(_ row: LiveTabRow) -> Object {
     case .startingSoon: section = "starting_soon"
     case .recentlyLive: section = "recently_live"
     }
-    return ["id": row.id, "section": section, "feed_guid": row.feedGuid, "title": row.title,
+    return ["group": row.group == .music ? "music" : "podcast", "status": row.status, "added": row.added, "id": row.id, "section": section, "feed_guid": row.feedGuid, "title": row.title,
         "feed_title": nullable(row.feedTitle), "image_url": nullable(row.imageUrl),
         "scheduled_start": nullable(row.scheduledStart), "scheduled_end": nullable(row.scheduledEnd),
         "stream_url": nullable(row.streamUrl), "shows_live_dot": row.showsLiveDot, "can_play": row.canPlay,
@@ -414,7 +422,7 @@ func liveRow(_ row: LiveTabRow) -> Object {
 }
 func liveView(_ view: LiveTabView) -> Object {
     let releases = recentView(RecentFeedsView(filter: .off, rows: view.newReleases, state: .idle, hasMore: false, canLoadMore: false))["rows"]!
-    return ["live_now": view.liveNow.map(liveRow), "starting_soon": view.startingSoon.map(liveRow),
+    return ["segments": view.segments.map(liveSegmentText), "segment": liveSegmentText(view.segment), "music": catalogView(view.music), "podcasts": catalogView(view.podcasts), "filter": filterState(view.filter), "live_now": view.liveNow.map(liveRow), "starting_soon": view.startingSoon.map(liveRow),
         "recently_live": view.recentlyLive.map(liveRow), "new_releases": releases,
         "state": state(view.state), "read_at_ms": nullable(view.readAtMs.map { Int64($0) })]
 }
@@ -463,6 +471,7 @@ for item in filterFile["list_cases"] as! [Object] {
     let recent = RecentFeedsList(baseUrl: "https://node.example")
     let names = ArtistNamesList(baseUrl: "https://node.example")
     let live = LiveTabList(baseUrl: "https://node.example")
+    _ = live.update(event:.segment(segment:.myStations,nowMs:0,unixSecs:0))
     let search = SearchList(baseUrl: "https://node.example", options: SearchListOptions(
         plan: SearchPlanOptions(sendExclusionsOnly: false, searchMedium: false, searchRoleFilter: false), playlistLinks: false))
     for step in item["steps"] as! [Object] {
@@ -775,4 +784,107 @@ func runPillCases(_ path: String) throws {
         }
     }
     print("Swift binding: \(cases.count) pill cases pass.")
+}
+
+func liveSegment(_ text: String) -> LiveSegment {
+    switch text { case "my_stations": return .myStations; case "music": return .music; case "podcasts": return .podcasts; default: fatalError("segment") }
+}
+func liveSegmentText(_ value: LiveSegment) -> String {
+    switch value { case .myStations: return "my_stations"; case .music: return "music"; case .podcasts: return "podcasts" }
+}
+func catalogView(_ view: LiveSegmentView) -> Object {
+    let missing: [String]
+    if case .partial(let tokens, _) = view.filter { missing = tokens } else { missing = [] }
+    return ["filter":filterState(view.filter), "missing":missing, "live_now":view.liveNow.map(liveRow), "starting_soon":view.startingSoon.map(liveRow), "state":state(view.state), "read_at_ms":nullable(view.readAtMs.map { Int64($0) })]
+}
+func checkSubset(_ actual: Any, _ expected: Any, _ context: String = "case") {
+    if let object = expected as? Object {
+        guard let result = actual as? Object else { fatalError("\(context): expected object, got \(actual)") }
+        for (key, value) in object { guard let item = result[key] else { fatalError("\(context): missing \(key)") }; checkSubset(item, value, context + "." + key) }
+    } else if let array = expected as? [Any] {
+        guard let result = actual as? [Any], result.count == array.count else { fatalError("\(context): array \(actual)") }
+        for (i, value) in array.enumerated() { checkSubset(result[i], value, "\(context)[\(i)]") }
+    } else { precondition(equal(actual, expected), "\(context): \(actual) != \(expected)") }
+}
+func stationState(_ state: StationState) -> Object {
+    switch state {
+    case .unread: return ["type":"unread"]
+    case .loading: return ["type":"loading"]
+    case .offAir: return ["type":"off_air"]
+    case .failed(let text): return ["type":"failed","text":text]
+    case .ready(let guid, let status): return ["type":"ready","live_item_guid":nullable(guid),"status":status]
+    }
+}
+func stationValues(_ values: [LiveValueTag]) -> [Object] { values.map { ["uri":$0.uri,"protocol":$0.protocol] } }
+func stationView(_ view: StationListView) -> Object {
+    let rows: [Object] = view.rows.map { row in
+        let kind: Object
+        switch row.kind {
+        case .typed: kind = ["type":"typed"]
+        case .feed(let group, let guid): kind = ["type":"feed","group":group == .music ? "music" : "podcast","feed_guid":guid]
+        }
+        return ["id":row.id,"kind":kind,"name":row.name,"image_url":nullable(row.imageUrl),"state":stationState(row.state),"streams":row.streams,"live_values":stationValues(row.liveValues),"track_info":nullable(row.trackInfo),"can_play":row.canPlay,"shows_live_dot":row.showsLiveDot]
+    }
+    return ["rows":rows,"selected":nullable(view.selected),"feed_guids":view.feedGuids,"is_full":view.isFull]
+}
+func storedStation(_ station: Station) -> Object {
+    var result: Object = ["id":station.id]
+    switch station.source {
+    case .feed(let guid, let group, let live, let title, let image):
+        result["kind"]="feed"; result["feedGuid"]=guid; result["group"]=group == .music ? "music" : "podcast"; result["liveItemGuid"]=live; result["title"]=title
+        if let image { result["imageUrl"]=image }
+    case .typed(let name, let stream, let alternate, let track):
+        result["name"]=name; result["stream"]=stream
+        if let alternate { result["alternateStream"]=alternate }; if let track { result["trackInfo"]=track }
+    }
+    return result
+}
+func stationResult(_ result: StationResult) -> Object {
+    let deletion: Any = result.deletion.map { ["station":storedStation($0.station),"index":Int64($0.index),"was_selected":$0.wasSelected] as Object } ?? NSNull()
+    let play: Any = result.play.map { ["id":$0.id,"streams":$0.streams,"live_values":stationValues($0.liveValues),"track_info":nullable($0.trackInfo)] as Object } ?? NSNull()
+    return ["changed":result.changed,"error":result.error.map { stationErrorText(error:$0,appName:"Test App") } ?? (NSNull() as Any),"deletion":deletion,"play":play,"effects":result.effects.map(effect)]
+}
+func stationEvent(_ v: Object, _ deletion: StationDeletion?) -> StationEvent {
+    let id = v["id"] as? String ?? "", now = (v["now_ms"] as? NSNumber)?.uint64Value ?? 0
+    func t(_ key: String) -> String { v[key] as? String ?? "" }
+    switch text(v,"type") {
+    case "add_feed": return .addFeed(id:id,feedGuid:t("feed_guid"),group:t("group") == "podcast" ? .podcast : .music,liveItemGuid:t("live_item_guid"),title:t("title"),imageUrl:v["image_url"] as? String)
+    case "add_typed": return .addTyped(id:id,name:t("name"),stream:t("stream"),alternateStream:t("alternate_stream"),trackInfo:t("track_info"))
+    case "update_typed": return .updateTyped(id:id,name:t("name"),stream:t("stream"),alternateStream:t("alternate_stream"),trackInfo:t("track_info"))
+    case "delete": return .delete(id:id)
+    case "select": return .select(id:id)
+    case "restore": return .restore(deletion:deletion!)
+    case "open": return .open(nowMs:now)
+    case "play": return .play(id:id,nowMs:now)
+    case "clock": return .clock(nowMs:now)
+    case "network_failed": return .networkFailed(request:number(v,"request"))
+    case "response": return .response(request:number(v,"request"),status:UInt16(number(v,"status")),retryAfter:v["retry_after"] as? String,body:body(v),nowMs:now)
+    default: fatalError("station event")
+    }
+}
+func runStationCases(_ path: String) throws {
+    let file = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath:path))) as! Object
+    let cases = file["cases"] as! [Object]
+    for c in cases {
+        let stored = try c["json"] as? String ?? String(data:JSONSerialization.data(withJSONObject:c["stored"] ?? []),encoding:.utf8)!
+        let list: StationList
+        do { list = try StationList.read(baseUrl:text(file,"base_url"),json:stored,selected:c["selected"] as? String) }
+        catch { precondition(flag(c,"read_error"), "\(text(c,"name")): \(error)"); continue }
+        precondition(!flag(c,"read_error"),"expected read error")
+        if let view = c["view"] { checkSubset(stationView(list.view()),view,text(c,"name")) }
+        var deletion: StationDeletion?, deletions: [String:StationDeletion] = [:]
+        for (i, step) in (c["steps"] as! [Object]).enumerated() {
+            let event = step["event"] as! Object
+            let used = (event["deletion"] as? String).flatMap { deletions[$0] } ?? deletion
+            let result = list.update(event:stationEvent(event,used))
+            if let value = result.deletion { deletion = value }
+            if let key = step["save_deletion"] as? String { deletions[key] = result.deletion! }
+            let stored = try JSONSerialization.jsonObject(with:Data(list.toJson().utf8))
+            if let expected = (step["expect"] as! Object)["stored"] {
+                precondition(equal(stored,expected), "\(text(c,"name")) step \(i): stored array")
+            }
+            checkSubset(["result":stationResult(result),"view":stationView(list.view()),"stored":stored],step["expect"]!,"\(text(c,"name")) step \(i)")
+        }
+    }
+    print("Swift binding: \(cases.count) station cases pass.")
 }
