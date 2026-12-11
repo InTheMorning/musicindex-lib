@@ -411,6 +411,18 @@ identity, and it keeps the files, the settings store, the audio player and the c
 models. The case files are in `api/cases/player/`, and the iPhone fixtures are in `api/cases/player/queue/`
 ([api task 025](docs/tasks/api-task-025.md)).
 
+The module `player` also gives the text and the controls of the player screen (Rainbrook ADR 0014, ADR 0021, ADR 0035
+and ADR 0048 item 40). `player_screen` gives the title lines, the seek row and the source name from the playback
+state. The module `transport` gives the lock screen commands, Previous and Next, the seek range and the main control
+of each source kind. The module `play_time` gives the time text, the time behind live and the spoken time (musicindex
+ADR 0085 R-DATE-1). The app gives its name to `source_name`. The case files are `screen-cases.json`,
+`transport-cases.json` and `play-time-cases.json` in `api/cases/player/` ([api task 026](docs/tasks/api-task-026.md)).
+
+The module `display_session` of `stream/` holds the relay display session (Rainbrook ADR 0008, ADR 0011, ADR 0018 and
+ADR 0028 rule 13). `DisplaySession` takes the relay events and gives the waits and the shown track. The app runs each
+wait on its audio clock and sends `Fire`. A fire of a timed track removes the older timed waits, as the Swift app does.
+The case file is `stream/cases/display-session-cases.json` ([api task 026](docs/tasks/api-task-026.md)).
+
 `ArtistBrowseList` holds the list of the Artists browse tab (musicindex ADR 0138 R-ARTIST-3). It gives the
 three artist kinds in one sequence, from A to Z or with the newest release first. `Jump` goes to a letter, and
 `LoadEarlier` reads the rows before it. After a page with no visible row, it reads the next page automatically, with

@@ -561,3 +561,151 @@ mod tests {
         assert!(!sync.has_icy());
     }
 }
+
+impl HlsWindow {
+    pub(crate) fn core_window(&self) -> hls_window::HlsWindow {
+        self.window
+    }
+}
+
+/// One input of a display session
+#[derive(Clone, Debug, uniffi::Enum)]
+pub enum DisplayEvent {
+    Relay {
+        update: crate::relay::RelayUpdate,
+        buffered_ahead_seconds: f64,
+    },
+    IcyText {
+        value: IcyText,
+    },
+    Fire {
+        id: u64,
+    },
+}
+/// The binding type for `DisplayWait`
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct DisplayWait {
+    /// The `id` value
+    pub id: u64,
+    /// The `milliseconds` value
+    pub milliseconds: u64,
+}
+impl From<musicindex_stream::display_session::DisplayWait> for DisplayWait {
+    fn from(value: musicindex_stream::display_session::DisplayWait) -> Self {
+        Self {
+            id: value.id,
+            milliseconds: value.milliseconds,
+        }
+    }
+}
+/// The binding type for `DisplayResult`
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct DisplayResult {
+    /// The `waits` value
+    pub waits: Vec<DisplayWait>,
+    /// The `changed` value
+    pub changed: bool,
+}
+impl From<musicindex_stream::display_session::DisplayResult> for DisplayResult {
+    fn from(value: musicindex_stream::display_session::DisplayResult) -> Self {
+        Self {
+            waits: value.waits.into_iter().map(Into::into).collect(),
+            changed: value.changed,
+        }
+    }
+}
+/// The binding type for `ShownTrack`
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct ShownTrack {
+    /// The `artist` value
+    pub artist: Option<String>,
+    /// The `title` value
+    pub title: String,
+    /// The `artwork_url` value
+    pub artwork_url: Option<String>,
+}
+impl From<musicindex_stream::display_session::ShownTrack> for ShownTrack {
+    fn from(value: musicindex_stream::display_session::ShownTrack) -> Self {
+        Self {
+            artist: value.artist,
+            title: value.title,
+            artwork_url: value.artwork_url,
+        }
+    }
+}
+/// The binding type for `DisplayView`
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct DisplayView {
+    /// The `shown` value
+    pub shown: Option<ShownTrack>,
+    /// The `has_icy` value
+    pub has_icy: bool,
+    /// The `relay_track` value
+    pub relay_track: Option<RelayTrackDisplay>,
+    /// The `lines` value
+    pub lines: Option<TrackLines>,
+    /// The `value_ended` value
+    pub value_ended: bool,
+}
+impl From<musicindex_stream::display_session::DisplayView> for DisplayView {
+    fn from(value: musicindex_stream::display_session::DisplayView) -> Self {
+        Self {
+            shown: value.shown.map(Into::into),
+            has_icy: value.has_icy,
+            relay_track: value.relay_track.map(Into::into),
+            lines: value.lines.map(Into::into),
+            value_ended: value.value_ended,
+        }
+    }
+}
+/// The display session of one playback
+#[derive(Debug, uniffi::Object)]
+pub struct DisplaySession {
+    model: Mutex<musicindex_stream::display_session::DisplaySession>,
+}
+#[uniffi::export]
+impl DisplaySession {
+    /// Starts a display session
+    #[uniffi::constructor]
+    #[must_use]
+    pub fn new(event: crate::relay::RelayEvent) -> Self {
+        Self {
+            model: Mutex::new(musicindex_stream::display_session::DisplaySession::new(
+                event.into(),
+            )),
+        }
+    }
+    /// Applies one input
+    pub fn update(&self, event: DisplayEvent) -> DisplayResult {
+        use crate::relay::RelayUpdate as R;
+        use musicindex_relay_client::{event_stream::EventStreamUpdate as U, sse::ServerSentEvent};
+        use musicindex_stream::display_session::DisplayEvent as E;
+        let sse = |v: crate::relay::RelayServerSentEvent| ServerSentEvent {
+            event: v.event,
+            id: v.id,
+            data: v.data,
+        };
+        let event = match event {
+            DisplayEvent::Relay {
+                update,
+                buffered_ahead_seconds,
+            } => E::Relay {
+                update: match update {
+                    R::Snapshot { value } => U::Snapshot(value),
+                    R::Event { value } => U::Event(sse(value)),
+                    R::Replay { value } => U::Replay(sse(value)),
+                    R::Status { value } => U::Status(value.into()),
+                },
+                buffered_ahead_seconds,
+            },
+            DisplayEvent::IcyText { value } => E::IcyText(value.into()),
+            DisplayEvent::Fire { id } => E::Fire { id },
+        };
+        crate::lock(&self.model).update(event).into()
+    }
+    /// Gives the complete selection
+    #[must_use]
+    pub fn view(&self) -> DisplayView {
+        crate::lock(&self.model).view().into()
+    }
+}

@@ -346,7 +346,10 @@ impl PlaybackQueue {
         if self.current.is_none() {
             return QueueResult::None;
         }
-        if position_seconds.is_nan() || position_seconds > 3.0 || self.history_entries.is_empty() {
+        if position_seconds.is_nan()
+            || position_seconds > super::RESTART_THRESHOLD_SECONDS
+            || self.history_entries.is_empty()
+        {
             return QueueResult::Restart;
         }
         let entry = self.history_entries.remove(0);

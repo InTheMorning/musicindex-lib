@@ -857,3 +857,468 @@ pub fn queue_end_action_label(action: QueueEndAction) -> String {
 pub fn boost_threshold_seconds(duration_seconds: Option<f64>, minimum_play_seconds: i64) -> f64 {
     api::boost_threshold_seconds(duration_seconds, minimum_play_seconds)
 }
+
+/// The binding type for `PlaybackState`
+#[derive(Clone, Debug, PartialEq, uniffi::Enum)]
+pub enum PlaybackState {
+    Stopped,
+    Connecting,
+    Playing,
+    Paused,
+    Interrupted,
+    Failed { message: String },
+}
+impl From<PlaybackState> for api::PlaybackState {
+    fn from(value: PlaybackState) -> Self {
+        match value {
+            PlaybackState::Stopped => Self::Stopped,
+            PlaybackState::Connecting => Self::Connecting,
+            PlaybackState::Playing => Self::Playing,
+            PlaybackState::Paused => Self::Paused,
+            PlaybackState::Interrupted => Self::Interrupted,
+            PlaybackState::Failed { message } => Self::Failed { message },
+        }
+    }
+}
+impl From<api::PlaybackState> for PlaybackState {
+    fn from(value: api::PlaybackState) -> Self {
+        match value {
+            api::PlaybackState::Stopped => Self::Stopped,
+            api::PlaybackState::Connecting => Self::Connecting,
+            api::PlaybackState::Playing => Self::Playing,
+            api::PlaybackState::Paused => Self::Paused,
+            api::PlaybackState::Interrupted => Self::Interrupted,
+            api::PlaybackState::Failed { message } => Self::Failed { message },
+        }
+    }
+}
+/// The binding type for `TransportSource`
+#[derive(Clone, Debug, PartialEq, uniffi::Enum)]
+pub enum TransportSource {
+    IcecastStation,
+    HlsStation,
+    Track,
+}
+impl From<TransportSource> for api::TransportSource {
+    fn from(value: TransportSource) -> Self {
+        match value {
+            TransportSource::IcecastStation => Self::IcecastStation,
+            TransportSource::HlsStation => Self::HlsStation,
+            TransportSource::Track => Self::Track,
+        }
+    }
+}
+impl From<api::TransportSource> for TransportSource {
+    fn from(value: api::TransportSource) -> Self {
+        match value {
+            api::TransportSource::IcecastStation => Self::IcecastStation,
+            api::TransportSource::HlsStation => Self::HlsStation,
+            api::TransportSource::Track => Self::Track,
+        }
+    }
+}
+/// The binding type for `MainControl`
+#[derive(Clone, Debug, PartialEq, uniffi::Enum)]
+pub enum MainControl {
+    Play,
+    Pause,
+    Stop,
+}
+impl From<MainControl> for api::MainControl {
+    fn from(value: MainControl) -> Self {
+        match value {
+            MainControl::Play => Self::Play,
+            MainControl::Pause => Self::Pause,
+            MainControl::Stop => Self::Stop,
+        }
+    }
+}
+impl From<api::MainControl> for MainControl {
+    fn from(value: api::MainControl) -> Self {
+        match value {
+            api::MainControl::Play => Self::Play,
+            api::MainControl::Pause => Self::Pause,
+            api::MainControl::Stop => Self::Stop,
+        }
+    }
+}
+/// The binding type for `LockCommand`
+#[derive(Clone, Debug, PartialEq, uniffi::Enum)]
+pub enum LockCommand {
+    Play,
+    Pause,
+    Stop,
+    TogglePlayPause,
+    SkipBackward,
+    SkipForward,
+    NextTrack,
+    PreviousTrack,
+    ChangePlaybackPosition,
+}
+impl From<LockCommand> for api::LockCommand {
+    fn from(value: LockCommand) -> Self {
+        match value {
+            LockCommand::Play => Self::Play,
+            LockCommand::Pause => Self::Pause,
+            LockCommand::Stop => Self::Stop,
+            LockCommand::TogglePlayPause => Self::TogglePlayPause,
+            LockCommand::SkipBackward => Self::SkipBackward,
+            LockCommand::SkipForward => Self::SkipForward,
+            LockCommand::NextTrack => Self::NextTrack,
+            LockCommand::PreviousTrack => Self::PreviousTrack,
+            LockCommand::ChangePlaybackPosition => Self::ChangePlaybackPosition,
+        }
+    }
+}
+impl From<api::LockCommand> for LockCommand {
+    fn from(value: api::LockCommand) -> Self {
+        match value {
+            api::LockCommand::Play => Self::Play,
+            api::LockCommand::Pause => Self::Pause,
+            api::LockCommand::Stop => Self::Stop,
+            api::LockCommand::TogglePlayPause => Self::TogglePlayPause,
+            api::LockCommand::SkipBackward => Self::SkipBackward,
+            api::LockCommand::SkipForward => Self::SkipForward,
+            api::LockCommand::NextTrack => Self::NextTrack,
+            api::LockCommand::PreviousTrack => Self::PreviousTrack,
+            api::LockCommand::ChangePlaybackPosition => Self::ChangePlaybackPosition,
+        }
+    }
+}
+/// The binding type for `PreviousNext`
+#[derive(Clone, Debug, PartialEq, uniffi::Enum)]
+pub enum PreviousNext {
+    QueueTracks,
+    BackOnly,
+    None,
+}
+impl From<PreviousNext> for api::PreviousNext {
+    fn from(value: PreviousNext) -> Self {
+        match value {
+            PreviousNext::QueueTracks => Self::QueueTracks,
+            PreviousNext::BackOnly => Self::BackOnly,
+            PreviousNext::None => Self::None,
+        }
+    }
+}
+impl From<api::PreviousNext> for PreviousNext {
+    fn from(value: api::PreviousNext) -> Self {
+        match value {
+            api::PreviousNext::QueueTracks => Self::QueueTracks,
+            api::PreviousNext::BackOnly => Self::BackOnly,
+            api::PreviousNext::None => Self::None,
+        }
+    }
+}
+/// The binding type for `SeekRange`
+#[derive(Clone, Debug, PartialEq, uniffi::Enum)]
+pub enum SeekRange {
+    Item,
+    ServerWindow,
+    None,
+}
+impl From<SeekRange> for api::SeekRange {
+    fn from(value: SeekRange) -> Self {
+        match value {
+            SeekRange::Item => Self::Item,
+            SeekRange::ServerWindow => Self::ServerWindow,
+            SeekRange::None => Self::None,
+        }
+    }
+}
+impl From<api::SeekRange> for SeekRange {
+    fn from(value: api::SeekRange) -> Self {
+        match value {
+            api::SeekRange::Item => Self::Item,
+            api::SeekRange::ServerWindow => Self::ServerWindow,
+            api::SeekRange::None => Self::None,
+        }
+    }
+}
+/// The binding type for `WindowRow`
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct WindowRow {
+    /// The start of the seek window in seconds
+    pub start: f64,
+    /// The latest seek position in seconds
+    pub latest_position: f64,
+    /// The play position in seconds
+    pub position: f64,
+    /// The play position limited to the seek window
+    pub bar_position: f64,
+    /// The distance text when Go live shows
+    pub behind_live: Option<String>,
+    /// The spoken distance text when Go live shows
+    pub spoken_behind_live: Option<String>,
+    /// True when the distance exceeds the Go live threshold
+    pub shows_go_live: bool,
+}
+impl From<api::WindowRow> for WindowRow {
+    fn from(value: api::WindowRow) -> Self {
+        Self {
+            start: value.start,
+            latest_position: value.latest_position,
+            position: value.position,
+            bar_position: value.bar_position,
+            behind_live: value.behind_live,
+            spoken_behind_live: value.spoken_behind_live,
+            shows_go_live: value.shows_go_live,
+        }
+    }
+}
+/// The binding type for `SeekRow`
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct SeekRow {
+    /// The elapsed time text
+    pub elapsed: String,
+    /// The remaining time text with a minus sign
+    pub remaining: String,
+    /// The spoken position and duration
+    pub spoken_value: String,
+    /// The position as a fraction of the duration
+    pub fraction: f64,
+}
+impl From<api::SeekRow> for SeekRow {
+    fn from(value: api::SeekRow) -> Self {
+        Self {
+            elapsed: value.elapsed,
+            remaining: value.remaining,
+            spoken_value: value.spoken_value,
+            fraction: value.fraction,
+        }
+    }
+}
+/// The binding type for `PlayerScreenView`
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct PlayerScreenView {
+    /// The status text, or none
+    pub status: Option<String>,
+    /// The main playback control
+    pub control: MainControl,
+    /// True when the main control is enabled
+    pub is_control_enabled: bool,
+    /// True when the connection control pulses
+    pub is_connecting: bool,
+    /// The HLS window row, or none
+    pub window_row: Option<WindowRow>,
+    /// The item seek row, or none
+    pub seek_row: Option<SeekRow>,
+}
+impl From<api::PlayerScreenView> for PlayerScreenView {
+    fn from(value: api::PlayerScreenView) -> Self {
+        Self {
+            status: value.status,
+            control: value.control.into(),
+            is_control_enabled: value.is_control_enabled,
+            is_connecting: value.is_connecting,
+            window_row: value.window_row.map(Into::into),
+            seek_row: value.seek_row.map(Into::into),
+        }
+    }
+}
+/// The binding type for `SourceName`
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct SourceName {
+    /// The source title
+    pub title: String,
+    /// The episode subtitle, or none
+    pub subtitle: Option<String>,
+}
+impl From<api::SourceName> for SourceName {
+    fn from(value: api::SourceName) -> Self {
+        Self {
+            title: value.title,
+            subtitle: value.subtitle,
+        }
+    }
+}
+/// The inputs of the player screen
+#[derive(Clone, Debug, uniffi::Record)]
+pub struct PlayerScreenInput {
+    /// The playback state
+    pub state: PlaybackState,
+    /// True when the app has a saved station
+    pub has_saved_stream: bool,
+    /// True while a connection attempt waits for a network path
+    pub waiting_for_network: bool,
+    /// The source of the audio
+    pub source: TransportSource,
+    /// The current HLS seek window
+    pub window: Option<std::sync::Arc<crate::stream::HlsWindow>>,
+    /// The play position in seconds
+    pub position: Option<f64>,
+    /// The item duration in seconds
+    pub duration_seconds: Option<f64>,
+}
+/// Gives the player screen
+#[uniffi::export]
+#[must_use]
+pub fn player_screen(input: PlayerScreenInput) -> PlayerScreenView {
+    api::player_screen(&api::PlayerScreenInput {
+        state: input.state.into(),
+        has_saved_stream: input.has_saved_stream,
+        waiting_for_network: input.waiting_for_network,
+        source: input.source.into(),
+        window: input.window.map(|w| w.core_window()),
+        position: input.position,
+        duration_seconds: input.duration_seconds,
+    })
+    .into()
+}
+/// Gives the source name
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned optional strings"
+)]
+#[uniffi::export]
+#[must_use]
+pub fn source_name(
+    live_item: Option<crate::api::LiveTabRow>,
+    queue_context_title: Option<String>,
+    station_name: Option<String>,
+    app_name: &str,
+) -> SourceName {
+    let live_item = live_item.map(|v| musicindex_api::LiveTabRow {
+        id: v.id,
+        section: match v.section {
+            crate::api::LiveTabSection::LiveNow => musicindex_api::LiveTabSection::LiveNow,
+            crate::api::LiveTabSection::StartingSoon => {
+                musicindex_api::LiveTabSection::StartingSoon
+            }
+            crate::api::LiveTabSection::RecentlyLive => {
+                musicindex_api::LiveTabSection::RecentlyLive
+            }
+        },
+        feed_guid: v.feed_guid,
+        title: v.title,
+        feed_title: v.feed_title,
+        image_url: v.image_url,
+        scheduled_start: v.scheduled_start,
+        scheduled_end: v.scheduled_end,
+        stream_url: v.stream_url,
+        live_values: v
+            .live_values
+            .into_iter()
+            .map(|v| musicindex_relay_client::live_item::LiveValueTag {
+                uri: v.uri,
+                protocol: v.protocol,
+            })
+            .collect(),
+        shows_live_dot: v.shows_live_dot,
+        can_play: v.can_play,
+    });
+    api::source_name(
+        live_item.as_ref(),
+        queue_context_title.as_deref(),
+        station_name.as_deref(),
+        app_name,
+    )
+    .into()
+}
+/// Gives the `playback_status_text` value
+#[uniffi::export]
+#[must_use]
+pub fn playback_status_text(state: PlaybackState) -> Option<String> {
+    api::PlaybackState::from(state)
+        .status_text()
+        .map(str::to_owned)
+}
+/// Gives the `playback_can_stop` value
+#[uniffi::export]
+#[must_use]
+pub fn playback_can_stop(state: PlaybackState) -> bool {
+    api::PlaybackState::from(state).can_stop()
+}
+/// Gives the `playback_error_message` value
+#[uniffi::export]
+#[must_use]
+pub fn playback_error_message(state: PlaybackState) -> Option<String> {
+    api::PlaybackState::from(state)
+        .error_message()
+        .map(str::to_owned)
+}
+/// Gives the `transport_lock_commands` value
+#[uniffi::export]
+#[must_use]
+pub fn transport_lock_commands(source: TransportSource) -> Vec<LockCommand> {
+    api::TransportSource::from(source)
+        .lock_commands()
+        .into_iter()
+        .map(Into::into)
+        .collect()
+}
+/// Gives the `transport_previous_next` value
+#[uniffi::export]
+#[must_use]
+pub fn transport_previous_next(source: TransportSource) -> PreviousNext {
+    api::TransportSource::from(source).previous_next().into()
+}
+/// Gives the `transport_seek_range` value
+#[uniffi::export]
+#[must_use]
+pub fn transport_seek_range(source: TransportSource) -> SeekRange {
+    api::TransportSource::from(source).seek_range().into()
+}
+/// Gives the `transport_has_window` value
+#[uniffi::export]
+#[must_use]
+pub fn transport_has_window(source: TransportSource) -> bool {
+    api::TransportSource::from(source).has_window()
+}
+/// Gives the `transport_main_control` value
+#[uniffi::export]
+#[must_use]
+pub fn transport_main_control(source: TransportSource, state: PlaybackState) -> MainControl {
+    api::TransportSource::from(source)
+        .main_control(&state.into())
+        .into()
+}
+/// Gives the `play_time_text` value
+#[uniffi::export]
+#[must_use]
+pub fn play_time_text(seconds: f64) -> String {
+    api::play_time::text(seconds)
+}
+/// Gives the `play_time_behind_live` value
+#[uniffi::export]
+#[must_use]
+pub fn play_time_behind_live(seconds: f64) -> String {
+    api::play_time::behind_live(seconds)
+}
+/// Gives the `play_time_spoken` value
+#[uniffi::export]
+#[must_use]
+pub fn play_time_spoken(seconds: f64) -> String {
+    api::play_time::spoken(seconds)
+}
+/// Gives the `waiting_for_network_status` value
+#[uniffi::export]
+#[must_use]
+pub fn waiting_for_network_status() -> String {
+    api::WAITING_FOR_NETWORK_STATUS.to_owned()
+}
+/// Gives the `no_station_status` value
+#[uniffi::export]
+#[must_use]
+pub fn no_station_status() -> String {
+    api::NO_STATION_STATUS.to_owned()
+}
+/// Gives the `skip_backward_seconds` value
+#[uniffi::export]
+#[must_use]
+pub fn skip_backward_seconds() -> f64 {
+    api::SKIP_BACKWARD_SECONDS
+}
+/// Gives the `restart_threshold_seconds` value
+#[uniffi::export]
+#[must_use]
+pub fn restart_threshold_seconds() -> f64 {
+    api::RESTART_THRESHOLD_SECONDS
+}
+
+/// Gives the seek row with valid times
+#[uniffi::export]
+#[must_use]
+pub fn player_seek_row(position: f64, duration_seconds: f64) -> SeekRow {
+    api::SeekRow::new(position, duration_seconds).into()
+}

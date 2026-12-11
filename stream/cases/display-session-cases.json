@@ -1,0 +1,3736 @@
+{
+  "sessions": [
+    {
+      "name": "snapshotShowsTheTrackImmediately",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "tracks": {
+        "relay": {
+          "artist": "Miles Davis",
+          "title": "Pharaoh's Dance",
+          "artwork": {
+            "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+            "mime": "image/jpeg"
+          }
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "snapshot",
+            "track": "relay"
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Miles Davis",
+              "title": "Pharaoh's Dance",
+              "artwork_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/artwork/a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
+            },
+            "has_icy": false,
+            "relay_track": "relay",
+            "lines": {
+              "title": "Pharaoh's Dance",
+              "artist": "Miles Davis",
+              "artwork": {
+                "relay": {
+                  "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+                  "mime": "image/jpeg"
+                }
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "eventWaitsForBufferedAudio",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "tracks": {
+        "relay": {
+          "artist": "Miles Davis",
+          "title": "Pharaoh's Dance",
+          "artwork": {
+            "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+            "mime": "image/jpeg"
+          }
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "event",
+            "track": "relay"
+          },
+          "result": {
+            "waits": [
+              {
+                "id": 1,
+                "milliseconds": 2500
+              }
+            ],
+            "changed": false
+          },
+          "view": {
+            "shown": null,
+            "has_icy": false,
+            "relay_track": null,
+            "lines": null,
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "fire",
+            "id": 1
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Miles Davis",
+              "title": "Pharaoh's Dance",
+              "artwork_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/artwork/a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
+            },
+            "has_icy": false,
+            "relay_track": "relay",
+            "lines": {
+              "title": "Pharaoh's Dance",
+              "artist": "Miles Davis",
+              "artwork": {
+                "relay": {
+                  "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+                  "mime": "image/jpeg"
+                }
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "artworkUsesTheBindingUrlOrThePayloadUrl",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "tracks": {
+        "relay": {
+          "artist": "Miles Davis",
+          "title": "Pharaoh's Dance",
+          "artwork": {
+            "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+            "mime": "image/jpeg"
+          }
+        },
+        "url": {
+          "artist": "Artist",
+          "title": "Title",
+          "artwork": {
+            "url": "https://example.com/artwork.jpg"
+          }
+        },
+        "none": {
+          "artist": "Artist",
+          "title": "Title",
+          "artwork": null
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "snapshot",
+            "track": "relay"
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Miles Davis",
+              "title": "Pharaoh's Dance",
+              "artwork_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/artwork/a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
+            },
+            "has_icy": false,
+            "relay_track": "relay",
+            "lines": {
+              "title": "Pharaoh's Dance",
+              "artist": "Miles Davis",
+              "artwork": {
+                "relay": {
+                  "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+                  "mime": "image/jpeg"
+                }
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "snapshot",
+            "track": "url"
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Artist",
+              "title": "Title",
+              "artwork_url": "https://example.com/artwork.jpg"
+            },
+            "has_icy": false,
+            "relay_track": "url",
+            "lines": {
+              "title": "Title",
+              "artist": "Artist",
+              "artwork": {
+                "url": "https://example.com/artwork.jpg"
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "snapshot",
+            "track": "none"
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Artist",
+              "title": "Title",
+              "artwork_url": null
+            },
+            "has_icy": false,
+            "relay_track": "none",
+            "lines": {
+              "title": "Title",
+              "artist": "Artist",
+              "artwork": null,
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "waitingCancelsPendingAppliesAndClearsTheTrack",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "tracks": {
+        "relay": {
+          "artist": "Miles Davis",
+          "title": "Pharaoh's Dance",
+          "artwork": {
+            "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+            "mime": "image/jpeg"
+          }
+        },
+        "url": {
+          "artist": "Artist",
+          "title": "Title",
+          "artwork": {
+            "url": "https://example.com/artwork.jpg"
+          }
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "snapshot",
+            "track": "url"
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Artist",
+              "title": "Title",
+              "artwork_url": "https://example.com/artwork.jpg"
+            },
+            "has_icy": false,
+            "relay_track": "url",
+            "lines": {
+              "title": "Title",
+              "artist": "Artist",
+              "artwork": {
+                "url": "https://example.com/artwork.jpg"
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "event",
+            "track": "relay"
+          },
+          "result": {
+            "waits": [
+              {
+                "id": 1,
+                "milliseconds": 2500
+              }
+            ],
+            "changed": false
+          },
+          "view": {
+            "shown": {
+              "artist": "Artist",
+              "title": "Title",
+              "artwork_url": "https://example.com/artwork.jpg"
+            },
+            "has_icy": false,
+            "relay_track": "url",
+            "lines": {
+              "title": "Title",
+              "artist": "Artist",
+              "artwork": {
+                "url": "https://example.com/artwork.jpg"
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "status",
+            "status": "waiting"
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": null,
+            "has_icy": false,
+            "relay_track": null,
+            "lines": null,
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "fire",
+            "id": 1
+          },
+          "result": {
+            "waits": [],
+            "changed": false
+          },
+          "view": {
+            "shown": null,
+            "has_icy": false,
+            "relay_track": null,
+            "lines": null,
+            "value_ended": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "notFoundAndNotReservedClearTheTrack",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "tracks": {
+        "relay": {
+          "artist": "Miles Davis",
+          "title": "Pharaoh's Dance",
+          "artwork": {
+            "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+            "mime": "image/jpeg"
+          }
+        },
+        "url": {
+          "artist": "Artist",
+          "title": "Title",
+          "artwork": {
+            "url": "https://example.com/artwork.jpg"
+          }
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "snapshot",
+            "track": "url"
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Artist",
+              "title": "Title",
+              "artwork_url": "https://example.com/artwork.jpg"
+            },
+            "has_icy": false,
+            "relay_track": "url",
+            "lines": {
+              "title": "Title",
+              "artist": "Artist",
+              "artwork": {
+                "url": "https://example.com/artwork.jpg"
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "event",
+            "track": "relay"
+          },
+          "result": {
+            "waits": [
+              {
+                "id": 1,
+                "milliseconds": 2500
+              }
+            ],
+            "changed": false
+          },
+          "view": {
+            "shown": {
+              "artist": "Artist",
+              "title": "Title",
+              "artwork_url": "https://example.com/artwork.jpg"
+            },
+            "has_icy": false,
+            "relay_track": "url",
+            "lines": {
+              "title": "Title",
+              "artist": "Artist",
+              "artwork": {
+                "url": "https://example.com/artwork.jpg"
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "status",
+            "status": "not_found"
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": null,
+            "has_icy": false,
+            "relay_track": null,
+            "lines": null,
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "fire",
+            "id": 1
+          },
+          "result": {
+            "waits": [],
+            "changed": false
+          },
+          "view": {
+            "shown": null,
+            "has_icy": false,
+            "relay_track": null,
+            "lines": null,
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "snapshot",
+            "track": "url"
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Artist",
+              "title": "Title",
+              "artwork_url": "https://example.com/artwork.jpg"
+            },
+            "has_icy": false,
+            "relay_track": "url",
+            "lines": {
+              "title": "Title",
+              "artist": "Artist",
+              "artwork": {
+                "url": "https://example.com/artwork.jpg"
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "event",
+            "track": "relay"
+          },
+          "result": {
+            "waits": [
+              {
+                "id": 2,
+                "milliseconds": 2500
+              }
+            ],
+            "changed": false
+          },
+          "view": {
+            "shown": {
+              "artist": "Artist",
+              "title": "Title",
+              "artwork_url": "https://example.com/artwork.jpg"
+            },
+            "has_icy": false,
+            "relay_track": "url",
+            "lines": {
+              "title": "Title",
+              "artist": "Artist",
+              "artwork": {
+                "url": "https://example.com/artwork.jpg"
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "status",
+            "status": "not_reserved"
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": null,
+            "has_icy": false,
+            "relay_track": null,
+            "lines": null,
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "fire",
+            "id": 2
+          },
+          "result": {
+            "waits": [],
+            "changed": false
+          },
+          "view": {
+            "shown": null,
+            "has_icy": false,
+            "relay_track": null,
+            "lines": null,
+            "value_ended": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "invalidPayloadDoesNotChangePendingAppliesOrTheTrack",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "tracks": {
+        "relay": {
+          "artist": "Miles Davis",
+          "title": "Pharaoh's Dance",
+          "artwork": {
+            "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+            "mime": "image/jpeg"
+          }
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "event",
+            "track": "relay"
+          },
+          "result": {
+            "waits": [
+              {
+                "id": 1,
+                "milliseconds": 2500
+              }
+            ],
+            "changed": false
+          },
+          "view": {
+            "shown": null,
+            "has_icy": false,
+            "relay_track": null,
+            "lines": null,
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "snapshot",
+            "track": null,
+            "body_text": "[]"
+          },
+          "result": {
+            "waits": [],
+            "changed": false
+          },
+          "view": {
+            "shown": null,
+            "has_icy": false,
+            "relay_track": null,
+            "lines": null,
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "event",
+            "track": null,
+            "body_text": "[]"
+          },
+          "result": {
+            "waits": [],
+            "changed": false
+          },
+          "view": {
+            "shown": null,
+            "has_icy": false,
+            "relay_track": null,
+            "lines": null,
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "fire",
+            "id": 1
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Miles Davis",
+              "title": "Pharaoh's Dance",
+              "artwork_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/artwork/a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
+            },
+            "has_icy": false,
+            "relay_track": "relay",
+            "lines": {
+              "title": "Pharaoh's Dance",
+              "artist": "Miles Davis",
+              "artwork": {
+                "relay": {
+                  "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+                  "mime": "image/jpeg"
+                }
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "replayDoesNotChangeTheTrackOrTheSchedule",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "tracks": {
+        "relay": {
+          "artist": "Miles Davis",
+          "title": "Pharaoh's Dance",
+          "artwork": {
+            "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+            "mime": "image/jpeg"
+          }
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "replay",
+            "track": "relay"
+          },
+          "result": {
+            "waits": [],
+            "changed": false
+          },
+          "view": {
+            "shown": null,
+            "has_icy": false,
+            "relay_track": null,
+            "lines": null,
+            "value_ended": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "consecutiveEventsKeepBothApplies",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "tracks": {
+        "relay": {
+          "artist": "Miles Davis",
+          "title": "Pharaoh's Dance",
+          "artwork": {
+            "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+            "mime": "image/jpeg"
+          }
+        },
+        "url": {
+          "artist": "Artist",
+          "title": "Title",
+          "artwork": {
+            "url": "https://example.com/artwork.jpg"
+          }
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "event",
+            "track": "relay"
+          },
+          "result": {
+            "waits": [
+              {
+                "id": 1,
+                "milliseconds": 2500
+              }
+            ],
+            "changed": false
+          },
+          "view": {
+            "shown": null,
+            "has_icy": false,
+            "relay_track": null,
+            "lines": null,
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "event",
+            "track": "url"
+          },
+          "result": {
+            "waits": [
+              {
+                "id": 2,
+                "milliseconds": 2500
+              }
+            ],
+            "changed": false
+          },
+          "view": {
+            "shown": null,
+            "has_icy": false,
+            "relay_track": null,
+            "lines": null,
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "fire",
+            "id": 1
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Miles Davis",
+              "title": "Pharaoh's Dance",
+              "artwork_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/artwork/a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
+            },
+            "has_icy": false,
+            "relay_track": "relay",
+            "lines": {
+              "title": "Pharaoh's Dance",
+              "artist": "Miles Davis",
+              "artwork": {
+                "relay": {
+                  "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+                  "mime": "image/jpeg"
+                }
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "fire",
+            "id": 2
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Artist",
+              "title": "Title",
+              "artwork_url": "https://example.com/artwork.jpg"
+            },
+            "has_icy": false,
+            "relay_track": "url",
+            "lines": {
+              "title": "Title",
+              "artist": "Artist",
+              "artwork": {
+                "url": "https://example.com/artwork.jpg"
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "snapshotCancelsAllPendingAppliesEvenForNullTrack",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "tracks": {
+        "relay": {
+          "artist": "Miles Davis",
+          "title": "Pharaoh's Dance",
+          "artwork": {
+            "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+            "mime": "image/jpeg"
+          }
+        },
+        "url": {
+          "artist": "Artist",
+          "title": "Title",
+          "artwork": {
+            "url": "https://example.com/artwork.jpg"
+          }
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "snapshot",
+            "track": "url"
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Artist",
+              "title": "Title",
+              "artwork_url": "https://example.com/artwork.jpg"
+            },
+            "has_icy": false,
+            "relay_track": "url",
+            "lines": {
+              "title": "Title",
+              "artist": "Artist",
+              "artwork": {
+                "url": "https://example.com/artwork.jpg"
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "event",
+            "track": "relay"
+          },
+          "result": {
+            "waits": [
+              {
+                "id": 1,
+                "milliseconds": 2500
+              }
+            ],
+            "changed": false
+          },
+          "view": {
+            "shown": {
+              "artist": "Artist",
+              "title": "Title",
+              "artwork_url": "https://example.com/artwork.jpg"
+            },
+            "has_icy": false,
+            "relay_track": "url",
+            "lines": {
+              "title": "Title",
+              "artist": "Artist",
+              "artwork": {
+                "url": "https://example.com/artwork.jpg"
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "event",
+            "track": "url"
+          },
+          "result": {
+            "waits": [
+              {
+                "id": 2,
+                "milliseconds": 2500
+              }
+            ],
+            "changed": false
+          },
+          "view": {
+            "shown": {
+              "artist": "Artist",
+              "title": "Title",
+              "artwork_url": "https://example.com/artwork.jpg"
+            },
+            "has_icy": false,
+            "relay_track": "url",
+            "lines": {
+              "title": "Title",
+              "artist": "Artist",
+              "artwork": {
+                "url": "https://example.com/artwork.jpg"
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "snapshot",
+            "track": null
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": null,
+            "has_icy": false,
+            "relay_track": null,
+            "lines": null,
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "fire",
+            "id": 1
+          },
+          "result": {
+            "waits": [],
+            "changed": false
+          },
+          "view": {
+            "shown": null,
+            "has_icy": false,
+            "relay_track": null,
+            "lines": null,
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "fire",
+            "id": 2
+          },
+          "result": {
+            "waits": [],
+            "changed": false
+          },
+          "view": {
+            "shown": null,
+            "has_icy": false,
+            "relay_track": null,
+            "lines": null,
+            "value_ended": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "nullEventClearsTheTrackAfterTheDelay",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "tracks": {
+        "relay": {
+          "artist": "Miles Davis",
+          "title": "Pharaoh's Dance",
+          "artwork": {
+            "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+            "mime": "image/jpeg"
+          }
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "snapshot",
+            "track": "relay"
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Miles Davis",
+              "title": "Pharaoh's Dance",
+              "artwork_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/artwork/a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
+            },
+            "has_icy": false,
+            "relay_track": "relay",
+            "lines": {
+              "title": "Pharaoh's Dance",
+              "artist": "Miles Davis",
+              "artwork": {
+                "relay": {
+                  "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+                  "mime": "image/jpeg"
+                }
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "event",
+            "track": null
+          },
+          "result": {
+            "waits": [
+              {
+                "id": 1,
+                "milliseconds": 2500
+              }
+            ],
+            "changed": false
+          },
+          "view": {
+            "shown": {
+              "artist": "Miles Davis",
+              "title": "Pharaoh's Dance",
+              "artwork_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/artwork/a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
+            },
+            "has_icy": false,
+            "relay_track": "relay",
+            "lines": {
+              "title": "Pharaoh's Dance",
+              "artist": "Miles Davis",
+              "artwork": {
+                "relay": {
+                  "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+                  "mime": "image/jpeg"
+                }
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "fire",
+            "id": 1
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": null,
+            "has_icy": false,
+            "relay_track": null,
+            "lines": null,
+            "value_ended": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "otherStatusesKeepTheTrackAndPendingApply",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "tracks": {
+        "relay": {
+          "artist": "Miles Davis",
+          "title": "Pharaoh's Dance",
+          "artwork": {
+            "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+            "mime": "image/jpeg"
+          }
+        },
+        "url": {
+          "artist": "Artist",
+          "title": "Title",
+          "artwork": {
+            "url": "https://example.com/artwork.jpg"
+          }
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "snapshot",
+            "track": "relay"
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Miles Davis",
+              "title": "Pharaoh's Dance",
+              "artwork_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/artwork/a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
+            },
+            "has_icy": false,
+            "relay_track": "relay",
+            "lines": {
+              "title": "Pharaoh's Dance",
+              "artist": "Miles Davis",
+              "artwork": {
+                "relay": {
+                  "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+                  "mime": "image/jpeg"
+                }
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "event",
+            "track": "url"
+          },
+          "result": {
+            "waits": [
+              {
+                "id": 1,
+                "milliseconds": 2500
+              }
+            ],
+            "changed": false
+          },
+          "view": {
+            "shown": {
+              "artist": "Miles Davis",
+              "title": "Pharaoh's Dance",
+              "artwork_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/artwork/a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
+            },
+            "has_icy": false,
+            "relay_track": "relay",
+            "lines": {
+              "title": "Pharaoh's Dance",
+              "artist": "Miles Davis",
+              "artwork": {
+                "relay": {
+                  "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+                  "mime": "image/jpeg"
+                }
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "status",
+            "status": "connecting"
+          },
+          "result": {
+            "waits": [],
+            "changed": false
+          },
+          "view": {
+            "shown": {
+              "artist": "Miles Davis",
+              "title": "Pharaoh's Dance",
+              "artwork_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/artwork/a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
+            },
+            "has_icy": false,
+            "relay_track": "relay",
+            "lines": {
+              "title": "Pharaoh's Dance",
+              "artist": "Miles Davis",
+              "artwork": {
+                "relay": {
+                  "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+                  "mime": "image/jpeg"
+                }
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "status",
+            "status": "live"
+          },
+          "result": {
+            "waits": [],
+            "changed": false
+          },
+          "view": {
+            "shown": {
+              "artist": "Miles Davis",
+              "title": "Pharaoh's Dance",
+              "artwork_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/artwork/a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
+            },
+            "has_icy": false,
+            "relay_track": "relay",
+            "lines": {
+              "title": "Pharaoh's Dance",
+              "artist": "Miles Davis",
+              "artwork": {
+                "relay": {
+                  "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+                  "mime": "image/jpeg"
+                }
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "status",
+            "status": "requested"
+          },
+          "result": {
+            "waits": [],
+            "changed": false
+          },
+          "view": {
+            "shown": {
+              "artist": "Miles Davis",
+              "title": "Pharaoh's Dance",
+              "artwork_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/artwork/a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
+            },
+            "has_icy": false,
+            "relay_track": "relay",
+            "lines": {
+              "title": "Pharaoh's Dance",
+              "artist": "Miles Davis",
+              "artwork": {
+                "relay": {
+                  "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+                  "mime": "image/jpeg"
+                }
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "fire",
+            "id": 1
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Artist",
+              "title": "Title",
+              "artwork_url": "https://example.com/artwork.jpg"
+            },
+            "has_icy": false,
+            "relay_track": "url",
+            "lines": {
+              "title": "Title",
+              "artist": "Artist",
+              "artwork": {
+                "url": "https://example.com/artwork.jpg"
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "closeCancelsPendingAppliesAndIgnoresLateUpdates",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "tracks": {
+        "relay": {
+          "artist": "Miles Davis",
+          "title": "Pharaoh's Dance",
+          "artwork": {
+            "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+            "mime": "image/jpeg"
+          }
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "event",
+            "track": "relay"
+          },
+          "result": {
+            "waits": [
+              {
+                "id": 1,
+                "milliseconds": 2500
+              }
+            ],
+            "changed": false
+          },
+          "view": {
+            "shown": null,
+            "has_icy": false,
+            "relay_track": null,
+            "lines": null,
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "close"
+          },
+          "result": {
+            "waits": [],
+            "changed": false
+          },
+          "view": {
+            "shown": null,
+            "has_icy": false,
+            "relay_track": null,
+            "lines": null,
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "fire",
+            "id": 1
+          },
+          "result": {
+            "waits": [],
+            "changed": false
+          },
+          "view": {
+            "shown": null,
+            "has_icy": false,
+            "relay_track": null,
+            "lines": null,
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "snapshot",
+            "track": "relay"
+          },
+          "result": {
+            "waits": [],
+            "changed": false
+          },
+          "view": {
+            "shown": null,
+            "has_icy": false,
+            "relay_track": null,
+            "lines": null,
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "event",
+            "track": "relay"
+          },
+          "result": {
+            "waits": [],
+            "changed": false
+          },
+          "view": {
+            "shown": null,
+            "has_icy": false,
+            "relay_track": null,
+            "lines": null,
+            "value_ended": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "completedAppliesAreNotCanceled",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "tracks": {
+        "relay": {
+          "artist": "Miles Davis",
+          "title": "Pharaoh's Dance",
+          "artwork": {
+            "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+            "mime": "image/jpeg"
+          }
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "event",
+            "track": "relay"
+          },
+          "result": {
+            "waits": [
+              {
+                "id": 1,
+                "milliseconds": 2500
+              }
+            ],
+            "changed": false
+          },
+          "view": {
+            "shown": null,
+            "has_icy": false,
+            "relay_track": null,
+            "lines": null,
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "fire",
+            "id": 1
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Miles Davis",
+              "title": "Pharaoh's Dance",
+              "artwork_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/artwork/a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
+            },
+            "has_icy": false,
+            "relay_track": "relay",
+            "lines": {
+              "title": "Pharaoh's Dance",
+              "artist": "Miles Davis",
+              "artwork": {
+                "relay": {
+                  "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+                  "mime": "image/jpeg"
+                }
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "close"
+          },
+          "result": {
+            "waits": [],
+            "changed": false
+          },
+          "view": {
+            "shown": {
+              "artist": "Miles Davis",
+              "title": "Pharaoh's Dance",
+              "artwork_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/artwork/a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
+            },
+            "has_icy": false,
+            "relay_track": "relay",
+            "lines": {
+              "title": "Pharaoh's Dance",
+              "artist": "Miles Davis",
+              "artwork": {
+                "relay": {
+                  "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+                  "mime": "image/jpeg"
+                }
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "afterTheFirstIcyTextTheIcyTextReleasesTheState",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "tracks": {
+        "relay": {
+          "artist": "Miles Davis",
+          "title": "Pharaoh's Dance",
+          "artwork": {
+            "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+            "mime": "image/jpeg"
+          }
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "icy",
+            "text": "Artist - Old Song"
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Artist",
+              "title": "Old Song",
+              "artwork_url": null
+            },
+            "has_icy": true,
+            "relay_track": null,
+            "lines": {
+              "title": "Old Song",
+              "artist": "Artist",
+              "artwork": null,
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "event",
+            "track": "relay"
+          },
+          "result": {
+            "waits": [],
+            "changed": false
+          },
+          "view": {
+            "shown": {
+              "artist": "Artist",
+              "title": "Old Song",
+              "artwork_url": null
+            },
+            "has_icy": true,
+            "relay_track": null,
+            "lines": {
+              "title": "Old Song",
+              "artist": "Artist",
+              "artwork": null,
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "icy",
+            "text": "Miles Davis - Pharaoh's Dance"
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Miles Davis",
+              "title": "Pharaoh's Dance",
+              "artwork_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/artwork/a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
+            },
+            "has_icy": true,
+            "relay_track": "relay",
+            "lines": {
+              "title": "Pharaoh's Dance",
+              "artist": "Miles Davis",
+              "artwork": {
+                "relay": {
+                  "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+                  "mime": "image/jpeg"
+                }
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "theFirstIcyTextCancelsThePendingTimedApplies",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "tracks": {
+        "relay": {
+          "artist": "Miles Davis",
+          "title": "Pharaoh's Dance",
+          "artwork": {
+            "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+            "mime": "image/jpeg"
+          }
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "event",
+            "track": "relay"
+          },
+          "result": {
+            "waits": [
+              {
+                "id": 1,
+                "milliseconds": 2500
+              }
+            ],
+            "changed": false
+          },
+          "view": {
+            "shown": null,
+            "has_icy": false,
+            "relay_track": null,
+            "lines": null,
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "icy",
+            "text": "Miles Davis - Pharaoh's Dance"
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Miles Davis",
+              "title": "Pharaoh's Dance",
+              "artwork_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/artwork/a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
+            },
+            "has_icy": true,
+            "relay_track": "relay",
+            "lines": {
+              "title": "Pharaoh's Dance",
+              "artist": "Miles Davis",
+              "artwork": {
+                "relay": {
+                  "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+                  "mime": "image/jpeg"
+                }
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "fire",
+            "id": 1
+          },
+          "result": {
+            "waits": [],
+            "changed": false
+          },
+          "view": {
+            "shown": {
+              "artist": "Miles Davis",
+              "title": "Pharaoh's Dance",
+              "artwork_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/artwork/a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
+            },
+            "has_icy": true,
+            "relay_track": "relay",
+            "lines": {
+              "title": "Pharaoh's Dance",
+              "artist": "Miles Davis",
+              "artwork": {
+                "relay": {
+                  "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+                  "mime": "image/jpeg"
+                }
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "aReplayedStateWaitsForItsIcyText",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "tracks": {
+        "url": {
+          "artist": "Artist",
+          "title": "Title",
+          "artwork": {
+            "url": "https://example.com/artwork.jpg"
+          }
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "replay",
+            "track": "url"
+          },
+          "result": {
+            "waits": [],
+            "changed": false
+          },
+          "view": {
+            "shown": null,
+            "has_icy": false,
+            "relay_track": null,
+            "lines": null,
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "icy",
+            "text": "Artist - Title"
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Artist",
+              "title": "Title",
+              "artwork_url": "https://example.com/artwork.jpg"
+            },
+            "has_icy": true,
+            "relay_track": "url",
+            "lines": {
+              "title": "Title",
+              "artist": "Artist",
+              "artwork": {
+                "url": "https://example.com/artwork.jpg"
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "anIcyTextWithNoStateShowsTheIcyLines",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "tracks": {},
+      "steps": [
+        {
+          "event": {
+            "type": "icy",
+            "text": "Someone - Something"
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Someone",
+              "title": "Something",
+              "artwork_url": null
+            },
+            "has_icy": true,
+            "relay_track": null,
+            "lines": {
+              "title": "Something",
+              "artist": "Someone",
+              "artwork": null,
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "withIcyWaitingKeepsTheSelection",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "tracks": {
+        "relay": {
+          "artist": "Miles Davis",
+          "title": "Pharaoh's Dance",
+          "artwork": {
+            "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+            "mime": "image/jpeg"
+          }
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "event",
+            "track": "relay"
+          },
+          "result": {
+            "waits": [
+              {
+                "id": 1,
+                "milliseconds": 2500
+              }
+            ],
+            "changed": false
+          },
+          "view": {
+            "shown": null,
+            "has_icy": false,
+            "relay_track": null,
+            "lines": null,
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "icy",
+            "text": "Miles Davis - Pharaoh's Dance"
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Miles Davis",
+              "title": "Pharaoh's Dance",
+              "artwork_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/artwork/a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
+            },
+            "has_icy": true,
+            "relay_track": "relay",
+            "lines": {
+              "title": "Pharaoh's Dance",
+              "artist": "Miles Davis",
+              "artwork": {
+                "relay": {
+                  "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+                  "mime": "image/jpeg"
+                }
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "status",
+            "status": "waiting"
+          },
+          "result": {
+            "waits": [],
+            "changed": false
+          },
+          "view": {
+            "shown": {
+              "artist": "Miles Davis",
+              "title": "Pharaoh's Dance",
+              "artwork_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/artwork/a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
+            },
+            "has_icy": true,
+            "relay_track": "relay",
+            "lines": {
+              "title": "Pharaoh's Dance",
+              "artist": "Miles Davis",
+              "artwork": {
+                "relay": {
+                  "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+                  "mime": "image/jpeg"
+                }
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "withIcyNotFoundRemovesTheStates",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "tracks": {
+        "relay": {
+          "artist": "Miles Davis",
+          "title": "Pharaoh's Dance",
+          "artwork": {
+            "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+            "mime": "image/jpeg"
+          }
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "event",
+            "track": "relay"
+          },
+          "result": {
+            "waits": [
+              {
+                "id": 1,
+                "milliseconds": 2500
+              }
+            ],
+            "changed": false
+          },
+          "view": {
+            "shown": null,
+            "has_icy": false,
+            "relay_track": null,
+            "lines": null,
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "icy",
+            "text": "Miles Davis - Pharaoh's Dance"
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Miles Davis",
+              "title": "Pharaoh's Dance",
+              "artwork_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/artwork/a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
+            },
+            "has_icy": true,
+            "relay_track": "relay",
+            "lines": {
+              "title": "Pharaoh's Dance",
+              "artist": "Miles Davis",
+              "artwork": {
+                "relay": {
+                  "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+                  "mime": "image/jpeg"
+                }
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "status",
+            "status": "not_found"
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Miles Davis",
+              "title": "Pharaoh's Dance",
+              "artwork_url": null
+            },
+            "has_icy": true,
+            "relay_track": null,
+            "lines": {
+              "title": "Pharaoh's Dance",
+              "artist": "Miles Davis",
+              "artwork": null,
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "anUnchangedSelectionIsNotShownAgain",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "tracks": {},
+      "steps": [
+        {
+          "event": {
+            "type": "icy",
+            "text": "Miles Davis - Pharaoh's Dance"
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Miles Davis",
+              "title": "Pharaoh's Dance",
+              "artwork_url": null
+            },
+            "has_icy": true,
+            "relay_track": null,
+            "lines": {
+              "title": "Pharaoh's Dance",
+              "artist": "Miles Davis",
+              "artwork": null,
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "icy",
+            "text": "Miles Davis - Pharaoh's Dance"
+          },
+          "result": {
+            "waits": [],
+            "changed": false
+          },
+          "view": {
+            "shown": {
+              "artist": "Miles Davis",
+              "title": "Pharaoh's Dance",
+              "artwork_url": null
+            },
+            "has_icy": true,
+            "relay_track": null,
+            "lines": {
+              "title": "Pharaoh's Dance",
+              "artist": "Miles Davis",
+              "artwork": null,
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "theId3TitleAloneSelectsTheState",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "tracks": {
+        "malachi": {
+          "artist": "Malachi",
+          "title": "Working Man",
+          "artwork": null
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "event",
+            "track": "malachi"
+          },
+          "result": {
+            "waits": [
+              {
+                "id": 1,
+                "milliseconds": 2500
+              }
+            ],
+            "changed": false
+          },
+          "view": {
+            "shown": null,
+            "has_icy": false,
+            "relay_track": null,
+            "lines": null,
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "icy",
+            "text": "Behind The Sch3m3s - Malachi - Working Man",
+            "title_alone": "Malachi - Working Man"
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Malachi",
+              "title": "Working Man",
+              "artwork_url": null
+            },
+            "has_icy": true,
+            "relay_track": "malachi",
+            "lines": {
+              "title": "Working Man",
+              "artist": "Malachi",
+              "artwork": null,
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "theSegmentFrameSelectsTheStateWithItsPlayId",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "tracks": {
+        "one": {
+          "artist": "Artist One",
+          "title": "One",
+          "artwork": null,
+          "songLine": "Show Host - Episode 12",
+          "playId": "ls-1-3"
+        },
+        "two": {
+          "artist": "Artist Two",
+          "title": "Two",
+          "artwork": null,
+          "songLine": "Show Host - Episode 12",
+          "playId": "ls-1-3-30665"
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "event",
+            "track": "one"
+          },
+          "result": {
+            "waits": [
+              {
+                "id": 1,
+                "milliseconds": 2500
+              }
+            ],
+            "changed": false
+          },
+          "view": {
+            "shown": null,
+            "has_icy": false,
+            "relay_track": null,
+            "lines": null,
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "event",
+            "track": "two"
+          },
+          "result": {
+            "waits": [
+              {
+                "id": 2,
+                "milliseconds": 2500
+              }
+            ],
+            "changed": false
+          },
+          "view": {
+            "shown": null,
+            "has_icy": false,
+            "relay_track": null,
+            "lines": null,
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "icy",
+            "text": "Show Host - Episode 12",
+            "play_id": "ls-1-3"
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Artist One",
+              "title": "One",
+              "artwork_url": null
+            },
+            "has_icy": true,
+            "relay_track": "one",
+            "lines": {
+              "title": "One",
+              "artist": "Artist One",
+              "artwork": null,
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "icy",
+            "text": "Show Host - Episode 12",
+            "play_id": "ls-1-3-30665"
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Artist Two",
+              "title": "Two",
+              "artwork_url": null
+            },
+            "has_icy": true,
+            "relay_track": "two",
+            "lines": {
+              "title": "Two",
+              "artist": "Artist Two",
+              "artwork": null,
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "theId3FramesOfAnHlsSegmentReleaseTheStateOfTheirPlayId",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "tracks": {
+        "hls1": {
+          "artist": "Artist One",
+          "title": "One",
+          "artwork": null,
+          "playId": "ls-7-1"
+        },
+        "hls2": {
+          "artist": "Artist Two",
+          "title": "Two",
+          "artwork": null,
+          "playId": "ls-7-2"
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "event",
+            "track": "hls1"
+          },
+          "result": {
+            "waits": [
+              {
+                "id": 1,
+                "milliseconds": 2500
+              }
+            ],
+            "changed": false
+          },
+          "view": {
+            "shown": null,
+            "has_icy": false,
+            "relay_track": null,
+            "lines": null,
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "icy",
+            "text": "Artist One - One",
+            "title_alone": "One",
+            "play_id": "ls-7-1"
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Artist One",
+              "title": "One",
+              "artwork_url": null
+            },
+            "has_icy": true,
+            "relay_track": "hls1",
+            "lines": {
+              "title": "One",
+              "artist": "Artist One",
+              "artwork": null,
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "event",
+            "track": "hls2"
+          },
+          "result": {
+            "waits": [],
+            "changed": false
+          },
+          "view": {
+            "shown": {
+              "artist": "Artist One",
+              "title": "One",
+              "artwork_url": null
+            },
+            "has_icy": true,
+            "relay_track": "hls1",
+            "lines": {
+              "title": "One",
+              "artist": "Artist One",
+              "artwork": null,
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "icy",
+            "text": "Artist One - One",
+            "title_alone": "One",
+            "play_id": "ls-7-1"
+          },
+          "result": {
+            "waits": [],
+            "changed": false
+          },
+          "view": {
+            "shown": {
+              "artist": "Artist One",
+              "title": "One",
+              "artwork_url": null
+            },
+            "has_icy": true,
+            "relay_track": "hls1",
+            "lines": {
+              "title": "One",
+              "artist": "Artist One",
+              "artwork": null,
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "icy",
+            "text": "Artist Two - Two",
+            "title_alone": "Two",
+            "play_id": "ls-7-2"
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Artist Two",
+              "title": "Two",
+              "artwork_url": null
+            },
+            "has_icy": true,
+            "relay_track": "hls2",
+            "lines": {
+              "title": "Two",
+              "artist": "Artist Two",
+              "artwork": null,
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "closeIgnoresLateIcyTexts",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "tracks": {},
+      "steps": [
+        {
+          "event": {
+            "type": "close"
+          },
+          "result": {
+            "waits": [],
+            "changed": false
+          },
+          "view": {
+            "shown": null,
+            "has_icy": false,
+            "relay_track": null,
+            "lines": null,
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "icy",
+            "text": "Miles Davis - Pharaoh's Dance"
+          },
+          "result": {
+            "waits": [],
+            "changed": false
+          },
+          "view": {
+            "shown": null,
+            "has_icy": false,
+            "relay_track": null,
+            "lines": null,
+            "value_ended": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "newerTimedApplyRemovesOlderTimedApplies",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "tracks": {
+        "relay": {
+          "artist": "Miles Davis",
+          "title": "Pharaoh's Dance",
+          "artwork": {
+            "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+            "mime": "image/jpeg"
+          }
+        },
+        "url": {
+          "artist": "Artist",
+          "title": "Title",
+          "artwork": {
+            "url": "https://example.com/artwork.jpg"
+          }
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "event",
+            "track": "relay"
+          },
+          "result": {
+            "waits": [
+              {
+                "id": 1,
+                "milliseconds": 2500
+              }
+            ],
+            "changed": false
+          },
+          "view": {
+            "shown": null,
+            "has_icy": false,
+            "relay_track": null,
+            "lines": null,
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "event",
+            "track": "url"
+          },
+          "result": {
+            "waits": [
+              {
+                "id": 2,
+                "milliseconds": 2500
+              }
+            ],
+            "changed": false
+          },
+          "view": {
+            "shown": null,
+            "has_icy": false,
+            "relay_track": null,
+            "lines": null,
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "fire",
+            "id": 2
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Artist",
+              "title": "Title",
+              "artwork_url": "https://example.com/artwork.jpg"
+            },
+            "has_icy": false,
+            "relay_track": "url",
+            "lines": {
+              "title": "Title",
+              "artist": "Artist",
+              "artwork": {
+                "url": "https://example.com/artwork.jpg"
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "fire",
+            "id": 1
+          },
+          "result": {
+            "waits": [],
+            "changed": false
+          },
+          "view": {
+            "shown": {
+              "artist": "Artist",
+              "title": "Title",
+              "artwork_url": "https://example.com/artwork.jpg"
+            },
+            "has_icy": false,
+            "relay_track": "url",
+            "lines": {
+              "title": "Title",
+              "artist": "Artist",
+              "artwork": {
+                "url": "https://example.com/artwork.jpg"
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "fire",
+            "id": 999
+          },
+          "result": {
+            "waits": [],
+            "changed": false
+          },
+          "view": {
+            "shown": {
+              "artist": "Artist",
+              "title": "Title",
+              "artwork_url": "https://example.com/artwork.jpg"
+            },
+            "has_icy": false,
+            "relay_track": "url",
+            "lines": {
+              "title": "Title",
+              "artist": "Artist",
+              "artwork": {
+                "url": "https://example.com/artwork.jpg"
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "valueEndWaitsForAudio",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "tracks": {
+        "paid": {
+          "artist": "Matt Finlay",
+          "title": "Copenhagen Time",
+          "artwork": {
+            "url": "https://example.com/matt.jpg"
+          },
+          "value": {
+            "eventGuid": "event-guid",
+            "blockGuid": "song-block"
+          }
+        },
+        "ended": {
+          "artist": "Matt Finlay",
+          "title": "Copenhagen Time",
+          "artwork": {
+            "url": "https://example.com/matt.jpg"
+          }
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "icy",
+            "text": "Matt Finlay - Copenhagen Time"
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Matt Finlay",
+              "title": "Copenhagen Time",
+              "artwork_url": null
+            },
+            "has_icy": true,
+            "relay_track": null,
+            "lines": {
+              "title": "Copenhagen Time",
+              "artist": "Matt Finlay",
+              "artwork": null,
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "snapshot",
+            "track": "paid"
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Matt Finlay",
+              "title": "Copenhagen Time",
+              "artwork_url": "https://example.com/matt.jpg"
+            },
+            "has_icy": true,
+            "relay_track": "paid",
+            "lines": {
+              "title": "Copenhagen Time",
+              "artist": "Matt Finlay",
+              "artwork": {
+                "url": "https://example.com/matt.jpg"
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "event",
+            "track": "ended"
+          },
+          "result": {
+            "waits": [
+              {
+                "id": 1,
+                "milliseconds": 2500
+              }
+            ],
+            "changed": false
+          },
+          "view": {
+            "shown": {
+              "artist": "Matt Finlay",
+              "title": "Copenhagen Time",
+              "artwork_url": "https://example.com/matt.jpg"
+            },
+            "has_icy": true,
+            "relay_track": "ended",
+            "lines": {
+              "title": "Copenhagen Time",
+              "artist": "Matt Finlay",
+              "artwork": {
+                "url": "https://example.com/matt.jpg"
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "fire",
+            "id": 1
+          },
+          "result": {
+            "waits": [],
+            "changed": false
+          },
+          "view": {
+            "shown": {
+              "artist": "Matt Finlay",
+              "title": "Copenhagen Time",
+              "artwork_url": "https://example.com/matt.jpg"
+            },
+            "has_icy": true,
+            "relay_track": "ended",
+            "lines": {
+              "title": "Copenhagen Time",
+              "artist": "Matt Finlay",
+              "artwork": {
+                "url": "https://example.com/matt.jpg"
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "newIcyTextCancelsHeldValueEnd",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "tracks": {
+        "paid": {
+          "artist": "Matt Finlay",
+          "title": "Copenhagen Time",
+          "artwork": {
+            "url": "https://example.com/matt.jpg"
+          },
+          "value": {
+            "eventGuid": "event-guid",
+            "blockGuid": "song-block"
+          }
+        },
+        "ended": {
+          "artist": "Matt Finlay",
+          "title": "Copenhagen Time",
+          "artwork": {
+            "url": "https://example.com/matt.jpg"
+          }
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "icy",
+            "text": "Matt Finlay - Copenhagen Time"
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Matt Finlay",
+              "title": "Copenhagen Time",
+              "artwork_url": null
+            },
+            "has_icy": true,
+            "relay_track": null,
+            "lines": {
+              "title": "Copenhagen Time",
+              "artist": "Matt Finlay",
+              "artwork": null,
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "snapshot",
+            "track": "paid"
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Matt Finlay",
+              "title": "Copenhagen Time",
+              "artwork_url": "https://example.com/matt.jpg"
+            },
+            "has_icy": true,
+            "relay_track": "paid",
+            "lines": {
+              "title": "Copenhagen Time",
+              "artist": "Matt Finlay",
+              "artwork": {
+                "url": "https://example.com/matt.jpg"
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "event",
+            "track": "ended"
+          },
+          "result": {
+            "waits": [
+              {
+                "id": 1,
+                "milliseconds": 2500
+              }
+            ],
+            "changed": false
+          },
+          "view": {
+            "shown": {
+              "artist": "Matt Finlay",
+              "title": "Copenhagen Time",
+              "artwork_url": "https://example.com/matt.jpg"
+            },
+            "has_icy": true,
+            "relay_track": "ended",
+            "lines": {
+              "title": "Copenhagen Time",
+              "artist": "Matt Finlay",
+              "artwork": {
+                "url": "https://example.com/matt.jpg"
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "icy",
+            "text": "Other - Song"
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Other",
+              "title": "Song",
+              "artwork_url": null
+            },
+            "has_icy": true,
+            "relay_track": null,
+            "lines": {
+              "title": "Song",
+              "artist": "Other",
+              "artwork": null,
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "fire",
+            "id": 1
+          },
+          "result": {
+            "waits": [],
+            "changed": false
+          },
+          "view": {
+            "shown": {
+              "artist": "Other",
+              "title": "Song",
+              "artwork_url": null
+            },
+            "has_icy": true,
+            "relay_track": null,
+            "lines": {
+              "title": "Song",
+              "artist": "Other",
+              "artwork": null,
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "icy",
+            "text": "Matt Finlay - Copenhagen Time"
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Matt Finlay",
+              "title": "Copenhagen Time",
+              "artwork_url": "https://example.com/matt.jpg"
+            },
+            "has_icy": true,
+            "relay_track": "ended",
+            "lines": {
+              "title": "Copenhagen Time",
+              "artist": "Matt Finlay",
+              "artwork": {
+                "url": "https://example.com/matt.jpg"
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "newValueBlockCancelsHeldValueEnd",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "tracks": {
+        "paid": {
+          "artist": "Matt Finlay",
+          "title": "Copenhagen Time",
+          "artwork": {
+            "url": "https://example.com/matt.jpg"
+          },
+          "value": {
+            "eventGuid": "event-guid",
+            "blockGuid": "song-block"
+          }
+        },
+        "ended": {
+          "artist": "Matt Finlay",
+          "title": "Copenhagen Time",
+          "artwork": {
+            "url": "https://example.com/matt.jpg"
+          }
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "icy",
+            "text": "Matt Finlay - Copenhagen Time"
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Matt Finlay",
+              "title": "Copenhagen Time",
+              "artwork_url": null
+            },
+            "has_icy": true,
+            "relay_track": null,
+            "lines": {
+              "title": "Copenhagen Time",
+              "artist": "Matt Finlay",
+              "artwork": null,
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "snapshot",
+            "track": "paid"
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Matt Finlay",
+              "title": "Copenhagen Time",
+              "artwork_url": "https://example.com/matt.jpg"
+            },
+            "has_icy": true,
+            "relay_track": "paid",
+            "lines": {
+              "title": "Copenhagen Time",
+              "artist": "Matt Finlay",
+              "artwork": {
+                "url": "https://example.com/matt.jpg"
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "event",
+            "track": "ended"
+          },
+          "result": {
+            "waits": [
+              {
+                "id": 1,
+                "milliseconds": 2500
+              }
+            ],
+            "changed": false
+          },
+          "view": {
+            "shown": {
+              "artist": "Matt Finlay",
+              "title": "Copenhagen Time",
+              "artwork_url": "https://example.com/matt.jpg"
+            },
+            "has_icy": true,
+            "relay_track": "ended",
+            "lines": {
+              "title": "Copenhagen Time",
+              "artist": "Matt Finlay",
+              "artwork": {
+                "url": "https://example.com/matt.jpg"
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "event",
+            "track": "paid"
+          },
+          "result": {
+            "waits": [],
+            "changed": false
+          },
+          "view": {
+            "shown": {
+              "artist": "Matt Finlay",
+              "title": "Copenhagen Time",
+              "artwork_url": "https://example.com/matt.jpg"
+            },
+            "has_icy": true,
+            "relay_track": "paid",
+            "lines": {
+              "title": "Copenhagen Time",
+              "artist": "Matt Finlay",
+              "artwork": {
+                "url": "https://example.com/matt.jpg"
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "fire",
+            "id": 1
+          },
+          "result": {
+            "waits": [],
+            "changed": false
+          },
+          "view": {
+            "shown": {
+              "artist": "Matt Finlay",
+              "title": "Copenhagen Time",
+              "artwork_url": "https://example.com/matt.jpg"
+            },
+            "has_icy": true,
+            "relay_track": "paid",
+            "lines": {
+              "title": "Copenhagen Time",
+              "artist": "Matt Finlay",
+              "artwork": {
+                "url": "https://example.com/matt.jpg"
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "replayAndSnapshotWithIcySelectAgain",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "tracks": {
+        "url": {
+          "artist": "Artist",
+          "title": "Title",
+          "artwork": {
+            "url": "https://example.com/artwork.jpg"
+          }
+        },
+        "none": {
+          "artist": "Artist",
+          "title": "Title",
+          "artwork": null
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "icy",
+            "text": "Artist - Title"
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Artist",
+              "title": "Title",
+              "artwork_url": null
+            },
+            "has_icy": true,
+            "relay_track": null,
+            "lines": {
+              "title": "Title",
+              "artist": "Artist",
+              "artwork": null,
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "replay",
+            "track": "url"
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Artist",
+              "title": "Title",
+              "artwork_url": "https://example.com/artwork.jpg"
+            },
+            "has_icy": true,
+            "relay_track": "url",
+            "lines": {
+              "title": "Title",
+              "artist": "Artist",
+              "artwork": {
+                "url": "https://example.com/artwork.jpg"
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "snapshot",
+            "track": "none"
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Artist",
+              "title": "Title",
+              "artwork_url": null
+            },
+            "has_icy": true,
+            "relay_track": "none",
+            "lines": {
+              "title": "Title",
+              "artist": "Artist",
+              "artwork": null,
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "snapshot",
+            "track": null,
+            "body_text": "[]"
+          },
+          "result": {
+            "waits": [],
+            "changed": false
+          },
+          "view": {
+            "shown": {
+              "artist": "Artist",
+              "title": "Title",
+              "artwork_url": null
+            },
+            "has_icy": true,
+            "relay_track": "none",
+            "lines": {
+              "title": "Title",
+              "artist": "Artist",
+              "artwork": null,
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "replay",
+            "track": null,
+            "body_text": "[]"
+          },
+          "result": {
+            "waits": [],
+            "changed": false
+          },
+          "view": {
+            "shown": {
+              "artist": "Artist",
+              "title": "Title",
+              "artwork_url": null
+            },
+            "has_icy": true,
+            "relay_track": "none",
+            "lines": {
+              "title": "Title",
+              "artist": "Artist",
+              "artwork": null,
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "emptyIcyTextCancelsWaits",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "tracks": {
+        "relay": {
+          "artist": "Miles Davis",
+          "title": "Pharaoh's Dance",
+          "artwork": {
+            "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+            "mime": "image/jpeg"
+          }
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "event",
+            "track": "relay"
+          },
+          "result": {
+            "waits": [
+              {
+                "id": 1,
+                "milliseconds": 2500
+              }
+            ],
+            "changed": false
+          },
+          "view": {
+            "shown": null,
+            "has_icy": false,
+            "relay_track": null,
+            "lines": null,
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "icy",
+            "text": ""
+          },
+          "result": {
+            "waits": [],
+            "changed": false
+          },
+          "view": {
+            "shown": null,
+            "has_icy": true,
+            "relay_track": null,
+            "lines": null,
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "fire",
+            "id": 1
+          },
+          "result": {
+            "waits": [],
+            "changed": false
+          },
+          "view": {
+            "shown": null,
+            "has_icy": true,
+            "relay_track": null,
+            "lines": null,
+            "value_ended": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "buffer delay 0",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "tracks": {
+        "relay": {
+          "artist": "Miles Davis",
+          "title": "Pharaoh's Dance",
+          "artwork": {
+            "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+            "mime": "image/jpeg"
+          }
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "event",
+            "track": "relay",
+            "buffered_ahead_seconds": 0
+          },
+          "result": {
+            "waits": [
+              {
+                "id": 1,
+                "milliseconds": 0
+              }
+            ],
+            "changed": false
+          },
+          "view": {
+            "shown": null,
+            "has_icy": false,
+            "relay_track": null,
+            "lines": null,
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "fire",
+            "id": 1
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Miles Davis",
+              "title": "Pharaoh's Dance",
+              "artwork_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/artwork/a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
+            },
+            "has_icy": false,
+            "relay_track": "relay",
+            "lines": {
+              "title": "Pharaoh's Dance",
+              "artist": "Miles Davis",
+              "artwork": {
+                "relay": {
+                  "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+                  "mime": "image/jpeg"
+                }
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "buffer delay -1",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "tracks": {
+        "relay": {
+          "artist": "Miles Davis",
+          "title": "Pharaoh's Dance",
+          "artwork": {
+            "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+            "mime": "image/jpeg"
+          }
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "event",
+            "track": "relay",
+            "buffered_ahead_seconds": -1
+          },
+          "result": {
+            "waits": [
+              {
+                "id": 1,
+                "milliseconds": 0
+              }
+            ],
+            "changed": false
+          },
+          "view": {
+            "shown": null,
+            "has_icy": false,
+            "relay_track": null,
+            "lines": null,
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "fire",
+            "id": 1
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Miles Davis",
+              "title": "Pharaoh's Dance",
+              "artwork_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/artwork/a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
+            },
+            "has_icy": false,
+            "relay_track": "relay",
+            "lines": {
+              "title": "Pharaoh's Dance",
+              "artist": "Miles Davis",
+              "artwork": {
+                "relay": {
+                  "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+                  "mime": "image/jpeg"
+                }
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "buffer delay NaN",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "tracks": {
+        "relay": {
+          "artist": "Miles Davis",
+          "title": "Pharaoh's Dance",
+          "artwork": {
+            "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+            "mime": "image/jpeg"
+          }
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "event",
+            "track": "relay",
+            "buffered_ahead_seconds": "NaN"
+          },
+          "result": {
+            "waits": [
+              {
+                "id": 1,
+                "milliseconds": 0
+              }
+            ],
+            "changed": false
+          },
+          "view": {
+            "shown": null,
+            "has_icy": false,
+            "relay_track": null,
+            "lines": null,
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "fire",
+            "id": 1
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Miles Davis",
+              "title": "Pharaoh's Dance",
+              "artwork_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/artwork/a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
+            },
+            "has_icy": false,
+            "relay_track": "relay",
+            "lines": {
+              "title": "Pharaoh's Dance",
+              "artist": "Miles Davis",
+              "artwork": {
+                "relay": {
+                  "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+                  "mime": "image/jpeg"
+                }
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "buffer delay Infinity",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "tracks": {
+        "relay": {
+          "artist": "Miles Davis",
+          "title": "Pharaoh's Dance",
+          "artwork": {
+            "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+            "mime": "image/jpeg"
+          }
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "event",
+            "track": "relay",
+            "buffered_ahead_seconds": "Infinity"
+          },
+          "result": {
+            "waits": [
+              {
+                "id": 1,
+                "milliseconds": 0
+              }
+            ],
+            "changed": false
+          },
+          "view": {
+            "shown": null,
+            "has_icy": false,
+            "relay_track": null,
+            "lines": null,
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "fire",
+            "id": 1
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Miles Davis",
+              "title": "Pharaoh's Dance",
+              "artwork_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/artwork/a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
+            },
+            "has_icy": false,
+            "relay_track": "relay",
+            "lines": {
+              "title": "Pharaoh's Dance",
+              "artist": "Miles Davis",
+              "artwork": {
+                "relay": {
+                  "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+                  "mime": "image/jpeg"
+                }
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "buffer delay 80",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "tracks": {
+        "relay": {
+          "artist": "Miles Davis",
+          "title": "Pharaoh's Dance",
+          "artwork": {
+            "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+            "mime": "image/jpeg"
+          }
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "event",
+            "track": "relay",
+            "buffered_ahead_seconds": 80
+          },
+          "result": {
+            "waits": [
+              {
+                "id": 1,
+                "milliseconds": 60000
+              }
+            ],
+            "changed": false
+          },
+          "view": {
+            "shown": null,
+            "has_icy": false,
+            "relay_track": null,
+            "lines": null,
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "fire",
+            "id": 1
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Miles Davis",
+              "title": "Pharaoh's Dance",
+              "artwork_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/artwork/a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
+            },
+            "has_icy": false,
+            "relay_track": "relay",
+            "lines": {
+              "title": "Pharaoh's Dance",
+              "artist": "Miles Davis",
+              "artwork": {
+                "relay": {
+                  "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+                  "mime": "image/jpeg"
+                }
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        }
+      ]
+    }
+  ]
+}

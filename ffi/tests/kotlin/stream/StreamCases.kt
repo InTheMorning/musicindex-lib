@@ -144,6 +144,7 @@ private fun apply(file: String, section: String, c: JSONObject): Any? = when {
 }
 
 fun main(args: Array<String>) {
+    displaySessionCases(args[0])
     check(args.size == 1) { "Supply the stream case directory" }
     val files = mapOf(
         "icy-title-cases.json" to setOf("parse", "text", "icy_text", "segment_frames"),
@@ -174,4 +175,53 @@ fun main(args: Array<String>) {
         differences.forEach(::println)
         kotlin.system.exitProcess(1)
     }
+}
+
+private fun displaySessionCases(root: String) {
+    val cases=JSONObject(File(root,"display-session-cases.json").readText()).getJSONArray("sessions").objects()
+    for(c in cases) {
+        val session=DisplaySession(parseRelayEvent(c.text("event_url")))
+        val tracks=c.getJSONObject("tracks")
+        var closed=false
+        for((index,step) in c.getJSONArray("steps").objects().withIndex()) {
+            val e=step.getJSONObject("event");val kind=e.text("type")
+            if(kind=="close") closed=true
+            var result=DisplayResult(emptyList(),false)
+            if(!closed) {
+                val event=when(kind) {
+                    "fire" -> DisplayEvent.Fire(e.getLong("id").toULong())
+                    "icy" -> DisplayEvent.IcyText(IcyText(e.text("text"),e.optional("title_alone"),e.optional("play_id")?.let { SegmentFrame(it) }))
+                    else -> {
+                        val body=e.optional("body_text") ?: obj("track" to e.optional("track")?.let { tracks.get(it) }).toString()
+                        val streamed=RelayServerSentEvent("display",null,body)
+                        val update=when(kind) {
+                            "snapshot" -> RelayUpdate.Snapshot(body.toByteArray())
+                            "event" -> RelayUpdate.Event(streamed)
+                            "replay" -> RelayUpdate.Replay(streamed)
+                            "status" -> RelayUpdate.Status(when(e.text("status")) {
+                                "waiting" -> RelayStatus.Waiting(3u);"not_found" -> RelayStatus.Stopped(RelayStopReason.NOT_FOUND);"not_reserved" -> RelayStatus.Stopped(RelayStopReason.NOT_RESERVED);"requested" -> RelayStatus.Stopped(RelayStopReason.REQUESTED);"connecting" -> RelayStatus.Connecting;"live" -> RelayStatus.Live;else -> error("Unknown status")
+                            })
+                            else -> error(kind)
+                        }
+                        val buffered=when { !e.has("buffered_ahead_seconds") -> 2.5; e.get("buffered_ahead_seconds")=="Infinity" -> Double.POSITIVE_INFINITY; else -> e.number("buffered_ahead_seconds") }
+                        DisplayEvent.Relay(update,buffered)
+                    }
+                }
+                result=session.update(event)
+            }
+            val v=session.view()
+            val relayName=v.relayTrack?.let { selected ->
+                val names=tracks.keySet().filter { track(tracks.get(it))==selected }
+                check(names.size==1) { "The selected track must match one complete case track" }
+                names.single()
+            }
+            val view=obj("shown" to v.shown?.let { obj("artist" to it.artist,"title" to it.title,"artwork_url" to it.artworkUrl) },"has_icy" to v.hasIcy,"relay_track" to relayName,"lines" to v.lines?.let(::lines),"value_ended" to v.valueEnded)
+            val actual=obj("waits" to JSONArray(result.waits.map { obj("id" to it.id.toLong(),"milliseconds" to it.milliseconds.toLong()) }),"changed" to result.changed)
+            val label="${c.text("name")} step $index"
+            check(same(view,step.get("view"))) { "$label view: $view, expected ${step.get("view")}" }
+            check(same(actual,step.get("result"))) { "$label result: $actual, expected ${step.get("result")}" }
+        }
+        session.close()
+    }
+    println("Kotlin stream: ${cases.size} display session cases passed")
 }

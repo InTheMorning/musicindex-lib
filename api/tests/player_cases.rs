@@ -204,3 +204,107 @@ fn queue_item_uses_page_fields_and_app_identity() {
     );
     assert_eq!(QueueEndAction::Stop.text(), "stop");
 }
+
+fn screen_number(v: &Value) -> f64 {
+    match v.as_str() {
+        Some("NaN") => f64::NAN,
+        Some("Infinity") => f64::INFINITY,
+        Some("-Infinity") => f64::NEG_INFINITY,
+        _ => v.as_f64().unwrap(),
+    }
+}
+#[test]
+fn play_time_cases() {
+    use musicindex_api::player::play_time;
+    for c in cases("play-time") {
+        let n = screen_number(&c["seconds"]);
+        assert_eq!(
+            json!({"text":play_time::text(n),"behind_live":play_time::behind_live(n),"spoken":play_time::spoken(n)}),
+            c["expected"],
+            "{}",
+            c["name"]
+        );
+    }
+}
+#[test]
+fn transport_cases() {
+    use musicindex_api::player::*;
+    for c in cases("transport") {
+        let source: TransportSource = serde_json::from_value(c["source"].clone()).unwrap();
+        let state: PlaybackState = serde_json::from_value(c["state"].clone()).unwrap();
+        let actual = json!({"lock_commands":source.lock_commands(),"previous_next":source.previous_next(),"seek_range":source.seek_range(),"has_window":source.has_window(),"main_control":source.main_control(&state),"status_text":state.status_text(),"can_stop":state.can_stop(),"error_message":state.error_message(),"skip_backward_seconds":SKIP_BACKWARD_SECONDS,"restart_threshold_seconds":RESTART_THRESHOLD_SECONDS});
+        assert_eq!(
+            normalize(actual),
+            normalize(c["expected"].clone()),
+            "{}",
+            c["name"]
+        );
+    }
+}
+#[test]
+fn screen_cases() {
+    use musicindex_api::player::*;
+    for c in cases("screen") {
+        let actual = match c["type"].as_str().unwrap() {
+            "seek_row" => serde_json::to_value(SeekRow::new(
+                screen_number(&c["position"]),
+                screen_number(&c["duration_seconds"]),
+            ))
+            .unwrap(),
+            "source_name" => {
+                let l = &c["live_item"];
+                let live = (!l.is_null()).then(|| musicindex_api::LiveTabRow {
+                    id: "live".into(),
+                    section: musicindex_api::LiveTabSection::LiveNow,
+                    feed_guid: "feed".into(),
+                    title: l["title"].as_str().unwrap().into(),
+                    feed_title: l["feed_title"].as_str().map(str::to_owned),
+                    image_url: None,
+                    scheduled_start: None,
+                    scheduled_end: None,
+                    stream_url: None,
+                    live_values: vec![],
+                    shows_live_dot: true,
+                    can_play: true,
+                });
+                serde_json::to_value(source_name(
+                    live.as_ref(),
+                    c["queue_context_title"].as_str(),
+                    c["station_name"].as_str(),
+                    c["app_name"].as_str().unwrap(),
+                ))
+                .unwrap()
+            }
+            "screen" => {
+                let i = &c["input"];
+                let w = &i["window"];
+                let input = PlayerScreenInput {
+                    state: serde_json::from_value(i["state"].clone()).unwrap(),
+                    has_saved_stream: i["has_saved_stream"].as_bool().unwrap(),
+                    waiting_for_network: i["waiting_for_network"].as_bool().unwrap(),
+                    source: serde_json::from_value(i["source"].clone()).unwrap(),
+                    window: (!w.is_null()).then(|| {
+                        musicindex_stream::hls_window::HlsWindow::new(
+                            screen_number(&w["start"]),
+                            screen_number(&w["live_edge"]),
+                            screen_number(&w["target_duration"]),
+                            screen_number(&w["buffer_setting"]),
+                        )
+                        .unwrap()
+                    }),
+                    position: (!i["position"].is_null()).then(|| screen_number(&i["position"])),
+                    duration_seconds: (!i["duration_seconds"].is_null())
+                        .then(|| screen_number(&i["duration_seconds"])),
+                };
+                serde_json::to_value(player_screen(&input)).unwrap()
+            }
+            other => panic!("{other}"),
+        };
+        assert_eq!(
+            normalize(actual),
+            normalize(c["expected"].clone()),
+            "{}",
+            c["name"]
+        );
+    }
+}

@@ -98,6 +98,7 @@ private fun bytes(v: JSONObject, root: String): ByteArray = when {
 }
 fun main(args: Array<String>) {
     val root = args[0]
+    screenCases(root)
     var count = 0
     for (subject in listOf("queue", "end-action", "on-demand", "log")) {
         val cases = JSONObject(File(root, "$subject-cases.json").readText()).getJSONArray("cases").objects()
@@ -154,4 +155,42 @@ fun main(args: Array<String>) {
     val converted = queueItem(FeedPageItem("f", "t", "Title", "Artist", "https://example.com/art.jpg", "https://example.com/audio.mp3", 123), "copy")
     check(itemJson(converted), obj("id" to "copy", "feedGuid" to "f", "trackGuid" to "t", "title" to "Title", "artist" to "Artist", "imageURL" to "https://example.com/art.jpg", "audioURL" to "https://example.com/audio.mp3", "durationSeconds" to 123), "queue_item")
     println("Kotlin player: $count cases passed")
+}
+
+private fun screenNumber(v: Any): Double = when(v) { "NaN" -> Double.NaN; "Infinity" -> Double.POSITIVE_INFINITY; "-Infinity" -> Double.NEGATIVE_INFINITY; else -> (v as Number).toDouble() }
+private fun playbackState(v: JSONObject): PlaybackState = when(v.getString("type")) {
+    "stopped" -> PlaybackState.Stopped; "connecting" -> PlaybackState.Connecting; "playing" -> PlaybackState.Playing; "paused" -> PlaybackState.Paused; "interrupted" -> PlaybackState.Interrupted; "failed" -> PlaybackState.Failed(v.getString("message")); else -> error("Unknown playback state")
+}
+private fun transportSource(v: String) = TransportSource.valueOf(v.uppercase())
+private fun seekRowJson(v: SeekRow) = obj("elapsed" to v.elapsed,"remaining" to v.remaining,"spoken_value" to v.spokenValue,"fraction" to v.fraction)
+private fun screenJson(v: PlayerScreenView) = obj("status" to v.status,"control" to v.control.name.lowercase(),"is_control_enabled" to v.isControlEnabled,"is_connecting" to v.isConnecting,"seek_row" to v.seekRow?.let(::seekRowJson),"window_row" to v.windowRow?.let { r -> obj("start" to r.start,"latest_position" to r.latestPosition,"position" to r.position,"bar_position" to r.barPosition,"behind_live" to r.behindLive,"spoken_behind_live" to r.spokenBehindLive,"shows_go_live" to r.showsGoLive) })
+private fun screenCases(root: String) {
+    for (subject in listOf("transport","play-time","screen")) {
+        val cases=JSONObject(File(root,"$subject-cases.json").readText()).getJSONArray("cases").objects()
+        for (c in cases) {
+            val actual=when {
+                subject=="play-time" -> { val n=screenNumber(c.get("seconds")); obj("text" to playTimeText(n),"behind_live" to playTimeBehindLive(n),"spoken" to playTimeSpoken(n)) }
+                subject=="transport" -> {
+                    val source=transportSource(c.getString("source")); val state=playbackState(c.getJSONObject("state"))
+                    obj("lock_commands" to transportLockCommands(source).map { it.name.lowercase() },"previous_next" to transportPreviousNext(source).name.lowercase(),"seek_range" to transportSeekRange(source).name.lowercase(),"has_window" to transportHasWindow(source),"main_control" to transportMainControl(source,state).name.lowercase(),"status_text" to playbackStatusText(state),"can_stop" to playbackCanStop(state),"error_message" to playbackErrorMessage(state),"skip_backward_seconds" to skipBackwardSeconds(),"restart_threshold_seconds" to restartThresholdSeconds())
+                }
+                c.getString("type")=="seek_row" -> seekRowJson(playerSeekRow(screenNumber(c.get("position")),screenNumber(c.get("duration_seconds"))))
+                c.getString("type")=="source_name" -> {
+                    val live=if(c.isNull("live_item")) null else c.getJSONObject("live_item").let { l -> LiveTabRow("live",LiveTabSection.LIVE_NOW,"feed",l.getString("title"),l.optionalString("feed_title"),null,null,null,null,emptyList(),true,true) }
+                    val n=sourceName(live,c.optionalString("queue_context_title"),c.optionalString("station_name"),c.getString("app_name"))
+                    obj("title" to n.title,"subtitle" to n.subtitle)
+                }
+                else -> {
+                    val i=c.getJSONObject("input")
+                    val w=if(i.isNull("window")) null else i.getJSONObject("window").let { HlsWindow(it.getDouble("start"),it.getDouble("live_edge"),it.getDouble("target_duration"),it.getDouble("buffer_setting")) }
+                    fun optionalNumber(key: String)=if(i.isNull(key)) null else screenNumber(i.get(key))
+                    screenJson(playerScreen(PlayerScreenInput(playbackState(i.getJSONObject("state")),i.getBoolean("has_saved_stream"),i.getBoolean("waiting_for_network"),transportSource(i.getString("source")),w,optionalNumber("position"),optionalNumber("duration_seconds"))))
+                }
+            }
+            check(actual,c.get("expected"),c.getString("name"))
+        }
+        println("Kotlin player: ${cases.size} cases of $subject passed")
+    }
+    check(waitingForNetworkStatus(),"Waiting for the network","waiting status")
+    check(noStationStatus(),"Add a station in Settings","no station status")
 }

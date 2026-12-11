@@ -1,0 +1,234 @@
+//! The relay display session (Rainbrook ADR 0008, 0011, 0018 and 0028 rule 13).
+//!
+//! The app runs each wait on its audio clock and returns the wait identifier.
+//! Dropping the session ends one playback. A canceled wait can no longer change the view.
+//!
+//! # Examples
+//!
+//! ```
+//! use musicindex_relay_client::event::parse_relay_event;
+//! use musicindex_stream::display_session::{DisplaySession, DisplayEvent};
+//!
+//! let event = parse_relay_event("https://relay.example/v1/liveitems/demo")?;
+//! let mut session = DisplaySession::new(event);
+//! assert!(!session.update(DisplayEvent::Fire { id: 99 }).changed);
+//! assert!(session.view().shown.is_none());
+//! # Ok::<(), Box<dyn std::error::Error>>(())
+//! ```
+use crate::{
+    icy_sync::{HeldValueEnd, IcySync},
+    icy_title::IcyText,
+    track_lines::TrackLines,
+};
+use musicindex_relay_client::{
+    display_timing::display_delay_milliseconds,
+    event::{RelayEvent, artwork_url},
+    event_stream::{EventStreamStatus, EventStreamStopReason, EventStreamUpdate},
+    track_display::{Artwork, TrackDisplay, decode_track_display},
+};
+
+/// One input of the display session
+#[derive(Clone, Debug, PartialEq)]
+pub enum DisplayEvent {
+    /// A relay update and the buffered audio duration
+    Relay {
+        update: EventStreamUpdate,
+        buffered_ahead_seconds: f64,
+    },
+    /// The metadata at its audio play time
+    IcyText(IcyText),
+    /// A wait that reached its audio play time
+    Fire { id: u64 },
+}
+/// One wait for the app
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DisplayWait {
+    /// The wait identifier
+    pub id: u64,
+    /// The wait duration on the audio clock
+    pub milliseconds: u64,
+}
+/// The result of one update
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DisplayResult {
+    /// The new waits
+    pub waits: Vec<DisplayWait>,
+    /// True when the shown track changed
+    pub changed: bool,
+}
+/// The track shown before the app applies its overlays
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ShownTrack {
+    /// The artist
+    pub artist: Option<String>,
+    /// The title
+    pub title: String,
+    /// The artwork URL
+    pub artwork_url: Option<String>,
+}
+/// The complete display selection
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DisplayView {
+    /// The shown track
+    pub shown: Option<ShownTrack>,
+    /// True after the first ICY text
+    pub has_icy: bool,
+    /// The relay track for the boost selection
+    pub relay_track: Option<TrackDisplay>,
+    /// The selected lines before app overlays
+    pub lines: Option<TrackLines>,
+    /// True when the selected track value ended
+    pub value_ended: bool,
+}
+#[derive(Clone, Debug)]
+enum Pending {
+    Track(Box<Option<TrackDisplay>>),
+    ValueEnd(HeldValueEnd),
+}
+/// The relay display state of one playback
+#[derive(Clone, Debug)]
+pub struct DisplaySession {
+    event: RelayEvent,
+    sync: IcySync,
+    timed: Option<TrackDisplay>,
+    pending: Vec<(u64, Pending)>,
+    next_id: u64,
+}
+impl DisplaySession {
+    /// Starts a display session
+    #[must_use]
+    pub fn new(event: RelayEvent) -> Self {
+        Self {
+            event,
+            sync: IcySync::new(),
+            timed: None,
+            pending: Vec::new(),
+            next_id: 0,
+        }
+    }
+    fn wait(&mut self, pending: Pending, milliseconds: u64) -> DisplayWait {
+        self.next_id = self.next_id.wrapping_add(1);
+        self.pending.push((self.next_id, pending));
+        DisplayWait {
+            id: self.next_id,
+            milliseconds,
+        }
+    }
+    /// Applies one input and gives new waits
+    pub fn update(&mut self, event: DisplayEvent) -> DisplayResult {
+        let before = self.view().shown;
+        let mut waits = Vec::new();
+        match event {
+            DisplayEvent::Relay {
+                update,
+                buffered_ahead_seconds,
+            } => match update {
+                EventStreamUpdate::Snapshot(body) => {
+                    if let Ok(track) = decode_track_display(&body) {
+                        self.sync.receive(track.clone(), false);
+                        if !self.sync.has_icy() {
+                            self.pending.clear();
+                            self.timed = track;
+                        }
+                    }
+                }
+                EventStreamUpdate::Event(event) => {
+                    if let Ok(track) = decode_track_display(event.data.as_bytes()) {
+                        let delay = display_delay_milliseconds(buffered_ahead_seconds);
+                        let held = self.sync.receive(track.clone(), self.sync.has_icy());
+                        if self.sync.has_icy() {
+                            if let Some(held) = held {
+                                waits.push(self.wait(Pending::ValueEnd(held), delay));
+                            }
+                        } else {
+                            waits.push(self.wait(Pending::Track(Box::new(track)), delay));
+                        }
+                    }
+                }
+                EventStreamUpdate::Replay(event) => {
+                    if let Ok(track) = decode_track_display(event.data.as_bytes()) {
+                        self.sync.receive(track, false);
+                    }
+                }
+                EventStreamUpdate::Status(status) => match status {
+                    EventStreamStatus::Stopped(
+                        EventStreamStopReason::NotFound | EventStreamStopReason::NotReserved,
+                    ) => {
+                        self.pending.clear();
+                        self.sync.clear_states();
+                        self.timed = None;
+                    }
+                    EventStreamStatus::Waiting { .. } if !self.sync.has_icy() => {
+                        self.pending.clear();
+                        self.timed = None;
+                    }
+                    _ => {}
+                },
+            },
+            DisplayEvent::IcyText(text) => {
+                let first = !self.sync.has_icy();
+                self.sync.receive_icy_text(text);
+                if first {
+                    self.pending.clear();
+                }
+            }
+            DisplayEvent::Fire { id } => {
+                if let Some(index) = self
+                    .pending
+                    .iter()
+                    .position(|(pending_id, _)| *pending_id == id)
+                {
+                    let (_, pending) = self.pending.remove(index);
+                    match pending {
+                        Pending::Track(track) => {
+                            // Swift removes earlier timed applies when a newer timed apply fires.
+                            let mut at = 0;
+                            self.pending.retain(|(_, p)| {
+                                let keep = at >= index || !matches!(p, Pending::Track(_));
+                                at += 1;
+                                keep
+                            });
+                            self.timed = *track;
+                        }
+                        Pending::ValueEnd(held) => {
+                            self.sync.release_value_end(&held);
+                        }
+                    }
+                }
+            }
+        }
+        DisplayResult {
+            waits,
+            changed: before != self.view().shown,
+        }
+    }
+    /// Gives the complete selection
+    #[must_use]
+    pub fn view(&self) -> DisplayView {
+        let relay = self.sync.track_without_icy(self.timed.as_ref());
+        let lines = if self.sync.has_icy() {
+            (self.sync.relay_track().is_some() || self.sync.icy_track().is_some())
+                .then(|| self.sync.lines())
+        } else {
+            self.timed
+                .as_ref()
+                .map(|t| TrackLines::select(Some(t), None))
+        };
+        let shown = lines.as_ref().map(|lines| ShownTrack {
+            artist: lines.artist.clone(),
+            title: lines.title.clone(),
+            artwork_url: match &lines.artwork {
+                Some(Artwork::Relay { sha256, .. }) => artwork_url(&self.event, sha256),
+                Some(Artwork::Url { url }) => Some(url.clone()),
+                None => None,
+            },
+        });
+        DisplayView {
+            shown,
+            has_icy: self.sync.has_icy(),
+            relay_track: relay.cloned(),
+            lines,
+            value_ended: self.sync.value_ended(relay),
+        }
+    }
+}

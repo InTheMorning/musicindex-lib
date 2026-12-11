@@ -1,0 +1,451 @@
+{
+  "cases": [
+    {
+      "name": "icecast_station stopped",
+      "source": "icecast_station",
+      "state": {
+        "type": "stopped"
+      },
+      "expected": {
+        "lock_commands": [
+          "play",
+          "pause",
+          "stop",
+          "toggle_play_pause"
+        ],
+        "previous_next": "none",
+        "seek_range": "none",
+        "has_window": false,
+        "main_control": "play",
+        "status_text": null,
+        "can_stop": false,
+        "error_message": null,
+        "skip_backward_seconds": 15,
+        "restart_threshold_seconds": 3
+      }
+    },
+    {
+      "name": "icecast_station connecting",
+      "source": "icecast_station",
+      "state": {
+        "type": "connecting"
+      },
+      "expected": {
+        "lock_commands": [
+          "play",
+          "pause",
+          "stop",
+          "toggle_play_pause"
+        ],
+        "previous_next": "none",
+        "seek_range": "none",
+        "has_window": false,
+        "main_control": "stop",
+        "status_text": null,
+        "can_stop": true,
+        "error_message": null,
+        "skip_backward_seconds": 15,
+        "restart_threshold_seconds": 3
+      }
+    },
+    {
+      "name": "icecast_station playing",
+      "source": "icecast_station",
+      "state": {
+        "type": "playing"
+      },
+      "expected": {
+        "lock_commands": [
+          "play",
+          "pause",
+          "stop",
+          "toggle_play_pause"
+        ],
+        "previous_next": "none",
+        "seek_range": "none",
+        "has_window": false,
+        "main_control": "stop",
+        "status_text": null,
+        "can_stop": true,
+        "error_message": null,
+        "skip_backward_seconds": 15,
+        "restart_threshold_seconds": 3
+      }
+    },
+    {
+      "name": "icecast_station paused",
+      "source": "icecast_station",
+      "state": {
+        "type": "paused"
+      },
+      "expected": {
+        "lock_commands": [
+          "play",
+          "pause",
+          "stop",
+          "toggle_play_pause"
+        ],
+        "previous_next": "none",
+        "seek_range": "none",
+        "has_window": false,
+        "main_control": "stop",
+        "status_text": null,
+        "can_stop": true,
+        "error_message": null,
+        "skip_backward_seconds": 15,
+        "restart_threshold_seconds": 3
+      }
+    },
+    {
+      "name": "icecast_station interrupted",
+      "source": "icecast_station",
+      "state": {
+        "type": "interrupted"
+      },
+      "expected": {
+        "lock_commands": [
+          "play",
+          "pause",
+          "stop",
+          "toggle_play_pause"
+        ],
+        "previous_next": "none",
+        "seek_range": "none",
+        "has_window": false,
+        "main_control": "stop",
+        "status_text": "Playback interrupted",
+        "can_stop": true,
+        "error_message": null,
+        "skip_backward_seconds": 15,
+        "restart_threshold_seconds": 3
+      }
+    },
+    {
+      "name": "icecast_station failed",
+      "source": "icecast_station",
+      "state": {
+        "type": "failed",
+        "message": "Error"
+      },
+      "expected": {
+        "lock_commands": [
+          "play",
+          "pause",
+          "stop",
+          "toggle_play_pause"
+        ],
+        "previous_next": "none",
+        "seek_range": "none",
+        "has_window": false,
+        "main_control": "play",
+        "status_text": "Cannot play the stream",
+        "can_stop": false,
+        "error_message": "Error",
+        "skip_backward_seconds": 15,
+        "restart_threshold_seconds": 3
+      }
+    },
+    {
+      "name": "hls_station stopped",
+      "source": "hls_station",
+      "state": {
+        "type": "stopped"
+      },
+      "expected": {
+        "lock_commands": [
+          "play",
+          "pause",
+          "toggle_play_pause",
+          "skip_backward"
+        ],
+        "previous_next": "back_only",
+        "seek_range": "server_window",
+        "has_window": true,
+        "main_control": "play",
+        "status_text": null,
+        "can_stop": false,
+        "error_message": null,
+        "skip_backward_seconds": 15,
+        "restart_threshold_seconds": 3
+      }
+    },
+    {
+      "name": "hls_station connecting",
+      "source": "hls_station",
+      "state": {
+        "type": "connecting"
+      },
+      "expected": {
+        "lock_commands": [
+          "play",
+          "pause",
+          "toggle_play_pause",
+          "skip_backward"
+        ],
+        "previous_next": "back_only",
+        "seek_range": "server_window",
+        "has_window": true,
+        "main_control": "pause",
+        "status_text": null,
+        "can_stop": true,
+        "error_message": null,
+        "skip_backward_seconds": 15,
+        "restart_threshold_seconds": 3
+      }
+    },
+    {
+      "name": "hls_station playing",
+      "source": "hls_station",
+      "state": {
+        "type": "playing"
+      },
+      "expected": {
+        "lock_commands": [
+          "play",
+          "pause",
+          "toggle_play_pause",
+          "skip_backward"
+        ],
+        "previous_next": "back_only",
+        "seek_range": "server_window",
+        "has_window": true,
+        "main_control": "pause",
+        "status_text": null,
+        "can_stop": true,
+        "error_message": null,
+        "skip_backward_seconds": 15,
+        "restart_threshold_seconds": 3
+      }
+    },
+    {
+      "name": "hls_station paused",
+      "source": "hls_station",
+      "state": {
+        "type": "paused"
+      },
+      "expected": {
+        "lock_commands": [
+          "play",
+          "pause",
+          "toggle_play_pause",
+          "skip_backward"
+        ],
+        "previous_next": "back_only",
+        "seek_range": "server_window",
+        "has_window": true,
+        "main_control": "play",
+        "status_text": null,
+        "can_stop": true,
+        "error_message": null,
+        "skip_backward_seconds": 15,
+        "restart_threshold_seconds": 3
+      }
+    },
+    {
+      "name": "hls_station interrupted",
+      "source": "hls_station",
+      "state": {
+        "type": "interrupted"
+      },
+      "expected": {
+        "lock_commands": [
+          "play",
+          "pause",
+          "toggle_play_pause",
+          "skip_backward"
+        ],
+        "previous_next": "back_only",
+        "seek_range": "server_window",
+        "has_window": true,
+        "main_control": "play",
+        "status_text": "Playback interrupted",
+        "can_stop": true,
+        "error_message": null,
+        "skip_backward_seconds": 15,
+        "restart_threshold_seconds": 3
+      }
+    },
+    {
+      "name": "hls_station failed",
+      "source": "hls_station",
+      "state": {
+        "type": "failed",
+        "message": "Error"
+      },
+      "expected": {
+        "lock_commands": [
+          "play",
+          "pause",
+          "toggle_play_pause",
+          "skip_backward"
+        ],
+        "previous_next": "back_only",
+        "seek_range": "server_window",
+        "has_window": true,
+        "main_control": "play",
+        "status_text": "Cannot play the stream",
+        "can_stop": false,
+        "error_message": "Error",
+        "skip_backward_seconds": 15,
+        "restart_threshold_seconds": 3
+      }
+    },
+    {
+      "name": "track stopped",
+      "source": "track",
+      "state": {
+        "type": "stopped"
+      },
+      "expected": {
+        "lock_commands": [
+          "play",
+          "pause",
+          "toggle_play_pause",
+          "next_track",
+          "previous_track",
+          "change_playback_position"
+        ],
+        "previous_next": "queue_tracks",
+        "seek_range": "item",
+        "has_window": false,
+        "main_control": "play",
+        "status_text": null,
+        "can_stop": false,
+        "error_message": null,
+        "skip_backward_seconds": 15,
+        "restart_threshold_seconds": 3
+      }
+    },
+    {
+      "name": "track connecting",
+      "source": "track",
+      "state": {
+        "type": "connecting"
+      },
+      "expected": {
+        "lock_commands": [
+          "play",
+          "pause",
+          "toggle_play_pause",
+          "next_track",
+          "previous_track",
+          "change_playback_position"
+        ],
+        "previous_next": "queue_tracks",
+        "seek_range": "item",
+        "has_window": false,
+        "main_control": "pause",
+        "status_text": null,
+        "can_stop": true,
+        "error_message": null,
+        "skip_backward_seconds": 15,
+        "restart_threshold_seconds": 3
+      }
+    },
+    {
+      "name": "track playing",
+      "source": "track",
+      "state": {
+        "type": "playing"
+      },
+      "expected": {
+        "lock_commands": [
+          "play",
+          "pause",
+          "toggle_play_pause",
+          "next_track",
+          "previous_track",
+          "change_playback_position"
+        ],
+        "previous_next": "queue_tracks",
+        "seek_range": "item",
+        "has_window": false,
+        "main_control": "pause",
+        "status_text": null,
+        "can_stop": true,
+        "error_message": null,
+        "skip_backward_seconds": 15,
+        "restart_threshold_seconds": 3
+      }
+    },
+    {
+      "name": "track paused",
+      "source": "track",
+      "state": {
+        "type": "paused"
+      },
+      "expected": {
+        "lock_commands": [
+          "play",
+          "pause",
+          "toggle_play_pause",
+          "next_track",
+          "previous_track",
+          "change_playback_position"
+        ],
+        "previous_next": "queue_tracks",
+        "seek_range": "item",
+        "has_window": false,
+        "main_control": "play",
+        "status_text": null,
+        "can_stop": true,
+        "error_message": null,
+        "skip_backward_seconds": 15,
+        "restart_threshold_seconds": 3
+      }
+    },
+    {
+      "name": "track interrupted",
+      "source": "track",
+      "state": {
+        "type": "interrupted"
+      },
+      "expected": {
+        "lock_commands": [
+          "play",
+          "pause",
+          "toggle_play_pause",
+          "next_track",
+          "previous_track",
+          "change_playback_position"
+        ],
+        "previous_next": "queue_tracks",
+        "seek_range": "item",
+        "has_window": false,
+        "main_control": "play",
+        "status_text": "Playback interrupted",
+        "can_stop": true,
+        "error_message": null,
+        "skip_backward_seconds": 15,
+        "restart_threshold_seconds": 3
+      }
+    },
+    {
+      "name": "track failed",
+      "source": "track",
+      "state": {
+        "type": "failed",
+        "message": "Error"
+      },
+      "expected": {
+        "lock_commands": [
+          "play",
+          "pause",
+          "toggle_play_pause",
+          "next_track",
+          "previous_track",
+          "change_playback_position"
+        ],
+        "previous_next": "queue_tracks",
+        "seek_range": "item",
+        "has_window": false,
+        "main_control": "play",
+        "status_text": "Cannot play the stream",
+        "can_stop": false,
+        "error_message": "Error",
+        "skip_backward_seconds": 15,
+        "restart_threshold_seconds": 3
+      }
+    }
+  ]
+}

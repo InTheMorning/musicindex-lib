@@ -1,0 +1,3114 @@
+{
+  "cases": [
+    {
+      "name": "icecast_station stopped saved True waiting False",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "stopped"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "icecast_station",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "play",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "icecast_station stopped saved False waiting False",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "stopped"
+        },
+        "has_saved_stream": false,
+        "waiting_for_network": false,
+        "source": "icecast_station",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": "Add a station in Settings",
+        "control": "play",
+        "is_control_enabled": false,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "icecast_station connecting saved True waiting False",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "connecting"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "icecast_station",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "stop",
+        "is_control_enabled": true,
+        "is_connecting": true,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "icecast_station connecting saved False waiting False",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "connecting"
+        },
+        "has_saved_stream": false,
+        "waiting_for_network": false,
+        "source": "icecast_station",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "stop",
+        "is_control_enabled": true,
+        "is_connecting": true,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "icecast_station playing saved True waiting False",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "playing"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "icecast_station",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "stop",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "icecast_station playing saved False waiting False",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "playing"
+        },
+        "has_saved_stream": false,
+        "waiting_for_network": false,
+        "source": "icecast_station",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "stop",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "icecast_station paused saved True waiting False",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "paused"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "icecast_station",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "stop",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "icecast_station paused saved False waiting False",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "paused"
+        },
+        "has_saved_stream": false,
+        "waiting_for_network": false,
+        "source": "icecast_station",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "stop",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "icecast_station interrupted saved True waiting False",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "interrupted"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "icecast_station",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": "Playback interrupted",
+        "control": "stop",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "icecast_station interrupted saved False waiting False",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "interrupted"
+        },
+        "has_saved_stream": false,
+        "waiting_for_network": false,
+        "source": "icecast_station",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": "Playback interrupted",
+        "control": "stop",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "icecast_station failed saved True waiting False",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "failed",
+          "message": "Error"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "icecast_station",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": "Error",
+        "control": "play",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "icecast_station failed saved False waiting False",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "failed",
+          "message": "Error"
+        },
+        "has_saved_stream": false,
+        "waiting_for_network": false,
+        "source": "icecast_station",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": "Error",
+        "control": "play",
+        "is_control_enabled": false,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "hls_station stopped saved True waiting False",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "stopped"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "hls_station",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "play",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "hls_station stopped saved False waiting False",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "stopped"
+        },
+        "has_saved_stream": false,
+        "waiting_for_network": false,
+        "source": "hls_station",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": "Add a station in Settings",
+        "control": "play",
+        "is_control_enabled": false,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "hls_station connecting saved True waiting False",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "connecting"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "hls_station",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "pause",
+        "is_control_enabled": true,
+        "is_connecting": true,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "hls_station connecting saved False waiting False",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "connecting"
+        },
+        "has_saved_stream": false,
+        "waiting_for_network": false,
+        "source": "hls_station",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "pause",
+        "is_control_enabled": true,
+        "is_connecting": true,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "hls_station playing saved True waiting False",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "playing"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "hls_station",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "pause",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "hls_station playing saved False waiting False",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "playing"
+        },
+        "has_saved_stream": false,
+        "waiting_for_network": false,
+        "source": "hls_station",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "pause",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "hls_station paused saved True waiting False",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "paused"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "hls_station",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "play",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "hls_station paused saved False waiting False",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "paused"
+        },
+        "has_saved_stream": false,
+        "waiting_for_network": false,
+        "source": "hls_station",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "play",
+        "is_control_enabled": false,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "hls_station interrupted saved True waiting False",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "interrupted"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "hls_station",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": "Playback interrupted",
+        "control": "play",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "hls_station interrupted saved False waiting False",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "interrupted"
+        },
+        "has_saved_stream": false,
+        "waiting_for_network": false,
+        "source": "hls_station",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": "Playback interrupted",
+        "control": "play",
+        "is_control_enabled": false,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "hls_station failed saved True waiting False",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "failed",
+          "message": "Error"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "hls_station",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": "Error",
+        "control": "play",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "hls_station failed saved False waiting False",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "failed",
+          "message": "Error"
+        },
+        "has_saved_stream": false,
+        "waiting_for_network": false,
+        "source": "hls_station",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": "Error",
+        "control": "play",
+        "is_control_enabled": false,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "track stopped saved True waiting False",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "stopped"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "track",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "play",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "track stopped saved False waiting False",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "stopped"
+        },
+        "has_saved_stream": false,
+        "waiting_for_network": false,
+        "source": "track",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "play",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "track connecting saved True waiting False",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "connecting"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "track",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "pause",
+        "is_control_enabled": true,
+        "is_connecting": true,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "track connecting saved False waiting False",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "connecting"
+        },
+        "has_saved_stream": false,
+        "waiting_for_network": false,
+        "source": "track",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "pause",
+        "is_control_enabled": true,
+        "is_connecting": true,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "track playing saved True waiting False",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "playing"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "track",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "pause",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "track playing saved False waiting False",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "playing"
+        },
+        "has_saved_stream": false,
+        "waiting_for_network": false,
+        "source": "track",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "pause",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "track paused saved True waiting False",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "paused"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "track",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "play",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "track paused saved False waiting False",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "paused"
+        },
+        "has_saved_stream": false,
+        "waiting_for_network": false,
+        "source": "track",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "play",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "track interrupted saved True waiting False",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "interrupted"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "track",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": "Playback interrupted",
+        "control": "play",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "track interrupted saved False waiting False",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "interrupted"
+        },
+        "has_saved_stream": false,
+        "waiting_for_network": false,
+        "source": "track",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": "Playback interrupted",
+        "control": "play",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "track failed saved True waiting False",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "failed",
+          "message": "Error"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "track",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": "Error",
+        "control": "play",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "track failed saved False waiting False",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "failed",
+          "message": "Error"
+        },
+        "has_saved_stream": false,
+        "waiting_for_network": false,
+        "source": "track",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": "Error",
+        "control": "play",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "icecast_station stopped saved True waiting True",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "stopped"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": true,
+        "source": "icecast_station",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "play",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "icecast_station connecting saved True waiting True",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "connecting"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": true,
+        "source": "icecast_station",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": "Waiting for the network",
+        "control": "stop",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "icecast_station playing saved True waiting True",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "playing"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": true,
+        "source": "icecast_station",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "stop",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "icecast_station paused saved True waiting True",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "paused"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": true,
+        "source": "icecast_station",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "stop",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "icecast_station interrupted saved True waiting True",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "interrupted"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": true,
+        "source": "icecast_station",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": "Playback interrupted",
+        "control": "stop",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "icecast_station failed saved True waiting True",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "failed",
+          "message": "Error"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": true,
+        "source": "icecast_station",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": "Error",
+        "control": "play",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "hls_station stopped saved True waiting True",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "stopped"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": true,
+        "source": "hls_station",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "play",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "hls_station connecting saved True waiting True",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "connecting"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": true,
+        "source": "hls_station",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": "Waiting for the network",
+        "control": "pause",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "hls_station playing saved True waiting True",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "playing"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": true,
+        "source": "hls_station",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "pause",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "hls_station paused saved True waiting True",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "paused"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": true,
+        "source": "hls_station",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "play",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "hls_station interrupted saved True waiting True",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "interrupted"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": true,
+        "source": "hls_station",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": "Playback interrupted",
+        "control": "play",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "hls_station failed saved True waiting True",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "failed",
+          "message": "Error"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": true,
+        "source": "hls_station",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": "Error",
+        "control": "play",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "track stopped saved True waiting True",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "stopped"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": true,
+        "source": "track",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "play",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "track connecting saved True waiting True",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "connecting"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": true,
+        "source": "track",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": "Waiting for the network",
+        "control": "pause",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "track playing saved True waiting True",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "playing"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": true,
+        "source": "track",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "pause",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "track paused saved True waiting True",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "paused"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": true,
+        "source": "track",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "play",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "track interrupted saved True waiting True",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "interrupted"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": true,
+        "source": "track",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": "Playback interrupted",
+        "control": "play",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "track failed saved True waiting True",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "failed",
+          "message": "Error"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": true,
+        "source": "track",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": "Error",
+        "control": "play",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "window hls_station stopped 1090",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "stopped"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "hls_station",
+        "window": {
+          "start": 1000,
+          "live_edge": 1120,
+          "target_duration": 4,
+          "buffer_setting": 30
+        },
+        "position": 1090,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "play",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "window hls_station stopped 1055",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "stopped"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "hls_station",
+        "window": {
+          "start": 1000,
+          "live_edge": 1120,
+          "target_duration": 4,
+          "buffer_setting": 30
+        },
+        "position": 1055,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "play",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "window hls_station stopped 900",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "stopped"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "hls_station",
+        "window": {
+          "start": 1000,
+          "live_edge": 1120,
+          "target_duration": 4,
+          "buffer_setting": 30
+        },
+        "position": 900,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "play",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "window hls_station stopped None",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "stopped"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "hls_station",
+        "window": {
+          "start": 1000,
+          "live_edge": 1120,
+          "target_duration": 4,
+          "buffer_setting": 30
+        },
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "play",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "window hls_station stopped NaN",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "stopped"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "hls_station",
+        "window": {
+          "start": 1000,
+          "live_edge": 1120,
+          "target_duration": 4,
+          "buffer_setting": 30
+        },
+        "position": "NaN",
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "play",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "window hls_station stopped Infinity",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "stopped"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "hls_station",
+        "window": {
+          "start": 1000,
+          "live_edge": 1120,
+          "target_duration": 4,
+          "buffer_setting": 30
+        },
+        "position": "Infinity",
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "play",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "window hls_station connecting 1090",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "connecting"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "hls_station",
+        "window": {
+          "start": 1000,
+          "live_edge": 1120,
+          "target_duration": 4,
+          "buffer_setting": 30
+        },
+        "position": 1090,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "pause",
+        "is_control_enabled": true,
+        "is_connecting": true,
+        "window_row": {
+          "start": 1000,
+          "latest_position": 1108,
+          "position": 1090,
+          "bar_position": 1090,
+          "behind_live": null,
+          "spoken_behind_live": null,
+          "shows_go_live": false
+        },
+        "seek_row": null
+      }
+    },
+    {
+      "name": "window hls_station connecting 1055",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "connecting"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "hls_station",
+        "window": {
+          "start": 1000,
+          "live_edge": 1120,
+          "target_duration": 4,
+          "buffer_setting": 30
+        },
+        "position": 1055,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "pause",
+        "is_control_enabled": true,
+        "is_connecting": true,
+        "window_row": {
+          "start": 1000,
+          "latest_position": 1108,
+          "position": 1055,
+          "bar_position": 1055,
+          "behind_live": "1:05 behind live",
+          "spoken_behind_live": "1 minute 5 seconds behind live",
+          "shows_go_live": true
+        },
+        "seek_row": null
+      }
+    },
+    {
+      "name": "window hls_station connecting 900",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "connecting"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "hls_station",
+        "window": {
+          "start": 1000,
+          "live_edge": 1120,
+          "target_duration": 4,
+          "buffer_setting": 30
+        },
+        "position": 900,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "pause",
+        "is_control_enabled": true,
+        "is_connecting": true,
+        "window_row": {
+          "start": 1000,
+          "latest_position": 1108,
+          "position": 900,
+          "bar_position": 1000,
+          "behind_live": "3:40 behind live",
+          "spoken_behind_live": "3 minutes 40 seconds behind live",
+          "shows_go_live": true
+        },
+        "seek_row": null
+      }
+    },
+    {
+      "name": "window hls_station connecting None",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "connecting"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "hls_station",
+        "window": {
+          "start": 1000,
+          "live_edge": 1120,
+          "target_duration": 4,
+          "buffer_setting": 30
+        },
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "pause",
+        "is_control_enabled": true,
+        "is_connecting": true,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "window hls_station connecting NaN",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "connecting"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "hls_station",
+        "window": {
+          "start": 1000,
+          "live_edge": 1120,
+          "target_duration": 4,
+          "buffer_setting": 30
+        },
+        "position": "NaN",
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "pause",
+        "is_control_enabled": true,
+        "is_connecting": true,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "window hls_station connecting Infinity",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "connecting"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "hls_station",
+        "window": {
+          "start": 1000,
+          "live_edge": 1120,
+          "target_duration": 4,
+          "buffer_setting": 30
+        },
+        "position": "Infinity",
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "pause",
+        "is_control_enabled": true,
+        "is_connecting": true,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "window hls_station playing 1090",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "playing"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "hls_station",
+        "window": {
+          "start": 1000,
+          "live_edge": 1120,
+          "target_duration": 4,
+          "buffer_setting": 30
+        },
+        "position": 1090,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "pause",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": {
+          "start": 1000,
+          "latest_position": 1108,
+          "position": 1090,
+          "bar_position": 1090,
+          "behind_live": null,
+          "spoken_behind_live": null,
+          "shows_go_live": false
+        },
+        "seek_row": null
+      }
+    },
+    {
+      "name": "window hls_station playing 1055",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "playing"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "hls_station",
+        "window": {
+          "start": 1000,
+          "live_edge": 1120,
+          "target_duration": 4,
+          "buffer_setting": 30
+        },
+        "position": 1055,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "pause",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": {
+          "start": 1000,
+          "latest_position": 1108,
+          "position": 1055,
+          "bar_position": 1055,
+          "behind_live": "1:05 behind live",
+          "spoken_behind_live": "1 minute 5 seconds behind live",
+          "shows_go_live": true
+        },
+        "seek_row": null
+      }
+    },
+    {
+      "name": "window hls_station playing 900",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "playing"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "hls_station",
+        "window": {
+          "start": 1000,
+          "live_edge": 1120,
+          "target_duration": 4,
+          "buffer_setting": 30
+        },
+        "position": 900,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "pause",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": {
+          "start": 1000,
+          "latest_position": 1108,
+          "position": 900,
+          "bar_position": 1000,
+          "behind_live": "3:40 behind live",
+          "spoken_behind_live": "3 minutes 40 seconds behind live",
+          "shows_go_live": true
+        },
+        "seek_row": null
+      }
+    },
+    {
+      "name": "window hls_station playing None",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "playing"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "hls_station",
+        "window": {
+          "start": 1000,
+          "live_edge": 1120,
+          "target_duration": 4,
+          "buffer_setting": 30
+        },
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "pause",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "window hls_station playing NaN",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "playing"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "hls_station",
+        "window": {
+          "start": 1000,
+          "live_edge": 1120,
+          "target_duration": 4,
+          "buffer_setting": 30
+        },
+        "position": "NaN",
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "pause",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "window hls_station playing Infinity",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "playing"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "hls_station",
+        "window": {
+          "start": 1000,
+          "live_edge": 1120,
+          "target_duration": 4,
+          "buffer_setting": 30
+        },
+        "position": "Infinity",
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "pause",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "window hls_station paused 1090",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "paused"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "hls_station",
+        "window": {
+          "start": 1000,
+          "live_edge": 1120,
+          "target_duration": 4,
+          "buffer_setting": 30
+        },
+        "position": 1090,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "play",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": {
+          "start": 1000,
+          "latest_position": 1108,
+          "position": 1090,
+          "bar_position": 1090,
+          "behind_live": null,
+          "spoken_behind_live": null,
+          "shows_go_live": false
+        },
+        "seek_row": null
+      }
+    },
+    {
+      "name": "window hls_station paused 1055",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "paused"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "hls_station",
+        "window": {
+          "start": 1000,
+          "live_edge": 1120,
+          "target_duration": 4,
+          "buffer_setting": 30
+        },
+        "position": 1055,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "play",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": {
+          "start": 1000,
+          "latest_position": 1108,
+          "position": 1055,
+          "bar_position": 1055,
+          "behind_live": "1:05 behind live",
+          "spoken_behind_live": "1 minute 5 seconds behind live",
+          "shows_go_live": true
+        },
+        "seek_row": null
+      }
+    },
+    {
+      "name": "window hls_station paused 900",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "paused"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "hls_station",
+        "window": {
+          "start": 1000,
+          "live_edge": 1120,
+          "target_duration": 4,
+          "buffer_setting": 30
+        },
+        "position": 900,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "play",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": {
+          "start": 1000,
+          "latest_position": 1108,
+          "position": 900,
+          "bar_position": 1000,
+          "behind_live": "3:40 behind live",
+          "spoken_behind_live": "3 minutes 40 seconds behind live",
+          "shows_go_live": true
+        },
+        "seek_row": null
+      }
+    },
+    {
+      "name": "window hls_station paused None",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "paused"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "hls_station",
+        "window": {
+          "start": 1000,
+          "live_edge": 1120,
+          "target_duration": 4,
+          "buffer_setting": 30
+        },
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "play",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "window hls_station paused NaN",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "paused"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "hls_station",
+        "window": {
+          "start": 1000,
+          "live_edge": 1120,
+          "target_duration": 4,
+          "buffer_setting": 30
+        },
+        "position": "NaN",
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "play",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "window hls_station paused Infinity",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "paused"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "hls_station",
+        "window": {
+          "start": 1000,
+          "live_edge": 1120,
+          "target_duration": 4,
+          "buffer_setting": 30
+        },
+        "position": "Infinity",
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "play",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "window hls_station interrupted 1090",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "interrupted"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "hls_station",
+        "window": {
+          "start": 1000,
+          "live_edge": 1120,
+          "target_duration": 4,
+          "buffer_setting": 30
+        },
+        "position": 1090,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": "Playback interrupted",
+        "control": "play",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "window hls_station interrupted 1055",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "interrupted"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "hls_station",
+        "window": {
+          "start": 1000,
+          "live_edge": 1120,
+          "target_duration": 4,
+          "buffer_setting": 30
+        },
+        "position": 1055,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": "Playback interrupted",
+        "control": "play",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "window hls_station interrupted 900",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "interrupted"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "hls_station",
+        "window": {
+          "start": 1000,
+          "live_edge": 1120,
+          "target_duration": 4,
+          "buffer_setting": 30
+        },
+        "position": 900,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": "Playback interrupted",
+        "control": "play",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "window hls_station interrupted None",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "interrupted"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "hls_station",
+        "window": {
+          "start": 1000,
+          "live_edge": 1120,
+          "target_duration": 4,
+          "buffer_setting": 30
+        },
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": "Playback interrupted",
+        "control": "play",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "window hls_station interrupted NaN",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "interrupted"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "hls_station",
+        "window": {
+          "start": 1000,
+          "live_edge": 1120,
+          "target_duration": 4,
+          "buffer_setting": 30
+        },
+        "position": "NaN",
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": "Playback interrupted",
+        "control": "play",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "window hls_station interrupted Infinity",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "interrupted"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "hls_station",
+        "window": {
+          "start": 1000,
+          "live_edge": 1120,
+          "target_duration": 4,
+          "buffer_setting": 30
+        },
+        "position": "Infinity",
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": "Playback interrupted",
+        "control": "play",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "window hls_station failed 1090",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "failed",
+          "message": "Error"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "hls_station",
+        "window": {
+          "start": 1000,
+          "live_edge": 1120,
+          "target_duration": 4,
+          "buffer_setting": 30
+        },
+        "position": 1090,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": "Error",
+        "control": "play",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "window hls_station failed 1055",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "failed",
+          "message": "Error"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "hls_station",
+        "window": {
+          "start": 1000,
+          "live_edge": 1120,
+          "target_duration": 4,
+          "buffer_setting": 30
+        },
+        "position": 1055,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": "Error",
+        "control": "play",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "window hls_station failed 900",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "failed",
+          "message": "Error"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "hls_station",
+        "window": {
+          "start": 1000,
+          "live_edge": 1120,
+          "target_duration": 4,
+          "buffer_setting": 30
+        },
+        "position": 900,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": "Error",
+        "control": "play",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "window hls_station failed None",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "failed",
+          "message": "Error"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "hls_station",
+        "window": {
+          "start": 1000,
+          "live_edge": 1120,
+          "target_duration": 4,
+          "buffer_setting": 30
+        },
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": "Error",
+        "control": "play",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "window hls_station failed NaN",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "failed",
+          "message": "Error"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "hls_station",
+        "window": {
+          "start": 1000,
+          "live_edge": 1120,
+          "target_duration": 4,
+          "buffer_setting": 30
+        },
+        "position": "NaN",
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": "Error",
+        "control": "play",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "window hls_station failed Infinity",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "failed",
+          "message": "Error"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "hls_station",
+        "window": {
+          "start": 1000,
+          "live_edge": 1120,
+          "target_duration": 4,
+          "buffer_setting": 30
+        },
+        "position": "Infinity",
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": "Error",
+        "control": "play",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "window icecast_station playing 1090",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "playing"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "icecast_station",
+        "window": {
+          "start": 1000,
+          "live_edge": 1120,
+          "target_duration": 4,
+          "buffer_setting": 30
+        },
+        "position": 1090,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "stop",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "window track playing 1090",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "playing"
+        },
+        "has_saved_stream": true,
+        "waiting_for_network": false,
+        "source": "track",
+        "window": {
+          "start": 1000,
+          "live_edge": 1120,
+          "target_duration": 4,
+          "buffer_setting": 30
+        },
+        "position": 1090,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "pause",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "seek icecast_station stopped 200 65",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "stopped"
+        },
+        "has_saved_stream": false,
+        "waiting_for_network": false,
+        "source": "icecast_station",
+        "window": null,
+        "position": 65,
+        "duration_seconds": 200
+      },
+      "expected": {
+        "status": "Add a station in Settings",
+        "control": "play",
+        "is_control_enabled": false,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "seek icecast_station playing 200 65",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "playing"
+        },
+        "has_saved_stream": false,
+        "waiting_for_network": false,
+        "source": "icecast_station",
+        "window": null,
+        "position": 65,
+        "duration_seconds": 200
+      },
+      "expected": {
+        "status": null,
+        "control": "stop",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "seek icecast_station paused 200 65",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "paused"
+        },
+        "has_saved_stream": false,
+        "waiting_for_network": false,
+        "source": "icecast_station",
+        "window": null,
+        "position": 65,
+        "duration_seconds": 200
+      },
+      "expected": {
+        "status": null,
+        "control": "stop",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "seek hls_station stopped 200 65",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "stopped"
+        },
+        "has_saved_stream": false,
+        "waiting_for_network": false,
+        "source": "hls_station",
+        "window": null,
+        "position": 65,
+        "duration_seconds": 200
+      },
+      "expected": {
+        "status": "Add a station in Settings",
+        "control": "play",
+        "is_control_enabled": false,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "seek hls_station playing 200 65",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "playing"
+        },
+        "has_saved_stream": false,
+        "waiting_for_network": false,
+        "source": "hls_station",
+        "window": null,
+        "position": 65,
+        "duration_seconds": 200
+      },
+      "expected": {
+        "status": null,
+        "control": "pause",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "seek hls_station paused 200 65",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "paused"
+        },
+        "has_saved_stream": false,
+        "waiting_for_network": false,
+        "source": "hls_station",
+        "window": null,
+        "position": 65,
+        "duration_seconds": 200
+      },
+      "expected": {
+        "status": null,
+        "control": "play",
+        "is_control_enabled": false,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "seek track stopped 200 65",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "stopped"
+        },
+        "has_saved_stream": false,
+        "waiting_for_network": false,
+        "source": "track",
+        "window": null,
+        "position": 65,
+        "duration_seconds": 200
+      },
+      "expected": {
+        "status": null,
+        "control": "play",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": {
+          "elapsed": "1:05",
+          "remaining": "-2:15",
+          "spoken_value": "1 minute 5 seconds of 3 minutes 20 seconds",
+          "fraction": 0.325
+        }
+      }
+    },
+    {
+      "name": "seek track playing 200 65",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "playing"
+        },
+        "has_saved_stream": false,
+        "waiting_for_network": false,
+        "source": "track",
+        "window": null,
+        "position": 65,
+        "duration_seconds": 200
+      },
+      "expected": {
+        "status": null,
+        "control": "pause",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": {
+          "elapsed": "1:05",
+          "remaining": "-2:15",
+          "spoken_value": "1 minute 5 seconds of 3 minutes 20 seconds",
+          "fraction": 0.325
+        }
+      }
+    },
+    {
+      "name": "seek track paused 200 65",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "paused"
+        },
+        "has_saved_stream": false,
+        "waiting_for_network": false,
+        "source": "track",
+        "window": null,
+        "position": 65,
+        "duration_seconds": 200
+      },
+      "expected": {
+        "status": null,
+        "control": "play",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": {
+          "elapsed": "1:05",
+          "remaining": "-2:15",
+          "spoken_value": "1 minute 5 seconds of 3 minutes 20 seconds",
+          "fraction": 0.325
+        }
+      }
+    },
+    {
+      "name": "seek track playing None 65",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "playing"
+        },
+        "has_saved_stream": false,
+        "waiting_for_network": false,
+        "source": "track",
+        "window": null,
+        "position": 65,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "pause",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "seek track playing None NaN",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "playing"
+        },
+        "has_saved_stream": false,
+        "waiting_for_network": false,
+        "source": "track",
+        "window": null,
+        "position": "NaN",
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "pause",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "seek track playing NaN 65",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "playing"
+        },
+        "has_saved_stream": false,
+        "waiting_for_network": false,
+        "source": "track",
+        "window": null,
+        "position": 65,
+        "duration_seconds": "NaN"
+      },
+      "expected": {
+        "status": null,
+        "control": "pause",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "seek track playing NaN NaN",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "playing"
+        },
+        "has_saved_stream": false,
+        "waiting_for_network": false,
+        "source": "track",
+        "window": null,
+        "position": "NaN",
+        "duration_seconds": "NaN"
+      },
+      "expected": {
+        "status": null,
+        "control": "pause",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "seek track playing Infinity 65",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "playing"
+        },
+        "has_saved_stream": false,
+        "waiting_for_network": false,
+        "source": "track",
+        "window": null,
+        "position": 65,
+        "duration_seconds": "Infinity"
+      },
+      "expected": {
+        "status": null,
+        "control": "pause",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "seek track playing Infinity NaN",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "playing"
+        },
+        "has_saved_stream": false,
+        "waiting_for_network": false,
+        "source": "track",
+        "window": null,
+        "position": "NaN",
+        "duration_seconds": "Infinity"
+      },
+      "expected": {
+        "status": null,
+        "control": "pause",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "seek track playing -1 65",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "playing"
+        },
+        "has_saved_stream": false,
+        "waiting_for_network": false,
+        "source": "track",
+        "window": null,
+        "position": 65,
+        "duration_seconds": -1
+      },
+      "expected": {
+        "status": null,
+        "control": "pause",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "seek track playing -1 NaN",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "playing"
+        },
+        "has_saved_stream": false,
+        "waiting_for_network": false,
+        "source": "track",
+        "window": null,
+        "position": "NaN",
+        "duration_seconds": -1
+      },
+      "expected": {
+        "status": null,
+        "control": "pause",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "seek track playing 0 65",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "playing"
+        },
+        "has_saved_stream": false,
+        "waiting_for_network": false,
+        "source": "track",
+        "window": null,
+        "position": 65,
+        "duration_seconds": 0
+      },
+      "expected": {
+        "status": null,
+        "control": "pause",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "seek track playing 0 NaN",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "playing"
+        },
+        "has_saved_stream": false,
+        "waiting_for_network": false,
+        "source": "track",
+        "window": null,
+        "position": "NaN",
+        "duration_seconds": 0
+      },
+      "expected": {
+        "status": null,
+        "control": "pause",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
+      "name": "seek track playing 200 NaN",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "playing"
+        },
+        "has_saved_stream": false,
+        "waiting_for_network": false,
+        "source": "track",
+        "window": null,
+        "position": "NaN",
+        "duration_seconds": 200
+      },
+      "expected": {
+        "status": null,
+        "control": "pause",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": {
+          "elapsed": "0:00",
+          "remaining": "-3:20",
+          "spoken_value": "0 seconds of 3 minutes 20 seconds",
+          "fraction": 0.0
+        }
+      }
+    },
+    {
+      "name": "seek row 65 200",
+      "type": "seek_row",
+      "position": 65,
+      "duration_seconds": 200,
+      "expected": {
+        "elapsed": "1:05",
+        "remaining": "-2:15",
+        "spoken_value": "1 minute 5 seconds of 3 minutes 20 seconds",
+        "fraction": 0.325
+      }
+    },
+    {
+      "name": "seek row 0 200",
+      "type": "seek_row",
+      "position": 0,
+      "duration_seconds": 200,
+      "expected": {
+        "elapsed": "0:00",
+        "remaining": "-3:20",
+        "spoken_value": "0 seconds of 3 minutes 20 seconds",
+        "fraction": 0.0
+      }
+    },
+    {
+      "name": "seek row 250 200",
+      "type": "seek_row",
+      "position": 250,
+      "duration_seconds": 200,
+      "expected": {
+        "elapsed": "3:20",
+        "remaining": "-0:00",
+        "spoken_value": "3 minutes 20 seconds of 3 minutes 20 seconds",
+        "fraction": 1.0
+      }
+    },
+    {
+      "name": "seek row 3665 7400",
+      "type": "seek_row",
+      "position": 3665,
+      "duration_seconds": 7400,
+      "expected": {
+        "elapsed": "1:01:05",
+        "remaining": "-1:02:15",
+        "spoken_value": "1 hour 1 minute 5 seconds of 2 hours 3 minutes 20 seconds",
+        "fraction": 0.49527027027027026
+      }
+    },
+    {
+      "name": "seek row 65 NaN",
+      "type": "seek_row",
+      "position": 65,
+      "duration_seconds": "NaN",
+      "expected": {
+        "elapsed": "0:00",
+        "remaining": "-0:00",
+        "spoken_value": "0 seconds of 0 seconds",
+        "fraction": 0
+      }
+    },
+    {
+      "name": "seek row 65 Infinity",
+      "type": "seek_row",
+      "position": 65,
+      "duration_seconds": "Infinity",
+      "expected": {
+        "elapsed": "0:00",
+        "remaining": "-0:00",
+        "spoken_value": "0 seconds of 0 seconds",
+        "fraction": 0
+      }
+    },
+    {
+      "name": "seek row 65 -1",
+      "type": "seek_row",
+      "position": 65,
+      "duration_seconds": -1,
+      "expected": {
+        "elapsed": "0:00",
+        "remaining": "-0:00",
+        "spoken_value": "0 seconds of 0 seconds",
+        "fraction": 0
+      }
+    },
+    {
+      "name": "seek row 65 0",
+      "type": "seek_row",
+      "position": 65,
+      "duration_seconds": 0,
+      "expected": {
+        "elapsed": "0:00",
+        "remaining": "-0:00",
+        "spoken_value": "0 seconds of 0 seconds",
+        "fraction": 0
+      }
+    },
+    {
+      "name": "seek row NaN 200",
+      "type": "seek_row",
+      "position": "NaN",
+      "duration_seconds": 200,
+      "expected": {
+        "elapsed": "0:00",
+        "remaining": "-3:20",
+        "spoken_value": "0 seconds of 3 minutes 20 seconds",
+        "fraction": 0.0
+      }
+    },
+    {
+      "name": "seek row Infinity 200",
+      "type": "seek_row",
+      "position": "Infinity",
+      "duration_seconds": 200,
+      "expected": {
+        "elapsed": "0:00",
+        "remaining": "-3:20",
+        "spoken_value": "0 seconds of 3 minutes 20 seconds",
+        "fraction": 0.0
+      }
+    },
+    {
+      "name": "seek row -10 200",
+      "type": "seek_row",
+      "position": -10,
+      "duration_seconds": 200,
+      "expected": {
+        "elapsed": "0:00",
+        "remaining": "-3:20",
+        "spoken_value": "0 seconds of 3 minutes 20 seconds",
+        "fraction": 0.0
+      }
+    },
+    {
+      "name": "source-live-show",
+      "type": "source_name",
+      "live_item": {
+        "title": "Episode",
+        "feed_title": "The Show"
+      },
+      "queue_context_title": "Release",
+      "station_name": "Station",
+      "app_name": "Rainbrook",
+      "expected": {
+        "title": "The Show",
+        "subtitle": "Episode"
+      }
+    },
+    {
+      "name": "source-live-missing-show",
+      "type": "source_name",
+      "live_item": {
+        "title": "Episode",
+        "feed_title": null
+      },
+      "queue_context_title": "Release",
+      "station_name": "Station",
+      "app_name": "Rainbrook",
+      "expected": {
+        "title": "Episode",
+        "subtitle": null
+      }
+    },
+    {
+      "name": "source-live-empty-show",
+      "type": "source_name",
+      "live_item": {
+        "title": "Episode",
+        "feed_title": ""
+      },
+      "queue_context_title": "Release",
+      "station_name": "Station",
+      "app_name": "Rainbrook",
+      "expected": {
+        "title": "Episode",
+        "subtitle": null
+      }
+    },
+    {
+      "name": "source-queue",
+      "type": "source_name",
+      "live_item": null,
+      "queue_context_title": "Release",
+      "station_name": "Station",
+      "app_name": "Rainbrook",
+      "expected": {
+        "title": "Release",
+        "subtitle": null
+      }
+    },
+    {
+      "name": "source-station",
+      "type": "source_name",
+      "live_item": null,
+      "queue_context_title": null,
+      "station_name": "Station",
+      "app_name": "Rainbrook",
+      "expected": {
+        "title": "Station",
+        "subtitle": null
+      }
+    },
+    {
+      "name": "source-missing",
+      "type": "source_name",
+      "live_item": null,
+      "queue_context_title": null,
+      "station_name": null,
+      "app_name": "Rainbrook",
+      "expected": {
+        "title": "Rainbrook",
+        "subtitle": null
+      }
+    },
+    {
+      "name": "source-empty",
+      "type": "source_name",
+      "live_item": null,
+      "queue_context_title": "",
+      "station_name": "",
+      "app_name": "Rainbrook",
+      "expected": {
+        "title": "Rainbrook",
+        "subtitle": null
+      }
+    },
+    {
+      "name": "source-app-name",
+      "type": "source_name",
+      "live_item": null,
+      "queue_context_title": null,
+      "station_name": null,
+      "app_name": "Other app",
+      "expected": {
+        "title": "Other app",
+        "subtitle": null
+      }
+    }
+  ]
+}

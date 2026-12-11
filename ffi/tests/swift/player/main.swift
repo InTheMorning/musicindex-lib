@@ -8,22 +8,24 @@ func nullable<T>(_ value: T?) -> Any { value.map { $0 as Any } ?? null }
 func text(_ value: Object, _ key: String) -> String { value[key] as! String }
 func double(_ value: Object, _ key: String) -> Double { (value[key] as! NSNumber).doubleValue }
 func uint(_ value: Object, _ key: String) -> UInt32 { (value[key] as! NSNumber).uint32Value }
-func equal(_ actual: Any, _ expected: Any) -> Bool {
+func equal(_ actual: Any, _ expected: Any, tolerance: Double = 0) -> Bool {
     if actual is NSNull { return expected is NSNull }
     if let left = actual as? Object, let right = expected as? Object {
-        return Set(left.keys) == Set(right.keys) && left.allSatisfy { equal($0.value, right[$0.key]!) }
+        return Set(left.keys) == Set(right.keys) && left.allSatisfy { equal($0.value, right[$0.key]!, tolerance:tolerance) }
     }
     if let left = actual as? [Any], let right = expected as? [Any] {
-        return left.count == right.count && zip(left, right).allSatisfy { equal($0.0, $0.1) }
+        return left.count == right.count && zip(left, right).allSatisfy { equal($0.0, $0.1, tolerance:tolerance) }
     }
     if let left = actual as? NSNumber, let right = expected as? NSNumber {
-        return (CFGetTypeID(left) == CFBooleanGetTypeID()) == (CFGetTypeID(right) == CFBooleanGetTypeID()) && left == right
+        let leftIsBool = CFGetTypeID(left) == CFBooleanGetTypeID()
+        let rightIsBool = CFGetTypeID(right) == CFBooleanGetTypeID()
+        return leftIsBool == rightIsBool && (left == right || (!leftIsBool && tolerance > 0 && abs(left.doubleValue - right.doubleValue) <= tolerance))
     }
     if let left = actual as? String, let right = expected as? String { return left == right }
     return false
 }
-func check(_ actual: Any, _ expected: Any, _ label: String) {
-    if !equal(actual, expected) { fatalError("\(label): actual \(actual), expected \(expected)") }
+func check(_ actual: Any, _ expected: Any, _ label: String, tolerance: Double = 0) {
+    if !equal(actual, expected, tolerance:tolerance) { fatalError("\(label): actual \(actual), expected \(expected)") }
 }
 func item(_ value: Object) -> QueueItem {
     QueueItem(id: text(value,"id"), feedGuid: text(value,"feedGuid"), trackGuid: text(value,"trackGuid"),
@@ -155,3 +157,54 @@ let page=FeedPageItem(feedGuid:"f",trackGuid:"t",title:"Title",artist:"Artist",i
 let converted=queueItem(item:page,id:"copy")
 check(itemJSON(converted),["id":"copy","feedGuid":"f","trackGuid":"t","title":"Title","artist":"Artist","imageURL":"https://example.com/art.jpg","audioURL":"https://example.com/audio.mp3","durationSeconds":123],"queue_item")
 print("Swift player: \(count) cases passed")
+
+func screenNumber(_ value: Any) -> Double {
+    if let s=value as? String { switch s { case "NaN":return .nan;case "Infinity":return .infinity;case "-Infinity":return -.infinity;default:fatalError(s) } }
+    return (value as! NSNumber).doubleValue
+}
+func playbackState(_ v: Object) -> PlaybackState {
+    switch text(v,"type") { case "stopped":return .stopped;case "connecting":return .connecting;case "playing":return .playing;case "paused":return .paused;case "interrupted":return .interrupted;case "failed":return .failed(message:text(v,"message"));default:fatalError("Unknown playback state") }
+}
+func transportSource(_ s: String) -> TransportSource { switch s { case "icecast_station":return .icecastStation;case "hls_station":return .hlsStation;case "track":return .track;default:fatalError(s) } }
+func mainControlName(_ c: MainControl) -> String { switch c { case .play:return "play";case .pause:return "pause";case .stop:return "stop" } }
+func lockCommandName(_ c: LockCommand) -> String {
+    switch c { case .play:return "play";case .pause:return "pause";case .stop:return "stop";case .togglePlayPause:return "toggle_play_pause";case .skipBackward:return "skip_backward";case .skipForward:return "skip_forward";case .nextTrack:return "next_track";case .previousTrack:return "previous_track";case .changePlaybackPosition:return "change_playback_position" }
+}
+func previousNextName(_ c: PreviousNext) -> String { switch c { case .none:return "none";case .backOnly:return "back_only";case .queueTracks:return "queue_tracks" } }
+func seekRangeName(_ c: SeekRange) -> String { switch c { case .none:return "none";case .item:return "item";case .serverWindow:return "server_window" } }
+func seekRowJSON(_ r: SeekRow) -> Object { ["elapsed":r.elapsed,"remaining":r.remaining,"spoken_value":r.spokenValue,"fraction":r.fraction] }
+func screenJSON(_ v: PlayerScreenView) -> Object {
+    ["status":nullable(v.status),"control":mainControlName(v.control),"is_control_enabled":v.isControlEnabled,"is_connecting":v.isConnecting,
+     "seek_row":v.seekRow.map(seekRowJSON) ?? null,"window_row":v.windowRow.map { r in
+        ["start":r.start,"latest_position":r.latestPosition,"position":r.position,"bar_position":r.barPosition,"behind_live":nullable(r.behindLive),"spoken_behind_live":nullable(r.spokenBehindLive),"shows_go_live":r.showsGoLive] as Object
+     } ?? null]
+}
+for subject in ["transport","play-time","screen"] {
+    let file=URL(fileURLWithPath:root).appendingPathComponent("\(subject)-cases.json")
+    let cases=(try! JSONSerialization.jsonObject(with:Data(contentsOf:file)) as! Object)["cases"] as! [Object]
+    for c in cases {
+        var actual: Any
+        if subject == "play-time" {
+            let n=screenNumber(c["seconds"]!)
+            actual=["text":playTimeText(seconds:n),"behind_live":playTimeBehindLive(seconds:n),"spoken":playTimeSpoken(seconds:n)]
+        } else if subject == "transport" {
+            let source=transportSource(text(c,"source")), state=playbackState(c["state"] as! Object)
+            actual=["lock_commands":transportLockCommands(source:source).map(lockCommandName),"previous_next":previousNextName(transportPreviousNext(source:source)),"seek_range":seekRangeName(transportSeekRange(source:source)),"has_window":transportHasWindow(source:source),"main_control":mainControlName(transportMainControl(source:source,state:state)),"status_text":nullable(playbackStatusText(state:state)),"can_stop":playbackCanStop(state:state),"error_message":nullable(playbackErrorMessage(state:state)),"skip_backward_seconds":skipBackwardSeconds(),"restart_threshold_seconds":restartThresholdSeconds()] as Object
+        } else if text(c,"type") == "seek_row" {
+            actual=seekRowJSON(playerSeekRow(position:screenNumber(c["position"]!),durationSeconds:screenNumber(c["duration_seconds"]!)))
+        } else if text(c,"type") == "source_name" {
+            let live=(c["live_item"] as? Object).map { l in LiveTabRow(id:"live",section:.liveNow,feedGuid:"feed",title:text(l,"title"),feedTitle:l["feed_title"] as? String,imageUrl:nil,scheduledStart:nil,scheduledEnd:nil,streamUrl:nil,liveValues:[],showsLiveDot:true,canPlay:true) }
+            let name=sourceName(liveItem:live,queueContextTitle:c["queue_context_title"] as? String,stationName:c["station_name"] as? String,appName:text(c,"app_name"))
+            actual=["title":name.title,"subtitle":nullable(name.subtitle)] as Object
+        } else {
+            let i=c["input"] as! Object
+            let window=(i["window"] as? Object).map { w in try! HlsWindow(start:double(w,"start"),liveEdge:double(w,"live_edge"),targetDuration:double(w,"target_duration"),bufferSetting:double(w,"buffer_setting")) }
+            func optionalNumber(_ key: String) -> Double? { i[key] is NSNull ? nil : screenNumber(i[key]!) }
+            actual=screenJSON(playerScreen(input:PlayerScreenInput(state:playbackState(i["state"] as! Object),hasSavedStream:i["has_saved_stream"] as! Bool,waitingForNetwork:i["waiting_for_network"] as! Bool,source:transportSource(text(i,"source")),window:window,position:optionalNumber("position"),durationSeconds:optionalNumber("duration_seconds"))))
+        }
+        check(actual,c["expected"]!,text(c,"name"),tolerance:1e-12)
+    }
+    print("Swift player: \(cases.count) cases of \(subject) passed")
+}
+check(waitingForNetworkStatus(),"Waiting for the network","waiting status")
+check(noStationStatus(),"Add a station in Settings","no station status")

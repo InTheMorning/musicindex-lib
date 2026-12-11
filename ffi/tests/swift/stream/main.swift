@@ -207,3 +207,56 @@ if !differences.isEmpty {
     differences.forEach { print($0) }
     exit(1)
 }
+
+let sessionFile=URL(fileURLWithPath:CommandLine.arguments[1]).appendingPathComponent("display-session-cases.json")
+let sessionCases=(try JSONSerialization.jsonObject(with:Data(contentsOf:sessionFile)) as! Object)["sessions"] as! [Object]
+for c in sessionCases {
+    let session=DisplaySession(event:try parseRelayEvent(uri:text(c,"event_url")))
+    let tracks=c["tracks"] as! Object
+    var closed=false
+    for (index,step) in (c["steps"] as! [Object]).enumerated() {
+        let e=step["event"] as! Object, kind=text(e,"type")
+        if kind == "close" { closed=true }
+        var result=DisplayResult(waits:[],changed:false)
+        if !closed {
+            let event: DisplayEvent
+            if kind == "fire" { event = .fire(id:UInt64(number(e["id"]))) }
+            else if kind == "icy" { event = .icyText(value:IcyText(text:text(e,"text"),titleAlone:optionalText(e,"title_alone"),segmentFrame:optionalText(e,"play_id").map { SegmentFrame(playId:$0) })) }
+            else {
+                let body: Data
+                if let bodyText=optionalText(e,"body_text") { body=Data(bodyText.utf8) }
+                else { body=try JSONSerialization.data(withJSONObject:["track":optionalText(e,"track").map { tracks[$0]! } ?? null]) }
+                let streamed=RelayServerSentEvent(event:"display",id:nil,data:String(data:body,encoding:.utf8)!)
+                let update: RelayUpdate
+                switch kind {
+                case "snapshot":update = .snapshot(value:body)
+                case "event":update = .event(value:streamed)
+                case "replay":update = .replay(value:streamed)
+                case "status":
+                    let status: RelayStatus
+                    switch text(e,"status") { case "waiting":status = .waiting(seconds:3);case "not_found":status = .stopped(value:.notFound);case "not_reserved":status = .stopped(value:.notReserved);case "requested":status = .stopped(value:.requested);case "connecting":status = .connecting;case "live":status = .live;default:fatalError("Unknown status") }
+                    update = .status(value:status)
+                default:fatalError(kind)
+                }
+                let buffered: Double
+                if let word=e["buffered_ahead_seconds"] as? String, word == "Infinity" { buffered = .infinity }
+                else { buffered=e["buffered_ahead_seconds"].map(number) ?? 2.5 }
+                event = .relay(update:update,bufferedAheadSeconds:buffered)
+            }
+            result=session.update(event:event)
+        }
+        let v=session.view()
+        let relayName: Any
+        if let selected=v.relayTrack {
+            let matches=try tracks.keys.filter { try track(tracks[$0]) == selected }
+            precondition(matches.count == 1,"The selected track must match one complete case track")
+            relayName=matches[0]
+        } else { relayName=null }
+        let view: Object=["shown":v.shown.map { ["artist":nullable($0.artist),"title":$0.title,"artwork_url":nullable($0.artworkUrl)] as Object } ?? null,"has_icy":v.hasIcy,"relay_track":relayName,"lines":v.lines.map(lines) ?? null,"value_ended":v.valueEnded]
+        let actual: Object=["waits":result.waits.map { ["id":$0.id,"milliseconds":$0.milliseconds] },"changed":result.changed]
+        let label="\(text(c,"name")) step \(index)"
+        precondition(equal(view,step["view"]!),"\(label) view: \(view), expected \(step["view"]!)")
+        precondition(equal(actual,step["result"]!),"\(label) result: \(actual), expected \(step["result"]!)")
+    }
+}
+print("Swift stream: \(sessionCases.count) display session cases passed")

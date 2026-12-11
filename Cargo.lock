@@ -1726,6 +1726,7 @@ dependencies = [
  "musicindex-publisher",
  "musicindex-relay-client",
  "musicindex-search",
+ "musicindex-stream",
  "serde",
  "serde_json",
  "unicode-normalization",

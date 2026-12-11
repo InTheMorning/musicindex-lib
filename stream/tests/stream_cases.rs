@@ -383,3 +383,91 @@ fn hls_cases() {
         other => panic!("unknown section {other}"),
     });
 }
+
+#[test]
+fn display_session_cases() {
+    use musicindex_relay_client::{
+        event::parse_relay_event,
+        event_stream::{
+            EventStreamStatus as S, EventStreamStopReason as R, EventStreamUpdate as U,
+        },
+        sse::ServerSentEvent,
+    };
+    use musicindex_stream::display_session::{DisplayEvent as E, DisplaySession};
+    let file: Value =
+        serde_json::from_str(include_str!("../cases/display-session-cases.json")).unwrap();
+    for c in file["sessions"].as_array().unwrap() {
+        let mut session = DisplaySession::new(parse_relay_event(s(c, "event_url")).unwrap());
+        let mut closed = false;
+        for (index, step) in c["steps"].as_array().unwrap().iter().enumerate() {
+            let e = &step["event"];
+            let kind = s(e, "type");
+            if kind == "close" {
+                closed = true;
+            }
+            let result = if closed {
+                musicindex_stream::display_session::DisplayResult {
+                    waits: vec![],
+                    changed: false,
+                }
+            } else {
+                let event = match kind {
+                    "fire" => E::Fire {
+                        id: e["id"].as_u64().unwrap(),
+                    },
+                    "icy" => E::IcyText(IcyText {
+                        text: s(e, "text").into(),
+                        title_alone: e["title_alone"].as_str().map(str::to_owned),
+                        segment_frame: e["play_id"].as_str().map(|p| SegmentFrame {
+                            play_id: Some(p.into()),
+                        }),
+                    }),
+                    _ => {
+                        let body=e["body_text"].as_str().map_or_else(|| json!({"track":e["track"].as_str().map(|name| c["tracks"][name].clone())}).to_string(), str::to_owned);
+                        let streamed = ServerSentEvent {
+                            event: "display".into(),
+                            id: None,
+                            data: body.clone(),
+                        };
+                        let update = match kind {
+                            "snapshot" => U::Snapshot(body.into_bytes()),
+                            "event" => U::Event(streamed),
+                            "replay" => U::Replay(streamed),
+                            "status" => U::Status(match s(e, "status") {
+                                "waiting" => S::Waiting { seconds: 3 },
+                                "not_found" => S::Stopped(R::NotFound),
+                                "not_reserved" => S::Stopped(R::NotReserved),
+                                "requested" => S::Stopped(R::Requested),
+                                "connecting" => S::Connecting,
+                                "live" => S::Live,
+                                other => panic!("{other}"),
+                            }),
+                            other => panic!("{other}"),
+                        };
+                        let n = &e["buffered_ahead_seconds"];
+                        E::Relay {
+                            update,
+                            buffered_ahead_seconds: if n.is_null() {
+                                2.5
+                            } else if n == "Infinity" {
+                                f64::INFINITY
+                            } else {
+                                number(n)
+                            },
+                        }
+                    }
+                };
+                session.update(event)
+            };
+            let v = session.view();
+            let actual = json!({"shown":v.shown.map(|v|json!({"artist":v.artist,"title":v.title,"artwork_url":v.artwork_url})),"has_icy":v.has_icy,"relay_track":v.relay_track.as_ref().map(|t|track_name(&c["tracks"],t)),"lines":v.lines.as_ref().map(write_lines),"value_ended":v.value_ended});
+            assert_eq!(actual, step["view"], "{} step {index} view", c["name"]);
+            assert_eq!(
+                json!({"changed":result.changed,"waits":result.waits.iter().map(|w|json!({"id":w.id,"milliseconds":w.milliseconds})).collect::<Vec<_>>()}),
+                step["result"],
+                "{} step {index} result",
+                c["name"]
+            );
+        }
+    }
+}

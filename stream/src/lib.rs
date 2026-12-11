@@ -22,3 +22,6 @@ pub mod station_identity;
 pub mod track_lines;
 
 mod text;
+
+/// The relay display session of one playback.
+pub mod display_session;

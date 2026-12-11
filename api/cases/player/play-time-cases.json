@@ -1,0 +1,130 @@
+{
+  "cases": [
+    {
+      "name": "time 0",
+      "seconds": 0,
+      "expected": {
+        "text": "0:00",
+        "behind_live": "0:00 behind live",
+        "spoken": "0 seconds"
+      }
+    },
+    {
+      "name": "time 65",
+      "seconds": 65,
+      "expected": {
+        "text": "1:05",
+        "behind_live": "1:05 behind live",
+        "spoken": "1 minute 5 seconds"
+      }
+    },
+    {
+      "name": "time 600",
+      "seconds": 600,
+      "expected": {
+        "text": "10:00",
+        "behind_live": "10:00 behind live",
+        "spoken": "10 minutes"
+      }
+    },
+    {
+      "name": "time 3600",
+      "seconds": 3600,
+      "expected": {
+        "text": "1:00:00",
+        "behind_live": "1:00:00 behind live",
+        "spoken": "1 hour"
+      }
+    },
+    {
+      "name": "time 3725.9",
+      "seconds": 3725.9,
+      "expected": {
+        "text": "1:02:05",
+        "behind_live": "1:02:05 behind live",
+        "spoken": "1 hour 2 minutes 5 seconds"
+      }
+    },
+    {
+      "name": "time -Infinity",
+      "seconds": "-Infinity",
+      "expected": {
+        "text": "0:00",
+        "behind_live": "0:00 behind live",
+        "spoken": "0 seconds"
+      }
+    },
+    {
+      "name": "time 1",
+      "seconds": 1,
+      "expected": {
+        "text": "0:01",
+        "behind_live": "0:01 behind live",
+        "spoken": "1 second"
+      }
+    },
+    {
+      "name": "time 3725",
+      "seconds": 3725,
+      "expected": {
+        "text": "1:02:05",
+        "behind_live": "1:02:05 behind live",
+        "spoken": "1 hour 2 minutes 5 seconds"
+      }
+    },
+    {
+      "name": "time 120",
+      "seconds": 120,
+      "expected": {
+        "text": "2:00",
+        "behind_live": "2:00 behind live",
+        "spoken": "2 minutes"
+      }
+    },
+    {
+      "name": "time -1",
+      "seconds": -1,
+      "expected": {
+        "text": "0:00",
+        "behind_live": "0:00 behind live",
+        "spoken": "0 seconds"
+      }
+    },
+    {
+      "name": "time NaN",
+      "seconds": "NaN",
+      "expected": {
+        "text": "0:00",
+        "behind_live": "0:00 behind live",
+        "spoken": "0 seconds"
+      }
+    },
+    {
+      "name": "time Infinity",
+      "seconds": "Infinity",
+      "expected": {
+        "text": "0:00",
+        "behind_live": "0:00 behind live",
+        "spoken": "0 seconds"
+      }
+    },
+    {
+      "name": "time 7200",
+      "seconds": 7200,
+      "expected": {
+        "text": "2:00:00",
+        "behind_live": "2:00:00 behind live",
+        "spoken": "2 hours"
+      }
+    },
+    {
+      "name": "time 1e+30",
+      "seconds": 1e+30,
+      "expected": {
+        "text": "2500000000000000:00:00",
+        "behind_live": "2500000000000000:00:00 behind live",
+        "spoken": "2500000000000000 hours"
+      }
+    }
+  ]
+}
