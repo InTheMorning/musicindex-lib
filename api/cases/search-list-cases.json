@@ -632,9 +632,9 @@
       ]
     },
     {
-      "name": "the list reads a maximum of 10 pages of one request",
+      "name": "LoadMore reads past ten pages of one scope to the last page",
       "owner": "musicindex ADR 0125",
-      "source": "MusicIndexClient.all of Rainbrook ad915ba: a maximum of 10 pages",
+      "source": "musicindex-lib api task 020",
       "steps": [
         {
           "event": {
@@ -1527,7 +1527,200 @@
                 "feed::f10"
               ],
               "has_more": true,
-              "can_load_more": false
+              "can_load_more": true
+            }
+          },
+          "all": {
+            "releases": [
+              "feed::f1",
+              "feed::f2",
+              "feed::f3",
+              "feed::f4",
+              "feed::f5"
+            ]
+          }
+        },
+        {
+          "event": {
+            "type": "load_more",
+            "scope": "releases"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 13,
+              "url": "https://node.example/v1/search?type=feed&q=rain&cursor=c11"
+            }
+          ],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f1",
+                "feed::f2",
+                "feed::f3",
+                "feed::f4",
+                "feed::f5",
+                "feed::f6",
+                "feed::f7",
+                "feed::f8",
+                "feed::f9",
+                "feed::f10"
+              ],
+              "state": "loading",
+              "has_more": true
+            }
+          },
+          "all": {
+            "releases": [
+              "feed::f1",
+              "feed::f2",
+              "feed::f3",
+              "feed::f4",
+              "feed::f5"
+            ]
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 13,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [
+                {
+                  "entity_type": "feed",
+                  "entity_id": "f11",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "Release 11"
+                }
+              ],
+              "pagination": {
+                "has_more": true,
+                "cursor": "c12"
+              },
+              "meta": {
+                "api_version": "v1",
+                "node_pubkey": "node-pubkey"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f1",
+                "feed::f2",
+                "feed::f3",
+                "feed::f4",
+                "feed::f5",
+                "feed::f6",
+                "feed::f7",
+                "feed::f8",
+                "feed::f9",
+                "feed::f10",
+                "feed::f11"
+              ],
+              "has_more": true,
+              "can_load_more": true
+            }
+          },
+          "all": {
+            "releases": [
+              "feed::f1",
+              "feed::f2",
+              "feed::f3",
+              "feed::f4",
+              "feed::f5"
+            ]
+          }
+        },
+        {
+          "event": {
+            "type": "load_more",
+            "scope": "releases"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 14,
+              "url": "https://node.example/v1/search?type=feed&q=rain&cursor=c12"
+            }
+          ],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f1",
+                "feed::f2",
+                "feed::f3",
+                "feed::f4",
+                "feed::f5",
+                "feed::f6",
+                "feed::f7",
+                "feed::f8",
+                "feed::f9",
+                "feed::f10",
+                "feed::f11"
+              ],
+              "state": "loading",
+              "has_more": true
+            }
+          },
+          "all": {
+            "releases": [
+              "feed::f1",
+              "feed::f2",
+              "feed::f3",
+              "feed::f4",
+              "feed::f5"
+            ]
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 14,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [
+                {
+                  "entity_type": "feed",
+                  "entity_id": "f12",
+                  "quality_score": 0,
+                  "rank": 1.0,
+                  "title": "Release 12"
+                }
+              ],
+              "pagination": {
+                "has_more": false
+              },
+              "meta": {
+                "api_version": "v1",
+                "node_pubkey": "node-pubkey"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "releases": {
+              "rows": [
+                "feed::f1",
+                "feed::f2",
+                "feed::f3",
+                "feed::f4",
+                "feed::f5",
+                "feed::f6",
+                "feed::f7",
+                "feed::f8",
+                "feed::f9",
+                "feed::f10",
+                "feed::f11",
+                "feed::f12"
+              ]
             }
           },
           "all": {
@@ -1558,9 +1751,10 @@
                 "feed::f7",
                 "feed::f8",
                 "feed::f9",
-                "feed::f10"
-              ],
-              "has_more": true
+                "feed::f10",
+                "feed::f11",
+                "feed::f12"
+              ]
             }
           },
           "all": {

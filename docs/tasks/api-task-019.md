@@ -38,17 +38,7 @@ crate continues with no action by the person.
 
 ## The Search Scopes
 
-This is a result only. This task does not change the search scopes.
-
-- The search scopes have the same stop. `SearchList` sends a next page only for `SearchListEvent::LoadMore`, and
-  `PagedRequest::new` gives its requests the limit of 10 pages.
-- After page 10, `has_more` stays true and `can_load_more` is false. The list shows no error.
-- The search request has no `limit` parameter. The stophammer default is 20 rows for each page (`src/query.rs`).
-  Thus one request stops after a maximum of 200 rows.
-- **Artists** and **Labels** use one publisher request, so they share its 10 pages. Each scope can show
-  fewer rows than the 200 rows.
-- The case "the list reads a maximum of 10 pages of one request" in `api/cases/search-list-cases.json` requires the stop.
-- A correction uses `with_page_limit(None)` in `EntityList::new` and changes that case. The orchestrator decides.
+This task does not change the search scopes. They had the same stop, and [api task 020](api-task-020.md) removes it.
 
 ## Acceptance Criteria
 
@@ -57,8 +47,7 @@ Mechanical:
 1. The recent feeds case "LoadMore reads past ten pages to the last page" reads 12 pages. The rows of pages 11 and 12
    are in the view. After page 12, `LoadMore` gives no effect.
 2. The Library case "The public playlist read stops at ten pages" gives no request after page 10.
-3. The search list case for 10 pages passes with no change.
-4. The gate of `project-baseline` passes in `api/` and `ffi/`. `ffi/tests/swift/run.sh` and
+3. The gate of `project-baseline` passes in `api/` and `ffi/`. `ffi/tests/swift/run.sh` and
    `ffi/tests/kotlin/run.sh` pass.
 
 Visual: none in this repository. The app sessions examine the list of releases past 200 rows.

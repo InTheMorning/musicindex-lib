@@ -5,9 +5,9 @@
 //! Rainbrook `ad915ba`.
 
 /// The maximum count of pages of a read that the crate continues with no action
-/// by the person. `MusicIndexClient.all` reads a maximum of 10 pages. The recent
-/// feeds list of an app has no limit, because the person scrolls it. The search
-/// scopes have the limit.
+/// by the person. `MusicIndexClient.all` reads a maximum of 10 pages. The search
+/// scopes and the recent feeds list of an app have no limit, because the person
+/// scrolls them.
 pub const PAGE_LIMIT: u32 = 10;
 
 /// The pause after a `429` with no `Retry-After` value that the crate can read.

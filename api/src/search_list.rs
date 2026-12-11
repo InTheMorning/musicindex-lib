@@ -331,7 +331,8 @@ impl EntityList {
         Self {
             filter,
             entity,
-            page: PagedRequest::new(request.is_some()),
+            // Only `LoadMore` of the app gets a next page, so no limit applies.
+            page: PagedRequest::new(request.is_some()).with_page_limit(None),
             request,
             rows: Vec::new(),
             roles: Vec::new(),

@@ -92,7 +92,7 @@ timers and shows the view.
 - The path of each request replaces the path, the query and the fragment of the base URL. The Swift client does
   the same with `URLComponents`.
 - An "Open" in a 429 pause gives the wake time again, because the app can stop its timer when the screen closes.
-- The page limit is 10 pages for each request, as `MusicIndexClient.all` (line 534). The view gives `has_more` (the
+- No page limit applies to a scope ([api task 020](api-task-020.md)). The view gives `has_more` (the
   node has more rows) and `can_load_more` (the crate sends a request for "load more").
 - The sort of the rows and the scope "All" are in [api task 002](api-task-002.md).
 
@@ -116,7 +116,7 @@ Mechanical:
    - a response after closed, and a pause and a resume
    - two equal opens, a body that is not valid and a network failure.
 
-   It also has the page limit and a case that expects the same row IDs after a new page (ADR 0125 §How This
+   It also has a read past 10 pages and a case that expects the same row IDs after a new page (ADR 0125 §How This
    Decision Is Checked).
 2. `cargo test -p musicindex-api` passes each case.
 3. `ffi/tests/swift/run.sh` and `ffi/tests/kotlin/run.sh` pass on the case file (ADR 0117 R-CORE-5 item 2).
