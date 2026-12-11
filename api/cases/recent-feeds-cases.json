@@ -405,9 +405,9 @@
       ]
     },
     {
-      "name": "Ten page limit",
+      "name": "LoadMore reads past ten pages to the last page",
       "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
-      "source": "Rainbrook a20ed59",
+      "source": "musicindex-lib api task 019",
       "steps": [
         {
           "event": {
@@ -867,6 +867,165 @@
             "rows": [],
             "state": "idle",
             "has_more": true,
+            "can_load_more": true
+          }
+        },
+        {
+          "event": {
+            "type": "load_more"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 11,
+              "url": "https://node.example/v1/feeds/recent?cursor=10"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": true,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 11,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [
+                {
+                  "feed_guid": "page-11",
+                  "title": "Page 11",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/a",
+                  "updated_at": 0
+                }
+              ],
+              "pagination": {
+                "has_more": true,
+                "cursor": "11",
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "rows": [
+              {
+                "id": "page-11",
+                "feed_guid": "page-11",
+                "title": "Page 11",
+                "image_url": null,
+                "release_date": null,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true,
+                "confirmed_publisher": null,
+                "unconfirmed_publisher": null
+              }
+            ],
+            "state": "idle",
+            "has_more": true,
+            "can_load_more": true
+          }
+        },
+        {
+          "event": {
+            "type": "load_more"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 12,
+              "url": "https://node.example/v1/feeds/recent?cursor=11"
+            }
+          ],
+          "view": {
+            "rows": [
+              {
+                "id": "page-11",
+                "feed_guid": "page-11",
+                "title": "Page 11",
+                "image_url": null,
+                "release_date": null,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true,
+                "confirmed_publisher": null,
+                "unconfirmed_publisher": null
+              }
+            ],
+            "state": "loading",
+            "has_more": true,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 12,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [
+                {
+                  "feed_guid": "page-12",
+                  "title": "Page 12",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/a",
+                  "updated_at": 0
+                }
+              ],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "rows": [
+              {
+                "id": "page-11",
+                "feed_guid": "page-11",
+                "title": "Page 11",
+                "image_url": null,
+                "release_date": null,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true,
+                "confirmed_publisher": null,
+                "unconfirmed_publisher": null
+              },
+              {
+                "id": "page-12",
+                "feed_guid": "page-12",
+                "title": "Page 12",
+                "image_url": null,
+                "release_date": null,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true,
+                "confirmed_publisher": null,
+                "unconfirmed_publisher": null
+              }
+            ],
+            "state": "idle",
+            "has_more": false,
             "can_load_more": false
           }
         },
@@ -876,9 +1035,32 @@
           },
           "effects": [],
           "view": {
-            "rows": [],
+            "rows": [
+              {
+                "id": "page-11",
+                "feed_guid": "page-11",
+                "title": "Page 11",
+                "image_url": null,
+                "release_date": null,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true,
+                "confirmed_publisher": null,
+                "unconfirmed_publisher": null
+              },
+              {
+                "id": "page-12",
+                "feed_guid": "page-12",
+                "title": "Page 12",
+                "image_url": null,
+                "release_date": null,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true,
+                "confirmed_publisher": null,
+                "unconfirmed_publisher": null
+              }
+            ],
             "state": "idle",
-            "has_more": true,
+            "has_more": false,
             "can_load_more": false
           }
         }

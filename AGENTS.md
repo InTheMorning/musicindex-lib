@@ -389,7 +389,8 @@ or it starts a timer. `SearchList::view` gives the four scopes and their rows, t
 
 The crate holds the route, the paging, the 429 pause, the join of equal requests and the list state. It has no
 network call, no clock and no timer (musicindex ADR 0121 R-IO-1). The case file is
-`api/cases/search-list-cases.json`. The choices of the crate are in
+`api/cases/search-list-cases.json`. A list reads a maximum of 10 pages of one request. `RecentFeedsList` has no
+limit, because the person scrolls it ([api task 019](docs/tasks/api-task-019.md)). The choices of the crate are in
 [api task 001](docs/tasks/api-task-001.md) and [api task 002](docs/tasks/api-task-002.md). No app uses the crate at this time.
 
 `FeedPage` holds one release page or one public playlist page (musicindex ADR 0125 R-VIEW-4). It reads

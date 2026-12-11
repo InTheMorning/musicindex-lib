@@ -4,8 +4,10 @@
 //! The source is `MusicIndexClient` of `Rainbrook/Core/MusicIndexAPI.swift` at
 //! Rainbrook `ad915ba`.
 
-/// The maximum count of pages of one request. `MusicIndexClient.all` reads a
-/// maximum of 10 pages.
+/// The maximum count of pages of a read that the crate continues with no action
+/// by the person. `MusicIndexClient.all` reads a maximum of 10 pages. The recent
+/// feeds list of an app has no limit, because the person scrolls it. The search
+/// scopes have the limit.
 pub const PAGE_LIMIT: u32 = 10;
 
 /// The pause after a `429` with no `Retry-After` value that the crate can read.

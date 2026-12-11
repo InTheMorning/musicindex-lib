@@ -93,7 +93,7 @@ impl Remote {
             public_start: None,
             curator_filter: FilterState::Off,
             curators: None,
-            recent: RecentFeedsList::new(base),
+            recent: RecentFeedsList::automatic(base),
             public_active: false,
             now_ms: 0,
             unix_secs: 0,

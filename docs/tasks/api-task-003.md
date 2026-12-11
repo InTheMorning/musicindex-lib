@@ -54,7 +54,7 @@ Move these parts out of `search_list.rs`. Change `SearchList` to use them. Do no
 - `Load` with its four values `Idle`, `Sending`, `Waiting` and `Failed`.
 - A struct `PagedRequest` with `load`, `pages`, `has_more` and `next_cursor`. It gives `can_load_more`, the change for
   "load more", the change that sends a failed request again, the change after a page, and `has_next_page`
-  (`has_more`, a cursor and fewer than `PAGE_LIMIT` pages).
+  (`has_more`, a cursor and fewer pages than the limit). The default limit is `PAGE_LIMIT`.
 - A struct `Requests` with the request counter, `paused_until` and `app_paused`. It gives these functions:
   - Send a waiting `PagedRequest`, when no pause applies. It gives the effect `Send` with a new request ID.
   - Apply a response to a `PagedRequest`. A `200` with a body that parses gives the page to the caller. A `429`
@@ -112,7 +112,8 @@ The form is the form of `SearchList`: `new(base_url)`, `update(event) -> Vec<Lis
   parameters that have a value.
 - An `artist_key` that starts with `private:` sends no request. The view is then idle and empty. Reason: ADR 0124
   R-PRIVATE-3 item 4, and `MusicIndexRoute.holdsPrivateKey` of Rainbrook.
-- `LoadMore` gives the next page, to `PAGE_LIMIT` pages, as a scope of the search list does.
+- `LoadMore` gives the next page, until the node has no more pages. `PAGE_LIMIT` does not apply
+  ([api task 019](api-task-019.md)).
 - A `400` fails with `UNAVAILABLE_TEXT`.
 - `RecentFeedRow` has these fields:
   - `id`: the `feed_guid`. The list keeps the first row of each `feed_guid`.
@@ -149,7 +150,7 @@ Use the form of `api/cases/search-list-cases.json`: `owner`, `source`, `base_url
 - `node-options-cases.json`: each capability name alone, `link_facts`, a body with all names, a body with no name,
   a status that is not `200`, a body that does not parse, and the status `0`. Also the URL.
 - `recent-feeds-cases.json`: the URL with each parameter set, one page, a second page with the same row IDs, a
-  repeated `feed_guid`, the page limit, a `429` pause, a failure and its retry, `Closed`, `AppPaused` and
+  repeated `feed_guid`, a read past 10 pages, a `429` pause, a failure and its retry, `Closed`, `AppPaused` and
   `AppResumed`, a late response after a new query, a private artist key, and the credit line with its fallback.
 - `artist-names-cases.json`: a prefix with accents and capitals and its `from` value, the filter by `sort_key`, the
   limit of 8 rows, a repeated ID, a failure and its retry, a `429` pause, a late response after a new prefix, and a

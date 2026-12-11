@@ -19,6 +19,7 @@ use crate::{FilterState, ListFilter};
 use musicindex_search::saved_filter::ListRoute;
 
 use crate::generated::{ConfirmedPublisher, RecentFeedsPage, UnconfirmedPublisher};
+use crate::paging::PAGE_LIMIT;
 use crate::request::{PagedRequest, Requests, Response};
 use crate::url::url;
 use crate::{ListEffect, ListState, UNAVAILABLE_TEXT};
@@ -99,7 +100,8 @@ pub enum RecentFeedsEvent {
     Filter { filter: Option<ListFilter> },
     /// Opens the list, or retries a failed request with the same parameters.
     Open { query: RecentFeedsQuery },
-    /// Requests the next page, or retries a failed request.
+    /// Requests the next page, or retries a failed request. The list has no page
+    /// limit, because the person scrolls it.
     LoadMore,
     /// The HTTP response of an open request.
     Response {
@@ -147,6 +149,11 @@ pub(crate) struct RecentFeedsQueryState {
     ids: HashSet<String>,
 }
 impl RecentFeedsQueryState {
+    /// Sets the maximum count of pages of the query.
+    fn with_page_limit(mut self, page_limit: Option<u32>) -> Self {
+        self.page = self.page.with_page_limit(page_limit);
+        self
+    }
     pub(crate) fn with_filter(query: RecentFeedsQuery, saved: Option<&ListFilter>) -> Self {
         let (filter, filter_params) =
             optional_params(saved, ListRoute::FeedsRecent, query.medium.as_deref());
@@ -242,6 +249,8 @@ impl RecentFeedsQueryState {
 pub struct RecentFeedsList {
     filter: Option<ListFilter>,
     base_url: String,
+    /// The maximum count of pages, or `None` for a list that the person scrolls.
+    page_limit: Option<u32>,
     open: Option<RecentFeedsQueryState>,
     requests: Requests,
 }
@@ -250,12 +259,21 @@ impl RecentFeedsList {
         &mut self.requests
     }
 
+    /// Makes a list that a model of the crate continues with no action by the person
+    pub(crate) fn automatic(base_url: &str) -> Self {
+        Self {
+            page_limit: Some(PAGE_LIMIT),
+            ..Self::new(base_url)
+        }
+    }
+
     /// Makes a list with no open query
     #[must_use]
     pub fn new(base_url: &str) -> Self {
         Self {
             filter: None,
             base_url: base_url.to_owned(),
+            page_limit: None,
             open: None,
             requests: Requests::default(),
         }
@@ -268,10 +286,10 @@ impl RecentFeedsList {
             RecentFeedsEvent::Filter { filter } => {
                 self.filter = filter;
                 if let Some(open) = self.open.take() {
-                    self.open = Some(RecentFeedsQueryState::with_filter(
-                        open.query,
-                        self.filter.as_ref(),
-                    ));
+                    self.open = Some(
+                        RecentFeedsQueryState::with_filter(open.query, self.filter.as_ref())
+                            .with_page_limit(self.page_limit),
+                    );
                 }
                 self.requests.wake(self.waiting(), &mut effects);
             }
@@ -279,10 +297,10 @@ impl RecentFeedsList {
                 if let Some(open) = self.open.as_mut().filter(|open| open.query == query) {
                     open.page.retry();
                 } else {
-                    self.open = Some(RecentFeedsQueryState::with_filter(
-                        query,
-                        self.filter.as_ref(),
-                    ));
+                    self.open = Some(
+                        RecentFeedsQueryState::with_filter(query, self.filter.as_ref())
+                            .with_page_limit(self.page_limit),
+                    );
                 }
                 self.requests.wake(self.waiting(), &mut effects);
             }

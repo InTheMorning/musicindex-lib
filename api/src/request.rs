@@ -86,6 +86,8 @@ page!(
 pub(crate) struct PagedRequest {
     load: Load,
     pages: u32,
+    /// The maximum count of pages, or `None` for a list that the person scrolls.
+    page_limit: Option<u32>,
     pub(crate) has_more: bool,
     next_cursor: Option<String>,
 }
@@ -98,9 +100,15 @@ impl PagedRequest {
                 Load::Idle
             },
             pages: 0,
+            page_limit: Some(PAGE_LIMIT),
             has_more: false,
             next_cursor: None,
         }
+    }
+    /// Sets the maximum count of pages. `None` reads to the last page of the node.
+    pub(crate) fn with_page_limit(mut self, page_limit: Option<u32>) -> Self {
+        self.page_limit = page_limit;
+        self
     }
     pub(crate) fn idle(&self) -> bool {
         matches!(self.load, Load::Idle)
@@ -112,7 +120,9 @@ impl PagedRequest {
         matches!(self.load, Load::Sending { request, .. } if request == id)
     }
     pub(crate) fn has_next_page(&self) -> bool {
-        self.has_more && self.next_cursor.is_some() && self.pages < PAGE_LIMIT
+        self.has_more
+            && self.next_cursor.is_some()
+            && self.page_limit.is_none_or(|limit| self.pages < limit)
     }
     pub(crate) fn can_load_more(&self) -> bool {
         match self.load {

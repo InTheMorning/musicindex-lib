@@ -9301,6 +9301,841 @@
       ]
     },
     {
+      "name": "The public playlist read stops at ten pages",
+      "steps": [
+        {
+          "event": {
+            "type": "node_options",
+            "body": {
+              "capabilities": [
+                "playlist_links"
+              ],
+              "include_params": {
+                "feed_list": [
+                  "link_facts"
+                ]
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "releases": [],
+            "singleTracks": [],
+            "follows": [],
+            "allTracks": [],
+            "lists": {
+              "sorts": [
+                "AToZ",
+                "Newest",
+                "Newest",
+                "Newest"
+              ],
+              "releases": [],
+              "tracks": [],
+              "artists": [],
+              "public_rows": [],
+              "sections": [
+                [],
+                [],
+                []
+              ],
+              "missing": [],
+              "search": [],
+              "search_missing": [],
+              "needs_facts": false,
+              "missing_feed_guids": []
+            },
+            "has_artist_facts": false,
+            "artist_facts_read_at": null,
+            "artist_facts_state": {
+              "type": "idle"
+            },
+            "has_public_data": false,
+            "curator_filter": {
+              "type": "off"
+            },
+            "public_filter": {
+              "type": "off"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "read_public_data",
+            "now_ms": 0,
+            "unix_secs": 0
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/playlist-publishers?limit=200"
+            }
+          ],
+          "view": {
+            "releases": [],
+            "singleTracks": [],
+            "follows": [],
+            "allTracks": [],
+            "lists": {
+              "sorts": [
+                "AToZ",
+                "Newest",
+                "Newest",
+                "Newest"
+              ],
+              "releases": [],
+              "tracks": [],
+              "artists": [],
+              "public_rows": [],
+              "sections": [
+                [],
+                [],
+                []
+              ],
+              "missing": [],
+              "search": [],
+              "search_missing": [],
+              "needs_facts": false,
+              "missing_feed_guids": []
+            },
+            "has_artist_facts": false,
+            "artist_facts_read_at": null,
+            "artist_facts_state": {
+              "type": "idle"
+            },
+            "has_public_data": false,
+            "curator_filter": {
+              "type": "off"
+            },
+            "public_filter": {
+              "type": "off"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "v1",
+                "node_pubkey": "test"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/feeds/recent?medium=musicL&limit=200"
+            }
+          ],
+          "view": {
+            "releases": [],
+            "singleTracks": [],
+            "follows": [],
+            "allTracks": [],
+            "lists": {
+              "sorts": [
+                "AToZ",
+                "Newest",
+                "Newest",
+                "Newest"
+              ],
+              "releases": [],
+              "tracks": [],
+              "artists": [],
+              "public_rows": [],
+              "sections": [
+                [],
+                [],
+                []
+              ],
+              "missing": [],
+              "search": [],
+              "search_missing": [],
+              "needs_facts": false,
+              "missing_feed_guids": []
+            },
+            "has_artist_facts": false,
+            "artist_facts_read_at": null,
+            "artist_facts_state": {
+              "type": "idle"
+            },
+            "has_public_data": false,
+            "curator_filter": {
+              "type": "off"
+            },
+            "public_filter": {
+              "type": "off"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": true,
+                "cursor": "p2"
+              },
+              "meta": {
+                "api_version": "v1",
+                "node_pubkey": "test"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/feeds/recent?medium=musicL&limit=200&cursor=p2"
+            }
+          ],
+          "view": {
+            "releases": [],
+            "singleTracks": [],
+            "follows": [],
+            "allTracks": [],
+            "lists": {
+              "sorts": [
+                "AToZ",
+                "Newest",
+                "Newest",
+                "Newest"
+              ],
+              "releases": [],
+              "tracks": [],
+              "artists": [],
+              "public_rows": [],
+              "sections": [
+                [],
+                [],
+                []
+              ],
+              "missing": [],
+              "search": [],
+              "search_missing": [],
+              "needs_facts": false,
+              "missing_feed_guids": []
+            },
+            "has_artist_facts": false,
+            "artist_facts_read_at": null,
+            "artist_facts_state": {
+              "type": "idle"
+            },
+            "has_public_data": false,
+            "curator_filter": {
+              "type": "off"
+            },
+            "public_filter": {
+              "type": "off"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": true,
+                "cursor": "p3"
+              },
+              "meta": {
+                "api_version": "v1",
+                "node_pubkey": "test"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 4,
+              "url": "https://node.example/v1/feeds/recent?medium=musicL&limit=200&cursor=p3"
+            }
+          ],
+          "view": {
+            "releases": [],
+            "singleTracks": [],
+            "follows": [],
+            "allTracks": [],
+            "lists": {
+              "sorts": [
+                "AToZ",
+                "Newest",
+                "Newest",
+                "Newest"
+              ],
+              "releases": [],
+              "tracks": [],
+              "artists": [],
+              "public_rows": [],
+              "sections": [
+                [],
+                [],
+                []
+              ],
+              "missing": [],
+              "search": [],
+              "search_missing": [],
+              "needs_facts": false,
+              "missing_feed_guids": []
+            },
+            "has_artist_facts": false,
+            "artist_facts_read_at": null,
+            "artist_facts_state": {
+              "type": "idle"
+            },
+            "has_public_data": false,
+            "curator_filter": {
+              "type": "off"
+            },
+            "public_filter": {
+              "type": "off"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 4,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": true,
+                "cursor": "p4"
+              },
+              "meta": {
+                "api_version": "v1",
+                "node_pubkey": "test"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 5,
+              "url": "https://node.example/v1/feeds/recent?medium=musicL&limit=200&cursor=p4"
+            }
+          ],
+          "view": {
+            "releases": [],
+            "singleTracks": [],
+            "follows": [],
+            "allTracks": [],
+            "lists": {
+              "sorts": [
+                "AToZ",
+                "Newest",
+                "Newest",
+                "Newest"
+              ],
+              "releases": [],
+              "tracks": [],
+              "artists": [],
+              "public_rows": [],
+              "sections": [
+                [],
+                [],
+                []
+              ],
+              "missing": [],
+              "search": [],
+              "search_missing": [],
+              "needs_facts": false,
+              "missing_feed_guids": []
+            },
+            "has_artist_facts": false,
+            "artist_facts_read_at": null,
+            "artist_facts_state": {
+              "type": "idle"
+            },
+            "has_public_data": false,
+            "curator_filter": {
+              "type": "off"
+            },
+            "public_filter": {
+              "type": "off"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 5,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": true,
+                "cursor": "p5"
+              },
+              "meta": {
+                "api_version": "v1",
+                "node_pubkey": "test"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 6,
+              "url": "https://node.example/v1/feeds/recent?medium=musicL&limit=200&cursor=p5"
+            }
+          ],
+          "view": {
+            "releases": [],
+            "singleTracks": [],
+            "follows": [],
+            "allTracks": [],
+            "lists": {
+              "sorts": [
+                "AToZ",
+                "Newest",
+                "Newest",
+                "Newest"
+              ],
+              "releases": [],
+              "tracks": [],
+              "artists": [],
+              "public_rows": [],
+              "sections": [
+                [],
+                [],
+                []
+              ],
+              "missing": [],
+              "search": [],
+              "search_missing": [],
+              "needs_facts": false,
+              "missing_feed_guids": []
+            },
+            "has_artist_facts": false,
+            "artist_facts_read_at": null,
+            "artist_facts_state": {
+              "type": "idle"
+            },
+            "has_public_data": false,
+            "curator_filter": {
+              "type": "off"
+            },
+            "public_filter": {
+              "type": "off"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 6,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": true,
+                "cursor": "p6"
+              },
+              "meta": {
+                "api_version": "v1",
+                "node_pubkey": "test"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 7,
+              "url": "https://node.example/v1/feeds/recent?medium=musicL&limit=200&cursor=p6"
+            }
+          ],
+          "view": {
+            "releases": [],
+            "singleTracks": [],
+            "follows": [],
+            "allTracks": [],
+            "lists": {
+              "sorts": [
+                "AToZ",
+                "Newest",
+                "Newest",
+                "Newest"
+              ],
+              "releases": [],
+              "tracks": [],
+              "artists": [],
+              "public_rows": [],
+              "sections": [
+                [],
+                [],
+                []
+              ],
+              "missing": [],
+              "search": [],
+              "search_missing": [],
+              "needs_facts": false,
+              "missing_feed_guids": []
+            },
+            "has_artist_facts": false,
+            "artist_facts_read_at": null,
+            "artist_facts_state": {
+              "type": "idle"
+            },
+            "has_public_data": false,
+            "curator_filter": {
+              "type": "off"
+            },
+            "public_filter": {
+              "type": "off"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 7,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": true,
+                "cursor": "p7"
+              },
+              "meta": {
+                "api_version": "v1",
+                "node_pubkey": "test"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 8,
+              "url": "https://node.example/v1/feeds/recent?medium=musicL&limit=200&cursor=p7"
+            }
+          ],
+          "view": {
+            "releases": [],
+            "singleTracks": [],
+            "follows": [],
+            "allTracks": [],
+            "lists": {
+              "sorts": [
+                "AToZ",
+                "Newest",
+                "Newest",
+                "Newest"
+              ],
+              "releases": [],
+              "tracks": [],
+              "artists": [],
+              "public_rows": [],
+              "sections": [
+                [],
+                [],
+                []
+              ],
+              "missing": [],
+              "search": [],
+              "search_missing": [],
+              "needs_facts": false,
+              "missing_feed_guids": []
+            },
+            "has_artist_facts": false,
+            "artist_facts_read_at": null,
+            "artist_facts_state": {
+              "type": "idle"
+            },
+            "has_public_data": false,
+            "curator_filter": {
+              "type": "off"
+            },
+            "public_filter": {
+              "type": "off"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 8,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": true,
+                "cursor": "p8"
+              },
+              "meta": {
+                "api_version": "v1",
+                "node_pubkey": "test"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 9,
+              "url": "https://node.example/v1/feeds/recent?medium=musicL&limit=200&cursor=p8"
+            }
+          ],
+          "view": {
+            "releases": [],
+            "singleTracks": [],
+            "follows": [],
+            "allTracks": [],
+            "lists": {
+              "sorts": [
+                "AToZ",
+                "Newest",
+                "Newest",
+                "Newest"
+              ],
+              "releases": [],
+              "tracks": [],
+              "artists": [],
+              "public_rows": [],
+              "sections": [
+                [],
+                [],
+                []
+              ],
+              "missing": [],
+              "search": [],
+              "search_missing": [],
+              "needs_facts": false,
+              "missing_feed_guids": []
+            },
+            "has_artist_facts": false,
+            "artist_facts_read_at": null,
+            "artist_facts_state": {
+              "type": "idle"
+            },
+            "has_public_data": false,
+            "curator_filter": {
+              "type": "off"
+            },
+            "public_filter": {
+              "type": "off"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 9,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": true,
+                "cursor": "p9"
+              },
+              "meta": {
+                "api_version": "v1",
+                "node_pubkey": "test"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 10,
+              "url": "https://node.example/v1/feeds/recent?medium=musicL&limit=200&cursor=p9"
+            }
+          ],
+          "view": {
+            "releases": [],
+            "singleTracks": [],
+            "follows": [],
+            "allTracks": [],
+            "lists": {
+              "sorts": [
+                "AToZ",
+                "Newest",
+                "Newest",
+                "Newest"
+              ],
+              "releases": [],
+              "tracks": [],
+              "artists": [],
+              "public_rows": [],
+              "sections": [
+                [],
+                [],
+                []
+              ],
+              "missing": [],
+              "search": [],
+              "search_missing": [],
+              "needs_facts": false,
+              "missing_feed_guids": []
+            },
+            "has_artist_facts": false,
+            "artist_facts_read_at": null,
+            "artist_facts_state": {
+              "type": "idle"
+            },
+            "has_public_data": false,
+            "curator_filter": {
+              "type": "off"
+            },
+            "public_filter": {
+              "type": "off"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 10,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": true,
+                "cursor": "p10"
+              },
+              "meta": {
+                "api_version": "v1",
+                "node_pubkey": "test"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 11,
+              "url": "https://node.example/v1/feeds/recent?medium=musicL&limit=200&cursor=p10"
+            }
+          ],
+          "view": {
+            "releases": [],
+            "singleTracks": [],
+            "follows": [],
+            "allTracks": [],
+            "lists": {
+              "sorts": [
+                "AToZ",
+                "Newest",
+                "Newest",
+                "Newest"
+              ],
+              "releases": [],
+              "tracks": [],
+              "artists": [],
+              "public_rows": [],
+              "sections": [
+                [],
+                [],
+                []
+              ],
+              "missing": [],
+              "search": [],
+              "search_missing": [],
+              "needs_facts": false,
+              "missing_feed_guids": []
+            },
+            "has_artist_facts": false,
+            "artist_facts_read_at": null,
+            "artist_facts_state": {
+              "type": "idle"
+            },
+            "has_public_data": false,
+            "curator_filter": {
+              "type": "off"
+            },
+            "public_filter": {
+              "type": "off"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 11,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": true,
+                "cursor": "p11"
+              },
+              "meta": {
+                "api_version": "v1",
+                "node_pubkey": "test"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "releases": [],
+            "singleTracks": [],
+            "follows": [],
+            "allTracks": [],
+            "lists": {
+              "sorts": [
+                "AToZ",
+                "Newest",
+                "Newest",
+                "Newest"
+              ],
+              "releases": [],
+              "tracks": [],
+              "artists": [],
+              "public_rows": [],
+              "sections": [
+                [],
+                [],
+                []
+              ],
+              "missing": [],
+              "search": [],
+              "search_missing": [],
+              "needs_facts": false,
+              "missing_feed_guids": []
+            },
+            "has_artist_facts": false,
+            "artist_facts_read_at": null,
+            "artist_facts_state": {
+              "type": "idle"
+            },
+            "has_public_data": true,
+            "curator_filter": {
+              "type": "off"
+            },
+            "public_filter": {
+              "type": "off"
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "Malformed recent response",
       "steps": [
         {
