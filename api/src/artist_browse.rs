@@ -1,0 +1,627 @@
+//! The artist browse list (musicindex ADR 0138 R-ARTIST-3).
+//!
+//! The list gives the stated artists, the inferred artists and the artist names
+//! with no feed in one sequence. The sequence is the sequence of the node, from A
+//! to Z or with the newest release first. A row of `GET /v1/artist-names` with no
+//! [`ArtistGroup`] is not in the list.
+//!
+//! The rows are always one part of the full list with no gap. A letter jump keeps
+//! the rows when they hold the position of the letter. Else it reads the list
+//! again from the letter, and [`ArtistBrowseEvent::LoadEarlier`] gives the rows
+//! before the first row. A page with no visible row continues with no event from
+//! the app. Each time is in milliseconds on the app clock.
+//!
+//! # Examples
+//!
+//! ```
+//! use musicindex_api::{ArtistBrowseEvent, ArtistBrowseList, ListEffect};
+//!
+//! let mut list = ArtistBrowseList::new("https://node.example", false);
+//! let effects = list.update(ArtistBrowseEvent::Open);
+//! assert!(matches!(&effects[0], ListEffect::Send { url, .. }
+//!     if url.ends_with("/v1/artist-names?limit=200&include=link_facts")));
+//! ```
+use std::collections::HashSet;
+
+use musicindex_publisher::kind::{ArtistGroup, ArtistRowKind, PublisherRow, artist_group};
+use musicindex_publisher::row_text::{RowDot, artist_row_line, artist_row_type_word};
+use musicindex_search::name_order::{ORDER_KEY_OTHER_GROUP, heading_letter, order_key};
+use musicindex_search::saved_filter::ListRoute;
+
+use crate::artist_names::row_id;
+use crate::generated::{ArtistNameRow, ArtistNamesPage};
+use crate::list_filter::optional_params;
+use crate::request::{PagedRequest, Requests, Response};
+use crate::url::url;
+use crate::{FilterState, ListEffect, ListFilter, ListState, RowTarget, UNAVAILABLE_TEXT};
+
+/// The number of rows of one page, which is the maximum of the node.
+const PAGE_ROWS: u32 = 200;
+
+/// The sort of the artist browse list
+#[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
+pub enum ArtistBrowseSort {
+    /// The name from A to Z. Each row has a heading letter.
+    #[default]
+    AToZ,
+    /// The newest release first. A row has no heading letter.
+    Newest,
+}
+
+/// An event for the artist browse list
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum ArtistBrowseEvent {
+    /// Changes the saved filter and opens the first page again.
+    Filter { filter: Option<ListFilter> },
+    /// Opens the list, or sends each failed request again.
+    Open,
+    /// Changes the sort and opens the first page again. The sort stays after
+    /// `Closed`. A sort that [`ArtistBrowseView::sorts`] does not give has no effect.
+    Sort { sort: ArtistBrowseSort },
+    /// Goes to the first row of `letter`, else to the next row, else to the last
+    /// row. `letter` is `A` to `Z` or `#`. It has an effect only with
+    /// [`ArtistBrowseSort::AToZ`].
+    Jump { letter: String },
+    /// Requests the rows after the last row, or sends the failed request again.
+    LoadMore,
+    /// Requests the rows before the first row, or sends the failed request again.
+    LoadEarlier,
+    /// The HTTP response of an open request.
+    Response {
+        request: u64,
+        status: u16,
+        retry_after: Option<String>,
+        body: Vec<u8>,
+        now_ms: u64,
+    },
+    /// The request gave no HTTP response.
+    NetworkFailed { request: u64 },
+    /// The time of a wake effect came.
+    Clock { now_ms: u64 },
+    /// The screen closed.
+    Closed,
+    /// The app went to the background.
+    AppPaused,
+    /// The app came back from the background.
+    AppResumed { now_ms: u64 },
+}
+
+/// A row of the artist browse list
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct ArtistBrowseRow {
+    /// The stable ID, in the form `kind:key`.
+    pub id: String,
+    /// The artist name.
+    pub name: String,
+    /// The image URL of the publisher feed, or `None`.
+    pub image_url: Option<String>,
+    /// The entity color of the dot.
+    pub dot: RowDot,
+    /// `true` when the dot is a ring.
+    pub hollow: bool,
+    /// The second line: the type word and the number of releases.
+    pub subtitle: String,
+    /// The heading letter, `A` to `Z` or `#`. `None` is a row of
+    /// [`ArtistBrowseSort::Newest`].
+    pub heading: Option<String>,
+    /// The screen that the row opens.
+    pub target: RowTarget,
+}
+
+/// The result of the last letter jump
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct ArtistBrowseJump {
+    /// The number of the jump. Each jump event gives a new number, so the app
+    /// scrolls one time for each number.
+    pub number: u64,
+    /// The ID of the row that the app scrolls to the top.
+    pub row_id: String,
+}
+
+/// The view of the artist browse list
+#[derive(Clone, Debug, Eq, PartialEq)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "Each field answers one question of the screen for one end of the list."
+)]
+pub struct ArtistBrowseView {
+    /// The state of the saved filter.
+    pub filter: FilterState,
+    /// The sort of the rows.
+    pub sort: ArtistBrowseSort,
+    /// The sorts that the node can give. With one sort, the app shows no sort
+    /// menu.
+    pub sorts: Vec<ArtistBrowseSort>,
+    /// The rows in the sequence of the node.
+    pub rows: Vec<ArtistBrowseRow>,
+    /// The state of the request for the rows after the last row. With no rows, it
+    /// is the state of the request that can give the first one.
+    pub state: ListState,
+    /// The node has more rows after the last row.
+    pub has_more: bool,
+    /// [`ArtistBrowseEvent::LoadMore`] sends a request.
+    pub can_load_more: bool,
+    /// The state of the request for the rows before the first row.
+    pub earlier_state: ListState,
+    /// The node can have more rows before the first row.
+    pub has_earlier: bool,
+    /// [`ArtistBrowseEvent::LoadEarlier`] sends a request.
+    pub can_load_earlier: bool,
+    /// The last letter jump, or `None` while its row is not known.
+    pub jump: Option<ArtistBrowseJump>,
+}
+
+/// The place of a page in the list.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum Side {
+    Later,
+    Earlier,
+}
+
+/// The rows and the two requests of one open list.
+#[derive(Debug)]
+struct OpenBrowse {
+    filter: FilterState,
+    filter_params: Vec<(&'static str, String)>,
+    sort: ArtistBrowseSort,
+    /// The letter of the first request, or `None` for the start of the list.
+    start: Option<char>,
+    later: PagedRequest,
+    /// The request for the rows before `start`, or `None` before its first page.
+    earlier: Option<PagedRequest>,
+    rows: Vec<ArtistBrowseRow>,
+    /// The ID of each row that the node gave, also of a row that the list hides.
+    ids: HashSet<String>,
+    /// The number and the letter of the last jump.
+    jump: Option<(u64, char)>,
+}
+
+impl OpenBrowse {
+    fn new(sort: ArtistBrowseSort, start: Option<char>, saved: Option<&ListFilter>) -> Self {
+        let (filter, filter_params) = optional_params(saved, ListRoute::ArtistNames, None);
+        Self {
+            later: PagedRequest::new(!filter.blocks()).with_page_limit(None),
+            filter,
+            filter_params,
+            sort,
+            start,
+            earlier: None,
+            rows: Vec::new(),
+            ids: HashSet::new(),
+            jump: None,
+        }
+    }
+
+    /// `true` when the rows hold the position of `letter`, so that a jump needs no
+    /// request.
+    fn holds(&self, letter: char) -> bool {
+        let after_start = self.start.is_none_or(|start| start <= letter)
+            || self.earlier.as_ref().is_some_and(PagedRequest::ended)
+            || self.headings().next().is_some_and(|first| first < letter);
+        let before_end = self.later.ended()
+            || self
+                .headings()
+                .next_back()
+                .is_some_and(|last| last >= letter);
+        after_start && before_end
+    }
+
+    fn headings(&self) -> impl DoubleEndedIterator<Item = char> {
+        self.rows.iter().filter_map(ArtistBrowseRow::letter)
+    }
+
+    fn has_earlier(&self) -> bool {
+        self.start.is_some()
+            && !self.filter.blocks()
+            && !self.earlier.as_ref().is_some_and(PagedRequest::ended)
+    }
+
+    /// `true` when the list can read the rows before the first row. The first page
+    /// of the later rows comes first, so that a jump shows its letter first.
+    fn can_load_earlier(&self) -> bool {
+        self.has_earlier()
+            && (!self.rows.is_empty() || self.later.ended())
+            && self
+                .earlier
+                .as_ref()
+                .is_none_or(PagedRequest::can_load_more)
+    }
+
+    fn load_earlier(&mut self) {
+        if !self.can_load_earlier() {
+            return;
+        }
+        match &mut self.earlier {
+            Some(page) => page.load_more(),
+            None => self.earlier = Some(PagedRequest::new(true).with_page_limit(None)),
+        }
+    }
+
+    fn retry(&mut self) {
+        self.later.retry();
+        if let Some(page) = &mut self.earlier {
+            page.retry();
+        }
+    }
+
+    fn waiting(&self) -> bool {
+        self.later.waiting() || self.earlier.as_ref().is_some_and(PagedRequest::waiting)
+    }
+
+    fn side(&self, request: u64) -> Option<Side> {
+        if self.later.sending(request) {
+            Some(Side::Later)
+        } else if self
+            .earlier
+            .as_ref()
+            .is_some_and(|page| page.sending(request))
+        {
+            Some(Side::Earlier)
+        } else {
+            None
+        }
+    }
+
+    fn page(&mut self, side: Side) -> Option<&mut PagedRequest> {
+        match side {
+            Side::Later => Some(&mut self.later),
+            Side::Earlier => self.earlier.as_mut(),
+        }
+    }
+
+    fn send(&mut self, base: &str, requests: &mut Requests, effects: &mut Vec<ListEffect>) {
+        for side in [Side::Later, Side::Earlier] {
+            let mut pairs = vec![
+                ("limit", PAGE_ROWS.to_string()),
+                ("include", "link_facts".to_owned()),
+            ];
+            if self.sort == ArtistBrowseSort::Newest {
+                pairs.push(("sort", "date".to_owned()));
+            }
+            if side == Side::Earlier {
+                pairs.push(("reverse", "true".to_owned()));
+            }
+            if let Some(start) = self.start {
+                let letter = match side {
+                    Side::Later => start,
+                    Side::Earlier => letter_before(start),
+                };
+                pairs.push(("from", letter.to_ascii_lowercase().to_string()));
+            }
+            pairs.extend(self.filter_params.clone());
+            let Some(page) = self.page(side) else {
+                continue;
+            };
+            requests.send(
+                page,
+                |cursor| {
+                    if let Some(cursor) = cursor {
+                        pairs.push(("cursor", cursor.to_owned()));
+                    }
+                    url(base, "/v1/artist-names", &pairs)
+                },
+                effects,
+            );
+        }
+    }
+
+    fn response(
+        &mut self,
+        side: Side,
+        requests: &mut Requests,
+        response: Response<'_>,
+        effects: &mut Vec<ListEffect>,
+    ) {
+        let Some(page) = self.page(side) else {
+            return;
+        };
+        let Some(items) =
+            requests.response::<ArtistNamesPage>(page, response, UNAVAILABLE_TEXT, effects)
+        else {
+            return;
+        };
+        let known = self.ids.len();
+        let mut rows: Vec<_> = items
+            .into_iter()
+            .filter(|item| self.ids.insert(row_id(item)))
+            .filter_map(|item| browse_row(item, self.sort))
+            .collect();
+        let visible = !rows.is_empty();
+        // A page with no new row stops the automatic read. A node that repeats a
+        // page thus cannot keep the crate in a loop.
+        let progress = self.ids.len() > known;
+        match side {
+            Side::Later => self.rows.append(&mut rows),
+            Side::Earlier => {
+                rows.reverse();
+                self.rows.splice(0..0, rows);
+            }
+        }
+        if !visible
+            && progress
+            && let Some(page) = self.page(side)
+        {
+            page.load_more();
+        }
+        // No artist follows the letter of the jump, so the list shows its end.
+        if self.rows.is_empty() && self.later.ended() && self.earlier.is_none() {
+            self.load_earlier();
+        }
+    }
+
+    /// The row of the last jump: the first row at the letter or after it, else the
+    /// last row.
+    fn jump_view(&self) -> Option<ArtistBrowseJump> {
+        let (number, letter) = self.jump?;
+        if !self.holds(letter) {
+            return None;
+        }
+        let row = self
+            .rows
+            .iter()
+            .find(|row| row.letter().is_some_and(|heading| heading >= letter))
+            .or(self.rows.last())?;
+        Some(ArtistBrowseJump {
+            number,
+            row_id: row.id.clone(),
+        })
+    }
+}
+
+impl ArtistBrowseRow {
+    fn letter(&self) -> Option<char> {
+        self.heading.as_ref()?.chars().next()
+    }
+}
+
+/// The letter before `letter` in the sequence `#`, `A` to `Z`.
+fn letter_before(letter: char) -> char {
+    ('A'..='Z')
+        .take_while(|before| *before < letter)
+        .last()
+        .unwrap_or(ORDER_KEY_OTHER_GROUP)
+}
+
+/// Gives the row of `item`, or `None` for a row that is in no artist group.
+fn browse_row(item: ArtistNameRow, sort: ArtistBrowseSort) -> Option<ArtistBrowseRow> {
+    let id = row_id(&item);
+    let kind = match item.kind.as_str() {
+        "name" => ArtistRowKind::Name,
+        "publisher" => ArtistRowKind::Publisher,
+        _ => ArtistRowKind::Other,
+    };
+    let facts = PublisherRow {
+        title: item.name.clone(),
+        release_artist: item.release_artist,
+        release_artist_source: item.release_artist_source,
+        two_way_link_count: item.two_way_link_count,
+        two_way_playlist_link_count: item.two_way_playlist_link_count,
+        agreed_roles: item.agreed_roles,
+        confirmed_release_artists: item.confirmed_release_artists,
+        first_named_count: item.first_named_count,
+    };
+    // A playlist link gives no artist group, so the capability does not matter.
+    let group = artist_group(kind, &facts, false)?;
+    let word = artist_row_type_word(group);
+    let (releases, target) = if group == ArtistGroup::Names {
+        (
+            item.release_count,
+            RowTarget::ArtistName {
+                artist_key: item.key,
+                name: item.name.clone(),
+            },
+        )
+    } else {
+        (
+            facts.two_way_link_count,
+            RowTarget::ArtistPublisher {
+                feed_guid: item.feed_guid.unwrap_or(item.key),
+                name: item.name.clone(),
+            },
+        )
+    };
+    Some(ArtistBrowseRow {
+        id,
+        name: item.name,
+        image_url: item.image_url,
+        dot: word.dot,
+        hollow: word.hollow,
+        subtitle: artist_row_line(word.word.as_deref().unwrap_or_default(), releases),
+        heading: (sort == ArtistBrowseSort::AToZ)
+            .then(|| heading_letter(&item.sort_name).to_string()),
+        target,
+    })
+}
+
+/// One artist browse list with its own request state
+#[derive(Debug)]
+pub struct ArtistBrowseList {
+    filter: Option<ListFilter>,
+    base_url: String,
+    newest: bool,
+    sort: ArtistBrowseSort,
+    jumps: u64,
+    open: Option<OpenBrowse>,
+    requests: Requests,
+}
+
+impl ArtistBrowseList {
+    /// Makes a list that is not open
+    ///
+    /// `artist_newest` is [`crate::NodeOptions::artist_newest`]. Without it, the
+    /// list does not offer [`ArtistBrowseSort::Newest`] (musicindex ADR 0050
+    /// R-SITE-9).
+    #[must_use]
+    pub fn new(base_url: &str, artist_newest: bool) -> Self {
+        Self {
+            filter: None,
+            base_url: base_url.to_owned(),
+            newest: artist_newest,
+            sort: ArtistBrowseSort::AToZ,
+            jumps: 0,
+            open: None,
+            requests: Requests::default(),
+        }
+    }
+
+    /// Applies one event and gives the effects for the app
+    pub fn update(&mut self, event: ArtistBrowseEvent) -> Vec<ListEffect> {
+        let mut effects = Vec::new();
+        match event {
+            ArtistBrowseEvent::Filter { filter } => {
+                self.filter = filter;
+                if self.open.is_some() {
+                    self.open_at(None);
+                }
+                self.requests.wake(self.waiting(), &mut effects);
+            }
+            ArtistBrowseEvent::Open => {
+                match &mut self.open {
+                    Some(open) => open.retry(),
+                    None => self.open_at(None),
+                }
+                self.requests.wake(self.waiting(), &mut effects);
+            }
+            ArtistBrowseEvent::Sort { sort } => {
+                if sort != self.sort && self.sorts().contains(&sort) {
+                    self.sort = sort;
+                    if self.open.is_some() {
+                        self.open_at(None);
+                    }
+                    self.requests.wake(self.waiting(), &mut effects);
+                }
+            }
+            ArtistBrowseEvent::Jump { letter } => {
+                self.jump(heading_letter(&order_key(&letter)));
+                self.requests.wake(self.waiting(), &mut effects);
+            }
+            ArtistBrowseEvent::LoadMore => {
+                if let Some(open) = &mut self.open {
+                    open.later.load_more();
+                }
+            }
+            ArtistBrowseEvent::LoadEarlier => {
+                if let Some(open) = &mut self.open {
+                    open.load_earlier();
+                }
+            }
+            ArtistBrowseEvent::Response {
+                request,
+                status,
+                retry_after,
+                body,
+                now_ms,
+            } => {
+                if let Some((open, side)) = self
+                    .open
+                    .as_mut()
+                    .and_then(|open| open.side(request).map(|side| (open, side)))
+                {
+                    let response = Response {
+                        status,
+                        retry_after: retry_after.as_deref(),
+                        body: &body,
+                        now_ms,
+                    };
+                    open.response(side, &mut self.requests, response, &mut effects);
+                }
+            }
+            ArtistBrowseEvent::NetworkFailed { request } => {
+                if let Some(open) = &mut self.open
+                    && let Some(side) = open.side(request)
+                    && let Some(page) = open.page(side)
+                {
+                    page.fail(UNAVAILABLE_TEXT);
+                }
+            }
+            ArtistBrowseEvent::Clock { now_ms } => {
+                self.requests.clock(now_ms, self.waiting(), &mut effects);
+            }
+            ArtistBrowseEvent::Closed => self.open = None,
+            ArtistBrowseEvent::AppPaused => self.requests.pause_app(),
+            ArtistBrowseEvent::AppResumed { now_ms } => {
+                self.requests.resume(now_ms, self.waiting(), &mut effects);
+            }
+        }
+        if let Some(open) = &mut self.open {
+            open.send(&self.base_url, &mut self.requests, &mut effects);
+        }
+        effects
+    }
+
+    /// Opens the list at `start`. A response of the list before it has no effect.
+    fn open_at(&mut self, start: Option<char>) {
+        self.open = Some(OpenBrowse::new(self.sort, start, self.filter.as_ref()));
+    }
+
+    fn jump(&mut self, letter: char) {
+        let Some(open) = self
+            .open
+            .as_mut()
+            .filter(|open| open.sort == ArtistBrowseSort::AToZ)
+        else {
+            return;
+        };
+        let start = Some(letter).filter(|letter| *letter != ORDER_KEY_OTHER_GROUP);
+        let holds = open.holds(letter);
+        if open.rows.is_empty() && (holds || open.start == start) {
+            // The request for the row of this letter is open, or it failed.
+            open.retry();
+        } else if !holds {
+            self.open_at(start);
+        }
+        self.jumps = self.jumps.saturating_add(1);
+        if let Some(open) = &mut self.open {
+            open.jump = Some((self.jumps, letter));
+        }
+    }
+
+    fn waiting(&self) -> bool {
+        self.open.as_ref().is_some_and(OpenBrowse::waiting)
+    }
+
+    fn sorts(&self) -> Vec<ArtistBrowseSort> {
+        if self.newest {
+            vec![ArtistBrowseSort::AToZ, ArtistBrowseSort::Newest]
+        } else {
+            vec![ArtistBrowseSort::AToZ]
+        }
+    }
+
+    /// Gives the rows and the state of the list
+    #[must_use]
+    pub fn view(&self) -> ArtistBrowseView {
+        let mut view = ArtistBrowseView {
+            filter: FilterState::Off,
+            sort: self.sort,
+            sorts: self.sorts(),
+            rows: Vec::new(),
+            state: ListState::Idle,
+            has_more: false,
+            can_load_more: false,
+            earlier_state: ListState::Idle,
+            has_earlier: false,
+            can_load_earlier: false,
+            jump: None,
+        };
+        let Some(open) = &self.open else {
+            view.filter = optional_params(self.filter.as_ref(), ListRoute::ArtistNames, None).0;
+            return view;
+        };
+        view.filter = open.filter.clone();
+        view.rows.clone_from(&open.rows);
+        view.state = self.requests.state(&open.later);
+        view.has_more = open.later.has_more;
+        view.can_load_more = open.later.can_load_more();
+        if let Some(page) = &open.earlier {
+            view.earlier_state = self.requests.state(page);
+            if open.rows.is_empty() && open.later.ended() {
+                view.state = view.earlier_state.clone();
+            }
+        }
+        view.has_earlier = open.has_earlier();
+        view.can_load_earlier = open.can_load_earlier();
+        view.jump = open.jump_view();
+        view
+    }
+}

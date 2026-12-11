@@ -24,7 +24,7 @@ fn cases() {
             );
             let actual = json!({"url":node_options_url(document["base_url"].as_str().expect("base_url")),
                 "list": {"send_exclusions_only": value.list.plan.send_exclusions_only, "search_medium": value.list.plan.search_medium,
-                    "search_role_filter": value.list.plan.search_role_filter, "playlist_links": value.list.playlist_links}, "track_batch": value.track_batch, "link_facts": value.link_facts});
+                    "search_role_filter": value.list.plan.search_role_filter, "playlist_links": value.list.playlist_links}, "track_batch": value.track_batch, "link_facts": value.link_facts, "artist_newest": value.artist_newest});
             assert_eq!(actual, step["view"], "{}", case["name"]);
             assert_eq!(step["effects"], json!([]));
         }

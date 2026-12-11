@@ -74,6 +74,7 @@ private fun row(row: SearchListRow): JSONObject {
         is SearchListRowTarget.Curator -> obj("kind" to "curator", "feed_guid" to t.feedGuid, "name" to t.name)
         is SearchListRowTarget.ArtistPublisher ->
             obj("kind" to "artist_publisher", "feed_guid" to t.feedGuid, "name" to t.name)
+        is SearchListRowTarget.ArtistName -> obj("kind" to "artist_name", "artist_key" to t.artistKey, "name" to t.name)
     }
     return obj(
         "entity" to row.entity.name.lowercase(), "entity_id" to row.entityId, "feed_guid" to row.feedGuid,
@@ -125,7 +126,7 @@ private fun expectedView(step: JSONObject): JSONObject {
 }
 
 fun main(args: Array<String>) {
-    check(args.size == 8) { "Give the eight API case files." }
+    check(args.size == 9) { "Give the nine API case files." }
     val file = JSONObject(File(args[0]).readText())
     val baseUrl = file.text("base_url")
     val cases = file.getJSONArray("cases").objects()
@@ -191,6 +192,7 @@ private fun nodeView(value: NodeOptions, base: String) = obj(
         "search_role_filter" to value.list.plan.searchRoleFilter,
         "playlist_links" to value.list.playlistLinks,
     ), "track_batch" to value.trackBatch, "link_facts" to value.linkFacts,
+    "artist_newest" to value.artistNewest,
 )
 private fun recentEvent(value: JSONObject): RecentFeedsEvent = when (value.text("type")) {
     "open" -> value.getJSONObject("query").let { query -> RecentFeedsEvent.Open(RecentFeedsQuery(
@@ -219,6 +221,43 @@ private fun namesEvent(value: JSONObject): ArtistNamesEvent = when (value.text("
     "app_resumed" -> ArtistNamesEvent.AppResumed(value.getLong("now_ms").toULong())
     else -> error("unknown event")
 }
+private val browseSorts = listOf("a_to_z" to ArtistBrowseSort.A_TO_Z, "newest" to ArtistBrowseSort.NEWEST)
+private fun browseEvent(value: JSONObject): ArtistBrowseEvent = when (value.text("type")) {
+    "filter" -> ArtistBrowseEvent.Filter(
+        if (value.isNull("text")) null
+        else ListFilter(value.text("text"), filterFields(value.getJSONObject("capabilities"))),
+    )
+    "open" -> ArtistBrowseEvent.Open
+    "sort" -> ArtistBrowseEvent.Sort(browseSorts.first { it.first == value.text("sort") }.second)
+    "jump" -> ArtistBrowseEvent.Jump(value.text("letter"))
+    "load_more" -> ArtistBrowseEvent.LoadMore
+    "load_earlier" -> ArtistBrowseEvent.LoadEarlier
+    "response" -> ArtistBrowseEvent.Response(value.getLong("request").toULong(), value.getInt("status").toUShort(),
+        if (value.isNull("retry_after")) null else value.text("retry_after"), body(value), value.getLong("now_ms").toULong())
+    "network_failed" -> ArtistBrowseEvent.NetworkFailed(value.getLong("request").toULong())
+    "clock" -> ArtistBrowseEvent.Clock(value.getLong("now_ms").toULong())
+    "closed" -> ArtistBrowseEvent.Closed
+    "app_paused" -> ArtistBrowseEvent.AppPaused
+    "app_resumed" -> ArtistBrowseEvent.AppResumed(value.getLong("now_ms").toULong())
+    else -> error("unknown event")
+}
+private fun browseTarget(target: SearchListRowTarget) = when (target) {
+    is SearchListRowTarget.ArtistPublisher ->
+        obj("kind" to "artist_publisher", "feed_guid" to target.feedGuid, "name" to target.name)
+    is SearchListRowTarget.ArtistName ->
+        obj("kind" to "artist_name", "artist_key" to target.artistKey, "name" to target.name)
+    else -> error("unexpected artist target")
+}
+private fun browseView(view: ArtistBrowseView) = obj(
+    "filter" to filterState(view.filter), "sort" to browseSorts.first { it.second == view.sort }.first,
+    "sorts" to JSONArray(view.sorts.map { sort -> browseSorts.first { it.second == sort }.first }),
+    "rows" to JSONArray(view.rows.map { row -> obj(
+        "id" to row.id, "name" to row.name, "image_url" to row.imageUrl, "dot" to row.dot.name.lowercase(),
+        "hollow" to row.hollow, "subtitle" to row.subtitle, "heading" to row.heading, "target" to browseTarget(row.target),
+    ) }), "state" to state(view.state), "has_more" to view.hasMore, "can_load_more" to view.canLoadMore,
+    "earlier_state" to state(view.earlierState), "has_earlier" to view.hasEarlier, "can_load_earlier" to view.canLoadEarlier,
+    "jump" to view.jump?.let { obj("number" to it.number.toLong(), "row_id" to it.rowId) },
+)
 private fun recentView(view: RecentFeedsView) = obj(
     "rows" to JSONArray(view.rows.map { row -> obj(
         "id" to row.id, "feed_guid" to row.feedGuid, "title" to row.title,
@@ -247,6 +286,7 @@ private fun runListCases(path: String) {
         val names = ArtistNamesList(base)
         val live = LiveTabList(base)
         val feed = FeedPage(base)
+        val browse = ArtistBrowseList(base, c.flag("artist_newest"))
         for ((index, step) in c.getJSONArray("steps").objects().withIndex()) {
             val event = step.getJSONObject("event")
             val effects: JSONArray
@@ -257,6 +297,9 @@ private fun runListCases(path: String) {
             } else if (path.contains("node-options")) {
                 effects = JSONArray()
                 actual = nodeView(nodeOptions(event.getInt("status").toUShort(), body(event)), base)
+            } else if (path.contains("artist-browse")) {
+                effects = JSONArray(browse.update(browseEvent(event)).map { effect(it) })
+                actual = browseView(browse.view())
             } else if (path.contains("recent-feeds")) {
                 effects = JSONArray(recent.update(recentEvent(event)).map { effect(it) })
                 actual = recentView(recent.view())

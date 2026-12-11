@@ -124,6 +124,10 @@ impl PagedRequest {
             && self.next_cursor.is_some()
             && self.page_limit.is_none_or(|limit| self.pages < limit)
     }
+    /// `true` when the node gave its last page.
+    pub(crate) fn ended(&self) -> bool {
+        self.pages > 0 && self.idle() && !self.has_next_page()
+    }
     pub(crate) fn can_load_more(&self) -> bool {
         match self.load {
             Load::Failed { .. } => true,

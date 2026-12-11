@@ -24,9 +24,14 @@ pub use search_list::{
 mod request;
 pub use request::{ListEffect, ListState, UNAVAILABLE_TEXT};
 
+pub mod artist_browse;
 pub mod artist_names;
 pub mod node_options;
 pub mod recent_feeds;
+pub use artist_browse::{
+    ArtistBrowseEvent, ArtistBrowseJump, ArtistBrowseList, ArtistBrowseRow, ArtistBrowseSort,
+    ArtistBrowseView,
+};
 pub use artist_names::{
     ArtistNameListRow, ArtistNamesEvent, ArtistNamesList, ArtistNamesView, NAME_ROW_LIMIT,
 };

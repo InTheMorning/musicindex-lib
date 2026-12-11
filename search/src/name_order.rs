@@ -97,6 +97,27 @@ pub fn order_key(text: &str) -> String {
     key
 }
 
+/// Gives the heading letter of a name from its order key: `A` to `Z`, or
+/// [`ORDER_KEY_OTHER_GROUP`] for each other key. The node gives the order key of
+/// a row in `sort_name`.
+///
+/// # Examples
+///
+/// ```
+/// use musicindex_search::name_order::{heading_letter, order_key};
+///
+/// assert_eq!(heading_letter(&order_key("Øystein")), 'O');
+/// assert_eq!(heading_letter(&order_key("50 Cent")), '#');
+/// ```
+#[must_use]
+pub fn heading_letter(order_key: &str) -> char {
+    order_key
+        .chars()
+        .next()
+        .filter(char::is_ascii_lowercase)
+        .map_or(ORDER_KEY_OTHER_GROUP, |letter| letter.to_ascii_uppercase())
+}
+
 /// Gives [`sort_key`] with step 1 of [`order_key`]: no combining mark after NFKD
 /// decomposition, and the letters with no decomposition changed. The Library
 /// match also uses this fold (musicindex ADR 0117 R-CORE-1).

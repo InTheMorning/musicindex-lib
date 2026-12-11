@@ -18,7 +18,7 @@ use crate::list_filter::optional_params;
 use crate::{FilterState, ListFilter};
 use musicindex_search::saved_filter::ListRoute;
 
-use crate::generated::ArtistNamesPage;
+use crate::generated::{ArtistNameRow, ArtistNamesPage};
 use crate::request::{PagedRequest, Requests, Response};
 use crate::url::url;
 use crate::{ListEffect, ListState, UNAVAILABLE_TEXT};
@@ -27,6 +27,11 @@ use std::collections::HashSet;
 
 /// The maximum number of names in the panel
 pub const NAME_ROW_LIMIT: usize = 8;
+
+/// The stable ID of a row of `GET /v1/artist-names`, in the form `kind:key`.
+pub(crate) fn row_id(row: &ArtistNameRow) -> String {
+    format!("{}:{}", row.kind, row.key)
+}
 
 /// An artist name row for the search field panel
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -135,7 +140,7 @@ impl ArtistNamesQueryState {
                 if !item.sort_name.starts_with(&prefix) {
                     continue;
                 }
-                let id = format!("{}:{}", item.kind, item.key);
+                let id = row_id(&item);
                 if self.ids.insert(id.clone()) {
                     self.rows.push(ArtistNameListRow {
                         id,

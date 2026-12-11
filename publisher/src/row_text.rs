@@ -17,7 +17,7 @@
 
 use musicindex_search::kind::ReleaseKind;
 
-use crate::kind::{PublisherRow, publisher_kind};
+use crate::kind::{ArtistGroup, PublisherRow, publisher_kind};
 use crate::roles::{FEED_WORD, KnownRole, role_label};
 
 /// The credit line of a row with no artist (musicindex ADR 0122 R-CLIENT-3).
@@ -31,6 +31,10 @@ pub const TRACK_NOT_INDEXED: &str = "Track not indexed";
 
 /// The type word of a track row (musicindex ADR 0122 R-CLIENT-4 item 2).
 const TRACK_WORD: &str = "Track";
+
+/// The type word of an artist name with no feed (musicindex ADR 0138 R-ARTIST-3
+/// item 3).
+pub const ARTIST_NAME_WORD: &str = "Artist name";
 
 /// The word of a feed that is not music (musicindex ADR 0087 R-WORD-11 item 3).
 pub const SHOW_WORD: &str = "Show";
@@ -303,5 +307,30 @@ fn publisher_type_word(facts: &PublisherRow, playlist_links: bool) -> TypeWord {
     match role_label(&kind.roles).role {
         Some(role) => TypeWord::filled(Some(role.screen_word()), RowDot::Role(role)),
         None => TypeWord::hollow(FEED_WORD, RowDot::Feed),
+    }
+}
+
+/// Gives the type word and the dot of a row of the Artists browse tab
+/// (musicindex ADR 0138 R-ARTIST-3 item 3). Each dot has the artist color. Only a
+/// stated artist has a filled dot.
+#[must_use]
+pub fn artist_row_type_word(group: ArtistGroup) -> TypeWord {
+    let dot = RowDot::Role(KnownRole::Artist);
+    match group {
+        ArtistGroup::Stated => TypeWord::filled(Some(KnownRole::Artist.screen_word()), dot),
+        ArtistGroup::Inferred => TypeWord::hollow(KnownRole::Artist.screen_word(), dot),
+        ArtistGroup::Names => TypeWord::hollow(ARTIST_NAME_WORD, dot),
+    }
+}
+
+/// Gives the second line of an artist row: the type word and the number of
+/// releases, for example "Artist · 3 releases" (musicindex ADR 0122 R-CLIENT-2).
+/// With no count above 0, the line has only the type word.
+#[must_use]
+pub fn artist_row_line(type_word: &str, releases: Option<i64>) -> String {
+    match releases {
+        Some(1) => format!("{type_word} · 1 release"),
+        Some(count) if count > 1 => format!("{type_word} · {count} releases"),
+        _ => type_word.to_owned(),
     }
 }

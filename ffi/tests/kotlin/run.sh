@@ -97,6 +97,6 @@ run musicindex.ffi.kotlin.feed.FeedCasesKt feed/cases/private-feed-cases.json
 run musicindex.ffi.kotlin.api.ApiCasesKt api/cases/search-list-cases.json \
     api/cases/node-options-cases.json api/cases/recent-feeds-cases.json api/cases/artist-names-cases.json \
     api/cases/live-tab-cases.json api/cases/feed-page-cases.json \
-    api/cases/page-actions-cases.json api/cases/list-filter-cases.json
+    api/cases/page-actions-cases.json api/cases/artist-browse-cases.json api/cases/list-filter-cases.json
 
 run musicindex.ffi.kotlin.library.LibraryCasesKt api/cases/library-cases.json

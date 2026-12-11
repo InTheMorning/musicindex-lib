@@ -30,6 +30,9 @@ pub struct NodeOptions {
     pub link_facts: bool,
     /// The node supports grouped track reads.
     pub track_batch: bool,
+    /// The node gives the artist list with the newest release first
+    /// (musicindex ADR 0050 R-SITE-9 item 5, Stophammer ADR 0089).
+    pub artist_newest: bool,
     /// The filter parameters of each route and row type.
     pub filter_fields: musicindex_search::saved_filter::FilterFields,
 }
@@ -60,6 +63,9 @@ pub fn node_options(status: u16, body: &[u8]) -> NodeOptions {
     NodeOptions {
         filter_fields,
         track_batch: has("track_batch"),
+        artist_newest: has("artist_newest")
+            && has("artist_role_filter")
+            && has("artist_row_release_artist"),
         list: SearchListOptions {
             plan: musicindex_search::plan::PlanOptions {
                 send_exclusions_only: has("search_exclusion_only"),

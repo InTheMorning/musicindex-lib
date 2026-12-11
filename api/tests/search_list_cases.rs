@@ -110,6 +110,9 @@ fn row(row: &SearchListRow) -> Value {
         RowTarget::ArtistPublisher { feed_guid, name } => {
             json!({ "kind": "artist_publisher", "feed_guid": feed_guid, "name": name })
         }
+        RowTarget::ArtistName { artist_key, name } => {
+            json!({ "kind": "artist_name", "artist_key": artist_key, "name": name })
+        }
     };
     let entity = match row.entity {
         SearchEntity::Feed => "feed",

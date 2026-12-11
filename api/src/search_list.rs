@@ -201,6 +201,9 @@ pub enum RowTarget {
     Curator { feed_guid: String, name: String },
     /// The artist or label publisher `feed_guid`.
     ArtistPublisher { feed_guid: String, name: String },
+    /// The releases of the artist name `artist_key`, which has no feed. Only
+    /// [`crate::ArtistBrowseList`] gives this target.
+    ArtistName { artist_key: String, name: String },
 }
 
 /// One row of a scope.

@@ -84,6 +84,7 @@ func row(_ row: SearchListRow) -> Object {
     case .curator(let feedGuid, let name): target = ["kind": "curator", "feed_guid": feedGuid, "name": name]
     case .artistPublisher(let feedGuid, let name):
         target = ["kind": "artist_publisher", "feed_guid": feedGuid, "name": name]
+    case .artistName(let artistKey, let name): target = ["kind": "artist_name", "artist_key": artistKey, "name": name]
     }
     return ["entity": "\(row.entity)", "entity_id": row.entityId, "feed_guid": nullable(row.feedGuid),
             "feed_title": nullable(row.feedTitle), "title": row.title, "type_word": nullable(row.typeWord),
@@ -127,7 +128,7 @@ func expectedView(_ step: Object) -> Object {
             "sort": step["sort"] ?? "relevance"]
 }
 
-precondition(CommandLine.arguments.count == 9, "Give the eight API case files.")
+precondition(CommandLine.arguments.count == 10, "Give the nine API case files.")
 var differences: [String] = []
 let data = try Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1]))
 let file = try JSONSerialization.jsonObject(with: data) as! Object
@@ -192,7 +193,7 @@ func nodeView(_ value: NodeOptions, _ base: String) -> Object {
         "search_medium": value.list.plan.searchMedium,
         "search_role_filter": value.list.plan.searchRoleFilter,
         "playlist_links": value.list.playlistLinks,
-    ] as Object, "track_batch": value.trackBatch, "link_facts": value.linkFacts]
+    ] as Object, "track_batch": value.trackBatch, "link_facts": value.linkFacts, "artist_newest": value.artistNewest]
 }
 func recentEvent(_ value: Object) -> RecentFeedsEvent {
     switch text(value, "type") {
@@ -224,6 +225,45 @@ func namesEvent(_ value: Object) -> ArtistNamesEvent {
     default: fatalError("unknown event")
     }
 }
+let browseSorts: [(String, ArtistBrowseSort)] = [("a_to_z", .aToZ), ("newest", .newest)]
+func browseEvent(_ value: Object) -> ArtistBrowseEvent {
+    switch text(value, "type") {
+    case "filter":
+        guard let saved = value["text"] as? String else { return .filter(filter: nil) }
+        let options = nodeOptions(status: 200, body: try! JSONSerialization.data(withJSONObject: value["capabilities"]!))
+        return .filter(filter: ListFilter(text: saved, fields: options.filterFields))
+    case "open": return .open
+    case "sort": return .sort(sort: browseSorts.first { $0.0 == text(value, "sort") }!.1)
+    case "jump": return .jump(letter: text(value, "letter"))
+    case "load_more": return .loadMore
+    case "load_earlier": return .loadEarlier
+    case "response": return .response(request: number(value, "request"), status: UInt16(number(value, "status")),
+        retryAfter: value["retry_after"] as? String, body: body(value), nowMs: number(value, "now_ms"))
+    case "network_failed": return .networkFailed(request: number(value, "request"))
+    case "clock": return .clock(nowMs: number(value, "now_ms"))
+    case "closed": return .closed
+    case "app_paused": return .appPaused
+    case "app_resumed": return .appResumed(nowMs: number(value, "now_ms"))
+    default: fatalError("unknown event")
+    }
+}
+func browseTarget(_ value: SearchListRowTarget) -> Object {
+    switch value {
+    case .artistPublisher(let feedGuid, let name): return ["kind": "artist_publisher", "feed_guid": feedGuid, "name": name]
+    case .artistName(let artistKey, let name): return ["kind": "artist_name", "artist_key": artistKey, "name": name]
+    default: fatalError("unexpected artist target")
+    }
+}
+func browseView(_ view: ArtistBrowseView) -> Object {
+    ["filter": filterState(view.filter), "sort": browseSorts.first { $0.1 == view.sort }!.0,
+     "sorts": view.sorts.map { sort in browseSorts.first { $0.1 == sort }!.0 },
+     "rows": view.rows.map { row in [
+        "id": row.id, "name": row.name, "image_url": nullable(row.imageUrl), "dot": "\(row.dot)", "hollow": row.hollow,
+        "subtitle": row.subtitle, "heading": nullable(row.heading), "target": browseTarget(row.target),
+     ] as Object }, "state": state(view.state), "has_more": view.hasMore, "can_load_more": view.canLoadMore,
+     "earlier_state": state(view.earlierState), "has_earlier": view.hasEarlier, "can_load_earlier": view.canLoadEarlier,
+     "jump": view.jump.map { ["number": Int64($0.number), "row_id": $0.rowId] as Object } ?? null]
+}
 func recentView(_ view: RecentFeedsView) -> Object {
     ["rows": view.rows.map { row in [
         "id": row.id, "feed_guid": row.feedGuid, "title": row.title,
@@ -254,6 +294,7 @@ for path in CommandLine.arguments.dropFirst(2).dropLast() {
         let names = ArtistNamesList(baseUrl: base)
         let live = LiveTabList(baseUrl: base)
         let feed = FeedPage(baseUrl: base)
+        let browse = ArtistBrowseList(baseUrl: base, artistNewest: flag(c, "artist_newest"))
         for (index, step) in (c["steps"] as! [Object]).enumerated() {
             let event = step["event"] as! Object
             let actual: Object
@@ -264,6 +305,9 @@ for path in CommandLine.arguments.dropFirst(2).dropLast() {
             } else if path.contains("node-options") {
                 effects = []
                 actual = nodeView(nodeOptions(status: UInt16(number(event, "status")), body: body(event)), base)
+            } else if path.contains("artist-browse") {
+                effects = browse.update(event: browseEvent(event)).map(effect)
+                actual = browseView(browse.view())
             } else if path.contains("recent-feeds") {
                 effects = recent.update(event: recentEvent(event)).map(effect)
                 actual = recentView(recent.view())

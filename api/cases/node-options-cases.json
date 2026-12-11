@@ -33,7 +33,8 @@
               "playlist_links": false
             },
             "link_facts": false,
-            "track_batch": false
+            "track_batch": false,
+            "artist_newest": false
           }
         }
       ]
@@ -69,7 +70,8 @@
               "playlist_links": false
             },
             "link_facts": false,
-            "track_batch": false
+            "track_batch": false,
+            "artist_newest": false
           }
         }
       ]
@@ -105,7 +107,8 @@
               "playlist_links": false
             },
             "link_facts": false,
-            "track_batch": false
+            "track_batch": false,
+            "artist_newest": false
           }
         }
       ]
@@ -141,7 +144,8 @@
               "playlist_links": false
             },
             "link_facts": false,
-            "track_batch": false
+            "track_batch": false,
+            "artist_newest": false
           }
         }
       ]
@@ -177,7 +181,8 @@
               "playlist_links": true
             },
             "link_facts": false,
-            "track_batch": false
+            "track_batch": false,
+            "artist_newest": false
           }
         }
       ]
@@ -216,7 +221,8 @@
               "playlist_links": true
             },
             "link_facts": false,
-            "track_batch": false
+            "track_batch": false,
+            "artist_newest": false
           }
         }
       ]
@@ -252,7 +258,8 @@
               "playlist_links": false
             },
             "link_facts": false,
-            "track_batch": false
+            "track_batch": false,
+            "artist_newest": false
           }
         }
       ]
@@ -290,7 +297,8 @@
               "playlist_links": false
             },
             "link_facts": true,
-            "track_batch": false
+            "track_batch": false,
+            "artist_newest": false
           }
         }
       ]
@@ -328,7 +336,8 @@
               "playlist_links": false
             },
             "link_facts": false,
-            "track_batch": false
+            "track_batch": false,
+            "artist_newest": false
           }
         }
       ]
@@ -364,7 +373,8 @@
               "playlist_links": false
             },
             "link_facts": false,
-            "track_batch": false
+            "track_batch": false,
+            "artist_newest": false
           }
         }
       ]
@@ -390,7 +400,8 @@
               "playlist_links": false
             },
             "link_facts": false,
-            "track_batch": false
+            "track_batch": false,
+            "artist_newest": false
           }
         }
       ]
@@ -416,7 +427,8 @@
               "playlist_links": false
             },
             "link_facts": false,
-            "track_batch": false
+            "track_batch": false,
+            "artist_newest": false
           }
         }
       ]
@@ -447,7 +459,8 @@
               "playlist_links": false
             },
             "link_facts": false,
-            "track_batch": false
+            "track_batch": false,
+            "artist_newest": false
           }
         }
       ]
@@ -473,7 +486,8 @@
               "playlist_links": false
             },
             "link_facts": false,
-            "track_batch": false
+            "track_batch": false,
+            "artist_newest": false
           }
         }
       ]
@@ -504,7 +518,8 @@
               "playlist_links": false
             },
             "link_facts": false,
-            "track_batch": false
+            "track_batch": false,
+            "artist_newest": false
           }
         }
       ]
@@ -543,7 +558,8 @@
               "playlist_links": true
             },
             "link_facts": true,
-            "track_batch": false
+            "track_batch": false,
+            "artist_newest": false
           }
         }
       ]
@@ -579,7 +595,8 @@
               "playlist_links": false
             },
             "link_facts": false,
-            "track_batch": false
+            "track_batch": false,
+            "artist_newest": false
           }
         }
       ]
@@ -607,7 +624,8 @@
               "playlist_links": false
             },
             "link_facts": false,
-            "track_batch": false
+            "track_batch": false,
+            "artist_newest": false
           }
         }
       ]
@@ -640,7 +658,8 @@
               "playlist_links": false
             },
             "link_facts": false,
-            "track_batch": false
+            "track_batch": false,
+            "artist_newest": false
           }
         }
       ]
@@ -676,7 +695,161 @@
               "playlist_links": false
             },
             "link_facts": false,
-            "track_batch": true
+            "track_batch": true,
+            "artist_newest": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "The three artist capabilities give the sort Newest",
+      "owner": "musicindex ADR 0050 R-SITE-9 item 5",
+      "source": "docs/tasks/api-task-021.md",
+      "steps": [
+        {
+          "event": {
+            "type": "node_options",
+            "status": 200,
+            "body": {
+              "api_version": "1",
+              "capabilities": [
+                "artist_newest",
+                "artist_role_filter",
+                "artist_row_release_artist"
+              ],
+              "entity_types": [],
+              "include_params": {},
+              "medium_groups": [],
+              "node_pubkey": "node",
+              "search_filters": {}
+            }
+          },
+          "effects": [],
+          "view": {
+            "url": "https://node.example/v1/node/capabilities",
+            "list": {
+              "send_exclusions_only": false,
+              "search_medium": false,
+              "search_role_filter": false,
+              "playlist_links": false
+            },
+            "link_facts": false,
+            "track_batch": false,
+            "artist_newest": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "artist_newest with no artist_role_filter does not give the sort Newest",
+      "owner": "musicindex ADR 0050 R-SITE-9 item 5",
+      "source": "docs/tasks/api-task-021.md",
+      "steps": [
+        {
+          "event": {
+            "type": "node_options",
+            "status": 200,
+            "body": {
+              "api_version": "1",
+              "capabilities": [
+                "artist_newest",
+                "artist_row_release_artist"
+              ],
+              "entity_types": [],
+              "include_params": {},
+              "medium_groups": [],
+              "node_pubkey": "node",
+              "search_filters": {}
+            }
+          },
+          "effects": [],
+          "view": {
+            "url": "https://node.example/v1/node/capabilities",
+            "list": {
+              "send_exclusions_only": false,
+              "search_medium": false,
+              "search_role_filter": false,
+              "playlist_links": false
+            },
+            "link_facts": false,
+            "track_batch": false,
+            "artist_newest": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "artist_newest with no artist_row_release_artist does not give the sort Newest",
+      "owner": "musicindex ADR 0050 R-SITE-9 item 5",
+      "source": "docs/tasks/api-task-021.md",
+      "steps": [
+        {
+          "event": {
+            "type": "node_options",
+            "status": 200,
+            "body": {
+              "api_version": "1",
+              "capabilities": [
+                "artist_newest",
+                "artist_role_filter"
+              ],
+              "entity_types": [],
+              "include_params": {},
+              "medium_groups": [],
+              "node_pubkey": "node",
+              "search_filters": {}
+            }
+          },
+          "effects": [],
+          "view": {
+            "url": "https://node.example/v1/node/capabilities",
+            "list": {
+              "send_exclusions_only": false,
+              "search_medium": false,
+              "search_role_filter": false,
+              "playlist_links": false
+            },
+            "link_facts": false,
+            "track_batch": false,
+            "artist_newest": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "No artist_newest does not give the sort Newest",
+      "owner": "musicindex ADR 0050 R-SITE-9 item 5",
+      "source": "docs/tasks/api-task-021.md",
+      "steps": [
+        {
+          "event": {
+            "type": "node_options",
+            "status": 200,
+            "body": {
+              "api_version": "1",
+              "capabilities": [
+                "artist_role_filter",
+                "artist_row_release_artist"
+              ],
+              "entity_types": [],
+              "include_params": {},
+              "medium_groups": [],
+              "node_pubkey": "node",
+              "search_filters": {}
+            }
+          },
+          "effects": [],
+          "view": {
+            "url": "https://node.example/v1/node/capabilities",
+            "list": {
+              "send_exclusions_only": false,
+              "search_medium": false,
+              "search_role_filter": false,
+              "playlist_links": false
+            },
+            "link_facts": false,
+            "track_batch": false,
+            "artist_newest": false
           }
         }
       ]

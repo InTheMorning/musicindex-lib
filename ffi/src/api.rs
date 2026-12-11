@@ -199,6 +199,9 @@ pub enum SearchListRowTarget {
     Curator { feed_guid: String, name: String },
     /// The artist or label publisher `feed_guid`.
     ArtistPublisher { feed_guid: String, name: String },
+    /// The releases of the artist name `artist_key`, which has no feed. Only
+    /// `ArtistBrowseList` gives this target.
+    ArtistName { artist_key: String, name: String },
 }
 
 impl From<api::RowTarget> for SearchListRowTarget {
@@ -209,6 +212,9 @@ impl From<api::RowTarget> for SearchListRowTarget {
             api::RowTarget::Curator { feed_guid, name } => Self::Curator { feed_guid, name },
             api::RowTarget::ArtistPublisher { feed_guid, name } => {
                 Self::ArtistPublisher { feed_guid, name }
+            }
+            api::RowTarget::ArtistName { artist_key, name } => {
+                Self::ArtistName { artist_key, name }
             }
         }
     }
@@ -451,6 +457,8 @@ pub struct NodeOptions {
     pub link_facts: bool,
     /// The node supports grouped track reads.
     pub track_batch: bool,
+    /// The node gives the artist list with the newest release first.
+    pub artist_newest: bool,
     pub filter_fields: FilterFields,
 }
 impl From<api::NodeOptions> for NodeOptions {
@@ -459,6 +467,7 @@ impl From<api::NodeOptions> for NodeOptions {
             list: value.list.into(),
             link_facts: value.link_facts,
             track_batch: value.track_batch,
+            artist_newest: value.artist_newest,
             filter_fields: value.filter_fields.into(),
         }
     }
@@ -470,6 +479,7 @@ impl From<NodeOptions> for api::NodeOptions {
             list: value.list.into(),
             link_facts: value.link_facts,
             track_batch: value.track_batch,
+            artist_newest: value.artist_newest,
             filter_fields: value.filter_fields.into(),
         }
     }
@@ -805,6 +815,230 @@ impl ArtistNamesList {
     /// Gives the rows and state of the list
     #[must_use]
     pub fn view(&self) -> ArtistNamesView {
+        crate::lock(&self.list).view().into()
+    }
+}
+
+/// The sort of the artist browse list.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, uniffi::Enum)]
+pub enum ArtistBrowseSort {
+    /// The name from A to Z. Each row has a heading letter.
+    AToZ,
+    /// The newest release first. A row has no heading letter.
+    Newest,
+}
+impl From<api::ArtistBrowseSort> for ArtistBrowseSort {
+    fn from(value: api::ArtistBrowseSort) -> Self {
+        match value {
+            api::ArtistBrowseSort::AToZ => Self::AToZ,
+            api::ArtistBrowseSort::Newest => Self::Newest,
+        }
+    }
+}
+impl From<ArtistBrowseSort> for api::ArtistBrowseSort {
+    fn from(value: ArtistBrowseSort) -> Self {
+        match value {
+            ArtistBrowseSort::AToZ => Self::AToZ,
+            ArtistBrowseSort::Newest => Self::Newest,
+        }
+    }
+}
+
+/// A row of the artist browse list (musicindex ADR 0138 R-ARTIST-3).
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+pub struct ArtistBrowseRow {
+    /// The stable ID, in the form `kind:key`.
+    pub id: String,
+    /// The artist name.
+    pub name: String,
+    /// The image URL of the publisher feed, or `None`.
+    pub image_url: Option<String>,
+    /// The entity color of the dot.
+    pub dot: RowDotColor,
+    /// `true` when the dot is a ring.
+    pub hollow: bool,
+    /// The second line: the type word and the number of releases.
+    pub subtitle: String,
+    /// The heading letter, `A` to `Z` or `#`. `None` is a row of the sort
+    /// `Newest`.
+    pub heading: Option<String>,
+    /// The screen that the row opens.
+    pub target: SearchListRowTarget,
+}
+impl From<api::ArtistBrowseRow> for ArtistBrowseRow {
+    fn from(value: api::ArtistBrowseRow) -> Self {
+        Self {
+            id: value.id,
+            name: value.name,
+            image_url: value.image_url,
+            dot: value.dot.into(),
+            hollow: value.hollow,
+            subtitle: value.subtitle,
+            heading: value.heading,
+            target: value.target.into(),
+        }
+    }
+}
+
+/// The result of the last letter jump.
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+pub struct ArtistBrowseJump {
+    /// The number of the jump. Each jump event gives a new number, so the app
+    /// scrolls one time for each number.
+    pub number: u64,
+    /// The ID of the row that the app scrolls to the top.
+    pub row_id: String,
+}
+
+/// The binding form of `musicindex_api::ArtistBrowseView`.
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "The fields are the fields of musicindex_api::ArtistBrowseView."
+)]
+pub struct ArtistBrowseView {
+    /// The state of the saved filter.
+    pub filter: FilterState,
+    /// The sort of the rows.
+    pub sort: ArtistBrowseSort,
+    /// The sorts that the node can give. With one sort, the app shows no sort
+    /// menu.
+    pub sorts: Vec<ArtistBrowseSort>,
+    /// The rows in the sequence of the node.
+    pub rows: Vec<ArtistBrowseRow>,
+    /// The state of the request for the rows after the last row. With no rows, it
+    /// is the state of the request that can give the first one.
+    pub state: ListState,
+    /// The node has more rows after the last row.
+    pub has_more: bool,
+    /// `LoadMore` sends a request.
+    pub can_load_more: bool,
+    /// The state of the request for the rows before the first row.
+    pub earlier_state: ListState,
+    /// The node can have more rows before the first row.
+    pub has_earlier: bool,
+    /// `LoadEarlier` sends a request.
+    pub can_load_earlier: bool,
+    /// The last letter jump, or `None` while its row is not known.
+    pub jump: Option<ArtistBrowseJump>,
+}
+impl From<api::ArtistBrowseView> for ArtistBrowseView {
+    fn from(value: api::ArtistBrowseView) -> Self {
+        Self {
+            filter: value.filter.into(),
+            sort: value.sort.into(),
+            sorts: value.sorts.into_iter().map(Into::into).collect(),
+            rows: value.rows.into_iter().map(Into::into).collect(),
+            state: value.state.into(),
+            has_more: value.has_more,
+            can_load_more: value.can_load_more,
+            earlier_state: value.earlier_state.into(),
+            has_earlier: value.has_earlier,
+            can_load_earlier: value.can_load_earlier,
+            jump: value.jump.map(|jump| ArtistBrowseJump {
+                number: jump.number,
+                row_id: jump.row_id,
+            }),
+        }
+    }
+}
+
+/// An event for the artist browse binding.
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Enum)]
+pub enum ArtistBrowseEvent {
+    /// Changes the saved filter and opens the first page again.
+    Filter { filter: Option<ListFilter> },
+    /// Opens the list, or sends each failed request again.
+    Open,
+    /// Changes the sort and opens the first page again. The sort stays after
+    /// `Closed`. A sort that the view does not offer has no effect.
+    Sort { sort: ArtistBrowseSort },
+    /// Goes to the first row of `letter`, else to the next row, else to the last
+    /// row. `letter` is `A` to `Z` or `#`. It has an effect only with `AToZ`.
+    Jump { letter: String },
+    /// Requests the rows after the last row, or sends the failed request again.
+    LoadMore,
+    /// Requests the rows before the first row, or sends the failed request again.
+    LoadEarlier,
+    /// The HTTP response of an open request.
+    Response {
+        request: u64,
+        status: u16,
+        retry_after: Option<String>,
+        body: Vec<u8>,
+        now_ms: u64,
+    },
+    /// The request gave no HTTP response.
+    NetworkFailed { request: u64 },
+    /// The time of a wake effect came.
+    Clock { now_ms: u64 },
+    /// The screen closed.
+    Closed,
+    /// The app went to the background.
+    AppPaused,
+    /// The app came back from the background.
+    AppResumed { now_ms: u64 },
+}
+impl From<ArtistBrowseEvent> for api::ArtistBrowseEvent {
+    fn from(event: ArtistBrowseEvent) -> Self {
+        match event {
+            ArtistBrowseEvent::Filter { filter } => Self::Filter {
+                filter: filter.and_then(ListFilter::parsed),
+            },
+            ArtistBrowseEvent::Open => Self::Open,
+            ArtistBrowseEvent::Sort { sort } => Self::Sort { sort: sort.into() },
+            ArtistBrowseEvent::Jump { letter } => Self::Jump { letter },
+            ArtistBrowseEvent::LoadMore => Self::LoadMore,
+            ArtistBrowseEvent::LoadEarlier => Self::LoadEarlier,
+            ArtistBrowseEvent::Response {
+                request,
+                status,
+                retry_after,
+                body,
+                now_ms,
+            } => Self::Response {
+                request,
+                status,
+                retry_after,
+                body,
+                now_ms,
+            },
+            ArtistBrowseEvent::NetworkFailed { request } => Self::NetworkFailed { request },
+            ArtistBrowseEvent::Clock { now_ms } => Self::Clock { now_ms },
+            ArtistBrowseEvent::Closed => Self::Closed,
+            ArtistBrowseEvent::AppPaused => Self::AppPaused,
+            ArtistBrowseEvent::AppResumed { now_ms } => Self::AppResumed { now_ms },
+        }
+    }
+}
+
+/// The binding of the artist browse list
+#[derive(Debug, uniffi::Object)]
+pub struct ArtistBrowseList {
+    list: Mutex<api::ArtistBrowseList>,
+}
+#[uniffi::export]
+impl ArtistBrowseList {
+    /// Makes a list that is not open. `artist_newest` is the field of
+    /// `NodeOptions`.
+    #[uniffi::constructor]
+    #[must_use]
+    pub fn new(base_url: &str, artist_newest: bool) -> Self {
+        Self {
+            list: Mutex::new(api::ArtistBrowseList::new(base_url, artist_newest)),
+        }
+    }
+    /// Applies one event and gives the effects for the app
+    pub fn update(&self, event: ArtistBrowseEvent) -> Vec<ListEffect> {
+        crate::lock(&self.list)
+            .update(event.into())
+            .into_iter()
+            .map(Into::into)
+            .collect()
+    }
+    /// Gives the rows and the state of the list
+    #[must_use]
+    pub fn view(&self) -> ArtistBrowseView {
         crate::lock(&self.list).view().into()
     }
 }

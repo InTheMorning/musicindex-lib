@@ -1,0 +1,123 @@
+//! Runs the artist browse cases of musicindex ADR 0138 R-ARTIST-3 through the Rust API.
+mod common;
+use common::{body, document, effect, state};
+use musicindex_api::{
+    ArtistBrowseEvent, ArtistBrowseList, ArtistBrowseRow, ArtistBrowseSort, ArtistBrowseView,
+    FilterState, ListFilter, RowTarget,
+};
+use musicindex_search::saved_filter::{FilterFields, SavedFilter};
+use serde_json::{Value, json};
+
+const SORTS: [(&str, ArtistBrowseSort); 2] = [
+    ("a_to_z", ArtistBrowseSort::AToZ),
+    ("newest", ArtistBrowseSort::Newest),
+];
+
+fn event(value: &Value) -> ArtistBrowseEvent {
+    let number = |key: &str| value[key].as_u64().expect("number");
+    match value["type"].as_str().expect("type") {
+        "filter" => ArtistBrowseEvent::Filter {
+            filter: value["text"].as_str().map(|text| ListFilter {
+                saved: SavedFilter::parse(text).expect("filter"),
+                fields: FilterFields::from_capabilities(&value["capabilities"]),
+            }),
+        },
+        "open" => ArtistBrowseEvent::Open,
+        "sort" => ArtistBrowseEvent::Sort {
+            sort: SORTS
+                .iter()
+                .find(|(key, _)| value["sort"] == *key)
+                .expect("sort")
+                .1,
+        },
+        "jump" => ArtistBrowseEvent::Jump {
+            letter: value["letter"].as_str().expect("letter").to_owned(),
+        },
+        "load_more" => ArtistBrowseEvent::LoadMore,
+        "load_earlier" => ArtistBrowseEvent::LoadEarlier,
+        "response" => ArtistBrowseEvent::Response {
+            request: number("request"),
+            status: u16::try_from(number("status")).expect("status"),
+            retry_after: value["retry_after"].as_str().map(str::to_owned),
+            body: body(value),
+            now_ms: number("now_ms"),
+        },
+        "network_failed" => ArtistBrowseEvent::NetworkFailed {
+            request: number("request"),
+        },
+        "clock" => ArtistBrowseEvent::Clock {
+            now_ms: number("now_ms"),
+        },
+        "closed" => ArtistBrowseEvent::Closed,
+        "app_paused" => ArtistBrowseEvent::AppPaused,
+        "app_resumed" => ArtistBrowseEvent::AppResumed {
+            now_ms: number("now_ms"),
+        },
+        other => panic!("unknown event {other}"),
+    }
+}
+
+fn sort(sort: ArtistBrowseSort) -> &'static str {
+    SORTS
+        .iter()
+        .find(|(_, value)| *value == sort)
+        .expect("sort")
+        .0
+}
+
+fn row(row: &ArtistBrowseRow) -> Value {
+    let target = match &row.target {
+        RowTarget::ArtistPublisher { feed_guid, name } => {
+            json!({"kind": "artist_publisher", "feed_guid": feed_guid, "name": name})
+        }
+        RowTarget::ArtistName { artist_key, name } => {
+            json!({"kind": "artist_name", "artist_key": artist_key, "name": name})
+        }
+        other => panic!("unexpected target {other:?}"),
+    };
+    json!({
+        "id": row.id, "name": row.name, "image_url": row.image_url, "dot": row.dot.token(),
+        "hollow": row.hollow, "subtitle": row.subtitle, "heading": row.heading, "target": target,
+    })
+}
+
+fn view(view: &ArtistBrowseView) -> Value {
+    let filter = match view.filter {
+        FilterState::Off => "off",
+        FilterState::Full => "full",
+        ref other => panic!("unexpected filter state {other:?}"),
+    };
+    json!({
+        "filter": filter,
+        "sort": sort(view.sort),
+        "sorts": view.sorts.iter().copied().map(sort).collect::<Vec<_>>(),
+        "rows": view.rows.iter().map(row).collect::<Vec<_>>(),
+        "state": state(&view.state),
+        "has_more": view.has_more,
+        "can_load_more": view.can_load_more,
+        "earlier_state": state(&view.earlier_state),
+        "has_earlier": view.has_earlier,
+        "can_load_earlier": view.can_load_earlier,
+        "jump": view.jump.as_ref().map(|jump| json!({"number": jump.number, "row_id": jump.row_id})),
+    })
+}
+
+#[test]
+fn cases() {
+    let document = document("artist-browse");
+    let base = document["base_url"].as_str().expect("base_url");
+    for case in document["cases"].as_array().expect("cases") {
+        let newest = case["artist_newest"].as_bool().expect("artist_newest");
+        let mut list = ArtistBrowseList::new(base, newest);
+        for (index, step) in case["steps"].as_array().expect("steps").iter().enumerate() {
+            let label = format!("{}: {} step {index}", case["owner"], case["name"]);
+            let effects: Vec<_> = list
+                .update(event(&step["event"]))
+                .iter()
+                .map(effect)
+                .collect();
+            assert_eq!(json!(effects), step["effects"], "{label} effects");
+            assert_eq!(view(&list.view()), step["view"], "{label} view");
+        }
+    }
+}
