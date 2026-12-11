@@ -450,6 +450,10 @@ impl From<api::SearchListOptions> for SearchListOptions {
 
 /// The binding form of `musicindex_api::NodeOptions`.
 #[derive(Clone, Debug, Default, PartialEq, Eq, uniffi::Record)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "The fields are the fields of musicindex_api::NodeOptions."
+)]
 pub struct NodeOptions {
     /// The options of the lists.
     pub list: SearchListOptions,
@@ -459,6 +463,8 @@ pub struct NodeOptions {
     pub track_batch: bool,
     /// The node gives the artist list with the newest release first.
     pub artist_newest: bool,
+    /// The node gives the list of the newest tracks.
+    pub recent_tracks: bool,
     pub filter_fields: FilterFields,
 }
 impl From<api::NodeOptions> for NodeOptions {
@@ -468,6 +474,7 @@ impl From<api::NodeOptions> for NodeOptions {
             link_facts: value.link_facts,
             track_batch: value.track_batch,
             artist_newest: value.artist_newest,
+            recent_tracks: value.recent_tracks,
             filter_fields: value.filter_fields.into(),
         }
     }
@@ -480,6 +487,7 @@ impl From<NodeOptions> for api::NodeOptions {
             link_facts: value.link_facts,
             track_batch: value.track_batch,
             artist_newest: value.artist_newest,
+            recent_tracks: value.recent_tracks,
             filter_fields: value.filter_fields.into(),
         }
     }
@@ -1043,6 +1051,159 @@ impl ArtistBrowseList {
     }
 }
 
+/// The binding form of `musicindex_api::RecentTrackRow`.
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+pub struct RecentTrackRow {
+    /// `track:feed_guid:track_guid`, the ID of the same track in `SearchList`.
+    pub id: String,
+    /// The GUID of the feed of the track.
+    pub feed_guid: String,
+    /// The GUID of the track. Two feeds can have the same track GUID.
+    pub track_guid: String,
+    /// The title of the track.
+    pub title: String,
+    /// The second line: the type word and the credit line.
+    pub subtitle: String,
+    /// `true` when the credit line is the fallback "Unknown artist".
+    pub subtitle_is_fallback: bool,
+    /// The track image, else the feed image.
+    pub image_url: Option<String>,
+    /// The duration in seconds, or `None`.
+    pub duration_secs: Option<i64>,
+    /// The screen that the row opens: the release of the track.
+    pub target: SearchListRowTarget,
+}
+impl From<api::RecentTrackRow> for RecentTrackRow {
+    fn from(value: api::RecentTrackRow) -> Self {
+        Self {
+            id: value.id,
+            feed_guid: value.feed_guid,
+            track_guid: value.track_guid,
+            title: value.title,
+            subtitle: value.subtitle,
+            subtitle_is_fallback: value.subtitle_is_fallback,
+            image_url: value.image_url,
+            duration_secs: value.duration_secs,
+            target: value.target.into(),
+        }
+    }
+}
+
+/// The binding form of `musicindex_api::RecentTracksView`.
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+pub struct RecentTracksView {
+    /// The state of the saved filter.
+    pub filter: FilterState,
+    /// The rows in the sequence of the node.
+    pub rows: Vec<RecentTrackRow>,
+    /// The request state.
+    pub state: ListState,
+    /// The node has more rows.
+    pub has_more: bool,
+    /// `LoadMore` sends a request.
+    pub can_load_more: bool,
+}
+impl From<api::RecentTracksView> for RecentTracksView {
+    fn from(value: api::RecentTracksView) -> Self {
+        Self {
+            filter: value.filter.into(),
+            rows: value.rows.into_iter().map(Into::into).collect(),
+            state: value.state.into(),
+            has_more: value.has_more,
+            can_load_more: value.can_load_more,
+        }
+    }
+}
+
+/// An event for the newest tracks binding.
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Enum)]
+pub enum RecentTracksEvent {
+    /// Changes the saved filter and opens the first page again.
+    Filter { filter: Option<ListFilter> },
+    /// Opens the list, or sends a failed request again.
+    Open,
+    /// Requests the next page, or sends a failed request again.
+    LoadMore,
+    /// The HTTP response of an open request.
+    Response {
+        request: u64,
+        status: u16,
+        retry_after: Option<String>,
+        body: Vec<u8>,
+        now_ms: u64,
+    },
+    /// The request gave no HTTP response.
+    NetworkFailed { request: u64 },
+    /// The time of a wake effect came.
+    Clock { now_ms: u64 },
+    /// The screen closed.
+    Closed,
+    /// The app went to the background.
+    AppPaused,
+    /// The app came back from the background.
+    AppResumed { now_ms: u64 },
+}
+impl From<RecentTracksEvent> for api::RecentTracksEvent {
+    fn from(event: RecentTracksEvent) -> Self {
+        match event {
+            RecentTracksEvent::Filter { filter } => Self::Filter {
+                filter: filter.and_then(ListFilter::parsed),
+            },
+            RecentTracksEvent::Open => Self::Open,
+            RecentTracksEvent::LoadMore => Self::LoadMore,
+            RecentTracksEvent::Response {
+                request,
+                status,
+                retry_after,
+                body,
+                now_ms,
+            } => Self::Response {
+                request,
+                status,
+                retry_after,
+                body,
+                now_ms,
+            },
+            RecentTracksEvent::NetworkFailed { request } => Self::NetworkFailed { request },
+            RecentTracksEvent::Clock { now_ms } => Self::Clock { now_ms },
+            RecentTracksEvent::Closed => Self::Closed,
+            RecentTracksEvent::AppPaused => Self::AppPaused,
+            RecentTracksEvent::AppResumed { now_ms } => Self::AppResumed { now_ms },
+        }
+    }
+}
+
+/// The binding of the newest tracks list
+#[derive(Debug, uniffi::Object)]
+pub struct RecentTracksList {
+    list: Mutex<api::RecentTracksList>,
+}
+#[uniffi::export]
+impl RecentTracksList {
+    /// Makes a list that is not open. The app opens it only when `recent_tracks`
+    /// of `NodeOptions` is `true`.
+    #[uniffi::constructor]
+    #[must_use]
+    pub fn new(base_url: &str) -> Self {
+        Self {
+            list: Mutex::new(api::RecentTracksList::new(base_url)),
+        }
+    }
+    /// Applies one event and gives the effects for the app
+    pub fn update(&self, event: RecentTracksEvent) -> Vec<ListEffect> {
+        crate::lock(&self.list)
+            .update(event.into())
+            .into_iter()
+            .map(Into::into)
+            .collect()
+    }
+    /// Gives the rows and the state of the list
+    #[must_use]
+    pub fn view(&self) -> RecentTracksView {
+        crate::lock(&self.list).view().into()
+    }
+}
+
 /// Gives the capabilities URL of the node
 #[uniffi::export]
 #[must_use]
@@ -1385,6 +1546,7 @@ pub enum ListRoute {
     PlaylistPublishers,
     ArtistNames,
     LiveItems,
+    RecentTracks,
 }
 impl From<ListRoute> for musicindex_search::saved_filter::ListRoute {
     fn from(value: ListRoute) -> Self {
@@ -1394,6 +1556,7 @@ impl From<ListRoute> for musicindex_search::saved_filter::ListRoute {
             ListRoute::PlaylistPublishers => Self::PlaylistPublishers,
             ListRoute::ArtistNames => Self::ArtistNames,
             ListRoute::LiveItems => Self::LiveItems,
+            ListRoute::RecentTracks => Self::RecentTracks,
         }
     }
 }

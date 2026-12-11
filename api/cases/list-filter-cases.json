@@ -130,6 +130,27 @@
           "not_role"
         ]
       },
+      "recent-tracks": {
+        "track": [
+          "artist",
+          "title",
+          "release",
+          "kind",
+          "tracks",
+          "min_tracks",
+          "max_tracks",
+          "after",
+          "before",
+          "min_duration",
+          "max_duration",
+          "host",
+          "not_q",
+          "not_artist",
+          "not_title",
+          "not_release",
+          "not_host"
+        ]
+      },
       "live-items": {
         "feed": [
           "artist",
@@ -172,6 +193,39 @@
     }
   },
   "param_cases": [
+    {
+      "route": "recent-tracks",
+      "text": "duration:>5m release:rain role:label -role:artist",
+      "medium": null,
+      "state": "partial",
+      "params": [
+        [
+          "release",
+          "rain"
+        ],
+        [
+          "min_duration",
+          "301"
+        ]
+      ],
+      "missing": [
+        "role:",
+        "-role:"
+      ]
+    },
+    {
+      "route": "recent-tracks",
+      "text": "-host:wavlake.com",
+      "medium": null,
+      "state": "full",
+      "params": [
+        [
+          "not_host",
+          "wavlake.com"
+        ]
+      ],
+      "missing": []
+    },
     {
       "route": "feeds/recent",
       "text": "-host:wavlake.com",
@@ -988,5 +1042,5 @@
       ]
     }
   ],
-  "capabilities_source": "Stophammer ADR 0126 item 61 at d41c51e. The list_filters and search_filters values are equal to the example of GET /v1/node/capabilities in stophammer docs/openapi.json at 5e623ce."
+  "capabilities_source": "Stophammer ADR 0126 item 61 at d41c51e. The list_filters and search_filters values are equal to the example of GET /v1/node/capabilities in stophammer docs/openapi.json at 5e623ce. The entry recent-tracks is equal to that example at 9769e37."
 }

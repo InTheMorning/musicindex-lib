@@ -14,7 +14,7 @@ use std::collections::BTreeMap;
 use serde_json::Value;
 
 /// The stophammer revision of `api/openapi/openapi.json`.
-pub const STOPHAMMER_REVISION: &str = "34ab2e3e27c4cd5c0f5c41a1ae25fcb64fb1330a";
+pub const STOPHAMMER_REVISION: &str = "9769e376380365b9ce47c44e33bb9bae3ec155ed";
 
 /// The path of the copy of the document, from the workspace folder.
 pub const DOCUMENT_PATH: &str = "api/openapi/openapi.json";
@@ -24,7 +24,7 @@ pub const GENERATED_PATH: &str = "api/src/generated.rs";
 
 /// The operations with an inline `200` schema that the crate uses, and the name
 /// of each generated type.
-pub const INLINE_RESPONSES: [(&str, &str, &str); 7] = [
+pub const INLINE_RESPONSES: [(&str, &str, &str); 8] = [
     ("/v1/track-batch", "post", "TrackBatchPage"),
     ("/v1/search", "get", "SearchPage"),
     ("/v1/feeds/{guid}", "get", "FeedDetailPage"),
@@ -36,6 +36,7 @@ pub const INLINE_RESPONSES: [(&str, &str, &str); 7] = [
     ("/v1/feeds/recent", "get", "RecentFeedsPage"),
     ("/v1/artist-names", "get", "ArtistNamesPage"),
     ("/v1/live-items", "get", "LiveItemsPage"),
+    ("/v1/recent-tracks", "get", "RecentTracksPage"),
 ];
 
 /// Gives the text of the generated file for the document text `document`.

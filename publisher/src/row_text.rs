@@ -334,3 +334,16 @@ pub fn artist_row_line(type_word: &str, releases: Option<i64>) -> String {
         _ => type_word.to_owned(),
     }
 }
+
+/// Gives the second line of a track row of the Tracks browse tab: the type word
+/// and the credit line, for example "Track · Ada" (musicindex ADR 0122 R-CLIENT-2,
+/// Rainbrook ADR 0050 item 16). `fallback` is `true` when the credit is
+/// [`UNKNOWN_ARTIST`].
+#[must_use]
+pub fn track_row_line(track_artist: Option<&str>) -> CreditLine {
+    let credit = CreditLine::of(track_artist);
+    CreditLine {
+        text: format!("{TRACK_WORD} · {}", credit.text),
+        fallback: credit.fallback,
+    }
+}

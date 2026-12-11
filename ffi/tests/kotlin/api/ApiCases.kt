@@ -126,7 +126,7 @@ private fun expectedView(step: JSONObject): JSONObject {
 }
 
 fun main(args: Array<String>) {
-    check(args.size == 9) { "Give the nine API case files." }
+    check(args.size == 10) { "Give the ten API case files." }
     val file = JSONObject(File(args[0]).readText())
     val baseUrl = file.text("base_url")
     val cases = file.getJSONArray("cases").objects()
@@ -193,6 +193,7 @@ private fun nodeView(value: NodeOptions, base: String) = obj(
         "playlist_links" to value.list.playlistLinks,
     ), "track_batch" to value.trackBatch, "link_facts" to value.linkFacts,
     "artist_newest" to value.artistNewest,
+    "recent_tracks" to value.recentTracks,
 )
 private fun recentEvent(value: JSONObject): RecentFeedsEvent = when (value.text("type")) {
     "open" -> value.getJSONObject("query").let { query -> RecentFeedsEvent.Open(RecentFeedsQuery(
@@ -241,6 +242,33 @@ private fun browseEvent(value: JSONObject): ArtistBrowseEvent = when (value.text
     "app_resumed" -> ArtistBrowseEvent.AppResumed(value.getLong("now_ms").toULong())
     else -> error("unknown event")
 }
+private fun tracksEvent(value: JSONObject): RecentTracksEvent = when (value.text("type")) {
+    "filter" -> RecentTracksEvent.Filter(
+        if (value.isNull("text")) null
+        else ListFilter(value.text("text"), filterFields(value.getJSONObject("capabilities"))),
+    )
+    "open" -> RecentTracksEvent.Open
+    "load_more" -> RecentTracksEvent.LoadMore
+    "response" -> RecentTracksEvent.Response(value.getLong("request").toULong(), value.getInt("status").toUShort(),
+        if (value.isNull("retry_after")) null else value.text("retry_after"), body(value), value.getLong("now_ms").toULong())
+    "network_failed" -> RecentTracksEvent.NetworkFailed(value.getLong("request").toULong())
+    "clock" -> RecentTracksEvent.Clock(value.getLong("now_ms").toULong())
+    "closed" -> RecentTracksEvent.Closed
+    "app_paused" -> RecentTracksEvent.AppPaused
+    "app_resumed" -> RecentTracksEvent.AppResumed(value.getLong("now_ms").toULong())
+    else -> error("unknown event")
+}
+private fun tracksView(view: RecentTracksView) = obj(
+    "filter" to filterState(view.filter), "rows" to JSONArray(view.rows.map { row ->
+        val target = row.target as SearchListRowTarget.Release
+        obj(
+            "id" to row.id, "feed_guid" to row.feedGuid, "track_guid" to row.trackGuid, "title" to row.title,
+            "subtitle" to row.subtitle, "subtitle_is_fallback" to row.subtitleIsFallback,
+            "image_url" to row.imageUrl, "duration_secs" to row.durationSecs,
+            "target" to obj("kind" to "release", "feed_guid" to target.feedGuid, "title" to target.title),
+        )
+    }), "state" to state(view.state), "has_more" to view.hasMore, "can_load_more" to view.canLoadMore,
+)
 private fun browseTarget(target: SearchListRowTarget) = when (target) {
     is SearchListRowTarget.ArtistPublisher ->
         obj("kind" to "artist_publisher", "feed_guid" to target.feedGuid, "name" to target.name)
@@ -284,6 +312,7 @@ private fun runListCases(path: String) {
     for (c in cases) {
         val recent = RecentFeedsList(base)
         val names = ArtistNamesList(base)
+        val tracks = RecentTracksList(base)
         val live = LiveTabList(base)
         val feed = FeedPage(base)
         val browse = ArtistBrowseList(base, c.flag("artist_newest"))
@@ -300,6 +329,9 @@ private fun runListCases(path: String) {
             } else if (path.contains("artist-browse")) {
                 effects = JSONArray(browse.update(browseEvent(event)).map { effect(it) })
                 actual = browseView(browse.view())
+            } else if (path.contains("recent-tracks")) {
+                effects = JSONArray(tracks.update(tracksEvent(event)).map { effect(it) })
+                actual = tracksView(tracks.view())
             } else if (path.contains("recent-feeds")) {
                 effects = JSONArray(recent.update(recentEvent(event)).map { effect(it) })
                 actual = recentView(recent.view())
@@ -370,6 +402,7 @@ private fun filterRoute(key: String): ListRoute = when (key) {
     "feeds/playlist-publishers" -> ListRoute.PLAYLIST_PUBLISHERS
     "artist-names" -> ListRoute.ARTIST_NAMES
     "live-items" -> ListRoute.LIVE_ITEMS
+    "recent-tracks" -> ListRoute.RECENT_TRACKS
     else -> error("route")
 }
 private fun filterFields(value: JSONObject) = nodeOptions(200u, value.toString().toByteArray()).filterFields

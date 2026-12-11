@@ -291,6 +291,8 @@ pub enum ListRoute {
     ArtistNames,
     /// The live items list.
     LiveItems,
+    /// The newest tracks list.
+    RecentTracks,
 }
 impl ListRoute {
     /// Gives the capabilities key of this route
@@ -302,6 +304,7 @@ impl ListRoute {
             Self::PlaylistPublishers => "feeds/playlist-publishers",
             Self::ArtistNames => "artist-names",
             Self::LiveItems => "live-items",
+            Self::RecentTracks => "recent-tracks",
         }
     }
 }
@@ -383,6 +386,7 @@ impl FilterFields {
             }
             ListRoute::PlaylistPublishers => fields("publisher"),
             ListRoute::LiveItems => fields("feed"),
+            ListRoute::RecentTracks => fields("track"),
             ListRoute::FeedsRecent | ListRoute::FeedsByName => match medium {
                 Some("publisher") => fields("publisher"),
                 None => fields("feed"),

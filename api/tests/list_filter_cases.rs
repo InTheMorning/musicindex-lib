@@ -27,6 +27,7 @@ fn route(key: &str) -> ListRoute {
         "feeds/playlist-publishers" => ListRoute::PlaylistPublishers,
         "artist-names" => ListRoute::ArtistNames,
         "live-items" => ListRoute::LiveItems,
+        "recent-tracks" => ListRoute::RecentTracks,
         _ => panic!("route"),
     }
 }

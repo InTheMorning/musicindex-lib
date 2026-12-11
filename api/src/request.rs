@@ -78,6 +78,10 @@ page!(
     crate::generated::LiveItemListResponse
 );
 page!(
+    crate::generated::RecentTracksPage,
+    crate::generated::ArtistTrackItem
+);
+page!(
     crate::generated::TrackBatchPage,
     crate::generated::TrackBatchResult
 );
@@ -123,6 +127,10 @@ impl PagedRequest {
         self.has_more
             && self.next_cursor.is_some()
             && self.page_limit.is_none_or(|limit| self.pages < limit)
+    }
+    /// The cursor of the page after the last page, or `None`.
+    pub(crate) fn next_cursor(&self) -> Option<&str> {
+        self.next_cursor.as_deref()
     }
     /// `true` when the node gave its last page.
     pub(crate) fn ended(&self) -> bool {

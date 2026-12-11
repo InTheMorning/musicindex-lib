@@ -34,7 +34,8 @@
             },
             "link_facts": false,
             "track_batch": false,
-            "artist_newest": false
+            "artist_newest": false,
+            "recent_tracks": false
           }
         }
       ]
@@ -71,7 +72,8 @@
             },
             "link_facts": false,
             "track_batch": false,
-            "artist_newest": false
+            "artist_newest": false,
+            "recent_tracks": false
           }
         }
       ]
@@ -108,7 +110,8 @@
             },
             "link_facts": false,
             "track_batch": false,
-            "artist_newest": false
+            "artist_newest": false,
+            "recent_tracks": false
           }
         }
       ]
@@ -145,7 +148,8 @@
             },
             "link_facts": false,
             "track_batch": false,
-            "artist_newest": false
+            "artist_newest": false,
+            "recent_tracks": false
           }
         }
       ]
@@ -182,7 +186,8 @@
             },
             "link_facts": false,
             "track_batch": false,
-            "artist_newest": false
+            "artist_newest": false,
+            "recent_tracks": false
           }
         }
       ]
@@ -222,7 +227,8 @@
             },
             "link_facts": false,
             "track_batch": false,
-            "artist_newest": false
+            "artist_newest": false,
+            "recent_tracks": false
           }
         }
       ]
@@ -259,7 +265,8 @@
             },
             "link_facts": false,
             "track_batch": false,
-            "artist_newest": false
+            "artist_newest": false,
+            "recent_tracks": false
           }
         }
       ]
@@ -298,7 +305,8 @@
             },
             "link_facts": true,
             "track_batch": false,
-            "artist_newest": false
+            "artist_newest": false,
+            "recent_tracks": false
           }
         }
       ]
@@ -337,7 +345,8 @@
             },
             "link_facts": false,
             "track_batch": false,
-            "artist_newest": false
+            "artist_newest": false,
+            "recent_tracks": false
           }
         }
       ]
@@ -374,7 +383,8 @@
             },
             "link_facts": false,
             "track_batch": false,
-            "artist_newest": false
+            "artist_newest": false,
+            "recent_tracks": false
           }
         }
       ]
@@ -401,7 +411,8 @@
             },
             "link_facts": false,
             "track_batch": false,
-            "artist_newest": false
+            "artist_newest": false,
+            "recent_tracks": false
           }
         }
       ]
@@ -428,7 +439,8 @@
             },
             "link_facts": false,
             "track_batch": false,
-            "artist_newest": false
+            "artist_newest": false,
+            "recent_tracks": false
           }
         }
       ]
@@ -460,7 +472,8 @@
             },
             "link_facts": false,
             "track_batch": false,
-            "artist_newest": false
+            "artist_newest": false,
+            "recent_tracks": false
           }
         }
       ]
@@ -487,7 +500,8 @@
             },
             "link_facts": false,
             "track_batch": false,
-            "artist_newest": false
+            "artist_newest": false,
+            "recent_tracks": false
           }
         }
       ]
@@ -519,7 +533,8 @@
             },
             "link_facts": false,
             "track_batch": false,
-            "artist_newest": false
+            "artist_newest": false,
+            "recent_tracks": false
           }
         }
       ]
@@ -559,7 +574,8 @@
             },
             "link_facts": true,
             "track_batch": false,
-            "artist_newest": false
+            "artist_newest": false,
+            "recent_tracks": false
           }
         }
       ]
@@ -596,7 +612,8 @@
             },
             "link_facts": false,
             "track_batch": false,
-            "artist_newest": false
+            "artist_newest": false,
+            "recent_tracks": false
           }
         }
       ]
@@ -625,7 +642,8 @@
             },
             "link_facts": false,
             "track_batch": false,
-            "artist_newest": false
+            "artist_newest": false,
+            "recent_tracks": false
           }
         }
       ]
@@ -659,7 +677,8 @@
             },
             "link_facts": false,
             "track_batch": false,
-            "artist_newest": false
+            "artist_newest": false,
+            "recent_tracks": false
           }
         }
       ]
@@ -696,7 +715,8 @@
             },
             "link_facts": false,
             "track_batch": true,
-            "artist_newest": false
+            "artist_newest": false,
+            "recent_tracks": false
           }
         }
       ]
@@ -735,7 +755,8 @@
             },
             "link_facts": false,
             "track_batch": false,
-            "artist_newest": true
+            "artist_newest": true,
+            "recent_tracks": false
           }
         }
       ]
@@ -773,7 +794,8 @@
             },
             "link_facts": false,
             "track_batch": false,
-            "artist_newest": false
+            "artist_newest": false,
+            "recent_tracks": false
           }
         }
       ]
@@ -811,7 +833,8 @@
             },
             "link_facts": false,
             "track_batch": false,
-            "artist_newest": false
+            "artist_newest": false,
+            "recent_tracks": false
           }
         }
       ]
@@ -849,7 +872,46 @@
             },
             "link_facts": false,
             "track_batch": false,
-            "artist_newest": false
+            "artist_newest": false,
+            "recent_tracks": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Capabilities ['recent_tracks']",
+      "owner": "Rainbrook ADR 0050 item 17 and Stophammer ADR 0128",
+      "source": "Stophammer 9769e37",
+      "steps": [
+        {
+          "event": {
+            "type": "node_options",
+            "status": 200,
+            "body": {
+              "api_version": "1",
+              "capabilities": [
+                "recent_tracks"
+              ],
+              "entity_types": [],
+              "include_params": {},
+              "medium_groups": [],
+              "node_pubkey": "node",
+              "search_filters": {}
+            }
+          },
+          "effects": [],
+          "view": {
+            "url": "https://node.example/v1/node/capabilities",
+            "list": {
+              "send_exclusions_only": false,
+              "search_medium": false,
+              "search_role_filter": false,
+              "playlist_links": false
+            },
+            "link_facts": false,
+            "track_batch": false,
+            "artist_newest": false,
+            "recent_tracks": true
           }
         }
       ]

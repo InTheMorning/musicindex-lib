@@ -715,6 +715,16 @@ fn publisher_facts(item: &SearchResponseItem, title: &str) -> PublisherRow {
     }
 }
 
+/// The ID of a row, in the form `entity_type:feed_guid:entity_id`.
+fn row_id(entity_type: &str, feed_guid: &str, entity_id: &str) -> String {
+    format!("{entity_type}:{feed_guid}:{entity_id}")
+}
+
+/// The ID of a track row. The same track has one ID in each list.
+pub(crate) fn track_row_id(feed_guid: &str, track_guid: &str) -> String {
+    row_id("track", feed_guid, track_guid)
+}
+
 /// The row of `item`, or `None` for a row with no title, an unknown entity type
 /// or a track with no feed. The source is `BrowserSearch.row` of Rainbrook.
 fn list_row(item: &SearchResponseItem, options: SearchListOptions) -> Option<SearchListRow> {
@@ -789,11 +799,10 @@ fn list_row(item: &SearchResponseItem, options: SearchListOptions) -> Option<Sea
     });
     let is_track = entity == SearchEntity::Track;
     Some(SearchListRow {
-        id: format!(
-            "{}:{}:{}",
-            item.entity_type,
+        id: row_id(
+            &item.entity_type,
             item.feed_guid.as_deref().unwrap_or_default(),
-            item.entity_id
+            &item.entity_id,
         ),
         entity,
         entity_id: item.entity_id.clone(),

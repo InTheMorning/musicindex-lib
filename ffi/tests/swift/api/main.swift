@@ -128,7 +128,7 @@ func expectedView(_ step: Object) -> Object {
             "sort": step["sort"] ?? "relevance"]
 }
 
-precondition(CommandLine.arguments.count == 10, "Give the nine API case files.")
+precondition(CommandLine.arguments.count == 11, "Give the ten API case files.")
 var differences: [String] = []
 let data = try Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1]))
 let file = try JSONSerialization.jsonObject(with: data) as! Object
@@ -193,7 +193,8 @@ func nodeView(_ value: NodeOptions, _ base: String) -> Object {
         "search_medium": value.list.plan.searchMedium,
         "search_role_filter": value.list.plan.searchRoleFilter,
         "playlist_links": value.list.playlistLinks,
-    ] as Object, "track_batch": value.trackBatch, "link_facts": value.linkFacts, "artist_newest": value.artistNewest]
+    ] as Object, "track_batch": value.trackBatch, "link_facts": value.linkFacts, "artist_newest": value.artistNewest,
+     "recent_tracks": value.recentTracks]
 }
 func recentEvent(_ value: Object) -> RecentFeedsEvent {
     switch text(value, "type") {
@@ -247,6 +248,33 @@ func browseEvent(_ value: Object) -> ArtistBrowseEvent {
     default: fatalError("unknown event")
     }
 }
+func tracksEvent(_ value: Object) -> RecentTracksEvent {
+    switch text(value, "type") {
+    case "filter":
+        guard let saved = value["text"] as? String else { return .filter(filter: nil) }
+        let options = nodeOptions(status: 200, body: try! JSONSerialization.data(withJSONObject: value["capabilities"]!))
+        return .filter(filter: ListFilter(text: saved, fields: options.filterFields))
+    case "open": return .open
+    case "load_more": return .loadMore
+    case "response": return .response(request: number(value, "request"), status: UInt16(number(value, "status")),
+        retryAfter: value["retry_after"] as? String, body: body(value), nowMs: number(value, "now_ms"))
+    case "network_failed": return .networkFailed(request: number(value, "request"))
+    case "clock": return .clock(nowMs: number(value, "now_ms"))
+    case "closed": return .closed
+    case "app_paused": return .appPaused
+    case "app_resumed": return .appResumed(nowMs: number(value, "now_ms"))
+    default: fatalError("unknown event")
+    }
+}
+func tracksView(_ view: RecentTracksView) -> Object {
+    ["filter": filterState(view.filter), "rows": view.rows.map { row -> Object in
+        guard case .release(let feedGuid, let title) = row.target else { fatalError("unexpected track target") }
+        return ["id": row.id, "feed_guid": row.feedGuid, "track_guid": row.trackGuid, "title": row.title,
+            "subtitle": row.subtitle, "subtitle_is_fallback": row.subtitleIsFallback,
+            "image_url": nullable(row.imageUrl), "duration_secs": nullable(row.durationSecs),
+            "target": ["kind": "release", "feed_guid": feedGuid, "title": title] as Object]
+    }, "state": state(view.state), "has_more": view.hasMore, "can_load_more": view.canLoadMore]
+}
 func browseTarget(_ value: SearchListRowTarget) -> Object {
     switch value {
     case .artistPublisher(let feedGuid, let name): return ["kind": "artist_publisher", "feed_guid": feedGuid, "name": name]
@@ -292,6 +320,7 @@ for path in CommandLine.arguments.dropFirst(2).dropLast() {
     for c in cases {
         let recent = RecentFeedsList(baseUrl: base)
         let names = ArtistNamesList(baseUrl: base)
+        let tracks = RecentTracksList(baseUrl: base)
         let live = LiveTabList(baseUrl: base)
         let feed = FeedPage(baseUrl: base)
         let browse = ArtistBrowseList(baseUrl: base, artistNewest: flag(c, "artist_newest"))
@@ -308,6 +337,9 @@ for path in CommandLine.arguments.dropFirst(2).dropLast() {
             } else if path.contains("artist-browse") {
                 effects = browse.update(event: browseEvent(event)).map(effect)
                 actual = browseView(browse.view())
+            } else if path.contains("recent-tracks") {
+                effects = tracks.update(event: tracksEvent(event)).map(effect)
+                actual = tracksView(tracks.view())
             } else if path.contains("recent-feeds") {
                 effects = recent.update(event: recentEvent(event)).map(effect)
                 actual = recentView(recent.view())
@@ -378,6 +410,7 @@ func filterRoute(_ key: String) -> ListRoute {
     case "feeds/playlist-publishers": return .playlistPublishers
     case "artist-names": return .artistNames
     case "live-items": return .liveItems
+    case "recent-tracks": return .recentTracks
     default: fatalError("route")
     }
 }

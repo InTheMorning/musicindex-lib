@@ -1,0 +1,1084 @@
+{
+  "owner": "Rainbrook ADR 0050 items 16 to 20 and Stophammer ADR 0128",
+  "source": "docs/tasks/api-task-022.md",
+  "base_url": "https://node.example",
+  "format": "Each step gives an event, effects and the complete view.",
+  "cases": [
+    {
+      "name": "LoadMore reads past ten pages to the last row in the sequence of the node",
+      "owner": "Rainbrook ADR 0050 item 18",
+      "source": "docs/tasks/api-task-022.md",
+      "steps": [
+        {
+          "event": {"type": "open"},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/recent-tracks?limit=200&max_per_release=2"}],
+          "view": {"filter": "off", "rows": [], "state": "loading", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "retry_after": null, "body": {
+              "data": [
+                {"track_guid": "t1", "feed_guid": "f1", "title": "Song 1", "feed_title": "Release f1", "created_at": 1, "track_artist": "Artist 1", "pub_date": 1999, "duration_secs": 101}
+              ],
+              "pagination": {"has_more": true, "cursor": "c1"},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }, "now_ms": 0},
+          "effects": [],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}}
+            ], "state": "idle", "has_more": true, "can_load_more": true}
+        },
+        {
+          "event": {"type": "load_more"},
+          "effects": [{"type": "send", "request": 2, "url": "https://node.example/v1/recent-tracks?limit=200&max_per_release=2&cursor=c1"}],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}}
+            ], "state": "loading", "has_more": true, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 2, "status": 200, "retry_after": null, "body": {
+              "data": [
+                {"track_guid": "t2", "feed_guid": "f2", "title": "Song 2", "feed_title": "Release f2", "created_at": 1, "track_artist": "Artist 2", "pub_date": 1998, "duration_secs": 102}
+              ],
+              "pagination": {"has_more": true, "cursor": "c2"},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }, "now_ms": 0},
+          "effects": [],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}}
+            ], "state": "idle", "has_more": true, "can_load_more": true}
+        },
+        {
+          "event": {"type": "load_more"},
+          "effects": [{"type": "send", "request": 3, "url": "https://node.example/v1/recent-tracks?limit=200&max_per_release=2&cursor=c2"}],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}}
+            ], "state": "loading", "has_more": true, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 3, "status": 200, "retry_after": null, "body": {
+              "data": [
+                {"track_guid": "t3", "feed_guid": "f3", "title": "Song 3", "feed_title": "Release f3", "created_at": 1, "track_artist": "Artist 3", "pub_date": 1997, "duration_secs": 103}
+              ],
+              "pagination": {"has_more": true, "cursor": "c3"},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }, "now_ms": 0},
+          "effects": [],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}},
+              {"id": "track:f3:t3", "feed_guid": "f3", "track_guid": "t3", "title": "Song 3", "subtitle": "Track · Artist 3", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 103, "target": {"kind": "release", "feed_guid": "f3", "title": "Release f3"}}
+            ], "state": "idle", "has_more": true, "can_load_more": true}
+        },
+        {
+          "event": {"type": "load_more"},
+          "effects": [{"type": "send", "request": 4, "url": "https://node.example/v1/recent-tracks?limit=200&max_per_release=2&cursor=c3"}],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}},
+              {"id": "track:f3:t3", "feed_guid": "f3", "track_guid": "t3", "title": "Song 3", "subtitle": "Track · Artist 3", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 103, "target": {"kind": "release", "feed_guid": "f3", "title": "Release f3"}}
+            ], "state": "loading", "has_more": true, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 4, "status": 200, "retry_after": null, "body": {
+              "data": [
+                {"track_guid": "t4", "feed_guid": "f4", "title": "Song 4", "feed_title": "Release f4", "created_at": 1, "track_artist": "Artist 4", "pub_date": 1996, "duration_secs": 104}
+              ],
+              "pagination": {"has_more": true, "cursor": "c4"},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }, "now_ms": 0},
+          "effects": [],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}},
+              {"id": "track:f3:t3", "feed_guid": "f3", "track_guid": "t3", "title": "Song 3", "subtitle": "Track · Artist 3", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 103, "target": {"kind": "release", "feed_guid": "f3", "title": "Release f3"}},
+              {"id": "track:f4:t4", "feed_guid": "f4", "track_guid": "t4", "title": "Song 4", "subtitle": "Track · Artist 4", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 104, "target": {"kind": "release", "feed_guid": "f4", "title": "Release f4"}}
+            ], "state": "idle", "has_more": true, "can_load_more": true}
+        },
+        {
+          "event": {"type": "load_more"},
+          "effects": [{"type": "send", "request": 5, "url": "https://node.example/v1/recent-tracks?limit=200&max_per_release=2&cursor=c4"}],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}},
+              {"id": "track:f3:t3", "feed_guid": "f3", "track_guid": "t3", "title": "Song 3", "subtitle": "Track · Artist 3", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 103, "target": {"kind": "release", "feed_guid": "f3", "title": "Release f3"}},
+              {"id": "track:f4:t4", "feed_guid": "f4", "track_guid": "t4", "title": "Song 4", "subtitle": "Track · Artist 4", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 104, "target": {"kind": "release", "feed_guid": "f4", "title": "Release f4"}}
+            ], "state": "loading", "has_more": true, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 5, "status": 200, "retry_after": null, "body": {
+              "data": [
+                {"track_guid": "t5", "feed_guid": "f5", "title": "Song 5", "feed_title": "Release f5", "created_at": 1, "track_artist": "Artist 5", "pub_date": 1995, "duration_secs": 105}
+              ],
+              "pagination": {"has_more": true, "cursor": "c5"},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }, "now_ms": 0},
+          "effects": [],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}},
+              {"id": "track:f3:t3", "feed_guid": "f3", "track_guid": "t3", "title": "Song 3", "subtitle": "Track · Artist 3", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 103, "target": {"kind": "release", "feed_guid": "f3", "title": "Release f3"}},
+              {"id": "track:f4:t4", "feed_guid": "f4", "track_guid": "t4", "title": "Song 4", "subtitle": "Track · Artist 4", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 104, "target": {"kind": "release", "feed_guid": "f4", "title": "Release f4"}},
+              {"id": "track:f5:t5", "feed_guid": "f5", "track_guid": "t5", "title": "Song 5", "subtitle": "Track · Artist 5", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 105, "target": {"kind": "release", "feed_guid": "f5", "title": "Release f5"}}
+            ], "state": "idle", "has_more": true, "can_load_more": true}
+        },
+        {
+          "event": {"type": "load_more"},
+          "effects": [{"type": "send", "request": 6, "url": "https://node.example/v1/recent-tracks?limit=200&max_per_release=2&cursor=c5"}],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}},
+              {"id": "track:f3:t3", "feed_guid": "f3", "track_guid": "t3", "title": "Song 3", "subtitle": "Track · Artist 3", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 103, "target": {"kind": "release", "feed_guid": "f3", "title": "Release f3"}},
+              {"id": "track:f4:t4", "feed_guid": "f4", "track_guid": "t4", "title": "Song 4", "subtitle": "Track · Artist 4", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 104, "target": {"kind": "release", "feed_guid": "f4", "title": "Release f4"}},
+              {"id": "track:f5:t5", "feed_guid": "f5", "track_guid": "t5", "title": "Song 5", "subtitle": "Track · Artist 5", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 105, "target": {"kind": "release", "feed_guid": "f5", "title": "Release f5"}}
+            ], "state": "loading", "has_more": true, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 6, "status": 200, "retry_after": null, "body": {
+              "data": [
+                {"track_guid": "t6", "feed_guid": "f6", "title": "Song 6", "feed_title": "Release f6", "created_at": 1, "track_artist": "Artist 6", "pub_date": 1994, "duration_secs": 106}
+              ],
+              "pagination": {"has_more": true, "cursor": "c6"},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }, "now_ms": 0},
+          "effects": [],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}},
+              {"id": "track:f3:t3", "feed_guid": "f3", "track_guid": "t3", "title": "Song 3", "subtitle": "Track · Artist 3", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 103, "target": {"kind": "release", "feed_guid": "f3", "title": "Release f3"}},
+              {"id": "track:f4:t4", "feed_guid": "f4", "track_guid": "t4", "title": "Song 4", "subtitle": "Track · Artist 4", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 104, "target": {"kind": "release", "feed_guid": "f4", "title": "Release f4"}},
+              {"id": "track:f5:t5", "feed_guid": "f5", "track_guid": "t5", "title": "Song 5", "subtitle": "Track · Artist 5", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 105, "target": {"kind": "release", "feed_guid": "f5", "title": "Release f5"}},
+              {"id": "track:f6:t6", "feed_guid": "f6", "track_guid": "t6", "title": "Song 6", "subtitle": "Track · Artist 6", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 106, "target": {"kind": "release", "feed_guid": "f6", "title": "Release f6"}}
+            ], "state": "idle", "has_more": true, "can_load_more": true}
+        },
+        {
+          "event": {"type": "load_more"},
+          "effects": [{"type": "send", "request": 7, "url": "https://node.example/v1/recent-tracks?limit=200&max_per_release=2&cursor=c6"}],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}},
+              {"id": "track:f3:t3", "feed_guid": "f3", "track_guid": "t3", "title": "Song 3", "subtitle": "Track · Artist 3", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 103, "target": {"kind": "release", "feed_guid": "f3", "title": "Release f3"}},
+              {"id": "track:f4:t4", "feed_guid": "f4", "track_guid": "t4", "title": "Song 4", "subtitle": "Track · Artist 4", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 104, "target": {"kind": "release", "feed_guid": "f4", "title": "Release f4"}},
+              {"id": "track:f5:t5", "feed_guid": "f5", "track_guid": "t5", "title": "Song 5", "subtitle": "Track · Artist 5", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 105, "target": {"kind": "release", "feed_guid": "f5", "title": "Release f5"}},
+              {"id": "track:f6:t6", "feed_guid": "f6", "track_guid": "t6", "title": "Song 6", "subtitle": "Track · Artist 6", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 106, "target": {"kind": "release", "feed_guid": "f6", "title": "Release f6"}}
+            ], "state": "loading", "has_more": true, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 7, "status": 200, "retry_after": null, "body": {
+              "data": [
+                {"track_guid": "t7", "feed_guid": "f7", "title": "Song 7", "feed_title": "Release f7", "created_at": 1, "track_artist": "Artist 7", "pub_date": 1993, "duration_secs": 107}
+              ],
+              "pagination": {"has_more": true, "cursor": "c7"},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }, "now_ms": 0},
+          "effects": [],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}},
+              {"id": "track:f3:t3", "feed_guid": "f3", "track_guid": "t3", "title": "Song 3", "subtitle": "Track · Artist 3", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 103, "target": {"kind": "release", "feed_guid": "f3", "title": "Release f3"}},
+              {"id": "track:f4:t4", "feed_guid": "f4", "track_guid": "t4", "title": "Song 4", "subtitle": "Track · Artist 4", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 104, "target": {"kind": "release", "feed_guid": "f4", "title": "Release f4"}},
+              {"id": "track:f5:t5", "feed_guid": "f5", "track_guid": "t5", "title": "Song 5", "subtitle": "Track · Artist 5", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 105, "target": {"kind": "release", "feed_guid": "f5", "title": "Release f5"}},
+              {"id": "track:f6:t6", "feed_guid": "f6", "track_guid": "t6", "title": "Song 6", "subtitle": "Track · Artist 6", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 106, "target": {"kind": "release", "feed_guid": "f6", "title": "Release f6"}},
+              {"id": "track:f7:t7", "feed_guid": "f7", "track_guid": "t7", "title": "Song 7", "subtitle": "Track · Artist 7", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 107, "target": {"kind": "release", "feed_guid": "f7", "title": "Release f7"}}
+            ], "state": "idle", "has_more": true, "can_load_more": true}
+        },
+        {
+          "event": {"type": "load_more"},
+          "effects": [{"type": "send", "request": 8, "url": "https://node.example/v1/recent-tracks?limit=200&max_per_release=2&cursor=c7"}],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}},
+              {"id": "track:f3:t3", "feed_guid": "f3", "track_guid": "t3", "title": "Song 3", "subtitle": "Track · Artist 3", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 103, "target": {"kind": "release", "feed_guid": "f3", "title": "Release f3"}},
+              {"id": "track:f4:t4", "feed_guid": "f4", "track_guid": "t4", "title": "Song 4", "subtitle": "Track · Artist 4", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 104, "target": {"kind": "release", "feed_guid": "f4", "title": "Release f4"}},
+              {"id": "track:f5:t5", "feed_guid": "f5", "track_guid": "t5", "title": "Song 5", "subtitle": "Track · Artist 5", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 105, "target": {"kind": "release", "feed_guid": "f5", "title": "Release f5"}},
+              {"id": "track:f6:t6", "feed_guid": "f6", "track_guid": "t6", "title": "Song 6", "subtitle": "Track · Artist 6", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 106, "target": {"kind": "release", "feed_guid": "f6", "title": "Release f6"}},
+              {"id": "track:f7:t7", "feed_guid": "f7", "track_guid": "t7", "title": "Song 7", "subtitle": "Track · Artist 7", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 107, "target": {"kind": "release", "feed_guid": "f7", "title": "Release f7"}}
+            ], "state": "loading", "has_more": true, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 8, "status": 200, "retry_after": null, "body": {
+              "data": [
+                {"track_guid": "t8", "feed_guid": "f8", "title": "Song 8", "feed_title": "Release f8", "created_at": 1, "track_artist": "Artist 8", "pub_date": 1992, "duration_secs": 108}
+              ],
+              "pagination": {"has_more": true, "cursor": "c8"},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }, "now_ms": 0},
+          "effects": [],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}},
+              {"id": "track:f3:t3", "feed_guid": "f3", "track_guid": "t3", "title": "Song 3", "subtitle": "Track · Artist 3", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 103, "target": {"kind": "release", "feed_guid": "f3", "title": "Release f3"}},
+              {"id": "track:f4:t4", "feed_guid": "f4", "track_guid": "t4", "title": "Song 4", "subtitle": "Track · Artist 4", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 104, "target": {"kind": "release", "feed_guid": "f4", "title": "Release f4"}},
+              {"id": "track:f5:t5", "feed_guid": "f5", "track_guid": "t5", "title": "Song 5", "subtitle": "Track · Artist 5", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 105, "target": {"kind": "release", "feed_guid": "f5", "title": "Release f5"}},
+              {"id": "track:f6:t6", "feed_guid": "f6", "track_guid": "t6", "title": "Song 6", "subtitle": "Track · Artist 6", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 106, "target": {"kind": "release", "feed_guid": "f6", "title": "Release f6"}},
+              {"id": "track:f7:t7", "feed_guid": "f7", "track_guid": "t7", "title": "Song 7", "subtitle": "Track · Artist 7", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 107, "target": {"kind": "release", "feed_guid": "f7", "title": "Release f7"}},
+              {"id": "track:f8:t8", "feed_guid": "f8", "track_guid": "t8", "title": "Song 8", "subtitle": "Track · Artist 8", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 108, "target": {"kind": "release", "feed_guid": "f8", "title": "Release f8"}}
+            ], "state": "idle", "has_more": true, "can_load_more": true}
+        },
+        {
+          "event": {"type": "load_more"},
+          "effects": [{"type": "send", "request": 9, "url": "https://node.example/v1/recent-tracks?limit=200&max_per_release=2&cursor=c8"}],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}},
+              {"id": "track:f3:t3", "feed_guid": "f3", "track_guid": "t3", "title": "Song 3", "subtitle": "Track · Artist 3", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 103, "target": {"kind": "release", "feed_guid": "f3", "title": "Release f3"}},
+              {"id": "track:f4:t4", "feed_guid": "f4", "track_guid": "t4", "title": "Song 4", "subtitle": "Track · Artist 4", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 104, "target": {"kind": "release", "feed_guid": "f4", "title": "Release f4"}},
+              {"id": "track:f5:t5", "feed_guid": "f5", "track_guid": "t5", "title": "Song 5", "subtitle": "Track · Artist 5", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 105, "target": {"kind": "release", "feed_guid": "f5", "title": "Release f5"}},
+              {"id": "track:f6:t6", "feed_guid": "f6", "track_guid": "t6", "title": "Song 6", "subtitle": "Track · Artist 6", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 106, "target": {"kind": "release", "feed_guid": "f6", "title": "Release f6"}},
+              {"id": "track:f7:t7", "feed_guid": "f7", "track_guid": "t7", "title": "Song 7", "subtitle": "Track · Artist 7", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 107, "target": {"kind": "release", "feed_guid": "f7", "title": "Release f7"}},
+              {"id": "track:f8:t8", "feed_guid": "f8", "track_guid": "t8", "title": "Song 8", "subtitle": "Track · Artist 8", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 108, "target": {"kind": "release", "feed_guid": "f8", "title": "Release f8"}}
+            ], "state": "loading", "has_more": true, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 9, "status": 200, "retry_after": null, "body": {
+              "data": [
+                {"track_guid": "t9", "feed_guid": "f9", "title": "Song 9", "feed_title": "Release f9", "created_at": 1, "track_artist": "Artist 9", "pub_date": 1991, "duration_secs": 109}
+              ],
+              "pagination": {"has_more": true, "cursor": "c9"},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }, "now_ms": 0},
+          "effects": [],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}},
+              {"id": "track:f3:t3", "feed_guid": "f3", "track_guid": "t3", "title": "Song 3", "subtitle": "Track · Artist 3", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 103, "target": {"kind": "release", "feed_guid": "f3", "title": "Release f3"}},
+              {"id": "track:f4:t4", "feed_guid": "f4", "track_guid": "t4", "title": "Song 4", "subtitle": "Track · Artist 4", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 104, "target": {"kind": "release", "feed_guid": "f4", "title": "Release f4"}},
+              {"id": "track:f5:t5", "feed_guid": "f5", "track_guid": "t5", "title": "Song 5", "subtitle": "Track · Artist 5", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 105, "target": {"kind": "release", "feed_guid": "f5", "title": "Release f5"}},
+              {"id": "track:f6:t6", "feed_guid": "f6", "track_guid": "t6", "title": "Song 6", "subtitle": "Track · Artist 6", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 106, "target": {"kind": "release", "feed_guid": "f6", "title": "Release f6"}},
+              {"id": "track:f7:t7", "feed_guid": "f7", "track_guid": "t7", "title": "Song 7", "subtitle": "Track · Artist 7", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 107, "target": {"kind": "release", "feed_guid": "f7", "title": "Release f7"}},
+              {"id": "track:f8:t8", "feed_guid": "f8", "track_guid": "t8", "title": "Song 8", "subtitle": "Track · Artist 8", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 108, "target": {"kind": "release", "feed_guid": "f8", "title": "Release f8"}},
+              {"id": "track:f9:t9", "feed_guid": "f9", "track_guid": "t9", "title": "Song 9", "subtitle": "Track · Artist 9", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 109, "target": {"kind": "release", "feed_guid": "f9", "title": "Release f9"}}
+            ], "state": "idle", "has_more": true, "can_load_more": true}
+        },
+        {
+          "event": {"type": "load_more"},
+          "effects": [{"type": "send", "request": 10, "url": "https://node.example/v1/recent-tracks?limit=200&max_per_release=2&cursor=c9"}],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}},
+              {"id": "track:f3:t3", "feed_guid": "f3", "track_guid": "t3", "title": "Song 3", "subtitle": "Track · Artist 3", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 103, "target": {"kind": "release", "feed_guid": "f3", "title": "Release f3"}},
+              {"id": "track:f4:t4", "feed_guid": "f4", "track_guid": "t4", "title": "Song 4", "subtitle": "Track · Artist 4", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 104, "target": {"kind": "release", "feed_guid": "f4", "title": "Release f4"}},
+              {"id": "track:f5:t5", "feed_guid": "f5", "track_guid": "t5", "title": "Song 5", "subtitle": "Track · Artist 5", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 105, "target": {"kind": "release", "feed_guid": "f5", "title": "Release f5"}},
+              {"id": "track:f6:t6", "feed_guid": "f6", "track_guid": "t6", "title": "Song 6", "subtitle": "Track · Artist 6", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 106, "target": {"kind": "release", "feed_guid": "f6", "title": "Release f6"}},
+              {"id": "track:f7:t7", "feed_guid": "f7", "track_guid": "t7", "title": "Song 7", "subtitle": "Track · Artist 7", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 107, "target": {"kind": "release", "feed_guid": "f7", "title": "Release f7"}},
+              {"id": "track:f8:t8", "feed_guid": "f8", "track_guid": "t8", "title": "Song 8", "subtitle": "Track · Artist 8", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 108, "target": {"kind": "release", "feed_guid": "f8", "title": "Release f8"}},
+              {"id": "track:f9:t9", "feed_guid": "f9", "track_guid": "t9", "title": "Song 9", "subtitle": "Track · Artist 9", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 109, "target": {"kind": "release", "feed_guid": "f9", "title": "Release f9"}}
+            ], "state": "loading", "has_more": true, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 10, "status": 200, "retry_after": null, "body": {
+              "data": [
+                {"track_guid": "t10", "feed_guid": "f10", "title": "Song 10", "feed_title": "Release f10", "created_at": 1, "track_artist": "Artist 10", "pub_date": 1990, "duration_secs": 110}
+              ],
+              "pagination": {"has_more": true, "cursor": "c10"},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }, "now_ms": 0},
+          "effects": [],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}},
+              {"id": "track:f3:t3", "feed_guid": "f3", "track_guid": "t3", "title": "Song 3", "subtitle": "Track · Artist 3", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 103, "target": {"kind": "release", "feed_guid": "f3", "title": "Release f3"}},
+              {"id": "track:f4:t4", "feed_guid": "f4", "track_guid": "t4", "title": "Song 4", "subtitle": "Track · Artist 4", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 104, "target": {"kind": "release", "feed_guid": "f4", "title": "Release f4"}},
+              {"id": "track:f5:t5", "feed_guid": "f5", "track_guid": "t5", "title": "Song 5", "subtitle": "Track · Artist 5", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 105, "target": {"kind": "release", "feed_guid": "f5", "title": "Release f5"}},
+              {"id": "track:f6:t6", "feed_guid": "f6", "track_guid": "t6", "title": "Song 6", "subtitle": "Track · Artist 6", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 106, "target": {"kind": "release", "feed_guid": "f6", "title": "Release f6"}},
+              {"id": "track:f7:t7", "feed_guid": "f7", "track_guid": "t7", "title": "Song 7", "subtitle": "Track · Artist 7", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 107, "target": {"kind": "release", "feed_guid": "f7", "title": "Release f7"}},
+              {"id": "track:f8:t8", "feed_guid": "f8", "track_guid": "t8", "title": "Song 8", "subtitle": "Track · Artist 8", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 108, "target": {"kind": "release", "feed_guid": "f8", "title": "Release f8"}},
+              {"id": "track:f9:t9", "feed_guid": "f9", "track_guid": "t9", "title": "Song 9", "subtitle": "Track · Artist 9", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 109, "target": {"kind": "release", "feed_guid": "f9", "title": "Release f9"}},
+              {"id": "track:f10:t10", "feed_guid": "f10", "track_guid": "t10", "title": "Song 10", "subtitle": "Track · Artist 10", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 110, "target": {"kind": "release", "feed_guid": "f10", "title": "Release f10"}}
+            ], "state": "idle", "has_more": true, "can_load_more": true}
+        },
+        {
+          "event": {"type": "load_more"},
+          "effects": [{"type": "send", "request": 11, "url": "https://node.example/v1/recent-tracks?limit=200&max_per_release=2&cursor=c10"}],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}},
+              {"id": "track:f3:t3", "feed_guid": "f3", "track_guid": "t3", "title": "Song 3", "subtitle": "Track · Artist 3", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 103, "target": {"kind": "release", "feed_guid": "f3", "title": "Release f3"}},
+              {"id": "track:f4:t4", "feed_guid": "f4", "track_guid": "t4", "title": "Song 4", "subtitle": "Track · Artist 4", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 104, "target": {"kind": "release", "feed_guid": "f4", "title": "Release f4"}},
+              {"id": "track:f5:t5", "feed_guid": "f5", "track_guid": "t5", "title": "Song 5", "subtitle": "Track · Artist 5", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 105, "target": {"kind": "release", "feed_guid": "f5", "title": "Release f5"}},
+              {"id": "track:f6:t6", "feed_guid": "f6", "track_guid": "t6", "title": "Song 6", "subtitle": "Track · Artist 6", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 106, "target": {"kind": "release", "feed_guid": "f6", "title": "Release f6"}},
+              {"id": "track:f7:t7", "feed_guid": "f7", "track_guid": "t7", "title": "Song 7", "subtitle": "Track · Artist 7", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 107, "target": {"kind": "release", "feed_guid": "f7", "title": "Release f7"}},
+              {"id": "track:f8:t8", "feed_guid": "f8", "track_guid": "t8", "title": "Song 8", "subtitle": "Track · Artist 8", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 108, "target": {"kind": "release", "feed_guid": "f8", "title": "Release f8"}},
+              {"id": "track:f9:t9", "feed_guid": "f9", "track_guid": "t9", "title": "Song 9", "subtitle": "Track · Artist 9", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 109, "target": {"kind": "release", "feed_guid": "f9", "title": "Release f9"}},
+              {"id": "track:f10:t10", "feed_guid": "f10", "track_guid": "t10", "title": "Song 10", "subtitle": "Track · Artist 10", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 110, "target": {"kind": "release", "feed_guid": "f10", "title": "Release f10"}}
+            ], "state": "loading", "has_more": true, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 11, "status": 200, "retry_after": null, "body": {
+              "data": [
+                {"track_guid": "t11", "feed_guid": "f11", "title": "Song 11", "feed_title": "Release f11", "created_at": 1, "track_artist": "Artist 11", "pub_date": 1989, "duration_secs": 111}
+              ],
+              "pagination": {"has_more": true, "cursor": "c11"},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }, "now_ms": 0},
+          "effects": [],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}},
+              {"id": "track:f3:t3", "feed_guid": "f3", "track_guid": "t3", "title": "Song 3", "subtitle": "Track · Artist 3", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 103, "target": {"kind": "release", "feed_guid": "f3", "title": "Release f3"}},
+              {"id": "track:f4:t4", "feed_guid": "f4", "track_guid": "t4", "title": "Song 4", "subtitle": "Track · Artist 4", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 104, "target": {"kind": "release", "feed_guid": "f4", "title": "Release f4"}},
+              {"id": "track:f5:t5", "feed_guid": "f5", "track_guid": "t5", "title": "Song 5", "subtitle": "Track · Artist 5", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 105, "target": {"kind": "release", "feed_guid": "f5", "title": "Release f5"}},
+              {"id": "track:f6:t6", "feed_guid": "f6", "track_guid": "t6", "title": "Song 6", "subtitle": "Track · Artist 6", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 106, "target": {"kind": "release", "feed_guid": "f6", "title": "Release f6"}},
+              {"id": "track:f7:t7", "feed_guid": "f7", "track_guid": "t7", "title": "Song 7", "subtitle": "Track · Artist 7", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 107, "target": {"kind": "release", "feed_guid": "f7", "title": "Release f7"}},
+              {"id": "track:f8:t8", "feed_guid": "f8", "track_guid": "t8", "title": "Song 8", "subtitle": "Track · Artist 8", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 108, "target": {"kind": "release", "feed_guid": "f8", "title": "Release f8"}},
+              {"id": "track:f9:t9", "feed_guid": "f9", "track_guid": "t9", "title": "Song 9", "subtitle": "Track · Artist 9", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 109, "target": {"kind": "release", "feed_guid": "f9", "title": "Release f9"}},
+              {"id": "track:f10:t10", "feed_guid": "f10", "track_guid": "t10", "title": "Song 10", "subtitle": "Track · Artist 10", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 110, "target": {"kind": "release", "feed_guid": "f10", "title": "Release f10"}},
+              {"id": "track:f11:t11", "feed_guid": "f11", "track_guid": "t11", "title": "Song 11", "subtitle": "Track · Artist 11", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 111, "target": {"kind": "release", "feed_guid": "f11", "title": "Release f11"}}
+            ], "state": "idle", "has_more": true, "can_load_more": true}
+        },
+        {
+          "event": {"type": "load_more"},
+          "effects": [{"type": "send", "request": 12, "url": "https://node.example/v1/recent-tracks?limit=200&max_per_release=2&cursor=c11"}],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}},
+              {"id": "track:f3:t3", "feed_guid": "f3", "track_guid": "t3", "title": "Song 3", "subtitle": "Track · Artist 3", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 103, "target": {"kind": "release", "feed_guid": "f3", "title": "Release f3"}},
+              {"id": "track:f4:t4", "feed_guid": "f4", "track_guid": "t4", "title": "Song 4", "subtitle": "Track · Artist 4", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 104, "target": {"kind": "release", "feed_guid": "f4", "title": "Release f4"}},
+              {"id": "track:f5:t5", "feed_guid": "f5", "track_guid": "t5", "title": "Song 5", "subtitle": "Track · Artist 5", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 105, "target": {"kind": "release", "feed_guid": "f5", "title": "Release f5"}},
+              {"id": "track:f6:t6", "feed_guid": "f6", "track_guid": "t6", "title": "Song 6", "subtitle": "Track · Artist 6", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 106, "target": {"kind": "release", "feed_guid": "f6", "title": "Release f6"}},
+              {"id": "track:f7:t7", "feed_guid": "f7", "track_guid": "t7", "title": "Song 7", "subtitle": "Track · Artist 7", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 107, "target": {"kind": "release", "feed_guid": "f7", "title": "Release f7"}},
+              {"id": "track:f8:t8", "feed_guid": "f8", "track_guid": "t8", "title": "Song 8", "subtitle": "Track · Artist 8", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 108, "target": {"kind": "release", "feed_guid": "f8", "title": "Release f8"}},
+              {"id": "track:f9:t9", "feed_guid": "f9", "track_guid": "t9", "title": "Song 9", "subtitle": "Track · Artist 9", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 109, "target": {"kind": "release", "feed_guid": "f9", "title": "Release f9"}},
+              {"id": "track:f10:t10", "feed_guid": "f10", "track_guid": "t10", "title": "Song 10", "subtitle": "Track · Artist 10", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 110, "target": {"kind": "release", "feed_guid": "f10", "title": "Release f10"}},
+              {"id": "track:f11:t11", "feed_guid": "f11", "track_guid": "t11", "title": "Song 11", "subtitle": "Track · Artist 11", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 111, "target": {"kind": "release", "feed_guid": "f11", "title": "Release f11"}}
+            ], "state": "loading", "has_more": true, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 12, "status": 200, "retry_after": null, "body": {
+              "data": [
+                {"track_guid": "t12", "feed_guid": "f12", "title": "Song 12", "feed_title": "Release f12", "created_at": 1, "track_artist": "Artist 12", "pub_date": 1988, "duration_secs": 112}
+              ],
+              "pagination": {"has_more": false, "cursor": null},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }, "now_ms": 0},
+          "effects": [],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}},
+              {"id": "track:f3:t3", "feed_guid": "f3", "track_guid": "t3", "title": "Song 3", "subtitle": "Track · Artist 3", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 103, "target": {"kind": "release", "feed_guid": "f3", "title": "Release f3"}},
+              {"id": "track:f4:t4", "feed_guid": "f4", "track_guid": "t4", "title": "Song 4", "subtitle": "Track · Artist 4", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 104, "target": {"kind": "release", "feed_guid": "f4", "title": "Release f4"}},
+              {"id": "track:f5:t5", "feed_guid": "f5", "track_guid": "t5", "title": "Song 5", "subtitle": "Track · Artist 5", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 105, "target": {"kind": "release", "feed_guid": "f5", "title": "Release f5"}},
+              {"id": "track:f6:t6", "feed_guid": "f6", "track_guid": "t6", "title": "Song 6", "subtitle": "Track · Artist 6", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 106, "target": {"kind": "release", "feed_guid": "f6", "title": "Release f6"}},
+              {"id": "track:f7:t7", "feed_guid": "f7", "track_guid": "t7", "title": "Song 7", "subtitle": "Track · Artist 7", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 107, "target": {"kind": "release", "feed_guid": "f7", "title": "Release f7"}},
+              {"id": "track:f8:t8", "feed_guid": "f8", "track_guid": "t8", "title": "Song 8", "subtitle": "Track · Artist 8", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 108, "target": {"kind": "release", "feed_guid": "f8", "title": "Release f8"}},
+              {"id": "track:f9:t9", "feed_guid": "f9", "track_guid": "t9", "title": "Song 9", "subtitle": "Track · Artist 9", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 109, "target": {"kind": "release", "feed_guid": "f9", "title": "Release f9"}},
+              {"id": "track:f10:t10", "feed_guid": "f10", "track_guid": "t10", "title": "Song 10", "subtitle": "Track · Artist 10", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 110, "target": {"kind": "release", "feed_guid": "f10", "title": "Release f10"}},
+              {"id": "track:f11:t11", "feed_guid": "f11", "track_guid": "t11", "title": "Song 11", "subtitle": "Track · Artist 11", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 111, "target": {"kind": "release", "feed_guid": "f11", "title": "Release f11"}},
+              {"id": "track:f12:t12", "feed_guid": "f12", "track_guid": "t12", "title": "Song 12", "subtitle": "Track · Artist 12", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 112, "target": {"kind": "release", "feed_guid": "f12", "title": "Release f12"}}
+            ], "state": "idle", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "load_more"},
+          "effects": [],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}},
+              {"id": "track:f3:t3", "feed_guid": "f3", "track_guid": "t3", "title": "Song 3", "subtitle": "Track · Artist 3", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 103, "target": {"kind": "release", "feed_guid": "f3", "title": "Release f3"}},
+              {"id": "track:f4:t4", "feed_guid": "f4", "track_guid": "t4", "title": "Song 4", "subtitle": "Track · Artist 4", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 104, "target": {"kind": "release", "feed_guid": "f4", "title": "Release f4"}},
+              {"id": "track:f5:t5", "feed_guid": "f5", "track_guid": "t5", "title": "Song 5", "subtitle": "Track · Artist 5", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 105, "target": {"kind": "release", "feed_guid": "f5", "title": "Release f5"}},
+              {"id": "track:f6:t6", "feed_guid": "f6", "track_guid": "t6", "title": "Song 6", "subtitle": "Track · Artist 6", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 106, "target": {"kind": "release", "feed_guid": "f6", "title": "Release f6"}},
+              {"id": "track:f7:t7", "feed_guid": "f7", "track_guid": "t7", "title": "Song 7", "subtitle": "Track · Artist 7", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 107, "target": {"kind": "release", "feed_guid": "f7", "title": "Release f7"}},
+              {"id": "track:f8:t8", "feed_guid": "f8", "track_guid": "t8", "title": "Song 8", "subtitle": "Track · Artist 8", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 108, "target": {"kind": "release", "feed_guid": "f8", "title": "Release f8"}},
+              {"id": "track:f9:t9", "feed_guid": "f9", "track_guid": "t9", "title": "Song 9", "subtitle": "Track · Artist 9", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 109, "target": {"kind": "release", "feed_guid": "f9", "title": "Release f9"}},
+              {"id": "track:f10:t10", "feed_guid": "f10", "track_guid": "t10", "title": "Song 10", "subtitle": "Track · Artist 10", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 110, "target": {"kind": "release", "feed_guid": "f10", "title": "Release f10"}},
+              {"id": "track:f11:t11", "feed_guid": "f11", "track_guid": "t11", "title": "Song 11", "subtitle": "Track · Artist 11", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 111, "target": {"kind": "release", "feed_guid": "f11", "title": "Release f11"}},
+              {"id": "track:f12:t12", "feed_guid": "f12", "track_guid": "t12", "title": "Song 12", "subtitle": "Track · Artist 12", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 112, "target": {"kind": "release", "feed_guid": "f12", "title": "Release f12"}}
+            ], "state": "idle", "has_more": false, "can_load_more": false}
+        }
+      ]
+    },
+    {
+      "name": "A row gives the second line, the image, the duration and the release that it opens",
+      "owner": "Rainbrook ADR 0050 item 16 and item 19, musicindex ADR 0122 R-CLIENT-3 item 1",
+      "source": "docs/tasks/api-task-022.md",
+      "steps": [
+        {
+          "event": {"type": "open"},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/recent-tracks?limit=200&max_per_release=2"}],
+          "view": {"filter": "off", "rows": [], "state": "loading", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "retry_after": null, "body": {
+              "data": [
+                {"track_guid": "a", "feed_guid": "f1", "title": "Credit And Two Images", "feed_title": "First Album", "created_at": 1, "track_artist": "Ada", "release_artist": "Band", "duration_secs": 225, "track_image_url": "https://img.example/t", "feed_image_url": "https://img.example/f", "image_url": "https://img.example/t", "pub_date": 900},
+                {"track_guid": "b", "feed_guid": "f2", "title": "Feed Image Only", "feed_title": "Release f2", "created_at": 1, "track_artist": null, "release_artist": "Band", "duration_secs": null, "track_image_url": null, "feed_image_url": "https://img.example/f2", "image_url": "https://img.example/f2", "pub_date": 800},
+                {"track_guid": "c", "feed_guid": "f3", "title": "Empty Artist", "feed_title": "Release f3", "created_at": 1, "track_artist": "", "release_artist": "Band", "duration_secs": 0, "pub_date": 700},
+                {"track_guid": "d", "feed_guid": "f4", "title": "No Release Title", "feed_title": "", "created_at": 1, "track_artist": "Dee", "duration_secs": 61}
+              ],
+              "pagination": {"has_more": false, "cursor": null},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }, "now_ms": 0},
+          "effects": [],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:a", "feed_guid": "f1", "track_guid": "a", "title": "Credit And Two Images", "subtitle": "Track · Ada", "subtitle_is_fallback": false, "image_url": "https://img.example/t", "duration_secs": 225, "target": {"kind": "release", "feed_guid": "f1", "title": "First Album"}},
+              {"id": "track:f2:b", "feed_guid": "f2", "track_guid": "b", "title": "Feed Image Only", "subtitle": "Track · Unknown artist", "subtitle_is_fallback": true, "image_url": "https://img.example/f2", "duration_secs": null, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}},
+              {"id": "track:f3:c", "feed_guid": "f3", "track_guid": "c", "title": "Empty Artist", "subtitle": "Track · Unknown artist", "subtitle_is_fallback": true, "image_url": null, "duration_secs": 0, "target": {"kind": "release", "feed_guid": "f3", "title": "Release f3"}},
+              {"id": "track:f4:d", "feed_guid": "f4", "track_guid": "d", "title": "No Release Title", "subtitle": "Track · Dee", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 61, "target": {"kind": "release", "feed_guid": "f4", "title": "No Release Title"}}
+            ], "state": "idle", "has_more": false, "can_load_more": false}
+        }
+      ]
+    },
+    {
+      "name": "One track GUID in two feeds gives two rows, and a repeated row shows one time",
+      "owner": "Stophammer ADR 0128 and musicindex ADR 0125 R-VIEW-3 item 1",
+      "source": "docs/tasks/api-task-022.md",
+      "steps": [
+        {
+          "event": {"type": "open"},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/recent-tracks?limit=200&max_per_release=2"}],
+          "view": {"filter": "off", "rows": [], "state": "loading", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "retry_after": null, "body": {
+              "data": [
+                {"track_guid": "same", "feed_guid": "f1", "title": "Same Track", "feed_title": "Release f1", "created_at": 1, "track_artist": "Ada"},
+                {"track_guid": "same", "feed_guid": "f2", "title": "Same Track", "feed_title": "Release f2", "created_at": 1, "track_artist": "Ada"}
+              ],
+              "pagination": {"has_more": true, "cursor": "c1"},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }, "now_ms": 0},
+          "effects": [],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:same", "feed_guid": "f1", "track_guid": "same", "title": "Same Track", "subtitle": "Track · Ada", "subtitle_is_fallback": false, "image_url": null, "duration_secs": null, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:same", "feed_guid": "f2", "track_guid": "same", "title": "Same Track", "subtitle": "Track · Ada", "subtitle_is_fallback": false, "image_url": null, "duration_secs": null, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}}
+            ], "state": "idle", "has_more": true, "can_load_more": true}
+        },
+        {
+          "event": {"type": "load_more"},
+          "effects": [{"type": "send", "request": 2, "url": "https://node.example/v1/recent-tracks?limit=200&max_per_release=2&cursor=c1"}],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:same", "feed_guid": "f1", "track_guid": "same", "title": "Same Track", "subtitle": "Track · Ada", "subtitle_is_fallback": false, "image_url": null, "duration_secs": null, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:same", "feed_guid": "f2", "track_guid": "same", "title": "Same Track", "subtitle": "Track · Ada", "subtitle_is_fallback": false, "image_url": null, "duration_secs": null, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}}
+            ], "state": "loading", "has_more": true, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 2, "status": 200, "retry_after": null, "body": {
+              "data": [
+                {"track_guid": "same", "feed_guid": "f2", "title": "Same Track", "feed_title": "Release f2", "created_at": 1, "track_artist": "Ada"},
+                {"track_guid": "other", "feed_guid": "f2", "title": "Other Track", "feed_title": "Release f2", "created_at": 1, "track_artist": "Ada"},
+                {"track_guid": "third", "feed_guid": "f2", "title": "Third Track", "feed_title": "Release f2", "created_at": 1, "track_artist": "Ada"}
+              ],
+              "pagination": {"has_more": false, "cursor": null},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }, "now_ms": 0},
+          "effects": [],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:same", "feed_guid": "f1", "track_guid": "same", "title": "Same Track", "subtitle": "Track · Ada", "subtitle_is_fallback": false, "image_url": null, "duration_secs": null, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:same", "feed_guid": "f2", "track_guid": "same", "title": "Same Track", "subtitle": "Track · Ada", "subtitle_is_fallback": false, "image_url": null, "duration_secs": null, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}},
+              {"id": "track:f2:other", "feed_guid": "f2", "track_guid": "other", "title": "Other Track", "subtitle": "Track · Ada", "subtitle_is_fallback": false, "image_url": null, "duration_secs": null, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}},
+              {"id": "track:f2:third", "feed_guid": "f2", "track_guid": "third", "title": "Third Track", "subtitle": "Track · Ada", "subtitle_is_fallback": false, "image_url": null, "duration_secs": null, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}}
+            ], "state": "idle", "has_more": false, "can_load_more": false}
+        }
+      ]
+    },
+    {
+      "name": "The list counts no tracks of a release, because the node has the limit",
+      "owner": "Rainbrook ADR 0050 item 16 and Stophammer ADR 0128",
+      "source": "docs/tasks/api-task-022.md",
+      "steps": [
+        {
+          "event": {"type": "open"},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/recent-tracks?limit=200&max_per_release=2"}],
+          "view": {"filter": "off", "rows": [], "state": "loading", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "retry_after": null, "body": {
+              "data": [
+                {"track_guid": "same", "feed_guid": "f2", "title": "Same Track", "feed_title": "Release f2", "created_at": 1, "track_artist": "Ada"},
+                {"track_guid": "other", "feed_guid": "f2", "title": "Other Track", "feed_title": "Release f2", "created_at": 1, "track_artist": "Ada"},
+                {"track_guid": "third", "feed_guid": "f2", "title": "Third Track", "feed_title": "Release f2", "created_at": 1, "track_artist": "Ada"}
+              ],
+              "pagination": {"has_more": false, "cursor": null},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }, "now_ms": 0},
+          "effects": [],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f2:same", "feed_guid": "f2", "track_guid": "same", "title": "Same Track", "subtitle": "Track · Ada", "subtitle_is_fallback": false, "image_url": null, "duration_secs": null, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}},
+              {"id": "track:f2:other", "feed_guid": "f2", "track_guid": "other", "title": "Other Track", "subtitle": "Track · Ada", "subtitle_is_fallback": false, "image_url": null, "duration_secs": null, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}},
+              {"id": "track:f2:third", "feed_guid": "f2", "track_guid": "third", "title": "Third Track", "subtitle": "Track · Ada", "subtitle_is_fallback": false, "image_url": null, "duration_secs": null, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}}
+            ], "state": "idle", "has_more": false, "can_load_more": false}
+        }
+      ]
+    },
+    {
+      "name": "A page with no new row continues with no event from the app, and a repeated page stops it",
+      "owner": "Rainbrook ADR 0050 item 18",
+      "source": "docs/tasks/api-task-022.md",
+      "steps": [
+        {
+          "event": {"type": "open"},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/recent-tracks?limit=200&max_per_release=2"}],
+          "view": {"filter": "off", "rows": [], "state": "loading", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "retry_after": null, "body": {
+              "data": [
+                {"track_guid": "t1", "feed_guid": "f1", "title": "Song 1", "feed_title": "Release f1", "created_at": 1, "track_artist": "Artist 1", "pub_date": 1999, "duration_secs": 101},
+                {"track_guid": "t2", "feed_guid": "f2", "title": "Song 2", "feed_title": "Release f2", "created_at": 1, "track_artist": "Artist 2", "pub_date": 1998, "duration_secs": 102}
+              ],
+              "pagination": {"has_more": true, "cursor": "c1"},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }, "now_ms": 0},
+          "effects": [],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}}
+            ], "state": "idle", "has_more": true, "can_load_more": true}
+        },
+        {
+          "event": {"type": "load_more"},
+          "effects": [{"type": "send", "request": 2, "url": "https://node.example/v1/recent-tracks?limit=200&max_per_release=2&cursor=c1"}],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}}
+            ], "state": "loading", "has_more": true, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 2, "status": 200, "retry_after": null, "body": {
+              "data": [
+                {"track_guid": "t1", "feed_guid": "f1", "title": "Song 1", "feed_title": "Release f1", "created_at": 1, "track_artist": "Artist 1", "pub_date": 1999, "duration_secs": 101},
+                {"track_guid": "t2", "feed_guid": "f2", "title": "Song 2", "feed_title": "Release f2", "created_at": 1, "track_artist": "Artist 2", "pub_date": 1998, "duration_secs": 102}
+              ],
+              "pagination": {"has_more": true, "cursor": "c2"},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }, "now_ms": 0},
+          "effects": [{"type": "send", "request": 3, "url": "https://node.example/v1/recent-tracks?limit=200&max_per_release=2&cursor=c2"}],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}}
+            ], "state": "loading", "has_more": true, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 3, "status": 200, "retry_after": null, "body": {
+              "data": [],
+              "pagination": {"has_more": true, "cursor": "c3"},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }, "now_ms": 0},
+          "effects": [{"type": "send", "request": 4, "url": "https://node.example/v1/recent-tracks?limit=200&max_per_release=2&cursor=c3"}],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}}
+            ], "state": "loading", "has_more": true, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 4, "status": 200, "retry_after": null, "body": {
+              "data": [
+                {"track_guid": "t3", "feed_guid": "f3", "title": "Song 3", "feed_title": "Release f3", "created_at": 1, "track_artist": "Artist 3", "pub_date": 1997, "duration_secs": 103}
+              ],
+              "pagination": {"has_more": true, "cursor": "c4"},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }, "now_ms": 0},
+          "effects": [],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}},
+              {"id": "track:f3:t3", "feed_guid": "f3", "track_guid": "t3", "title": "Song 3", "subtitle": "Track · Artist 3", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 103, "target": {"kind": "release", "feed_guid": "f3", "title": "Release f3"}}
+            ], "state": "idle", "has_more": true, "can_load_more": true}
+        },
+        {
+          "event": {"type": "load_more"},
+          "effects": [{"type": "send", "request": 5, "url": "https://node.example/v1/recent-tracks?limit=200&max_per_release=2&cursor=c4"}],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}},
+              {"id": "track:f3:t3", "feed_guid": "f3", "track_guid": "t3", "title": "Song 3", "subtitle": "Track · Artist 3", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 103, "target": {"kind": "release", "feed_guid": "f3", "title": "Release f3"}}
+            ], "state": "loading", "has_more": true, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 5, "status": 200, "retry_after": null, "body": {
+              "data": [
+                {"track_guid": "t1", "feed_guid": "f1", "title": "Song 1", "feed_title": "Release f1", "created_at": 1, "track_artist": "Artist 1", "pub_date": 1999, "duration_secs": 101},
+                {"track_guid": "t2", "feed_guid": "f2", "title": "Song 2", "feed_title": "Release f2", "created_at": 1, "track_artist": "Artist 2", "pub_date": 1998, "duration_secs": 102}
+              ],
+              "pagination": {"has_more": true, "cursor": "c2"},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }, "now_ms": 0},
+          "effects": [],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}},
+              {"id": "track:f3:t3", "feed_guid": "f3", "track_guid": "t3", "title": "Song 3", "subtitle": "Track · Artist 3", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 103, "target": {"kind": "release", "feed_guid": "f3", "title": "Release f3"}}
+            ], "state": "idle", "has_more": true, "can_load_more": true}
+        },
+        {
+          "event": {"type": "load_more"},
+          "effects": [{"type": "send", "request": 6, "url": "https://node.example/v1/recent-tracks?limit=200&max_per_release=2&cursor=c2"}],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}},
+              {"id": "track:f3:t3", "feed_guid": "f3", "track_guid": "t3", "title": "Song 3", "subtitle": "Track · Artist 3", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 103, "target": {"kind": "release", "feed_guid": "f3", "title": "Release f3"}}
+            ], "state": "loading", "has_more": true, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 6, "status": 200, "retry_after": null, "body": {
+              "data": [
+                {"track_guid": "t1", "feed_guid": "f1", "title": "Song 1", "feed_title": "Release f1", "created_at": 1, "track_artist": "Artist 1", "pub_date": 1999, "duration_secs": 101}
+              ],
+              "pagination": {"has_more": true, "cursor": "c2"},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }, "now_ms": 0},
+          "effects": [],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}},
+              {"id": "track:f3:t3", "feed_guid": "f3", "track_guid": "t3", "title": "Song 3", "subtitle": "Track · Artist 3", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 103, "target": {"kind": "release", "feed_guid": "f3", "title": "Release f3"}}
+            ], "state": "idle", "has_more": true, "can_load_more": true}
+        },
+        {
+          "event": {"type": "load_more"},
+          "effects": [{"type": "send", "request": 7, "url": "https://node.example/v1/recent-tracks?limit=200&max_per_release=2&cursor=c2"}],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}},
+              {"id": "track:f3:t3", "feed_guid": "f3", "track_guid": "t3", "title": "Song 3", "subtitle": "Track · Artist 3", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 103, "target": {"kind": "release", "feed_guid": "f3", "title": "Release f3"}}
+            ], "state": "loading", "has_more": true, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 7, "status": 200, "retry_after": null, "body": {
+              "data": [
+                {"track_guid": "t1", "feed_guid": "f1", "title": "Song 1", "feed_title": "Release f1", "created_at": 1, "track_artist": "Artist 1", "pub_date": 1999, "duration_secs": 101}
+              ],
+              "pagination": {"has_more": true, "cursor": "c5"},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }, "now_ms": 0},
+          "effects": [{"type": "send", "request": 8, "url": "https://node.example/v1/recent-tracks?limit=200&max_per_release=2&cursor=c5"}],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}},
+              {"id": "track:f3:t3", "feed_guid": "f3", "track_guid": "t3", "title": "Song 3", "subtitle": "Track · Artist 3", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 103, "target": {"kind": "release", "feed_guid": "f3", "title": "Release f3"}}
+            ], "state": "loading", "has_more": true, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 8, "status": 429, "retry_after": "1", "body_text": "", "now_ms": 1000},
+          "effects": [{"type": "wake_at", "at_ms": 2000}],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}},
+              {"id": "track:f3:t3", "feed_guid": "f3", "track_guid": "t3", "title": "Song 3", "subtitle": "Track · Artist 3", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 103, "target": {"kind": "release", "feed_guid": "f3", "title": "Release f3"}}
+            ], "state": "paused:2000", "has_more": true, "can_load_more": false}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 2000},
+          "effects": [{"type": "send", "request": 9, "url": "https://node.example/v1/recent-tracks?limit=200&max_per_release=2&cursor=c5"}],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}},
+              {"id": "track:f3:t3", "feed_guid": "f3", "track_guid": "t3", "title": "Song 3", "subtitle": "Track · Artist 3", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 103, "target": {"kind": "release", "feed_guid": "f3", "title": "Release f3"}}
+            ], "state": "loading", "has_more": true, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 9, "status": 200, "retry_after": null, "body": {
+              "data": [
+                {"track_guid": "t1", "feed_guid": "f1", "title": "Song 1", "feed_title": "Release f1", "created_at": 1, "track_artist": "Artist 1", "pub_date": 1999, "duration_secs": 101}
+              ],
+              "pagination": {"has_more": false, "cursor": null},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }, "now_ms": 0},
+          "effects": [],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}},
+              {"id": "track:f3:t3", "feed_guid": "f3", "track_guid": "t3", "title": "Song 3", "subtitle": "Track · Artist 3", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 103, "target": {"kind": "release", "feed_guid": "f3", "title": "Release f3"}}
+            ], "state": "idle", "has_more": false, "can_load_more": false}
+        }
+      ]
+    },
+    {
+      "name": "A node with no track gives an empty list",
+      "owner": "Stophammer ADR 0128",
+      "source": "docs/tasks/api-task-022.md",
+      "steps": [
+        {
+          "event": {"type": "open"},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/recent-tracks?limit=200&max_per_release=2"}],
+          "view": {"filter": "off", "rows": [], "state": "loading", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "retry_after": null, "body": {
+              "data": [],
+              "pagination": {"has_more": false, "cursor": null},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }, "now_ms": 0},
+          "effects": [],
+          "view": {"filter": "off", "rows": [], "state": "idle", "has_more": false, "can_load_more": false}
+        }
+      ]
+    },
+    {
+      "name": "The saved filter applies to each request, and a change opens the first page again",
+      "owner": "musicindex ADR 0128 R-QUERY-26 and Rainbrook ADR 0050 item 18",
+      "source": "docs/tasks/api-task-022.md",
+      "steps": [
+        {
+          "event": {"type": "filter", "text": "-host:wavlake.com", "capabilities": {"capabilities": ["list_filters", "recent_tracks"], "search_filters": {}, "list_filters": {"recent-tracks": {"track": ["artist", "title", "release", "kind", "tracks", "min_tracks", "max_tracks", "after", "before", "min_duration", "max_duration", "host", "not_q", "not_artist", "not_title", "not_release", "not_host"]}}}},
+          "effects": [],
+          "view": {"filter": "full", "rows": [], "state": "idle", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "open"},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/recent-tracks?limit=200&max_per_release=2&not_host=wavlake.com"}],
+          "view": {"filter": "full", "rows": [], "state": "loading", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "retry_after": null, "body": {
+              "data": [
+                {"track_guid": "t1", "feed_guid": "f1", "title": "Song 1", "feed_title": "Release f1", "created_at": 1, "track_artist": "Artist 1", "pub_date": 1999, "duration_secs": 101},
+                {"track_guid": "t2", "feed_guid": "f2", "title": "Song 2", "feed_title": "Release f2", "created_at": 1, "track_artist": "Artist 2", "pub_date": 1998, "duration_secs": 102}
+              ],
+              "pagination": {"has_more": true, "cursor": "c1"},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }, "now_ms": 0},
+          "effects": [],
+          "view": {"filter": "full", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}}
+            ], "state": "idle", "has_more": true, "can_load_more": true}
+        },
+        {
+          "event": {"type": "load_more"},
+          "effects": [{"type": "send", "request": 2, "url": "https://node.example/v1/recent-tracks?limit=200&max_per_release=2&not_host=wavlake.com&cursor=c1"}],
+          "view": {"filter": "full", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}}
+            ], "state": "loading", "has_more": true, "can_load_more": false}
+        },
+        {
+          "event": {"type": "filter", "text": "-host:wavlake.com role:label", "capabilities": {"capabilities": ["list_filters", "recent_tracks"], "search_filters": {}, "list_filters": {"recent-tracks": {"track": ["artist", "title", "release", "kind", "tracks", "min_tracks", "max_tracks", "after", "before", "min_duration", "max_duration", "host", "not_q", "not_artist", "not_title", "not_release", "not_host"]}}}},
+          "effects": [{"type": "send", "request": 3, "url": "https://node.example/v1/recent-tracks?limit=200&max_per_release=2&not_host=wavlake.com"}],
+          "view": {"filter": "partial", "rows": [], "state": "loading", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 2, "status": 200, "retry_after": null, "body": {
+              "data": [
+                {"track_guid": "t3", "feed_guid": "f3", "title": "Song 3", "feed_title": "Release f3", "created_at": 1, "track_artist": "Artist 3", "pub_date": 1997, "duration_secs": 103},
+                {"track_guid": "t4", "feed_guid": "f4", "title": "Song 4", "feed_title": "Release f4", "created_at": 1, "track_artist": "Artist 4", "pub_date": 1996, "duration_secs": 104}
+              ],
+              "pagination": {"has_more": false, "cursor": null},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }, "now_ms": 0},
+          "effects": [],
+          "view": {"filter": "partial", "rows": [], "state": "loading", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "filter", "text": null, "capabilities": null},
+          "effects": [{"type": "send", "request": 4, "url": "https://node.example/v1/recent-tracks?limit=200&max_per_release=2"}],
+          "view": {"filter": "off", "rows": [], "state": "loading", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 3, "status": 200, "retry_after": null, "body": {
+              "data": [
+                {"track_guid": "t3", "feed_guid": "f3", "title": "Song 3", "feed_title": "Release f3", "created_at": 1, "track_artist": "Artist 3", "pub_date": 1997, "duration_secs": 103},
+                {"track_guid": "t4", "feed_guid": "f4", "title": "Song 4", "feed_title": "Release f4", "created_at": 1, "track_artist": "Artist 4", "pub_date": 1996, "duration_secs": 104}
+              ],
+              "pagination": {"has_more": false, "cursor": null},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }, "now_ms": 0},
+          "effects": [],
+          "view": {"filter": "off", "rows": [], "state": "loading", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 4, "status": 200, "retry_after": null, "body": {
+              "data": [
+                {"track_guid": "t1", "feed_guid": "f1", "title": "Song 1", "feed_title": "Release f1", "created_at": 1, "track_artist": "Artist 1", "pub_date": 1999, "duration_secs": 101},
+                {"track_guid": "t2", "feed_guid": "f2", "title": "Song 2", "feed_title": "Release f2", "created_at": 1, "track_artist": "Artist 2", "pub_date": 1998, "duration_secs": 102},
+                {"track_guid": "t3", "feed_guid": "f3", "title": "Song 3", "feed_title": "Release f3", "created_at": 1, "track_artist": "Artist 3", "pub_date": 1997, "duration_secs": 103}
+              ],
+              "pagination": {"has_more": false, "cursor": null},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }, "now_ms": 0},
+          "effects": [],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}},
+              {"id": "track:f3:t3", "feed_guid": "f3", "track_guid": "t3", "title": "Song 3", "subtitle": "Track · Artist 3", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 103, "target": {"kind": "release", "feed_guid": "f3", "title": "Release f3"}}
+            ], "state": "idle", "has_more": false, "can_load_more": false}
+        }
+      ]
+    },
+    {
+      "name": "Status 429 gives a pause, and then the list sends the same page again",
+      "owner": "musicindex ADR 0125 R-API-1",
+      "source": "docs/tasks/api-task-022.md",
+      "steps": [
+        {
+          "event": {"type": "open"},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/recent-tracks?limit=200&max_per_release=2"}],
+          "view": {"filter": "off", "rows": [], "state": "loading", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "retry_after": null, "body": {
+              "data": [
+                {"track_guid": "t1", "feed_guid": "f1", "title": "Song 1", "feed_title": "Release f1", "created_at": 1, "track_artist": "Artist 1", "pub_date": 1999, "duration_secs": 101},
+                {"track_guid": "t2", "feed_guid": "f2", "title": "Song 2", "feed_title": "Release f2", "created_at": 1, "track_artist": "Artist 2", "pub_date": 1998, "duration_secs": 102}
+              ],
+              "pagination": {"has_more": true, "cursor": "c1"},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }, "now_ms": 0},
+          "effects": [],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}}
+            ], "state": "idle", "has_more": true, "can_load_more": true}
+        },
+        {
+          "event": {"type": "load_more"},
+          "effects": [{"type": "send", "request": 2, "url": "https://node.example/v1/recent-tracks?limit=200&max_per_release=2&cursor=c1"}],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}}
+            ], "state": "loading", "has_more": true, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 2, "status": 429, "retry_after": "2", "body_text": "", "now_ms": 1000},
+          "effects": [{"type": "wake_at", "at_ms": 3000}],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}}
+            ], "state": "paused:3000", "has_more": true, "can_load_more": false}
+        },
+        {
+          "event": {"type": "load_more"},
+          "effects": [],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}}
+            ], "state": "paused:3000", "has_more": true, "can_load_more": false}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 2000},
+          "effects": [{"type": "wake_at", "at_ms": 3000}],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}}
+            ], "state": "paused:3000", "has_more": true, "can_load_more": false}
+        },
+        {
+          "event": {"type": "app_paused"},
+          "effects": [],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}}
+            ], "state": "paused:3000", "has_more": true, "can_load_more": false}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 3000},
+          "effects": [],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}}
+            ], "state": "loading", "has_more": true, "can_load_more": false}
+        },
+        {
+          "event": {"type": "app_resumed", "now_ms": 3500},
+          "effects": [{"type": "send", "request": 3, "url": "https://node.example/v1/recent-tracks?limit=200&max_per_release=2&cursor=c1"}],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}}
+            ], "state": "loading", "has_more": true, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 3, "status": 200, "retry_after": null, "body": {
+              "data": [
+                {"track_guid": "t3", "feed_guid": "f3", "title": "Song 3", "feed_title": "Release f3", "created_at": 1, "track_artist": "Artist 3", "pub_date": 1997, "duration_secs": 103},
+                {"track_guid": "t4", "feed_guid": "f4", "title": "Song 4", "feed_title": "Release f4", "created_at": 1, "track_artist": "Artist 4", "pub_date": 1996, "duration_secs": 104}
+              ],
+              "pagination": {"has_more": false, "cursor": null},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }, "now_ms": 0},
+          "effects": [],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}},
+              {"id": "track:f3:t3", "feed_guid": "f3", "track_guid": "t3", "title": "Song 3", "subtitle": "Track · Artist 3", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 103, "target": {"kind": "release", "feed_guid": "f3", "title": "Release f3"}},
+              {"id": "track:f4:t4", "feed_guid": "f4", "track_guid": "t4", "title": "Song 4", "subtitle": "Track · Artist 4", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 104, "target": {"kind": "release", "feed_guid": "f4", "title": "Release f4"}}
+            ], "state": "idle", "has_more": false, "can_load_more": false}
+        }
+      ]
+    },
+    {
+      "name": "A failed page keeps the rows, and LoadMore or Open sends it again",
+      "owner": "musicindex ADR 0125 R-API-1 and Stophammer ADR 0128",
+      "source": "docs/tasks/api-task-022.md",
+      "steps": [
+        {
+          "event": {"type": "open"},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/recent-tracks?limit=200&max_per_release=2"}],
+          "view": {"filter": "off", "rows": [], "state": "loading", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "retry_after": null, "body": {
+              "data": [
+                {"track_guid": "t1", "feed_guid": "f1", "title": "Song 1", "feed_title": "Release f1", "created_at": 1, "track_artist": "Artist 1", "pub_date": 1999, "duration_secs": 101},
+                {"track_guid": "t2", "feed_guid": "f2", "title": "Song 2", "feed_title": "Release f2", "created_at": 1, "track_artist": "Artist 2", "pub_date": 1998, "duration_secs": 102}
+              ],
+              "pagination": {"has_more": true, "cursor": "c1"},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }, "now_ms": 0},
+          "effects": [],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}}
+            ], "state": "idle", "has_more": true, "can_load_more": true}
+        },
+        {
+          "event": {"type": "load_more"},
+          "effects": [{"type": "send", "request": 2, "url": "https://node.example/v1/recent-tracks?limit=200&max_per_release=2&cursor=c1"}],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}}
+            ], "state": "loading", "has_more": true, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 2, "status": 400, "retry_after": null, "body_text": "{\"error\":\"invalid cursor format\"}", "now_ms": 0},
+          "effects": [],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}}
+            ], "state": "failed:musicindex is not available", "has_more": true, "can_load_more": true}
+        },
+        {
+          "event": {"type": "load_more"},
+          "effects": [{"type": "send", "request": 3, "url": "https://node.example/v1/recent-tracks?limit=200&max_per_release=2&cursor=c1"}],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}}
+            ], "state": "loading", "has_more": true, "can_load_more": false}
+        },
+        {
+          "event": {"type": "network_failed", "request": 3},
+          "effects": [],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}}
+            ], "state": "failed:musicindex is not available", "has_more": true, "can_load_more": true}
+        },
+        {
+          "event": {"type": "open"},
+          "effects": [{"type": "send", "request": 4, "url": "https://node.example/v1/recent-tracks?limit=200&max_per_release=2&cursor=c1"}],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}}
+            ], "state": "loading", "has_more": true, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 4, "status": 200, "retry_after": null, "body_text": "{}", "now_ms": 0},
+          "effects": [],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}}
+            ], "state": "failed:musicindex is not available", "has_more": true, "can_load_more": true}
+        },
+        {
+          "event": {"type": "load_more"},
+          "effects": [{"type": "send", "request": 5, "url": "https://node.example/v1/recent-tracks?limit=200&max_per_release=2&cursor=c1"}],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}}
+            ], "state": "loading", "has_more": true, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 5, "status": 200, "retry_after": null, "body": {
+              "data": [
+                {"track_guid": "t3", "feed_guid": "f3", "title": "Song 3", "feed_title": "Release f3", "created_at": 1, "track_artist": "Artist 3", "pub_date": 1997, "duration_secs": 103}
+              ],
+              "pagination": {"has_more": false, "cursor": null},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }, "now_ms": 0},
+          "effects": [],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}},
+              {"id": "track:f2:t2", "feed_guid": "f2", "track_guid": "t2", "title": "Song 2", "subtitle": "Track · Artist 2", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 102, "target": {"kind": "release", "feed_guid": "f2", "title": "Release f2"}},
+              {"id": "track:f3:t3", "feed_guid": "f3", "track_guid": "t3", "title": "Song 3", "subtitle": "Track · Artist 3", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 103, "target": {"kind": "release", "feed_guid": "f3", "title": "Release f3"}}
+            ], "state": "idle", "has_more": false, "can_load_more": false}
+        }
+      ]
+    },
+    {
+      "name": "A node without the list gives a failure",
+      "owner": "Stophammer ADR 0128",
+      "source": "docs/tasks/api-task-022.md",
+      "steps": [
+        {
+          "event": {"type": "open"},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/recent-tracks?limit=200&max_per_release=2"}],
+          "view": {"filter": "off", "rows": [], "state": "loading", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 404, "retry_after": null, "body_text": "", "now_ms": 0},
+          "effects": [],
+          "view": {"filter": "off", "rows": [], "state": "failed:musicindex is not available", "has_more": false, "can_load_more": true}
+        }
+      ]
+    },
+    {
+      "name": "A late answer after Closed changes nothing",
+      "owner": "musicindex ADR 0125 R-VIEW-3 item 2",
+      "source": "docs/tasks/api-task-022.md",
+      "steps": [
+        {
+          "event": {"type": "open"},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/recent-tracks?limit=200&max_per_release=2"}],
+          "view": {"filter": "off", "rows": [], "state": "loading", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "closed"},
+          "effects": [],
+          "view": {"filter": "off", "rows": [], "state": "idle", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "retry_after": null, "body": {
+              "data": [
+                {"track_guid": "t1", "feed_guid": "f1", "title": "Song 1", "feed_title": "Release f1", "created_at": 1, "track_artist": "Artist 1", "pub_date": 1999, "duration_secs": 101},
+                {"track_guid": "t2", "feed_guid": "f2", "title": "Song 2", "feed_title": "Release f2", "created_at": 1, "track_artist": "Artist 2", "pub_date": 1998, "duration_secs": 102}
+              ],
+              "pagination": {"has_more": true, "cursor": "c1"},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }, "now_ms": 0},
+          "effects": [],
+          "view": {"filter": "off", "rows": [], "state": "idle", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "load_more"},
+          "effects": [],
+          "view": {"filter": "off", "rows": [], "state": "idle", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "network_failed", "request": 1},
+          "effects": [],
+          "view": {"filter": "off", "rows": [], "state": "idle", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "open"},
+          "effects": [{"type": "send", "request": 2, "url": "https://node.example/v1/recent-tracks?limit=200&max_per_release=2"}],
+          "view": {"filter": "off", "rows": [], "state": "loading", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "retry_after": null, "body": {
+              "data": [
+                {"track_guid": "t1", "feed_guid": "f1", "title": "Song 1", "feed_title": "Release f1", "created_at": 1, "track_artist": "Artist 1", "pub_date": 1999, "duration_secs": 101},
+                {"track_guid": "t2", "feed_guid": "f2", "title": "Song 2", "feed_title": "Release f2", "created_at": 1, "track_artist": "Artist 2", "pub_date": 1998, "duration_secs": 102}
+              ],
+              "pagination": {"has_more": false, "cursor": null},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }, "now_ms": 0},
+          "effects": [],
+          "view": {"filter": "off", "rows": [], "state": "loading", "has_more": false, "can_load_more": false}
+        },
+        {
+          "event": {"type": "response", "request": 2, "status": 200, "retry_after": null, "body": {
+              "data": [
+                {"track_guid": "t1", "feed_guid": "f1", "title": "Song 1", "feed_title": "Release f1", "created_at": 1, "track_artist": "Artist 1", "pub_date": 1999, "duration_secs": 101}
+              ],
+              "pagination": {"has_more": false, "cursor": null},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            }, "now_ms": 0},
+          "effects": [],
+          "view": {"filter": "off", "rows": [
+              {"id": "track:f1:t1", "feed_guid": "f1", "track_guid": "t1", "title": "Song 1", "subtitle": "Track · Artist 1", "subtitle_is_fallback": false, "image_url": null, "duration_secs": 101, "target": {"kind": "release", "feed_guid": "f1", "title": "Release f1"}}
+            ], "state": "idle", "has_more": false, "can_load_more": false}
+        }
+      ]
+    }
+  ]
+}

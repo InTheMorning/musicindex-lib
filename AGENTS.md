@@ -390,16 +390,22 @@ or it starts a timer. `SearchList::view` gives the four scopes and their rows, t
 The crate holds the route, the paging, the 429 pause, the join of equal requests and the list state. It has no
 network call, no clock and no timer (musicindex ADR 0121 R-IO-1). The case file is
 `api/cases/search-list-cases.json`. A read that the crate continues automatically stops after 10 pages.
-`SearchList`, `RecentFeedsList` and `ArtistBrowseList` have no limit, because the person scrolls them
-([api task 019](docs/tasks/api-task-019.md), [api task 020](docs/tasks/api-task-020.md) and
-[api task 021](docs/tasks/api-task-021.md)). The choices of the crate are in
-[api task 001](docs/tasks/api-task-001.md) and [api task 002](docs/tasks/api-task-002.md). No app uses the crate at this time.
+`SearchList`, `RecentFeedsList`, `ArtistBrowseList` and `RecentTracksList` have no limit, because the person scrolls
+them ([api task 019](docs/tasks/api-task-019.md), [api task 020](docs/tasks/api-task-020.md),
+[api task 021](docs/tasks/api-task-021.md) and [api task 022](docs/tasks/api-task-022.md)). The choices of the crate
+are in [api task 001](docs/tasks/api-task-001.md) and [api task 002](docs/tasks/api-task-002.md). Rainbrook and
+Rainbrook for Android use the crate.
 
 `ArtistBrowseList` holds the list of the Artists browse tab (musicindex ADR 0138 R-ARTIST-3). It gives the
 three artist kinds in one sequence, from A to Z or with the newest release first. `Jump` goes to a letter, and
 `LoadEarlier` reads the rows before it. After a page with no visible row, it reads the next page automatically, with
 no limit (Rainbrook ADR 0050 item 18). `ArtistNamesList` stays the list of the search field panel
 ([api task 021](docs/tasks/api-task-021.md)).
+
+`RecentTracksList` holds the list of the Tracks browse tab (Rainbrook ADR 0050 items 16 to 20). It reads
+`GET /v1/recent-tracks`, and the node limits the tracks of each release (stophammer ADR 0128). The app opens it only
+when `NodeOptions.recent_tracks` is `true`. The node with this route is not deployed
+([api task 022](docs/tasks/api-task-022.md)).
 
 `FeedPage` holds one release page or one public playlist page (musicindex ADR 0125 R-VIEW-4). It reads
 the feed and all its pages, then each track that the feed names. `FeedPageEvent::NodeOptions` gives the node
@@ -415,8 +421,7 @@ track, and the view gives only its row ([api task 009](docs/tasks/api-task-009.m
 ADR 0040 item 32). The case files are `api/cases/feed-page-cases.json`,
 `api/cases/library-track-cases.json` and `api/cases/page-actions-cases.json`
 ([api task 006](docs/tasks/api-task-006.md) and [api task 007](docs/tasks/api-task-007.md)). The
-binding exports them as `FeedPage`, `feed_page_library_track` and `page_actions`. No app uses them at
-this time.
+binding exports them as `FeedPage`, `feed_page_library_track` and `page_actions`.
 
 `LibraryModel` in `api/src/library/` holds the Library contents and the follow list of the client
 apps (musicindex ADR 0125, Rainbrook ADR 0044). It reads and writes the iPhone files `library.json`
@@ -441,7 +446,7 @@ also reads the publisher facts and the public curators and playlists. `LibraryLi
 gives the public follow rows, and the Playlists list has a fourth sort. The followed, facts and
 public reads have one 429 pause, as the one Swift client has. The one-hour intervals use `now_ms`.
 The case file is `api/cases/library-public-cases.json` ([api task 013](docs/tasks/api-task-013.md)).
-No app uses the model at this time.
+Rainbrook and Rainbrook for Android use the model.
 
 The response types in `api/src/generated.rs` come from the stophammer OpenAPI document. The copy
 of the document is `api/openapi/openapi.json`, and the first line of `generated.rs` names its

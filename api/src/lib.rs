@@ -28,6 +28,7 @@ pub mod artist_browse;
 pub mod artist_names;
 pub mod node_options;
 pub mod recent_feeds;
+pub mod recent_tracks;
 pub use artist_browse::{
     ArtistBrowseEvent, ArtistBrowseJump, ArtistBrowseList, ArtistBrowseRow, ArtistBrowseSort,
     ArtistBrowseView,
@@ -40,6 +41,7 @@ pub use recent_feeds::{
     PublisherLink, RecentFeedRow, RecentFeedsEvent, RecentFeedsList, RecentFeedsQuery,
     RecentFeedsView,
 };
+pub use recent_tracks::{RecentTrackRow, RecentTracksEvent, RecentTracksList, RecentTracksView};
 
 pub mod live_tab;
 pub use live_tab::{

@@ -23,6 +23,10 @@ use crate::{SearchListOptions, url::url};
 
 /// The options that a node supports
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "Each field is one capability of the node."
+)]
 pub struct NodeOptions {
     /// The options of the lists.
     pub list: SearchListOptions,
@@ -33,6 +37,9 @@ pub struct NodeOptions {
     /// The node gives the artist list with the newest release first
     /// (musicindex ADR 0050 R-SITE-9 item 5, Stophammer ADR 0089).
     pub artist_newest: bool,
+    /// The node gives the list of the newest tracks (Stophammer ADR 0128).
+    /// Without it, the app shows no Tracks tab (Rainbrook ADR 0050 item 17).
+    pub recent_tracks: bool,
     /// The filter parameters of each route and row type.
     pub filter_fields: musicindex_search::saved_filter::FilterFields,
 }
@@ -66,6 +73,7 @@ pub fn node_options(status: u16, body: &[u8]) -> NodeOptions {
         artist_newest: has("artist_newest")
             && has("artist_role_filter")
             && has("artist_row_release_artist"),
+        recent_tracks: has("recent_tracks"),
         list: SearchListOptions {
             plan: musicindex_search::plan::PlanOptions {
                 send_exclusions_only: has("search_exclusion_only"),
