@@ -1,0 +1,102 @@
+{
+  "cases" : [
+    {
+      "label" : "Stop",
+      "name" : "stored-stop",
+      "owner" : "Rainbrook ADR 0034",
+      "result" : {
+        "action" : "stop",
+        "remove_then_play_station" : false,
+        "write" : null
+      },
+      "source" : "QueueSettingsTests",
+      "stored" : "stop",
+      "text" : "stop",
+      "then_play_station" : true
+    },
+    {
+      "label" : "Play selected station",
+      "name" : "stored-playStation",
+      "owner" : "Rainbrook ADR 0034",
+      "result" : {
+        "action" : "playStation",
+        "remove_then_play_station" : false,
+        "write" : null
+      },
+      "source" : "QueueSettingsTests",
+      "stored" : "playStation",
+      "text" : "playStation",
+      "then_play_station" : true
+    },
+    {
+      "label" : "Repeat",
+      "name" : "stored-repeatContext",
+      "owner" : "Rainbrook ADR 0034",
+      "result" : {
+        "action" : "repeatContext",
+        "remove_then_play_station" : false,
+        "write" : null
+      },
+      "source" : "QueueSettingsTests",
+      "stored" : "repeatContext",
+      "text" : "repeatContext",
+      "then_play_station" : true
+    },
+    {
+      "label" : "Stop",
+      "name" : "stored-unknown",
+      "owner" : "Rainbrook ADR 0034",
+      "result" : {
+        "action" : "stop",
+        "remove_then_play_station" : false,
+        "write" : null
+      },
+      "source" : "QueueSettingsTests",
+      "stored" : "unknown",
+      "text" : "stop",
+      "then_play_station" : true
+    },
+    {
+      "label" : "Stop",
+      "name" : "stored-wrong-type",
+      "owner" : "Rainbrook ADR 0034",
+      "result" : {
+        "action" : "stop",
+        "remove_then_play_station" : false,
+        "write" : null
+      },
+      "source" : "QueueSettingsTests",
+      "stored" : "",
+      "text" : "stop",
+      "then_play_station" : true
+    },
+    {
+      "label" : "Stop",
+      "name" : "migrate-false",
+      "owner" : "Rainbrook ADR 0034",
+      "result" : {
+        "action" : "stop",
+        "remove_then_play_station" : true,
+        "write" : "stop"
+      },
+      "source" : "QueueSettingsTests",
+      "stored" : null,
+      "text" : "stop",
+      "then_play_station" : false
+    },
+    {
+      "label" : "Play selected station",
+      "name" : "migrate-true",
+      "owner" : "Rainbrook ADR 0034",
+      "result" : {
+        "action" : "playStation",
+        "remove_then_play_station" : true,
+        "write" : "playStation"
+      },
+      "source" : "QueueSettingsTests",
+      "stored" : null,
+      "text" : "playStation",
+      "then_play_station" : true
+    }
+  ]
+}

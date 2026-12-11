@@ -402,6 +402,15 @@ The undo stays after its pill leaves. The app keeps the clock, the timer and the
 `ffi/src/api.rs` exports the model and its types for the two phone apps. The Rust, Swift and Kotlin tests read
 `api/cases/pill-cases.json` ([api task 024](docs/tasks/api-task-024.md)).
 
+The module `player` holds the queue logic of the two phone apps (Rainbrook ADR 0034, ADR 0035, ADR 0047 and ADR 0022).
+`PlaybackQueue` holds the context, Up Next, the history of 50 items and the current item. `Previous` and `Next` give
+the item to play, a restart, the station or the end of the queue. It reads and writes the iPhone file `queue.json`
+with the Swift key names. `queue_end_action_setting` gives the end action and moves the earlier switch value.
+`OnDemandPlays` counts the audio that played, and `PlaybackLog` keeps the last 500 playback lines. The app makes each
+identity, and it keeps the files, the settings store, the audio player and the clock. `ffi/src/player.rs` exports the
+models. The case files are in `api/cases/player/`, and the iPhone fixtures are in `api/cases/player/queue/`
+([api task 025](docs/tasks/api-task-025.md)).
+
 `ArtistBrowseList` holds the list of the Artists browse tab (musicindex ADR 0138 R-ARTIST-3). It gives the
 three artist kinds in one sequence, from A to Z or with the newest release first. `Jump` goes to a letter, and
 `LoadEarlier` reads the rows before it. After a page with no visible row, it reads the next page automatically, with

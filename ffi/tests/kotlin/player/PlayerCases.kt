@@ -1,0 +1,157 @@
+// Runs each player case through the Kotlin binding (musicindex ADR 0117 R-CORE-5).
+package musicindex.ffi.kotlin.player
+
+import java.io.File
+import org.json.JSONArray
+import org.json.JSONObject
+import uniffi.musicindex_ffi.*
+
+private fun obj(vararg pairs: Pair<String, Any?>) = JSONObject().apply {
+    pairs.forEach { (key, value) -> put(key, value ?: JSONObject.NULL) }
+}
+private fun JSONArray.objects() = (0 until length()).map { getJSONObject(it) }
+private fun JSONObject.optionalString(key: String) = if (isNull(key)) null else getString(key)
+private fun JSONObject.optionalDouble(key: String) = if (isNull(key)) null else getDouble(key)
+private fun json(value: Any?): Any? = when (value) {
+    is JSONObject -> value.keySet().associateWith { json(value.get(it)) }
+    is JSONArray -> (0 until value.length()).map { json(value.get(it)) }
+    is Collection<*> -> value.map { json(it) }
+    is Number -> java.math.BigDecimal(value.toString()).stripTrailingZeros()
+    JSONObject.NULL -> null
+    else -> value
+}
+private fun check(actual: Any?, expected: Any?, label: String) {
+    check(json(actual) == json(expected)) { "$label: actual $actual, expected $expected" }
+}
+private fun item(v: JSONObject) = QueueItem(
+    v.getString("id"), v.getString("feedGuid"), v.getString("trackGuid"), v.getString("title"),
+    v.optionalString("artist"), v.optionalString("imageURL"), v.getString("audioURL"), v.optionalDouble("durationSeconds"),
+)
+private fun itemJson(v: QueueItem) = obj(
+    "id" to v.id, "feedGuid" to v.feedGuid, "trackGuid" to v.trackGuid, "title" to v.title, "audioURL" to v.audioUrl,
+).apply {
+    v.artist?.let { put("artist", it) }
+    v.imageUrl?.let { put("imageURL", it) }
+    v.durationSeconds?.let { put("durationSeconds", it) }
+}
+private fun indexed(v: JSONObject) = IndexedQueueItem(v.getInt("index").toUInt(), item(v.getJSONObject("item")))
+private fun indexedJson(v: IndexedQueueItem) = obj("index" to v.index.toLong(), "item" to itemJson(v.item))
+private fun action(v: String) = when (v) {
+    "stop" -> QueueEndAction.STOP
+    "playStation" -> QueueEndAction.PLAY_STATION
+    "repeatContext" -> QueueEndAction.REPEAT_CONTEXT
+    else -> error(v)
+}
+private fun origin(v: QueueOrigin) = when (v) { QueueOrigin.CONTEXT -> "context"; QueueOrigin.UP_NEXT -> "upNext" }
+private fun indices(v: JSONArray) = (0 until v.length()).map { v.getInt(it).toUInt() }
+private fun queueEvent(v: JSONObject): QueueEvent = when (v.getString("type")) {
+    "start_context" -> QueueEvent.StartContext(v.getJSONArray("items").objects().map(::item), v.getInt("index").toUInt(), v.optionalString("title"))
+    "play_next" -> QueueEvent.PlayNext(v.getJSONArray("items").objects().map(::item))
+    "add_to_queue" -> QueueEvent.AddToQueue(v.getJSONArray("items").objects().map(::item))
+    "move_up_next" -> QueueEvent.MoveUpNext(indices(v.getJSONArray("from")), v.getInt("to").toUInt())
+    "remove_up_next" -> QueueEvent.RemoveUpNext(indices(v.getJSONArray("at")))
+    "clear_up_next" -> QueueEvent.ClearUpNext
+    "restore_up_next" -> QueueEvent.RestoreUpNext(v.getJSONArray("items").objects().map(::indexed))
+    "previous" -> QueueEvent.Previous(v.getDouble("position_seconds"))
+    "next" -> QueueEvent.Next(action(v.getString("end_action")), v.getBoolean("has_station"))
+    "set_resume_seconds" -> QueueEvent.SetResumeSeconds(v.getDouble("seconds"))
+    else -> error("Unknown queue event")
+}
+private fun queueResult(v: QueueResult): JSONObject = when (v) {
+    is QueueResult.None -> obj("type" to "none")
+    is QueueResult.Removed -> obj("type" to "removed", "items" to v.items.map(::indexedJson))
+    is QueueResult.Play -> obj("type" to "play", "item" to itemJson(v.item))
+    is QueueResult.Restart -> obj("type" to "restart")
+    is QueueResult.PlayStation -> obj("type" to "play_station")
+    is QueueResult.EndOfQueue -> obj("type" to "end_of_queue")
+}
+private fun queueView(v: QueueView) = obj(
+    "context" to v.context.map(::itemJson), "context_title" to v.contextTitle, "context_position" to v.contextPosition?.toLong(),
+    "up_next" to v.upNext.map(::itemJson), "history" to v.history.map(::itemJson), "current" to v.current?.let(::itemJson),
+    "current_origin" to v.currentOrigin?.let(::origin), "resume_seconds" to v.resumeSeconds,
+)
+private fun onDemandEvent(v: JSONObject): OnDemandEvent = when (v.getString("type")) {
+    "start" -> OnDemandEvent.Start(v.getString("item_id"), v.getString("play_id"), v.optionalDouble("duration_seconds"), v.getDouble("position"))
+    "played" -> OnDemandEvent.Played(v.getDouble("position"))
+    "pause" -> OnDemandEvent.Pause
+    "seek" -> OnDemandEvent.Seek(v.getDouble("position"))
+    "leave" -> OnDemandEvent.Leave(v.getBoolean("ended"))
+    "take_boost_moment" -> OnDemandEvent.TakeBoostMoment(v.getLong("minimum_play_seconds"))
+    else -> error("Unknown audio event")
+}
+private fun onDemandResult(v: OnDemandResult): JSONObject = when (v) {
+    is OnDemandResult.None -> obj("type" to "none")
+    is OnDemandResult.BoostMoment -> obj("type" to "boost_moment")
+    is OnDemandResult.Left -> obj("type" to "left", "moment" to obj(
+        "play_id" to v.moment.playId, "item_id" to v.moment.itemId, "played_seconds" to v.moment.playedSeconds, "duration_seconds" to v.moment.durationSeconds,
+    ))
+}
+private fun onDemandView(v: OnDemandView) = obj("current" to v.current?.let {
+    obj("play_id" to it.playId, "item_id" to it.itemId, "played_seconds" to it.playedSeconds, "duration_seconds" to it.durationSeconds, "boosted" to it.boosted)
+})
+private fun logEntry(v: JSONObject) = LogEntry(v.getDouble("date"), v.getString("text"))
+private fun logView(v: List<LogEntry>) = v.map { obj("date" to it.date, "text" to it.text) }
+private fun bytes(v: JSONObject, root: String): ByteArray = when {
+    v.has("file") -> File(root, v.getString("file")).readBytes()
+    v.has("body_text") -> v.getString("body_text").toByteArray()
+    else -> v.getJSONObject("body").toString().toByteArray()
+}
+fun main(args: Array<String>) {
+    val root = args[0]
+    var count = 0
+    for (subject in listOf("queue", "end-action", "on-demand", "log")) {
+        val cases = JSONObject(File(root, "$subject-cases.json").readText()).getJSONArray("cases").objects()
+        for (case in cases) {
+            count++
+            val label = "$subject ${case.getString("name")}"
+            if (subject == "end-action") {
+                val setting = queueEndActionSetting(case.optionalString("stored"), case.getBoolean("then_play_station"))
+                check(obj("action" to queueEndActionText(setting.action), "write" to setting.write, "remove_then_play_station" to setting.removeThenPlayStation), case.get("result"), label)
+                check(queueEndActionText(setting.action), case.get("text"), label)
+                check(queueEndActionLabel(setting.action), case.get("label"), label)
+                continue
+            }
+            var queue = PlaybackQueue()
+            val plays = OnDemandPlays()
+            var log = PlaybackLog()
+            for ((index, step) in case.getJSONArray("steps").objects().withIndex()) {
+                val ev = step.getJSONObject("event")
+                val type = ev.getString("type")
+                val at = "$label step $index"
+                var result: Any? = obj("type" to "none")
+                if (subject == "queue") {
+                    when (type) {
+                        "read" -> queue = PlaybackQueue.read(bytes(ev, root))
+                        "bad_read" -> {
+                            val data = bytes(ev, root)
+                            result = obj("error" to (queueReadError(data) != null))
+                            check(queueView(PlaybackQueue.read(data).view()), queueView(PlaybackQueue().view()), "$at fallback")
+                        }
+                        "roundtrip" -> queue = PlaybackQueue.read(queue.toJson())
+                        else -> result = queueResult(queue.update(queueEvent(ev)))
+                    }
+                    check(queueView(queue.view()), step.get("view"), "$at view")
+                } else if (subject == "on-demand") {
+                    result = if (type == "threshold") boostThresholdSeconds(ev.optionalDouble("duration_seconds"), ev.getLong("minimum_play_seconds"))
+                        else onDemandResult(plays.update(onDemandEvent(ev)))
+                    check(onDemandView(plays.view()), step.get("view"), "$at view")
+                } else {
+                    when (type) {
+                        "read" -> log = PlaybackLog.read(ev.getJSONArray("entries").toString().toByteArray())
+                        "roundtrip" -> log = PlaybackLog.read(log.toJson())
+                        "clear" -> log.update(LogEvent.Clear)
+                        "add" -> log.update(LogEvent.Add(logEntry(ev.getJSONObject("entry"))))
+                        else -> error(type)
+                    }
+                    result = null
+                    check(logView(log.view()), step.get("view"), "$at view")
+                    check(log.text(), step.get("text"), "$at text")
+                }
+                check(result, step.get("result"), "$at result")
+            }
+        }
+    }
+    val converted = queueItem(FeedPageItem("f", "t", "Title", "Artist", "https://example.com/art.jpg", "https://example.com/audio.mp3", 123), "copy")
+    check(itemJson(converted), obj("id" to "copy", "feedGuid" to "f", "trackGuid" to "t", "title" to "Title", "artist" to "Artist", "imageURL" to "https://example.com/art.jpg", "audioURL" to "https://example.com/audio.mp3", "durationSeconds" to 123), "queue_item")
+    println("Kotlin player: $count cases passed")
+}

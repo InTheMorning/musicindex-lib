@@ -80,7 +80,7 @@ cargo run --release -p musicindex-ffi --features bindgen --bin uniffi-bindgen --
     ffi/tests/kotlin/publisher/PublisherCases.kt ffi/tests/kotlin/relay/RelayCases.kt \
     ffi/tests/kotlin/stream/StreamCases.kt ffi/tests/kotlin/nwc/NwcCases.kt \
     ffi/tests/kotlin/feed/FeedCases.kt ffi/tests/kotlin/api/ApiCases.kt \
-    ffi/tests/kotlin/library/LibraryCases.kt
+    ffi/tests/kotlin/library/LibraryCases.kt ffi/tests/kotlin/player/PlayerCases.kt
 
 # JNA finds libmusicindex_ffi.so in jna.library.path.
 run() {
@@ -101,3 +101,5 @@ run musicindex.ffi.kotlin.api.ApiCasesKt api/cases/search-list-cases.json \
     api/cases/recent-tracks-cases.json api/cases/letter-rail-cases.json api/cases/pill-cases.json api/cases/list-filter-cases.json
 
 run musicindex.ffi.kotlin.library.LibraryCasesKt api/cases/library-cases.json
+
+run musicindex.ffi.kotlin.player.PlayerCasesKt api/cases/player

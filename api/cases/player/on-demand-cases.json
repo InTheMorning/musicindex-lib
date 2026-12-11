@@ -1,0 +1,5884 @@
+{
+  "cases": [
+    {
+      "name": "seek-restart-pause",
+      "owner": "Rainbrook ADR 0047",
+      "source": "OnDemandPlaysTests",
+      "steps": [
+        {
+          "event": {
+            "duration_seconds": 120,
+            "item_id": "00000000-0000-0000-0000-000000000001",
+            "play_id": "00000000-0000-0000-0000-000000000011",
+            "position": 0,
+            "type": "start"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 120,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 0
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 5,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 120,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 5
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 100,
+            "type": "seek"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 120,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 5
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 105,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 120,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 10
+            }
+          }
+        },
+        {
+          "event": {
+            "duration_seconds": 120,
+            "item_id": "00000000-0000-0000-0000-000000000001",
+            "play_id": "00000000-0000-0000-0000-000000000014",
+            "position": 0,
+            "type": "start"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 120,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 10
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 5,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 120,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 15
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "pause"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 120,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 15
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 10,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 120,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 15
+            }
+          }
+        },
+        {
+          "event": {
+            "duration_seconds": 120,
+            "item_id": "00000000-0000-0000-0000-000000000001",
+            "play_id": "00000000-0000-0000-0000-000000000014",
+            "position": 10,
+            "type": "start"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 120,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 15
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 15,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 120,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 20
+            }
+          }
+        },
+        {
+          "event": {
+            "ended": false,
+            "type": "leave"
+          },
+          "result": {
+            "moment": {
+              "duration_seconds": 120,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 20
+            },
+            "type": "left"
+          },
+          "view": {
+            "current": null
+          }
+        },
+        {
+          "event": {
+            "ended": true,
+            "type": "leave"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "different-item",
+      "owner": "Rainbrook ADR 0047",
+      "source": "OnDemandPlaysTests",
+      "steps": [
+        {
+          "event": {
+            "duration_seconds": null,
+            "item_id": "00000000-0000-0000-0000-000000000001",
+            "play_id": "00000000-0000-0000-0000-000000000011",
+            "position": 0,
+            "type": "start"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": null,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 0
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 5,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": null,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 5
+            }
+          }
+        },
+        {
+          "event": {
+            "duration_seconds": 50,
+            "item_id": "00000000-0000-0000-0000-000000000002",
+            "play_id": "00000000-0000-0000-0000-000000000012",
+            "position": 20,
+            "type": "start"
+          },
+          "result": {
+            "moment": {
+              "duration_seconds": null,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 5
+            },
+            "type": "left"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 50,
+              "item_id": "00000000-0000-0000-0000-000000000002",
+              "play_id": "00000000-0000-0000-0000-000000000012",
+              "played_seconds": 0
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 25,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 50,
+              "item_id": "00000000-0000-0000-0000-000000000002",
+              "play_id": "00000000-0000-0000-0000-000000000012",
+              "played_seconds": 5
+            }
+          }
+        },
+        {
+          "event": {
+            "ended": false,
+            "type": "leave"
+          },
+          "result": {
+            "moment": {
+              "duration_seconds": 50,
+              "item_id": "00000000-0000-0000-0000-000000000002",
+              "play_id": "00000000-0000-0000-0000-000000000012",
+              "played_seconds": 5
+            },
+            "type": "left"
+          },
+          "view": {
+            "current": null
+          }
+        },
+        {
+          "event": {
+            "duration_seconds": null,
+            "item_id": "00000000-0000-0000-0000-000000000001",
+            "play_id": "00000000-0000-0000-0000-000000000013",
+            "position": 0,
+            "type": "start"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": null,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000013",
+              "played_seconds": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "short-song-final-step",
+      "owner": "Rainbrook ADR 0047",
+      "source": "OnDemandPlaysTests",
+      "steps": [
+        {
+          "event": {
+            "duration_seconds": 45,
+            "item_id": "00000000-0000-0000-0000-000000000001",
+            "play_id": "00000000-0000-0000-0000-000000000011",
+            "position": 0,
+            "type": "start"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 0
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 1,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 1
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 2,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 2
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 3,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 3
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 4,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 4
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 5,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 5
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 6,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 6
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 7,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 7
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 8,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 8
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 9,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 9
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 10,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 10
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 11,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 11
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 12,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 12
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 13,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 13
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 14,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 14
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 15,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 15
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 16,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 16
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 17,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 17
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 18,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 18
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 19,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 19
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 20,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 20
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 21,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 21
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 22,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 22
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 23,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 23
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 24,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 24
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 25,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 25
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 26,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 26
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 27,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 27
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 28,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 28
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 29,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 29
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 30,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 30
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 31,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 31
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 32,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 32
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 33,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 33
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 34,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 34
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 35,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 35
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 36,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 36
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 37,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 37
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 38,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 38
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 39,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 39
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 40,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 40
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 41,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 41
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 42,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 42
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 43,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 43
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 44,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 44
+            }
+          }
+        },
+        {
+          "event": {
+            "ended": true,
+            "type": "leave"
+          },
+          "result": {
+            "moment": {
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 45
+            },
+            "type": "left"
+          },
+          "view": {
+            "current": null
+          }
+        },
+        {
+          "event": {
+            "ended": true,
+            "type": "leave"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "half-second-steps",
+      "owner": "Rainbrook ADR 0047",
+      "source": "PlayedAudioTests",
+      "steps": [
+        {
+          "event": {
+            "duration_seconds": 30,
+            "item_id": "00000000-0000-0000-0000-000000000001",
+            "play_id": "00000000-0000-0000-0000-000000000011",
+            "position": 0,
+            "type": "start"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 0
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 0.5,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 0.5
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 1,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 1
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 1.5,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 1.5
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 2,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 2
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 2.5,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 2.5
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 3,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 3
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 3.5,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 3.5
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 4,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 4
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 4.5,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 4.5
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 5,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 5
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 5.5,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 5.5
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 6,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 6
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 6.5,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 6.5
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 7,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 7
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 7.5,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 7.5
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 8,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 8
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 8.5,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 8.5
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 9,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 9
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 9.5,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 9.5
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 10,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 10
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 10.5,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 10.5
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 11,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 11
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 11.5,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 11.5
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 12,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 12
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 12.5,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 12.5
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 13,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 13
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 13.5,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 13.5
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 14,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 14
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 14.5,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 14.5
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 15,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 15
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 15.5,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 15.5
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 16,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 16
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 16.5,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 16.5
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 17,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 17
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 17.5,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 17.5
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 18,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 18
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 18.5,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 18.5
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 19,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 19
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 19.5,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 19.5
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 20,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 20
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 20.5,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 20.5
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 21,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 21
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 21.5,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 21.5
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 22,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 22
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 22.5,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 22.5
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 23,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 23
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 23.5,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 23.5
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 24,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 24
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 24.5,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 24.5
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 25,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 25
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 25.5,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 25.5
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 26,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 26
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 26.5,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 26.5
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 27,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 27
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 27.5,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 27.5
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 28,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 28
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 28.5,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 28.5
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 29,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 29
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 29.5,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 29.5
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 30,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 30,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 30
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "seek-and-jump",
+      "owner": "Rainbrook ADR 0047",
+      "source": "PlayedAudioTests",
+      "steps": [
+        {
+          "event": {
+            "duration_seconds": 120,
+            "item_id": "00000000-0000-0000-0000-000000000001",
+            "play_id": "00000000-0000-0000-0000-000000000011",
+            "position": 0,
+            "type": "start"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 120,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 0
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 5,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 120,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 5
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 10,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 120,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 10
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 100,
+            "type": "seek"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 120,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 10
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 105,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 120,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 15
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 110,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 120,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 20
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 116,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 120,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 20
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "replay-counts-again",
+      "owner": "Rainbrook ADR 0047",
+      "source": "PlayedAudioTests",
+      "steps": [
+        {
+          "event": {
+            "duration_seconds": 20,
+            "item_id": "00000000-0000-0000-0000-000000000001",
+            "play_id": "00000000-0000-0000-0000-000000000011",
+            "position": 0,
+            "type": "start"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 20,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 0
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 5,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 20,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 5
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 10,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 20,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 10
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 15,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 20,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 15
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 20,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 20,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 20
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 0,
+            "type": "seek"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 20,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 20
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 5,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 20,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 25
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 10,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 20,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 30
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 15,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 20,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 35
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 20,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 20,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 40
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "previous-reaches-boost",
+      "owner": "Rainbrook ADR 0047",
+      "source": "PlayedAudioTests",
+      "steps": [
+        {
+          "event": {
+            "duration_seconds": 60,
+            "item_id": "00000000-0000-0000-0000-000000000001",
+            "play_id": "00000000-0000-0000-0000-000000000011",
+            "position": 0,
+            "type": "start"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 0
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 5,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 5
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 10,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 10
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 15,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 15
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 20,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 20
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 25,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 25
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 30,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 30
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 35,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 35
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 40,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 40
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 45,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 45
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 50,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 50
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 0,
+            "type": "seek"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 50
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 5,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 55
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 10,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 60
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 15,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 65
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 20,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 70
+            }
+          }
+        },
+        {
+          "event": {
+            "minimum_play_seconds": 60,
+            "type": "take_boost_moment"
+          },
+          "result": {
+            "type": "boost_moment"
+          },
+          "view": {
+            "current": {
+              "boosted": true,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 70
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "pause-station-wait",
+      "owner": "Rainbrook ADR 0047",
+      "source": "PlayedAudioTests",
+      "steps": [
+        {
+          "event": {
+            "duration_seconds": 60,
+            "item_id": "00000000-0000-0000-0000-000000000001",
+            "play_id": "00000000-0000-0000-0000-000000000011",
+            "position": 0,
+            "type": "start"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 0
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 1,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 1
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 2,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 2
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 3,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 3
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 4,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 4
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 5,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 5
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 6,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 6
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 7,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 7
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 8,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 8
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 9,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 9
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 10,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 10
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 11,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 11
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 12,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 12
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 13,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 13
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 14,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 14
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 15,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 15
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 16,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 16
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 17,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 17
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 18,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 18
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 19,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 19
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 20,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 20
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 21,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 21
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 22,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 22
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 23,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 23
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 24,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 24
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 25,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 25
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 26,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 26
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 27,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 27
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 28,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 28
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 29,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 29
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 30,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 30
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "pause"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 30
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 31,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 30
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 32,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 30
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 33,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 30
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 34,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 30
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 35,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 30
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 36,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 30
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 37,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 30
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 38,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 30
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 39,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 30
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 40,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 30
+            }
+          }
+        },
+        {
+          "event": {
+            "duration_seconds": 120,
+            "item_id": "00000000-0000-0000-0000-000000000001",
+            "play_id": "00000000-0000-0000-0000-000000000011",
+            "position": 30,
+            "type": "start"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 30
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 31,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 31
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 32,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 32
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 33,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 33
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 34,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 34
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 35,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 35
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 36,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 36
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 37,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 37
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 38,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 38
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 39,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 39
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 40,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 40
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 41,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 41
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 42,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 42
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 43,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 43
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 44,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 44
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 45,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 45
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 46,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 46
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 47,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 47
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 48,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 48
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 49,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 49
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 50,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 50
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 51,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 51
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 52,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 52
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 53,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 53
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 54,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 54
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 55,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 55
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 56,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 56
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 57,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 57
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 58,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 58
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 59,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 59
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 60,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 60
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "short-track-end",
+      "owner": "Rainbrook ADR 0047",
+      "source": "PlayedAudioTests",
+      "steps": [
+        {
+          "event": {
+            "duration_seconds": 45,
+            "item_id": "00000000-0000-0000-0000-000000000001",
+            "play_id": "00000000-0000-0000-0000-000000000011",
+            "position": 0,
+            "type": "start"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 0
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 1,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 1
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 2,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 2
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 3,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 3
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 4,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 4
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 5,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 5
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 6,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 6
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 7,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 7
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 8,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 8
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 9,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 9
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 10,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 10
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 11,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 11
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 12,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 12
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 13,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 13
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 14,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 14
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 15,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 15
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 16,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 16
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 17,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 17
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 18,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 18
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 19,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 19
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 20,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 20
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 21,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 21
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 22,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 22
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 23,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 23
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 24,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 24
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 25,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 25
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 26,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 26
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 27,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 27
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 28,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 28
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 29,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 29
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 30,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 30
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 31,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 31
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 32,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 32
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 33,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 33
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 34,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 34
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 35,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 35
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 36,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 36
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 37,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 37
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 38,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 38
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 39,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 39
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 40,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 40
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 41,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 41
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 42,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 42
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 43,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 43
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 44,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 44
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 44.6,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 44.6
+            }
+          }
+        },
+        {
+          "event": {
+            "ended": true,
+            "type": "leave"
+          },
+          "result": {
+            "moment": {
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 45
+            },
+            "type": "left"
+          },
+          "view": {
+            "current": null
+          }
+        },
+        {
+          "event": {
+            "duration_seconds": 45,
+            "minimum_play_seconds": 60,
+            "type": "threshold"
+          },
+          "result": 45,
+          "view": {
+            "current": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "boost-once",
+      "owner": "Rainbrook ADR 0047",
+      "source": "PlayedAudioTests",
+      "steps": [
+        {
+          "event": {
+            "duration_seconds": 1,
+            "item_id": "00000000-0000-0000-0000-000000000001",
+            "play_id": "00000000-0000-0000-0000-000000000011",
+            "position": 0,
+            "type": "start"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 1,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 0
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 1,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 1,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 1
+            }
+          }
+        },
+        {
+          "event": {
+            "minimum_play_seconds": 1,
+            "type": "take_boost_moment"
+          },
+          "result": {
+            "type": "boost_moment"
+          },
+          "view": {
+            "current": {
+              "boosted": true,
+              "duration_seconds": 1,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 1
+            }
+          }
+        },
+        {
+          "event": {
+            "minimum_play_seconds": 1,
+            "type": "take_boost_moment"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": true,
+              "duration_seconds": 1,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "new-play-zero",
+      "owner": "Rainbrook ADR 0047",
+      "source": "PlayedAudioTests",
+      "steps": [
+        {
+          "event": {
+            "duration_seconds": 10,
+            "item_id": "00000000-0000-0000-0000-000000000001",
+            "play_id": "00000000-0000-0000-0000-000000000011",
+            "position": 0,
+            "type": "start"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 10,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 0
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 5,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 10,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 5
+            }
+          }
+        },
+        {
+          "event": {
+            "minimum_play_seconds": 0,
+            "type": "take_boost_moment"
+          },
+          "result": {
+            "type": "boost_moment"
+          },
+          "view": {
+            "current": {
+              "boosted": true,
+              "duration_seconds": 10,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 5
+            }
+          }
+        },
+        {
+          "event": {
+            "ended": false,
+            "type": "leave"
+          },
+          "result": {
+            "moment": {
+              "duration_seconds": 10,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 5
+            },
+            "type": "left"
+          },
+          "view": {
+            "current": null
+          }
+        },
+        {
+          "event": {
+            "duration_seconds": 10,
+            "item_id": "00000000-0000-0000-0000-000000000001",
+            "play_id": "00000000-0000-0000-0000-000000000012",
+            "position": 0,
+            "type": "start"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 10,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000012",
+              "played_seconds": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "below-and-zero",
+      "owner": "Rainbrook ADR 0047",
+      "source": "PlayedAudioTests",
+      "steps": [
+        {
+          "event": {
+            "duration_seconds": 60,
+            "item_id": "00000000-0000-0000-0000-000000000001",
+            "play_id": "00000000-0000-0000-0000-000000000011",
+            "position": 0,
+            "type": "start"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 0
+            }
+          }
+        },
+        {
+          "event": {
+            "position": 1,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 1
+            }
+          }
+        },
+        {
+          "event": {
+            "minimum_play_seconds": 2,
+            "type": "take_boost_moment"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 1
+            }
+          }
+        },
+        {
+          "event": {
+            "minimum_play_seconds": 0,
+            "type": "take_boost_moment"
+          },
+          "result": {
+            "type": "boost_moment"
+          },
+          "view": {
+            "current": {
+              "boosted": true,
+              "duration_seconds": 60,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "no-current",
+      "owner": "Rainbrook ADR 0047",
+      "source": "PlayedAudioTests",
+      "steps": [
+        {
+          "event": {
+            "position": 5,
+            "type": "played"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": null
+          }
+        },
+        {
+          "event": {
+            "type": "pause"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": null
+          }
+        },
+        {
+          "event": {
+            "position": 1,
+            "type": "seek"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": null
+          }
+        },
+        {
+          "event": {
+            "minimum_play_seconds": 0,
+            "type": "take_boost_moment"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": null
+          }
+        },
+        {
+          "event": {
+            "ended": true,
+            "type": "leave"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "threshold-None-60",
+      "owner": "Rainbrook ADR 0047",
+      "source": "PlayedAudioTests",
+      "steps": [
+        {
+          "event": {
+            "duration_seconds": null,
+            "minimum_play_seconds": 60,
+            "type": "threshold"
+          },
+          "result": 60,
+          "view": {
+            "current": null
+          }
+        },
+        {
+          "event": {
+            "duration_seconds": null,
+            "item_id": "00000000-0000-0000-0000-000000000001",
+            "play_id": "00000000-0000-0000-0000-000000000011",
+            "position": 0,
+            "type": "start"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": null,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 0
+            }
+          }
+        },
+        {
+          "event": {
+            "minimum_play_seconds": 60,
+            "type": "take_boost_moment"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": null,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "threshold-45-60",
+      "owner": "Rainbrook ADR 0047",
+      "source": "PlayedAudioTests",
+      "steps": [
+        {
+          "event": {
+            "duration_seconds": 45,
+            "minimum_play_seconds": 60,
+            "type": "threshold"
+          },
+          "result": 45,
+          "view": {
+            "current": null
+          }
+        },
+        {
+          "event": {
+            "duration_seconds": 45,
+            "item_id": "00000000-0000-0000-0000-000000000001",
+            "play_id": "00000000-0000-0000-0000-000000000011",
+            "position": 0,
+            "type": "start"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 0
+            }
+          }
+        },
+        {
+          "event": {
+            "minimum_play_seconds": 60,
+            "type": "take_boost_moment"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 45,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "threshold-120-60",
+      "owner": "Rainbrook ADR 0047",
+      "source": "PlayedAudioTests",
+      "steps": [
+        {
+          "event": {
+            "duration_seconds": 120,
+            "minimum_play_seconds": 60,
+            "type": "threshold"
+          },
+          "result": 60,
+          "view": {
+            "current": null
+          }
+        },
+        {
+          "event": {
+            "duration_seconds": 120,
+            "item_id": "00000000-0000-0000-0000-000000000001",
+            "play_id": "00000000-0000-0000-0000-000000000011",
+            "position": 0,
+            "type": "start"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 120,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 0
+            }
+          }
+        },
+        {
+          "event": {
+            "minimum_play_seconds": 60,
+            "type": "take_boost_moment"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 120,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "threshold-0-60",
+      "owner": "Rainbrook ADR 0047",
+      "source": "PlayedAudioTests",
+      "steps": [
+        {
+          "event": {
+            "duration_seconds": 0,
+            "minimum_play_seconds": 60,
+            "type": "threshold"
+          },
+          "result": 0,
+          "view": {
+            "current": null
+          }
+        },
+        {
+          "event": {
+            "duration_seconds": 0,
+            "item_id": "00000000-0000-0000-0000-000000000001",
+            "play_id": "00000000-0000-0000-0000-000000000011",
+            "position": 0,
+            "type": "start"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 0,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 0
+            }
+          }
+        },
+        {
+          "event": {
+            "minimum_play_seconds": 60,
+            "type": "take_boost_moment"
+          },
+          "result": {
+            "type": "boost_moment"
+          },
+          "view": {
+            "current": {
+              "boosted": true,
+              "duration_seconds": 0,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "threshold--1-60",
+      "owner": "Rainbrook ADR 0047",
+      "source": "PlayedAudioTests",
+      "steps": [
+        {
+          "event": {
+            "duration_seconds": -1,
+            "minimum_play_seconds": 60,
+            "type": "threshold"
+          },
+          "result": 0,
+          "view": {
+            "current": null
+          }
+        },
+        {
+          "event": {
+            "duration_seconds": -1,
+            "item_id": "00000000-0000-0000-0000-000000000001",
+            "play_id": "00000000-0000-0000-0000-000000000011",
+            "position": 0,
+            "type": "start"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": -1,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 0
+            }
+          }
+        },
+        {
+          "event": {
+            "minimum_play_seconds": 60,
+            "type": "take_boost_moment"
+          },
+          "result": {
+            "type": "boost_moment"
+          },
+          "view": {
+            "current": {
+              "boosted": true,
+              "duration_seconds": -1,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "threshold-120--1",
+      "owner": "Rainbrook ADR 0047",
+      "source": "PlayedAudioTests",
+      "steps": [
+        {
+          "event": {
+            "duration_seconds": 120,
+            "minimum_play_seconds": -1,
+            "type": "threshold"
+          },
+          "result": 0,
+          "view": {
+            "current": null
+          }
+        },
+        {
+          "event": {
+            "duration_seconds": 120,
+            "item_id": "00000000-0000-0000-0000-000000000001",
+            "play_id": "00000000-0000-0000-0000-000000000011",
+            "position": 0,
+            "type": "start"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": 120,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 0
+            }
+          }
+        },
+        {
+          "event": {
+            "minimum_play_seconds": -1,
+            "type": "take_boost_moment"
+          },
+          "result": {
+            "type": "boost_moment"
+          },
+          "view": {
+            "current": {
+              "boosted": true,
+              "duration_seconds": 120,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "threshold-None--1",
+      "owner": "Rainbrook ADR 0047",
+      "source": "PlayedAudioTests",
+      "steps": [
+        {
+          "event": {
+            "duration_seconds": null,
+            "minimum_play_seconds": -1,
+            "type": "threshold"
+          },
+          "result": 0,
+          "view": {
+            "current": null
+          }
+        },
+        {
+          "event": {
+            "duration_seconds": null,
+            "item_id": "00000000-0000-0000-0000-000000000001",
+            "play_id": "00000000-0000-0000-0000-000000000011",
+            "position": 0,
+            "type": "start"
+          },
+          "result": {
+            "type": "none"
+          },
+          "view": {
+            "current": {
+              "boosted": false,
+              "duration_seconds": null,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 0
+            }
+          }
+        },
+        {
+          "event": {
+            "minimum_play_seconds": -1,
+            "type": "take_boost_moment"
+          },
+          "result": {
+            "type": "boost_moment"
+          },
+          "view": {
+            "current": {
+              "boosted": true,
+              "duration_seconds": null,
+              "item_id": "00000000-0000-0000-0000-000000000001",
+              "play_id": "00000000-0000-0000-0000-000000000011",
+              "played_seconds": 0
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

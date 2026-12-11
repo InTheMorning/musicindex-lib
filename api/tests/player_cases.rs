@@ -1,0 +1,206 @@
+//! Runs the player cases against complete results and views.
+
+use musicindex_api::player::{
+    OnDemandEvent, OnDemandPlays, PlaybackLog, PlaybackQueue, QueueEndAction, QueueEvent,
+    boost_threshold_seconds, queue_end_action_setting,
+};
+use serde_json::{Value, json};
+
+fn normalize(value: Value) -> Value {
+    match value {
+        Value::Number(n) => json!(n.as_f64().unwrap()),
+        Value::Array(values) => Value::Array(values.into_iter().map(normalize).collect()),
+        Value::Object(values) => {
+            Value::Object(values.into_iter().map(|(k, v)| (k, normalize(v))).collect())
+        }
+        other => other,
+    }
+}
+fn cases(subject: &str) -> Vec<Value> {
+    let bytes = std::fs::read(format!(
+        "{}/cases/player/{subject}-cases.json",
+        env!("CARGO_MANIFEST_DIR")
+    ))
+    .unwrap();
+    serde_json::from_slice::<Value>(&bytes).unwrap()["cases"]
+        .as_array()
+        .unwrap()
+        .clone()
+}
+fn bytes(event: &Value) -> Vec<u8> {
+    if let Some(file) = event["file"].as_str() {
+        std::fs::read(format!(
+            "{}/cases/player/{file}",
+            env!("CARGO_MANIFEST_DIR")
+        ))
+        .unwrap()
+    } else if let Some(text) = event["body_text"].as_str() {
+        text.as_bytes().to_vec()
+    } else {
+        serde_json::to_vec(&event["body"]).unwrap()
+    }
+}
+#[test]
+fn queue_cases() {
+    for case in cases("queue") {
+        let mut model = PlaybackQueue::new();
+        for (i, step) in case["steps"].as_array().unwrap().iter().enumerate() {
+            let event = &step["event"];
+            let result = match event["type"].as_str().unwrap() {
+                "read" => {
+                    model = PlaybackQueue::read(&bytes(event)).unwrap();
+                    json!({"type":"none"})
+                }
+                "roundtrip" => {
+                    let stored = model.to_json();
+                    model = PlaybackQueue::read(&stored).unwrap();
+                    json!({"type":"none"})
+                }
+                "bad_read" => json!({"error":PlaybackQueue::read(&bytes(event)).is_err()}),
+                _ => serde_json::to_value(
+                    model.update(serde_json::from_value::<QueueEvent>(event.clone()).unwrap()),
+                )
+                .unwrap(),
+            };
+            assert_eq!(
+                normalize(result),
+                normalize(step["result"].clone()),
+                "{} step {i} result",
+                case["name"]
+            );
+            assert_eq!(
+                normalize(serde_json::to_value(model.view()).unwrap()),
+                normalize(step["view"].clone()),
+                "{} step {i} view",
+                case["name"]
+            );
+        }
+    }
+}
+#[test]
+fn end_action_cases() {
+    for case in cases("end-action") {
+        let result = queue_end_action_setting(
+            case["stored"].as_str().map(str::to_owned),
+            case["then_play_station"].as_bool().unwrap(),
+        );
+        assert_eq!(
+            serde_json::to_value(&result).unwrap(),
+            case["result"],
+            "{}",
+            case["name"]
+        );
+        assert_eq!(result.action.text(), case["text"]);
+        assert_eq!(result.action.label(), case["label"]);
+    }
+}
+#[test]
+fn on_demand_cases() {
+    for case in cases("on-demand") {
+        let mut model = OnDemandPlays::new();
+        for (i, step) in case["steps"].as_array().unwrap().iter().enumerate() {
+            let event = &step["event"];
+            let result = if event["type"] == "threshold" {
+                json!(boost_threshold_seconds(
+                    event["duration_seconds"].as_f64(),
+                    event["minimum_play_seconds"].as_i64().unwrap()
+                ))
+            } else {
+                serde_json::to_value(
+                    model.update(serde_json::from_value::<OnDemandEvent>(event.clone()).unwrap()),
+                )
+                .unwrap()
+            };
+            assert_eq!(
+                normalize(result),
+                normalize(step["result"].clone()),
+                "{} step {i} result",
+                case["name"]
+            );
+            assert_eq!(
+                normalize(serde_json::to_value(model.view()).unwrap()),
+                normalize(step["view"].clone()),
+                "{} step {i} view",
+                case["name"]
+            );
+        }
+    }
+}
+#[test]
+fn log_cases() {
+    for case in cases("log") {
+        let mut model = PlaybackLog::new();
+        for (i, step) in case["steps"].as_array().unwrap().iter().enumerate() {
+            let event = &step["event"];
+            match event["type"].as_str().unwrap() {
+                "read" => {
+                    model =
+                        PlaybackLog::read(&serde_json::to_vec(&event["entries"]).unwrap()).unwrap();
+                }
+                "roundtrip" => model = PlaybackLog::read(&model.to_json()).unwrap(),
+                _ => model.update(serde_json::from_value(event.clone()).unwrap()),
+            }
+            assert_eq!(Value::Null, step["result"]);
+            assert_eq!(
+                normalize(serde_json::to_value(model.view()).unwrap()),
+                normalize(step["view"].clone()),
+                "{} step {i} view",
+                case["name"]
+            );
+            assert_eq!(model.text(), step["text"], "{} step {i} text", case["name"]);
+        }
+    }
+}
+#[test]
+#[expect(
+    clippy::float_cmp,
+    reason = "These integer steps have exact floating point values"
+)]
+fn nonfinite_positions_do_not_count() {
+    let mut model = OnDemandPlays::new();
+    model.update(OnDemandEvent::Start {
+        item_id: "a".into(),
+        play_id: "one".into(),
+        duration_seconds: Some(f64::NAN),
+        position: 0.0,
+    });
+    for position in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        model.update(OnDemandEvent::Played { position });
+        model.update(OnDemandEvent::Seek { position });
+    }
+    model.update(OnDemandEvent::Played { position: 5.0 });
+    assert_eq!(model.view().current.unwrap().played_seconds, 5.0);
+    assert_eq!(boost_threshold_seconds(Some(f64::NAN), 60), 60.0);
+    assert_eq!(boost_threshold_seconds(Some(f64::INFINITY), 60), 60.0);
+}
+#[test]
+fn queue_item_uses_page_fields_and_app_identity() {
+    let item = musicindex_api::FeedPageItem {
+        feed_guid: "f".into(),
+        track_guid: "t".into(),
+        title: "Title".into(),
+        artist: Some("Artist".into()),
+        image_url: Some("https://example.com/art.jpg".into()),
+        audio_url: "https://example.com/audio.mp3".into(),
+        duration_secs: Some(123),
+    };
+    let first = musicindex_api::player::queue_item(&item, "one".into());
+    let second = musicindex_api::player::queue_item(&item, "two".into());
+    assert_eq!(first.feed_guid, item.feed_guid);
+    assert_eq!(first.track_guid, item.track_guid);
+    assert_eq!(first.title, item.title);
+    assert_eq!(first.artist, item.artist);
+    assert_eq!(first.image_url, item.image_url);
+    assert_eq!(first.audio_url, item.audio_url);
+    assert_eq!(first.duration_seconds, Some(123.0));
+    assert_ne!(first.id, second.id);
+    assert_eq!(
+        musicindex_api::player::END_ACTION_KEY,
+        "rainbrook.queue.endAction"
+    );
+    assert_eq!(
+        musicindex_api::player::THEN_PLAY_STATION_KEY,
+        "rainbrook.queue.thenPlayStation"
+    );
+    assert_eq!(QueueEndAction::Stop.text(), "stop");
+}
