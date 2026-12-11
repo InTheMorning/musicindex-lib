@@ -412,6 +412,7 @@ fn display_session_cases() {
                 }
             } else {
                 let event = match kind {
+                    "alternate_stream" => E::AlternateStream,
                     "fire" => E::Fire {
                         id: e["id"].as_u64().unwrap(),
                     },

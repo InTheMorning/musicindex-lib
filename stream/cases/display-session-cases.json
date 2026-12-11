@@ -3731,6 +3731,259 @@
           }
         }
       ]
+    },
+    {
+      "name": "alternateStreamResetsIcyAndKeepsTheRelayStates",
+      "owner": "Rainbrook ADR 0017 §The fallback",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "tracks": {
+        "relay": {
+          "artist": "Miles Davis",
+          "title": "Pharaoh's Dance",
+          "artwork": {
+            "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+            "mime": "image/jpeg"
+          }
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "icy",
+            "text": "Artist - Old Song"
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Artist",
+              "title": "Old Song",
+              "artwork_url": null
+            },
+            "has_icy": true,
+            "relay_track": null,
+            "lines": {
+              "title": "Old Song",
+              "artist": "Artist",
+              "artwork": null,
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "event",
+            "track": "relay"
+          },
+          "result": {
+            "waits": [],
+            "changed": false
+          },
+          "view": {
+            "shown": {
+              "artist": "Artist",
+              "title": "Old Song",
+              "artwork_url": null
+            },
+            "has_icy": true,
+            "relay_track": null,
+            "lines": {
+              "title": "Old Song",
+              "artist": "Artist",
+              "artwork": null,
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "alternate_stream"
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": null,
+            "has_icy": false,
+            "relay_track": null,
+            "lines": null,
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "icy",
+            "text": "Miles Davis - Pharaoh's Dance"
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Miles Davis",
+              "title": "Pharaoh's Dance",
+              "artwork_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/artwork/a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
+            },
+            "has_icy": true,
+            "relay_track": "relay",
+            "lines": {
+              "title": "Pharaoh's Dance",
+              "artist": "Miles Davis",
+              "artwork": {
+                "relay": {
+                  "mime": "image/jpeg",
+                  "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
+                }
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "alternateStreamKeepsTheWaitsAndAWaitThatFiresSetsTheTrack",
+      "owner": "Rainbrook ADR 0017 §The fallback",
+      "event_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+      "tracks": {
+        "relay": {
+          "artist": "Miles Davis",
+          "title": "Pharaoh's Dance",
+          "artwork": {
+            "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+            "mime": "image/jpeg"
+          }
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "snapshot",
+            "track": "relay"
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Miles Davis",
+              "title": "Pharaoh's Dance",
+              "artwork_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/artwork/a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
+            },
+            "has_icy": false,
+            "relay_track": "relay",
+            "lines": {
+              "title": "Pharaoh's Dance",
+              "artist": "Miles Davis",
+              "artwork": {
+                "relay": {
+                  "mime": "image/jpeg",
+                  "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
+                }
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "event",
+            "track": "relay"
+          },
+          "result": {
+            "waits": [
+              {
+                "id": 1,
+                "milliseconds": 2500
+              }
+            ],
+            "changed": false
+          },
+          "view": {
+            "shown": {
+              "artist": "Miles Davis",
+              "title": "Pharaoh's Dance",
+              "artwork_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/artwork/a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
+            },
+            "has_icy": false,
+            "relay_track": "relay",
+            "lines": {
+              "title": "Pharaoh's Dance",
+              "artist": "Miles Davis",
+              "artwork": {
+                "relay": {
+                  "mime": "image/jpeg",
+                  "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
+                }
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "alternate_stream"
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": null,
+            "has_icy": false,
+            "relay_track": null,
+            "lines": null,
+            "value_ended": false
+          }
+        },
+        {
+          "event": {
+            "type": "fire",
+            "id": 1
+          },
+          "result": {
+            "waits": [],
+            "changed": true
+          },
+          "view": {
+            "shown": {
+              "artist": "Miles Davis",
+              "title": "Pharaoh's Dance",
+              "artwork_url": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w/artwork/a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
+            },
+            "has_icy": false,
+            "relay_track": "relay",
+            "lines": {
+              "title": "Pharaoh's Dance",
+              "artist": "Miles Davis",
+              "artwork": {
+                "relay": {
+                  "mime": "image/jpeg",
+                  "sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
+                }
+              },
+              "album": null,
+              "date": null
+            },
+            "value_ended": false
+          }
+        }
+      ]
     }
   ]
 }

@@ -581,6 +581,8 @@ pub enum DisplayEvent {
     Fire {
         id: u64,
     },
+    /// The player started the alternate stream.
+    AlternateStream,
 }
 /// The binding type for `DisplayWait`
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
@@ -700,6 +702,7 @@ impl DisplaySession {
             },
             DisplayEvent::IcyText { value } => E::IcyText(value.into()),
             DisplayEvent::Fire { id } => E::Fire { id },
+            DisplayEvent::AlternateStream => E::AlternateStream,
         };
         crate::lock(&self.model).update(event).into()
     }

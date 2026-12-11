@@ -221,6 +221,7 @@ for c in sessionCases {
         if !closed {
             let event: DisplayEvent
             if kind == "fire" { event = .fire(id:UInt64(number(e["id"]))) }
+            else if kind == "alternate_stream" { event = .alternateStream }
             else if kind == "icy" { event = .icyText(value:IcyText(text:text(e,"text"),titleAlone:optionalText(e,"title_alone"),segmentFrame:optionalText(e,"play_id").map { SegmentFrame(playId:$0) })) }
             else {
                 let body: Data

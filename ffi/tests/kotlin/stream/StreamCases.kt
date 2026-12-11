@@ -190,6 +190,7 @@ private fun displaySessionCases(root: String) {
             if(!closed) {
                 val event=when(kind) {
                     "fire" -> DisplayEvent.Fire(e.getLong("id").toULong())
+                    "alternate_stream" -> DisplayEvent.AlternateStream
                     "icy" -> DisplayEvent.IcyText(IcyText(e.text("text"),e.optional("title_alone"),e.optional("play_id")?.let { SegmentFrame(it) }))
                     else -> {
                         val body=e.optional("body_text") ?: obj("track" to e.optional("track")?.let { tracks.get(it) }).toString()

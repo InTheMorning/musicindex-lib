@@ -39,6 +39,11 @@ pub enum DisplayEvent {
     IcyText(IcyText),
     /// A wait that reached its audio play time
     Fire { id: u64 },
+    /// The player started the alternate stream (Rainbrook ADR 0017 §The fallback)
+    ///
+    /// The ICY state and the timed track go. The list of relay states and each wait stay, as in Swift.
+    /// A wait that fires after this event sets the timed track.
+    AlternateStream,
 }
 /// One wait for the app
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -171,6 +176,10 @@ impl DisplaySession {
                 if first {
                     self.pending.clear();
                 }
+            }
+            DisplayEvent::AlternateStream => {
+                self.sync.reset_icy();
+                self.timed = None;
             }
             DisplayEvent::Fire { id } => {
                 if let Some(index) = self
