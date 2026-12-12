@@ -128,7 +128,7 @@ func expectedView(_ step: Object) -> Object {
             "sort": step["sort"] ?? "relevance"]
 }
 
-precondition(CommandLine.arguments.count == 16, "Give the fifteen API case files.")
+precondition(CommandLine.arguments.count == 17, "Give the sixteen API case files.")
 var differences: [String] = []
 let data = try Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1]))
 let file = try JSONSerialization.jsonObject(with: data) as! Object
@@ -325,6 +325,7 @@ for path in CommandLine.arguments.dropFirst(2).dropLast() {
     if path.contains("station-cases") { try runStationCases(path); continue }
     if path.contains("pill-cases") { try runPillCases(path); continue }
     if path.contains("letter-rail") { try runRailCases(path); continue }
+    if path.contains("page-header") { try runPageHeader(path); continue }
     if path.contains("page-actions") { try runPageActions(path); continue }
     let file = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: path))) as! Object
     let base = text(file, "base_url")
@@ -556,23 +557,36 @@ func pageKindText(_ kind: PageKind) -> String {
     case .personalPlaylist: return "personal_playlist"
     }
 }
-func actionText(_ action: PageAction) -> String {
-    switch action {
-    case .play: return "play"
-    case .library: return "library"
-    case .follow: return "follow"
-    case .autoBoost: return "auto_boost"
-    case .supportLinks: return "support_links"
-    case .more: return "more"
+func actionsJSON(_ actions: PageActions) -> Object {
+    let play: String
+    switch actions.play {
+    case .none: play = "none"
+    case .notAvailable: play = "not_available"
+    case .available: play = "available"
     }
+    let right = actions.right.map { $0 == .library ? "library" : "follow" }
+    let menu = actions.menu.map { item -> String in
+        switch item {
+        case .playNext: return "play_next"
+        case .addToQueue: return "add_to_queue"
+        case .download: return "download"
+        case .addToPlaylist: return "add_to_playlist"
+        case .autoBoost: return "auto_boost"
+        case .supportLinks: return "support_links"
+        case .select: return "select"
+        case .reverseOrder: return "reverse_order"
+        case .share: return "share"
+        }
+    }
+    return ["play":play, "right":nullable(right), "menu":menu]
 }
 func runPageActions(_ path: String) throws {
     let file = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: path))) as! Object
     let cases = file["cases"] as! [Object]
     for c in cases {
         for key in ["owner", "source"] { precondition(!text(c, key).isEmpty) }
-        let actual = pageActions(kind: pageKind(text(c, "kind")), canPlay: flag(c, "can_play"), hasFunding: flag(c, "has_funding")).map(actionText)
-        precondition(equal(actual, c["actions"]!), "page actions: \(c)")
+        let actual = pageActions(kind: pageKind(text(c, "kind")), canPlay: flag(c, "can_play"), hasFunding: flag(c, "has_funding"))
+        precondition(equal(actionsJSON(actual), ["play":c["play"]!, "right":c["right"]!, "menu":c["menu"]!]), "page actions: \(c)")
     }
     print("Swift binding: \(cases.count) page action cases pass.")
 }
@@ -602,7 +616,7 @@ func feedView(_ view: FeedPageView) -> Object {
         "kind":pageKindText(h.kind), "title":h.title, "type_word":nullable(h.typeWord), "image_url":nullable(h.imageUrl),
         "subtitle":h.subtitle.map { s -> Object in ["text":s.text, "is_fallback":s.isFallback, "link":s.link.map(feedTarget) ?? null] } ?? null,
         "funding_links":h.fundingLinks.map { ["url":$0.url, "label":nullable($0.label), "shown_text":$0.shownText] as Object },
-        "actions":h.actions.map(actionText),
+        "actions":actionsJSON(h.actions), "metadata_line":nullable(h.metadataLine), "description":nullable(h.description),
     ] } ?? null
     let rows: [Object] = view.rows.map { r in [
         "id":Int64(r.id), "title":r.title, "title_is_fallback":r.titleIsFallback, "artist":nullable(r.artist), "artist_is_fallback":r.artistIsFallback,
@@ -614,7 +628,7 @@ func feedView(_ view: FeedPageView) -> Object {
     ] }
     return ["kind":nullable(view.kind.map { $0 == .release ? "release" : "public_playlist" }),
         "state":state(view.state), "header":header, "release":view.release.map(releaseJSON) ?? null, "rows":rows, "can_play":view.canPlay,
-        "can_add_release":view.canAddRelease]
+        "can_add_release":view.canAddRelease, "footer":view.footer.map { ["date":nullable($0.date), "total":$0.total] as Object } ?? null]
 }
 
 func releaseJSON(_ r: FeedPageRelease) -> Object {
@@ -1042,3 +1056,42 @@ func libraryCase028(_ c: Object) throws {
 }
 
 func check028(_ condition: @autoclosure () throws -> Bool, _ message: String = "") throws { let result = try condition(); precondition(result,message) }
+
+func headerItem(_ i: Object) -> FeedPageItem {
+    FeedPageItem(feedGuid: text(i, "feed_guid"), trackGuid: text(i, "track_guid"), title: text(i, "title"),
+        artist: i["artist"] as? String, imageUrl: i["image_url"] as? String, audioUrl: text(i, "audio_url"),
+        durationSecs: (i["duration_secs"] as? NSNumber)?.int64Value)
+}
+func runPageHeader(_ path: String) throws {
+    let file = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: path))) as! [String: [Object]]
+    for (function, cases) in file {
+        for c in cases {
+            for key in ["owner", "source"] { precondition(!text(c, key).isEmpty) }
+            func integer(_ key: String) -> Int64? { (c[key] as? NSNumber)?.int64Value }
+            let actual: Any
+            switch function {
+            case "page_date_text": actual = pageDateText(unixSecs: integer("unix_secs")!)
+            case "release_metadata_line": actual = nullable(releaseMetadataLine(typeWord: c["type_word"] as? String, releaseDate: integer("release_date")))
+            case "artist_metadata_line": actual = artistMetadataLine(releases: integer("releases"))
+            case "playlist_metadata_line": actual = playlistMetadataLine(updated: integer("updated"))
+            case "page_total_text": actual = nullable(pageTotalText(durations: (c["durations"] as! [Any]).map { ($0 as? NSNumber)?.int64Value }))
+            case "plain_description": actual = nullable(plainDescription(text: c["text"] as? String))
+            case "shuffle_order":
+                let count = UInt32(number(c, "count"))
+                let seed = number(c, "seed")
+                let order = shuffleOrder(count: count, seed: seed)
+                precondition(order == shuffleOrder(count: count, seed: seed))
+                precondition(order.sorted() == Array(0..<count))
+                actual = order.map(Int64.init)
+            case "artist_play_items":
+                let releases = (c["releases"] as! [Object]).map { r in
+                    ArtistRelease(releaseDate: (r["release_date"] as? NSNumber)?.int64Value, items: (r["items"] as! [Object]).map(headerItem))
+                }
+                actual = artistPlayItems(releases: releases).map { $0.trackGuid }
+            default: fatalError("unknown page header function")
+            }
+            precondition(equal(actual, c["expected"]!), "page header: \(function) \(c)")
+        }
+    }
+    print("Swift binding: page-header-cases.json passes.")
+}

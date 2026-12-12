@@ -59,8 +59,7 @@ pub use list_filter::{FilterState, ListFilter, filtered_request, list_filter_par
 pub mod feed_page;
 pub use feed_page::{
     FeedPage, FeedPageEvent, FeedPageHeader, FeedPageItem, FeedPageKind, FeedPageLibraryTrack,
-    FeedPageRelease, FeedPageRow, FeedPageView, PageAction, PageKind, PageSubtitle, library_track,
-    page_actions,
+    FeedPageRelease, FeedPageRow, FeedPageView, PageKind, PageSubtitle, library_track,
 };
 
 pub mod library;
@@ -89,3 +88,11 @@ pub mod boost;
 
 /// Download rules with no platform I/O.
 pub mod download;
+
+pub mod page_header;
+#[doc(inline)]
+pub use page_header::{
+    ArtistRelease, PageActions, PageFooter, PageMenuItem, PagePlay, PageRightIcon,
+    artist_metadata_line, artist_play_items, page_actions, page_date_text, page_total_text,
+    plain_description, playlist_metadata_line, release_metadata_line, shuffle_order,
+};

@@ -1853,45 +1853,106 @@ impl From<PageKind> for api::PageKind {
         }
     }
 }
-/// The binding type for `musicindex_api::PageAction`
+/// The binding of `PagePlay` (musicindex ADR 0142 R-PAGEHEADER-3)
 #[derive(Clone, Copy, Debug, Eq, PartialEq, uniffi::Enum)]
-pub enum PageAction {
-    /// Plays the page.
-    Play,
-    /// Opens the Library controls.
+pub enum PagePlay {
+    None,
+    NotAvailable,
+    Available,
+}
+impl From<api::PagePlay> for PagePlay {
+    fn from(value: api::PagePlay) -> Self {
+        match value {
+            api::PagePlay::None => Self::None,
+            api::PagePlay::NotAvailable => Self::NotAvailable,
+            api::PagePlay::Available => Self::Available,
+        }
+    }
+}
+/// The binding of `PageRightIcon` (musicindex ADR 0142 R-PAGEHEADER-3)
+#[derive(Clone, Copy, Debug, Eq, PartialEq, uniffi::Enum)]
+pub enum PageRightIcon {
     Library,
-    /// Opens the follow controls.
     Follow,
-    /// Opens the automatic boost controls.
+}
+impl From<api::PageRightIcon> for PageRightIcon {
+    fn from(value: api::PageRightIcon) -> Self {
+        match value {
+            api::PageRightIcon::Library => Self::Library,
+            api::PageRightIcon::Follow => Self::Follow,
+        }
+    }
+}
+/// The binding of `PageMenuItem` (musicindex ADR 0142 R-PAGEHEADER-3)
+#[derive(Clone, Copy, Debug, Eq, PartialEq, uniffi::Enum)]
+pub enum PageMenuItem {
+    PlayNext,
+    AddToQueue,
+    Download,
+    AddToPlaylist,
     AutoBoost,
-    /// Opens the funding links.
     SupportLinks,
-    /// Opens the other actions.
-    More,
+    Select,
+    ReverseOrder,
+    Share,
 }
-impl From<api::PageAction> for PageAction {
-    fn from(value: api::PageAction) -> Self {
+impl From<api::PageMenuItem> for PageMenuItem {
+    fn from(value: api::PageMenuItem) -> Self {
         match value {
-            api::PageAction::Play => Self::Play,
-            api::PageAction::Library => Self::Library,
-            api::PageAction::Follow => Self::Follow,
-            api::PageAction::AutoBoost => Self::AutoBoost,
-            api::PageAction::SupportLinks => Self::SupportLinks,
-            api::PageAction::More => Self::More,
+            api::PageMenuItem::PlayNext => Self::PlayNext,
+            api::PageMenuItem::AddToQueue => Self::AddToQueue,
+            api::PageMenuItem::Download => Self::Download,
+            api::PageMenuItem::AddToPlaylist => Self::AddToPlaylist,
+            api::PageMenuItem::AutoBoost => Self::AutoBoost,
+            api::PageMenuItem::SupportLinks => Self::SupportLinks,
+            api::PageMenuItem::Select => Self::Select,
+            api::PageMenuItem::ReverseOrder => Self::ReverseOrder,
+            api::PageMenuItem::Share => Self::Share,
         }
     }
 }
-impl From<PageAction> for api::PageAction {
-    fn from(value: PageAction) -> Self {
-        match value {
-            PageAction::Play => Self::Play,
-            PageAction::Library => Self::Library,
-            PageAction::Follow => Self::Follow,
-            PageAction::AutoBoost => Self::AutoBoost,
-            PageAction::SupportLinks => Self::SupportLinks,
-            PageAction::More => Self::More,
+/// The binding of the actions (musicindex ADR 0142 R-PAGEHEADER-3)
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct PageActions {
+    /// The Play and Shuffle state.
+    pub play: PagePlay,
+    /// The right circular button.
+    pub right: Option<PageRightIcon>,
+    /// The menu items in display sequence.
+    pub menu: Vec<PageMenuItem>,
+}
+impl From<api::PageActions> for PageActions {
+    fn from(value: api::PageActions) -> Self {
+        Self {
+            play: value.play.into(),
+            right: value.right.map(Into::into),
+            menu: value.menu.into_iter().map(Into::into).collect(),
         }
     }
+}
+/// The binding of the footer (musicindex ADR 0142 R-PAGEHEADER-4)
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct PageFooter {
+    /// The release date text.
+    pub date: Option<String>,
+    /// The count and known total time.
+    pub total: String,
+}
+impl From<api::PageFooter> for PageFooter {
+    fn from(value: api::PageFooter) -> Self {
+        Self {
+            date: value.date,
+            total: value.total,
+        }
+    }
+}
+/// The binding of an artist release (musicindex ADR 0142 Open Point 2)
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct ArtistRelease {
+    /// The date in Unix seconds.
+    pub release_date: Option<i64>,
+    /// The tracks in release sequence.
+    pub items: Vec<FeedPageItem>,
 }
 /// The binding type for `musicindex_api::FeedPageItem`
 #[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
@@ -2134,6 +2195,10 @@ pub struct FeedPageHeader {
     pub title: String,
     /// The release type word or playlist word.
     pub type_word: Option<String>,
+    /// The metadata line (musicindex ADR 0142 R-PAGEHEADER-2).
+    pub metadata_line: Option<String>,
+    /// The plain description (musicindex ADR 0142 R-PAGEHEADER-6).
+    pub description: Option<String>,
     /// The credit line or curator.
     pub subtitle: Option<PageSubtitle>,
     /// The feed image URL.
@@ -2141,7 +2206,7 @@ pub struct FeedPageHeader {
     /// A maximum of three valid funding links in position sequence.
     pub funding_links: Vec<crate::relay::RelaySupportLink>,
     /// The header actions in display sequence.
-    pub actions: Vec<PageAction>,
+    pub actions: PageActions,
 }
 impl From<api::FeedPageHeader> for FeedPageHeader {
     fn from(value: api::FeedPageHeader) -> Self {
@@ -2149,10 +2214,12 @@ impl From<api::FeedPageHeader> for FeedPageHeader {
             kind: value.kind.into(),
             title: value.title,
             type_word: value.type_word,
+            metadata_line: value.metadata_line,
+            description: value.description,
             subtitle: value.subtitle.map(Into::into),
             image_url: value.image_url,
             funding_links: value.funding_links.into_iter().map(Into::into).collect(),
-            actions: value.actions.into_iter().map(Into::into).collect(),
+            actions: value.actions.into(),
         }
     }
 }
@@ -2165,6 +2232,8 @@ pub struct FeedPageView {
     pub state: ListState,
     /// The header after the first feed answer.
     pub header: Option<FeedPageHeader>,
+    /// The text below the list (musicindex ADR 0142 R-PAGEHEADER-4).
+    pub footer: Option<PageFooter>,
     /// The release values after the first feed answer.
     pub release: Option<FeedPageRelease>,
     /// The entries in feed sequence.
@@ -2181,6 +2250,7 @@ impl From<api::FeedPageView> for FeedPageView {
             kind: value.kind.map(Into::into),
             state: value.state.into(),
             header: value.header.map(Into::into),
+            footer: value.footer.map(Into::into),
             release: value.release.map(Into::into),
             rows: value.rows.into_iter().map(Into::into).collect(),
             can_play: value.can_play,
@@ -2287,11 +2357,8 @@ impl FeedPage {
 /// Gives the header actions in display sequence
 #[uniffi::export]
 #[must_use]
-pub fn page_actions(kind: PageKind, can_play: bool, has_funding: bool) -> Vec<PageAction> {
-    api::page_actions(kind.into(), can_play, has_funding)
-        .into_iter()
-        .map(Into::into)
-        .collect()
+pub fn page_actions(kind: PageKind, can_play: bool, has_funding: bool) -> PageActions {
+    api::page_actions(kind.into(), can_play, has_funding).into()
 }
 
 /// Gives the letters that a rail with `positions` positions shows
@@ -2562,4 +2629,77 @@ impl PillModel {
     pub fn view(&self) -> PillView {
         crate::lock(&self.model).view().into()
     }
+}
+
+/// The binding of `page_date_text` (musicindex ADR 0142 R-PAGEHEADER-5)
+#[uniffi::export]
+#[must_use]
+pub fn page_date_text(unix_secs: i64) -> String {
+    api::page_date_text(unix_secs)
+}
+
+/// The binding of `release_metadata_line` (musicindex ADR 0142 R-PAGEHEADER-5)
+#[uniffi::export]
+#[must_use]
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+pub fn release_metadata_line(
+    type_word: Option<String>,
+    release_date: Option<i64>,
+) -> Option<String> {
+    api::release_metadata_line(type_word.as_deref(), release_date)
+}
+
+/// The binding of `artist_metadata_line` (musicindex ADR 0142 R-PAGEHEADER-5)
+#[uniffi::export]
+#[must_use]
+pub fn artist_metadata_line(releases: Option<i64>) -> String {
+    api::artist_metadata_line(releases)
+}
+
+/// The binding of `playlist_metadata_line` (musicindex ADR 0142 R-PAGEHEADER-5)
+#[uniffi::export]
+#[must_use]
+pub fn playlist_metadata_line(updated: Option<i64>) -> String {
+    api::playlist_metadata_line(updated)
+}
+
+/// The binding of `page_total_text` (musicindex ADR 0142 R-PAGEHEADER-5)
+#[uniffi::export]
+#[must_use]
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+pub fn page_total_text(durations: Vec<Option<i64>>) -> Option<String> {
+    api::page_total_text(&durations)
+}
+
+/// The binding of `plain_description` (musicindex ADR 0142 R-PAGEHEADER-5)
+#[uniffi::export]
+#[must_use]
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+pub fn plain_description(text: Option<String>) -> Option<String> {
+    api::plain_description(text.as_deref())
+}
+
+/// The binding of `shuffle_order` (musicindex ADR 0142 R-PAGEHEADER-5)
+#[uniffi::export]
+#[must_use]
+pub fn shuffle_order(count: u32, seed: u64) -> Vec<u32> {
+    api::shuffle_order(count, seed)
+}
+
+/// The binding of `artist_play_items` (musicindex ADR 0142 R-PAGEHEADER-5)
+#[uniffi::export]
+#[must_use]
+pub fn artist_play_items(releases: Vec<ArtistRelease>) -> Vec<FeedPageItem> {
+    api::artist_play_items(
+        releases
+            .into_iter()
+            .map(|release| api::ArtistRelease {
+                release_date: release.release_date,
+                items: release.items.into_iter().map(Into::into).collect(),
+            })
+            .collect(),
+    )
+    .into_iter()
+    .map(Into::into)
+    .collect()
 }

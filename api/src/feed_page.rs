@@ -21,6 +21,10 @@ use crate::generated::{
     TrackDetailPage, TrackResponse,
 };
 use crate::library::can_add_release;
+use crate::page_header::{
+    PageActions, PageFooter, page_actions, page_date_text, page_total_text, plain_description,
+    playlist_metadata_line, release_metadata_line,
+};
 use crate::request::{PagedRequest, Requests, Response};
 use crate::url::{feed_path, track_path, url};
 use crate::{ListEffect, ListState, NodeOptions, RowTarget, UNAVAILABLE_TEXT};
@@ -61,55 +65,6 @@ impl From<FeedPageKind> for PageKind {
             FeedPageKind::PublicPlaylist => Self::PublicPlaylist,
         }
     }
-}
-
-/// An action in a browser page header
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum PageAction {
-    /// Plays the page.
-    Play,
-    /// Opens the Library controls.
-    Library,
-    /// Opens the follow controls.
-    Follow,
-    /// Opens the automatic boost controls.
-    AutoBoost,
-    /// Opens the funding links.
-    SupportLinks,
-    /// Opens the other actions.
-    More,
-}
-
-/// Gives the header actions in display sequence (Rainbrook ADR 0040 item 32)
-#[must_use]
-pub fn page_actions(kind: PageKind, can_play: bool, has_funding: bool) -> Vec<PageAction> {
-    let mut actions = Vec::new();
-    let playable = matches!(
-        kind,
-        PageKind::Release | PageKind::PublicPlaylist | PageKind::PersonalPlaylist
-    );
-    if can_play && playable {
-        actions.push(PageAction::Play);
-    }
-    if kind == PageKind::Release {
-        actions.push(PageAction::Library);
-    }
-    if matches!(
-        kind,
-        PageKind::Artist | PageKind::PublicPlaylist | PageKind::Curator
-    ) {
-        actions.push(PageAction::Follow);
-    }
-    if kind == PageKind::Release {
-        actions.push(PageAction::AutoBoost);
-    }
-    if has_funding && kind != PageKind::PersonalPlaylist {
-        actions.push(PageAction::SupportLinks);
-    }
-    if playable {
-        actions.push(PageAction::More);
-    }
-    actions
 }
 
 /// A playable track of the page
@@ -237,6 +192,10 @@ pub struct FeedPageHeader {
     pub title: String,
     /// The release type word or playlist word.
     pub type_word: Option<String>,
+    /// The metadata line (musicindex ADR 0142 R-PAGEHEADER-2).
+    pub metadata_line: Option<String>,
+    /// The plain description (musicindex ADR 0142 R-PAGEHEADER-6).
+    pub description: Option<String>,
     /// The credit line or curator.
     pub subtitle: Option<PageSubtitle>,
     /// The feed image URL.
@@ -244,7 +203,7 @@ pub struct FeedPageHeader {
     /// A maximum of three valid funding links in position sequence.
     pub funding_links: Vec<SupportLink>,
     /// The header actions in display sequence.
-    pub actions: Vec<PageAction>,
+    pub actions: PageActions,
 }
 
 /// The rows, header and request state of a feed page
@@ -256,6 +215,8 @@ pub struct FeedPageView {
     pub state: ListState,
     /// The header after the first feed answer.
     pub header: Option<FeedPageHeader>,
+    /// The text below the list (musicindex ADR 0142 R-PAGEHEADER-4).
+    pub footer: Option<PageFooter>,
     /// The release values after the first feed answer.
     pub release: Option<FeedPageRelease>,
     /// The entries in feed sequence.
@@ -732,6 +693,15 @@ impl OpenPage {
             kind,
             title: feed.title.clone(),
             type_word: self.type_word(feed),
+            metadata_line: match self.kind {
+                FeedPageKind::Release => {
+                    release_metadata_line(self.type_word(feed).as_deref(), feed.release_date)
+                }
+                FeedPageKind::PublicPlaylist => Some(playlist_metadata_line(
+                    feed.last_build_date.or(feed.newest_item_at),
+                )),
+            },
+            description: plain_description(feed.description.as_deref()),
             subtitle,
             image_url: feed.image_url.clone(),
             actions: page_actions(kind, can_play, !funding_links.is_empty()),
@@ -853,6 +823,7 @@ impl FeedPage {
                 kind: None,
                 state: ListState::Idle,
                 header: None,
+                footer: None,
                 release: None,
                 rows: Vec::new(),
                 can_play: false,
@@ -868,6 +839,17 @@ impl FeedPage {
             can_add_release: can_add_release(&state, release.as_ref(), &rows),
             state,
             header: open.header(can_play),
+            footer: open.feed.as_ref().and_then(|feed| {
+                page_total_text(&rows.iter().map(|row| row.duration_secs).collect::<Vec<_>>()).map(
+                    |total| PageFooter {
+                        date: (open.kind == FeedPageKind::Release)
+                            .then_some(feed.release_date)
+                            .flatten()
+                            .map(page_date_text),
+                        total,
+                    },
+                )
+            }),
             release,
             rows,
             can_play,

@@ -26,7 +26,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -124,7 +125,8 @@
                     "url": "https://two.example",
                     "label": "Support 2"
                   }
-                ]
+                ],
+                "release_date": 1764892800
               },
               "pagination": {
                 "has_more": false,
@@ -177,12 +179,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "metadata_line": "Album · 2025",
+              "description": null
             },
             "rows": [
               {
@@ -214,7 +213,7 @@
             "release": {
               "feed_guid": "f",
               "title": "Album",
-              "release_date": null,
+              "release_date": 1764892800,
               "image_url": "https://img.example/album",
               "release_kind": "album",
               "release_artist": "Band",
@@ -223,7 +222,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": "Dec 5, 2025", "total": "2 tracks, 1 min"}
           }
         },
         {
@@ -300,13 +300,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "reverse_order", "share"]},
+              "metadata_line": "Album · 2025",
+              "description": null
             },
             "rows": [
               {
@@ -346,7 +342,7 @@
             "release": {
               "feed_guid": "f",
               "title": "Album",
-              "release_date": null,
+              "release_date": 1764892800,
               "image_url": "https://img.example/album",
               "release_kind": "album",
               "release_artist": "Band",
@@ -355,7 +351,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": "Dec 5, 2025", "total": "2 tracks, 1 min"}
           }
         },
         {
@@ -424,13 +421,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "reverse_order", "share"]},
+              "metadata_line": "Album · 2025",
+              "description": null
             },
             "rows": [
               {
@@ -478,7 +471,7 @@
             "release": {
               "feed_guid": "f",
               "title": "Album",
-              "release_date": null,
+              "release_date": 1764892800,
               "image_url": "https://img.example/album",
               "release_kind": "album",
               "release_artist": "Band",
@@ -487,7 +480,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": true
+            "can_add_release": true,
+            "footer": {"date": "Dec 5, 2025", "total": "2 tracks, 2 min"}
           }
         }
       ]
@@ -517,7 +511,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -590,11 +585,9 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -635,7 +628,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "2 tracks, 1 min"}
           }
         },
         {
@@ -671,11 +665,9 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -716,7 +708,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "2 tracks, 1 min"}
           }
         },
         {
@@ -768,12 +761,9 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "select", "reverse_order", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -822,7 +812,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": true
+            "can_add_release": true,
+            "footer": {"date": null, "total": "2 tracks, 1 min"}
           }
         }
       ]
@@ -852,7 +843,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -919,11 +911,9 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -952,7 +942,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "1 track, 1 min"}
           }
         },
         {
@@ -1004,11 +995,9 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -1037,7 +1026,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "1 track, 1 min"}
           }
         }
       ]
@@ -1067,7 +1057,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -1120,7 +1111,10 @@
                     "source": "rss"
                   }
                 ],
-                "publisher_feed_title": "Curator"
+                "publisher_feed_title": "Curator",
+                "description": "<p>One &amp; two</p><p>Three</p>",
+                "last_build_date": 1764892800,
+                "newest_item_at": 1704067200
               },
               "pagination": {
                 "has_more": false,
@@ -1157,10 +1151,9 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": [
-                "follow",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "follow", "menu": ["share"]},
+              "metadata_line": "Playlist · updated Dec 2025",
+              "description": "One & two\nThree"
             },
             "rows": [
               {
@@ -1214,7 +1207,8 @@
             ],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "4 tracks, 1 min"}
           }
         },
         {
@@ -1272,11 +1266,9 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": [
-                "play",
-                "follow",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "follow", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "select", "reverse_order", "share"]},
+              "metadata_line": "Playlist · updated Dec 2025",
+              "description": "One & two\nThree"
             },
             "rows": [
               {
@@ -1338,7 +1330,8 @@
             ],
             "can_play": true,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "4 tracks, 1 min"}
           }
         },
         {
@@ -1390,11 +1383,9 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": [
-                "play",
-                "follow",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "follow", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "select", "reverse_order", "share"]},
+              "metadata_line": "Playlist · updated Dec 2025",
+              "description": "One & two\nThree"
             },
             "rows": [
               {
@@ -1464,7 +1455,8 @@
             ],
             "can_play": true,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "4 tracks, 2 min"}
           }
         }
       ]
@@ -1494,7 +1486,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -1578,10 +1571,9 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": [
-                "follow",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "follow", "menu": ["share"]},
+              "metadata_line": "Playlist",
+              "description": null
             },
             "rows": [
               {
@@ -1611,7 +1603,8 @@
             ],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "2 tracks"}
           }
         },
         {
@@ -1669,11 +1662,9 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": [
-                "play",
-                "follow",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "follow", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "select", "reverse_order", "share"]},
+              "metadata_line": "Playlist",
+              "description": null
             },
             "rows": [
               {
@@ -1711,7 +1702,8 @@
             ],
             "can_play": true,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "2 tracks, 1 min"}
           }
         },
         {
@@ -1763,11 +1755,9 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": [
-                "play",
-                "follow",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "follow", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "select", "reverse_order", "share"]},
+              "metadata_line": "Playlist",
+              "description": null
             },
             "rows": [
               {
@@ -1813,7 +1803,8 @@
             ],
             "can_play": true,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "2 tracks, 2 min"}
           }
         }
       ]
@@ -1843,7 +1834,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -1893,11 +1885,9 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [],
             "can_play": false,
@@ -1913,7 +1903,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         }
       ]
@@ -1943,7 +1934,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -2010,11 +2002,9 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -2043,7 +2033,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "1 track, 1 min"}
           }
         },
         {
@@ -2079,11 +2070,9 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -2112,7 +2101,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "1 track, 1 min"}
           }
         },
         {
@@ -2144,11 +2134,9 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -2177,7 +2165,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "1 track, 1 min"}
           }
         },
         {
@@ -2210,11 +2199,9 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -2243,7 +2230,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "1 track, 1 min"}
           }
         },
         {
@@ -2295,12 +2283,9 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "select", "reverse_order", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -2337,7 +2322,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": true
+            "can_add_release": true,
+            "footer": {"date": null, "total": "1 track, 1 min"}
           }
         }
       ]
@@ -2367,7 +2353,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -2386,7 +2373,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -2409,7 +2397,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -2463,11 +2452,9 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [],
             "can_play": false,
@@ -2483,7 +2470,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         }
       ]
@@ -2513,7 +2501,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -2580,11 +2569,9 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -2613,7 +2600,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "1 track, 1 min"}
           }
         },
         {
@@ -2680,11 +2668,9 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -2725,7 +2711,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "2 tracks, 1 min"}
           }
         },
         {
@@ -2783,12 +2770,9 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "select", "reverse_order", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -2837,7 +2821,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "2 tracks, 1 min"}
           }
         },
         {
@@ -2889,12 +2874,9 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "select", "reverse_order", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -2951,7 +2933,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": true
+            "can_add_release": true,
+            "footer": {"date": null, "total": "2 tracks, 2 min"}
           }
         }
       ]
@@ -2981,7 +2964,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -3054,11 +3038,9 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -3099,7 +3081,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "2 tracks, 1 min"}
           }
         },
         {
@@ -3151,12 +3134,9 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "select", "reverse_order", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -3213,7 +3193,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": true
+            "can_add_release": true,
+            "footer": {"date": null, "total": "2 tracks, 2 min"}
           }
         }
       ]
@@ -3243,7 +3224,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -3400,12 +3382,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -3458,7 +3437,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "3 tracks, 1 min"}
           }
         },
         {
@@ -3535,13 +3515,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "reverse_order", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -3602,7 +3578,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "3 tracks, 1 min"}
           }
         },
         {
@@ -3648,13 +3625,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "reverse_order", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -3715,7 +3688,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "3 tracks, 1 min"}
           }
         },
         {
@@ -3765,13 +3739,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "reverse_order", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -3832,7 +3802,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "3 tracks, 1 min"}
           }
         },
         {
@@ -3875,13 +3846,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "reverse_order", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -3942,7 +3909,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "3 tracks, 1 min"}
           }
         },
         {
@@ -3992,13 +3960,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "reverse_order", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -4059,7 +4023,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "3 tracks, 1 min"}
           }
         },
         {
@@ -4134,13 +4099,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "reverse_order", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -4209,7 +4170,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "3 tracks, 2 min"}
           }
         },
         {
@@ -4278,13 +4240,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "reverse_order", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -4361,7 +4319,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": true
+            "can_add_release": true,
+            "footer": {"date": null, "total": "3 tracks, 3 min"}
           }
         }
       ]
@@ -4383,7 +4342,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -4400,7 +4360,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -4422,7 +4383,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -4437,7 +4399,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -4456,7 +4419,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -4479,7 +4443,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         }
       ]
@@ -4509,7 +4474,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -4525,7 +4491,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -4548,7 +4515,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -4567,7 +4535,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         }
       ]
@@ -4597,7 +4566,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -4622,7 +4592,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -4637,7 +4608,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -4653,7 +4625,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -4675,7 +4648,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -4729,11 +4703,9 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [],
             "can_play": false,
@@ -4749,7 +4721,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         }
       ]
@@ -4779,7 +4752,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -4839,11 +4813,9 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [],
             "can_play": false,
@@ -4859,7 +4831,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -4919,11 +4892,9 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [],
             "can_play": false,
@@ -4939,7 +4910,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -4999,11 +4971,9 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [],
             "can_play": false,
@@ -5019,7 +4989,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -5079,11 +5050,9 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [],
             "can_play": false,
@@ -5099,7 +5068,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -5159,11 +5129,9 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [],
             "can_play": false,
@@ -5179,7 +5147,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -5239,11 +5208,9 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [],
             "can_play": false,
@@ -5259,7 +5226,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -5319,11 +5287,9 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [],
             "can_play": false,
@@ -5339,7 +5305,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -5399,11 +5366,9 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [],
             "can_play": false,
@@ -5419,7 +5384,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -5479,11 +5445,9 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [],
             "can_play": false,
@@ -5499,7 +5463,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -5553,11 +5518,9 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [],
             "can_play": false,
@@ -5573,7 +5536,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         }
       ]
@@ -5603,7 +5567,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -5670,11 +5635,9 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -5703,7 +5666,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "1 track, 1 min"}
           }
         },
         {
@@ -5733,11 +5697,9 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -5766,7 +5728,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "1 track, 1 min"}
           }
         },
         {
@@ -5800,11 +5763,9 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -5833,7 +5794,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "1 track, 1 min"}
           }
         },
         {
@@ -5900,11 +5862,9 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -5945,7 +5905,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "2 tracks, 1 min"}
           }
         },
         {
@@ -5972,11 +5933,9 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -6017,7 +5976,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "2 tracks, 1 min"}
           }
         },
         {
@@ -6051,11 +6011,9 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -6096,7 +6054,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "2 tracks, 1 min"}
           }
         }
       ]
@@ -6126,7 +6085,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -6180,11 +6140,9 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [],
             "can_play": false,
@@ -6200,7 +6158,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         }
       ]
@@ -6230,7 +6189,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -6303,11 +6263,9 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -6348,7 +6306,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "2 tracks, 1 min"}
           }
         },
         {
@@ -6374,11 +6333,9 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -6419,7 +6376,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "2 tracks, 1 min"}
           }
         },
         {
@@ -6471,12 +6429,9 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "select", "reverse_order", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -6525,7 +6480,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "2 tracks, 1 min"}
           }
         },
         {
@@ -6558,12 +6514,9 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "select", "reverse_order", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -6612,7 +6565,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "2 tracks, 1 min"}
           }
         },
         {
@@ -6664,12 +6618,9 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "select", "reverse_order", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -6726,7 +6677,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": true
+            "can_add_release": true,
+            "footer": {"date": null, "total": "2 tracks, 2 min"}
           }
         }
       ]
@@ -6756,7 +6708,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -6823,11 +6776,9 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -6856,7 +6807,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "1 track, 1 min"}
           }
         },
         {
@@ -6909,11 +6861,9 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -6942,7 +6892,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "1 track"}
           }
         }
       ]
@@ -6972,7 +6923,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -7039,11 +6991,9 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -7072,7 +7022,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "1 track, 1 min"}
           }
         },
         {
@@ -7095,7 +7046,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -7114,7 +7066,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -7162,15 +7115,15 @@
               "subtitle": null,
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": [
-                "follow",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "follow", "menu": ["share"]},
+              "metadata_line": "Playlist",
+              "description": null
             },
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         }
       ]
@@ -7200,7 +7153,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -7390,12 +7344,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "metadata_line": "Album · 2023",
+              "description": null
             },
             "rows": [
               {
@@ -7447,7 +7398,8 @@
                 }
               ]
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": "Nov 14, 2023", "total": "2 tracks, 1 min"}
           }
         },
         {
@@ -7524,13 +7476,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "reverse_order", "share"]},
+              "metadata_line": "Album · 2023",
+              "description": null
             },
             "rows": [
               {
@@ -7590,7 +7538,8 @@
                 }
               ]
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": "Nov 14, 2023", "total": "2 tracks, 1 min"}
           }
         },
         {
@@ -7659,13 +7608,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "reverse_order", "share"]},
+              "metadata_line": "Album · 2023",
+              "description": null
             },
             "rows": [
               {
@@ -7733,7 +7678,8 @@
                 }
               ]
             },
-            "can_add_release": true
+            "can_add_release": true,
+            "footer": {"date": "Nov 14, 2023", "total": "2 tracks, 2 min"}
           }
         }
       ]
@@ -7763,7 +7709,8 @@
             "release": null,
             "rows": [],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -7827,11 +7774,9 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "release": {
               "feed_guid": "f",
@@ -7884,7 +7829,8 @@
               }
             ],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "3 tracks"}
           }
         }
       ]
@@ -7914,7 +7860,8 @@
             "release": null,
             "rows": [],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -7959,11 +7906,9 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": null,
+              "description": null
             },
             "release": {
               "feed_guid": "f",
@@ -7979,7 +7924,8 @@
             },
             "rows": [],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         }
       ]
@@ -8009,7 +7955,8 @@
             "release": null,
             "rows": [],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -8066,11 +8013,9 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "EP",
+              "description": null
             },
             "release": {
               "feed_guid": "ep",
@@ -8099,7 +8044,8 @@
               }
             ],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "1 track"}
           }
         },
         {
@@ -8122,7 +8068,8 @@
             "release": null,
             "rows": [],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -8178,11 +8125,9 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "Single",
+              "description": null
             },
             "release": {
               "feed_guid": "single",
@@ -8211,7 +8156,8 @@
               }
             ],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "1 track"}
           }
         },
         {
@@ -8234,7 +8180,8 @@
             "release": null,
             "rows": [],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -8299,11 +8246,9 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "release": {
               "feed_guid": "unknown",
@@ -8356,7 +8301,8 @@
               }
             ],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "3 tracks"}
           }
         }
       ]
@@ -8386,7 +8332,8 @@
             "release": null,
             "rows": [],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -8486,11 +8433,9 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": null,
+              "description": null
             },
             "release": {
               "feed_guid": "f",
@@ -8527,7 +8472,8 @@
             },
             "rows": [],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         }
       ]
@@ -8557,7 +8503,8 @@
             "release": null,
             "rows": [],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -8603,11 +8550,9 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": null,
+              "description": null
             },
             "release": {
               "feed_guid": "release",
@@ -8623,7 +8568,8 @@
             },
             "rows": [],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -8646,7 +8592,8 @@
             "release": null,
             "rows": [],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -8692,15 +8639,15 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": [
-                "follow",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "follow", "menu": ["share"]},
+              "metadata_line": "Playlist",
+              "description": null
             },
             "release": null,
             "rows": [],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         }
       ]
@@ -8730,7 +8677,8 @@
             "release": null,
             "rows": [],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -8774,11 +8722,9 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": null,
+              "description": null
             },
             "release": {
               "feed_guid": "release",
@@ -8794,7 +8740,8 @@
             },
             "rows": [],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -8817,7 +8764,8 @@
             "release": null,
             "rows": [],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -8857,15 +8805,15 @@
               "subtitle": null,
               "image_url": null,
               "funding_links": [],
-              "actions": [
-                "follow",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "follow", "menu": ["share"]},
+              "metadata_line": "Playlist",
+              "description": null
             },
             "release": null,
             "rows": [],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         }
       ]
@@ -8895,7 +8843,8 @@
             "release": null,
             "rows": [],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -8966,16 +8915,15 @@
                   "shown_text": "example.com"
                 }
               ],
-              "actions": [
-                "follow",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "follow", "menu": ["support_links", "share"]},
+              "metadata_line": "Playlist",
+              "description": null
             },
             "release": null,
             "rows": [],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         }
       ]
@@ -9005,7 +8953,8 @@
             "release": null,
             "rows": [],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -9060,10 +9009,9 @@
               "subtitle": null,
               "image_url": null,
               "funding_links": [],
-              "actions": [
-                "follow",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "follow", "menu": ["share"]},
+              "metadata_line": "Playlist",
+              "description": null
             },
             "release": null,
             "rows": [
@@ -9081,7 +9029,8 @@
               }
             ],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "1 track"}
           }
         },
         {
@@ -9123,10 +9072,9 @@
               "subtitle": null,
               "image_url": null,
               "funding_links": [],
-              "actions": [
-                "follow",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "follow", "menu": ["share"]},
+              "metadata_line": "Playlist",
+              "description": null
             },
             "release": null,
             "rows": [
@@ -9144,7 +9092,8 @@
               }
             ],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "1 track, 3 min"}
           }
         }
       ]
@@ -9174,7 +9123,8 @@
             "release": null,
             "rows": [],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -9242,11 +9192,9 @@
               },
               "image_url": "https://example.com/release.jpg",
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "EP · 1970",
+              "description": null
             },
             "release": {
               "feed_guid": "f",
@@ -9299,7 +9247,8 @@
               }
             ],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": "Jan 2, 1970", "total": "3 tracks"}
           }
         },
         {
@@ -9351,12 +9300,9 @@
               },
               "image_url": "https://example.com/release.jpg",
               "funding_links": [],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "select", "reverse_order", "share"]},
+              "metadata_line": "EP · 1970",
+              "description": null
             },
             "release": {
               "feed_guid": "f",
@@ -9417,7 +9363,8 @@
               }
             ],
             "can_play": true,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": "Jan 2, 1970", "total": "3 tracks, 3 min"}
           }
         },
         {
@@ -9469,12 +9416,9 @@
               },
               "image_url": "https://example.com/release.jpg",
               "funding_links": [],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "select", "reverse_order", "share"]},
+              "metadata_line": "EP · 1970",
+              "description": null
             },
             "release": {
               "feed_guid": "f",
@@ -9535,7 +9479,8 @@
               }
             ],
             "can_play": true,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": "Jan 2, 1970", "total": "3 tracks, 6 min"}
           }
         },
         {
@@ -9581,12 +9526,9 @@
               },
               "image_url": "https://example.com/release.jpg",
               "funding_links": [],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "select", "reverse_order", "share"]},
+              "metadata_line": "EP · 1970",
+              "description": null
             },
             "release": {
               "feed_guid": "f",
@@ -9655,7 +9597,8 @@
               }
             ],
             "can_play": true,
-            "can_add_release": true
+            "can_add_release": true,
+            "footer": {"date": "Jan 2, 1970", "total": "3 tracks, 9 min"}
           }
         }
       ]
@@ -9685,7 +9628,8 @@
             "release": null,
             "rows": [],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -9752,10 +9696,9 @@
               "subtitle": null,
               "image_url": null,
               "funding_links": [],
-              "actions": [
-                "follow",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "follow", "menu": ["share"]},
+              "metadata_line": "Playlist",
+              "description": null
             },
             "release": null,
             "rows": [
@@ -9797,7 +9740,8 @@
               }
             ],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "3 tracks"}
           }
         },
         {
@@ -9825,10 +9769,9 @@
               "subtitle": null,
               "image_url": null,
               "funding_links": [],
-              "actions": [
-                "follow",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "follow", "menu": ["share"]},
+              "metadata_line": "Playlist",
+              "description": null
             },
             "release": null,
             "rows": [
@@ -9870,7 +9813,8 @@
               }
             ],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "3 tracks"}
           }
         },
         {
@@ -9892,10 +9836,9 @@
               "subtitle": null,
               "image_url": null,
               "funding_links": [],
-              "actions": [
-                "follow",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "follow", "menu": ["share"]},
+              "metadata_line": "Playlist",
+              "description": null
             },
             "release": null,
             "rows": [
@@ -9937,7 +9880,8 @@
               }
             ],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "3 tracks"}
           }
         }
       ]
@@ -9967,7 +9911,8 @@
             "release": null,
             "rows": [],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -10023,11 +9968,9 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "Single",
+              "description": null
             },
             "release": {
               "feed_guid": "f",
@@ -10056,7 +9999,8 @@
               }
             ],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "1 track"}
           }
         },
         {
@@ -10102,12 +10046,9 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "select", "reverse_order", "share"]},
+              "metadata_line": "Single",
+              "description": null
             },
             "release": {
               "feed_guid": "f",
@@ -10144,7 +10085,8 @@
               }
             ],
             "can_play": true,
-            "can_add_release": true
+            "can_add_release": true,
+            "footer": {"date": null, "total": "1 track, 3 min"}
           }
         }
       ]
@@ -10174,7 +10116,8 @@
             "release": null,
             "rows": [],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -10229,10 +10172,9 @@
               "subtitle": null,
               "image_url": null,
               "funding_links": [],
-              "actions": [
-                "follow",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "follow", "menu": ["share"]},
+              "metadata_line": "Playlist",
+              "description": null
             },
             "release": null,
             "rows": [
@@ -10250,7 +10192,8 @@
               }
             ],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "1 track"}
           }
         },
         {
@@ -10292,10 +10235,9 @@
               "subtitle": null,
               "image_url": null,
               "funding_links": [],
-              "actions": [
-                "follow",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "follow", "menu": ["share"]},
+              "metadata_line": "Playlist",
+              "description": null
             },
             "release": null,
             "rows": [
@@ -10313,7 +10255,8 @@
               }
             ],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "1 track, 3 min"}
           }
         }
       ]
@@ -10343,7 +10286,8 @@
             "release": null,
             "rows": [],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -10397,10 +10341,9 @@
               "subtitle": null,
               "image_url": null,
               "funding_links": [],
-              "actions": [
-                "follow",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "follow", "menu": ["share"]},
+              "metadata_line": "Playlist",
+              "description": null
             },
             "release": null,
             "rows": [
@@ -10418,7 +10361,8 @@
               }
             ],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "1 track"}
           }
         },
         {
@@ -10466,10 +10410,9 @@
               "subtitle": null,
               "image_url": null,
               "funding_links": [],
-              "actions": [
-                "follow",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "follow", "menu": ["share"]},
+              "metadata_line": "Playlist",
+              "description": null
             },
             "release": null,
             "rows": [
@@ -10487,7 +10430,8 @@
               }
             ],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "1 track"}
           }
         }
       ]
@@ -10517,7 +10461,8 @@
             "release": null,
             "rows": [],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -10573,11 +10518,9 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "Single",
+              "description": null
             },
             "release": {
               "feed_guid": "f",
@@ -10606,7 +10549,8 @@
               }
             ],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "1 track"}
           }
         },
         {
@@ -10632,11 +10576,9 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "Single",
+              "description": null
             },
             "release": {
               "feed_guid": "f",
@@ -10665,7 +10607,8 @@
               }
             ],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "1 track"}
           }
         }
       ]
@@ -10696,7 +10639,8 @@
             "release": null,
             "rows": [],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -10760,11 +10704,9 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "release": {
               "feed_guid": "f",
@@ -10793,7 +10735,8 @@
               }
             ],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "1 track"}
           }
         },
         {
@@ -10844,12 +10787,9 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "select", "reverse_order", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "release": {
               "feed_guid": "f",
@@ -10886,7 +10826,8 @@
               }
             ],
             "can_play": true,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "1 track, 1 min"}
           }
         }
       ]
@@ -10917,7 +10858,8 @@
             "release": null,
             "rows": [],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -10971,11 +10913,9 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "release": {
               "feed_guid": "f",
@@ -10991,7 +10931,8 @@
             },
             "rows": [],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         }
       ]
@@ -11022,7 +10963,8 @@
             "release": null,
             "rows": [],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -11086,11 +11028,9 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "release": {
               "feed_guid": "f",
@@ -11106,7 +11046,8 @@
             },
             "rows": [],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -11170,11 +11111,9 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "release": {
               "feed_guid": "f",
@@ -11203,7 +11142,8 @@
               }
             ],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "1 track"}
           }
         },
         {
@@ -11254,12 +11194,9 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "select", "reverse_order", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "release": {
               "feed_guid": "f",
@@ -11296,7 +11233,8 @@
               }
             ],
             "can_play": true,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "1 track, 1 min"}
           }
         }
       ]
@@ -11327,7 +11265,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -11346,7 +11285,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -11370,7 +11310,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -11434,11 +11375,9 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "release": {
               "feed_guid": "f",
@@ -11467,7 +11406,8 @@
               }
             ],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "1 track"}
           }
         },
         {
@@ -11518,12 +11458,9 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "select", "reverse_order", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "release": {
               "feed_guid": "f",
@@ -11560,7 +11497,8 @@
               }
             ],
             "can_play": true,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "1 track, 1 min"}
           }
         }
       ]
@@ -11587,7 +11525,8 @@
             "release": null,
             "rows": [],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -11610,7 +11549,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -11773,12 +11713,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -11819,7 +11756,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "2 tracks, 1 min"}
           }
         },
         {
@@ -11916,13 +11854,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "reverse_order", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -11979,7 +11913,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": true
+            "can_add_release": true,
+            "footer": {"date": null, "total": "2 tracks, 2 min"}
           }
         }
       ]
@@ -12006,7 +11941,8 @@
             "release": null,
             "rows": [],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -12029,7 +11965,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -12192,12 +12129,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -12238,7 +12172,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "2 tracks, 1 min"}
           }
         },
         {
@@ -12322,13 +12257,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "reverse_order", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -12377,7 +12308,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": true
+            "can_add_release": true,
+            "footer": {"date": null, "total": "2 tracks, 1 min"}
           }
         }
       ]
@@ -12404,7 +12336,8 @@
             "release": null,
             "rows": [],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -12427,7 +12360,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -12590,12 +12524,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -12636,7 +12567,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "2 tracks, 1 min"}
           }
         },
         {
@@ -12682,12 +12614,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -12728,7 +12657,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "2 tracks, 1 min"}
           }
         },
         {
@@ -12790,12 +12720,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -12836,7 +12763,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "2 tracks, 1 min"}
           }
         },
         {
@@ -12933,13 +12861,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "reverse_order", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -12996,7 +12920,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": true
+            "can_add_release": true,
+            "footer": {"date": null, "total": "2 tracks, 2 min"}
           }
         }
       ]
@@ -13023,7 +12948,8 @@
             "release": null,
             "rows": [],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -13046,7 +12972,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -13209,12 +13136,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -13255,7 +13179,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "2 tracks, 1 min"}
           }
         },
         {
@@ -13298,12 +13223,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -13344,7 +13266,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "2 tracks, 1 min"}
           }
         },
         {
@@ -13406,12 +13329,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -13452,7 +13372,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "2 tracks, 1 min"}
           }
         },
         {
@@ -13549,13 +13470,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "reverse_order", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -13612,7 +13529,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": true
+            "can_add_release": true,
+            "footer": {"date": null, "total": "2 tracks, 2 min"}
           }
         }
       ]
@@ -13639,7 +13557,8 @@
             "release": null,
             "rows": [],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -13662,7 +13581,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -13825,12 +13745,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -13871,7 +13788,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "2 tracks, 1 min"}
           }
         },
         {
@@ -13917,12 +13835,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -13963,7 +13878,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "2 tracks, 1 min"}
           }
         },
         {
@@ -14025,12 +13941,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -14071,7 +13984,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "2 tracks, 1 min"}
           }
         },
         {
@@ -14168,13 +14082,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "reverse_order", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -14231,7 +14141,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": true
+            "can_add_release": true,
+            "footer": {"date": null, "total": "2 tracks, 2 min"}
           }
         }
       ]
@@ -14258,7 +14169,8 @@
             "release": null,
             "rows": [],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -14281,7 +14193,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -14444,12 +14357,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -14490,7 +14400,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "2 tracks, 1 min"}
           }
         },
         {
@@ -14568,12 +14479,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -14614,7 +14522,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "2 tracks, 1 min"}
           }
         },
         {
@@ -14676,12 +14585,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -14722,7 +14628,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "2 tracks, 1 min"}
           }
         },
         {
@@ -14819,13 +14726,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "reverse_order", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -14882,7 +14785,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": true
+            "can_add_release": true,
+            "footer": {"date": null, "total": "2 tracks, 2 min"}
           }
         }
       ]
@@ -14909,7 +14813,8 @@
             "release": null,
             "rows": [],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -14932,7 +14837,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -15095,12 +15001,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -15141,7 +15044,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "2 tracks, 1 min"}
           }
         },
         {
@@ -15238,12 +15142,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -15284,7 +15185,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "2 tracks, 1 min"}
           }
         },
         {
@@ -15346,12 +15248,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -15392,7 +15291,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "2 tracks, 1 min"}
           }
         },
         {
@@ -15489,13 +15389,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "reverse_order", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -15552,7 +15448,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": true
+            "can_add_release": true,
+            "footer": {"date": null, "total": "2 tracks, 2 min"}
           }
         }
       ]
@@ -15579,7 +15476,8 @@
             "release": null,
             "rows": [],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -15602,7 +15500,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -15765,12 +15664,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -15811,7 +15707,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "2 tracks, 1 min"}
           }
         },
         {
@@ -15863,12 +15760,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -15909,7 +15803,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "2 tracks, 1 min"}
           }
         },
         {
@@ -15986,13 +15881,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "reverse_order", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -16041,7 +15932,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "2 tracks, 1 min"}
           }
         },
         {
@@ -16110,13 +16002,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "reverse_order", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -16173,7 +16061,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": true
+            "can_add_release": true,
+            "footer": {"date": null, "total": "2 tracks, 2 min"}
           }
         }
       ]
@@ -16200,7 +16089,8 @@
             "release": null,
             "rows": [],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -16223,7 +16113,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -16386,12 +16277,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -16432,7 +16320,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "2 tracks, 1 min"}
           }
         },
         {
@@ -16484,12 +16373,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -16530,7 +16416,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "2 tracks, 1 min"}
           }
         },
         {
@@ -16607,13 +16494,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "reverse_order", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -16662,7 +16545,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "2 tracks, 1 min"}
           }
         },
         {
@@ -16731,13 +16615,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "reverse_order", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -16794,7 +16674,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": true
+            "can_add_release": true,
+            "footer": {"date": null, "total": "2 tracks, 2 min"}
           }
         }
       ]
@@ -16821,7 +16702,8 @@
             "release": null,
             "rows": [],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -16844,7 +16726,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -17007,12 +16890,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -17053,7 +16933,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "2 tracks, 1 min"}
           }
         },
         {
@@ -17105,12 +16986,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -17151,7 +17029,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "2 tracks, 1 min"}
           }
         },
         {
@@ -17212,12 +17091,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -17258,7 +17134,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "2 tracks, 1 min"}
           }
         },
         {
@@ -17355,13 +17232,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "reverse_order", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -17418,7 +17291,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": true
+            "can_add_release": true,
+            "footer": {"date": null, "total": "2 tracks, 2 min"}
           }
         }
       ]
@@ -17445,7 +17319,8 @@
             "release": null,
             "rows": [],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -17468,7 +17343,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -17631,12 +17507,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -17677,7 +17550,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "2 tracks, 1 min"}
           }
         },
         {
@@ -17692,7 +17566,8 @@
             "release": null,
             "rows": [],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -17762,7 +17637,8 @@
             "release": null,
             "rows": [],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -17785,7 +17661,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -17948,12 +17825,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -17994,7 +17868,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "2 tracks, 1 min"}
           }
         }
       ]
@@ -18021,7 +17896,8 @@
             "release": null,
             "rows": [],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -18045,7 +17921,8 @@
             "release": null,
             "rows": [],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -18109,11 +17986,9 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "release": {
               "feed_guid": "f",
@@ -18142,7 +18017,8 @@
               }
             ],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "1 track"}
           }
         },
         {
@@ -18193,12 +18069,9 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "select", "reverse_order", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "release": {
               "feed_guid": "f",
@@ -18235,7 +18108,8 @@
               }
             ],
             "can_play": true,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "1 track, 1 min"}
           }
         }
       ]
@@ -18265,7 +18139,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -18416,12 +18291,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -18462,7 +18334,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "2 tracks, 1 min"}
           }
         },
         {
@@ -18509,12 +18382,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -18555,7 +18425,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "2 tracks, 1 min"}
           }
         },
         {
@@ -18640,13 +18511,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "reverse_order", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -18695,7 +18562,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "2 tracks, 1 min"}
           }
         },
         {
@@ -18771,13 +18639,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "reverse_order", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -18834,7 +18698,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": true
+            "can_add_release": true,
+            "footer": {"date": null, "total": "2 tracks, 2 min"}
           }
         }
       ]
@@ -18861,7 +18726,8 @@
             "release": null,
             "rows": [],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -18884,7 +18750,8 @@
             "release": null,
             "rows": [],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -18963,10 +18830,9 @@
               "subtitle": null,
               "image_url": null,
               "funding_links": [],
-              "actions": [
-                "follow",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "follow", "menu": ["share"]},
+              "metadata_line": "Playlist",
+              "description": null
             },
             "release": null,
             "rows": [
@@ -19008,7 +18874,8 @@
               }
             ],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "3 tracks"}
           }
         },
         {
@@ -19052,10 +18919,9 @@
               "subtitle": null,
               "image_url": null,
               "funding_links": [],
-              "actions": [
-                "follow",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "follow", "menu": ["share"]},
+              "metadata_line": "Playlist",
+              "description": null
             },
             "release": null,
             "rows": [
@@ -19097,7 +18963,8 @@
               }
             ],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "3 tracks"}
           }
         }
       ]
@@ -19127,7 +18994,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -19284,12 +19152,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -19342,7 +19207,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "3 tracks, 1 min"}
           }
         },
         {
@@ -19419,13 +19285,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "reverse_order", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -19486,7 +19348,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "3 tracks, 1 min"}
           }
         },
         {
@@ -19532,13 +19395,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "reverse_order", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -19599,7 +19458,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "3 tracks, 1 min"}
           }
         },
         {
@@ -19642,13 +19502,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "reverse_order", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -19709,7 +19565,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "3 tracks, 1 min"}
           }
         },
         {
@@ -19759,13 +19616,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "reverse_order", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -19826,7 +19679,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "3 tracks, 1 min"}
           }
         },
         {
@@ -19901,13 +19755,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "reverse_order", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -19976,7 +19826,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "3 tracks, 2 min"}
           }
         },
         {
@@ -20045,13 +19896,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "reverse_order", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -20128,7 +19975,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": true
+            "can_add_release": true,
+            "footer": {"date": null, "total": "3 tracks, 3 min"}
           }
         }
       ]
@@ -20155,7 +20003,8 @@
             "release": null,
             "rows": [],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -20178,7 +20027,8 @@
             "rows": [],
             "can_play": false,
             "release": null,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -20351,12 +20201,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -20409,7 +20256,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "3 tracks, 1 min"}
           }
         },
         {
@@ -20461,12 +20309,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -20519,7 +20364,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "3 tracks, 1 min"}
           }
         },
         {
@@ -20596,13 +20442,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "reverse_order", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -20663,7 +20505,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "3 tracks, 1 min"}
           }
         },
         {
@@ -20709,13 +20552,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "reverse_order", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -20776,7 +20615,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "3 tracks, 1 min"}
           }
         },
         {
@@ -20826,13 +20666,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "reverse_order", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -20893,7 +20729,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "3 tracks, 1 min"}
           }
         },
         {
@@ -20968,13 +20805,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "reverse_order", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -21043,7 +20876,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "3 tracks, 2 min"}
           }
         },
         {
@@ -21112,13 +20946,9 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "support_links",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "reverse_order", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "rows": [
               {
@@ -21195,7 +21025,8 @@
               "type_word": "Album",
               "publishers": []
             },
-            "can_add_release": true
+            "can_add_release": true,
+            "footer": {"date": null, "total": "3 tracks, 3 min"}
           }
         }
       ]
@@ -21226,7 +21057,8 @@
             "release": null,
             "rows": [],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": null
           }
         },
         {
@@ -21290,11 +21122,9 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "release": {
               "feed_guid": "f",
@@ -21323,7 +21153,8 @@
               }
             ],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "1 track"}
           }
         },
         {
@@ -21349,11 +21180,9 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "release": {
               "feed_guid": "f",
@@ -21382,7 +21211,8 @@
               }
             ],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "1 track"}
           }
         },
         {
@@ -21413,11 +21243,9 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": [
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "release": {
               "feed_guid": "f",
@@ -21446,7 +21274,8 @@
               }
             ],
             "can_play": false,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "1 track"}
           }
         },
         {
@@ -21497,12 +21326,9 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": [
-                "play",
-                "library",
-                "auto_boost",
-                "more"
-              ]
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "select", "reverse_order", "share"]},
+              "metadata_line": "Album",
+              "description": null
             },
             "release": {
               "feed_guid": "f",
@@ -21539,7 +21365,8 @@
               }
             ],
             "can_play": true,
-            "can_add_release": false
+            "can_add_release": false,
+            "footer": {"date": null, "total": "1 track, 1 min"}
           }
         }
       ]

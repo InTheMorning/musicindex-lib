@@ -1156,6 +1156,10 @@ fn add_page(page: crate::api::FeedPageView) -> musicindex_api::FeedPageView {
             crate::api::ListState::Failed { text } => musicindex_api::ListState::Failed { text },
         },
         header: None,
+        footer: page.footer.map(|footer| musicindex_api::PageFooter {
+            date: footer.date,
+            total: footer.total,
+        }),
         release: page.release.map(Into::into),
         can_play: page.can_play,
         can_add_release: page.can_add_release,

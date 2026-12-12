@@ -8,6 +8,7 @@ publish = false
 description = "The musicindex API client in the view model form: the routes, the generated types, the paging, the 429 pause and the list state, with no network call (musicindex ADR 0125 R-API-1)."
 
 [dependencies]
+stophammer-parser = { git = "https://github.com/InTheMorning/stophammer-parser", rev = "af314fba95be2322ab7626c8bcd53ab4d39cc340", default-features = false }
 musicindex-value = { path = "../value" }
 musicindex-feed = { path = "../feed" }
 musicindex-stream = { path = "../stream" }

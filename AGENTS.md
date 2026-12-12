@@ -402,6 +402,13 @@ them ([api task 019](docs/tasks/api-task-019.md), [api task 020](docs/tasks/api-
 are in [api task 001](docs/tasks/api-task-001.md) and [api task 002](docs/tasks/api-task-002.md). Rainbrook and
 Rainbrook for Android use the crate.
 
+The module `page_header` holds the page header logic of the two phone apps (musicindex ADR 0142 R-PAGEHEADER-5).
+`page_actions` gives the action row (Shuffle, Play and the right icon) and the items of the ⋯ menu. The module also
+gives the metadata line, the text below the list, the plain description, a shuffle sequence from a seed that the app
+gives, and the play list of an artist page with the newest release first. `FeedPage` puts these texts in its header
+and its view. The case files are `api/cases/page-actions-cases.json` and `api/cases/page-header-cases.json`
+([api task 031](docs/tasks/api-task-031.md)).
+
 `PillModel` keeps one pending undo and gives the removal and Up Next pill texts (musicindex ADR 0139 R-NOTICE-2
 and R-NOTICE-4). A short pill pauses the covered undo pill and then returns it with its remaining time.
 The undo stays after its pill leaves. The app keeps the clock, the timer and the data that it puts back.

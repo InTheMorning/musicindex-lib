@@ -2,8 +2,9 @@
 mod common;
 use common::{body, document, effect, state};
 use musicindex_api::{
-    FeedPage, FeedPageEvent, FeedPageItem, FeedPageKind, FeedPageRelease, FeedPageView, PageAction,
-    PageKind, RowTarget, library_track, page_actions,
+    FeedPage, FeedPageEvent, FeedPageItem, FeedPageKind, FeedPageRelease, FeedPageView,
+    PageActions, PageKind, PageMenuItem, PagePlay, PageRightIcon, RowTarget, library_track,
+    page_actions,
 };
 use serde_json::{Value, json};
 fn kind(text: &str) -> PageKind {
@@ -25,15 +26,32 @@ fn kind_text(kind: PageKind) -> &'static str {
         PageKind::PersonalPlaylist => "personal_playlist",
     }
 }
-fn action(value: PageAction) -> &'static str {
-    match value {
-        PageAction::Play => "play",
-        PageAction::Library => "library",
-        PageAction::Follow => "follow",
-        PageAction::AutoBoost => "auto_boost",
-        PageAction::SupportLinks => "support_links",
-        PageAction::More => "more",
-    }
+fn actions(value: &PageActions) -> Value {
+    let play = match value.play {
+        PagePlay::None => "none",
+        PagePlay::NotAvailable => "not_available",
+        PagePlay::Available => "available",
+    };
+    let right = value.right.map(|icon| match icon {
+        PageRightIcon::Library => "library",
+        PageRightIcon::Follow => "follow",
+    });
+    let menu: Vec<_> = value
+        .menu
+        .iter()
+        .map(|item| match item {
+            PageMenuItem::PlayNext => "play_next",
+            PageMenuItem::AddToQueue => "add_to_queue",
+            PageMenuItem::Download => "download",
+            PageMenuItem::AddToPlaylist => "add_to_playlist",
+            PageMenuItem::AutoBoost => "auto_boost",
+            PageMenuItem::SupportLinks => "support_links",
+            PageMenuItem::Select => "select",
+            PageMenuItem::ReverseOrder => "reverse_order",
+            PageMenuItem::Share => "share",
+        })
+        .collect();
+    json!({"play":play,"right":right,"menu":menu})
 }
 fn event(value: &Value) -> FeedPageEvent {
     match value["type"].as_str().expect("type") {
@@ -87,7 +105,7 @@ fn view(value: &FeedPageView) -> Value {
         "image_url":header.image_url,"subtitle":header.subtitle.as_ref().map(|subtitle| json!({
             "text":subtitle.text,"is_fallback":subtitle.is_fallback,"link":subtitle.link.as_ref().map(target)
         })), "funding_links":header.funding_links.iter().map(|link| json!({"url":link.url,"label":link.label,"shown_text":link.shown_text})).collect::<Vec<_>>(),
-        "actions":header.actions.iter().copied().map(action).collect::<Vec<_>>()
+        "actions":actions(&header.actions), "metadata_line":header.metadata_line,"description":header.description
     }));
     if let Some(release) = &value.release {
         assert_eq!(
@@ -113,7 +131,7 @@ fn view(value: &FeedPageView) -> Value {
         "item":row.item.as_ref().map(|item| json!({"feed_guid":item.feed_guid,"track_guid":item.track_guid,
             "title":item.title,"artist":item.artist,"image_url":item.image_url,"audio_url":item.audio_url,"duration_secs":item.duration_secs}))
     })).collect();
-    json!({"kind":value.kind.map(|kind| kind_text(kind.into())),"state":state(&value.state),"header":header,"release":release,"rows":rows,"can_play":value.can_play,"can_add_release":value.can_add_release})
+    json!({"footer":value.footer.as_ref().map(|footer| json!({"date":footer.date,"total":footer.total})),"kind":value.kind.map(|kind| kind_text(kind.into())),"state":state(&value.state),"header":header,"release":release,"rows":rows,"can_play":value.can_play,"can_add_release":value.can_add_release})
 }
 #[test]
 fn feed_page_cases() {
@@ -212,15 +230,17 @@ fn page_action_cases() {
         for key in ["owner", "source"] {
             assert!(!case[key].as_str().expect(key).is_empty());
         }
-        let actual: Vec<_> = page_actions(
+        let actual = page_actions(
             kind(case["kind"].as_str().expect("kind")),
             case["can_play"].as_bool().expect("can_play"),
             case["has_funding"].as_bool().expect("has_funding"),
-        )
-        .into_iter()
-        .map(action)
-        .collect();
-        assert_eq!(json!(actual), case["actions"], "{}", case["name"]);
+        );
+        assert_eq!(
+            actions(&actual),
+            json!({"play":case["play"],"right":case["right"],"menu":case["menu"]}),
+            "{}",
+            case["name"]
+        );
     }
 }
 
@@ -472,4 +492,80 @@ fn changed_options_keep_the_open_group_and_control_subsequent_requests() {
     let effects = page.update(FeedPageEvent::AppResumed { now_ms: 0 });
     assert!(sent(&effects).2.is_none());
     assert!(sent(&effects).1.ends_with("/feed-101/tracks/track-101"));
+}
+
+#[test]
+fn page_header_cases() {
+    use musicindex_api::{
+        ArtistRelease, artist_metadata_line, artist_play_items, page_date_text, page_total_text,
+        plain_description, playlist_metadata_line, release_metadata_line, shuffle_order,
+    };
+    let file = document("page-header");
+    for (function, cases) in file.as_object().expect("functions") {
+        for c in cases.as_array().expect("cases") {
+            for key in ["owner", "source"] {
+                assert!(!c[key].as_str().expect(key).is_empty());
+            }
+            let actual = match function.as_str() {
+                "page_date_text" => json!(page_date_text(c["unix_secs"].as_i64().unwrap())),
+                "release_metadata_line" => json!(release_metadata_line(
+                    c["type_word"].as_str(),
+                    c["release_date"].as_i64()
+                )),
+                "artist_metadata_line" => json!(artist_metadata_line(c["releases"].as_i64())),
+                "playlist_metadata_line" => json!(playlist_metadata_line(c["updated"].as_i64())),
+                "page_total_text" => json!(page_total_text(
+                    &c["durations"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .map(Value::as_i64)
+                        .collect::<Vec<_>>()
+                )),
+                "plain_description" => json!(plain_description(c["text"].as_str())),
+                "shuffle_order" => {
+                    let count = u32::try_from(c["count"].as_u64().unwrap()).unwrap();
+                    let seed = c["seed"].as_u64().unwrap();
+                    let order = shuffle_order(count, seed);
+                    assert_eq!(order, shuffle_order(count, seed));
+                    let mut sorted = order.clone();
+                    sorted.sort_unstable();
+                    assert_eq!(sorted, (0..count).collect::<Vec<_>>());
+                    json!(order)
+                }
+                "artist_play_items" => {
+                    let releases = c["releases"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .map(|r| ArtistRelease {
+                            release_date: r["release_date"].as_i64(),
+                            items: r["items"]
+                                .as_array()
+                                .unwrap()
+                                .iter()
+                                .map(|i| FeedPageItem {
+                                    feed_guid: i["feed_guid"].as_str().unwrap().into(),
+                                    track_guid: i["track_guid"].as_str().unwrap().into(),
+                                    title: i["title"].as_str().unwrap().into(),
+                                    artist: optional_text(i, "artist"),
+                                    image_url: optional_text(i, "image_url"),
+                                    audio_url: i["audio_url"].as_str().unwrap().into(),
+                                    duration_secs: i["duration_secs"].as_i64(),
+                                })
+                                .collect(),
+                        })
+                        .collect();
+                    json!(
+                        artist_play_items(releases)
+                            .into_iter()
+                            .map(|item| item.track_guid)
+                            .collect::<Vec<_>>()
+                    )
+                }
+                _ => panic!("unknown function: {function}"),
+            };
+            assert_eq!(actual, c["expected"], "{function}: {}", c["name"]);
+        }
+    }
 }

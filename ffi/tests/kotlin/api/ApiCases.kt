@@ -126,7 +126,7 @@ private fun expectedView(step: JSONObject): JSONObject {
 }
 
 fun main(args: Array<String>) {
-    check(args.size == 15) { "Give the fifteen API case files." }
+    check(args.size == 16) { "Give the sixteen API case files." }
     val file = JSONObject(File(args[0]).readText())
     val baseUrl = file.text("base_url")
     val cases = file.getJSONArray("cases").objects()
@@ -317,6 +317,7 @@ private fun runListCases(path: String) {
     if (path.contains("pill-cases")) { runPillCases(path); return }
     if (path.contains("letter-rail")) { runRailCases(path); return }
     if (path.contains("station-cases")) { runStationCases(path); return }
+    if (path.contains("page-header")) { runPageHeader(path); return }
     if (path.contains("page-actions")) { runPageActions(path); return }
     val file = JSONObject(File(path).readText())
     val base = file.text("base_url")
@@ -545,7 +546,7 @@ private fun runPageActions(path: String) {
     for (c in cases) {
         for (key in listOf("owner", "source")) check(c.text(key).isNotEmpty())
         val actual = pageActions(PageKind.valueOf(c.text("kind").uppercase()), c.flag("can_play"), c.flag("has_funding"))
-        check(json(JSONArray(actual.map { it.name.lowercase() })) == json(c.getJSONArray("actions"))) { "page actions: $c" }
+        check(json(actionsJSON(actual)) == json(obj("play" to c.get("play"), "right" to c.get("right"), "menu" to c.get("menu")))) { "page actions: $c" }
     }
     println("Kotlin binding: ${cases.size} page action cases pass.")
 }
@@ -570,12 +571,13 @@ private fun feedTarget(value: SearchListRowTarget): JSONObject = when (value) {
 private fun feedView(view: FeedPageView): JSONObject = obj(
     "kind" to view.kind?.name?.lowercase(), "state" to state(view.state), "can_play" to view.canPlay,
     "can_add_release" to view.canAddRelease,
+    "footer" to view.footer?.let { obj("date" to it.date, "total" to it.total) },
     "release" to view.release?.let { releaseJSON(it) },
     "header" to view.header?.let { h -> obj(
         "kind" to h.kind.name.lowercase(), "title" to h.title, "type_word" to h.typeWord, "image_url" to h.imageUrl,
         "subtitle" to h.subtitle?.let { s -> obj("text" to s.text, "is_fallback" to s.isFallback, "link" to s.link?.let { feedTarget(it) }) },
         "funding_links" to JSONArray(h.fundingLinks.map { obj("url" to it.url, "label" to it.label, "shown_text" to it.shownText) }),
-        "actions" to JSONArray(h.actions.map { it.name.lowercase() }),
+        "actions" to actionsJSON(h.actions), "metadata_line" to h.metadataLine, "description" to h.description,
     ) }, "rows" to JSONArray(view.rows.map { r -> obj(
         "id" to r.id.toLong(), "title" to r.title, "title_is_fallback" to r.titleIsFallback, "artist" to r.artist, "artist_is_fallback" to r.artistIsFallback,
         "duration_secs" to r.durationSecs, "image_url" to r.imageUrl, "pending" to r.pending, "queue_index" to r.queueIndex?.toLong(),
@@ -954,3 +956,45 @@ private fun libraryCase028(c: JSONObject) {
 }
 
 private fun JSONArray.strings() = (0 until length()).map { getString(it) }
+
+private fun actionsJSON(actions: PageActions): JSONObject = obj(
+    "play" to actions.play.name.lowercase(), "right" to actions.right?.name?.lowercase(),
+    "menu" to JSONArray(actions.menu.map { it.name.lowercase() }),
+)
+private fun headerItem(i: JSONObject) = FeedPageItem(
+    i.text("feed_guid"), i.text("track_guid"), i.text("title"),
+    if (i.isNull("artist")) null else i.text("artist"),
+    if (i.isNull("image_url")) null else i.text("image_url"), i.text("audio_url"),
+    if (i.isNull("duration_secs")) null else i.getLong("duration_secs"),
+)
+private fun runPageHeader(path: String) {
+    val file = JSONObject(File(path).readText())
+    for (function in file.keySet()) {
+        for (c in file.getJSONArray(function).objects()) {
+            for (key in listOf("owner", "source")) check(c.text(key).isNotEmpty())
+            fun integer(key: String): Long? = if (c.isNull(key)) null else c.getLong(key)
+            val actual: Any? = when (function) {
+                "page_date_text" -> pageDateText(c.getLong("unix_secs"))
+                "release_metadata_line" -> releaseMetadataLine(if (c.isNull("type_word")) null else c.text("type_word"), integer("release_date"))
+                "artist_metadata_line" -> artistMetadataLine(integer("releases"))
+                "playlist_metadata_line" -> playlistMetadataLine(integer("updated"))
+                "page_total_text" -> pageTotalText(c.getJSONArray("durations").let { a -> (0 until a.length()).map { if (a.isNull(it)) null else a.getLong(it) } })
+                "plain_description" -> plainDescription(if (c.isNull("text")) null else c.text("text"))
+                "shuffle_order" -> {
+                    val count = c.getInt("count").toUInt()
+                    val seed = c.getLong("seed").toULong()
+                    val order = shuffleOrder(count, seed)
+                    check(order == shuffleOrder(count, seed))
+                    check(order.sorted() == (0u until count).toList())
+                    JSONArray(order.map { it.toLong() })
+                }
+                "artist_play_items" -> JSONArray(artistPlayItems(c.getJSONArray("releases").objects().map { r ->
+                    ArtistRelease(if (r.isNull("release_date")) null else r.getLong("release_date"), r.getJSONArray("items").objects().map { headerItem(it) })
+                }).map { it.trackGuid })
+                else -> error("unknown page header function")
+            }
+            check(json(actual) == json(c.get("expected"))) { "page header: $function $c, got $actual" }
+        }
+    }
+    println("Kotlin binding: page-header-cases.json passes.")
+}

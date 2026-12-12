@@ -1,249 +1,309 @@
 {
   "cases": [
     {
-      "name": "artist-play-False-funding-False",
-      "owner": "Rainbrook ADR 0040 item 32",
-      "source": "Rainbrook/Core/PageHeader.swift",
-      "kind": "artist",
-      "can_play": false,
-      "has_funding": false,
-      "actions": [
-        "follow"
-      ]
-    },
-    {
-      "name": "artist-play-False-funding-True",
-      "owner": "Rainbrook ADR 0040 item 32",
-      "source": "Rainbrook/Core/PageHeader.swift",
-      "kind": "artist",
-      "can_play": false,
-      "has_funding": true,
-      "actions": [
-        "follow",
-        "support_links"
-      ]
-    },
-    {
-      "name": "artist-play-True-funding-False",
-      "owner": "Rainbrook ADR 0040 item 32",
-      "source": "Rainbrook/Core/PageHeader.swift",
-      "kind": "artist",
-      "can_play": true,
-      "has_funding": false,
-      "actions": [
-        "follow"
-      ]
-    },
-    {
-      "name": "artist-play-True-funding-True",
-      "owner": "Rainbrook ADR 0040 item 32",
-      "source": "Rainbrook/Core/PageHeader.swift",
-      "kind": "artist",
-      "can_play": true,
-      "has_funding": true,
-      "actions": [
-        "follow",
-        "support_links"
-      ]
-    },
-    {
-      "name": "release-play-False-funding-False",
-      "owner": "Rainbrook ADR 0040 item 32",
-      "source": "Rainbrook/Core/PageHeader.swift",
+      "name": "release-false-false",
+      "owner": "musicindex ADR 0142 R-PAGEHEADER-3",
+      "source": "api task 031",
       "kind": "release",
       "can_play": false,
       "has_funding": false,
-      "actions": [
-        "library",
+      "play": "not_available",
+      "right": "library",
+      "menu": [
         "auto_boost",
-        "more"
+        "share"
       ]
     },
     {
-      "name": "release-play-False-funding-True",
-      "owner": "Rainbrook ADR 0040 item 32",
-      "source": "Rainbrook/Core/PageHeader.swift",
+      "name": "release-false-true",
+      "owner": "musicindex ADR 0142 R-PAGEHEADER-3",
+      "source": "api task 031",
       "kind": "release",
       "can_play": false,
       "has_funding": true,
-      "actions": [
-        "library",
+      "play": "not_available",
+      "right": "library",
+      "menu": [
         "auto_boost",
         "support_links",
-        "more"
+        "share"
       ]
     },
     {
-      "name": "release-play-True-funding-False",
-      "owner": "Rainbrook ADR 0040 item 32",
-      "source": "Rainbrook/Core/PageHeader.swift",
+      "name": "release-true-false",
+      "owner": "musicindex ADR 0142 R-PAGEHEADER-3",
+      "source": "api task 031",
       "kind": "release",
       "can_play": true,
       "has_funding": false,
-      "actions": [
-        "play",
-        "library",
+      "play": "available",
+      "right": "library",
+      "menu": [
+        "play_next",
+        "add_to_queue",
+        "download",
+        "add_to_playlist",
         "auto_boost",
-        "more"
+        "select",
+        "reverse_order",
+        "share"
       ]
     },
     {
-      "name": "release-play-True-funding-True",
-      "owner": "Rainbrook ADR 0040 item 32",
-      "source": "Rainbrook/Core/PageHeader.swift",
+      "name": "release-true-true",
+      "owner": "musicindex ADR 0142 R-PAGEHEADER-3",
+      "source": "api task 031",
       "kind": "release",
       "can_play": true,
       "has_funding": true,
-      "actions": [
-        "play",
-        "library",
+      "play": "available",
+      "right": "library",
+      "menu": [
+        "play_next",
+        "add_to_queue",
+        "download",
+        "add_to_playlist",
         "auto_boost",
         "support_links",
-        "more"
+        "select",
+        "reverse_order",
+        "share"
       ]
     },
     {
-      "name": "public_playlist-play-False-funding-False",
-      "owner": "Rainbrook ADR 0040 item 32",
-      "source": "Rainbrook/Core/PageHeader.swift",
-      "kind": "public_playlist",
+      "name": "artist-false-false",
+      "owner": "musicindex ADR 0142 R-PAGEHEADER-3",
+      "source": "api task 031",
+      "kind": "artist",
       "can_play": false,
       "has_funding": false,
-      "actions": [
-        "follow",
-        "more"
+      "play": "not_available",
+      "right": "follow",
+      "menu": [
+        "share"
       ]
     },
     {
-      "name": "public_playlist-play-False-funding-True",
-      "owner": "Rainbrook ADR 0040 item 32",
-      "source": "Rainbrook/Core/PageHeader.swift",
-      "kind": "public_playlist",
+      "name": "artist-false-true",
+      "owner": "musicindex ADR 0142 R-PAGEHEADER-3",
+      "source": "api task 031",
+      "kind": "artist",
       "can_play": false,
       "has_funding": true,
-      "actions": [
-        "follow",
+      "play": "not_available",
+      "right": "follow",
+      "menu": [
         "support_links",
-        "more"
+        "share"
       ]
     },
     {
-      "name": "public_playlist-play-True-funding-False",
-      "owner": "Rainbrook ADR 0040 item 32",
-      "source": "Rainbrook/Core/PageHeader.swift",
-      "kind": "public_playlist",
+      "name": "artist-true-false",
+      "owner": "musicindex ADR 0142 R-PAGEHEADER-3",
+      "source": "api task 031",
+      "kind": "artist",
       "can_play": true,
       "has_funding": false,
-      "actions": [
-        "play",
-        "follow",
-        "more"
+      "play": "available",
+      "right": "follow",
+      "menu": [
+        "play_next",
+        "add_to_queue",
+        "share"
       ]
     },
     {
-      "name": "public_playlist-play-True-funding-True",
-      "owner": "Rainbrook ADR 0040 item 32",
-      "source": "Rainbrook/Core/PageHeader.swift",
-      "kind": "public_playlist",
+      "name": "artist-true-true",
+      "owner": "musicindex ADR 0142 R-PAGEHEADER-3",
+      "source": "api task 031",
+      "kind": "artist",
       "can_play": true,
       "has_funding": true,
-      "actions": [
-        "play",
-        "follow",
+      "play": "available",
+      "right": "follow",
+      "menu": [
+        "play_next",
+        "add_to_queue",
         "support_links",
-        "more"
+        "share"
       ]
     },
     {
-      "name": "curator-play-False-funding-False",
-      "owner": "Rainbrook ADR 0040 item 32",
-      "source": "Rainbrook/Core/PageHeader.swift",
-      "kind": "curator",
+      "name": "public_playlist-false-false",
+      "owner": "musicindex ADR 0142 R-PAGEHEADER-3",
+      "source": "api task 031",
+      "kind": "public_playlist",
       "can_play": false,
       "has_funding": false,
-      "actions": [
-        "follow"
+      "play": "not_available",
+      "right": "follow",
+      "menu": [
+        "share"
       ]
     },
     {
-      "name": "curator-play-False-funding-True",
-      "owner": "Rainbrook ADR 0040 item 32",
-      "source": "Rainbrook/Core/PageHeader.swift",
-      "kind": "curator",
+      "name": "public_playlist-false-true",
+      "owner": "musicindex ADR 0142 R-PAGEHEADER-3",
+      "source": "api task 031",
+      "kind": "public_playlist",
       "can_play": false,
       "has_funding": true,
-      "actions": [
-        "follow",
-        "support_links"
+      "play": "not_available",
+      "right": "follow",
+      "menu": [
+        "support_links",
+        "share"
       ]
     },
     {
-      "name": "curator-play-True-funding-False",
-      "owner": "Rainbrook ADR 0040 item 32",
-      "source": "Rainbrook/Core/PageHeader.swift",
-      "kind": "curator",
+      "name": "public_playlist-true-false",
+      "owner": "musicindex ADR 0142 R-PAGEHEADER-3",
+      "source": "api task 031",
+      "kind": "public_playlist",
       "can_play": true,
       "has_funding": false,
-      "actions": [
-        "follow"
+      "play": "available",
+      "right": "follow",
+      "menu": [
+        "play_next",
+        "add_to_queue",
+        "download",
+        "add_to_playlist",
+        "select",
+        "reverse_order",
+        "share"
       ]
     },
     {
-      "name": "curator-play-True-funding-True",
-      "owner": "Rainbrook ADR 0040 item 32",
-      "source": "Rainbrook/Core/PageHeader.swift",
-      "kind": "curator",
+      "name": "public_playlist-true-true",
+      "owner": "musicindex ADR 0142 R-PAGEHEADER-3",
+      "source": "api task 031",
+      "kind": "public_playlist",
       "can_play": true,
       "has_funding": true,
-      "actions": [
-        "follow",
-        "support_links"
+      "play": "available",
+      "right": "follow",
+      "menu": [
+        "play_next",
+        "add_to_queue",
+        "download",
+        "add_to_playlist",
+        "support_links",
+        "select",
+        "reverse_order",
+        "share"
       ]
     },
     {
-      "name": "personal_playlist-play-False-funding-False",
-      "owner": "Rainbrook ADR 0040 item 32",
-      "source": "Rainbrook/Core/PageHeader.swift",
+      "name": "personal_playlist-false-false",
+      "owner": "musicindex ADR 0142 R-PAGEHEADER-3",
+      "source": "api task 031",
       "kind": "personal_playlist",
       "can_play": false,
       "has_funding": false,
-      "actions": [
-        "more"
-      ]
+      "play": "not_available",
+      "right": null,
+      "menu": []
     },
     {
-      "name": "personal_playlist-play-False-funding-True",
-      "owner": "Rainbrook ADR 0040 item 32",
-      "source": "Rainbrook/Core/PageHeader.swift",
+      "name": "personal_playlist-false-true",
+      "owner": "musicindex ADR 0142 R-PAGEHEADER-3",
+      "source": "api task 031",
       "kind": "personal_playlist",
       "can_play": false,
       "has_funding": true,
-      "actions": [
-        "more"
-      ]
+      "play": "not_available",
+      "right": null,
+      "menu": []
     },
     {
-      "name": "personal_playlist-play-True-funding-False",
-      "owner": "Rainbrook ADR 0040 item 32",
-      "source": "Rainbrook/Core/PageHeader.swift",
+      "name": "personal_playlist-true-false",
+      "owner": "musicindex ADR 0142 R-PAGEHEADER-3",
+      "source": "api task 031",
       "kind": "personal_playlist",
       "can_play": true,
       "has_funding": false,
-      "actions": [
-        "play",
-        "more"
+      "play": "available",
+      "right": null,
+      "menu": [
+        "play_next",
+        "add_to_queue",
+        "download",
+        "add_to_playlist",
+        "select",
+        "reverse_order"
       ]
     },
     {
-      "name": "personal_playlist-play-True-funding-True",
-      "owner": "Rainbrook ADR 0040 item 32",
-      "source": "Rainbrook/Core/PageHeader.swift",
+      "name": "personal_playlist-true-true",
+      "owner": "musicindex ADR 0142 R-PAGEHEADER-3",
+      "source": "api task 031",
       "kind": "personal_playlist",
       "can_play": true,
       "has_funding": true,
-      "actions": [
-        "play",
-        "more"
+      "play": "available",
+      "right": null,
+      "menu": [
+        "play_next",
+        "add_to_queue",
+        "download",
+        "add_to_playlist",
+        "select",
+        "reverse_order"
+      ]
+    },
+    {
+      "name": "curator-false-false",
+      "owner": "musicindex ADR 0142 R-PAGEHEADER-3",
+      "source": "api task 031",
+      "kind": "curator",
+      "can_play": false,
+      "has_funding": false,
+      "play": "none",
+      "right": "follow",
+      "menu": [
+        "share"
+      ]
+    },
+    {
+      "name": "curator-false-true",
+      "owner": "musicindex ADR 0142 R-PAGEHEADER-3",
+      "source": "api task 031",
+      "kind": "curator",
+      "can_play": false,
+      "has_funding": true,
+      "play": "none",
+      "right": "follow",
+      "menu": [
+        "support_links",
+        "share"
+      ]
+    },
+    {
+      "name": "curator-true-false",
+      "owner": "musicindex ADR 0142 R-PAGEHEADER-3",
+      "source": "api task 031",
+      "kind": "curator",
+      "can_play": true,
+      "has_funding": false,
+      "play": "none",
+      "right": "follow",
+      "menu": [
+        "share"
+      ]
+    },
+    {
+      "name": "curator-true-true",
+      "owner": "musicindex ADR 0142 R-PAGEHEADER-3",
+      "source": "api task 031",
+      "kind": "curator",
+      "can_play": true,
+      "has_funding": true,
+      "play": "none",
+      "right": "follow",
+      "menu": [
+        "support_links",
+        "share"
       ]
     }
   ]

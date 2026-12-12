@@ -1733,6 +1733,7 @@ dependencies = [
  "percent-encoding",
  "serde",
  "serde_json",
+ "stophammer-parser",
  "unicode-normalization",
  "unicode-segmentation",
  "url",
