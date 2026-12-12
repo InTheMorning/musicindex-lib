@@ -147,5 +147,7 @@ The orchestrator session answered on commit `6fb3067`.
 
 - Orchestrator choice: stophammer `d44b07b` gives `one_way_link_count` on each row with `two_way_link_count`
   (stophammer ADR 0126 item 14). A publisher row with no confirmed link and a count above 0 has the state "claim",
-  for example "Feed · claim". A count of 0, or no field from an older node, gives no state. This closes item 6.
+  with the word "Claim". A count of 0, or no field from an older node, gives no state. This closes item 6.
 - The copy `api/openapi/openapi.json` and `api/src/generated.rs` are at stophammer `d44b07b`.
+- Defect correction from the orchestrator session, on `d89ae27`: a claim row has the word "Claim", not
+  "Feed · claim" (musicindex ADR 0143 R-LINKSTATE-4 item 2, musicindex.org `search.html` line 4381).

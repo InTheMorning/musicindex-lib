@@ -524,7 +524,8 @@ page and of the curator page. The cases are in `api/cases/feed-page-cases.json`
 A row that names a person or a page has its link state (musicindex ADR 0143 R-LINKSTATE-2 item 2).
 `SearchListRow.link_state` and `LibraryArtistRow.link_state` give the state of a publisher row or an artist row,
 and `type_word` is then the row text, for example "Artist · role from the release". A publisher row with no
-confirmed link is a claim when its `one_way_link_count` is above 0. With a count of 0 or no field, it has no state. A row with the state `Name` has
+confirmed link is a claim when its `one_way_link_count` is above 0, and its word is "Claim". With a count of 0 or
+no field, it has no state. A row with the state `Name` has
 no dot and no ring. `ArtistBrowseRow.link_state` gives the state, and the subtitle starts with the row text.
 `PageSubtitle.state` gives the state of the release credit. The crate selects the publisher row of the credit by
 its feed GUID. A credit with no feed has the target `RowTarget::Search`. `TypeWord.state` in `publisher/src/row_text.rs` gives the

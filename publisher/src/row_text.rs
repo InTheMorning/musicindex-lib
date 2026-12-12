@@ -214,6 +214,7 @@ pub struct TypeWord {
     /// 0143 R-LINKSTATE-1). `None` on a release, a playlist and a track row, and
     /// on a publisher row with no link facts, or with no confirmed link and no
     /// one-way link. With a state, `word` is the row text of R-LINKSTATE-2 item 2.
+    /// A claim has the word "Claim" (R-LINKSTATE-4 item 2).
     pub state: Option<LinkState>,
 }
 
@@ -316,7 +317,8 @@ pub fn release_type_word(
 ///
 /// The state is [`LinkState::of_publisher`] (musicindex ADR 0143). A row with no
 /// link facts, or with no confirmed link and no one-way link, has the word "Feed"
-/// with a ring and no state.
+/// with a ring and no state. A claim has no role word, so its word is the label
+/// "Claim" (musicindex ADR 0143 R-LINKSTATE-4 item 2).
 fn publisher_type_word(facts: &PublisherRow, playlist_links: bool) -> TypeWord {
     let Some(kind) = publisher_kind(facts, playlist_links) else {
         return TypeWord::hollow(FEED_WORD, RowDot::Feed);
@@ -324,6 +326,12 @@ fn publisher_type_word(facts: &PublisherRow, playlist_links: bool) -> TypeWord {
     let Some(state) = LinkState::of_publisher(&kind, facts.one_way_link_count) else {
         return TypeWord::hollow(FEED_WORD, RowDot::Feed);
     };
+    if state == LinkState::Claim {
+        return TypeWord {
+            state: Some(state),
+            ..TypeWord::hollow(state.label(), RowDot::Feed)
+        };
+    }
     if kind.inferred {
         return TypeWord::linked(
             KnownRole::Artist.screen_word(),

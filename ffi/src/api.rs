@@ -247,7 +247,7 @@ pub struct SearchListRow {
     pub hollow: bool,
     /// The link state of a publisher row (musicindex ADR 0143). `None` on each
     /// other row. With a state, `type_word` is the row text of R-LINKSTATE-2
-    /// item 2.
+    /// item 2. A claim has the word "Claim" (R-LINKSTATE-4 item 2).
     #[uniffi(default = None)]
     pub link_state: Option<crate::publisher::LinkState>,
     /// The credit line, else the release artist.

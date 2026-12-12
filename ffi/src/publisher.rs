@@ -755,7 +755,8 @@ pub struct SearchRowTypeWord {
     /// The link state of a publisher row (musicindex ADR 0143). `None` on a
     /// release, a playlist and a track row, and on a publisher row with no link
     /// facts, or with no confirmed link and no one-way link. With a state,
-    /// `word` is the row text of R-LINKSTATE-2 item 2.
+    /// `word` is the row text of R-LINKSTATE-2 item 2. A claim has the word
+    /// "Claim" (R-LINKSTATE-4 item 2).
     #[uniffi(default = None)]
     pub state: Option<LinkState>,
 }

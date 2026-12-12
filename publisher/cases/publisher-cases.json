@@ -2080,11 +2080,11 @@
         "dot": "feed",
         "hollow": true,
         "state": "claim",
-        "word": "Feed · claim"
+        "word": "Claim"
       },
       "medium": null,
       "name": "a feed with no confirmed link and one one-way link is a claim",
-      "owner": "musicindex ADR 0122 R-CLIENT-4 items 3 and 4 and musicindex ADR 0102 R-WORD-3 and R-WORD-7 and musicindex ADR 0143 R-LINKSTATE-2 item 2 and Stophammer ADR 0126 item 14",
+      "owner": "musicindex ADR 0122 R-CLIENT-4 items 3 and 4 and musicindex ADR 0102 R-WORD-3 and R-WORD-7 and musicindex ADR 0143 R-LINKSTATE-4 item 2 and Stophammer ADR 0126 item 14",
       "playlist_links": true,
       "release_kind": null,
       "row": {
@@ -2093,7 +2093,7 @@
         "two_way_link_count": 0,
         "one_way_link_count": 1
       },
-      "source": "musicindex search.html at 026782b publisherKindFromRow and publisherRowKind"
+      "source": "musicindex search.html at 81d8231 line 4381 (kind unverified gives the text Claim)"
     },
     {
       "entity": "publisher",
