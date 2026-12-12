@@ -45,7 +45,9 @@ texts are the words of the iPhone app at xcode `933c95b`.
 - `NOT_A_WALLET_CONNECTION`: "This QR code is not a wallet connection." This is the text of a scanned text that
   does not parse (`WalletSettingsView.swift` line 176).
 - `connected_text(alias, method_count)`: "Connected to ALIAS. N methods available.", or "Connected to the wallet.
-  N methods available." when the wallet gives no alias (`WalletStatusText.swift` lines 7 to 15).
+  N methods available." when the wallet gives no alias (`WalletStatusText.swift` lines 7 to 15). One method gives
+  "1 method available." The iPhone gives "1 methods available.", which is a defect (orchestrator correction of
+  2026-12-12).
 - `keysend_warning(methods)`: "This wallet does not support keysend. Streaming payments need keysend." when the
   methods do not contain `pay_keysend`, else none (lines 18 to 21).
 - `STORAGE_FAILURE`: "Rainbrook cannot access the saved wallet connection." The iPhone text on line 24 has the

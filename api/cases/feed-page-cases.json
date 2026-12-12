@@ -22045,7 +22045,9 @@
             "works": {
               "claims": [
                 {
+                  "dot": "feed",
                   "feed_guid": "r3",
+                  "hollow": true,
                   "image_url": null,
                   "newest_item_at": 1600000000,
                   "row_text": "Claim",
@@ -22061,7 +22063,9 @@
               ],
               "listed": [
                 {
+                  "dot": "artist",
                   "feed_guid": "r1",
+                  "hollow": false,
                   "image_url": "https://img.example/r1",
                   "newest_item_at": 1700000000,
                   "row_text": "Artist",
@@ -22075,7 +22079,9 @@
                   "title_is_fallback": false
                 },
                 {
+                  "dot": "artist",
                   "feed_guid": "r2",
+                  "hollow": true,
                   "image_url": null,
                   "newest_item_at": null,
                   "row_text": "Artist · role from the release",
@@ -22231,7 +22237,9 @@
             "works": {
               "claims": [
                 {
+                  "dot": "feed",
                   "feed_guid": "r6",
+                  "hollow": true,
                   "image_url": null,
                   "newest_item_at": null,
                   "row_text": "Claim",
@@ -22247,7 +22255,9 @@
               ],
               "listed": [
                 {
+                  "dot": "artist",
                   "feed_guid": "r1",
+                  "hollow": false,
                   "image_url": "https://img.example/r1",
                   "newest_item_at": 1700000000,
                   "row_text": "Artist",
@@ -22261,7 +22271,9 @@
                   "title_is_fallback": false
                 },
                 {
+                  "dot": "artist",
                   "feed_guid": "r2",
+                  "hollow": true,
                   "image_url": null,
                   "newest_item_at": null,
                   "row_text": "Artist · role from the release",
@@ -22275,7 +22287,9 @@
                   "title_is_fallback": true
                 },
                 {
+                  "dot": "artist",
                   "feed_guid": "r5",
+                  "hollow": true,
                   "image_url": null,
                   "newest_item_at": null,
                   "row_text": "Artist · role from the release",
@@ -22289,7 +22303,9 @@
                   "title_is_fallback": false
                 },
                 {
+                  "dot": "artist",
                   "feed_guid": "r3",
+                  "hollow": false,
                   "image_url": null,
                   "newest_item_at": 1600000000,
                   "row_text": "Artist",
@@ -22513,7 +22529,9 @@
             "works": {
               "claims": [
                 {
+                  "dot": "feed",
                   "feed_guid": "w5",
+                  "hollow": true,
                   "image_url": null,
                   "newest_item_at": null,
                   "row_text": "Claim",
@@ -22529,7 +22547,9 @@
               ],
               "listed": [
                 {
+                  "dot": "artist",
                   "feed_guid": "w1",
+                  "hollow": false,
                   "image_url": null,
                   "newest_item_at": null,
                   "row_text": "Artist",
@@ -22543,7 +22563,9 @@
                   "title_is_fallback": false
                 },
                 {
+                  "dot": "artist",
                   "feed_guid": "w2",
+                  "hollow": false,
                   "image_url": null,
                   "newest_item_at": null,
                   "row_text": "Artist · Label",
@@ -22557,7 +22579,9 @@
                   "title_is_fallback": false
                 },
                 {
+                  "dot": "label",
                   "feed_guid": "w3",
+                  "hollow": true,
                   "image_url": null,
                   "newest_item_at": null,
                   "row_text": "Label · role from the release",
@@ -22571,7 +22595,9 @@
                   "title_is_fallback": false
                 },
                 {
+                  "dot": "artist",
                   "feed_guid": "w4",
+                  "hollow": true,
                   "image_url": null,
                   "newest_item_at": null,
                   "row_text": "Artist · role from the release",
@@ -22582,6 +22608,230 @@
                     "title": "No Role"
                   },
                   "title": "No Role",
+                  "title_is_fallback": false
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "label-page-works-take-the-dot-of-the-first-role",
+      "owner": "musicindex ADR 0143 R-LINKSTATE-2 item 2 and R-LINKSTATE-3, musicindex ADR 0102 R-WORD-3",
+      "source": "musicindex.org search.html roleLabel line 4246 (the dot of ordered[0]), orchestrator 2026-12-12",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "kind": "artist",
+            "feed_guid": "pub"
+          },
+          "effects": [
+            {
+              "request": 1,
+              "type": "send",
+              "url": "https://node.example/v1/feeds/pub?include=source_links%2Cpublisher"
+            }
+          ],
+          "view": {
+            "can_add_release": false,
+            "can_play": false,
+            "footer": null,
+            "header": null,
+            "kind": "artist",
+            "release": null,
+            "rows": [],
+            "state": "loading",
+            "works": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "pub",
+                "title": "Label L",
+                "feed_url": "https://feed.example/pub",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "image_url": "https://img.example/pub",
+                "description": "<p>About</p>",
+                "source_links": [
+                  {
+                    "entity_id": "pub",
+                    "entity_type": "feed",
+                    "extraction_path": "funding",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 0,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://support.example",
+                    "label": "Support"
+                  }
+                ],
+                "publisher": [
+                  {
+                    "direction": "publisher_to_music",
+                    "music_feed_guid": "l1",
+                    "music_names_publisher": true,
+                    "publisher_feed_guid": "pub",
+                    "publisher_link_resolution": "guid",
+                    "publisher_lists_music": true,
+                    "reciprocal_declared": true,
+                    "remote_feed_guid": "l1",
+                    "role_source": "default",
+                    "two_way_validated": true,
+                    "role_agreement": "both",
+                    "publisher_rel": "label, artist",
+                    "music_rel": "artist, label",
+                    "remote_feed_title": "Two Roles",
+                    "remote_feed_image_url": null,
+                    "newest_item_at": null
+                  },
+                  {
+                    "direction": "publisher_to_music",
+                    "music_feed_guid": "l2",
+                    "music_names_publisher": true,
+                    "publisher_feed_guid": "pub",
+                    "publisher_link_resolution": "guid",
+                    "publisher_lists_music": true,
+                    "reciprocal_declared": true,
+                    "remote_feed_guid": "l2",
+                    "role_source": "default",
+                    "two_way_validated": true,
+                    "role_agreement": "both",
+                    "publisher_rel": "label",
+                    "music_rel": "label",
+                    "remote_feed_title": "Only Label",
+                    "remote_feed_image_url": null,
+                    "newest_item_at": null
+                  },
+                  {
+                    "direction": "publisher_to_music",
+                    "music_feed_guid": "l3",
+                    "music_names_publisher": true,
+                    "publisher_feed_guid": "pub",
+                    "publisher_link_resolution": "guid",
+                    "publisher_lists_music": false,
+                    "reciprocal_declared": false,
+                    "remote_feed_guid": "l3",
+                    "role_source": "default",
+                    "two_way_validated": false,
+                    "role_agreement": "one_side",
+                    "publisher_rel": null,
+                    "music_rel": "label",
+                    "remote_feed_title": "Label Claim",
+                    "remote_feed_image_url": null,
+                    "newest_item_at": null
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "can_add_release": false,
+            "can_play": false,
+            "footer": null,
+            "header": {
+              "actions": {
+                "menu": [
+                  "play_next",
+                  "add_to_queue",
+                  "support_links",
+                  "share"
+                ],
+                "play": "available",
+                "right": "follow"
+              },
+              "description": null,
+              "funding_links": [
+                {
+                  "label": "Support",
+                  "shown_text": "Support",
+                  "url": "https://support.example"
+                }
+              ],
+              "image_url": "https://img.example/pub",
+              "kind": "artist",
+              "metadata_line": {
+                "date": null,
+                "words": "Artist · 2 releases"
+              },
+              "subtitle": null,
+              "title": "Label L",
+              "type_word": "Artist"
+            },
+            "kind": "artist",
+            "release": null,
+            "rows": [],
+            "state": "idle",
+            "works": {
+              "claims": [
+                {
+                  "dot": "feed",
+                  "feed_guid": "l3",
+                  "hollow": true,
+                  "image_url": null,
+                  "newest_item_at": null,
+                  "row_text": "Claim",
+                  "state": "claim",
+                  "target": {
+                    "feed_guid": "l3",
+                    "kind": "release",
+                    "title": "Label Claim"
+                  },
+                  "title": "Label Claim",
+                  "title_is_fallback": false
+                }
+              ],
+              "listed": [
+                {
+                  "dot": "artist",
+                  "feed_guid": "l1",
+                  "hollow": false,
+                  "image_url": null,
+                  "newest_item_at": null,
+                  "row_text": "Artist · Label",
+                  "state": "confirmed",
+                  "target": {
+                    "feed_guid": "l1",
+                    "kind": "release",
+                    "title": "Two Roles"
+                  },
+                  "title": "Two Roles",
+                  "title_is_fallback": false
+                },
+                {
+                  "dot": "label",
+                  "feed_guid": "l2",
+                  "hollow": false,
+                  "image_url": null,
+                  "newest_item_at": null,
+                  "row_text": "Label",
+                  "state": "confirmed",
+                  "target": {
+                    "feed_guid": "l2",
+                    "kind": "release",
+                    "title": "Only Label"
+                  },
+                  "title": "Only Label",
                   "title_is_fallback": false
                 }
               ]
@@ -22790,7 +23040,9 @@
             "works": {
               "claims": [
                 {
+                  "dot": "feed",
                   "feed_guid": "p2",
+                  "hollow": true,
                   "image_url": null,
                   "newest_item_at": null,
                   "row_text": "Claim",
@@ -22806,7 +23058,9 @@
               ],
               "listed": [
                 {
+                  "dot": "curator",
                   "feed_guid": "p1",
+                  "hollow": false,
                   "image_url": "https://img.example/p1",
                   "newest_item_at": 1700000000,
                   "row_text": "Curator",
@@ -22820,7 +23074,9 @@
                   "title_is_fallback": false
                 },
                 {
+                  "dot": "curator",
                   "feed_guid": "p3",
+                  "hollow": true,
                   "image_url": null,
                   "newest_item_at": null,
                   "row_text": "Curator · role from the release",

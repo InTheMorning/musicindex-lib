@@ -2328,6 +2328,11 @@ pub struct PageWork {
     /// The row text of the role word and the state (musicindex ADR 0143
     /// R-LINKSTATE-2 item 2).
     pub row_text: String,
+    /// The entity color of the dot: the first role of the row text, as on a
+    /// publisher search row. A claim has the feed color.
+    pub dot: RowDotColor,
+    /// `true` when the dot is a ring: each state but `Confirmed`.
+    pub hollow: bool,
     /// The page that a tap opens.
     pub target: SearchListRowTarget,
 }
@@ -2341,6 +2346,8 @@ impl From<api::PageWork> for PageWork {
             newest_item_at: value.newest_item_at,
             state: value.state.into(),
             row_text: value.row_text,
+            dot: value.dot.into(),
+            hollow: value.hollow,
             target: value.target.into(),
         }
     }

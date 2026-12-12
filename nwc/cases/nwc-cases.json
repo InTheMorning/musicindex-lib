@@ -1146,6 +1146,15 @@
       "expected": "Connected to Alby. 3 methods available."
     },
     {
+      "name": "connected with one method",
+      "owner": "Rainbrook ADR 0007 §Connection test, musicindex ADR 0117 R-CORE-1, orchestrator correction of 2026-12-12 (nwc task 002)",
+      "source": "xcode 933c95b Rainbrook/Core/WalletStatusText.swift lines 12 and 14, with the singular word for one method",
+      "text": "connected",
+      "alias": null,
+      "method_count": 1,
+      "expected": "Connected to the wallet. 1 method available."
+    },
+    {
       "name": "connected with no alias",
       "owner": "Rainbrook ADR 0007 §Connection test, musicindex ADR 0117 R-CORE-1",
       "source": "xcode 933c95b Rainbrook/Core/WalletStatusText.swift line 12 and 14",

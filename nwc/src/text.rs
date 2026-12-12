@@ -51,14 +51,20 @@ pub fn wallet_summary(connection: &Connection) -> WalletSummary {
 }
 
 /// Gives the text of a correct connection test: the alias of the wallet, or "the wallet" when
-/// the wallet gives no alias, and the count of methods.
+/// the wallet gives no alias, and the count of methods. One method has the singular word
+/// "method" (orchestrator correction of 2026-12-12, nwc task 002).
 #[must_use]
 pub fn connected_text(alias: Option<&str>, method_count: usize) -> String {
     let greeting = alias.map_or_else(
         || "Connected to the wallet.".to_owned(),
         |alias| format!("Connected to {alias}."),
     );
-    format!("{greeting} {method_count} methods available.")
+    let methods = if method_count == 1 {
+        "method"
+    } else {
+        "methods"
+    };
+    format!("{greeting} {method_count} {methods} available.")
 }
 
 /// Gives the keysend warning, or `None` when the methods contain `pay_keysend`.

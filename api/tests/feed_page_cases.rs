@@ -110,7 +110,7 @@ fn target(value: &RowTarget) -> Value {
 }
 fn work(value: &PageWork) -> Value {
     json!({"feed_guid":value.feed_guid,"title":value.title,"title_is_fallback":value.title_is_fallback,
-        "image_url":value.image_url,"newest_item_at":value.newest_item_at,"state":state_key(value.state),"row_text":value.row_text,"target":target(&value.target)})
+        "image_url":value.image_url,"newest_item_at":value.newest_item_at,"state":state_key(value.state),"row_text":value.row_text,"dot":value.dot.token(),"hollow":value.hollow,"target":target(&value.target)})
 }
 fn view(value: &FeedPageView) -> Value {
     let header = value.header.as_ref().map(|header| json!({

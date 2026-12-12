@@ -634,7 +634,7 @@ func linkStateText(_ state: LinkState) -> String {
 }
 func workJSON(_ w: PageWork) -> Object {
     ["feed_guid":w.feedGuid, "title":w.title, "title_is_fallback":w.titleIsFallback, "image_url":nullable(w.imageUrl),
-     "newest_item_at":nullable(w.newestItemAt), "state":linkStateText(w.state), "row_text":w.rowText, "target":feedTarget(w.target)]
+     "newest_item_at":nullable(w.newestItemAt), "state":linkStateText(w.state), "row_text":w.rowText, "dot":"\(w.dot)", "hollow":w.hollow, "target":feedTarget(w.target)]
 }
 func feedTarget(_ value: SearchListRowTarget) -> Object {
     switch value {

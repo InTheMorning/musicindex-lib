@@ -349,28 +349,35 @@ fn publisher_type_word(facts: &PublisherRow, playlist_links: bool) -> TypeWord {
     }
 }
 
-/// Gives the row text of a work on an entity page (musicindex ADR 0143
-/// R-LINKSTATE-2 item 2). The role word has the rule of a publisher search row:
-/// the role label of the known roles, for example "Artist · Label". A confirmed link takes its role from
-/// the agreed roles. A link with the role from the release takes its role from the
-/// `rel` of the release side. When the link gives no known role, the role word is
-/// `page_role`. A claim gives the word "Claim" (R-LINKSTATE-4 item 2). A link
-/// that does not count gives `None` (musicindex ADR 0132 item 84).
+/// Gives the type word and the dot of a work on an entity page (musicindex ADR
+/// 0143 R-LINKSTATE-2 item 2 and R-LINKSTATE-3). The word is the row text. The
+/// role has the rule of a publisher search row: the [`role_label`] of the known
+/// roles, for example "Artist · Label", and the dot of the first role. A
+/// confirmed link takes its roles from the agreed roles. A link with the role
+/// from the release takes its roles from the `rel` of the release side. When the
+/// link gives no known role, the role is `page_role`, for the word and for the
+/// dot. A claim has the word "Claim" and the feed ring, as a search row
+/// (R-LINKSTATE-4 item 2). A link that does not count gives `None` (musicindex
+/// ADR 0132 item 84).
 #[must_use]
-pub fn work_row_text(row: &ReleasePublisherRow, page_role: KnownRole) -> Option<String> {
+pub fn work_type_word(row: &ReleasePublisherRow, page_role: KnownRole) -> Option<TypeWord> {
     let state = row.link_state()?;
     let roles = match state {
-        LinkState::Claim | LinkState::Name => return Some(state.label().to_owned()),
+        LinkState::Claim => {
+            return Some(TypeWord {
+                state: Some(state),
+                ..TypeWord::hollow(state.label(), RowDot::Feed)
+            });
+        }
+        LinkState::Name => return None,
         LinkState::Confirmed => known_roles(&row.agreed_roles()),
         LinkState::RoleFromRelease => known_roles(&[row.music_rel.as_deref().unwrap_or_default()]),
     };
     let label = role_label(&roles);
-    let role_word = if label.role.is_some() {
-        label.text
-    } else {
-        page_role.screen_word().to_owned()
-    };
-    Some(state.row_text(&role_word))
+    Some(match label.role {
+        Some(role) => TypeWord::linked(&label.text, RowDot::Role(role), state),
+        None => TypeWord::linked(page_role.screen_word(), RowDot::Role(page_role), state),
+    })
 }
 
 /// Gives the type word and the dot of a row of the Artists browse tab
