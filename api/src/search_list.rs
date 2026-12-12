@@ -747,6 +747,21 @@ pub(crate) fn track_row_id(feed_guid: &str, track_guid: &str) -> String {
     row_id("track", feed_guid, track_guid)
 }
 
+/// Gives the credit line of a playlist row or a publisher row. Such a row is
+/// not a release row, so it gets no "Unknown artist" fallback (musicindex ADR
+/// 0122 R-CLIENT-3 item 2). The line is the release artist of the node only
+/// when it is a name: an empty text or the source `placeholder` gives no line
+/// (ADR 0067 item 78).
+pub(crate) fn named_artist_line(
+    release_artist: Option<&str>,
+    release_artist_source: Option<&str>,
+) -> Option<musicindex_publisher::row_text::CreditLine> {
+    release_artist
+        .filter(|artist| !artist.is_empty())
+        .filter(|_| release_artist_source != Some("placeholder"))
+        .and_then(|artist| release_credit_line(Some("music"), Some(artist), None))
+}
+
 /// The row of `item`, or `None` for a row with no title, an unknown entity type
 /// or a track with no feed. The source is `BrowserSearch.row` of Rainbrook.
 fn list_row(item: &SearchResponseItem, options: SearchListOptions) -> Option<SearchListRow> {
@@ -813,11 +828,10 @@ fn list_row(item: &SearchResponseItem, options: SearchListOptions) -> Option<Sea
     // release artist of the node only when it is a name: an empty text or the
     // source `placeholder` gives no subtitle (ADR 0067 item 78).
     let credit = credit.or_else(|| {
-        item.release_artist
-            .as_deref()
-            .filter(|artist| !artist.is_empty())
-            .filter(|_| item.release_artist_source.as_deref() != Some("placeholder"))
-            .and_then(|artist| release_credit_line(Some("music"), Some(artist), None))
+        named_artist_line(
+            item.release_artist.as_deref(),
+            item.release_artist_source.as_deref(),
+        )
     });
     let is_track = entity == SearchEntity::Track;
     Some(SearchListRow {

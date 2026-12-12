@@ -3148,6 +3148,153 @@
         {"event": {"type": "open", "query": {}}, "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/feeds/recent"}], "needs": [{"edge": "end", "row": null, "expected": false}, {"edge": "end", "row": "missing-row", "expected": false}], "view": {"rows": [], "state": "loading", "has_more": false, "can_load_more": false}},
         {"event": {"type": "response", "request": 1, "status": 200, "retry_after": null, "body": {"data": [], "pagination": {"has_more": true, "cursor": "next"}, "meta": {"api_version": "1", "node_pubkey": "node"}}, "now_ms": 0}, "effects": [], "needs": [{"edge": "end", "row": null, "expected": true}, {"edge": "end", "row": "missing-row", "expected": true}], "view": {"rows": [], "state": "idle", "has_more": true, "can_load_more": true}}
       ]
+    },
+    {
+      "name": "Playlist and publisher rows get no Unknown artist",
+      "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
+      "source": "musicindex ADR 0122 R-CLIENT-3 item 2; defect correction of 2026-12-12",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "query": {}
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/recent"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [
+                {
+                  "feed_guid": "a",
+                  "title": "a",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/a",
+                  "updated_at": 0,
+                  "release_artist": "Unknown",
+                  "release_artist_source": "placeholder",
+                  "raw_medium": "musicL"
+                },
+                {
+                  "feed_guid": "b",
+                  "title": "b",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/b",
+                  "updated_at": 0,
+                  "raw_medium": "musicL",
+                  "release_artist": ""
+                },
+                {
+                  "feed_guid": "c",
+                  "title": "c",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/c",
+                  "updated_at": 0,
+                  "raw_medium": "musicL",
+                  "release_artist": "Real Curator",
+                  "release_artist_source": "itunes_author"
+                },
+                {
+                  "feed_guid": "d",
+                  "title": "d",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/d",
+                  "updated_at": 0,
+                  "raw_medium": "publisher",
+                  "release_artist": "Unknown",
+                  "release_artist_source": "placeholder"
+                }
+              ],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "rows": [
+              {
+                "id": "a",
+                "feed_guid": "a",
+                "title": "a",
+                "image_url": null,
+                "release_date": null,
+                "subtitle": null,
+                "subtitle_is_fallback": false,
+                "confirmed_publisher": null,
+                "unconfirmed_publisher": null
+              },
+              {
+                "id": "b",
+                "feed_guid": "b",
+                "title": "b",
+                "image_url": null,
+                "release_date": null,
+                "subtitle": null,
+                "subtitle_is_fallback": false,
+                "confirmed_publisher": null,
+                "unconfirmed_publisher": null
+              },
+              {
+                "id": "c",
+                "feed_guid": "c",
+                "title": "c",
+                "image_url": null,
+                "release_date": null,
+                "subtitle": "Real Curator",
+                "subtitle_is_fallback": false,
+                "confirmed_publisher": null,
+                "unconfirmed_publisher": null
+              },
+              {
+                "id": "d",
+                "feed_guid": "d",
+                "title": "d",
+                "image_url": null,
+                "release_date": null,
+                "subtitle": null,
+                "subtitle_is_fallback": false,
+                "confirmed_publisher": null,
+                "unconfirmed_publisher": null
+              }
+            ],
+            "state": "idle",
+            "has_more": false,
+            "can_load_more": false
+          }
+        }
+      ]
     }
   ]
 }

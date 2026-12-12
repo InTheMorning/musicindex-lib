@@ -214,11 +214,23 @@ impl RecentFeedsQueryState {
                 if !self.ids.insert(item.feed_guid.clone()) {
                     continue;
                 }
-                let credit = release_credit_line(
-                    item.raw_medium.as_deref(),
-                    item.release_artist.as_deref(),
-                    item.release_artist_source.as_deref(),
-                );
+                // A playlist feed or a publisher feed is not a release row
+                // (musicindex ADR 0122 R-CLIENT-3 item 2).
+                let not_release = item.raw_medium.as_deref().map(str::trim).is_some_and(|m| {
+                    m.eq_ignore_ascii_case("musicL") || m.eq_ignore_ascii_case("publisher")
+                });
+                let credit = if not_release {
+                    crate::search_list::named_artist_line(
+                        item.release_artist.as_deref(),
+                        item.release_artist_source.as_deref(),
+                    )
+                } else {
+                    release_credit_line(
+                        item.raw_medium.as_deref(),
+                        item.release_artist.as_deref(),
+                        item.release_artist_source.as_deref(),
+                    )
+                };
                 self.rows.push(RecentFeedRow {
                     id: item.feed_guid.clone(),
                     feed_guid: item.feed_guid,

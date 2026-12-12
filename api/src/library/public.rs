@@ -214,7 +214,9 @@ fn public_playlist_rows(
                     name: p.title.clone(),
                 });
                 item.is_followed = false;
-                item.note = Some(p.subtitle.clone().unwrap_or_default());
+                // A playlist row gets no "Unknown artist" fallback (musicindex
+                // ADR 0122 R-CLIENT-3 item 2), and no empty note.
+                item.note = p.subtitle.clone().filter(|_| !p.subtitle_is_fallback);
                 item.artwork_url.clone_from(&p.image_url);
                 item.sort_date = p.release_date;
                 item

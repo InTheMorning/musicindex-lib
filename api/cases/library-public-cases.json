@@ -3838,7 +3838,7 @@
                   "sort_name": "Zulu",
                   "sort_date": 200,
                   "curator": null,
-                  "note": "",
+                  "note": null,
                   "artwork_url": null,
                   "is_followed": false,
                   "route": {
@@ -3858,7 +3858,7 @@
                   "sort_name": "Alpha",
                   "sort_date": 100,
                   "curator": null,
-                  "note": "",
+                  "note": null,
                   "artwork_url": null,
                   "is_followed": false,
                   "route": {
@@ -3927,7 +3927,7 @@
                   "sort_name": "Alpha",
                   "sort_date": 100,
                   "curator": null,
-                  "note": "",
+                  "note": null,
                   "artwork_url": null,
                   "is_followed": false,
                   "route": {
@@ -3947,7 +3947,7 @@
                   "sort_name": "Zulu",
                   "sort_date": 200,
                   "curator": null,
-                  "note": "",
+                  "note": null,
                   "artwork_url": null,
                   "is_followed": false,
                   "route": {
@@ -4016,7 +4016,7 @@
                   "sort_name": "Alpha",
                   "sort_date": 100,
                   "curator": null,
-                  "note": "",
+                  "note": null,
                   "artwork_url": null,
                   "is_followed": false,
                   "route": {
@@ -4036,7 +4036,7 @@
                   "sort_name": "Zulu",
                   "sort_date": 200,
                   "curator": null,
-                  "note": "",
+                  "note": null,
                   "artwork_url": null,
                   "is_followed": false,
                   "route": {
@@ -4105,7 +4105,7 @@
                   "sort_name": "Zulu",
                   "sort_date": 200,
                   "curator": null,
-                  "note": "",
+                  "note": null,
                   "artwork_url": null,
                   "is_followed": false,
                   "route": {
@@ -4125,7 +4125,7 @@
                   "sort_name": "Alpha",
                   "sort_date": 100,
                   "curator": null,
-                  "note": "",
+                  "note": null,
                   "artwork_url": null,
                   "is_followed": false,
                   "route": {
@@ -4194,7 +4194,7 @@
                   "sort_name": "Zulu",
                   "sort_date": 200,
                   "curator": null,
-                  "note": "",
+                  "note": null,
                   "artwork_url": null,
                   "is_followed": false,
                   "route": {
@@ -4214,7 +4214,7 @@
                   "sort_name": "Alpha",
                   "sort_date": 100,
                   "curator": null,
-                  "note": "",
+                  "note": null,
                   "artwork_url": null,
                   "is_followed": false,
                   "route": {
@@ -8406,7 +8406,7 @@
                   "sort_name": "Alpha",
                   "sort_date": 200,
                   "curator": null,
-                  "note": "",
+                  "note": null,
                   "artwork_url": null,
                   "is_followed": false,
                   "route": {
@@ -8426,7 +8426,7 @@
                   "sort_name": "Bravo",
                   "sort_date": null,
                   "curator": null,
-                  "note": "",
+                  "note": null,
                   "artwork_url": null,
                   "is_followed": false,
                   "route": {
@@ -8515,7 +8515,7 @@
                   "sort_name": "Alpha",
                   "sort_date": 200,
                   "curator": null,
-                  "note": "",
+                  "note": null,
                   "artwork_url": null,
                   "is_followed": false,
                   "route": {
@@ -8555,7 +8555,7 @@
                   "sort_name": "Bravo",
                   "sort_date": null,
                   "curator": null,
-                  "note": "",
+                  "note": null,
                   "artwork_url": null,
                   "is_followed": false,
                   "route": {
@@ -8624,7 +8624,7 @@
                   "sort_name": "Alpha",
                   "sort_date": 200,
                   "curator": null,
-                  "note": "",
+                  "note": null,
                   "artwork_url": null,
                   "is_followed": false,
                   "route": {
@@ -8644,7 +8644,7 @@
                   "sort_name": "Bravo",
                   "sort_date": null,
                   "curator": null,
-                  "note": "",
+                  "note": null,
                   "artwork_url": null,
                   "is_followed": false,
                   "route": {
@@ -8807,7 +8807,7 @@
                   "sort_name": "Alpha",
                   "sort_date": 200,
                   "curator": null,
-                  "note": "",
+                  "note": null,
                   "artwork_url": null,
                   "is_followed": false,
                   "route": {
@@ -9243,7 +9243,7 @@
                   "sort_name": "One",
                   "sort_date": null,
                   "curator": null,
-                  "note": "Unknown artist",
+                  "note": null,
                   "artwork_url": null,
                   "is_followed": false,
                   "route": {
@@ -9263,7 +9263,7 @@
                   "sort_name": "Two",
                   "sort_date": null,
                   "curator": null,
-                  "note": "Unknown artist",
+                  "note": null,
                   "artwork_url": null,
                   "is_followed": false,
                   "route": {
@@ -14116,6 +14116,392 @@
           }
         }
       ]
+    },
+    {
+      "name": "Public playlist rows get no Unknown artist",
+      "steps": [
+        {
+          "event": {
+            "type": "node_options",
+            "body": {
+              "capabilities": [
+                "playlist_links"
+              ],
+              "include_params": {
+                "feed_list": [
+                  "link_facts"
+                ]
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "releases": [],
+            "singleTracks": [],
+            "follows": [],
+            "allTracks": [],
+            "lists": {
+              "sorts": [
+                "AToZ",
+                "Newest",
+                "Newest",
+                "Newest"
+              ],
+              "releases": [],
+              "tracks": [],
+              "artists": [],
+              "public_rows": [],
+              "sections": [
+                [],
+                [],
+                []
+              ],
+              "missing": [],
+              "search": [],
+              "search_missing": [],
+              "needs_facts": false,
+              "missing_feed_guids": []
+            },
+            "has_artist_facts": false,
+            "artist_facts_read_at": null,
+            "artist_facts_state": {
+              "type": "idle"
+            },
+            "has_public_data": false,
+            "curator_filter": {
+              "type": "off"
+            },
+            "public_filter": {
+              "type": "off"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "read_public_data",
+            "now_ms": 0,
+            "unix_secs": 0
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/playlist-publishers?limit=200"
+            }
+          ],
+          "view": {
+            "releases": [],
+            "singleTracks": [],
+            "follows": [],
+            "allTracks": [],
+            "lists": {
+              "sorts": [
+                "AToZ",
+                "Newest",
+                "Newest",
+                "Newest"
+              ],
+              "releases": [],
+              "tracks": [],
+              "artists": [],
+              "public_rows": [],
+              "sections": [
+                [],
+                [],
+                []
+              ],
+              "missing": [],
+              "search": [],
+              "search_missing": [],
+              "needs_facts": false,
+              "missing_feed_guids": []
+            },
+            "has_artist_facts": false,
+            "artist_facts_read_at": null,
+            "artist_facts_state": {
+              "type": "idle"
+            },
+            "has_public_data": false,
+            "curator_filter": {
+              "type": "off"
+            },
+            "public_filter": {
+              "type": "off"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": [],
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "v1",
+                "node_pubkey": "test"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/feeds/recent?medium=musicL&limit=200"
+            }
+          ],
+          "view": {
+            "releases": [],
+            "singleTracks": [],
+            "follows": [],
+            "allTracks": [],
+            "lists": {
+              "sorts": [
+                "AToZ",
+                "Newest",
+                "Newest",
+                "Newest"
+              ],
+              "releases": [],
+              "tracks": [],
+              "artists": [],
+              "public_rows": [],
+              "sections": [
+                [],
+                [],
+                []
+              ],
+              "missing": [],
+              "search": [],
+              "search_missing": [],
+              "needs_facts": false,
+              "missing_feed_guids": []
+            },
+            "has_artist_facts": false,
+            "artist_facts_read_at": null,
+            "artist_facts_state": {
+              "type": "idle"
+            },
+            "has_public_data": false,
+            "curator_filter": {
+              "type": "off"
+            },
+            "public_filter": {
+              "type": "off"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": [
+                {
+                  "feed_guid": "p2",
+                  "title": "Zulu",
+                  "release_date": 200,
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "updated_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://example.org/feed",
+                  "release_artist": "Unknown",
+                  "release_artist_source": "placeholder"
+                }
+              ],
+              "pagination": {
+                "has_more": true,
+                "cursor": "next"
+              },
+              "meta": {
+                "api_version": "v1",
+                "node_pubkey": "test"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/feeds/recent?medium=musicL&limit=200&cursor=next"
+            }
+          ],
+          "view": {
+            "releases": [],
+            "singleTracks": [],
+            "follows": [],
+            "allTracks": [],
+            "lists": {
+              "sorts": [
+                "AToZ",
+                "Newest",
+                "Newest",
+                "Newest"
+              ],
+              "releases": [],
+              "tracks": [],
+              "artists": [],
+              "public_rows": [],
+              "sections": [
+                [],
+                [],
+                []
+              ],
+              "missing": [],
+              "search": [],
+              "search_missing": [],
+              "needs_facts": false,
+              "missing_feed_guids": []
+            },
+            "has_artist_facts": false,
+            "artist_facts_read_at": null,
+            "artist_facts_state": {
+              "type": "idle"
+            },
+            "has_public_data": false,
+            "curator_filter": {
+              "type": "off"
+            },
+            "public_filter": {
+              "type": "off"
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 3,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": [
+                {
+                  "feed_guid": "p1",
+                  "title": "Alpha",
+                  "release_date": 100,
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "updated_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://example.org/feed",
+                  "raw_medium": "musicL",
+                  "release_artist": "Real Curator",
+                  "release_artist_source": "itunes_author"
+                },
+                {
+                  "feed_guid": "p2",
+                  "title": "Duplicate",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "updated_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://example.org/feed",
+                  "raw_medium": "podcast"
+                }
+              ],
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "v1",
+                "node_pubkey": "test"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "releases": [],
+            "singleTracks": [],
+            "follows": [],
+            "allTracks": [],
+            "lists": {
+              "sorts": [
+                "AToZ",
+                "Newest",
+                "Newest",
+                "Newest"
+              ],
+              "releases": [],
+              "tracks": [],
+              "artists": [],
+              "public_rows": [
+                {
+                  "id": "playlist:p2",
+                  "follow": {
+                    "kind": "playlist",
+                    "key": "p2",
+                    "name": "Zulu"
+                  },
+                  "title": "Zulu",
+                  "sort_name": "Zulu",
+                  "sort_date": 200,
+                  "curator": null,
+                  "note": null,
+                  "artwork_url": null,
+                  "is_followed": false,
+                  "route": {
+                    "kind": "playlist",
+                    "key": "p2",
+                    "name": "Zulu"
+                  }
+                },
+                {
+                  "id": "playlist:p1",
+                  "follow": {
+                    "kind": "playlist",
+                    "key": "p1",
+                    "name": "Alpha"
+                  },
+                  "title": "Alpha",
+                  "sort_name": "Alpha",
+                  "sort_date": 100,
+                  "curator": null,
+                  "note": "Real Curator",
+                  "artwork_url": null,
+                  "is_followed": false,
+                  "route": {
+                    "kind": "playlist",
+                    "key": "p1",
+                    "name": "Alpha"
+                  }
+                }
+              ],
+              "sections": [
+                [],
+                [],
+                []
+              ],
+              "missing": [],
+              "search": [],
+              "search_missing": [],
+              "needs_facts": false,
+              "missing_feed_guids": []
+            },
+            "has_artist_facts": false,
+            "artist_facts_read_at": null,
+            "artist_facts_state": {
+              "type": "idle"
+            },
+            "has_public_data": true,
+            "curator_filter": {
+              "type": "off"
+            },
+            "public_filter": {
+              "type": "off"
+            }
+          }
+        }
+      ],
+      "source": "musicindex ADR 0122 R-CLIENT-3 item 2; defect correction of 2026-12-12"
     }
   ]
 }
