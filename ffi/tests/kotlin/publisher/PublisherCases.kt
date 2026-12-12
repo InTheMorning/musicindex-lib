@@ -78,6 +78,17 @@ private data class CreditExpected(val text: String, val fallback: Boolean)
 private data class TypeWordExpected(val word: String?, val dot: String, val hollow: Boolean)
 private fun credit(json: JSONObject) = CreditExpected(json.getString("text"), json.getBoolean("fallback"))
 private data class ReleaseName(val key: String, val text: String)
+private data class LinkStateExpected(
+    val state: String?, val label: String?, val helpText: String?, val marker: String?,
+    val rowText: String?, val onEntityPage: Boolean?, val entityPage: String?, val search: String?,
+)
+private fun link(it: JSONObject) = ReleasePublisherLink(
+    feedGuid = it.getString("feed_guid"), remoteFeedTitle = it.stringOrNull("remote_feed_title"),
+    remoteReleaseArtist = it.stringOrNull("remote_release_artist"),
+    remoteReleaseArtistSource = it.stringOrNull("remote_release_artist_source"),
+    twoWayValidated = it.getBoolean("two_way_validated"), roleAgreement = it.stringOrNull("role_agreement"),
+    publisherRel = it.stringOrNull("publisher_rel"), musicRel = it.stringOrNull("music_rel"),
+)
 private data class ReleaseExpected(val publishers: List<String>?, val name: ReleaseName?, val noArtist: Boolean?)
 
 fun main(args: Array<String>) {
@@ -250,6 +261,56 @@ fun main(args: Array<String>) {
         count += 1
         val actual = itemTypeWord(medium = item.stringOrNull("medium"))
         val expected = item.getString("expected")
+        if (actual != expected) {
+            differences += "${item.getString("owner")}: ${item.getString("name")}: $actual is not $expected"
+        }
+    }
+    for (item in file.getJSONArray("link_states").objects()) {
+        count += 1
+        val row = item.optJSONObject("link")?.let(::link)
+        val tap = linkTap(link = row, name = item.getString("link_name"))
+        val state = linkState(link = row)
+        val view = state?.let { linkStateView(state = it) }
+        val actual = LinkStateExpected(
+            state = when (state) {
+                LinkState.CONFIRMED -> "confirmed"
+                LinkState.ROLE_FROM_RELEASE -> "role_from_release"
+                LinkState.CLAIM -> "claim"
+                LinkState.NAME -> "name"
+                null -> null
+            },
+            label = view?.label, helpText = view?.helpText,
+            marker = when (view?.marker) {
+                LinkMarker.FILLED -> "filled"
+                LinkMarker.HOLLOW -> "hollow"
+                LinkMarker.HOLLOW_WITH_CLAIM -> "hollow_with_claim"
+                LinkMarker.NONE -> "none"
+                null -> null
+            },
+            rowText = state?.let { linkRowText(state = it, roleWord = item.getString("role_word")) },
+            onEntityPage = view?.onEntityPage,
+            entityPage = (tap as? LinkTap.EntityPage)?.feedGuid,
+            search = (tap as? LinkTap.Search)?.name,
+        )
+        val json = item.getJSONObject("expected")
+        val tapJson = json.getJSONObject("tap")
+        val expected = LinkStateExpected(
+            json.stringOrNull("state"), json.optString("label").ifEmpty { null },
+            json.optString("help_text").ifEmpty { null }, json.optString("marker").ifEmpty { null },
+            if (json.has("row_text")) json.getString("row_text") else null,
+            if (json.has("on_entity_page")) json.getBoolean("on_entity_page") else null,
+            tapJson.optString("entity_page").ifEmpty { null }, tapJson.optString("search").ifEmpty { null },
+        )
+        if (actual != expected) {
+            differences += "${item.getString("owner")}: ${item.getString("name")}: $actual is not $expected"
+        }
+    }
+    for (item in file.getJSONArray("entity_page_works").objects()) {
+        count += 1
+        val works = entityPageWorks(links = item.getJSONArray("rows").objects().map(::link))
+        val json = item.getJSONObject("expected")
+        val actual = works.listed to works.claims
+        val expected = json.getJSONArray("listed").strings() to json.getJSONArray("claims").strings()
         if (actual != expected) {
             differences += "${item.getString("owner")}: ${item.getString("name")}: $actual is not $expected"
         }

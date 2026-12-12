@@ -1,0 +1,182 @@
+//! The four states of a link and their words (musicindex ADR 0143).
+//!
+//! A link connects two feeds, for example a release and an artist page. Each side
+//! is written in its own feed. The state comes from the index fields of the link:
+//! `two_way_validated` and the role agreement of the two sides (Stophammer ADR
+//! 0049 §6a). R-LINKSTATE-2 gives the label and the help text of each state, and
+//! R-LINKSTATE-3 gives the marker. This module is the one place for these words.
+
+use crate::release_artist::ReleasePublisherRow;
+
+/// The state of a link (musicindex ADR 0143 R-LINKSTATE-1).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LinkState {
+    /// The two sides name each other, and they give the same role.
+    Confirmed,
+    /// The two sides name each other. The role comes only from the release.
+    RoleFromRelease,
+    /// Only one side names the other.
+    Claim,
+    /// A name with no link to a feed.
+    Name,
+}
+
+/// The marker of a link state (musicindex ADR 0143 R-LINKSTATE-3). The app draws
+/// the dot in the entity color of the role.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LinkMarker {
+    /// A filled dot.
+    Filled,
+    /// A hollow dot.
+    Hollow,
+    /// A hollow dot, and the word "claim" in the muted text color.
+    HollowWithClaim,
+    /// No dot. The name has the text color.
+    None,
+}
+
+impl LinkState {
+    /// The label of the state in a list that shows more than one state
+    /// (R-LINKSTATE-2 item 1).
+    #[must_use]
+    pub const fn label(self) -> &'static str {
+        match self {
+            Self::Confirmed => "Confirmed",
+            Self::RoleFromRelease => "Role from the release",
+            Self::Claim => "Claim",
+            Self::Name => "Name",
+        }
+    }
+
+    /// The help text: the tooltip of the marker on a pointer device, and the
+    /// accessibility hint on a phone (R-LINKSTATE-2 item 3).
+    #[must_use]
+    pub const fn help_text(self) -> &'static str {
+        match self {
+            Self::Confirmed => "The two feeds name each other and give this role.",
+            Self::RoleFromRelease => {
+                "The two feeds name each other. The role comes from the release."
+            }
+            Self::Claim => "Only one feed names the other. The link waits for the other feed.",
+            Self::Name => "Only a name. No feed is linked.",
+        }
+    }
+
+    /// The marker of the state (R-LINKSTATE-3).
+    #[must_use]
+    pub const fn marker(self) -> LinkMarker {
+        match self {
+            Self::Confirmed => LinkMarker::Filled,
+            Self::RoleFromRelease => LinkMarker::Hollow,
+            Self::Claim => LinkMarker::HollowWithClaim,
+            Self::Name => LinkMarker::None,
+        }
+    }
+
+    /// `true` when an entity page lists the work of the link in its works
+    /// (R-LINKSTATE-1 item 2). A claim shows in a separate section.
+    #[must_use]
+    pub const fn on_entity_page(self) -> bool {
+        matches!(self, Self::Confirmed | Self::RoleFromRelease)
+    }
+
+    /// The row text of a role word and the state (R-LINKSTATE-2 item 2): the role
+    /// word first, then the state in lower case when it is not `Confirmed`. Thus
+    /// "Artist", "Artist · role from the release" and "Artist · claim".
+    #[must_use]
+    pub fn row_text(self, role_word: &str) -> String {
+        if self == Self::Confirmed {
+            role_word.to_owned()
+        } else {
+            let state = self.label().to_lowercase();
+            if role_word.is_empty() {
+                state
+            } else {
+                format!("{role_word} · {state}")
+            }
+        }
+    }
+}
+
+/// What a tap on a link opens (R-LINKSTATE-2 item 4).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum LinkTap {
+    /// The entity page of the feed.
+    EntityPage {
+        /// The GUID of the feed.
+        feed_guid: String,
+    },
+    /// A search for the name. A name with no feed opens no entity page.
+    Search {
+        /// The name to search for.
+        name: String,
+    },
+}
+
+impl ReleasePublisherRow {
+    /// The state of the link (R-LINKSTATE-1 item 1). `None` is a two-way link
+    /// whose two sides give different roles: it does not count (musicindex ADR
+    /// 0132 item 84), and ADR 0143 gives it no state.
+    #[must_use]
+    pub fn link_state(&self) -> Option<LinkState> {
+        if !self.two_way_validated {
+            return Some(LinkState::Claim);
+        }
+        match self.agreement().as_str() {
+            "both" => Some(LinkState::Confirmed),
+            "conflict" => None,
+            _ => Some(LinkState::RoleFromRelease),
+        }
+    }
+}
+
+/// Gives the state of a link. `None` as the link is a name with no feed, so the
+/// state is `Name`. A link that does not count gives `None`.
+#[must_use]
+pub fn link_state(link: Option<&ReleasePublisherRow>) -> Option<LinkState> {
+    link.map_or(Some(LinkState::Name), ReleasePublisherRow::link_state)
+}
+
+/// Gives what a tap on a link opens. A name with no feed starts a search for
+/// `name` (R-LINKSTATE-2 item 4). Each other link opens the page of its feed.
+#[must_use]
+pub fn link_tap(link: Option<&ReleasePublisherRow>, name: &str) -> LinkTap {
+    match link.filter(|row| !row.feed_guid.is_empty()) {
+        Some(row) => LinkTap::EntityPage {
+            feed_guid: row.feed_guid.clone(),
+        },
+        None => LinkTap::Search {
+            name: name.to_owned(),
+        },
+    }
+}
+
+/// The works of an entity page, by feed GUID (R-LINKSTATE-1 item 2).
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct EntityPageWorks {
+    /// The works of the links with the state `Confirmed` or `RoleFromRelease`,
+    /// in the sequence of the rows.
+    pub listed: Vec<String>,
+    /// The works of the claims, for the separate section with a note.
+    pub claims: Vec<String>,
+}
+
+/// Divides the links of an entity page into its works and its claims. Each row is
+/// a link of the page feed, and `feed_guid` is the GUID of the work. A link that
+/// does not count is in no list. A work is in a list one time.
+#[must_use]
+pub fn entity_page_works(rows: &[ReleasePublisherRow]) -> EntityPageWorks {
+    let mut works = EntityPageWorks::default();
+    for row in rows.iter().filter(|row| !row.feed_guid.is_empty()) {
+        let list = match row.link_state() {
+            Some(state) if state.on_entity_page() => &mut works.listed,
+            Some(LinkState::Claim) => &mut works.claims,
+            _ => continue,
+        };
+        if !list.contains(&row.feed_guid) {
+            list.push(row.feed_guid.clone());
+        }
+    }
+    works.claims.retain(|guid| !works.listed.contains(guid));
+    works
+}

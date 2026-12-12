@@ -9,6 +9,7 @@ use musicindex_publisher::curators::{
     self, CuratorOrder as CrateOrder, CuratorRouteRow, PlaylistLink as CrateLink,
 };
 use musicindex_publisher::kind::{self, ArtistGroup, ArtistRowKind, Kind, PublisherRow};
+use musicindex_publisher::link_state as links;
 use musicindex_publisher::names;
 use musicindex_publisher::roles::{self, KnownRole};
 use musicindex_publisher::row_text::{self, RowDot, SearchEntity, SearchRow};
@@ -413,6 +414,165 @@ pub fn release_artist_row(
         ReleaseArtist::Publishers(feed_guids) => ReleaseArtistRow::Publishers { feed_guids },
         ReleaseArtist::Name { key, text } => ReleaseArtistRow::Name { key, text },
         ReleaseArtist::NoArtist => ReleaseArtistRow::NoArtist,
+    }
+}
+
+/// The state of a link (musicindex ADR 0143 R-LINKSTATE-1).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum LinkState {
+    /// The two sides name each other, and they give the same role.
+    Confirmed,
+    /// The two sides name each other. The role comes only from the release.
+    RoleFromRelease,
+    /// Only one side names the other.
+    Claim,
+    /// A name with no link to a feed.
+    Name,
+}
+
+impl From<links::LinkState> for LinkState {
+    fn from(value: links::LinkState) -> Self {
+        match value {
+            links::LinkState::Confirmed => Self::Confirmed,
+            links::LinkState::RoleFromRelease => Self::RoleFromRelease,
+            links::LinkState::Claim => Self::Claim,
+            links::LinkState::Name => Self::Name,
+        }
+    }
+}
+
+impl From<LinkState> for links::LinkState {
+    fn from(value: LinkState) -> Self {
+        match value {
+            LinkState::Confirmed => Self::Confirmed,
+            LinkState::RoleFromRelease => Self::RoleFromRelease,
+            LinkState::Claim => Self::Claim,
+            LinkState::Name => Self::Name,
+        }
+    }
+}
+
+/// The marker of a link state (musicindex ADR 0143 R-LINKSTATE-3). The app draws
+/// the dot in the entity color of the role.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum LinkMarker {
+    /// A filled dot.
+    Filled,
+    /// A hollow dot.
+    Hollow,
+    /// A hollow dot, and the word "claim" in the muted text color.
+    HollowWithClaim,
+    /// No dot. The name has the text color.
+    None,
+}
+
+/// The words and the marker of a link state (musicindex ADR 0143 R-LINKSTATE-2
+/// and R-LINKSTATE-3).
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct LinkStateView {
+    /// The label in a list that shows more than one state.
+    pub label: String,
+    /// The tooltip of the marker, and the accessibility hint on a phone.
+    pub help_text: String,
+    /// The marker.
+    pub marker: LinkMarker,
+    /// `true` when an entity page lists the work of the link in its works.
+    pub on_entity_page: bool,
+}
+
+/// Gives the words and the marker of a link state.
+#[uniffi::export]
+#[must_use]
+pub fn link_state_view(state: LinkState) -> LinkStateView {
+    let state = links::LinkState::from(state);
+    LinkStateView {
+        label: state.label().to_owned(),
+        help_text: state.help_text().to_owned(),
+        marker: match state.marker() {
+            links::LinkMarker::Filled => LinkMarker::Filled,
+            links::LinkMarker::Hollow => LinkMarker::Hollow,
+            links::LinkMarker::HollowWithClaim => LinkMarker::HollowWithClaim,
+            links::LinkMarker::None => LinkMarker::None,
+        },
+        on_entity_page: state.on_entity_page(),
+    }
+}
+
+/// Gives the row text of a role word and a link state, for example "Artist ·
+/// claim" (musicindex ADR 0143 R-LINKSTATE-2 item 2).
+#[uniffi::export]
+#[must_use]
+pub fn link_row_text(state: LinkState, role_word: &str) -> String {
+    links::LinkState::from(state).row_text(role_word)
+}
+
+/// Gives the state of a link. `None` as the link is a name with no feed. The
+/// result `None` is a two-way link whose sides give different roles: it does not
+/// count (musicindex ADR 0132 item 84).
+#[uniffi::export]
+#[must_use]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI gives each argument that is not a text by value"
+)]
+pub fn link_state(link: Option<ReleasePublisherLink>) -> Option<LinkState> {
+    let row = link.map(musicindex_publisher::release_artist::ReleasePublisherRow::from);
+    links::link_state(row.as_ref()).map(Into::into)
+}
+
+/// What a tap on a link opens (musicindex ADR 0143 R-LINKSTATE-2 item 4).
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum LinkTap {
+    /// The entity page of the feed.
+    EntityPage {
+        /// The GUID of the feed.
+        feed_guid: String,
+    },
+    /// A search for the name.
+    Search {
+        /// The name to search for.
+        name: String,
+    },
+}
+
+/// Gives what a tap on a link opens. A name with no feed starts a search for
+/// `name`.
+#[uniffi::export]
+#[must_use]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI gives each argument that is not a text by value"
+)]
+pub fn link_tap(link: Option<ReleasePublisherLink>, name: &str) -> LinkTap {
+    let row = link.map(musicindex_publisher::release_artist::ReleasePublisherRow::from);
+    match links::link_tap(row.as_ref(), name) {
+        links::LinkTap::EntityPage { feed_guid } => LinkTap::EntityPage { feed_guid },
+        links::LinkTap::Search { name } => LinkTap::Search { name },
+    }
+}
+
+/// The works of an entity page, by feed GUID (musicindex ADR 0143 R-LINKSTATE-1
+/// item 2).
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct EntityPageWorks {
+    /// The works of the confirmed links and of the links with the role from the
+    /// release.
+    pub listed: Vec<String>,
+    /// The works of the claims, for the separate section with a note.
+    pub claims: Vec<String>,
+}
+
+/// Divides the links of an entity page into its works and its claims. In each
+/// link, `feed_guid` is the GUID of the work.
+#[uniffi::export]
+#[must_use]
+pub fn entity_page_works(links: Vec<ReleasePublisherLink>) -> EntityPageWorks {
+    let rows: Vec<musicindex_publisher::release_artist::ReleasePublisherRow> =
+        links.into_iter().map(Into::into).collect();
+    let works = links::entity_page_works(&rows);
+    EntityPageWorks {
+        listed: works.listed,
+        claims: works.claims,
     }
 }
 

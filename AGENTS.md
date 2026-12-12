@@ -307,7 +307,11 @@ credit line is the `itunes:author` value or no line ([feed task 001](docs/tasks/
 `musicindex-ffi` exports the subject in `ffi/src/publisher.rs` for Rainbrook. The functions are
 `publisher_kind`, `artist_group`, `publisher_credit_match`, `publisher_role_label`,
 `release_artist_row`, `curator_rows`, `track_credit_line`, `release_credit_line`,
-`item_type_word`, `search_row_type_word` and `release_type_word`. The website and HitIt keep their own copies until each one moves to the crate
+`item_type_word`, `search_row_type_word` and `release_type_word`. The module `link_state` gives the four states
+of a link, with their labels, help texts, marker and row text (musicindex ADR 0143). A name with no feed starts a
+search, and an entity page lists only the works of the confirmed links and of the links with the role from the
+release. The binding functions are `link_state`, `link_state_view`, `link_row_text`, `link_tap` and
+`entity_page_works` ([publisher task 005](docs/tasks/publisher-task-005.md)). The website and HitIt keep their own copies until each one moves to the crate
 (R-CORE-6). `musicindex-wasm` does not export the subject
 ([publisher task 001](docs/tasks/publisher-task-001.md),
 [publisher task 002](docs/tasks/publisher-task-002.md),

@@ -37,7 +37,7 @@ pub struct ReleasePublisherRow {
 
 impl ReleasePublisherRow {
     /// The role agreement: `both`, `conflict`, `one_side` or `none`.
-    fn agreement(&self) -> String {
+    pub(crate) fn agreement(&self) -> String {
         if let Some(value) = &self.role_agreement {
             return if value.is_empty() {
                 "none".to_owned()

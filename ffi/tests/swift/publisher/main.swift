@@ -16,6 +16,54 @@ struct CaseFile: Decodable {
     let search_row_type_words: [TypeWordCase]
     let release_type_words: [ReleaseTypeWordCase]
     let item_type_words: [ItemTypeWordCase]
+    let link_states: [LinkStateCase]
+    let entity_page_works: [EntityWorksCase]
+}
+
+struct TapExpected: Decodable, Equatable {
+    let entity_page: String?
+    let search: String?
+}
+
+struct LinkStateExpected: Decodable, Equatable {
+    let state: String?
+    let label: String?
+    let help_text: String?
+    let marker: String?
+    let row_text: String?
+    let on_entity_page: Bool?
+    let tap: TapExpected
+}
+
+struct LinkStateCase: Decodable {
+    let name: String
+    let owner: String
+    let link: ReleaseRow?
+    let link_name: String
+    let role_word: String
+    let expected: LinkStateExpected
+}
+
+struct WorksExpected: Decodable, Equatable {
+    let listed: [String]
+    let claims: [String]
+}
+
+struct EntityWorksCase: Decodable {
+    let name: String
+    let owner: String
+    let rows: [ReleaseRow]
+    let expected: WorksExpected
+}
+
+func link(_ row: ReleaseRow) -> ReleasePublisherLink {
+    ReleasePublisherLink(
+        feedGuid: row.feed_guid, remoteFeedTitle: row.remote_feed_title,
+        remoteReleaseArtist: row.remote_release_artist,
+        remoteReleaseArtistSource: row.remote_release_artist_source,
+        twoWayValidated: row.two_way_validated, roleAgreement: row.role_agreement,
+        publisherRel: row.publisher_rel, musicRel: row.music_rel
+    )
 }
 
 struct ItemTypeWordCase: Decodable {
@@ -399,6 +447,50 @@ for item in file.release_type_words {
 for item in file.item_type_words {
     count += 1
     let actual = itemTypeWord(medium: item.medium)
+    if actual != item.expected {
+        differences.append("\(item.owner): \(item.name): \(actual) is not \(item.expected)")
+    }
+}
+
+for item in file.link_states {
+    count += 1
+    let found = linkState(link: item.link.map(link))
+    let tap: TapExpected
+    switch linkTap(link: item.link.map(link), name: item.link_name) {
+    case .entityPage(let feedGuid): tap = TapExpected(entity_page: feedGuid, search: nil)
+    case .search(let name): tap = TapExpected(entity_page: nil, search: name)
+    }
+    var actual = LinkStateExpected(state: nil, label: nil, help_text: nil, marker: nil, row_text: nil, on_entity_page: nil, tap: tap)
+    if let state = found {
+        let view = linkStateView(state: state)
+        let stateWord: String
+        switch state {
+        case .confirmed: stateWord = "confirmed"
+        case .roleFromRelease: stateWord = "role_from_release"
+        case .claim: stateWord = "claim"
+        case .name: stateWord = "name"
+        }
+        let marker: String
+        switch view.marker {
+        case .filled: marker = "filled"
+        case .hollow: marker = "hollow"
+        case .hollowWithClaim: marker = "hollow_with_claim"
+        case .none: marker = "none"
+        }
+        actual = LinkStateExpected(
+            state: stateWord, label: view.label, help_text: view.helpText, marker: marker,
+            row_text: linkRowText(state: state, roleWord: item.role_word), on_entity_page: view.onEntityPage, tap: tap
+        )
+    }
+    if actual != item.expected {
+        differences.append("\(item.owner): \(item.name): \(actual) is not \(item.expected)")
+    }
+}
+
+for item in file.entity_page_works {
+    count += 1
+    let works = entityPageWorks(links: item.rows.map(link))
+    let actual = WorksExpected(listed: works.listed, claims: works.claims)
     if actual != item.expected {
         differences.append("\(item.owner): \(item.name): \(actual) is not \(item.expected)")
     }

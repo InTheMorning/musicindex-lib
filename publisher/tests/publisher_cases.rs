@@ -222,18 +222,7 @@ fn release_artists_give_the_artist_row_of_each_case() {
             .as_array()
             .expect("rows is a list")
             .iter()
-            .map(|row| ReleasePublisherRow {
-                feed_guid: text(&row["feed_guid"]).unwrap_or_default(),
-                remote_feed_title: text(&row["remote_feed_title"]),
-                remote_release_artist: text(&row["remote_release_artist"]),
-                remote_release_artist_source: text(&row["remote_release_artist_source"]),
-                two_way_validated: row["two_way_validated"]
-                    .as_bool()
-                    .expect("two_way_validated"),
-                role_agreement: text(&row["role_agreement"]),
-                publisher_rel: text(&row["publisher_rel"]),
-                music_rel: text(&row["music_rel"]),
-            })
+            .map(release_row)
             .collect();
         let actual = match release_artist(
             case["release_artist"].as_str(),
@@ -353,5 +342,76 @@ fn item_type_words_give_the_word_of_each_case() {
             "{owner}: {}",
             case["name"]
         );
+    }
+}
+
+fn release_row(row: &Value) -> musicindex_publisher::release_artist::ReleasePublisherRow {
+    musicindex_publisher::release_artist::ReleasePublisherRow {
+        feed_guid: text(&row["feed_guid"]).unwrap_or_default(),
+        remote_feed_title: text(&row["remote_feed_title"]),
+        remote_release_artist: text(&row["remote_release_artist"]),
+        remote_release_artist_source: text(&row["remote_release_artist_source"]),
+        two_way_validated: row["two_way_validated"]
+            .as_bool()
+            .expect("two_way_validated"),
+        role_agreement: text(&row["role_agreement"]),
+        publisher_rel: text(&row["publisher_rel"]),
+        music_rel: text(&row["music_rel"]),
+    }
+}
+
+#[test]
+fn link_states_give_the_state_the_words_and_the_tap_of_each_case() {
+    use musicindex_publisher::link_state::{LinkMarker, LinkState, LinkTap, link_state, link_tap};
+    let file = case_file();
+    for case in section(&file, "link_states") {
+        let owner = owner(case);
+        let row = (!case["link"].is_null()).then(|| release_row(&case["link"]));
+        let name = case["link_name"].as_str().expect("link_name");
+        let tap = match link_tap(row.as_ref(), name) {
+            LinkTap::EntityPage { feed_guid } => serde_json::json!({ "entity_page": feed_guid }),
+            LinkTap::Search { name } => serde_json::json!({ "search": name }),
+        };
+        let actual = match link_state(row.as_ref()) {
+            None => serde_json::json!({ "state": null, "tap": tap }),
+            Some(state) => serde_json::json!({
+                "state": match state {
+                    LinkState::Confirmed => "confirmed",
+                    LinkState::RoleFromRelease => "role_from_release",
+                    LinkState::Claim => "claim",
+                    LinkState::Name => "name",
+                },
+                "label": state.label(),
+                "help_text": state.help_text(),
+                "marker": match state.marker() {
+                    LinkMarker::Filled => "filled",
+                    LinkMarker::Hollow => "hollow",
+                    LinkMarker::HollowWithClaim => "hollow_with_claim",
+                    LinkMarker::None => "none",
+                },
+                "row_text": state.row_text(case["role_word"].as_str().expect("role_word")),
+                "on_entity_page": state.on_entity_page(),
+                "tap": tap,
+            }),
+        };
+        assert_eq!(&actual, &case["expected"], "{owner}: {}", case["name"]);
+    }
+}
+
+#[test]
+fn entity_page_works_give_the_listed_works_and_the_claims_of_each_case() {
+    use musicindex_publisher::link_state::entity_page_works;
+    let file = case_file();
+    for case in section(&file, "entity_page_works") {
+        let owner = owner(case);
+        let rows: Vec<_> = case["rows"]
+            .as_array()
+            .expect("rows is a list")
+            .iter()
+            .map(release_row)
+            .collect();
+        let works = entity_page_works(&rows);
+        let actual = serde_json::json!({ "listed": works.listed, "claims": works.claims });
+        assert_eq!(&actual, &case["expected"], "{owner}: {}", case["name"]);
     }
 }

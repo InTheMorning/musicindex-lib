@@ -2385,5 +2385,411 @@
       "medium": "video",
       "expected": "Episode"
     }
+  ],
+  "link_states": [
+    {
+      "name": "two sides and the same role are confirmed",
+      "owner": "musicindex ADR 0143 R-LINKSTATE-1 and R-LINKSTATE-2",
+      "source": "musicindex commit 1c10054, orchestrator 2026-12-12",
+      "link": {
+        "feed_guid": "a",
+        "remote_feed_title": "Kiza G",
+        "remote_release_artist": null,
+        "remote_release_artist_source": null,
+        "two_way_validated": true,
+        "role_agreement": "both",
+        "publisher_rel": "artist",
+        "music_rel": "artist"
+      },
+      "link_name": "Kiza G",
+      "role_word": "Artist",
+      "expected": {
+        "state": "confirmed",
+        "label": "Confirmed",
+        "help_text": "The two feeds name each other and give this role.",
+        "marker": "filled",
+        "row_text": "Artist",
+        "on_entity_page": true,
+        "tap": {
+          "entity_page": "a"
+        }
+      }
+    },
+    {
+      "name": "two sides and no stated role give the role from the release",
+      "owner": "musicindex ADR 0143 R-LINKSTATE-1 and R-LINKSTATE-2",
+      "source": "musicindex commit 1c10054, orchestrator 2026-12-12",
+      "link": {
+        "feed_guid": "a",
+        "remote_feed_title": "Kiza G",
+        "remote_release_artist": null,
+        "remote_release_artist_source": null,
+        "two_way_validated": true,
+        "role_agreement": "none",
+        "publisher_rel": null,
+        "music_rel": null
+      },
+      "link_name": "Kiza G",
+      "role_word": "Artist",
+      "expected": {
+        "state": "role_from_release",
+        "label": "Role from the release",
+        "help_text": "The two feeds name each other. The role comes from the release.",
+        "marker": "hollow",
+        "row_text": "Artist · role from the release",
+        "on_entity_page": true,
+        "tap": {
+          "entity_page": "a"
+        }
+      }
+    },
+    {
+      "name": "two sides and a role of one side give the role from the release",
+      "owner": "musicindex ADR 0143 R-LINKSTATE-1 and R-LINKSTATE-2",
+      "source": "musicindex commit 1c10054, orchestrator 2026-12-12",
+      "link": {
+        "feed_guid": "a",
+        "remote_feed_title": "Kiza G",
+        "remote_release_artist": null,
+        "remote_release_artist_source": null,
+        "two_way_validated": true,
+        "role_agreement": "one_side",
+        "publisher_rel": null,
+        "music_rel": "artist"
+      },
+      "link_name": "Kiza G",
+      "role_word": "Artist",
+      "expected": {
+        "state": "role_from_release",
+        "label": "Role from the release",
+        "help_text": "The two feeds name each other. The role comes from the release.",
+        "marker": "hollow",
+        "row_text": "Artist · role from the release",
+        "on_entity_page": true,
+        "tap": {
+          "entity_page": "a"
+        }
+      }
+    },
+    {
+      "name": "two sides with no agreement field compare the rel values",
+      "owner": "musicindex ADR 0143 R-LINKSTATE-1 and R-LINKSTATE-2",
+      "source": "musicindex commit 1c10054, orchestrator 2026-12-12",
+      "link": {
+        "feed_guid": "a",
+        "remote_feed_title": "Kiza G",
+        "remote_release_artist": null,
+        "remote_release_artist_source": null,
+        "two_way_validated": true,
+        "role_agreement": null,
+        "publisher_rel": "artist",
+        "music_rel": "artist"
+      },
+      "link_name": "Kiza G",
+      "role_word": "Artist",
+      "expected": {
+        "state": "confirmed",
+        "label": "Confirmed",
+        "help_text": "The two feeds name each other and give this role.",
+        "marker": "filled",
+        "row_text": "Artist",
+        "on_entity_page": true,
+        "tap": {
+          "entity_page": "a"
+        }
+      }
+    },
+    {
+      "name": "one side is a claim",
+      "owner": "musicindex ADR 0143 R-LINKSTATE-1 and R-LINKSTATE-2",
+      "source": "musicindex commit 1c10054, orchestrator 2026-12-12",
+      "link": {
+        "feed_guid": "a",
+        "remote_feed_title": "Kiza G",
+        "remote_release_artist": null,
+        "remote_release_artist_source": null,
+        "two_way_validated": false,
+        "role_agreement": "one_side",
+        "publisher_rel": null,
+        "music_rel": "artist"
+      },
+      "link_name": "Kiza G",
+      "role_word": "Artist",
+      "expected": {
+        "state": "claim",
+        "label": "Claim",
+        "help_text": "Only one feed names the other. The link waits for the other feed.",
+        "marker": "hollow_with_claim",
+        "row_text": "Artist · claim",
+        "on_entity_page": false,
+        "tap": {
+          "entity_page": "a"
+        }
+      }
+    },
+    {
+      "name": "one side with the same role is a claim",
+      "owner": "musicindex ADR 0143 R-LINKSTATE-1 and R-LINKSTATE-2",
+      "source": "musicindex commit 1c10054, orchestrator 2026-12-12",
+      "link": {
+        "feed_guid": "a",
+        "remote_feed_title": "Kiza G",
+        "remote_release_artist": null,
+        "remote_release_artist_source": null,
+        "two_way_validated": false,
+        "role_agreement": "both",
+        "publisher_rel": "artist",
+        "music_rel": "artist"
+      },
+      "link_name": "Kiza G",
+      "role_word": "Artist",
+      "expected": {
+        "state": "claim",
+        "label": "Claim",
+        "help_text": "Only one feed names the other. The link waits for the other feed.",
+        "marker": "hollow_with_claim",
+        "row_text": "Artist · claim",
+        "on_entity_page": false,
+        "tap": {
+          "entity_page": "a"
+        }
+      }
+    },
+    {
+      "name": "no feed is a name, and a tap starts a search",
+      "owner": "musicindex ADR 0143 R-LINKSTATE-1 and R-LINKSTATE-2 item 4",
+      "source": "musicindex commit 1c10054, orchestrator 2026-12-12",
+      "link": null,
+      "link_name": "Kiza G",
+      "role_word": "Artist",
+      "expected": {
+        "state": "name",
+        "label": "Name",
+        "help_text": "Only a name. No feed is linked.",
+        "marker": "none",
+        "row_text": "Artist · name",
+        "on_entity_page": false,
+        "tap": {
+          "search": "Kiza G"
+        }
+      }
+    },
+    {
+      "name": "an empty role word gives the state only",
+      "owner": "musicindex ADR 0143 R-LINKSTATE-1 and R-LINKSTATE-2",
+      "source": "musicindex commit 1c10054, orchestrator 2026-12-12",
+      "link": {
+        "feed_guid": "a",
+        "remote_feed_title": "Kiza G",
+        "remote_release_artist": null,
+        "remote_release_artist_source": null,
+        "two_way_validated": false,
+        "role_agreement": "both",
+        "publisher_rel": "artist",
+        "music_rel": "artist"
+      },
+      "link_name": "Kiza G",
+      "role_word": "",
+      "expected": {
+        "state": "claim",
+        "label": "Claim",
+        "help_text": "Only one feed names the other. The link waits for the other feed.",
+        "marker": "hollow_with_claim",
+        "row_text": "claim",
+        "on_entity_page": false,
+        "tap": {
+          "entity_page": "a"
+        }
+      }
+    },
+    {
+      "name": "two sides with different roles give no state",
+      "owner": "musicindex ADR 0143 R-LINKSTATE-1 and R-LINKSTATE-2",
+      "source": "musicindex commit 1c10054, orchestrator 2026-12-12",
+      "link": {
+        "feed_guid": "a",
+        "remote_feed_title": "Kiza G",
+        "remote_release_artist": null,
+        "remote_release_artist_source": null,
+        "two_way_validated": true,
+        "role_agreement": "conflict",
+        "publisher_rel": "label",
+        "music_rel": "artist"
+      },
+      "link_name": "Kiza G",
+      "role_word": "Artist",
+      "expected": {
+        "state": null,
+        "tap": {
+          "entity_page": "a"
+        }
+      }
+    }
+  ],
+  "entity_page_works": [
+    {
+      "name": "confirmed and role from the release are listed, and a claim is separate",
+      "owner": "musicindex ADR 0143 R-LINKSTATE-1 item 2",
+      "source": "musicindex commit 1c10054, orchestrator 2026-12-12",
+      "rows": [
+        {
+          "feed_guid": "r1",
+          "remote_feed_title": "Kiza G",
+          "remote_release_artist": null,
+          "remote_release_artist_source": null,
+          "two_way_validated": true,
+          "role_agreement": "both",
+          "publisher_rel": "artist",
+          "music_rel": "artist"
+        },
+        {
+          "feed_guid": "r2",
+          "remote_feed_title": "Kiza G",
+          "remote_release_artist": null,
+          "remote_release_artist_source": null,
+          "two_way_validated": true,
+          "role_agreement": "none",
+          "publisher_rel": null,
+          "music_rel": null
+        },
+        {
+          "feed_guid": "r3",
+          "remote_feed_title": "Kiza G",
+          "remote_release_artist": null,
+          "remote_release_artist_source": null,
+          "two_way_validated": false,
+          "role_agreement": "both",
+          "publisher_rel": "artist",
+          "music_rel": "artist"
+        }
+      ],
+      "expected": {
+        "listed": [
+          "r1",
+          "r2"
+        ],
+        "claims": [
+          "r3"
+        ]
+      }
+    },
+    {
+      "name": "a link with different roles is in no list",
+      "owner": "musicindex ADR 0143 R-LINKSTATE-1 item 2 and musicindex ADR 0132 item 84",
+      "source": "musicindex commit 1c10054, orchestrator 2026-12-12",
+      "rows": [
+        {
+          "feed_guid": "r1",
+          "remote_feed_title": "Kiza G",
+          "remote_release_artist": null,
+          "remote_release_artist_source": null,
+          "two_way_validated": true,
+          "role_agreement": "conflict",
+          "publisher_rel": "label",
+          "music_rel": "artist"
+        },
+        {
+          "feed_guid": "r2",
+          "remote_feed_title": "Kiza G",
+          "remote_release_artist": null,
+          "remote_release_artist_source": null,
+          "two_way_validated": true,
+          "role_agreement": "both",
+          "publisher_rel": "artist",
+          "music_rel": "artist"
+        }
+      ],
+      "expected": {
+        "listed": [
+          "r2"
+        ],
+        "claims": []
+      }
+    },
+    {
+      "name": "a work is in a list one time, and a listed work is not a claim",
+      "owner": "musicindex ADR 0143 R-LINKSTATE-1 item 2",
+      "source": "musicindex commit 1c10054, orchestrator 2026-12-12",
+      "rows": [
+        {
+          "feed_guid": "r1",
+          "remote_feed_title": "Kiza G",
+          "remote_release_artist": null,
+          "remote_release_artist_source": null,
+          "two_way_validated": true,
+          "role_agreement": "both",
+          "publisher_rel": "artist",
+          "music_rel": "artist"
+        },
+        {
+          "feed_guid": "r1",
+          "remote_feed_title": "Kiza G",
+          "remote_release_artist": null,
+          "remote_release_artist_source": null,
+          "two_way_validated": true,
+          "role_agreement": "both",
+          "publisher_rel": "artist",
+          "music_rel": "artist"
+        },
+        {
+          "feed_guid": "r1",
+          "remote_feed_title": "Kiza G",
+          "remote_release_artist": null,
+          "remote_release_artist_source": null,
+          "two_way_validated": false,
+          "role_agreement": "both",
+          "publisher_rel": "artist",
+          "music_rel": "artist"
+        },
+        {
+          "feed_guid": "r2",
+          "remote_feed_title": "Kiza G",
+          "remote_release_artist": null,
+          "remote_release_artist_source": null,
+          "two_way_validated": false,
+          "role_agreement": "both",
+          "publisher_rel": "artist",
+          "music_rel": "artist"
+        },
+        {
+          "feed_guid": "r2",
+          "remote_feed_title": "Kiza G",
+          "remote_release_artist": null,
+          "remote_release_artist_source": null,
+          "two_way_validated": false,
+          "role_agreement": "both",
+          "publisher_rel": "artist",
+          "music_rel": "artist"
+        },
+        {
+          "feed_guid": "",
+          "remote_feed_title": "Kiza G",
+          "remote_release_artist": null,
+          "remote_release_artist_source": null,
+          "two_way_validated": false,
+          "role_agreement": "both",
+          "publisher_rel": "artist",
+          "music_rel": "artist"
+        }
+      ],
+      "expected": {
+        "listed": [
+          "r1"
+        ],
+        "claims": [
+          "r2"
+        ]
+      }
+    },
+    {
+      "name": "no rows give no works",
+      "owner": "musicindex ADR 0143 R-LINKSTATE-1 item 2",
+      "source": "musicindex commit 1c10054, orchestrator 2026-12-12",
+      "rows": [],
+      "expected": {
+        "listed": [],
+        "claims": []
+      }
+    }
   ]
 }
