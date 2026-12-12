@@ -174,8 +174,7 @@ The orchestrator session answered on commit `6fb3067`.
 - `work_type_word` in `publisher/src/row_text.rs` now gives the word, the dot and the ring. `PageWork` has the new
   fields `dot` and `hollow`. The dot has the color of the first role of the row text. Each state but `Confirmed`
   has a ring. A claim has the feed ring, as a claim search row.
-- Lib choice: a work with no known role takes the page role for the word and for the dot. For example, "Artist ·
-  role from the release" has the artist ring. The orchestrator asked for the feed dot when there is no role. But
-  the word of such a work names the page role, and a search row gives the feed dot only with the word "Feed". The
-  choice is open for the orchestrator.
+- Orchestrator choice, 2026-12-12: a work with no known role takes the page role for the word and for the dot.
+  Thus the word and the dot agree. For example, a work with no known role on an artist page has the word "Artist"
+  and the artist dot.
 
