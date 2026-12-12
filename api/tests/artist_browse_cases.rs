@@ -77,7 +77,7 @@ fn row(row: &ArtistBrowseRow) -> Value {
     };
     json!({
         "id": row.id, "name": row.name, "image_url": row.image_url, "dot": row.dot.token(),
-        "hollow": row.hollow, "subtitle": row.subtitle, "heading": row.heading, "target": target,
+        "hollow": row.hollow, "link_state": state_key(row.link_state), "subtitle": row.subtitle, "heading": row.heading, "target": target,
     })
 }
 
@@ -137,5 +137,15 @@ fn cases() {
                 );
             }
         }
+    }
+}
+
+fn state_key(state: musicindex_publisher::link_state::LinkState) -> &'static str {
+    use musicindex_publisher::link_state::LinkState;
+    match state {
+        LinkState::Confirmed => "confirmed",
+        LinkState::RoleFromRelease => "role_from_release",
+        LinkState::Claim => "claim",
+        LinkState::Name => "name",
     }
 }

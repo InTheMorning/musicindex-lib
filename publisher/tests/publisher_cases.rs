@@ -304,6 +304,7 @@ fn search_row_type_words_give_the_word_and_the_dot_of_each_case() {
             "word": found.word,
             "dot": found.dot.token(),
             "hollow": found.hollow,
+            "state": found.state.map(state_text),
         });
         assert_eq!(&actual, &case["expected"], "{owner}: {}", case["name"]);
     }
@@ -362,7 +363,7 @@ fn release_row(row: &Value) -> musicindex_publisher::release_artist::ReleasePubl
 
 #[test]
 fn link_states_give_the_state_the_words_and_the_tap_of_each_case() {
-    use musicindex_publisher::link_state::{LinkMarker, LinkState, LinkTap, link_state, link_tap};
+    use musicindex_publisher::link_state::{LinkMarker, LinkTap, link_state, link_tap};
     let file = case_file();
     for case in section(&file, "link_states") {
         let owner = owner(case);
@@ -375,12 +376,7 @@ fn link_states_give_the_state_the_words_and_the_tap_of_each_case() {
         let actual = match link_state(row.as_ref()) {
             None => serde_json::json!({ "state": null, "tap": tap }),
             Some(state) => serde_json::json!({
-                "state": match state {
-                    LinkState::Confirmed => "confirmed",
-                    LinkState::RoleFromRelease => "role_from_release",
-                    LinkState::Claim => "claim",
-                    LinkState::Name => "name",
-                },
+                "state": state_text(state),
                 "label": state.label(),
                 "help_text": state.help_text(),
                 "marker": match state.marker() {
@@ -413,5 +409,15 @@ fn entity_page_works_give_the_listed_works_and_the_claims_of_each_case() {
         let works = entity_page_works(&rows);
         let actual = serde_json::json!({ "listed": works.listed, "claims": works.claims });
         assert_eq!(&actual, &case["expected"], "{owner}: {}", case["name"]);
+    }
+}
+
+fn state_text(state: musicindex_publisher::link_state::LinkState) -> &'static str {
+    use musicindex_publisher::link_state::LinkState;
+    match state {
+        LinkState::Confirmed => "confirmed",
+        LinkState::RoleFromRelease => "role_from_release",
+        LinkState::Claim => "claim",
+        LinkState::Name => "name",
     }
 }

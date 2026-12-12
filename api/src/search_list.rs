@@ -13,6 +13,7 @@ use std::cmp::Ordering;
 use std::collections::HashSet;
 
 use musicindex_publisher::kind::{PublisherRow, publisher_scope_roles};
+use musicindex_publisher::link_state::LinkState;
 use musicindex_publisher::roles::KnownRole;
 use musicindex_publisher::row_text::{
     RowDot, SearchEntity, SearchRow, release_credit_line, search_row_type_word, track_credit_line,
@@ -228,6 +229,10 @@ pub struct SearchListRow {
     pub dot: RowDot,
     /// `true` when the dot is a ring.
     pub hollow: bool,
+    /// The link state of a publisher row (musicindex ADR 0143). `None` on each
+    /// other row. With a state, `type_word` is the row text of R-LINKSTATE-2
+    /// item 2.
+    pub link_state: Option<LinkState>,
     /// The credit line, else the release artist.
     pub subtitle: Option<String>,
     /// `true` when the subtitle is the fallback "Unknown artist" (R-CLIENT-3
@@ -848,6 +853,7 @@ fn list_row(item: &SearchResponseItem, options: SearchListOptions) -> Option<Sea
         type_word: word.word,
         dot: word.dot,
         hollow: word.hollow,
+        link_state: word.state,
         subtitle: credit.as_ref().map(|line| line.text.clone()),
         subtitle_is_fallback: credit.as_ref().is_some_and(|line| line.fallback),
         image_url: item

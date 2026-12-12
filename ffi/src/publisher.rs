@@ -747,6 +747,11 @@ pub struct SearchRowTypeWord {
     pub dot: RowDotColor,
     /// `true` when nothing confirms the role, so the dot is a ring.
     pub hollow: bool,
+    /// The link state of a publisher row (musicindex ADR 0143). `None` on a
+    /// release, a playlist and a track row, and on a publisher row with no link
+    /// facts. With a state, `word` is the row text of R-LINKSTATE-2 item 2.
+    #[uniffi(default = None)]
+    pub state: Option<LinkState>,
 }
 
 /// Gives the type word and the dot of a search row. The word comes from the
@@ -774,6 +779,7 @@ pub fn search_row_type_word(row: SearchRowFacts, playlist_links: bool) -> Search
         word: found.word,
         dot: found.dot.into(),
         hollow: found.hollow,
+        state: found.state.map(Into::into),
     }
 }
 

@@ -18,6 +18,7 @@
 use musicindex_search::kind::ReleaseKind;
 
 use crate::kind::{ArtistGroup, PublisherRow, publisher_kind};
+use crate::link_state::LinkState;
 use crate::roles::{FEED_WORD, KnownRole, role_label};
 
 /// The credit line of a row with no artist (musicindex ADR 0122 R-CLIENT-3).
@@ -209,6 +210,11 @@ pub struct TypeWord {
     /// `true` when nothing confirms the role, so the dot is a ring (R-CLIENT-4
     /// item 4).
     pub hollow: bool,
+    /// The link state of a row that names a person or a page (musicindex ADR
+    /// 0143 R-LINKSTATE-1). `None` on a release, a playlist and a track row, and
+    /// on a publisher row with no link facts. With a state, `word` is the row
+    /// text of R-LINKSTATE-2 item 2.
+    pub state: Option<LinkState>,
 }
 
 impl TypeWord {
@@ -217,6 +223,7 @@ impl TypeWord {
             word: word.map(str::to_owned),
             dot,
             hollow: false,
+            state: None,
         }
     }
 
@@ -225,6 +232,18 @@ impl TypeWord {
             word: Some(word.to_owned()),
             dot,
             hollow: true,
+            state: None,
+        }
+    }
+
+    /// A row with a link state. The word is the row text of the role word and
+    /// the state. The dot is filled only for `Confirmed` (R-LINKSTATE-3).
+    fn linked(role_word: &str, dot: RowDot, state: LinkState) -> Self {
+        Self {
+            word: Some(state.row_text(role_word)),
+            dot,
+            hollow: state != LinkState::Confirmed,
+            state: Some(state),
         }
     }
 }
@@ -294,32 +313,44 @@ pub fn release_type_word(
 /// R-WORD-7). An inferred artist keeps the word "Artist" with a ring (R-WORD-3
 /// item 3). Each feed with no role has the word "Feed" with a ring (R-WORD-3 item
 /// 5).
+///
+/// The state is [`LinkState::of_publisher`] (musicindex ADR 0143). A row with no
+/// link facts has the word "Feed" with a ring and no state.
 fn publisher_type_word(facts: &PublisherRow, playlist_links: bool) -> TypeWord {
     let Some(kind) = publisher_kind(facts, playlist_links) else {
         return TypeWord::hollow(FEED_WORD, RowDot::Feed);
     };
+    let state = LinkState::of_publisher(&kind);
     if kind.inferred {
-        return TypeWord::hollow(
+        return TypeWord::linked(
             KnownRole::Artist.screen_word(),
             RowDot::Role(KnownRole::Artist),
+            state,
         );
     }
     match role_label(&kind.roles).role {
-        Some(role) => TypeWord::filled(Some(role.screen_word()), RowDot::Role(role)),
-        None => TypeWord::hollow(FEED_WORD, RowDot::Feed),
+        Some(role) => TypeWord::linked(role.screen_word(), RowDot::Role(role), state),
+        None => TypeWord::linked(FEED_WORD, RowDot::Feed, state),
     }
 }
 
 /// Gives the type word and the dot of a row of the Artists browse tab
 /// (musicindex ADR 0138 R-ARTIST-3 item 3). Each dot has the artist color. Only a
-/// stated artist has a filled dot.
+/// stated artist has a filled dot. The state is [`LinkState::of_artist_group`]
+/// (musicindex ADR 0143). A name keeps the word "Artist name", because the row
+/// text of a name is open for the operator (publisher task 005, choice 4).
 #[must_use]
 pub fn artist_row_type_word(group: ArtistGroup) -> TypeWord {
     let dot = RowDot::Role(KnownRole::Artist);
+    let state = LinkState::of_artist_group(group);
     match group {
-        ArtistGroup::Stated => TypeWord::filled(Some(KnownRole::Artist.screen_word()), dot),
-        ArtistGroup::Inferred => TypeWord::hollow(KnownRole::Artist.screen_word(), dot),
-        ArtistGroup::Names => TypeWord::hollow(ARTIST_NAME_WORD, dot),
+        ArtistGroup::Stated | ArtistGroup::Inferred => {
+            TypeWord::linked(KnownRole::Artist.screen_word(), dot, state)
+        }
+        ArtistGroup::Names => TypeWord {
+            state: Some(state),
+            ..TypeWord::hollow(ARTIST_NAME_WORD, dot)
+        },
     }
 }
 

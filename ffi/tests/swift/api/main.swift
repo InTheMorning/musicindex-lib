@@ -90,7 +90,8 @@ func row(_ row: SearchListRow) -> Object {
             "feed_title": nullable(row.feedTitle), "title": row.title, "type_word": nullable(row.typeWord),
             "dot": "\(row.dot)", "hollow": row.hollow, "subtitle": nullable(row.subtitle),
             "subtitle_is_fallback": row.subtitleIsFallback, "image_url": nullable(row.imageUrl),
-            "pub_date": nullable(row.pubDate), "duration_secs": nullable(row.durationSecs), "target": target]
+            "pub_date": nullable(row.pubDate), "duration_secs": nullable(row.durationSecs), "target": target,
+            "link_state": row.linkState.map(linkStateText) ?? null]
 }
 func actualView(_ view: SearchListView) -> Object {
     var result: Object = [:]
@@ -294,6 +295,7 @@ func browseView(_ view: ArtistBrowseView) -> Object {
      "rows": view.rows.map { row in [
         "id": row.id, "name": row.name, "image_url": nullable(row.imageUrl), "dot": "\(row.dot)", "hollow": row.hollow,
         "subtitle": row.subtitle, "heading": nullable(row.heading), "target": browseTarget(row.target),
+        "link_state": linkStateText(row.linkState),
      ] as Object }, "state": state(view.state), "has_more": view.hasMore, "can_load_more": view.canLoadMore,
      "earlier_state": state(view.earlierState), "has_earlier": view.hasEarlier, "can_load_earlier": view.canLoadEarlier,
      "groups": view.groups.map { ["id": $0.id, "letter": $0.letter, "first_row": Int64($0.firstRow), "rows": Int64($0.rows)] as Object },
@@ -645,7 +647,7 @@ func feedTarget(_ value: SearchListRowTarget) -> Object {
 func feedView(_ view: FeedPageView) -> Object {
     let header: Any = view.header.map { h -> Object in [
         "kind":pageKindText(h.kind), "title":h.title, "type_word":nullable(h.typeWord), "image_url":nullable(h.imageUrl),
-        "subtitle":h.subtitle.map { s -> Object in ["text":s.text, "is_fallback":s.isFallback, "link":s.link.map(feedTarget) ?? null] } ?? null,
+        "subtitle":h.subtitle.map { s -> Object in ["text":s.text, "is_fallback":s.isFallback, "link":s.link.map(feedTarget) ?? null, "state":s.state.map(linkStateText) ?? null] } ?? null,
         "funding_links":h.fundingLinks.map { ["url":$0.url, "label":nullable($0.label), "shown_text":$0.shownText] as Object },
         "actions":actionsJSON(h.actions), "metadata_line":nullable(h.metadataLine.map(lineJSON)), "description":nullable(h.description),
     ] } ?? null

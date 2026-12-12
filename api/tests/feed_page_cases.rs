@@ -6,7 +6,6 @@ use musicindex_api::{
     PageActions, PageKind, PageMenuItem, PagePlay, PageRightIcon, PageWork, RowTarget,
     library_track, page_actions,
 };
-use musicindex_publisher::link_state::LinkState;
 use serde_json::{Value, json};
 fn kind(text: &str) -> PageKind {
     match text {
@@ -110,18 +109,13 @@ fn target(value: &RowTarget) -> Value {
 }
 fn work(value: &PageWork) -> Value {
     json!({"feed_guid":value.feed_guid,"title":value.title,"title_is_fallback":value.title_is_fallback,
-        "image_url":value.image_url,"newest_item_at":value.newest_item_at,"state":match value.state {
-            LinkState::Confirmed => "confirmed",
-            LinkState::RoleFromRelease => "role_from_release",
-            LinkState::Claim => "claim",
-            LinkState::Name => "name",
-        },"target":target(&value.target)})
+        "image_url":value.image_url,"newest_item_at":value.newest_item_at,"state":state_key(value.state),"target":target(&value.target)})
 }
 fn view(value: &FeedPageView) -> Value {
     let header = value.header.as_ref().map(|header| json!({
         "kind": kind_text(header.kind), "title":header.title,"type_word":header.type_word,
         "image_url":header.image_url,"subtitle":header.subtitle.as_ref().map(|subtitle| json!({
-            "text":subtitle.text,"is_fallback":subtitle.is_fallback,"link":subtitle.link.as_ref().map(target)
+            "text":subtitle.text,"is_fallback":subtitle.is_fallback,"state":subtitle.state.map(state_key),"link":subtitle.link.as_ref().map(target)
         })), "funding_links":header.funding_links.iter().map(|link| json!({"url":link.url,"label":link.label,"shown_text":link.shown_text})).collect::<Vec<_>>(),
         "actions":actions(&header.actions), "metadata_line":header.metadata_line.as_ref().map(line_json),"description":header.description
     }));
@@ -621,5 +615,15 @@ fn line_from(value: &Value) -> musicindex_api::PageMetadataLine {
                 other => panic!("unknown part {other}"),
             },
         }),
+    }
+}
+
+fn state_key(state: musicindex_publisher::link_state::LinkState) -> &'static str {
+    use musicindex_publisher::link_state::LinkState;
+    match state {
+        LinkState::Confirmed => "confirmed",
+        LinkState::RoleFromRelease => "role_from_release",
+        LinkState::Claim => "claim",
+        LinkState::Name => "name",
     }
 }

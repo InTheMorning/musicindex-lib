@@ -921,6 +921,17 @@ pub struct LibraryArtistRow {
     pub artwork_url: Option<String>,
     /// The artist kind.
     pub kind: LibraryArtistKind,
+    /// The type word: the row text of musicindex ADR 0143 R-LINKSTATE-2 item 2,
+    /// as on an artist browse row. `None` on a publisher with no artist facts
+    /// and on a row with no artist.
+    #[uniffi(default = None)]
+    pub type_word: Option<String>,
+    /// `true` when the dot is a ring.
+    #[uniffi(default = false)]
+    pub hollow: bool,
+    /// The link state of the kind (musicindex ADR 0143 R-LINKSTATE-1).
+    #[uniffi(default = None)]
+    pub link_state: Option<crate::publisher::LinkState>,
     /// The route values, or no route for an unknown artist.
     pub route: Option<LibraryArtistRoute>,
     /// The newest date of the items of the artist.
@@ -939,6 +950,9 @@ impl From<core::LibraryArtistRow> for LibraryArtistRow {
             title: value.title,
             artwork_url: value.artwork_url,
             kind: value.kind.into(),
+            type_word: value.type_word,
+            hollow: value.hollow,
+            link_state: value.link_state.map(Into::into),
             route: value.route.map(Into::into),
             sort_date: value.sort_date,
             feed_guids: value.feed_guids,

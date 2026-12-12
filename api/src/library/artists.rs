@@ -2,8 +2,11 @@
 
 use super::stored::same_key;
 use super::{FollowKind, LibraryArtistInputs, LibraryView, ListSort};
+use musicindex_publisher::kind::ArtistGroup;
+use musicindex_publisher::link_state::LinkState;
 use musicindex_publisher::release_artist::{ReleaseArtist, ReleasePublisherRow, release_artist};
-use serde::Serialize;
+use musicindex_publisher::row_text::artist_row_type_word;
+use serde::{Serialize, Serializer};
 
 /// The kind of a Library artist row
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -40,6 +43,15 @@ pub struct LibraryArtistRow {
     pub artwork_url: Option<String>,
     /// The artist kind.
     pub kind: LibraryArtistKind,
+    /// The type word of the kind: the row text of musicindex ADR 0143
+    /// R-LINKSTATE-2 item 2, as on an artist browse row. `None` on a publisher
+    /// with no artist facts and on a row with no artist.
+    pub type_word: Option<String>,
+    /// `true` when the dot is a ring.
+    pub hollow: bool,
+    /// The link state of the kind (musicindex ADR 0143 R-LINKSTATE-1).
+    #[serde(serialize_with = "state_key")]
+    pub link_state: Option<LinkState>,
     /// The route values, or no route for an unknown artist.
     pub route: Option<LibraryArtistRoute>,
     /// The newest date of the items of the artist.
@@ -77,23 +89,60 @@ impl LibraryArtistInputs {
         )
     }
 }
+impl LibraryArtistRow {
+    /// Sets the kind, and the type word, the dot and the link state of the kind.
+    /// The values are those of an artist browse row of the same group
+    /// (`artist_row_type_word`).
+    fn set_kind(&mut self, kind: LibraryArtistKind) {
+        let group = match kind {
+            LibraryArtistKind::Stated => Some(ArtistGroup::Stated),
+            LibraryArtistKind::Inferred => Some(ArtistGroup::Inferred),
+            LibraryArtistKind::Names => Some(ArtistGroup::Names),
+            LibraryArtistKind::Other | LibraryArtistKind::NoArtist => None,
+        };
+        let word = group.map(artist_row_type_word);
+        self.kind = kind;
+        self.hollow = word.as_ref().is_some_and(|word| word.hollow);
+        self.link_state = word.as_ref().and_then(|word| word.state);
+        self.type_word = word.and_then(|word| word.word);
+    }
+}
+// The case files write a state as its snake case key.
+#[expect(
+    clippy::trivially_copy_pass_by_ref,
+    clippy::ref_option,
+    reason = "serde gives the field by reference"
+)]
+fn state_key<S: Serializer>(state: &Option<LinkState>, serializer: S) -> Result<S::Ok, S::Error> {
+    serializer.serialize_some(&state.map(|state| match state {
+        LinkState::Confirmed => "confirmed",
+        LinkState::RoleFromRelease => "role_from_release",
+        LinkState::Claim => "claim",
+        LinkState::Name => "name",
+    }))
+}
 fn row(
     id: String,
     title: String,
     kind: LibraryArtistKind,
     route: Option<LibraryArtistRoute>,
 ) -> LibraryArtistRow {
-    LibraryArtistRow {
+    let mut row = LibraryArtistRow {
         id,
         title,
         kind,
+        type_word: None,
+        hollow: false,
+        link_state: None,
         route,
         artwork_url: None,
         sort_date: None,
         feed_guids: vec![],
         release_ids: vec![],
         single_track_ids: vec![],
-    }
+    };
+    row.set_kind(kind);
+    row
 }
 fn add(
     rows: &mut Vec<LibraryArtistRow>,
@@ -166,7 +215,7 @@ fn publisher_row(
             confirmed_release_artists: fact.confirmed_release_artists.clone(),
             first_named_count: fact.first_named_count,
         };
-        row.kind = match artist_group(
+        let kind = match artist_group(
             ArtistRowKind::Publisher,
             &facts,
             data.is_some_and(|d| d.playlist_links),
@@ -176,6 +225,7 @@ fn publisher_row(
             Some(ArtistGroup::Names) => LibraryArtistKind::Names,
             None => LibraryArtistKind::Other,
         };
+        row.set_kind(kind);
         row.artwork_url.clone_from(&fact.image_url);
     }
     row

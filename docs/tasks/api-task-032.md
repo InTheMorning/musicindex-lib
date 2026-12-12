@@ -29,6 +29,15 @@ Change:
 - `ffi/tests/swift/api/main.swift`, `ffi/tests/kotlin/api/ApiCases.kt`
 - `AGENTS.md` (one paragraph)
 
+The second part of the task (2026-12-12) changes these files:
+
+- `publisher/src/link_state.rs`, `publisher/src/row_text.rs`
+- `publisher/cases/publisher-cases.json`, `publisher/tests/publisher_cases.rs`
+- `api/src/search_list.rs`, `api/src/artist_browse.rs`, `api/src/library/artists.rs`
+- `api/cases/search-list-cases.json`, `api/cases/artist-browse-cases.json`, `api/cases/library-list-cases.json`,
+  `api/cases/library-public-cases.json` and their tests
+- `ffi/src/publisher.rs`, the publisher and library runners in `ffi/tests/swift` and `ffi/tests/kotlin`
+
 ## Base components
 
 | Component | Status | Location | Reason |
@@ -40,6 +49,10 @@ Change:
 | Row target | reuse | api/src/search_list.rs | `RowTarget::Release` and `RowTarget::Playlist` give the page that a tap opens. |
 | Header actions and metadata line | reuse | api/src/page_header.rs | `page_actions` and `artist_metadata_line` give the ADR 0142 header values. |
 | Binding records | extend | ffi/src/api.rs | `FeedPageKind` and `FeedPageView` get the new cases and the field `works`. |
+| Type word of a row | extend | publisher/src/row_text.rs | `TypeWord` gets `state`. The facts that set `hollow` also set the state. |
+| Publisher kind | reuse | publisher/src/kind.rs | `publisher_kind` gives the kind and the roles of a publisher row. |
+| State of a kind or a group | extend | publisher/src/link_state.rs | `LinkState::of_publisher` and `LinkState::of_artist_group` map the facts to a state. |
+| Credit row | reuse | publisher/src/link_state.rs | `ReleasePublisherRow::link_state` gives the state of the release credit. |
 
 ## Design
 
@@ -53,6 +66,18 @@ Change:
   `artist_metadata_line` with the count of listed works. Play is available when one listed work or more exists.
 - The header of a curator page has the type word "Curator", no metadata line and no description.
 
+## Link States Of The Rows
+
+The second part of the task (2026-12-12) gives the link state of ADR 0143 to each row that names a person or a page.
+
+- A search, list or Library publisher row: an unverified feed is a claim. A feed with two-way links and no agreed
+  role is a role from the release. A feed with a role is confirmed. The type word is the row text of
+  R-LINKSTATE-2 item 2.
+- An artist browse row and a Library artist row: a stated artist is confirmed, an inferred artist is a role from the
+  release, and an artist name has the state "name". The artist browse subtitle starts with the row text.
+- `PageSubtitle.state`: the crate selects the row of `release.publishers` that has the feed GUID of the credit. The
+  credit gets the state of that row. A credit with no feed GUID has the state "name".
+
 ## Cases
 
 `api/cases/feed-page-cases.json` gets two cases:
@@ -60,6 +85,13 @@ Change:
 - `artist-publisher-works`: two feed pages with a cursor. They have a duplicate GUID, a row with no title, a row of
   each state, a conflict row, a playlist row and a music row with the other direction.
 - `curator-works`: a curator feed with a duplicate playlist GUID and a music row.
+
+The second part of the task gets these cases:
+
+- `feed-page-cases.json`: `release-credit-confirmed`, `release-credit-role-from-release`, `release-credit-claim`,
+  `release-credit-conflict` and `release-credit-no-row`.
+- `publisher-cases.json`, `search_row_type_words`: a state on each case, and a feed with conflict links only.
+- `search-list-cases.json`, `artist-browse-cases.json` and the Library list cases: the state of each row.
 
 ## Acceptance Criteria
 
@@ -69,6 +101,9 @@ Mechanical:
 2. The Swift and the Kotlin runners pass the same case file.
 3. In the case `artist-publisher-works`, the view gives the conflict row in no list.
 4. The commit gate of `AGENTS.md` passes.
+5. `SearchListRow`, `ArtistBrowseRow` and `LibraryArtistRow` give a state for each publisher or artist row. The
+   cases have a row of each state that the row facts can tell.
+6. `PageSubtitle.state` is empty for a conflict row and for a credit with no row.
 
 Visual: none. The apps show the lists in their own tasks.
 
@@ -85,3 +120,21 @@ The orchestrator session answered on commit `1f5a9ba`.
    pages arrive.
 5. Orchestrator choice: when two rows have the same GUID, the work takes its values from the first row with a state
    that agrees with its list.
+
+## Open Choices
+
+The second part of the task has these open choices:
+
+6. A publisher row cannot tell a claim from a feed whose links are all conflicts, or from a feed with no link.
+   `two_way_link_count` counts no conflict, and the row has no count of one-way links. Thus an unverified feed is a
+   claim. The field that is missing is a count of the one-way links of the publisher row.
+7. A feed with two-way links and no agreed role, or with playlist links only, is a role from the release. Its row
+   text is "Feed · role from the release".
+8. The type word of a publisher row is now the row text. This replaces the word "Artist" of musicindex ADR 0102
+   R-WORD-3 item 3 for an inferred artist. ADR 0102 needs a change line.
+9. An artist name row keeps the word "Artist name" and the ring, with the state "name". The row text of the state
+   "name" is open (publisher task 005, choice 4).
+10. A credit with a feed GUID and no publisher row has no state. A credit with no feed GUID gets no search target.
+    The playlist subtitle has no state.
+11. A Library row of the kind `Other` or `NoArtist` has no type word and no state. A Library artist name row now has
+    `hollow` set to `true`.

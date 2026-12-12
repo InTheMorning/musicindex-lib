@@ -429,6 +429,9 @@
          "id": "name:10 songs",
          "title": "10 Songs",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "10 songs",
@@ -449,6 +452,9 @@
          "id": "name:écho",
          "title": "Écho",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "écho",
@@ -469,6 +475,9 @@
          "id": "name:echo",
          "title": "echo",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "echo",
@@ -489,6 +498,9 @@
          "id": "name:undated",
          "title": "Undated",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "undated",
@@ -509,6 +521,9 @@
          "id": "name:zulu",
          "title": "Zulu",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "zulu",
@@ -900,6 +915,9 @@
          "id": "name:zulu",
          "title": "Zulu",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "zulu",
@@ -920,6 +938,9 @@
          "id": "name:écho",
          "title": "Écho",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "écho",
@@ -940,6 +961,9 @@
          "id": "name:echo",
          "title": "echo",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "echo",
@@ -960,6 +984,9 @@
          "id": "name:10 songs",
          "title": "10 Songs",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "10 songs",
@@ -980,6 +1007,9 @@
          "id": "name:undated",
          "title": "Undated",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "undated",
@@ -1356,6 +1386,9 @@
          "id": "name:10 songs",
          "title": "10 Songs",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "10 songs",
@@ -1376,6 +1409,9 @@
          "id": "name:écho",
          "title": "Écho",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "écho",
@@ -1396,6 +1432,9 @@
          "id": "name:echo",
          "title": "echo",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "echo",
@@ -1416,6 +1455,9 @@
          "id": "name:zulu",
          "title": "Zulu",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "zulu",
@@ -1436,6 +1478,9 @@
          "id": "name:undated",
          "title": "Undated",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "undated",
@@ -1812,6 +1857,9 @@
          "id": "name:10 songs",
          "title": "10 Songs",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "10 songs",
@@ -1832,6 +1880,9 @@
          "id": "name:écho",
          "title": "Écho",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "écho",
@@ -1852,6 +1903,9 @@
          "id": "name:echo",
          "title": "echo",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "echo",
@@ -1872,6 +1926,9 @@
          "id": "name:undated",
          "title": "Undated",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "undated",
@@ -1892,6 +1949,9 @@
          "id": "name:zulu",
          "title": "Zulu",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "zulu",
@@ -2283,6 +2343,9 @@
          "id": "name:zulu",
          "title": "Zulu",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "zulu",
@@ -2303,6 +2366,9 @@
          "id": "name:undated",
          "title": "Undated",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "undated",
@@ -2323,6 +2389,9 @@
          "id": "name:écho",
          "title": "Écho",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "écho",
@@ -2343,6 +2412,9 @@
          "id": "name:echo",
          "title": "echo",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "echo",
@@ -2363,6 +2435,9 @@
          "id": "name:10 songs",
          "title": "10 Songs",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "10 songs",
@@ -2754,6 +2829,9 @@
          "id": "name:zulu",
          "title": "Zulu",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "zulu",
@@ -2774,6 +2852,9 @@
          "id": "name:undated",
          "title": "Undated",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "undated",
@@ -2794,6 +2875,9 @@
          "id": "name:écho",
          "title": "Écho",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "écho",
@@ -2814,6 +2898,9 @@
          "id": "name:echo",
          "title": "echo",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "echo",
@@ -2834,6 +2921,9 @@
          "id": "name:10 songs",
          "title": "10 Songs",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "10 songs",
@@ -3225,6 +3315,9 @@
          "id": "name:zulu",
          "title": "Zulu",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "zulu",
@@ -3245,6 +3338,9 @@
          "id": "name:undated",
          "title": "Undated",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "undated",
@@ -3265,6 +3361,9 @@
          "id": "name:écho",
          "title": "Écho",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "écho",
@@ -3285,6 +3384,9 @@
          "id": "name:echo",
          "title": "echo",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "echo",
@@ -3305,6 +3407,9 @@
          "id": "name:10 songs",
          "title": "10 Songs",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "10 songs",
@@ -3696,6 +3801,9 @@
          "id": "name:zulu",
          "title": "Zulu",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "zulu",
@@ -3716,6 +3824,9 @@
          "id": "name:undated",
          "title": "Undated",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "undated",
@@ -3736,6 +3847,9 @@
          "id": "name:écho",
          "title": "Écho",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "écho",
@@ -3756,6 +3870,9 @@
          "id": "name:echo",
          "title": "echo",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "echo",
@@ -3776,6 +3893,9 @@
          "id": "name:10 songs",
          "title": "10 Songs",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "10 songs",
@@ -4182,6 +4302,9 @@
          "id": "name:zulu",
          "title": "Zulu",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "zulu",
@@ -4202,6 +4325,9 @@
          "id": "name:undated",
          "title": "Undated",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "undated",
@@ -4222,6 +4348,9 @@
          "id": "name:écho",
          "title": "Écho",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "écho",
@@ -4242,6 +4371,9 @@
          "id": "name:echo",
          "title": "echo",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "echo",
@@ -4262,6 +4394,9 @@
          "id": "name:10 songs",
          "title": "10 Songs",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "10 songs",
@@ -4668,6 +4803,9 @@
          "id": "name:zulu",
          "title": "Zulu",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "zulu",
@@ -4688,6 +4826,9 @@
          "id": "name:undated",
          "title": "Undated",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "undated",
@@ -4708,6 +4849,9 @@
          "id": "name:écho",
          "title": "Écho",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "écho",
@@ -4728,6 +4872,9 @@
          "id": "name:echo",
          "title": "echo",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "echo",
@@ -4748,6 +4895,9 @@
          "id": "name:10 songs",
          "title": "10 Songs",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "10 songs",
@@ -5154,6 +5304,9 @@
          "id": "name:zulu",
          "title": "Zulu",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "zulu",
@@ -5174,6 +5327,9 @@
          "id": "name:undated",
          "title": "Undated",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "undated",
@@ -5194,6 +5350,9 @@
          "id": "name:écho",
          "title": "Écho",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "écho",
@@ -5214,6 +5373,9 @@
          "id": "name:echo",
          "title": "echo",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "echo",
@@ -5234,6 +5396,9 @@
          "id": "name:10 songs",
          "title": "10 Songs",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "10 songs",
@@ -5640,6 +5805,9 @@
          "id": "name:zulu",
          "title": "Zulu",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "zulu",
@@ -5660,6 +5828,9 @@
          "id": "name:undated",
          "title": "Undated",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "undated",
@@ -5680,6 +5851,9 @@
          "id": "name:écho",
          "title": "Écho",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "écho",
@@ -5700,6 +5874,9 @@
          "id": "name:echo",
          "title": "echo",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "echo",
@@ -5720,6 +5897,9 @@
          "id": "name:10 songs",
          "title": "10 Songs",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "10 songs",
@@ -6141,6 +6321,9 @@
          "id": "name:zulu",
          "title": "Zulu",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "zulu",
@@ -6161,6 +6344,9 @@
          "id": "name:undated",
          "title": "Undated",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "undated",
@@ -6181,6 +6367,9 @@
          "id": "name:écho",
          "title": "Écho",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "écho",
@@ -6201,6 +6390,9 @@
          "id": "name:echo",
          "title": "echo",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "echo",
@@ -6221,6 +6413,9 @@
          "id": "name:10 songs",
          "title": "10 Songs",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "10 songs",
@@ -6803,6 +6998,9 @@
          "id": "name:a",
          "title": "Alpha",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "a",
@@ -6819,6 +7017,9 @@
          "id": "publisher:b",
          "title": "Bravo",
          "kind": "Other",
+         "type_word": null,
+         "hollow": false,
+         "link_state": null,
          "route": {
           "Publisher": {
            "feed_guid": "b",
@@ -6922,6 +7123,9 @@
          "id": "publisher:b",
          "title": "Bravo",
          "kind": "Other",
+         "type_word": null,
+         "hollow": false,
+         "link_state": null,
          "route": {
           "Publisher": {
            "feed_guid": "b",
@@ -6938,6 +7142,9 @@
          "id": "name:a",
          "title": "Alpha",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "a",
@@ -7036,6 +7243,9 @@
          "id": "publisher:b",
          "title": "Bravo",
          "kind": "Other",
+         "type_word": null,
+         "hollow": false,
+         "link_state": null,
          "route": {
           "Publisher": {
            "feed_guid": "b",
@@ -7052,6 +7262,9 @@
          "id": "name:a",
          "title": "Alpha",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "a",
@@ -7251,6 +7464,9 @@
          "id": "name:alone",
          "title": "Alone",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "alone",
@@ -7267,6 +7483,9 @@
          "id": "name:band",
          "title": "Band",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "band",
@@ -7501,6 +7720,9 @@
          "id": "publisher:Missing",
          "title": "Missing",
          "kind": "Other",
+         "type_word": null,
+         "hollow": false,
+         "link_state": null,
          "route": {
           "Publisher": {
            "feed_guid": "Missing",
@@ -7521,6 +7743,9 @@
          "id": "noArtist",
          "title": "Unknown artist",
          "kind": "NoArtist",
+         "type_word": null,
+         "hollow": false,
+         "link_state": null,
          "route": null,
          "sort_date": null,
          "feed_guids": [
@@ -7679,6 +7904,9 @@
          "id": "publisher:Missing",
          "title": "Missing",
          "kind": "Other",
+         "type_word": null,
+         "hollow": false,
+         "link_state": null,
          "route": {
           "Publisher": {
            "feed_guid": "Missing",
@@ -7699,6 +7927,9 @@
          "id": "noArtist",
          "title": "Unknown artist",
          "kind": "NoArtist",
+         "type_word": null,
+         "hollow": false,
+         "link_state": null,
          "route": null,
          "sort_date": null,
          "feed_guids": [
@@ -7857,6 +8088,9 @@
          "id": "publisher:Missing",
          "title": "Missing",
          "kind": "Other",
+         "type_word": null,
+         "hollow": false,
+         "link_state": null,
          "route": {
           "Publisher": {
            "feed_guid": "Missing",
@@ -7877,6 +8111,9 @@
          "id": "noArtist",
          "title": "Unknown artist",
          "kind": "NoArtist",
+         "type_word": null,
+         "hollow": false,
+         "link_state": null,
          "route": null,
          "sort_date": null,
          "feed_guids": [
@@ -8030,6 +8267,9 @@
          "id": "publisher:Missing",
          "title": "Missing",
          "kind": "Other",
+         "type_word": null,
+         "hollow": false,
+         "link_state": null,
          "route": {
           "Publisher": {
            "feed_guid": "Missing",
@@ -8050,6 +8290,9 @@
          "id": "noArtist",
          "title": "Unknown artist",
          "kind": "NoArtist",
+         "type_word": null,
+         "hollow": false,
+         "link_state": null,
          "route": null,
          "sort_date": null,
          "feed_guids": [
@@ -8263,6 +8506,9 @@
          "id": "name:alone",
          "title": "Alone",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "alone",
@@ -8279,6 +8525,9 @@
          "id": "name:new",
          "title": "New",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "new",
@@ -8299,6 +8548,9 @@
          "id": "name:old",
          "title": "Old",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "old",
@@ -8472,6 +8724,9 @@
          "id": "name:new",
          "title": "New",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "new",
@@ -8492,6 +8747,9 @@
          "id": "name:old",
          "title": "Old",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "old",
@@ -8514,6 +8772,9 @@
          "id": "name:alone",
          "title": "Alone",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "alone",
@@ -8671,6 +8932,9 @@
          "id": "name:old",
          "title": "Old",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "old",
@@ -8693,6 +8957,9 @@
          "id": "name:new",
          "title": "New",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "new",
@@ -8713,6 +8980,9 @@
          "id": "name:alone",
          "title": "Alone",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "alone",
@@ -8965,6 +9235,9 @@
          "id": "name:band",
          "title": "Band",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "band",
@@ -8989,6 +9262,9 @@
          "id": "name:other",
          "title": "Other",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "other",
@@ -9191,6 +9467,9 @@
          "id": "name:band",
          "title": "Band",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "band",
@@ -9372,6 +9651,9 @@
          "id": "publisher:follow",
          "title": "Follow title",
          "kind": "Other",
+         "type_word": null,
+         "hollow": false,
+         "link_state": null,
          "route": {
           "Publisher": {
            "feed_guid": "follow",
@@ -9388,6 +9670,9 @@
          "id": "publisher:Linked",
          "title": "Linked",
          "kind": "Other",
+         "type_word": null,
+         "hollow": false,
+         "link_state": null,
          "route": {
           "Publisher": {
            "feed_guid": "Linked",
@@ -9541,6 +9826,9 @@
          "id": "publisher:guid",
          "title": "guid",
          "kind": "Other",
+         "type_word": null,
+         "hollow": false,
+         "link_state": null,
          "route": {
           "Publisher": {
            "feed_guid": "guid",
@@ -9849,6 +10137,9 @@
          "id": "name:band",
          "title": "Band",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "band",
@@ -10004,6 +10295,9 @@
          "id": "name:band",
          "title": "Band",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "band",
@@ -10184,6 +10478,9 @@
          "id": "publisher:Inferred",
          "title": "Inferred",
          "kind": "Other",
+         "type_word": null,
+         "hollow": false,
+         "link_state": null,
          "route": {
           "Publisher": {
            "feed_guid": "Inferred",
@@ -10204,6 +10501,9 @@
          "id": "publisher:Stated",
          "title": "Stated",
          "kind": "Other",
+         "type_word": null,
+         "hollow": false,
+         "link_state": null,
          "route": {
           "Publisher": {
            "feed_guid": "Stated",
@@ -16927,6 +17227,9 @@
          "id": "name:band",
          "title": "Band",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "band",
@@ -17224,6 +17527,9 @@
          "id": "name:band",
          "title": "Band",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "band",
@@ -17574,6 +17880,9 @@
          "id": "name:band",
          "title": "Band",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "band",
@@ -17872,6 +18181,9 @@
          "id": "name:band",
          "title": "Band",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "band",
@@ -18164,6 +18476,9 @@
          "id": "name:band",
          "title": "Band",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "band",
@@ -18510,6 +18825,9 @@
          "id": "name:band",
          "title": "Band",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "band",
@@ -19204,6 +19522,9 @@
          "id": "name:alone",
          "title": "Alone",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "alone",
@@ -19220,6 +19541,9 @@
          "id": "name:band",
          "title": "Band",
          "kind": "Names",
+         "type_word": "Artist name",
+         "hollow": true,
+         "link_state": "name",
          "route": {
           "Name": {
            "key": "band",

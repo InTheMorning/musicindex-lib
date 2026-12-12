@@ -128,6 +128,7 @@ fn row(row: &SearchListRow) -> Value {
         "type_word": row.type_word,
         "dot": row.dot.token(),
         "hollow": row.hollow,
+        "link_state": row.link_state.map(state_key),
         "subtitle": row.subtitle,
         "subtitle_is_fallback": row.subtitle_is_fallback,
         "image_url": row.image_url,
@@ -294,4 +295,14 @@ fn search_list_cases() {
         }
     }
     assert!(differences.is_empty(), "{}", differences.join("\n"));
+}
+
+fn state_key(state: musicindex_publisher::link_state::LinkState) -> &'static str {
+    use musicindex_publisher::link_state::LinkState;
+    match state {
+        LinkState::Confirmed => "confirmed",
+        LinkState::RoleFromRelease => "role_from_release",
+        LinkState::Claim => "claim",
+        LinkState::Name => "name",
+    }
 }

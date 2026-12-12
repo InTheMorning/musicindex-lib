@@ -218,6 +218,8 @@ private fun obj(r: LibraryArtistRow): JSONObject = JSONObject().apply {
     })
     put("sort_date", r.sortDate ?: JSONObject.NULL)
     put("feed_guids", JSONArray(r.feedGuids)); put("release_ids", JSONArray(r.releaseIds)); put("single_track_ids", JSONArray(r.singleTrackIds))
+    put("type_word", r.typeWord ?: JSONObject.NULL); put("hollow", r.hollow)
+    put("link_state", r.linkState?.name?.lowercase() ?: JSONObject.NULL)
 }
 private fun obj(r: LibrarySearchRow): JSONObject = when(r) {
     is LibrarySearchRow.Release -> JSONObject().put("kind", "release").put("id", r.id).put("release", obj(r.release)).put("matched_track", r.matchedTrack ?: JSONObject.NULL)

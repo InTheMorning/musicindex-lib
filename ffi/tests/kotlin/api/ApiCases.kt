@@ -82,6 +82,7 @@ private fun row(row: SearchListRow): JSONObject {
         "dot" to row.dot.name.lowercase(), "hollow" to row.hollow, "subtitle" to row.subtitle,
         "subtitle_is_fallback" to row.subtitleIsFallback, "image_url" to row.imageUrl, "pub_date" to row.pubDate,
         "duration_secs" to row.durationSecs, "target" to target,
+        "link_state" to row.linkState?.name?.lowercase(),
     )
 }
 private fun actualView(view: SearchListView): JSONObject {
@@ -288,6 +289,7 @@ private fun browseView(view: ArtistBrowseView) = obj(
     "rows" to JSONArray(view.rows.map { row -> obj(
         "id" to row.id, "name" to row.name, "image_url" to row.imageUrl, "dot" to row.dot.name.lowercase(),
         "hollow" to row.hollow, "subtitle" to row.subtitle, "heading" to row.heading, "target" to browseTarget(row.target),
+        "link_state" to row.linkState.name.lowercase(),
     ) }), "state" to state(view.state), "has_more" to view.hasMore, "can_load_more" to view.canLoadMore,
     "earlier_state" to state(view.earlierState), "has_earlier" to view.hasEarlier, "can_load_earlier" to view.canLoadEarlier,
     "groups" to JSONArray(view.groups.map { obj("id" to it.id, "letter" to it.letter, "first_row" to it.firstRow.toLong(), "rows" to it.rows.toLong()) }),
@@ -590,7 +592,7 @@ private fun feedView(view: FeedPageView): JSONObject = obj(
     "release" to view.release?.let { releaseJSON(it) },
     "header" to view.header?.let { h -> obj(
         "kind" to h.kind.name.lowercase(), "title" to h.title, "type_word" to h.typeWord, "image_url" to h.imageUrl,
-        "subtitle" to h.subtitle?.let { s -> obj("text" to s.text, "is_fallback" to s.isFallback, "link" to s.link?.let { feedTarget(it) }) },
+        "subtitle" to h.subtitle?.let { s -> obj("text" to s.text, "is_fallback" to s.isFallback, "link" to s.link?.let { feedTarget(it) }, "state" to s.state?.name?.lowercase()) },
         "funding_links" to JSONArray(h.fundingLinks.map { obj("url" to it.url, "label" to it.label, "shown_text" to it.shownText) }),
         "actions" to actionsJSON(h.actions), "metadata_line" to h.metadataLine?.let { lineJSON(it) }, "description" to h.description,
     ) }, "rows" to JSONArray(view.rows.map { r -> obj(

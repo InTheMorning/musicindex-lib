@@ -6,6 +6,7 @@
 //! 0049 §6a). R-LINKSTATE-2 gives the label and the help text of each state, and
 //! R-LINKSTATE-3 gives the marker. This module is the one place for these words.
 
+use crate::kind::{ArtistGroup, Kind, PublisherKind};
 use crate::release_artist::ReleasePublisherRow;
 
 /// The state of a link (musicindex ADR 0143 R-LINKSTATE-1).
@@ -111,6 +112,41 @@ pub enum LinkTap {
         /// The name to search for.
         name: String,
     },
+}
+
+impl LinkState {
+    /// The state of a publisher feed in a list row, from the link facts that
+    /// also give its type word and its dot (musicindex ADR 0102 R-WORD-3).
+    /// `two_way_link_count` counts no conflict (Stophammer ADR 0068 §1), so a
+    /// feed with only conflicts has no confirmed link.
+    ///
+    /// - No confirmed link: `Claim`. The publisher feed names its works, but no
+    ///   work names it back.
+    /// - A confirmed link with an agreed role: `Confirmed`.
+    /// - A confirmed link with no agreed role, also an inferred artist:
+    ///   `RoleFromRelease`.
+    #[must_use]
+    pub fn of_publisher(kind: &PublisherKind) -> Self {
+        if kind.kind == Kind::Unverified {
+            Self::Claim
+        } else if kind.roles.is_empty() {
+            Self::RoleFromRelease
+        } else {
+            Self::Confirmed
+        }
+    }
+
+    /// The state of a row of an artist list. It agrees with
+    /// [`LinkState::of_publisher`]: a stated artist has the agreed role
+    /// `artist`, and an inferred artist has no agreed role.
+    #[must_use]
+    pub const fn of_artist_group(group: ArtistGroup) -> Self {
+        match group {
+            ArtistGroup::Stated => Self::Confirmed,
+            ArtistGroup::Inferred => Self::RoleFromRelease,
+            ArtistGroup::Names => Self::Name,
+        }
+    }
 }
 
 impl ReleasePublisherRow {

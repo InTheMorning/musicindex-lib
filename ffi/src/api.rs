@@ -241,6 +241,11 @@ pub struct SearchListRow {
     pub dot: RowDotColor,
     /// `true` when the dot is a ring.
     pub hollow: bool,
+    /// The link state of a publisher row (musicindex ADR 0143). `None` on each
+    /// other row. With a state, `type_word` is the row text of R-LINKSTATE-2
+    /// item 2.
+    #[uniffi(default = None)]
+    pub link_state: Option<crate::publisher::LinkState>,
     /// The credit line, else the release artist.
     pub subtitle: Option<String>,
     /// `true` when the subtitle is the fallback "Unknown artist".
@@ -267,6 +272,7 @@ impl From<api::SearchListRow> for SearchListRow {
             type_word: row.type_word,
             dot: row.dot.into(),
             hollow: row.hollow,
+            link_state: row.link_state.map(Into::into),
             subtitle: row.subtitle,
             subtitle_is_fallback: row.subtitle_is_fallback,
             image_url: row.image_url,
@@ -895,6 +901,9 @@ pub struct ArtistBrowseRow {
     pub dot: RowDotColor,
     /// `true` when the dot is a ring.
     pub hollow: bool,
+    /// The link state of the row (musicindex ADR 0143). The subtitle starts
+    /// with the row text of R-LINKSTATE-2 item 2.
+    pub link_state: crate::publisher::LinkState,
     /// The second line: the type word and the number of releases.
     pub subtitle: String,
     /// The heading letter, `A` to `Z` or `#`. `None` is a row of the sort
@@ -911,6 +920,7 @@ impl From<api::ArtistBrowseRow> for ArtistBrowseRow {
             image_url: value.image_url,
             dot: value.dot.into(),
             hollow: value.hollow,
+            link_state: value.link_state.into(),
             subtitle: value.subtitle,
             heading: value.heading,
             target: value.target.into(),
@@ -2239,6 +2249,11 @@ pub struct PageSubtitle {
     pub text: String,
     /// `true` when the text is a fallback.
     pub is_fallback: bool,
+    /// The link state of the release credit (musicindex ADR 0143). `None` on
+    /// the fallback text, on a playlist page, on a credit whose link does not
+    /// count, and when the node gives no publisher row for the link.
+    #[uniffi(default = None)]
+    pub state: Option<crate::publisher::LinkState>,
     /// The publisher or curator destination.
     pub link: Option<SearchListRowTarget>,
 }
@@ -2247,6 +2262,7 @@ impl From<api::PageSubtitle> for PageSubtitle {
         Self {
             text: value.text,
             is_fallback: value.is_fallback,
+            state: value.state.map(Into::into),
             link: value.link.map(Into::into),
         }
     }

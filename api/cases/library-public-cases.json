@@ -1230,6 +1230,9 @@
                   "id": "publisher:Inferred",
                   "title": "Inferred",
                   "kind": "Other",
+                  "type_word": null,
+                  "hollow": false,
+                  "link_state": null,
                   "route": {
                     "Publisher": {
                       "feed_guid": "Inferred",
@@ -1250,6 +1253,9 @@
                   "id": "publisher:Stated",
                   "title": "Stated",
                   "kind": "Other",
+                  "type_word": null,
+                  "hollow": false,
+                  "link_state": null,
                   "route": {
                     "Publisher": {
                       "feed_guid": "Stated",
@@ -1406,6 +1412,9 @@
                   "id": "publisher:Inferred",
                   "title": "Inferred",
                   "kind": "Other",
+                  "type_word": null,
+                  "hollow": false,
+                  "link_state": null,
                   "route": {
                     "Publisher": {
                       "feed_guid": "Inferred",
@@ -1426,6 +1435,9 @@
                   "id": "publisher:Stated",
                   "title": "Stated",
                   "kind": "Other",
+                  "type_word": null,
+                  "hollow": false,
+                  "link_state": null,
                   "route": {
                     "Publisher": {
                       "feed_guid": "Stated",
@@ -1618,6 +1630,9 @@
                   "id": "publisher:Inferred",
                   "title": "Inferred",
                   "kind": "Inferred",
+                  "type_word": "Artist · role from the release",
+                  "hollow": true,
+                  "link_state": "role_from_release",
                   "route": {
                     "Publisher": {
                       "feed_guid": "Inferred",
@@ -1638,6 +1653,9 @@
                   "id": "publisher:Stated",
                   "title": "Stated",
                   "kind": "Stated",
+                  "type_word": "Artist",
+                  "hollow": false,
+                  "link_state": "confirmed",
                   "route": {
                     "Publisher": {
                       "feed_guid": "Stated",
@@ -11100,6 +11118,9 @@
                   "id": "publisher:follow",
                   "title": "Follow title",
                   "kind": "Other",
+                  "type_word": null,
+                  "hollow": false,
+                  "link_state": null,
                   "route": {
                     "Publisher": {
                       "feed_guid": "follow",
@@ -11116,6 +11137,9 @@
                   "id": "publisher:Linked",
                   "title": "Linked",
                   "kind": "Other",
+                  "type_word": null,
+                  "hollow": false,
+                  "link_state": null,
                   "route": {
                     "Publisher": {
                       "feed_guid": "Linked",
@@ -11270,6 +11294,9 @@
                   "id": "publisher:follow",
                   "title": "Follow title",
                   "kind": "Other",
+                  "type_word": null,
+                  "hollow": false,
+                  "link_state": null,
                   "route": {
                     "Publisher": {
                       "feed_guid": "follow",
@@ -11286,6 +11313,9 @@
                   "id": "publisher:Linked",
                   "title": "Linked",
                   "kind": "Other",
+                  "type_word": null,
+                  "hollow": false,
+                  "link_state": null,
                   "route": {
                     "Publisher": {
                       "feed_guid": "Linked",
@@ -11439,6 +11469,9 @@
                   "id": "publisher:follow",
                   "title": "Follow title",
                   "kind": "Other",
+                  "type_word": null,
+                  "hollow": false,
+                  "link_state": null,
                   "route": {
                     "Publisher": {
                       "feed_guid": "follow",
@@ -11455,6 +11488,9 @@
                   "id": "publisher:Linked",
                   "title": "Linked",
                   "kind": "Other",
+                  "type_word": null,
+                  "hollow": false,
+                  "link_state": null,
                   "route": {
                     "Publisher": {
                       "feed_guid": "Linked",
@@ -11623,6 +11659,9 @@
                   "id": "publisher:Linked",
                   "title": "API title",
                   "kind": "Other",
+                  "type_word": null,
+                  "hollow": false,
+                  "link_state": null,
                   "route": {
                     "Publisher": {
                       "feed_guid": "Linked",
@@ -11643,6 +11682,9 @@
                   "id": "publisher:follow",
                   "title": "Follow title",
                   "kind": "Other",
+                  "type_word": null,
+                  "hollow": false,
+                  "link_state": null,
                   "route": {
                     "Publisher": {
                       "feed_guid": "follow",
@@ -11861,6 +11903,9 @@
                   "id": "publisher:Missing",
                   "title": "Missing",
                   "kind": "Other",
+                  "type_word": null,
+                  "hollow": false,
+                  "link_state": null,
                   "route": {
                     "Publisher": {
                       "feed_guid": "Missing",
@@ -11881,6 +11926,9 @@
                   "id": "noArtist",
                   "title": "Unknown artist",
                   "kind": "NoArtist",
+                  "type_word": null,
+                  "hollow": false,
+                  "link_state": null,
                   "route": null,
                   "sort_date": null,
                   "feed_guids": [
@@ -12057,6 +12105,9 @@
                   "id": "publisher:Missing",
                   "title": "Missing",
                   "kind": "Other",
+                  "type_word": null,
+                  "hollow": false,
+                  "link_state": null,
                   "route": {
                     "Publisher": {
                       "feed_guid": "Missing",
@@ -12077,6 +12128,9 @@
                   "id": "noArtist",
                   "title": "Unknown artist",
                   "kind": "NoArtist",
+                  "type_word": null,
+                  "hollow": false,
+                  "link_state": null,
                   "route": null,
                   "sort_date": null,
                   "feed_guids": [
@@ -12254,6 +12308,9 @@
                   "id": "publisher:Missing",
                   "title": "Missing",
                   "kind": "Other",
+                  "type_word": null,
+                  "hollow": false,
+                  "link_state": null,
                   "route": {
                     "Publisher": {
                       "feed_guid": "Missing",
@@ -12274,6 +12331,9 @@
                   "id": "noArtist",
                   "title": "Unknown artist",
                   "kind": "NoArtist",
+                  "type_word": null,
+                  "hollow": false,
+                  "link_state": null,
                   "route": null,
                   "sort_date": null,
                   "feed_guids": [
@@ -12472,6 +12532,9 @@
                   "id": "publisher:Missing",
                   "title": "Missing",
                   "kind": "Other",
+                  "type_word": null,
+                  "hollow": false,
+                  "link_state": null,
                   "route": {
                     "Publisher": {
                       "feed_guid": "Missing",
@@ -12492,6 +12555,9 @@
                   "id": "noArtist",
                   "title": "Unknown artist",
                   "kind": "NoArtist",
+                  "type_word": null,
+                  "hollow": false,
+                  "link_state": null,
                   "route": null,
                   "sort_date": null,
                   "feed_guids": [

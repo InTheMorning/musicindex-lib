@@ -226,7 +226,10 @@ func object(_ r: LibraryArtistRow) -> Object {
         case .publisher(let guid, let name): route = ["Publisher": ["feed_guid": guid, "name": name]]
         }
     }
-    return ["id": r.id, "title": r.title, "artwork_url": r.artworkUrl.map { $0 as Any } ?? NSNull(), "kind": kind, "route": route, "sort_date": r.sortDate.map { $0 as Any } ?? NSNull(), "feed_guids": r.feedGuids, "release_ids": r.releaseIds, "single_track_ids": r.singleTrackIds]
+    return ["id": r.id, "title": r.title, "artwork_url": r.artworkUrl.map { $0 as Any } ?? NSNull(), "kind": kind, "route": route, "sort_date": r.sortDate.map { $0 as Any } ?? NSNull(), "feed_guids": r.feedGuids, "release_ids": r.releaseIds, "single_track_ids": r.singleTrackIds, "type_word": r.typeWord.map { $0 as Any } ?? NSNull(), "hollow": r.hollow, "link_state": r.linkState.map { linkStateText($0) as Any } ?? NSNull()]
+}
+func linkStateText(_ state: LinkState) -> String {
+    switch state { case .confirmed: return "confirmed"; case .roleFromRelease: return "role_from_release"; case .claim: return "claim"; case .name: return "name" }
 }
 func object(_ r: LibrarySearchRow) -> Object {
     switch r {

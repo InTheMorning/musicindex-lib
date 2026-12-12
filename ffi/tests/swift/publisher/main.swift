@@ -108,6 +108,7 @@ struct TypeWordExpected: Decodable, Equatable {
     let word: String?
     let dot: String
     let hollow: Bool
+    let state: String?
 }
 
 struct TypeWordCase: Decodable {
@@ -430,7 +431,17 @@ for item in file.search_row_type_words {
         ),
         playlistLinks: item.playlist_links
     )
-    let actual = TypeWordExpected(word: found.word, dot: word(found.dot), hollow: found.hollow)
+    let actual = TypeWordExpected(
+        word: found.word, dot: word(found.dot), hollow: found.hollow,
+        state: found.state.map { state -> String in
+            switch state {
+            case .confirmed: return "confirmed"
+            case .roleFromRelease: return "role_from_release"
+            case .claim: return "claim"
+            case .name: return "name"
+            }
+        }
+    )
     if actual != item.expected {
         differences.append("\(item.owner): \(item.name): \(actual) is not \(item.expected)")
     }

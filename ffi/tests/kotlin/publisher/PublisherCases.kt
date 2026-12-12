@@ -75,7 +75,7 @@ private data class CuratorExpected(
     val feedGuid: String, val label: String, val role: String?, val countText: String?, val roles: List<String>,
 )
 private data class CreditExpected(val text: String, val fallback: Boolean)
-private data class TypeWordExpected(val word: String?, val dot: String, val hollow: Boolean)
+private data class TypeWordExpected(val word: String?, val dot: String, val hollow: Boolean, val state: String?)
 private fun credit(json: JSONObject) = CreditExpected(json.getString("text"), json.getBoolean("fallback"))
 private data class ReleaseName(val key: String, val text: String)
 private data class LinkStateExpected(
@@ -237,9 +237,9 @@ fun main(args: Array<String>) {
             ),
             playlistLinks = item.getBoolean("playlist_links"),
         )
-        val actual = TypeWordExpected(found.word, word(found.dot), found.hollow)
+        val actual = TypeWordExpected(found.word, word(found.dot), found.hollow, found.state?.name?.lowercase())
         val json = item.getJSONObject("expected")
-        val expected = TypeWordExpected(json.stringOrNull("word"), json.getString("dot"), json.getBoolean("hollow"))
+        val expected = TypeWordExpected(json.stringOrNull("word"), json.getString("dot"), json.getBoolean("hollow"), json.stringOrNull("state"))
         if (actual != expected) {
             differences += "${item.getString("owner")}: ${item.getString("name")}: $actual is not $expected"
         }

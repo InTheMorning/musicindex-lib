@@ -521,6 +521,14 @@ conflict is in no list (musicindex ADR 0143 R-LINKSTATE-1 item 2). The header ha
 page and of the curator page. The cases are in `api/cases/feed-page-cases.json`
 ([api task 032](docs/tasks/api-task-032.md)).
 
+A row that names a person or a page has its link state (musicindex ADR 0143 R-LINKSTATE-2 item 2).
+`SearchListRow.link_state` and `LibraryArtistRow.link_state` give the state of a publisher row or an artist row,
+and `type_word` is then the row text, for example "Artist · claim". `ArtistBrowseRow.link_state` gives the state,
+and the subtitle starts with the row text. `PageSubtitle.state` gives the state of the release credit. The crate
+selects the publisher row of the credit by its feed GUID. `TypeWord.state` in `publisher/src/row_text.rs` gives the
+state from the same facts that set `hollow`. A conflict has no state. The open choices are in
+[api task 032](docs/tasks/api-task-032.md).
+
 `LibraryModel` in `api/src/library/` holds the Library contents and the follow list of the client
 apps (musicindex ADR 0125, Rainbrook ADR 0044). It reads and writes the iPhone files `library.json`
 and `follows.json` as bytes, also a file from before 2026-12-07. The app reads and writes the files.

@@ -24,6 +24,7 @@
 use std::collections::{HashMap, HashSet};
 
 use musicindex_publisher::kind::{ArtistGroup, ArtistRowKind, PublisherRow, artist_group};
+use musicindex_publisher::link_state::LinkState;
 use musicindex_publisher::row_text::{RowDot, artist_row_line, artist_row_type_word};
 use musicindex_search::name_order::{ORDER_KEY_OTHER_GROUP, heading_letter, order_key};
 use musicindex_search::saved_filter::ListRoute;
@@ -99,6 +100,9 @@ pub struct ArtistBrowseRow {
     pub dot: RowDot,
     /// `true` when the dot is a ring.
     pub hollow: bool,
+    /// The link state of the row (musicindex ADR 0143). The second line starts
+    /// with the row text of R-LINKSTATE-2 item 2.
+    pub link_state: LinkState,
     /// The second line: the type word and the number of releases.
     pub subtitle: String,
     /// The heading letter, `A` to `Z` or `#`. `None` is a row of
@@ -490,6 +494,7 @@ fn browse_row(item: ArtistNameRow, sort: ArtistBrowseSort) -> Option<ArtistBrows
         image_url: item.image_url,
         dot: word.dot,
         hollow: word.hollow,
+        link_state: LinkState::of_artist_group(group),
         subtitle: artist_row_line(word.word.as_deref().unwrap_or_default(), releases),
         heading: (sort == ArtistBrowseSort::AToZ)
             .then(|| heading_letter(&item.sort_name).to_string()),

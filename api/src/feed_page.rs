@@ -31,7 +31,7 @@ use crate::page_header::{
 use crate::request::{PagedRequest, Requests, Response};
 use crate::url::{feed_path, track_path, url};
 use crate::{ListEffect, ListState, NodeOptions, RowTarget, UNAVAILABLE_TEXT};
-use musicindex_publisher::link_state::{LinkState, entity_page_works};
+use musicindex_publisher::link_state::{LinkState, entity_page_works, link_state};
 use musicindex_publisher::release_artist::ReleasePublisherRow;
 use musicindex_publisher::roles::KnownRole;
 use musicindex_publisher::row_text::{
@@ -221,6 +221,10 @@ pub struct PageSubtitle {
     pub text: String,
     /// `true` when the text is a fallback.
     pub is_fallback: bool,
+    /// The link state of the release credit (musicindex ADR 0143). `None` on
+    /// the fallback text, on a playlist page, on a credit whose link does not
+    /// count, and when the node gives no publisher row for the link.
+    pub state: Option<LinkState>,
     /// The publisher or curator destination.
     pub link: Option<RowTarget>,
 }
@@ -270,6 +274,43 @@ pub struct FeedPageView {
     /// The works of an artist publisher page or a curator page after the first
     /// feed answer. `None` on each other page.
     pub works: Option<PageWorks>,
+}
+
+/// The publisher rows of a release: the `music_to_publisher` rows of the feed.
+fn release_publishers(feed: &FeedResponse) -> Vec<ReleasePublisherRow> {
+    feed.publisher
+        .iter()
+        .flatten()
+        .filter(|row| row.direction == "music_to_publisher")
+        .map(|row| ReleasePublisherRow {
+            feed_guid: row.publisher_feed_guid.clone(),
+            remote_feed_title: row.remote_feed_title.clone(),
+            remote_release_artist: row.remote_release_artist.clone(),
+            remote_release_artist_source: row.remote_release_artist_source.clone(),
+            two_way_validated: row.two_way_validated,
+            role_agreement: row.role_agreement.clone(),
+            publisher_rel: row.publisher_rel.clone(),
+            music_rel: row.music_rel.clone(),
+        })
+        .collect()
+}
+
+/// The link state of the release credit (musicindex ADR 0117 R-CORE-1, ADR 0143
+/// R-LINKSTATE-1). The credit links to `publisher_feed_guid`. Its state is the
+/// state of the publisher row of that GUID. A credit with no publisher GUID is a
+/// name. A release with that GUID and no row for it gives no state, because the
+/// facts are not known.
+fn credit_state(feed: &FeedResponse, fallback: bool) -> Option<LinkState> {
+    if fallback {
+        return None;
+    }
+    let Some(guid) = feed.publisher_feed_guid.as_deref() else {
+        return link_state(None);
+    };
+    release_publishers(feed)
+        .iter()
+        .find(|row| row.feed_guid == guid)
+        .and_then(ReleasePublisherRow::link_state)
 }
 
 /// An input to the feed page model
@@ -751,22 +792,7 @@ impl OpenPage {
             type_word: self.type_word(feed),
             release_artist: feed.release_artist.clone(),
             release_artist_source: feed.release_artist_source.clone(),
-            publishers: feed
-                .publisher
-                .iter()
-                .flatten()
-                .filter(|row| row.direction == "music_to_publisher")
-                .map(|row| ReleasePublisherRow {
-                    feed_guid: row.publisher_feed_guid.clone(),
-                    remote_feed_title: row.remote_feed_title.clone(),
-                    remote_release_artist: row.remote_release_artist.clone(),
-                    remote_release_artist_source: row.remote_release_artist_source.clone(),
-                    two_way_validated: row.two_way_validated,
-                    role_agreement: row.role_agreement.clone(),
-                    publisher_rel: row.publisher_rel.clone(),
-                    music_rel: row.music_rel.clone(),
-                })
-                .collect(),
+            publishers: release_publishers(feed),
         })
     }
     fn header(&self, can_play: bool) -> Option<FeedPageHeader> {
@@ -781,6 +807,7 @@ impl OpenPage {
             .map(|line| PageSubtitle {
                 text: line.text.clone(),
                 is_fallback: line.fallback,
+                state: credit_state(feed, line.fallback),
                 link: feed
                     .publisher_feed_guid
                     .as_ref()
@@ -798,6 +825,7 @@ impl OpenPage {
                 .map(|text| PageSubtitle {
                     text: text.clone(),
                     is_fallback: false,
+                    state: None,
                     link: feed
                         .publisher_feed_guid
                         .as_ref()
