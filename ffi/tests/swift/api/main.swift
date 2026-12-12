@@ -85,6 +85,7 @@ func row(_ row: SearchListRow) -> Object {
     case .artistPublisher(let feedGuid, let name):
         target = ["kind": "artist_publisher", "feed_guid": feedGuid, "name": name]
     case .artistName(let artistKey, let name): target = ["kind": "artist_name", "artist_key": artistKey, "name": name]
+    case .search: fatalError("unexpected search target")
     }
     return ["entity": "\(row.entity)", "entity_id": row.entityId, "feed_guid": nullable(row.feedGuid),
             "feed_title": nullable(row.feedTitle), "title": row.title, "type_word": nullable(row.typeWord),
@@ -641,6 +642,7 @@ func feedTarget(_ value: SearchListRowTarget) -> Object {
     case .playlist(let feedGuid, let title): return ["kind":"playlist", "feed_guid":feedGuid, "title":title]
     case .artistPublisher(let feedGuid, let name): return ["kind":"artist_publisher", "feed_guid":feedGuid, "name":name]
     case .curator(let feedGuid, let name): return ["kind":"curator", "feed_guid":feedGuid, "name":name]
+    case .search(let query): return ["kind":"search", "query":query]
     default: fatalError("unexpected feed target")
     }
 }

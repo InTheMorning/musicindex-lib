@@ -75,6 +75,7 @@ private fun row(row: SearchListRow): JSONObject {
         is SearchListRowTarget.ArtistPublisher ->
             obj("kind" to "artist_publisher", "feed_guid" to t.feedGuid, "name" to t.name)
         is SearchListRowTarget.ArtistName -> obj("kind" to "artist_name", "artist_key" to t.artistKey, "name" to t.name)
+        is SearchListRowTarget.Search -> error("unexpected search target")
     }
     return obj(
         "entity" to row.entity.name.lowercase(), "entity_id" to row.entityId, "feed_guid" to row.feedGuid,
@@ -582,6 +583,7 @@ private fun feedTarget(value: SearchListRowTarget): JSONObject = when (value) {
     is SearchListRowTarget.Playlist -> obj("kind" to "playlist", "feed_guid" to value.feedGuid, "title" to value.title)
     is SearchListRowTarget.ArtistPublisher -> obj("kind" to "artist_publisher", "feed_guid" to value.feedGuid, "name" to value.name)
     is SearchListRowTarget.Curator -> obj("kind" to "curator", "feed_guid" to value.feedGuid, "name" to value.name)
+    is SearchListRowTarget.Search -> obj("kind" to "search", "query" to value.query)
     else -> error("unexpected feed target")
 }
 private fun feedView(view: FeedPageView): JSONObject = obj(

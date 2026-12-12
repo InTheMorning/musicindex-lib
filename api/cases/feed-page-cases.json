@@ -8732,7 +8732,10 @@
                 "text": "Artist",
                 "is_fallback": false,
                 "state": "name",
-                "link": null
+                "link": {
+                  "kind": "search",
+                  "query": "Artist"
+                }
               },
               "image_url": null,
               "funding_links": [],
@@ -9391,7 +9394,10 @@
                 "text": "Release artist",
                 "is_fallback": false,
                 "state": "name",
-                "link": null
+                "link": {
+                  "kind": "search",
+                  "query": "Release artist"
+                }
               },
               "image_url": "https://example.com/release.jpg",
               "funding_links": [],
@@ -9501,7 +9507,10 @@
                 "text": "Release artist",
                 "is_fallback": false,
                 "state": "name",
-                "link": null
+                "link": {
+                  "kind": "search",
+                  "query": "Release artist"
+                }
               },
               "image_url": "https://example.com/release.jpg",
               "funding_links": [],
@@ -9619,7 +9628,10 @@
                 "text": "Release artist",
                 "is_fallback": false,
                 "state": "name",
-                "link": null
+                "link": {
+                  "kind": "search",
+                  "query": "Release artist"
+                }
               },
               "image_url": "https://example.com/release.jpg",
               "funding_links": [],
@@ -9731,7 +9743,10 @@
                 "text": "Release artist",
                 "is_fallback": false,
                 "state": "name",
-                "link": null
+                "link": {
+                  "kind": "search",
+                  "query": "Release artist"
+                }
               },
               "image_url": "https://example.com/release.jpg",
               "funding_links": [],

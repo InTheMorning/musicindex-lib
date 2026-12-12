@@ -225,7 +225,8 @@ pub struct PageSubtitle {
     /// the fallback text, on a playlist page, on a credit whose link does not
     /// count, and when the node gives no publisher row for the link.
     pub state: Option<LinkState>,
-    /// The publisher or curator destination.
+    /// The publisher or curator destination, or a search for a credit with no
+    /// feed (musicindex ADR 0143 R-LINKSTATE-2 item 4).
     pub link: Option<RowTarget>,
 }
 
@@ -311,6 +312,22 @@ fn credit_state(feed: &FeedResponse, fallback: bool) -> Option<LinkState> {
         .iter()
         .find(|row| row.feed_guid == guid)
         .and_then(ReleasePublisherRow::link_state)
+}
+
+/// The page that a tap on the release credit opens. A credit with a feed opens
+/// the publisher page. A credit with no feed starts a search for the name
+/// (musicindex ADR 0143 R-LINKSTATE-2 item 4). A fallback text opens nothing.
+fn credit_target(feed: &FeedResponse, fallback: bool, name: String) -> Option<RowTarget> {
+    if fallback {
+        return None;
+    }
+    Some(match &feed.publisher_feed_guid {
+        Some(guid) => RowTarget::ArtistPublisher {
+            feed_guid: guid.clone(),
+            name,
+        },
+        None => RowTarget::Search { query: name },
+    })
 }
 
 /// An input to the feed page model
@@ -808,14 +825,7 @@ impl OpenPage {
                 text: line.text.clone(),
                 is_fallback: line.fallback,
                 state: credit_state(feed, line.fallback),
-                link: feed
-                    .publisher_feed_guid
-                    .as_ref()
-                    .filter(|_| !line.fallback)
-                    .map(|guid| RowTarget::ArtistPublisher {
-                        feed_guid: guid.clone(),
-                        name: line.text,
-                    }),
+                link: credit_target(feed, line.fallback, line.text),
             }),
             FeedPageKind::PublicPlaylist => feed
                 .publisher_feed_title

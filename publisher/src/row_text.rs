@@ -212,8 +212,8 @@ pub struct TypeWord {
     pub hollow: bool,
     /// The link state of a row that names a person or a page (musicindex ADR
     /// 0143 R-LINKSTATE-1). `None` on a release, a playlist and a track row, and
-    /// on a publisher row with no link facts. With a state, `word` is the row
-    /// text of R-LINKSTATE-2 item 2.
+    /// on a publisher row with no link facts or no confirmed link. With a state,
+    /// `word` is the row text of R-LINKSTATE-2 item 2.
     pub state: Option<LinkState>,
 }
 
@@ -315,12 +315,14 @@ pub fn release_type_word(
 /// 5).
 ///
 /// The state is [`LinkState::of_publisher`] (musicindex ADR 0143). A row with no
-/// link facts has the word "Feed" with a ring and no state.
+/// link facts or no confirmed link has the word "Feed" with a ring and no state.
 fn publisher_type_word(facts: &PublisherRow, playlist_links: bool) -> TypeWord {
     let Some(kind) = publisher_kind(facts, playlist_links) else {
         return TypeWord::hollow(FEED_WORD, RowDot::Feed);
     };
-    let state = LinkState::of_publisher(&kind);
+    let Some(state) = LinkState::of_publisher(&kind) else {
+        return TypeWord::hollow(FEED_WORD, RowDot::Feed);
+    };
     if kind.inferred {
         return TypeWord::linked(
             KnownRole::Artist.screen_word(),
@@ -336,8 +338,10 @@ fn publisher_type_word(facts: &PublisherRow, playlist_links: bool) -> TypeWord {
 
 /// Gives the type word and the dot of a row of the Artists browse tab
 /// (musicindex ADR 0138 R-ARTIST-3 item 3). Each dot has the artist color. Only a
-/// stated artist has a filled dot. The state is [`LinkState::of_artist_group`]
-/// (musicindex ADR 0143). A name keeps the word "Artist name", because the row
+/// stated artist has a filled dot, and an inferred artist has a ring. The state
+/// is [`LinkState::of_artist_group`] (musicindex ADR 0143). A name has no dot
+/// and no ring (R-LINKSTATE-3): `hollow` is `false`, and the app shows no dot
+/// for the state `Name`. A name keeps the word "Artist name", because the row
 /// text of a name is open for the operator (publisher task 005, choice 4).
 #[must_use]
 pub fn artist_row_type_word(group: ArtistGroup) -> TypeWord {
@@ -348,8 +352,10 @@ pub fn artist_row_type_word(group: ArtistGroup) -> TypeWord {
             TypeWord::linked(KnownRole::Artist.screen_word(), dot, state)
         }
         ArtistGroup::Names => TypeWord {
+            word: Some(ARTIST_NAME_WORD.to_owned()),
+            dot,
+            hollow: false,
             state: Some(state),
-            ..TypeWord::hollow(ARTIST_NAME_WORD, dot)
         },
     }
 }

@@ -70,13 +70,15 @@ The second part of the task (2026-12-12) changes these files:
 
 The second part of the task (2026-12-12) gives the link state of ADR 0143 to each row that names a person or a page.
 
-- A search, list or Library publisher row: an unverified feed is a claim. A feed with two-way links and no agreed
-  role is a role from the release. A feed with a role is confirmed. The type word is the row text of
+- A search, list or Library publisher row: a feed with no confirmed link has no state. A feed with two-way links
+  and no agreed role is a role from the release. A feed with a role is confirmed. The type word is the row text of
   R-LINKSTATE-2 item 2.
 - An artist browse row and a Library artist row: a stated artist is confirmed, an inferred artist is a role from the
-  release, and an artist name has the state "name". The artist browse subtitle starts with the row text.
+  release, and an artist name has the state "name" with no dot and no ring. The artist browse subtitle starts with
+  the row text.
 - `PageSubtitle.state`: the crate selects the row of `release.publishers` that has the feed GUID of the credit. The
-  credit gets the state of that row. A credit with no feed GUID has the state "name".
+  credit gets the state of that row. A credit with no feed GUID has the state "name" and the target
+  `RowTarget::Search` with the credit name.
 
 ## Cases
 
@@ -121,20 +123,25 @@ The orchestrator session answered on commit `1f5a9ba`.
 5. Orchestrator choice: when two rows have the same GUID, the work takes its values from the first row with a state
    that agrees with its list.
 
-## Open Choices
+## Orchestrator Choices On The Second Part, 2026-12-12
 
-The second part of the task has these open choices:
+The orchestrator session answered on commit `6fb3067`.
 
-6. A publisher row cannot tell a claim from a feed whose links are all conflicts, or from a feed with no link.
-   `two_way_link_count` counts no conflict, and the row has no count of one-way links. Thus an unverified feed is a
-   claim. The field that is missing is a count of the one-way links of the publisher row.
-7. A feed with two-way links and no agreed role, or with playlist links only, is a role from the release. Its row
-   text is "Feed · role from the release".
-8. The type word of a publisher row is now the row text. This replaces the word "Artist" of musicindex ADR 0102
-   R-WORD-3 item 3 for an inferred artist. ADR 0102 needs a change line.
-9. An artist name row keeps the word "Artist name" and the ring, with the state "name". The row text of the state
-   "name" is open (publisher task 005, choice 4).
-10. A credit with a feed GUID and no publisher row has no state. A credit with no feed GUID gets no search target.
+6. Orchestrator choice: a publisher row with no confirmed link has no state and no word "claim". The word "claim"
+   is false for a feed with no link. The row keeps the word "Feed" with a ring.
+7. Orchestrator choice: a feed with two-way links and no agreed role, or with playlist links only, is a role from
+   the release. Its row text is "Feed · role from the release".
+8. Orchestrator choice: the type word of a publisher row is the row text. musicindex `81d8231` changes ADR 0102
+   R-WORD-3 item 3.
+9. Orchestrator choice: a name row has the state "name", no dot and no ring (ADR 0143 R-LINKSTATE-3). `hollow` is
+   `false`. The row keeps the word "Artist name" until the operator decides on "Artist · name" (publisher task 005,
+   choice 4).
+10. Orchestrator choice: a credit with no feed GUID has the target `RowTarget::Search` with the credit name
+    (R-LINKSTATE-2 item 4). A credit with a feed GUID and no publisher row, or with a conflict row, has no state.
     The playlist subtitle has no state.
-11. A Library row of the kind `Other` or `NoArtist` has no type word and no state. A Library artist name row now has
-    `hollow` set to `true`.
+11. Orchestrator choice: a Library row of the kind `Other` or `NoArtist` has no type word and no state.
+
+## Open Items
+
+- The orchestrator asked stophammer for a count of the one-way links on the publisher row. When the field comes, a
+  count above 0 gives the state "claim" (item 6).

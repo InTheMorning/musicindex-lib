@@ -749,7 +749,7 @@ pub struct SearchRowTypeWord {
     pub hollow: bool,
     /// The link state of a publisher row (musicindex ADR 0143). `None` on a
     /// release, a playlist and a track row, and on a publisher row with no link
-    /// facts. With a state, `word` is the row text of R-LINKSTATE-2 item 2.
+    /// facts or no confirmed link. With a state, `word` is the row text of R-LINKSTATE-2 item 2.
     #[uniffi(default = None)]
     pub state: Option<LinkState>,
 }

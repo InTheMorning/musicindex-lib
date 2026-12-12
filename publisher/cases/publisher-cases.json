@@ -2058,8 +2058,8 @@
       "expected": {
         "dot": "feed",
         "hollow": true,
-        "state": "claim",
-        "word": "Feed · claim"
+        "state": null,
+        "word": "Feed"
       },
       "medium": null,
       "name": "a feed with no confirmed link is Feed with a ring",
@@ -2079,11 +2079,11 @@
       "expected": {
         "dot": "feed",
         "hollow": true,
-        "state": "claim",
-        "word": "Feed · claim"
+        "state": null,
+        "word": "Feed"
       },
       "medium": null,
-      "name": "a feed whose links all conflict has no confirmed link, so it is a claim",
+      "name": "a feed whose links all conflict has no confirmed link and no state",
       "owner": "musicindex ADR 0122 R-CLIENT-4 items 3 and 4 and musicindex ADR 0102 R-WORD-3 and R-WORD-7 and musicindex ADR 0143 R-LINKSTATE-2 item 2",
       "playlist_links": true,
       "release_kind": null,

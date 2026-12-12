@@ -202,6 +202,9 @@ pub enum SearchListRowTarget {
     /// The releases of the artist name `artist_key`, which has no feed. Only
     /// `ArtistBrowseList` gives this target.
     ArtistName { artist_key: String, name: String },
+    /// A search for `query`. Only a release credit with no feed gives this
+    /// target (musicindex ADR 0143 R-LINKSTATE-2 item 4).
+    Search { query: String },
 }
 
 impl From<api::RowTarget> for SearchListRowTarget {
@@ -216,6 +219,7 @@ impl From<api::RowTarget> for SearchListRowTarget {
             api::RowTarget::ArtistName { artist_key, name } => {
                 Self::ArtistName { artist_key, name }
             }
+            api::RowTarget::Search { query } => Self::Search { query },
         }
     }
 }
@@ -899,7 +903,8 @@ pub struct ArtistBrowseRow {
     pub image_url: Option<String>,
     /// The entity color of the dot.
     pub dot: RowDotColor,
-    /// `true` when the dot is a ring.
+    /// `true` when the dot is a ring. A row with the link state `Name` has no
+    /// dot and no ring (musicindex ADR 0143 R-LINKSTATE-3).
     pub hollow: bool,
     /// The link state of the row (musicindex ADR 0143). The subtitle starts
     /// with the row text of R-LINKSTATE-2 item 2.
@@ -2254,7 +2259,8 @@ pub struct PageSubtitle {
     /// count, and when the node gives no publisher row for the link.
     #[uniffi(default = None)]
     pub state: Option<crate::publisher::LinkState>,
-    /// The publisher or curator destination.
+    /// The publisher or curator destination, or a search for a credit with no
+    /// feed (musicindex ADR 0143 R-LINKSTATE-2 item 4).
     pub link: Option<SearchListRowTarget>,
 }
 impl From<api::PageSubtitle> for PageSubtitle {

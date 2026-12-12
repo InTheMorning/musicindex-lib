@@ -98,7 +98,8 @@ pub struct ArtistBrowseRow {
     pub image_url: Option<String>,
     /// The entity color of the dot.
     pub dot: RowDot,
-    /// `true` when the dot is a ring.
+    /// `true` when the dot is a ring. A row with the link state `Name` has no
+    /// dot and no ring (musicindex ADR 0143 R-LINKSTATE-3).
     pub hollow: bool,
     /// The link state of the row (musicindex ADR 0143). The second line starts
     /// with the row text of R-LINKSTATE-2 item 2.

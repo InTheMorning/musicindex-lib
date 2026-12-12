@@ -926,7 +926,8 @@ pub struct LibraryArtistRow {
     /// and on a row with no artist.
     #[uniffi(default = None)]
     pub type_word: Option<String>,
-    /// `true` when the dot is a ring.
+    /// `true` when the dot is a ring. A row with the link state `Name` has no
+    /// dot and no ring (musicindex ADR 0143 R-LINKSTATE-3).
     #[uniffi(default = false)]
     pub hollow: bool,
     /// The link state of the kind (musicindex ADR 0143 R-LINKSTATE-1).

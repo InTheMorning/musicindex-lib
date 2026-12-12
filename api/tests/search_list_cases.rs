@@ -113,6 +113,7 @@ fn row(row: &SearchListRow) -> Value {
         RowTarget::ArtistName { artist_key, name } => {
             json!({ "kind": "artist_name", "artist_key": artist_key, "name": name })
         }
+        RowTarget::Search { .. } => panic!("unexpected target"),
     };
     let entity = match row.entity {
         SearchEntity::Feed => "feed",
