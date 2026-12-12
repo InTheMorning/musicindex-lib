@@ -386,6 +386,12 @@ app. The functions are `parse_nwc_uri`, `nwc_wallet_info`, `nwc_request_event` a
 `nwc_response`. Each function takes the URI and parses it again, so the binding keeps no state.
 `musicindex-wasm` does not export the subject ([nwc task 001](docs/tasks/nwc-task-001.md)).
 
+The module `nwc/src/text.rs` gives the wallet summary and the texts of the Wallet section of
+Settings, with the words of the iPhone app. The binding functions are `nwc_wallet_summary`,
+`nwc_error_text`, `nwc_test_failure_text`, `nwc_connected_text`, `nwc_keysend_warning`,
+`nwc_not_a_wallet_connection_text` and `nwc_storage_failure_text`. The storage text has no
+platform word ([nwc task 002](docs/tasks/nwc-task-002.md)).
+
 `musicindex-ffi` exports `parse_private_feed` of `musicindex-feed` in `ffi/src/feed.rs` for
 Rainbrook and the Android client app. The error `Unreadable` has the field `detail`, because
 the Kotlin exception has a field `message`. `musicindex-wasm` does not export the subject

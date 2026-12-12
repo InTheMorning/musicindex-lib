@@ -59,11 +59,44 @@ private fun request(value: JSONObject): NwcRequest = when (value.text("method"))
     )
 }
 private val eventId = Regex("[0-9a-f]{64}")
+private fun nwcError(word: String): NwcException = when (word) {
+    "scheme" -> NwcException.Scheme()
+    "public_key" -> NwcException.PublicKey()
+    "relay" -> NwcException.Relay()
+    "secret" -> NwcException.Secret()
+    "invalid_event" -> NwcException.InvalidEvent()
+    "unsupported_encryption" -> NwcException.UnsupportedEncryption()
+    "unsupported" -> NwcException.Unsupported()
+    "encrypt" -> NwcException.Encrypt()
+    else -> error("Unknown error $word")
+}
+private fun testFailure(c: JSONObject): NwcTestFailure = when (c.text("failure")) {
+    "no_info_event" -> NwcTestFailure.NoInfoEvent
+    "unsupported_encryption" -> NwcTestFailure.UnsupportedEncryption
+    "relay_rejected" -> NwcTestFailure.RelayRejected
+    "wallet_error" -> NwcTestFailure.WalletError(c.text("code"))
+    "invalid_response" -> NwcTestFailure.InvalidResponse
+    "timeout" -> NwcTestFailure.Timeout
+    "relay_connection" -> NwcTestFailure.RelayConnection
+    else -> error("Unknown failure ${c.text("failure")}")
+}
+private fun walletText(c: JSONObject): Any? = when (c.text("text")) {
+    "connected" -> nwcConnectedText(if (c.isNull("alias")) null else c.text("alias"), c.getLong("method_count").toUInt())
+    "keysend_warning" -> nwcKeysendWarning(c.getJSONArray("methods").strings())
+    "storage_failure" -> nwcStorageFailureText()
+    "not_a_wallet_connection" -> nwcNotAWalletConnectionText()
+    "test_failure" -> nwcTestFailureText(testFailure(c))
+    else -> error("Unknown text ${c.text("text")}")
+}
 
 fun main(args: Array<String>) {
     check(args.size == 1) { "Supply nwc/cases/nwc-cases.json" }
     val sections = JSONObject(File(args[0]).readText())
-    check(sections.keySet() == setOf("uris", "wallet_infos", "requests", "responses")) { "The sections differ" }
+    check(
+        sections.keySet() == setOf(
+            "uris", "wallet_infos", "requests", "responses", "wallet_summaries", "error_texts", "wallet_texts",
+        ),
+    ) { "The sections differ" }
     val differences = mutableListOf<String>()
     var count = 0
     for (section in sections.keySet().sorted()) {
@@ -73,8 +106,9 @@ fun main(args: Array<String>) {
             count++
             for (key in listOf("name", "owner", "source")) check(c.text(key).isNotEmpty())
             val label = "${c.text("owner")}: ${c.text("name")}"
-            val expected = JSONObject(c.getJSONObject("expected").toString())
-            val actual: JSONObject = try {
+            val given = c.get("expected")
+            val expected = if (given is JSONObject) JSONObject(given.toString()) else given
+            val actual: Any? = try {
                 when (section) {
                     "uris" -> {
                         val connection = parseNwcUri(c.text("uri"))
@@ -89,7 +123,7 @@ fun main(args: Array<String>) {
                         obj("methods" to JSONArray(found.methods), "cipher" to word(found.cipher))
                     }
                     "requests" -> {
-                        expected.remove("content")
+                        (expected as JSONObject).remove("content")
                         val made = nwcRequestEvent(
                             c.text("uri"), info(c.getJSONObject("info")), request(c.getJSONObject("request")),
                             c.getLong("created_at").toULong(),
@@ -101,6 +135,13 @@ fun main(args: Array<String>) {
                         obj("kind" to event.get("kind"), "pubkey" to event.get("pubkey"), "tags" to event.get("tags"),
                             "created_at" to event.get("created_at"))
                     }
+                    "wallet_summaries" -> {
+                        val summary = nwcWalletSummary(c.text("uri"))
+                        obj("relay_host" to summary.relayHost, "wallet_key_prefix" to summary.walletKeyPrefix,
+                            "lud16" to summary.lud16)
+                    }
+                    "error_texts" -> nwcErrorText(nwcError(c.text("error")))
+                    "wallet_texts" -> walletText(c)
                     else -> when (val found = nwcResponse(c.text("uri"), info(c.getJSONObject("info")),
                         c.text("request_event_id"), c.text("event"))) {
                         is NwcResponse.NotForRequest -> obj("outcome" to "not_for_request")

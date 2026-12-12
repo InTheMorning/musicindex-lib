@@ -120,11 +120,58 @@ func responseCase(_ c: Object) -> Any {
     }
 }
 
+func summaryCase(_ c: Object) -> Any {
+    do {
+        let summary = try nwcWalletSummary(uri: text(c, "uri"))
+        return ["relay_host": summary.relayHost, "wallet_key_prefix": summary.walletKeyPrefix, "lud16": nullable(summary.lud16)]
+    } catch let error as NwcError {
+        return ["error": word(error)]
+    } catch {
+        return ["error": "\(error)"]
+    }
+}
+func error(_ word: String) -> NwcError {
+    switch word {
+    case "scheme": return .Scheme
+    case "public_key": return .PublicKey
+    case "relay": return .Relay
+    case "secret": return .Secret
+    case "invalid_event": return .InvalidEvent
+    case "unsupported_encryption": return .UnsupportedEncryption
+    case "unsupported": return .Unsupported
+    case "encrypt": return .Encrypt
+    default: preconditionFailure("Unknown error \(word)")
+    }
+}
+func testFailure(_ c: Object) -> NwcTestFailure {
+    switch text(c, "failure") {
+    case "no_info_event": return .noInfoEvent
+    case "unsupported_encryption": return .unsupportedEncryption
+    case "relay_rejected": return .relayRejected
+    case "wallet_error": return .walletError(code: text(c, "code"))
+    case "invalid_response": return .invalidResponse
+    case "timeout": return .timeout
+    case "relay_connection": return .relayConnection
+    default: preconditionFailure("Unknown failure \(text(c, "failure"))")
+    }
+}
+func walletTextCase(_ c: Object) -> Any {
+    switch text(c, "text") {
+    case "connected":
+        return nwcConnectedText(alias: c["alias"] as? String, methodCount: UInt32(number(c, "method_count")))
+    case "keysend_warning": return nullable(nwcKeysendWarning(methods: c["methods"] as! [String]))
+    case "storage_failure": return nwcStorageFailureText()
+    case "not_a_wallet_connection": return nwcNotAWalletConnectionText()
+    case "test_failure": return nwcTestFailureText(failure: testFailure(c))
+    default: preconditionFailure("Unknown text \(text(c, "text"))")
+    }
+}
+
 precondition(CommandLine.arguments.count == 2, "Supply nwc/cases/nwc-cases.json")
 var differences: [String] = []
 let data = try Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1]))
 let sections = try JSONSerialization.jsonObject(with: data) as! Object
-precondition(Set(sections.keys) == ["uris", "wallet_infos", "requests", "responses"], "The sections differ")
+precondition(Set(sections.keys) == ["uris", "wallet_infos", "requests", "responses", "wallet_summaries", "error_texts", "wallet_texts"], "The sections differ")
 var count = 0
 for section in sections.keys.sorted() {
     let cases = sections[section] as! [Object]
@@ -133,15 +180,21 @@ for section in sections.keys.sorted() {
         count += 1
         for key in ["name", "owner", "source"] { precondition(!text(c, key).isEmpty) }
         let label = "\(text(c, "owner")): \(text(c, "name"))"
-        var expected = c["expected"] as! Object
+        var expected = c["expected"]!
         let actual: Any
         switch section {
         case "uris": actual = uriCase(c, label)
         case "wallet_infos": actual = walletInfoCase(c)
         case "requests":
             actual = requestCase(c, label)
-            expected["content"] = nil
-        default: actual = responseCase(c)
+            var object = expected as! Object
+            object["content"] = nil
+            expected = object
+        case "responses": actual = responseCase(c)
+        case "wallet_summaries": actual = summaryCase(c)
+        case "error_texts": actual = nwcErrorText(error: error(text(c, "error")))
+        case "wallet_texts": actual = walletTextCase(c)
+        default: preconditionFailure("Unknown section \(section)")
         }
         if !equal(actual, expected) {
             differences.append("\(label): \(actual) differs from \(expected)")

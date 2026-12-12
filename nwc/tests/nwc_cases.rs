@@ -1,7 +1,9 @@
-//! The NWC cases (musicindex ADR 0123 R-NWC-2). The sources are the Rainbrook tests at d3523b9.
+//! The NWC cases (musicindex ADR 0123 R-NWC-2). The sources are the Rainbrook tests at d3523b9,
+//! and for the wallet summary and the wallet texts the Rainbrook files at xcode 933c95b.
 use musicindex_nwc::{
-    Cipher, Connection, MessageError, Response, TlvRecord, UriError, WalletInfo, WalletRequest,
-    request_event, response, wallet_info,
+    Cipher, Connection, MessageError, NOT_A_WALLET_CONNECTION, Response, STORAGE_FAILURE,
+    TestFailure, TlvRecord, UriError, WalletInfo, WalletRequest, connected_text, keysend_warning,
+    request_event, response, wallet_info, wallet_summary,
 };
 use nostr::event::{Event, Tag};
 use nostr::key::SecretKey;
@@ -168,13 +170,80 @@ fn response_case(case: &Value) -> Value {
     }
 }
 
+fn summary_case(case: &Value) -> Value {
+    match Connection::parse(s(case, "uri")) {
+        Ok(c) => {
+            let summary = wallet_summary(&c);
+            json!({
+                "relay_host": summary.relay_host,
+                "wallet_key_prefix": summary.wallet_key_prefix,
+                "lud16": summary.lud16,
+            })
+        }
+        Err(e) => json!({ "error": uri_error(e) }),
+    }
+}
+
+fn error_text_case(case: &Value) -> Value {
+    let text = match s(case, "error") {
+        "scheme" => UriError::Scheme.text().to_owned(),
+        "public_key" => UriError::PublicKey.text().to_owned(),
+        "relay" => UriError::Relay.text().to_owned(),
+        "secret" => UriError::Secret.text().to_owned(),
+        "invalid_event" => MessageError::InvalidEvent.text(),
+        "unsupported_encryption" => MessageError::UnsupportedEncryption.text(),
+        "unsupported" => MessageError::Unsupported.text(),
+        "encrypt" => MessageError::Encrypt.text(),
+        other => panic!("unknown error {other}"),
+    };
+    json!(text)
+}
+
+fn test_failure(case: &Value) -> TestFailure {
+    match s(case, "failure") {
+        "no_info_event" => TestFailure::NoInfoEvent,
+        "unsupported_encryption" => TestFailure::UnsupportedEncryption,
+        "relay_rejected" => TestFailure::RelayRejected,
+        "wallet_error" => TestFailure::WalletError {
+            code: s(case, "code").to_owned(),
+        },
+        "invalid_response" => TestFailure::InvalidResponse,
+        "timeout" => TestFailure::Timeout,
+        "relay_connection" => TestFailure::RelayConnection,
+        other => panic!("unknown failure {other}"),
+    }
+}
+
+fn wallet_text_case(case: &Value) -> Value {
+    match s(case, "text") {
+        "connected" => json!(connected_text(
+            case["alias"].as_str(),
+            usize::try_from(case["method_count"].as_u64().expect("method_count"))
+                .expect("a small count"),
+        )),
+        "keysend_warning" => {
+            let methods: Vec<&str> = case["methods"]
+                .as_array()
+                .expect("methods")
+                .iter()
+                .map(|m| m.as_str().expect("method"))
+                .collect();
+            json!(keysend_warning(&methods))
+        }
+        "storage_failure" => json!(STORAGE_FAILURE),
+        "not_a_wallet_connection" => json!(NOT_A_WALLET_CONNECTION),
+        "test_failure" => json!(test_failure(case).text()),
+        other => panic!("unknown text {other}"),
+    }
+}
+
 #[test]
 fn nwc_cases() {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("cases/nwc-cases.json");
     let file: Value =
         serde_json::from_str(&fs::read_to_string(path).expect("case file reads")).expect("JSON");
     let sections = file.as_object().expect("sections");
-    assert_eq!(sections.len(), 4, "the file has four sections");
+    assert_eq!(sections.len(), 7, "the file has seven sections");
     let mut differences = Vec::new();
     let mut count = 0;
     for (section, cases) in sections {
@@ -190,6 +259,9 @@ fn nwc_cases() {
                 "wallet_infos" => wallet_info_case(case),
                 "requests" => request_case(case),
                 "responses" => response_case(case),
+                "wallet_summaries" => summary_case(case),
+                "error_texts" => error_text_case(case),
+                "wallet_texts" => wallet_text_case(case),
                 other => panic!("unknown section {other}"),
             };
             if actual != case["expected"] {

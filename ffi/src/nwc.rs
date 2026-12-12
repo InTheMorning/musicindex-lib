@@ -6,8 +6,8 @@
 //! crate. Each function calls the crate, so the rules have one copy.
 
 use musicindex_nwc::{
-    self as nwc, Cipher, Connection, MessageError, Response, TlvRecord, UriError, WalletInfo,
-    WalletRequest,
+    self as nwc, Cipher, Connection, MessageError, Response, TestFailure, TlvRecord, UriError,
+    WalletInfo, WalletRequest,
 };
 
 /// A parsed NWC URI.
@@ -275,4 +275,125 @@ pub fn nwc_response(
         Response::WalletError { code, message } => NwcResponse::WalletError { code, message },
         Response::InvalidResponse => NwcResponse::InvalidResponse,
     })
+}
+
+/// The values that the Wallet section shows for a connected wallet. It does not hold the secret.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct NwcWalletSummary {
+    /// The host of the first relay. An IPv6 host keeps its brackets.
+    pub relay_host: String,
+    /// The first 8 characters of the wallet key.
+    pub wallet_key_prefix: String,
+    /// The Lightning address of the URI, if it has one.
+    pub lud16: Option<String>,
+}
+
+/// A failure of the connection test.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum NwcTestFailure {
+    /// The relay sent no wallet information event.
+    NoInfoEvent,
+    /// The wallet lists no cipher that the client can use.
+    UnsupportedEncryption,
+    /// The relay did not accept the request event.
+    RelayRejected,
+    /// The wallet sent an `error` object.
+    WalletError {
+        /// The `code` of the error.
+        code: String,
+    },
+    /// The response is not a valid NIP-47 response.
+    InvalidResponse,
+    /// The wallet did not answer in the time limit.
+    Timeout,
+    /// Each other error, for example no connection to the relay.
+    RelayConnection,
+}
+
+impl From<NwcTestFailure> for TestFailure {
+    fn from(failure: NwcTestFailure) -> Self {
+        match failure {
+            NwcTestFailure::NoInfoEvent => Self::NoInfoEvent,
+            NwcTestFailure::UnsupportedEncryption => Self::UnsupportedEncryption,
+            NwcTestFailure::RelayRejected => Self::RelayRejected,
+            NwcTestFailure::WalletError { code } => Self::WalletError { code },
+            NwcTestFailure::InvalidResponse => Self::InvalidResponse,
+            NwcTestFailure::Timeout => Self::Timeout,
+            NwcTestFailure::RelayConnection => Self::RelayConnection,
+        }
+    }
+}
+
+/// Gives the wallet summary of a URI (Rainbrook ADR 0007 §Settings)
+///
+/// # Errors
+/// Returns the part of the URI that is not correct.
+#[uniffi::export]
+pub fn nwc_wallet_summary(uri: &str) -> Result<NwcWalletSummary, NwcError> {
+    let summary = nwc::wallet_summary(&Connection::parse(uri)?);
+    Ok(NwcWalletSummary {
+        relay_host: summary.relay_host,
+        wallet_key_prefix: summary.wallet_key_prefix,
+        lud16: summary.lud16,
+    })
+}
+
+/// Gives the text of an error for the user.
+#[uniffi::export]
+#[must_use]
+pub fn nwc_error_text(error: NwcError) -> String {
+    let message = match error {
+        NwcError::Scheme => return UriError::Scheme.text().to_owned(),
+        NwcError::PublicKey => return UriError::PublicKey.text().to_owned(),
+        NwcError::Relay => return UriError::Relay.text().to_owned(),
+        NwcError::Secret => return UriError::Secret.text().to_owned(),
+        NwcError::InvalidEvent => MessageError::InvalidEvent,
+        NwcError::UnsupportedEncryption => MessageError::UnsupportedEncryption,
+        NwcError::Unsupported => MessageError::Unsupported,
+        NwcError::Encrypt => MessageError::Encrypt,
+    };
+    message.text()
+}
+
+/// Gives the text of a failure of the connection test.
+#[uniffi::export]
+#[must_use]
+pub fn nwc_test_failure_text(failure: NwcTestFailure) -> String {
+    TestFailure::from(failure).text()
+}
+
+/// Gives the text of a correct connection test.
+#[uniffi::export]
+#[must_use]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI gives each argument that is not a text by value"
+)]
+pub fn nwc_connected_text(alias: Option<String>, method_count: u32) -> String {
+    nwc::connected_text(alias.as_deref(), method_count as usize)
+}
+
+/// Gives the keysend warning, or `None` when the methods contain `pay_keysend`.
+#[uniffi::export]
+#[must_use]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI gives each argument that is not a text by value"
+)]
+pub fn nwc_keysend_warning(methods: Vec<String>) -> Option<String> {
+    nwc::keysend_warning(&methods).map(str::to_owned)
+}
+
+/// Gives the text of a scanned text that is not a wallet connection.
+#[uniffi::export]
+#[must_use]
+pub fn nwc_not_a_wallet_connection_text() -> String {
+    nwc::NOT_A_WALLET_CONNECTION.to_owned()
+}
+
+/// Gives the text when the app cannot read, save or remove the stored connection.
+#[uniffi::export]
+#[must_use]
+pub fn nwc_storage_failure_text() -> String {
+    nwc::STORAGE_FAILURE.to_owned()
 }

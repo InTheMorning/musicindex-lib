@@ -1010,5 +1010,242 @@
         "outcome": "not_for_request"
       }
     }
+  ],
+  "wallet_summaries": [
+    {
+      "name": "one relay with a Lightning address",
+      "owner": "Rainbrook ADR 0007 §Settings, musicindex ADR 0117 R-CORE-1",
+      "source": "xcode 933c95b Rainbrook/Core/WalletSummary.swift lines 10 to 14",
+      "uri": "nostr+walletconnect://abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789?relay=wss://relay.example.com&secret=123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0&lud16=user@example.com",
+      "expected": {
+        "relay_host": "relay.example.com",
+        "wallet_key_prefix": "abcdef01",
+        "lud16": "user@example.com"
+      }
+    },
+    {
+      "name": "two relays give the host of the first relay",
+      "owner": "Rainbrook ADR 0007 §Settings, musicindex ADR 0117 R-CORE-1",
+      "source": "xcode 933c95b Rainbrook/Core/WalletSummary.swift lines 10 to 14",
+      "uri": "nostr+walletconnect://abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789?relay=wss://relay-one.example.com&relay=wss://relay-two.example.com&secret=123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0",
+      "expected": {
+        "relay_host": "relay-one.example.com",
+        "wallet_key_prefix": "abcdef01",
+        "lud16": null
+      }
+    },
+    {
+      "name": "a relay with a port and a path gives only the host",
+      "owner": "Rainbrook ADR 0007 §Settings, musicindex ADR 0117 R-CORE-1",
+      "source": "xcode 933c95b Rainbrook/Core/WalletSummary.swift lines 10 to 14",
+      "uri": "nostr+walletconnect://abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789?relay=wss://relay.example.com:4443/v1&secret=123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0",
+      "expected": {
+        "relay_host": "relay.example.com",
+        "wallet_key_prefix": "abcdef01",
+        "lud16": null
+      }
+    },
+    {
+      "name": "an uppercase key and host give lowercase values",
+      "owner": "Rainbrook ADR 0007 §Settings, musicindex ADR 0117 R-CORE-1",
+      "source": "xcode 933c95b Rainbrook/Core/WalletSummary.swift lines 10 to 14",
+      "uri": "nostr+walletconnect://ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789?relay=wss://Relay.Example.COM&secret=123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0",
+      "expected": {
+        "relay_host": "relay.example.com",
+        "wallet_key_prefix": "abcdef01",
+        "lud16": null
+      }
+    },
+    {
+      "name": "an IPv6 relay keeps the brackets",
+      "owner": "Rainbrook ADR 0007 §Settings, musicindex ADR 0117 R-CORE-1, orchestrator choice of 2026-12-12 (nwc task 002, choice 3)",
+      "source": "xcode 933c95b Rainbrook/Core/WalletSummary.swift lines 10 to 14",
+      "uri": "nostr+walletconnect://abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789?relay=wss://[::1]:7777&secret=123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0",
+      "expected": {
+        "relay_host": "[::1]",
+        "wallet_key_prefix": "abcdef01",
+        "lud16": null
+      }
+    },
+    {
+      "name": "a URI that is not correct gives its error",
+      "owner": "Rainbrook ADR 0007 §Settings, musicindex ADR 0117 R-CORE-1",
+      "source": "xcode 933c95b Rainbrook/Core/NWCConnection.swift lines 31 to 37",
+      "uri": "https://example.com",
+      "expected": {
+        "error": "scheme"
+      }
+    }
+  ],
+  "error_texts": [
+    {
+      "name": "scheme",
+      "owner": "Rainbrook ADR 0007 §Connection test, musicindex ADR 0117 R-CORE-1",
+      "source": "xcode 933c95b Rainbrook/Core/NWCConnection.swift line 13",
+      "error": "scheme",
+      "expected": "This is not a Nostr Wallet Connect link."
+    },
+    {
+      "name": "public key",
+      "owner": "Rainbrook ADR 0007 §Connection test, musicindex ADR 0117 R-CORE-1",
+      "source": "xcode 933c95b Rainbrook/Core/NWCConnection.swift line 15",
+      "error": "public_key",
+      "expected": "The wallet key in the link is not correct."
+    },
+    {
+      "name": "relay",
+      "owner": "Rainbrook ADR 0007 §Connection test, musicindex ADR 0117 R-CORE-1",
+      "source": "xcode 933c95b Rainbrook/Core/NWCConnection.swift line 17",
+      "error": "relay",
+      "expected": "The link must contain a secure relay address (wss)."
+    },
+    {
+      "name": "secret",
+      "owner": "Rainbrook ADR 0007 §Connection test, musicindex ADR 0117 R-CORE-1",
+      "source": "xcode 933c95b Rainbrook/Core/NWCConnection.swift line 19",
+      "error": "secret",
+      "expected": "The secret in the link is not correct."
+    },
+    {
+      "name": "invalid event",
+      "owner": "Rainbrook ADR 0007 §Connection test, musicindex ADR 0117 R-CORE-1, orchestrator choice of 2026-12-12 (nwc task 002, choice 1)",
+      "source": "xcode 933c95b Rainbrook/Core/WalletStatusText.swift line 34",
+      "error": "invalid_event",
+      "expected": "Rainbrook cannot connect to the relay."
+    },
+    {
+      "name": "unsupported encryption",
+      "owner": "Rainbrook ADR 0007 §Connection test, musicindex ADR 0117 R-CORE-1",
+      "source": "xcode 933c95b Rainbrook/Core/WalletStatusText.swift line 42",
+      "error": "unsupported_encryption",
+      "expected": "The wallet uses an encryption that Rainbrook does not support."
+    },
+    {
+      "name": "unsupported payment",
+      "owner": "Rainbrook ADR 0007 §Connection test, musicindex ADR 0117 R-CORE-1, orchestrator choice of 2026-12-12 (nwc task 002, choice 1)",
+      "source": "xcode 933c95b Rainbrook/Core/BoostHistory.swift line 427",
+      "error": "unsupported",
+      "expected": "The wallet does not support this payment."
+    },
+    {
+      "name": "encrypt",
+      "owner": "Rainbrook ADR 0007 §Connection test, musicindex ADR 0117 R-CORE-1, orchestrator choice of 2026-12-12 (nwc task 002, choice 1)",
+      "source": "xcode 933c95b Rainbrook/Core/WalletStatusText.swift line 34",
+      "error": "encrypt",
+      "expected": "Rainbrook cannot connect to the relay."
+    }
+  ],
+  "wallet_texts": [
+    {
+      "name": "connected with an alias",
+      "owner": "Rainbrook ADR 0007 §Connection test, musicindex ADR 0117 R-CORE-1",
+      "source": "xcode 933c95b Rainbrook/Core/WalletStatusText.swift line 10 and 14",
+      "text": "connected",
+      "alias": "Alby",
+      "method_count": 3,
+      "expected": "Connected to Alby. 3 methods available."
+    },
+    {
+      "name": "connected with no alias",
+      "owner": "Rainbrook ADR 0007 §Connection test, musicindex ADR 0117 R-CORE-1",
+      "source": "xcode 933c95b Rainbrook/Core/WalletStatusText.swift line 12 and 14",
+      "text": "connected",
+      "alias": null,
+      "method_count": 0,
+      "expected": "Connected to the wallet. 0 methods available."
+    },
+    {
+      "name": "keysend warning when pay_keysend is missing",
+      "owner": "Rainbrook ADR 0007 §Connection test, musicindex ADR 0117 R-CORE-1",
+      "source": "xcode 933c95b Rainbrook/Core/WalletStatusText.swift line 20",
+      "text": "keysend_warning",
+      "methods": [
+        "get_info",
+        "pay_invoice"
+      ],
+      "expected": "This wallet does not support keysend. Streaming payments need keysend."
+    },
+    {
+      "name": "no keysend warning when pay_keysend is listed",
+      "owner": "Rainbrook ADR 0007 §Connection test, musicindex ADR 0117 R-CORE-1",
+      "source": "xcode 933c95b Rainbrook/Core/WalletStatusText.swift line 19",
+      "text": "keysend_warning",
+      "methods": [
+        "get_info",
+        "pay_keysend"
+      ],
+      "expected": null
+    },
+    {
+      "name": "storage failure",
+      "owner": "Rainbrook ADR 0007 §Connection test, musicindex ADR 0117 R-CORE-1, orchestrator choice of 2026-12-12 (nwc task 002, choice 2)",
+      "source": "xcode 933c95b Rainbrook/Core/WalletStatusText.swift line 24, with no platform word",
+      "text": "storage_failure",
+      "expected": "Rainbrook cannot access the saved wallet connection."
+    },
+    {
+      "name": "a scanned text that is not a wallet connection",
+      "owner": "Rainbrook ADR 0007 §Connection test, musicindex ADR 0117 R-CORE-1",
+      "source": "xcode 933c95b Rainbrook/WalletSettingsView.swift line 176",
+      "text": "not_a_wallet_connection",
+      "expected": "This QR code is not a wallet connection."
+    },
+    {
+      "name": "test failure: no information event",
+      "owner": "Rainbrook ADR 0007 §Connection test, musicindex ADR 0117 R-CORE-1",
+      "source": "xcode 933c95b Rainbrook/Core/WalletStatusText.swift line 40",
+      "text": "test_failure",
+      "failure": "no_info_event",
+      "expected": "The wallet did not publish its information. Examine the connection in your wallet."
+    },
+    {
+      "name": "test failure: unsupported encryption",
+      "owner": "Rainbrook ADR 0007 §Connection test, musicindex ADR 0117 R-CORE-1",
+      "source": "xcode 933c95b Rainbrook/Core/WalletStatusText.swift line 42",
+      "text": "test_failure",
+      "failure": "unsupported_encryption",
+      "expected": "The wallet uses an encryption that Rainbrook does not support."
+    },
+    {
+      "name": "test failure: relay rejected",
+      "owner": "Rainbrook ADR 0007 §Connection test, musicindex ADR 0117 R-CORE-1",
+      "source": "xcode 933c95b Rainbrook/Core/WalletStatusText.swift line 44",
+      "text": "test_failure",
+      "failure": "relay_rejected",
+      "expected": "The relay did not accept the request."
+    },
+    {
+      "name": "test failure: wallet error",
+      "owner": "Rainbrook ADR 0007 §Connection test, musicindex ADR 0117 R-CORE-1",
+      "source": "xcode 933c95b Rainbrook/Core/WalletStatusText.swift line 46",
+      "text": "test_failure",
+      "failure": "wallet_error",
+      "code": "QUOTA_EXCEEDED",
+      "expected": "The wallet returned the error QUOTA_EXCEEDED."
+    },
+    {
+      "name": "test failure: invalid response",
+      "owner": "Rainbrook ADR 0007 §Connection test, musicindex ADR 0117 R-CORE-1",
+      "source": "xcode 933c95b Rainbrook/Core/WalletStatusText.swift line 48",
+      "text": "test_failure",
+      "failure": "invalid_response",
+      "expected": "Rainbrook cannot read the response of the wallet."
+    },
+    {
+      "name": "test failure: timeout",
+      "owner": "Rainbrook ADR 0007 §Connection test, musicindex ADR 0117 R-CORE-1",
+      "source": "xcode 933c95b Rainbrook/Core/WalletStatusText.swift line 50",
+      "text": "test_failure",
+      "failure": "timeout",
+      "expected": "The wallet did not answer in 10 seconds."
+    },
+    {
+      "name": "test failure: each other error",
+      "owner": "Rainbrook ADR 0007 §Connection test, musicindex ADR 0117 R-CORE-1",
+      "source": "xcode 933c95b Rainbrook/Core/WalletStatusText.swift line 34",
+      "text": "test_failure",
+      "failure": "relay_connection",
+      "expected": "Rainbrook cannot connect to the relay."
+    }
   ]
 }

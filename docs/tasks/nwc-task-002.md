@@ -45,11 +45,12 @@ texts are the words of the iPhone app at xcode `933c95b`.
 - `NOT_A_WALLET_CONNECTION`: "This QR code is not a wallet connection." This is the text of a scanned text that
   does not parse (`WalletSettingsView.swift` line 176).
 - `connected_text(alias, method_count)`: "Connected to ALIAS. N methods available.", or "Connected to the wallet.
-  N methods available." when the wallet gives no alias (`WalletStatusText.swift` lines 22 to 30).
+  N methods available." when the wallet gives no alias (`WalletStatusText.swift` lines 7 to 15).
 - `keysend_warning(methods)`: "This wallet does not support keysend. Streaming payments need keysend." when the
-  methods do not contain `pay_keysend`, else none (lines 33 to 36).
-- `STORAGE_FAILURE`: "Rainbrook cannot access the wallet connection in the Keychain." (line 39).
-- `TestFailure`, the failures of the connection test, with the method `text` (lines 49 and 52 to 67):
+  methods do not contain `pay_keysend`, else none (lines 18 to 21).
+- `STORAGE_FAILURE`: "Rainbrook cannot access the saved wallet connection." The iPhone text on line 24 has the
+  word "Keychain". Choice 2 removes it.
+- `TestFailure`, the failures of the connection test, with the method `text` (lines 34 and 37 to 51):
   - `NoInfoEvent`: "The wallet did not publish its information. Examine the connection in your wallet."
   - `UnsupportedEncryption`: "The wallet uses an encryption that Rainbrook does not support."
   - `RelayRejected`: "The relay did not accept the request."
@@ -64,20 +65,16 @@ texts are the words of the iPhone app at xcode `933c95b`.
 
 ## Choices
 
-1. Open for the orchestrator: the text of `NwcError` values that are not URI errors. The iPhone shows a text only
-   for `UnsupportedEncryption`, as the test failure. It skips an `InvalidEvent` event and waits for the next. It
-   records `Unsupported` as a payment outcome with no text. An `Encrypt` error gets the text of each other error.
-
-   Recommendation: `nwc_error_text` gives the four URI texts, the test failure text for `UnsupportedEncryption`,
-   and "Rainbrook cannot connect to the relay." for `InvalidEvent`, `Unsupported` and `Encrypt`. Thus each value
-   has a text and the function gives no optional value.
-2. Lib choice: the texts keep the name "Rainbrook" and the word "Keychain". The Android app is also Rainbrook. The
-   word "Keychain" is an Apple word. Android keeps the connection in a different store.
-
-   The orchestrator can request a different storage text for Android. The crate then gives the text for each
-   platform.
-3. Lib choice: the relay host is the host of the `url` crate. For a domain, it is the same as the iPhone host in
-   lowercase. For an IPv6 address, the `url` crate keeps the brackets, for example `[::1]`. A case shows this.
+1. Orchestrator choice of 2026-12-12: `nwc_error_text` gives a text for each value. The four URI errors give the
+   parse texts. `UnsupportedEncryption` gives "The wallet uses an encryption that Rainbrook does not support."
+   (`WalletStatusText.swift` line 42). `Unsupported` gives "The wallet does not support this payment."
+   (`BoostHistory.swift` line 427), because the wallet answered. `InvalidEvent` and `Encrypt` give "Rainbrook
+   cannot connect to the relay." (`WalletStatusText.swift` line 34).
+2. Orchestrator choice of 2026-12-12: the storage text is "Rainbrook cannot access the saved wallet connection."
+   for the two apps. "Keychain" is an Apple word, and Android uses the Keystore (Android ADR 0011). Rainbrook
+   changes its text when it moves to the lib function. The name "Rainbrook" stays in the texts.
+3. Orchestrator choice of 2026-12-12: the relay host is the host of the `url` crate. For a domain, it is the iPhone
+   host in lowercase. An IPv6 host keeps its brackets, for example `[::1]`.
 
 ## Acceptance Criteria
 
