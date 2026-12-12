@@ -61,7 +61,7 @@ The second part of the task (2026-12-12) changes these files:
 - An artist page selects the rows with the direction `publisher_to_music`. A curator page selects the rows with the
   direction `publisher_to_playlist`. A row with no `music_feed_guid` is ignored.
 - `FeedPageView.works` is `PageWorks { listed, claims }`. Each `PageWork` has the GUID, the title, the flag
-  `title_is_fallback`, the image URL, `newest_item_at`, the link state and the target.
+  `title_is_fallback`, the image URL, `newest_item_at`, the link state, the row text and the target.
 - The header of an artist page has the type word "Artist", no subtitle and no description. The metadata line is
   `artist_metadata_line` with the count of listed works. Play is available when one listed work or more exists.
 - The header of a curator page has the type word "Curator", no metadata line and no description.
@@ -151,3 +151,17 @@ The orchestrator session answered on commit `6fb3067`.
 - The copy `api/openapi/openapi.json` and `api/src/generated.rs` are at stophammer `d44b07b`.
 - Defect correction from the orchestrator session, on `d89ae27`: a claim row has the word "Claim", not
   "Feed · claim" (musicindex ADR 0143 R-LINKSTATE-4 item 2, musicindex.org `search.html` line 4381).
+
+## Row Text Of A Page Work, 2026-12-12
+
+- Defect correction from the orchestrator session: Rainbrook `c6f2857` shows a confirmed work with only a filled
+  dot and no word. ADR 0143 R-LINKSTATE-3 item 2 does not permit color and fill as the only sign. Each `PageWork`
+  now has `row_text`, from `work_row_text` in `publisher/src/row_text.rs` (R-LINKSTATE-2 item 2).
+- A confirmed link takes its role word from the agreed roles. A link with the role from the release takes its role
+  word from `music_rel`, the `rel` of the release side. A claim has the word "Claim" (R-LINKSTATE-4 item 2).
+- Lib choice: a link with no known role takes the role of the page. This is "Artist" on an artist page and
+  "Curator" on a curator page. The curator word is open for the orchestrator.
+- Lib choice: two or more agreed roles give the screen word of the first known role, in the sequence of
+  `KnownRole::ALL`. This is the rule of a publisher search row (`publisher_type_word`). The orchestrator asked for
+  the joined label, for example "Artist · Label", but the search rows do not join the roles. The choice is open
+  for the orchestrator.

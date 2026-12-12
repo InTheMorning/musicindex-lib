@@ -36,6 +36,7 @@ use musicindex_publisher::release_artist::ReleasePublisherRow;
 use musicindex_publisher::roles::KnownRole;
 use musicindex_publisher::row_text::{
     PLAYLIST_WORD, TRACK_NOT_INDEXED, release_credit_line, release_type_word, track_credit_line,
+    work_row_text,
 };
 use musicindex_relay_client::track_display::{SupportLink, support_link};
 use std::collections::HashMap;
@@ -94,6 +95,11 @@ pub struct PageWork {
     pub newest_item_at: Option<i64>,
     /// The link state (musicindex ADR 0143 R-LINKSTATE-1).
     pub state: LinkState,
+    /// The row text of the role word and the state, for example "Artist",
+    /// "Artist · role from the release" or "Claim" (musicindex ADR 0143
+    /// R-LINKSTATE-2 item 2). The color of the dot is never the only sign
+    /// (R-LINKSTATE-3 item 2).
+    pub row_text: String,
     /// The page that a tap opens.
     pub target: RowTarget,
 }
@@ -555,11 +561,18 @@ impl OpenPage {
                 music_rel: link.music_rel.clone(),
             })
             .collect();
+        let page_role = if self.kind == FeedPageKind::Curator {
+            KnownRole::Curator
+        } else {
+            KnownRole::Artist
+        };
         let work = |guid: &String, listed: bool| {
-            let (link, state) = links.iter().zip(&rows).find_map(|(link, row)| {
+            let (link, state, row_text) = links.iter().zip(&rows).find_map(|(link, row)| {
                 let state = row.link_state()?;
-                (row.feed_guid == *guid && state.on_entity_page() == listed)
-                    .then_some((link, state))
+                (row.feed_guid == *guid && state.on_entity_page() == listed).then(|| {
+                    let row_text = work_row_text(row, page_role).unwrap_or_default();
+                    (link, state, row_text)
+                })
             })?;
             let title = link
                 .remote_feed_title
@@ -574,6 +587,7 @@ impl OpenPage {
                 image_url: link.remote_feed_image_url.clone(),
                 newest_item_at: link.newest_item_at,
                 state,
+                row_text,
                 target: if self.kind == FeedPageKind::Curator {
                     RowTarget::Playlist {
                         feed_guid: guid.clone(),

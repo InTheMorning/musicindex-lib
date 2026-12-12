@@ -576,7 +576,7 @@ private fun feedKindText(kind: FeedPageKind): String = when (kind) {
 }
 private fun workJSON(w: PageWork): JSONObject = obj(
     "feed_guid" to w.feedGuid, "title" to w.title, "title_is_fallback" to w.titleIsFallback, "image_url" to w.imageUrl,
-    "newest_item_at" to w.newestItemAt, "state" to w.state.name.lowercase(), "target" to feedTarget(w.target),
+    "newest_item_at" to w.newestItemAt, "state" to w.state.name.lowercase(), "row_text" to w.rowText, "target" to feedTarget(w.target),
 )
 private fun feedTarget(value: SearchListRowTarget): JSONObject = when (value) {
     is SearchListRowTarget.Release -> obj("kind" to "release", "feed_guid" to value.feedGuid, "title" to value.title)

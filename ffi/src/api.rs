@@ -2325,6 +2325,9 @@ pub struct PageWork {
     pub newest_item_at: Option<i64>,
     /// The link state (musicindex ADR 0143).
     pub state: crate::publisher::LinkState,
+    /// The row text of the role word and the state (musicindex ADR 0143
+    /// R-LINKSTATE-2 item 2).
+    pub row_text: String,
     /// The page that a tap opens.
     pub target: SearchListRowTarget,
 }
@@ -2337,6 +2340,7 @@ impl From<api::PageWork> for PageWork {
             image_url: value.image_url,
             newest_item_at: value.newest_item_at,
             state: value.state.into(),
+            row_text: value.row_text,
             target: value.target.into(),
         }
     }

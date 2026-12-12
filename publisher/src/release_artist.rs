@@ -58,7 +58,7 @@ impl ReleasePublisherRow {
 
     /// The agreed role words (musicindex ADR 0067 item 83). Only the agreement
     /// `both` gives a role.
-    fn agreed_roles(&self) -> Vec<String> {
+    pub(crate) fn agreed_roles(&self) -> Vec<String> {
         if self.agreement() == "both" {
             rel_set(self.publisher_rel.as_deref().unwrap_or_default())
         } else {

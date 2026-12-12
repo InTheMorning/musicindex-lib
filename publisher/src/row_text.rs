@@ -19,7 +19,8 @@ use musicindex_search::kind::ReleaseKind;
 
 use crate::kind::{ArtistGroup, PublisherRow, publisher_kind};
 use crate::link_state::LinkState;
-use crate::roles::{FEED_WORD, KnownRole, role_label};
+use crate::release_artist::ReleasePublisherRow;
+use crate::roles::{FEED_WORD, KnownRole, known_roles, role_label};
 
 /// The credit line of a row with no artist (musicindex ADR 0122 R-CLIENT-3).
 pub const UNKNOWN_ARTIST: &str = "Unknown artist";
@@ -343,6 +344,25 @@ fn publisher_type_word(facts: &PublisherRow, playlist_links: bool) -> TypeWord {
         Some(role) => TypeWord::linked(role.screen_word(), RowDot::Role(role), state),
         None => TypeWord::linked(FEED_WORD, RowDot::Feed, state),
     }
+}
+
+/// Gives the row text of a work on an entity page (musicindex ADR 0143
+/// R-LINKSTATE-2 item 2). The role word has the rule of a publisher search row:
+/// the screen word of the first known role. A confirmed link takes its role from
+/// the agreed roles. A link with the role from the release takes its role from the
+/// `rel` of the release side. When the link gives no known role, the role word is
+/// `page_role`. A claim gives the word "Claim" (R-LINKSTATE-4 item 2). A link
+/// that does not count gives `None` (musicindex ADR 0132 item 84).
+#[must_use]
+pub fn work_row_text(row: &ReleasePublisherRow, page_role: KnownRole) -> Option<String> {
+    let state = row.link_state()?;
+    let roles = match state {
+        LinkState::Claim | LinkState::Name => return Some(state.label().to_owned()),
+        LinkState::Confirmed => known_roles(&row.agreed_roles()),
+        LinkState::RoleFromRelease => known_roles(&[row.music_rel.as_deref().unwrap_or_default()]),
+    };
+    let role = role_label(&roles).role.unwrap_or(page_role);
+    Some(state.row_text(role.screen_word()))
 }
 
 /// Gives the type word and the dot of a row of the Artists browse tab
