@@ -36,6 +36,21 @@
       ]
     },
     {
+      "name": "pairing capacity export",
+      "owner": "Rainbrook ADR 0047 \u00a7The pairing; musicindex ADR 0117 R-CORE-6",
+      "source": "Rainbrook/TrackInfoModel.swift:591 (BoostPairing.capacity as the replay count)",
+      "steps": [
+        {
+          "event": {
+            "op": "pairing_capacity"
+          },
+          "expected": {
+            "capacity": 8
+          }
+        }
+      ]
+    },
+    {
       "name": "testPairsByNormalizedTitleWithNewestWinning",
       "owner": "Rainbrook ADR 0047 \u00a7The pairing, \u00a7Manual boost; ADR 0035 \u00a7The HLS window item 10",
       "source": "BoostPairingTests.testPairsByNormalizedTitleWithNewestWinning",

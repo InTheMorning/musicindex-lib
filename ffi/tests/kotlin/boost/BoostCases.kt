@@ -115,6 +115,11 @@ private class State {
             "set_override" -> boostSetOverride(e.getJSONArray("overrides").objects().map(::override),e.optJSONObject("choice")?.let(::choice),target(e.getJSONObject("target")),e.getString("name"))?.map(::overrideJson)
             "valid_overrides" -> boostValidOverrides(e.getJSONArray("overrides").objects().map(::override)).map(::overrideJson)
             "on_demand_target" -> targetJson(boostOnDemandTarget(e.getString("feed_guid")))
+            "pairing_capacity" -> {
+                val exported=boostPairingCapacity().toInt()
+                check(exported==pairingCapacity()) { "boostPairingCapacity differs from the pairing list" }
+                obj("capacity" to exported)
+            }
             "constants" -> {
                 val a=boostAmountRange();val d=dailyLimitConstants()
                 obj("amount_range" to listOf(a.minimum,a.maximum),"custom_range" to listOf(d.minimum,d.maximum),"default" to dailyJson(d.defaultDailyLimit),"fallback" to d.fallbackDailySats,"choices" to d.choices,"capacity" to pairingCapacity())

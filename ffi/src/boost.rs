@@ -1059,6 +1059,16 @@ pub fn stored_daily_sats(stored: Option<i64>) -> i64 {
     limit::stored_daily_sats(stored)
 }
 
+/// Gives the number of value payloads that `BoostPairing` keeps
+///
+/// The app gives it to the relay client as its replay count, so that each
+/// replayed payload fits in the pairing list (Rainbrook ADR 0047 §The pairing).
+#[uniffi::export]
+#[must_use]
+pub fn boost_pairing_capacity() -> u32 {
+    u32::try_from(musicindex_api::boost::pairing::CAPACITY).unwrap_or(u32::MAX)
+}
+
 /// Calls the crate rule `daily_limit_constants`
 #[uniffi::export]
 #[must_use]

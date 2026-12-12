@@ -236,6 +236,7 @@ impl State {
                 &e["overrides"]
             ))),
             "on_demand_target" => json!(overrides::on_demand_target(text(e, "feed_guid"))),
+            "pairing_capacity" => json!({"capacity": musicindex_api::boost::pairing::CAPACITY}),
             "constants" => {
                 json!({"amount_range":[*overrides::AMOUNT_RANGE.start(),*overrides::AMOUNT_RANGE.end()],"custom_range":[*limit::CUSTOM_RANGE.start(),*limit::CUSTOM_RANGE.end()],"default":limit::DEFAULT_DAILY_LIMIT,"fallback":limit::FALLBACK_DAILY_SATS,"choices":limit::CHOICES,"capacity":musicindex_api::boost::pairing::CAPACITY})
             }

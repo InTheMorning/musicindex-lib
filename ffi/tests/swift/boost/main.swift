@@ -154,6 +154,10 @@ final class State {
         case "set_override":return boostSetOverride(overrides:(e["overrides"] as! [Object]).map(override),choice:(e["choice"] as? Object).map(choice),target:target(e["target"] as! Object),name:text(e,"name")).map { $0.map(overrideJSON) } ?? null
         case "valid_overrides":return boostValidOverrides(overrides:(e["overrides"] as! [Object]).map(override)).map(overrideJSON)
         case "on_demand_target":return targetJSON(boostOnDemandTarget(feedGuid:text(e,"feed_guid")))
+        case "pairing_capacity":
+            let exported=Int(boostPairingCapacity())
+            if exported != pairingCapacity() { fatalError("boostPairingCapacity differs from the pairing list") }
+            return ["capacity":exported] as Object
         case "constants":
             let a=boostAmountRange(),d=dailyLimitConstants()
             return ["amount_range":[a.minimum,a.maximum],"custom_range":[d.minimum,d.maximum],"default":dailyJSON(d.defaultDailyLimit),"fallback":d.fallbackDailySats,"choices":d.choices,"capacity":pairingCapacity()] as Object
