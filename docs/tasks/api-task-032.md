@@ -72,13 +72,16 @@ Mechanical:
 
 Visual: none. The apps show the lists in their own tasks.
 
-## Open Choices
+## Orchestrator Choices, 2026-12-12
 
-These choices are open for the operator:
+The orchestrator session answered on commit `1f5a9ba`.
 
-1. A work with no title shows its GUID, the same as the Swift copy. `title_is_fallback` is `true`.
-2. A curator page has no metadata line and no description.
-3. The header of an artist page has Play when a listed work exists. `FeedPageView.can_play` stays `false`, because
-   the page has no track rows.
-4. The view gives the works of each feed page that arrived. More works come when the subsequent pages arrive.
-5. When two rows have the same GUID, the work takes its values from the first row with a state that agrees with its list.
+1. Orchestrator choice, open for the operator: a work with no title shows its GUID, the same as the Swift copy.
+   `title_is_fallback` is `true`.
+2. Orchestrator choice, open for the operator: a curator page has no metadata line and no description.
+3. Orchestrator choice: the header of an artist page has Play when a listed work exists. `FeedPageView.can_play`
+   stays `false`, because the page has no track rows.
+4. Orchestrator choice: the view gives the works of each feed page that arrived. More works come when the subsequent
+   pages arrive.
+5. Orchestrator choice: when two rows have the same GUID, the work takes its values from the first row with a state
+   that agrees with its list.
