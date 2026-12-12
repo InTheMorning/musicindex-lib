@@ -56,12 +56,14 @@ impl LiveBlockSelection {
     }
 }
 /// Gives the payload block type (Rainbrook ADR 0038 rule 9).
+///
+/// The types `music` and `song` give a music block.
 #[must_use]
 pub fn block_type(payload: &[u8]) -> Option<LiveBlockType> {
     let value: Value = serde_json::from_slice(payload).ok()?;
     value.as_object()?;
     Some(match value["type"].as_str() {
-        Some("music") => LiveBlockType::Music,
+        Some("music" | "song") => LiveBlockType::Music,
         Some("chapter") => LiveBlockType::Chapter,
         Some("podcast") => LiveBlockType::Podcast,
         _ => LiveBlockType::Other,
@@ -89,6 +91,8 @@ fn trimmed(value: &Value) -> Option<String> {
         .map(str::to_owned)
 }
 /// Maps a remote value payload to a display state (Rainbrook ADR 0032 rule 8).
+///
+/// Only a `music` or `song` payload gives the artist and the album from `line`.
 #[must_use]
 pub fn remote_value_track(payload: &[u8]) -> Option<TrackDisplay> {
     let value: Value = serde_json::from_slice(payload).ok()?;
@@ -97,7 +101,7 @@ pub fn remote_value_track(payload: &[u8]) -> Option<TrackDisplay> {
     let lines = value["line"]
         .as_array()
         .filter(|a| a.iter().all(Value::is_string));
-    let music = value["type"] == "music";
+    let music = matches!(value["type"].as_str(), Some("music" | "song"));
     let line = |index| {
         if music {
             lines.and_then(|a| a.get(index)).and_then(trimmed)

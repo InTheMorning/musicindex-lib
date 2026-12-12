@@ -72,6 +72,26 @@
       "source": "testMapsCapturePayloads",
       "body": "{}",
       "expected": null
+    },
+    {
+      "name": "song payload gives the artist",
+      "owner": "Rainbrook ADR 0032 rule 8",
+      "source": "Libre Splitkit (ws.sirlibre.com) live payload, orchestrator listen on 2026-12-12; defect correction 2026-12-11",
+      "body": "{\"type\":\"song\",\"title\":\"Swoon\",\"line\":[\"Singles\",\"Frankie Peroni\"],\"eventGuid\":\"event-song\",\"blockGuid\":\"block-song\"}",
+      "expected": {
+        "artist": "Frankie Peroni",
+        "title": "Swoon",
+        "artwork": null,
+        "value": {
+          "event_guid": "event-song",
+          "block_guid": "block-song"
+        },
+        "album": "Singles",
+        "song_line": null,
+        "play_id": null,
+        "funding": [],
+        "pub_date": null
+      }
     }
   ],
   "block_types": [
@@ -116,6 +136,13 @@
       "source": "testBlockTypeFromPayload",
       "body": "[]",
       "expected": null
+    },
+    {
+      "name": "song payload is a music block",
+      "owner": "Rainbrook ADR 0038 rule 9",
+      "source": "Libre Splitkit (ws.sirlibre.com) live payload, orchestrator listen on 2026-12-12; defect correction 2026-12-11",
+      "body": "{\"type\":\"song\",\"title\":\"Swoon\",\"line\":[\"Singles\",\"Frankie Peroni\"],\"eventGuid\":\"event-song\",\"blockGuid\":\"block-song\"}",
+      "expected": "music"
     }
   ],
   "selected_keys": [
@@ -377,6 +404,29 @@
         "chapter": false,
         "podcast": false,
         "other": true
+      }
+    },
+    {
+      "name": "song payload gives a key with the default selection",
+      "owner": "Rainbrook ADR 0038 rule 9",
+      "source": "Libre Splitkit (ws.sirlibre.com) live payload, orchestrator listen on 2026-12-12; defect correction 2026-12-11",
+      "expected": "event-song block-song",
+      "track": {
+        "track": {
+          "artist": "Frankie Peroni",
+          "title": "Swoon",
+          "value": {
+            "eventGuid": "event-song",
+            "blockGuid": "block-song"
+          }
+        }
+      },
+      "block_type": "music",
+      "selection": {
+        "music": true,
+        "chapter": false,
+        "podcast": false,
+        "other": false
       }
     }
   ],
