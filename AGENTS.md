@@ -318,7 +318,9 @@ payload, the display payload and the SSE and Engine.IO frames, and it has the tw
 It also gives the display delay of a streamed display state. The rules are in
 the Rainbrook ADRs that each module names. The module `live_item` selects the live value of a
 live item and parses the `musicindex` discovery document (Studio ADR 0323 item 4, relay ADR
-0015 R-MI-2 and R-MI-3).
+0015 R-MI-2 and R-MI-3). It also gives the relay event of a live item: the plan of the live values, the event of a
+document response, the event of a document and the source of a display response (Rainbrook ADR 0032 items 13 to 15
+and rule 3). The app fetches the document.
 
 Each client is a state machine with a step function: the app gives one input, and the machine
 gives a list of commands. The crate has no network call, no timer and no async runtime
@@ -331,13 +333,15 @@ app. Each client is an object with the method `handle`, and `SocketIoSongKeys` i
 with the methods of the crate type. The functions are `parse_relay_event`, `relay_artwork_url`,
 `relay_event_change`, `decode_live_value`, `decode_metadata_snapshot`, `payable_destination`,
 `on_demand_payload`, `decode_track_display`, `relay_support_link`, `relay_block_type`, `relay_song_key`, `remote_value_track`,
-`display_delay_milliseconds`, `select_live_value` and `parse_live_item_document`. The date text of a publication day stays in the app, because it
+`display_delay_milliseconds`, `select_live_value`, `parse_live_item_document`, `plan_live_item`,
+`resolve_live_item_document`, `live_item_event` and `decide_live_source`. The date text of a publication day stays in the app, because it
 uses the locale. `musicindex-wasm` does not export the subject
 ([relay client plan](docs/plans/relay-client-plan.md),
 [relay task 001](docs/tasks/relay-task-001.md),
 [relay task 002](docs/tasks/relay-task-002.md),
 [relay task 003](docs/tasks/relay-task-003.md),
-[relay task 004](docs/tasks/relay-task-004.md)).
+[relay task 004](docs/tasks/relay-task-004.md),
+[relay task 005](docs/tasks/relay-task-005.md)).
 
 `stream/` holds the crate `musicindex-stream` of musicindex ADR 0117 R-CORE-1. It takes the
 player metadata of Rainbrook. It parses the ICY text and the segment frame, and it selects the

@@ -448,10 +448,79 @@ fn document(result: Result<live_item::LiveItemDocument, live_item::DocumentError
         Err(E::Field(name)) => json!({"error": "field", "field": name}),
     }
 }
+fn read_live_document(v: &Value) -> live_item::LiveItemDocument {
+    live_item::LiveItemDocument {
+        event_id: s(v, "event_id").into(),
+        metadata_url: s(v, "metadata_url").into(),
+        remote_value_url: s(v, "remote_value_url").into(),
+        events_url: s(v, "events_url").into(),
+        socket_io_url: s(v, "socket_io_url").into(),
+        display_url: v["display_url"].as_str().map(str::to_owned),
+        display_events_url: v["display_events_url"].as_str().map(str::to_owned),
+    }
+}
+fn live_source(source: live_item::LiveSource) -> Value {
+    json!(match source {
+        live_item::LiveSource::Relay => "relay",
+        live_item::LiveSource::SocketIo => "socket_io",
+    })
+}
+fn live_event(value: Option<live_item::LiveItemEvent>) -> Value {
+    value.map_or(Value::Null, |v| {
+        let e = v.event;
+        json!({"source": v.source.map(live_source), "event": {
+            "origin": e.origin, "event_id": e.event_id,
+            "form": if e.form == Form::LiveItems { "live_items" } else { "event_query" },
+            "display_url": e.display_url, "display_events_url": e.display_events_url,
+            "metadata_url": e.metadata_url, "value_events_url": e.value_events_url,
+            "socket_io_polling_url": e.socket_io_polling_url,
+        }})
+    })
+}
+fn read_live_event(v: &Value) -> Option<live_item::LiveItemEvent> {
+    if v.is_null() {
+        return None;
+    }
+    let e = &v["event"];
+    Some(live_item::LiveItemEvent {
+        event: event::RelayEvent {
+            origin: s(e, "origin").into(),
+            event_id: s(e, "event_id").into(),
+            form: if s(e, "form") == "live_items" {
+                Form::LiveItems
+            } else {
+                Form::EventQuery
+            },
+            display_url: s(e, "display_url").into(),
+            display_events_url: s(e, "display_events_url").into(),
+            metadata_url: s(e, "metadata_url").into(),
+            value_events_url: s(e, "value_events_url").into(),
+            socket_io_polling_url: s(e, "socket_io_polling_url").into(),
+        },
+        source: v["source"].as_str().map(|s| {
+            if s == "relay" {
+                live_item::LiveSource::Relay
+            } else {
+                live_item::LiveSource::SocketIo
+            }
+        }),
+    })
+}
+fn live_body(v: &Value) -> Option<Vec<u8>> {
+    if let Some(body) = v["body"].as_str() {
+        return Some(body.as_bytes().to_vec());
+    }
+    v["body_bytes"].as_array().map(|bytes| {
+        bytes
+            .iter()
+            .map(|v| u8::try_from(v.as_u64().unwrap()).unwrap())
+            .collect()
+    })
+}
 #[test]
 fn live_item_cases() {
     run("live-item-cases.json", |section, c| match section {
-        "selections" => {
+        "selections" | "plans" => {
             let values: Vec<_> = c["values"]
                 .as_array()
                 .expect("values")
@@ -461,8 +530,33 @@ fn live_item_cases() {
                     protocol: s(v, "protocol").to_owned(),
                 })
                 .collect();
-            selected(live_item::select_live_value(&values))
+            if section == "selections" {
+                selected(live_item::select_live_value(&values))
+            } else {
+                match live_item::plan_live_item(&values) {
+                    live_item::LiveItemPlan::None => Value::Null,
+                    live_item::LiveItemPlan::Event(value) => {
+                        json!({"event": live_event(Some(value))})
+                    }
+                    live_item::LiveItemPlan::Document { url, fallback } => {
+                        json!({"url": url, "fallback": live_event(fallback)})
+                    }
+                }
+            }
         }
+        "events" => live_event(live_item::live_item_event(&read_live_document(
+            &c["document"],
+        ))),
+        "resolves" => live_event(live_item::resolve_live_item_document(
+            u16::try_from(n(c, "status")).unwrap(),
+            &live_body(c).unwrap(),
+            s(c, "document_url"),
+            read_live_event(&c["fallback"]),
+        )),
+        "decisions" => live_source(live_item::decide_live_source(
+            c["status"].as_u64().map(|s| u16::try_from(s).unwrap()),
+            live_body(c).as_deref(),
+        )),
         "documents" => document(live_item::parse_live_item_document(
             s(c, "body"),
             s(c, "document_url"),

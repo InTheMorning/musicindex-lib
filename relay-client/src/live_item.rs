@@ -213,3 +213,172 @@ pub fn parse_live_item_document(
         display_events_url: resolve_optional(&base, &fields, "display_events_url")?,
     })
 }
+
+/// The live data source (Rainbrook ADR 0032 rule 3)
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LiveSource {
+    /// The relay display routes.
+    Relay,
+    /// The Socket.IO event.
+    SocketIo,
+}
+
+/// The relay event of a live item (Rainbrook ADR 0032 item 15)
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LiveItemEvent {
+    /// The relay address and routes.
+    pub event: crate::event::RelayEvent,
+    /// The document source, or `None` when rule 3 selects the source.
+    pub source: Option<LiveSource>,
+}
+
+/// The next step for the live values (Rainbrook ADR 0032 item 13)
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum LiveItemPlan {
+    /// No value can be read.
+    None,
+    /// Read this event.
+    Event(LiveItemEvent),
+    /// Fetch this document.
+    Document {
+        /// The selected document URL.
+        url: String,
+        /// The event of the first Socket.IO value.
+        fallback: Option<LiveItemEvent>,
+    },
+}
+
+/// Plans the live value read (Rainbrook ADR 0032 item 13)
+///
+/// # Examples
+/// ```
+/// use musicindex_relay_client::live_item::{plan_live_item, LiveItemPlan};
+/// assert_eq!(plan_live_item(&[]), LiveItemPlan::None);
+/// ```
+#[must_use]
+pub fn plan_live_item(values: &[LiveValueTag]) -> LiveItemPlan {
+    let Some(selected) = select_live_value(values) else {
+        return LiveItemPlan::None;
+    };
+    // Only the first `socket.io` value can be the fallback, as in Swift.
+    let fallback = values
+        .iter()
+        .find(|tag| protocol_of(tag) == Some(LiveValueProtocol::SocketIo))
+        .and_then(|tag| crate::event::parse_relay_event(&tag.uri).ok())
+        .map(|event| LiveItemEvent {
+            event,
+            source: None,
+        });
+    match selected.protocol {
+        LiveValueProtocol::MusicIndex if Url::parse(&selected.uri).is_ok() => {
+            LiveItemPlan::Document {
+                url: selected.uri,
+                fallback,
+            }
+        }
+        LiveValueProtocol::MusicIndex | LiveValueProtocol::SocketIo => {
+            fallback.map_or(LiveItemPlan::None, LiveItemPlan::Event)
+        }
+    }
+}
+
+/// Gives the event of a document response (Rainbrook ADR 0032 items 14 and 15)
+///
+/// The app gives the response URL after each redirect. A missing event removes the fallback.
+///
+/// # Examples
+/// ```
+/// use musicindex_relay_client::live_item::resolve_live_item_document;
+/// assert_eq!(resolve_live_item_document(500, b"", "https://example.org", None), None);
+/// ```
+#[must_use]
+pub fn resolve_live_item_document(
+    status: u16,
+    body: &[u8],
+    document_url: &str,
+    fallback: Option<LiveItemEvent>,
+) -> Option<LiveItemEvent> {
+    if status == 404
+        && let Ok(Value::Object(fields)) = serde_json::from_slice::<Value>(body)
+        && fields.get("error").and_then(Value::as_str) == Some("event_not_found")
+    {
+        return None;
+    }
+    if status == 200
+        && let Ok(text) = std::str::from_utf8(body)
+        && let Ok(document) = parse_live_item_document(text, document_url)
+        && let Some(event) = live_item_event(&document)
+    {
+        return Some(event);
+    }
+    fallback
+}
+
+/// Gives the event and source of a document (Rainbrook ADR 0032 item 15)
+///
+/// # Examples
+/// ```
+/// use musicindex_relay_client::live_item::{live_item_event, LiveItemDocument, LiveSource};
+/// let document = LiveItemDocument {
+///     event_id: "abc".into(),
+///     socket_io_url: "https://example.org/event?event_id=abc".into(),
+///     metadata_url: "https://example.org/metadata".into(),
+///     remote_value_url: "https://example.org/value".into(),
+///     events_url: "https://example.org/events".into(),
+///     display_url: None,
+///     display_events_url: None,
+/// };
+/// assert_eq!(live_item_event(&document).unwrap().source, Some(LiveSource::SocketIo));
+/// ```
+#[must_use]
+pub fn live_item_event(document: &LiveItemDocument) -> Option<LiveItemEvent> {
+    use crate::event::{Form, RelayEvent, parse_relay_event};
+    let base = parse_relay_event(&document.socket_io_url).ok()?;
+    if base.event_id != document.event_id {
+        return None;
+    }
+    let reserved = document.display_url.is_some() && document.display_events_url.is_some();
+    Some(LiveItemEvent {
+        event: RelayEvent {
+            origin: base.origin,
+            event_id: document.event_id.clone(),
+            form: if reserved {
+                Form::LiveItems
+            } else {
+                Form::EventQuery
+            },
+            display_url: document.display_url.clone().unwrap_or(base.display_url),
+            display_events_url: document
+                .display_events_url
+                .clone()
+                .unwrap_or(base.display_events_url),
+            metadata_url: document.metadata_url.clone(),
+            value_events_url: document.events_url.clone(),
+            socket_io_polling_url: base.socket_io_polling_url,
+        },
+        source: Some(if reserved {
+            LiveSource::Relay
+        } else {
+            LiveSource::SocketIo
+        }),
+    })
+}
+
+/// Selects the source from a display response (Rainbrook ADR 0032 rule 3)
+///
+/// The status value does not select the source. Each JSON value selects the relay.
+///
+/// # Examples
+/// ```
+/// use musicindex_relay_client::live_item::{decide_live_source, LiveSource};
+/// assert_eq!(decide_live_source(Some(500), Some(b"null")), LiveSource::Relay);
+/// ```
+#[must_use]
+pub fn decide_live_source(status: Option<u16>, body: Option<&[u8]>) -> LiveSource {
+    match (status, body) {
+        (Some(_), Some(body)) if serde_json::from_slice::<Value>(body).is_err() => {
+            LiveSource::SocketIo
+        }
+        _ => LiveSource::Relay,
+    }
+}

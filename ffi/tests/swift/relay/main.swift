@@ -23,6 +23,38 @@ func equal(_ actual: Any, _ expected: Any) -> Bool {
     if let left = actual as? String, let right = expected as? String { return left == right }
     return false
 }
+func liveSource(_ value: LiveSource) -> String { value == .relay ? "relay" : "socket_io" }
+func liveEvent(_ value: LiveItemEvent?) -> Any {
+    guard let value else { return null }
+    let e = value.event
+    return ["source": nullable(value.source.map(liveSource)), "event": [
+        "origin": e.origin, "event_id": e.eventId,
+        "form": e.form == .liveItems ? "live_items" : "event_query",
+        "display_url": e.displayUrl, "display_events_url": e.displayEventsUrl,
+        "metadata_url": e.metadataUrl, "value_events_url": e.valueEventsUrl,
+        "socket_io_polling_url": e.socketIoPollingUrl]]
+}
+func readLiveEvent(_ value: Any?) -> LiveItemEvent? {
+    guard let value = value as? Object else { return nil }
+    let e = value["event"] as! Object
+    return LiveItemEvent(event: RelayEvent(
+        origin: text(e, "origin"), eventId: text(e, "event_id"),
+        form: text(e, "form") == "live_items" ? .liveItems : .eventQuery,
+        displayUrl: text(e, "display_url"), displayEventsUrl: text(e, "display_events_url"),
+        metadataUrl: text(e, "metadata_url"), valueEventsUrl: text(e, "value_events_url"),
+        socketIoPollingUrl: text(e, "socket_io_polling_url")),
+        source: (value["source"] as? String).map { $0 == "relay" ? .relay : .socketIo })
+}
+func readLiveDocument(_ d: Object) -> LiveItemDocument {
+    LiveItemDocument(eventId: text(d, "event_id"), metadataUrl: text(d, "metadata_url"),
+        remoteValueUrl: text(d, "remote_value_url"), eventsUrl: text(d, "events_url"),
+        socketIoUrl: text(d, "socket_io_url"), displayUrl: d["display_url"] as? String,
+        displayEventsUrl: d["display_events_url"] as? String)
+}
+func liveBody(_ c: Object) -> Data? {
+    if let body = c["body"] as? String { return Data(body.utf8) }
+    return (c["body_bytes"] as? [NSNumber]).map { Data($0.map { $0.uint8Value }) }
+}
 func split(_ value: Any?) -> Double? {
     guard let number = value as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID() else { return nil }
     return number.doubleValue
@@ -236,6 +268,20 @@ func apply(_ section: String, _ c: Object) throws -> Any {
             default: fatalError("Unknown song key input")
             }
         }
+    case "plans":
+        let values = (c["values"] as! [Object]).map { LiveValueTag(uri: text($0, "uri"), protocol: text($0, "protocol")) }
+        switch planLiveItem(values: values) {
+        case .none: return null
+        case .event(let value): return ["event": liveEvent(value)]
+        case .document(let url, let fallback): return ["url": url, "fallback": liveEvent(fallback)]
+        }
+    case "events":
+        return liveEvent(liveItemEvent(document: readLiveDocument(c["document"] as! Object)))
+    case "resolves":
+        return liveEvent(resolveLiveItemDocument(status: UInt16(number(c, "status")), body: liveBody(c)!,
+            documentUrl: text(c, "document_url"), fallback: readLiveEvent(c["fallback"])))
+    case "decisions":
+        return liveSource(decideLiveSource(status: (c["status"] as? NSNumber).map { $0.uint16Value }, body: liveBody(c)))
     case "selections":
         let values = (c["values"] as! [Object]).map { LiveValueTag(uri: text($0, "uri"), protocol: text($0, "protocol")) }
         guard let found = selectLiveValue(values: values) else { return null }
@@ -262,7 +308,7 @@ func apply(_ section: String, _ c: Object) throws -> Any {
 let files = ["track-display-cases.json": ["tracks", "support_links"], "remote-value-display-cases.json": ["remote_tracks", "block_types", "selected_keys", "default_selection"], "display-timing-cases.json": ["delays"], "relay-event-cases.json": ["addresses", "artwork"], "relay-event-change-cases.json": ["changes"],
              "live-value-cases.json": ["live", "metadata", "on_demand"], "song-key-cases.json": ["keys"],
              "event-stream-client-cases.json": ["clients"], "socket-io-client-cases.json": ["clients"],
-             "live-item-cases.json": ["documents", "selections"]]
+             "live-item-cases.json": ["documents", "selections", "plans", "resolves", "events", "decisions"]]
 precondition(CommandLine.arguments.count == 2, "Supply the relay case directory")
 var differences: [String] = []
 for file in files.keys.sorted() {

@@ -413,5 +413,848 @@
         "field": null
       }
     }
+  ],
+  "plans": [
+    {
+      "name": "no value",
+      "owner": "Rainbrook ADR 0032 item 13",
+      "source": "Rainbrook/Core/LiveItemEvent.swift:26",
+      "values": [],
+      "expected": null
+    },
+    {
+      "name": "a Socket.IO value",
+      "owner": "Rainbrook ADR 0032 item 13",
+      "source": "Rainbrook/Core/LiveItemEvent.swift:26",
+      "values": [
+        {
+          "uri": "https://relay.example.org:8443/event?event_id=abc",
+          "protocol": "socket.io"
+        }
+      ],
+      "expected": {
+        "event": {
+          "event": {
+            "origin": "https://relay.example.org:8443",
+            "event_id": "abc",
+            "form": "event_query",
+            "display_url": "https://relay.example.org:8443/v1/liveitems/abc/display",
+            "display_events_url": "https://relay.example.org:8443/v1/liveitems/abc/display/events",
+            "metadata_url": "https://relay.example.org:8443/v1/liveitems/abc/metadata",
+            "value_events_url": "https://relay.example.org:8443/v1/liveitems/abc/events",
+            "socket_io_polling_url": "https://relay.example.org:8443/socket.io/?EIO=4&transport=polling&event_id=abc"
+          },
+          "source": null
+        }
+      }
+    },
+    {
+      "name": "a refused Socket.IO address",
+      "owner": "Rainbrook ADR 0032 item 13",
+      "source": "Rainbrook/Core/LiveItemEvent.swift:26",
+      "values": [
+        {
+          "uri": "https://relay.example.org/wrong",
+          "protocol": "socket.io"
+        }
+      ],
+      "expected": null
+    },
+    {
+      "name": "a document with a fallback",
+      "owner": "Rainbrook ADR 0032 item 13",
+      "source": "Rainbrook/Core/LiveItemEvent.swift:26",
+      "values": [
+        {
+          "uri": "https://relay.example.org:8443/event?event_id=abc",
+          "protocol": "socket.io"
+        },
+        {
+          "uri": "https://relay.example.org:8443/v1/liveitems/abc",
+          "protocol": "musicindex"
+        }
+      ],
+      "expected": {
+        "url": "https://relay.example.org:8443/v1/liveitems/abc",
+        "fallback": {
+          "event": {
+            "origin": "https://relay.example.org:8443",
+            "event_id": "abc",
+            "form": "event_query",
+            "display_url": "https://relay.example.org:8443/v1/liveitems/abc/display",
+            "display_events_url": "https://relay.example.org:8443/v1/liveitems/abc/display/events",
+            "metadata_url": "https://relay.example.org:8443/v1/liveitems/abc/metadata",
+            "value_events_url": "https://relay.example.org:8443/v1/liveitems/abc/events",
+            "socket_io_polling_url": "https://relay.example.org:8443/socket.io/?EIO=4&transport=polling&event_id=abc"
+          },
+          "source": null
+        }
+      }
+    },
+    {
+      "name": "a document with no fallback",
+      "owner": "Rainbrook ADR 0032 item 13",
+      "source": "Rainbrook/Core/LiveItemEvent.swift:26",
+      "values": [
+        {
+          "uri": "https://relay.example.org:8443/v1/liveitems/abc",
+          "protocol": "musicindex"
+        }
+      ],
+      "expected": {
+        "url": "https://relay.example.org:8443/v1/liveitems/abc",
+        "fallback": null
+      }
+    },
+    {
+      "name": "a refused document URL with a fallback",
+      "owner": "Rainbrook ADR 0032 item 13",
+      "source": "Rainbrook/Core/LiveItemEvent.swift:26",
+      "values": [
+        {
+          "uri": "https://[",
+          "protocol": "musicindex"
+        },
+        {
+          "uri": "https://relay.example.org:8443/event?event_id=abc",
+          "protocol": "socket.io"
+        }
+      ],
+      "expected": {
+        "event": {
+          "event": {
+            "origin": "https://relay.example.org:8443",
+            "event_id": "abc",
+            "form": "event_query",
+            "display_url": "https://relay.example.org:8443/v1/liveitems/abc/display",
+            "display_events_url": "https://relay.example.org:8443/v1/liveitems/abc/display/events",
+            "metadata_url": "https://relay.example.org:8443/v1/liveitems/abc/metadata",
+            "value_events_url": "https://relay.example.org:8443/v1/liveitems/abc/events",
+            "socket_io_polling_url": "https://relay.example.org:8443/socket.io/?EIO=4&transport=polling&event_id=abc"
+          },
+          "source": null
+        }
+      }
+    },
+    {
+      "name": "a refused document URL with no fallback",
+      "owner": "Rainbrook ADR 0032 item 13",
+      "source": "Rainbrook/Core/LiveItemEvent.swift:26",
+      "values": [
+        {
+          "uri": "https://[",
+          "protocol": "musicindex"
+        }
+      ],
+      "expected": null
+    },
+    {
+      "name": "a relative document URL",
+      "owner": "Rainbrook ADR 0032 item 13",
+      "source": "Rainbrook/Core/LiveItemEvent.swift:26",
+      "values": [
+        {
+          "uri": "relative/path",
+          "protocol": "musicindex"
+        },
+        {
+          "uri": "https://relay.example.org:8443/event?event_id=abc",
+          "protocol": "socket.io"
+        }
+      ],
+      "expected": {
+        "event": {
+          "event": {
+            "origin": "https://relay.example.org:8443",
+            "event_id": "abc",
+            "form": "event_query",
+            "display_url": "https://relay.example.org:8443/v1/liveitems/abc/display",
+            "display_events_url": "https://relay.example.org:8443/v1/liveitems/abc/display/events",
+            "metadata_url": "https://relay.example.org:8443/v1/liveitems/abc/metadata",
+            "value_events_url": "https://relay.example.org:8443/v1/liveitems/abc/events",
+            "socket_io_polling_url": "https://relay.example.org:8443/socket.io/?EIO=4&transport=polling&event_id=abc"
+          },
+          "source": null
+        }
+      }
+    },
+    {
+      "name": "only the first Socket.IO value is the fallback",
+      "owner": "Rainbrook ADR 0032 item 13",
+      "source": "Rainbrook/Core/LiveItemEvent.swift:26",
+      "values": [
+        {
+          "uri": "https://relay.example.org/wrong",
+          "protocol": "socket.io"
+        },
+        {
+          "uri": "https://relay.example.org:8443/event?event_id=abc",
+          "protocol": "socket.io"
+        }
+      ],
+      "expected": null
+    },
+    {
+      "name": "a document with an unreadable first Socket.IO value",
+      "owner": "Rainbrook ADR 0032 item 13",
+      "source": "Rainbrook/Core/LiveItemEvent.swift:26",
+      "values": [
+        {
+          "uri": "https://relay.example.org:8443/v1/liveitems/abc",
+          "protocol": "musicindex"
+        },
+        {
+          "uri": "https://relay.example.org/wrong",
+          "protocol": "socket.io"
+        },
+        {
+          "uri": "https://relay.example.org:8443/event?event_id=abc",
+          "protocol": "socket.io"
+        }
+      ],
+      "expected": {
+        "url": "https://relay.example.org:8443/v1/liveitems/abc",
+        "fallback": null
+      }
+    },
+    {
+      "name": "protocol case and end spaces",
+      "owner": "Rainbrook ADR 0032 item 13",
+      "source": "Rainbrook/Core/LiveItemEvent.swift:26",
+      "values": [
+        {
+          "uri": "https://relay.example.org:8443/event?event_id=abc",
+          "protocol": " Socket.IO "
+        }
+      ],
+      "expected": {
+        "event": {
+          "event": {
+            "origin": "https://relay.example.org:8443",
+            "event_id": "abc",
+            "form": "event_query",
+            "display_url": "https://relay.example.org:8443/v1/liveitems/abc/display",
+            "display_events_url": "https://relay.example.org:8443/v1/liveitems/abc/display/events",
+            "metadata_url": "https://relay.example.org:8443/v1/liveitems/abc/metadata",
+            "value_events_url": "https://relay.example.org:8443/v1/liveitems/abc/events",
+            "socket_io_polling_url": "https://relay.example.org:8443/socket.io/?EIO=4&transport=polling&event_id=abc"
+          },
+          "source": null
+        }
+      }
+    },
+    {
+      "name": "an unknown protocol",
+      "owner": "Rainbrook ADR 0032 item 13",
+      "source": "Rainbrook/Core/LiveItemEvent.swift:26",
+      "values": [
+        {
+          "uri": "https://relay.example.org:8443/v1/liveitems/abc",
+          "protocol": "unknown"
+        }
+      ],
+      "expected": null
+    }
+  ],
+  "events": [
+    {
+      "name": "a reserved event",
+      "owner": "Rainbrook ADR 0032 item 15",
+      "source": "Rainbrook/Core/LiveItemEvent.swift:62",
+      "document": {
+        "event_id": "abc",
+        "metadata_url": "https://relay.example.org:8443/custom/metadata",
+        "remote_value_url": "https://relay.example.org:8443/unused/value",
+        "events_url": "https://relay.example.org:8443/custom/events",
+        "socket_io_url": "https://relay.example.org:8443/event?event_id=abc",
+        "display_url": "https://relay.example.org:8443/custom/display",
+        "display_events_url": "https://relay.example.org:8443/custom/display/events"
+      },
+      "expected": {
+        "event": {
+          "origin": "https://relay.example.org:8443",
+          "event_id": "abc",
+          "form": "live_items",
+          "display_url": "https://relay.example.org:8443/custom/display",
+          "display_events_url": "https://relay.example.org:8443/custom/display/events",
+          "metadata_url": "https://relay.example.org:8443/custom/metadata",
+          "value_events_url": "https://relay.example.org:8443/custom/events",
+          "socket_io_polling_url": "https://relay.example.org:8443/socket.io/?EIO=4&transport=polling&event_id=abc"
+        },
+        "source": "relay"
+      }
+    },
+    {
+      "name": "a Socket.IO event",
+      "owner": "Rainbrook ADR 0032 item 15",
+      "source": "Rainbrook/Core/LiveItemEvent.swift:62",
+      "document": {
+        "event_id": "abc",
+        "metadata_url": "https://relay.example.org:8443/custom/metadata",
+        "remote_value_url": "https://relay.example.org:8443/unused/value",
+        "events_url": "https://relay.example.org:8443/custom/events",
+        "socket_io_url": "https://relay.example.org:8443/event?event_id=abc",
+        "display_url": null,
+        "display_events_url": null
+      },
+      "expected": {
+        "event": {
+          "origin": "https://relay.example.org:8443",
+          "event_id": "abc",
+          "form": "event_query",
+          "display_url": "https://relay.example.org:8443/v1/liveitems/abc/display",
+          "display_events_url": "https://relay.example.org:8443/v1/liveitems/abc/display/events",
+          "metadata_url": "https://relay.example.org:8443/custom/metadata",
+          "value_events_url": "https://relay.example.org:8443/custom/events",
+          "socket_io_polling_url": "https://relay.example.org:8443/socket.io/?EIO=4&transport=polling&event_id=abc"
+        },
+        "source": "socket_io"
+      }
+    },
+    {
+      "name": "an unequal event id",
+      "owner": "Rainbrook ADR 0032 item 15",
+      "source": "Rainbrook/Core/LiveItemEvent.swift:62",
+      "document": {
+        "event_id": "other",
+        "metadata_url": "https://relay.example.org:8443/custom/metadata",
+        "remote_value_url": "https://relay.example.org:8443/unused/value",
+        "events_url": "https://relay.example.org:8443/custom/events",
+        "socket_io_url": "https://relay.example.org:8443/event?event_id=abc",
+        "display_url": null,
+        "display_events_url": null
+      },
+      "expected": null
+    },
+    {
+      "name": "a refused Socket.IO URL",
+      "owner": "Rainbrook ADR 0032 item 15",
+      "source": "Rainbrook/Core/LiveItemEvent.swift:62",
+      "document": {
+        "event_id": "abc",
+        "metadata_url": "https://relay.example.org:8443/custom/metadata",
+        "remote_value_url": "https://relay.example.org:8443/unused/value",
+        "events_url": "https://relay.example.org:8443/custom/events",
+        "socket_io_url": "https://relay.example.org:8443/wrong",
+        "display_url": null,
+        "display_events_url": null
+      },
+      "expected": null
+    },
+    {
+      "name": "only a display URL",
+      "owner": "Rainbrook ADR 0032 item 15",
+      "source": "Rainbrook/Core/LiveItemEvent.swift:62",
+      "document": {
+        "event_id": "abc",
+        "metadata_url": "https://relay.example.org:8443/custom/metadata",
+        "remote_value_url": "https://relay.example.org:8443/unused/value",
+        "events_url": "https://relay.example.org:8443/custom/events",
+        "socket_io_url": "https://relay.example.org:8443/event?event_id=abc",
+        "display_url": "https://relay.example.org:8443/custom/display",
+        "display_events_url": null
+      },
+      "expected": {
+        "event": {
+          "origin": "https://relay.example.org:8443",
+          "event_id": "abc",
+          "form": "event_query",
+          "display_url": "https://relay.example.org:8443/custom/display",
+          "display_events_url": "https://relay.example.org:8443/v1/liveitems/abc/display/events",
+          "metadata_url": "https://relay.example.org:8443/custom/metadata",
+          "value_events_url": "https://relay.example.org:8443/custom/events",
+          "socket_io_polling_url": "https://relay.example.org:8443/socket.io/?EIO=4&transport=polling&event_id=abc"
+        },
+        "source": "socket_io"
+      }
+    },
+    {
+      "name": "only a display events URL",
+      "owner": "Rainbrook ADR 0032 item 15",
+      "source": "Rainbrook/Core/LiveItemEvent.swift:62",
+      "document": {
+        "event_id": "abc",
+        "metadata_url": "https://relay.example.org:8443/custom/metadata",
+        "remote_value_url": "https://relay.example.org:8443/unused/value",
+        "events_url": "https://relay.example.org:8443/custom/events",
+        "socket_io_url": "https://relay.example.org:8443/event?event_id=abc",
+        "display_url": null,
+        "display_events_url": "https://relay.example.org:8443/custom/display/events"
+      },
+      "expected": {
+        "event": {
+          "origin": "https://relay.example.org:8443",
+          "event_id": "abc",
+          "form": "event_query",
+          "display_url": "https://relay.example.org:8443/v1/liveitems/abc/display",
+          "display_events_url": "https://relay.example.org:8443/custom/display/events",
+          "metadata_url": "https://relay.example.org:8443/custom/metadata",
+          "value_events_url": "https://relay.example.org:8443/custom/events",
+          "socket_io_polling_url": "https://relay.example.org:8443/socket.io/?EIO=4&transport=polling&event_id=abc"
+        },
+        "source": "socket_io"
+      }
+    }
+  ],
+  "resolves": [
+    {
+      "name": "an unknown event removes the fallback",
+      "owner": "Rainbrook ADR 0032 item 14",
+      "source": "Rainbrook/Core/LiveItemEvent.swift:51",
+      "status": 404,
+      "document_url": "https://relay.example.org:8443/v1/liveitems/abc",
+      "fallback": {
+        "event": {
+          "origin": "https://relay.example.org:8443",
+          "event_id": "abc",
+          "form": "event_query",
+          "display_url": "https://relay.example.org:8443/v1/liveitems/abc/display",
+          "display_events_url": "https://relay.example.org:8443/v1/liveitems/abc/display/events",
+          "metadata_url": "https://relay.example.org:8443/v1/liveitems/abc/metadata",
+          "value_events_url": "https://relay.example.org:8443/v1/liveitems/abc/events",
+          "socket_io_polling_url": "https://relay.example.org:8443/socket.io/?EIO=4&transport=polling&event_id=abc"
+        },
+        "source": null
+      },
+      "expected": null,
+      "body": "{\"error\":\"event_not_found\"}"
+    },
+    {
+      "name": "a different 404 body",
+      "owner": "Rainbrook ADR 0032 item 14",
+      "source": "Rainbrook/Core/LiveItemEvent.swift:51",
+      "status": 404,
+      "document_url": "https://relay.example.org:8443/v1/liveitems/abc",
+      "fallback": {
+        "event": {
+          "origin": "https://relay.example.org:8443",
+          "event_id": "abc",
+          "form": "event_query",
+          "display_url": "https://relay.example.org:8443/v1/liveitems/abc/display",
+          "display_events_url": "https://relay.example.org:8443/v1/liveitems/abc/display/events",
+          "metadata_url": "https://relay.example.org:8443/v1/liveitems/abc/metadata",
+          "value_events_url": "https://relay.example.org:8443/v1/liveitems/abc/events",
+          "socket_io_polling_url": "https://relay.example.org:8443/socket.io/?EIO=4&transport=polling&event_id=abc"
+        },
+        "source": null
+      },
+      "expected": {
+        "event": {
+          "origin": "https://relay.example.org:8443",
+          "event_id": "abc",
+          "form": "event_query",
+          "display_url": "https://relay.example.org:8443/v1/liveitems/abc/display",
+          "display_events_url": "https://relay.example.org:8443/v1/liveitems/abc/display/events",
+          "metadata_url": "https://relay.example.org:8443/v1/liveitems/abc/metadata",
+          "value_events_url": "https://relay.example.org:8443/v1/liveitems/abc/events",
+          "socket_io_polling_url": "https://relay.example.org:8443/socket.io/?EIO=4&transport=polling&event_id=abc"
+        },
+        "source": null
+      },
+      "body": "{\"error\":\"other\"}"
+    },
+    {
+      "name": "a 404 JSON fragment",
+      "owner": "Rainbrook ADR 0032 item 14",
+      "source": "Rainbrook/Core/LiveItemEvent.swift:51",
+      "status": 404,
+      "document_url": "https://relay.example.org:8443/v1/liveitems/abc",
+      "fallback": {
+        "event": {
+          "origin": "https://relay.example.org:8443",
+          "event_id": "abc",
+          "form": "event_query",
+          "display_url": "https://relay.example.org:8443/v1/liveitems/abc/display",
+          "display_events_url": "https://relay.example.org:8443/v1/liveitems/abc/display/events",
+          "metadata_url": "https://relay.example.org:8443/v1/liveitems/abc/metadata",
+          "value_events_url": "https://relay.example.org:8443/v1/liveitems/abc/events",
+          "socket_io_polling_url": "https://relay.example.org:8443/socket.io/?EIO=4&transport=polling&event_id=abc"
+        },
+        "source": null
+      },
+      "expected": {
+        "event": {
+          "origin": "https://relay.example.org:8443",
+          "event_id": "abc",
+          "form": "event_query",
+          "display_url": "https://relay.example.org:8443/v1/liveitems/abc/display",
+          "display_events_url": "https://relay.example.org:8443/v1/liveitems/abc/display/events",
+          "metadata_url": "https://relay.example.org:8443/v1/liveitems/abc/metadata",
+          "value_events_url": "https://relay.example.org:8443/v1/liveitems/abc/events",
+          "socket_io_polling_url": "https://relay.example.org:8443/socket.io/?EIO=4&transport=polling&event_id=abc"
+        },
+        "source": null
+      },
+      "body": "\"event_not_found\""
+    },
+    {
+      "name": "a 404 error with a wrong type",
+      "owner": "Rainbrook ADR 0032 item 14",
+      "source": "Rainbrook/Core/LiveItemEvent.swift:51",
+      "status": 404,
+      "document_url": "https://relay.example.org:8443/v1/liveitems/abc",
+      "fallback": {
+        "event": {
+          "origin": "https://relay.example.org:8443",
+          "event_id": "abc",
+          "form": "event_query",
+          "display_url": "https://relay.example.org:8443/v1/liveitems/abc/display",
+          "display_events_url": "https://relay.example.org:8443/v1/liveitems/abc/display/events",
+          "metadata_url": "https://relay.example.org:8443/v1/liveitems/abc/metadata",
+          "value_events_url": "https://relay.example.org:8443/v1/liveitems/abc/events",
+          "socket_io_polling_url": "https://relay.example.org:8443/socket.io/?EIO=4&transport=polling&event_id=abc"
+        },
+        "source": null
+      },
+      "expected": {
+        "event": {
+          "origin": "https://relay.example.org:8443",
+          "event_id": "abc",
+          "form": "event_query",
+          "display_url": "https://relay.example.org:8443/v1/liveitems/abc/display",
+          "display_events_url": "https://relay.example.org:8443/v1/liveitems/abc/display/events",
+          "metadata_url": "https://relay.example.org:8443/v1/liveitems/abc/metadata",
+          "value_events_url": "https://relay.example.org:8443/v1/liveitems/abc/events",
+          "socket_io_polling_url": "https://relay.example.org:8443/socket.io/?EIO=4&transport=polling&event_id=abc"
+        },
+        "source": null
+      },
+      "body": "{\"error\":1}"
+    },
+    {
+      "name": "a reserved document",
+      "owner": "Rainbrook ADR 0032 item 14",
+      "source": "Rainbrook/Core/LiveItemEvent.swift:51",
+      "status": 200,
+      "document_url": "https://relay.example.org:8443/v1/liveitems/abc",
+      "fallback": {
+        "event": {
+          "origin": "https://relay.example.org:8443",
+          "event_id": "abc",
+          "form": "event_query",
+          "display_url": "https://relay.example.org:8443/v1/liveitems/abc/display",
+          "display_events_url": "https://relay.example.org:8443/v1/liveitems/abc/display/events",
+          "metadata_url": "https://relay.example.org:8443/v1/liveitems/abc/metadata",
+          "value_events_url": "https://relay.example.org:8443/v1/liveitems/abc/events",
+          "socket_io_polling_url": "https://relay.example.org:8443/socket.io/?EIO=4&transport=polling&event_id=abc"
+        },
+        "source": null
+      },
+      "expected": {
+        "event": {
+          "origin": "https://relay.example.org:8443",
+          "event_id": "abc",
+          "form": "live_items",
+          "display_url": "https://relay.example.org:8443/custom/display",
+          "display_events_url": "https://relay.example.org:8443/custom/display/events",
+          "metadata_url": "https://relay.example.org:8443/custom/metadata",
+          "value_events_url": "https://relay.example.org:8443/custom/events",
+          "socket_io_polling_url": "https://relay.example.org:8443/socket.io/?EIO=4&transport=polling&event_id=abc"
+        },
+        "source": "relay"
+      },
+      "body": "{\"protocol\": \"musicindex\", \"version\": 1, \"event_id\": \"abc\", \"metadata_url\": \"https://relay.example.org:8443/custom/metadata\", \"remote_value_url\": \"https://relay.example.org:8443/unused/value\", \"events_url\": \"https://relay.example.org:8443/custom/events\", \"socket_io_url\": \"https://relay.example.org:8443/event?event_id=abc\", \"display_url\": \"https://relay.example.org:8443/custom/display\", \"display_events_url\": \"https://relay.example.org:8443/custom/display/events\"}"
+    },
+    {
+      "name": "a Socket.IO document",
+      "owner": "Rainbrook ADR 0032 item 14",
+      "source": "Rainbrook/Core/LiveItemEvent.swift:51",
+      "status": 200,
+      "document_url": "https://relay.example.org:8443/v1/liveitems/abc",
+      "fallback": {
+        "event": {
+          "origin": "https://relay.example.org:8443",
+          "event_id": "abc",
+          "form": "event_query",
+          "display_url": "https://relay.example.org:8443/v1/liveitems/abc/display",
+          "display_events_url": "https://relay.example.org:8443/v1/liveitems/abc/display/events",
+          "metadata_url": "https://relay.example.org:8443/v1/liveitems/abc/metadata",
+          "value_events_url": "https://relay.example.org:8443/v1/liveitems/abc/events",
+          "socket_io_polling_url": "https://relay.example.org:8443/socket.io/?EIO=4&transport=polling&event_id=abc"
+        },
+        "source": null
+      },
+      "expected": {
+        "event": {
+          "origin": "https://relay.example.org:8443",
+          "event_id": "abc",
+          "form": "event_query",
+          "display_url": "https://relay.example.org:8443/v1/liveitems/abc/display",
+          "display_events_url": "https://relay.example.org:8443/v1/liveitems/abc/display/events",
+          "metadata_url": "https://relay.example.org:8443/custom/metadata",
+          "value_events_url": "https://relay.example.org:8443/custom/events",
+          "socket_io_polling_url": "https://relay.example.org:8443/socket.io/?EIO=4&transport=polling&event_id=abc"
+        },
+        "source": "socket_io"
+      },
+      "body": "{\"protocol\": \"musicindex\", \"version\": 1, \"event_id\": \"abc\", \"metadata_url\": \"https://relay.example.org:8443/custom/metadata\", \"remote_value_url\": \"https://relay.example.org:8443/unused/value\", \"events_url\": \"https://relay.example.org:8443/custom/events\", \"socket_io_url\": \"https://relay.example.org:8443/event?event_id=abc\", \"display_url\": null, \"display_events_url\": null}"
+    },
+    {
+      "name": "a parse failure with a fallback",
+      "owner": "Rainbrook ADR 0032 item 14",
+      "source": "Rainbrook/Core/LiveItemEvent.swift:51",
+      "status": 200,
+      "document_url": "https://relay.example.org:8443/v1/liveitems/abc",
+      "fallback": {
+        "event": {
+          "origin": "https://relay.example.org:8443",
+          "event_id": "abc",
+          "form": "event_query",
+          "display_url": "https://relay.example.org:8443/v1/liveitems/abc/display",
+          "display_events_url": "https://relay.example.org:8443/v1/liveitems/abc/display/events",
+          "metadata_url": "https://relay.example.org:8443/v1/liveitems/abc/metadata",
+          "value_events_url": "https://relay.example.org:8443/v1/liveitems/abc/events",
+          "socket_io_polling_url": "https://relay.example.org:8443/socket.io/?EIO=4&transport=polling&event_id=abc"
+        },
+        "source": null
+      },
+      "expected": {
+        "event": {
+          "origin": "https://relay.example.org:8443",
+          "event_id": "abc",
+          "form": "event_query",
+          "display_url": "https://relay.example.org:8443/v1/liveitems/abc/display",
+          "display_events_url": "https://relay.example.org:8443/v1/liveitems/abc/display/events",
+          "metadata_url": "https://relay.example.org:8443/v1/liveitems/abc/metadata",
+          "value_events_url": "https://relay.example.org:8443/v1/liveitems/abc/events",
+          "socket_io_polling_url": "https://relay.example.org:8443/socket.io/?EIO=4&transport=polling&event_id=abc"
+        },
+        "source": null
+      },
+      "body": "{}"
+    },
+    {
+      "name": "a parse failure with no fallback",
+      "owner": "Rainbrook ADR 0032 item 14",
+      "source": "Rainbrook/Core/LiveItemEvent.swift:51",
+      "status": 200,
+      "document_url": "https://relay.example.org:8443/v1/liveitems/abc",
+      "fallback": null,
+      "expected": null,
+      "body": "{}"
+    },
+    {
+      "name": "a body that is not UTF-8",
+      "owner": "Rainbrook ADR 0032 item 14",
+      "source": "Rainbrook/Core/LiveItemEvent.swift:51",
+      "status": 200,
+      "body_bytes": [
+        255,
+        254
+      ],
+      "document_url": "https://relay.example.org:8443/v1/liveitems/abc",
+      "fallback": {
+        "event": {
+          "origin": "https://relay.example.org:8443",
+          "event_id": "abc",
+          "form": "event_query",
+          "display_url": "https://relay.example.org:8443/v1/liveitems/abc/display",
+          "display_events_url": "https://relay.example.org:8443/v1/liveitems/abc/display/events",
+          "metadata_url": "https://relay.example.org:8443/v1/liveitems/abc/metadata",
+          "value_events_url": "https://relay.example.org:8443/v1/liveitems/abc/events",
+          "socket_io_polling_url": "https://relay.example.org:8443/socket.io/?EIO=4&transport=polling&event_id=abc"
+        },
+        "source": null
+      },
+      "expected": {
+        "event": {
+          "origin": "https://relay.example.org:8443",
+          "event_id": "abc",
+          "form": "event_query",
+          "display_url": "https://relay.example.org:8443/v1/liveitems/abc/display",
+          "display_events_url": "https://relay.example.org:8443/v1/liveitems/abc/display/events",
+          "metadata_url": "https://relay.example.org:8443/v1/liveitems/abc/metadata",
+          "value_events_url": "https://relay.example.org:8443/v1/liveitems/abc/events",
+          "socket_io_polling_url": "https://relay.example.org:8443/socket.io/?EIO=4&transport=polling&event_id=abc"
+        },
+        "source": null
+      }
+    },
+    {
+      "name": "a 500 status",
+      "owner": "Rainbrook ADR 0032 item 14",
+      "source": "Rainbrook/Core/LiveItemEvent.swift:51",
+      "status": 500,
+      "document_url": "https://relay.example.org:8443/v1/liveitems/abc",
+      "fallback": {
+        "event": {
+          "origin": "https://relay.example.org:8443",
+          "event_id": "abc",
+          "form": "event_query",
+          "display_url": "https://relay.example.org:8443/v1/liveitems/abc/display",
+          "display_events_url": "https://relay.example.org:8443/v1/liveitems/abc/display/events",
+          "metadata_url": "https://relay.example.org:8443/v1/liveitems/abc/metadata",
+          "value_events_url": "https://relay.example.org:8443/v1/liveitems/abc/events",
+          "socket_io_polling_url": "https://relay.example.org:8443/socket.io/?EIO=4&transport=polling&event_id=abc"
+        },
+        "source": null
+      },
+      "expected": {
+        "event": {
+          "origin": "https://relay.example.org:8443",
+          "event_id": "abc",
+          "form": "event_query",
+          "display_url": "https://relay.example.org:8443/v1/liveitems/abc/display",
+          "display_events_url": "https://relay.example.org:8443/v1/liveitems/abc/display/events",
+          "metadata_url": "https://relay.example.org:8443/v1/liveitems/abc/metadata",
+          "value_events_url": "https://relay.example.org:8443/v1/liveitems/abc/events",
+          "socket_io_polling_url": "https://relay.example.org:8443/socket.io/?EIO=4&transport=polling&event_id=abc"
+        },
+        "source": null
+      },
+      "body": "{\"protocol\": \"musicindex\", \"version\": 1, \"event_id\": \"abc\", \"metadata_url\": \"https://relay.example.org:8443/custom/metadata\", \"remote_value_url\": \"https://relay.example.org:8443/unused/value\", \"events_url\": \"https://relay.example.org:8443/custom/events\", \"socket_io_url\": \"https://relay.example.org:8443/event?event_id=abc\", \"display_url\": \"https://relay.example.org:8443/custom/display\", \"display_events_url\": \"https://relay.example.org:8443/custom/display/events\"}"
+    },
+    {
+      "name": "an unequal event id uses the fallback",
+      "owner": "Rainbrook ADR 0032 item 14",
+      "source": "Rainbrook/Core/LiveItemEvent.swift:51",
+      "status": 200,
+      "document_url": "https://relay.example.org:8443/v1/liveitems/abc",
+      "fallback": {
+        "event": {
+          "origin": "https://relay.example.org:8443",
+          "event_id": "abc",
+          "form": "event_query",
+          "display_url": "https://relay.example.org:8443/v1/liveitems/abc/display",
+          "display_events_url": "https://relay.example.org:8443/v1/liveitems/abc/display/events",
+          "metadata_url": "https://relay.example.org:8443/v1/liveitems/abc/metadata",
+          "value_events_url": "https://relay.example.org:8443/v1/liveitems/abc/events",
+          "socket_io_polling_url": "https://relay.example.org:8443/socket.io/?EIO=4&transport=polling&event_id=abc"
+        },
+        "source": null
+      },
+      "expected": {
+        "event": {
+          "origin": "https://relay.example.org:8443",
+          "event_id": "abc",
+          "form": "event_query",
+          "display_url": "https://relay.example.org:8443/v1/liveitems/abc/display",
+          "display_events_url": "https://relay.example.org:8443/v1/liveitems/abc/display/events",
+          "metadata_url": "https://relay.example.org:8443/v1/liveitems/abc/metadata",
+          "value_events_url": "https://relay.example.org:8443/v1/liveitems/abc/events",
+          "socket_io_polling_url": "https://relay.example.org:8443/socket.io/?EIO=4&transport=polling&event_id=abc"
+        },
+        "source": null
+      },
+      "body": "{\"protocol\": \"musicindex\", \"version\": 1, \"event_id\": \"other\", \"metadata_url\": \"https://relay.example.org:8443/custom/metadata\", \"remote_value_url\": \"https://relay.example.org:8443/unused/value\", \"events_url\": \"https://relay.example.org:8443/custom/events\", \"socket_io_url\": \"https://relay.example.org:8443/event?event_id=abc\", \"display_url\": null, \"display_events_url\": null}"
+    },
+    {
+      "name": "an event error in a 200 body",
+      "owner": "Rainbrook ADR 0032 item 14",
+      "source": "Rainbrook/Core/LiveItemEvent.swift:51",
+      "status": 200,
+      "document_url": "https://relay.example.org:8443/v1/liveitems/abc",
+      "fallback": {
+        "event": {
+          "origin": "https://relay.example.org:8443",
+          "event_id": "abc",
+          "form": "event_query",
+          "display_url": "https://relay.example.org:8443/v1/liveitems/abc/display",
+          "display_events_url": "https://relay.example.org:8443/v1/liveitems/abc/display/events",
+          "metadata_url": "https://relay.example.org:8443/v1/liveitems/abc/metadata",
+          "value_events_url": "https://relay.example.org:8443/v1/liveitems/abc/events",
+          "socket_io_polling_url": "https://relay.example.org:8443/socket.io/?EIO=4&transport=polling&event_id=abc"
+        },
+        "source": null
+      },
+      "expected": {
+        "event": {
+          "origin": "https://relay.example.org:8443",
+          "event_id": "abc",
+          "form": "event_query",
+          "display_url": "https://relay.example.org:8443/v1/liveitems/abc/display",
+          "display_events_url": "https://relay.example.org:8443/v1/liveitems/abc/display/events",
+          "metadata_url": "https://relay.example.org:8443/v1/liveitems/abc/metadata",
+          "value_events_url": "https://relay.example.org:8443/v1/liveitems/abc/events",
+          "socket_io_polling_url": "https://relay.example.org:8443/socket.io/?EIO=4&transport=polling&event_id=abc"
+        },
+        "source": null
+      },
+      "body": "{\"error\":\"event_not_found\"}"
+    }
+  ],
+  "decisions": [
+    {
+      "name": "no status",
+      "owner": "Rainbrook ADR 0032 rule 3",
+      "source": "Rainbrook/Core/LiveSourceSelection.swift:7",
+      "status": null,
+      "expected": "relay",
+      "body": "bad"
+    },
+    {
+      "name": "no body",
+      "owner": "Rainbrook ADR 0032 rule 3",
+      "source": "Rainbrook/Core/LiveSourceSelection.swift:7",
+      "status": 200,
+      "expected": "relay",
+      "body": null
+    },
+    {
+      "name": "a JSON object",
+      "owner": "Rainbrook ADR 0032 rule 3",
+      "source": "Rainbrook/Core/LiveSourceSelection.swift:7",
+      "status": 200,
+      "expected": "relay",
+      "body": "{}"
+    },
+    {
+      "name": "a JSON fragment",
+      "owner": "Rainbrook ADR 0032 rule 3",
+      "source": "Rainbrook/Core/LiveSourceSelection.swift:7",
+      "status": 200,
+      "expected": "relay",
+      "body": "42"
+    },
+    {
+      "name": "JSON null",
+      "owner": "Rainbrook ADR 0032 rule 3",
+      "source": "Rainbrook/Core/LiveSourceSelection.swift:7",
+      "status": 404,
+      "expected": "relay",
+      "body": "null"
+    },
+    {
+      "name": "a JSON string",
+      "owner": "Rainbrook ADR 0032 rule 3",
+      "source": "Rainbrook/Core/LiveSourceSelection.swift:7",
+      "status": 500,
+      "expected": "relay",
+      "body": "\"text\""
+    },
+    {
+      "name": "a JSON list",
+      "owner": "Rainbrook ADR 0032 rule 3",
+      "source": "Rainbrook/Core/LiveSourceSelection.swift:7",
+      "status": 200,
+      "expected": "relay",
+      "body": "[]"
+    },
+    {
+      "name": "a body that is not JSON",
+      "owner": "Rainbrook ADR 0032 rule 3",
+      "source": "Rainbrook/Core/LiveSourceSelection.swift:7",
+      "status": 200,
+      "expected": "socket_io",
+      "body": "bad"
+    },
+    {
+      "name": "an empty body",
+      "owner": "Rainbrook ADR 0032 rule 3",
+      "source": "Rainbrook/Core/LiveSourceSelection.swift:7",
+      "status": 200,
+      "expected": "socket_io",
+      "body": ""
+    },
+    {
+      "name": "a body that is not UTF-8",
+      "owner": "Rainbrook ADR 0032 rule 3",
+      "source": "Rainbrook/Core/LiveSourceSelection.swift:7",
+      "status": 200,
+      "body_bytes": [
+        255
+      ],
+      "expected": "socket_io"
+    }
   ]
 }

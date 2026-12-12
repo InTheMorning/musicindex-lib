@@ -1351,13 +1351,7 @@ pub struct SelectedLiveValue {
 #[uniffi::export]
 #[must_use]
 pub fn select_live_value(values: Vec<LiveValueTag>) -> Option<SelectedLiveValue> {
-    let values: Vec<_> = values
-        .into_iter()
-        .map(|v| live_item::LiveValueTag {
-            uri: v.uri,
-            protocol: v.protocol,
-        })
-        .collect();
+    let values: Vec<_> = values.into_iter().map(Into::into).collect();
     live_item::select_live_value(&values).map(|v| SelectedLiveValue {
         uri: v.uri,
         protocol: match v.protocol {
@@ -1422,15 +1416,7 @@ pub fn parse_live_item_document(
     document_url: &str,
 ) -> Result<LiveItemDocument, LiveItemDocumentError> {
     live_item::parse_live_item_document(body, document_url)
-        .map(|d| LiveItemDocument {
-            event_id: d.event_id,
-            metadata_url: d.metadata_url,
-            remote_value_url: d.remote_value_url,
-            events_url: d.events_url,
-            socket_io_url: d.socket_io_url,
-            display_url: d.display_url,
-            display_events_url: d.display_events_url,
-        })
+        .map(Into::into)
         .map_err(|e| match e {
             live_item::DocumentError::DocumentUrl => LiveItemDocumentError::DocumentUrl,
             live_item::DocumentError::Json => LiveItemDocumentError::Json,
@@ -1440,4 +1426,164 @@ pub fn parse_live_item_document(
                 name: name.to_owned(),
             },
         })
+}
+
+impl From<LiveValueTag> for live_item::LiveValueTag {
+    fn from(value: LiveValueTag) -> Self {
+        Self {
+            uri: value.uri,
+            protocol: value.protocol,
+        }
+    }
+}
+
+impl From<live_item::LiveValueTag> for LiveValueTag {
+    fn from(value: live_item::LiveValueTag) -> Self {
+        Self {
+            uri: value.uri,
+            protocol: value.protocol,
+        }
+    }
+}
+
+impl From<LiveItemDocument> for live_item::LiveItemDocument {
+    fn from(value: LiveItemDocument) -> Self {
+        Self {
+            event_id: value.event_id,
+            metadata_url: value.metadata_url,
+            remote_value_url: value.remote_value_url,
+            events_url: value.events_url,
+            socket_io_url: value.socket_io_url,
+            display_url: value.display_url,
+            display_events_url: value.display_events_url,
+        }
+    }
+}
+
+impl From<live_item::LiveItemDocument> for LiveItemDocument {
+    fn from(value: live_item::LiveItemDocument) -> Self {
+        Self {
+            event_id: value.event_id,
+            metadata_url: value.metadata_url,
+            remote_value_url: value.remote_value_url,
+            events_url: value.events_url,
+            socket_io_url: value.socket_io_url,
+            display_url: value.display_url,
+            display_events_url: value.display_events_url,
+        }
+    }
+}
+
+/// The live data source (Rainbrook ADR 0032 rule 3)
+#[derive(Clone, Copy, Debug, PartialEq, uniffi::Enum)]
+pub enum LiveSource {
+    /// The relay display routes.
+    Relay,
+    /// The Socket.IO event.
+    SocketIo,
+}
+/// The event and source of a live item (Rainbrook ADR 0032 item 15)
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct LiveItemEvent {
+    /// The relay address and routes.
+    pub event: RelayEvent,
+    /// The document source, or no source when rule 3 selects it.
+    pub source: Option<LiveSource>,
+}
+/// The next step for the live values (Rainbrook ADR 0032 item 13)
+#[derive(Clone, Debug, PartialEq, uniffi::Enum)]
+pub enum LiveItemPlan {
+    /// No value can be read.
+    None,
+    /// Read this event.
+    Event {
+        /// The event and its source.
+        value: LiveItemEvent,
+    },
+    /// Fetch this document.
+    Document {
+        /// The document URL.
+        url: String,
+        /// The event of the first Socket.IO value.
+        fallback: Option<LiveItemEvent>,
+    },
+}
+
+impl From<LiveSource> for live_item::LiveSource {
+    fn from(value: LiveSource) -> Self {
+        match value {
+            LiveSource::Relay => Self::Relay,
+            LiveSource::SocketIo => Self::SocketIo,
+        }
+    }
+}
+
+impl From<live_item::LiveSource> for LiveSource {
+    fn from(value: live_item::LiveSource) -> Self {
+        match value {
+            live_item::LiveSource::Relay => Self::Relay,
+            live_item::LiveSource::SocketIo => Self::SocketIo,
+        }
+    }
+}
+
+impl From<LiveItemEvent> for live_item::LiveItemEvent {
+    fn from(value: LiveItemEvent) -> Self {
+        Self {
+            event: value.event.into(),
+            source: value.source.map(Into::into),
+        }
+    }
+}
+
+impl From<live_item::LiveItemEvent> for LiveItemEvent {
+    fn from(value: live_item::LiveItemEvent) -> Self {
+        Self {
+            event: value.event.into(),
+            source: value.source.map(Into::into),
+        }
+    }
+}
+
+/// Plans the live value read (Rainbrook ADR 0032 item 13)
+#[uniffi::export]
+#[must_use]
+pub fn plan_live_item(values: Vec<LiveValueTag>) -> LiveItemPlan {
+    let values: Vec<_> = values.into_iter().map(Into::into).collect();
+    match live_item::plan_live_item(&values) {
+        live_item::LiveItemPlan::None => LiveItemPlan::None,
+        live_item::LiveItemPlan::Event(value) => LiveItemPlan::Event {
+            value: value.into(),
+        },
+        live_item::LiveItemPlan::Document { url, fallback } => LiveItemPlan::Document {
+            url,
+            fallback: fallback.map(Into::into),
+        },
+    }
+}
+/// Gives the event of a document response (Rainbrook ADR 0032 items 14 and 15)
+#[uniffi::export]
+#[must_use]
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI exposes owned bytes")]
+pub fn resolve_live_item_document(
+    status: u16,
+    body: Vec<u8>,
+    document_url: &str,
+    fallback: Option<LiveItemEvent>,
+) -> Option<LiveItemEvent> {
+    live_item::resolve_live_item_document(status, &body, document_url, fallback.map(Into::into))
+        .map(Into::into)
+}
+/// Gives the event and source of a document (Rainbrook ADR 0032 item 15)
+#[uniffi::export]
+#[must_use]
+pub fn live_item_event(document: LiveItemDocument) -> Option<LiveItemEvent> {
+    live_item::live_item_event(&document.into()).map(Into::into)
+}
+/// Selects the source from a display response (Rainbrook ADR 0032 rule 3)
+#[uniffi::export]
+#[must_use]
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI exposes owned bytes")]
+pub fn decide_live_source(status: Option<u16>, body: Option<Vec<u8>>) -> LiveSource {
+    live_item::decide_live_source(status, body.as_deref()).into()
 }
