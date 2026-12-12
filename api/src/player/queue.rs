@@ -438,3 +438,117 @@ impl PlaybackQueue {
         removed
     }
 }
+
+/// The last source that the listener started (Rainbrook ADR 0034 §Persistence)
+///
+/// The app keeps it in `last-source.json`, next to `queue.json`, so the bytes of
+/// the queue file do not change. A missing or bad file gives [`LastSource::Queue`].
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub enum LastSource {
+    /// The queue played last.
+    #[default]
+    Queue,
+    /// The station with this ID played last.
+    Station { id: String },
+    /// The live item with this ID played last.
+    LiveItem { id: String },
+}
+
+impl LastSource {
+    /// Reads the stored bytes. `None`, bad bytes and an unknown kind give the queue.
+    ///
+    /// The read accepts the Swift form `{"station":{"id":"s1"}}` and the Android
+    /// form `{"kind":"station","id":"s1"}` of the first app copies.
+    #[must_use]
+    pub fn read(bytes: Option<&[u8]>) -> Self {
+        let Some(serde_json::Value::Object(map)) =
+            bytes.and_then(|b| serde_json::from_slice::<serde_json::Value>(b).ok())
+        else {
+            return Self::Queue;
+        };
+        let id_of = |value: Option<&serde_json::Value>| {
+            value.and_then(serde_json::Value::as_str).map(str::to_owned)
+        };
+        if let Some(kind) = map.get("kind").and_then(serde_json::Value::as_str) {
+            return match kind {
+                "station" => id_of(map.get("id")).map_or(Self::Queue, |id| Self::Station { id }),
+                "live" => id_of(map.get("id")).map_or(Self::Queue, |id| Self::LiveItem { id }),
+                _ => Self::Queue,
+            };
+        }
+        if map.len() != 1 {
+            return Self::Queue;
+        }
+        match map.iter().next() {
+            Some((key, serde_json::Value::Object(payload))) => match key.as_str() {
+                "station" => {
+                    id_of(payload.get("id")).map_or(Self::Queue, |id| Self::Station { id })
+                }
+                "liveItem" => {
+                    id_of(payload.get("id")).map_or(Self::Queue, |id| Self::LiveItem { id })
+                }
+                _ => Self::Queue,
+            },
+            _ => Self::Queue,
+        }
+    }
+
+    /// Writes the Swift form of the first Rainbrook copy.
+    #[must_use]
+    pub fn to_json(&self) -> Vec<u8> {
+        let value = match self {
+            Self::Queue => serde_json::json!({ "queue": {} }),
+            Self::Station { id } => serde_json::json!({ "station": { "id": id } }),
+            Self::LiveItem { id } => serde_json::json!({ "liveItem": { "id": id } }),
+        };
+        value.to_string().into_bytes()
+    }
+}
+
+/// What the player shows after a start of the app. Playback does not start by
+/// itself (Rainbrook ADR 0034 §Persistence).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum LaunchShown {
+    /// The stored station.
+    Station { id: String },
+    /// The stored live item, which is live now.
+    LiveItem { id: String },
+    /// The current queue item.
+    QueueItem,
+    /// No item: the queue is empty.
+    Nothing,
+    /// The stored live item waits for the first read of the live rows. The app
+    /// decides what it shows while it waits, and then asks again.
+    WaitForLive,
+}
+
+/// Gives the start state from the stored last source (Rainbrook ADR 0034 §Persistence).
+///
+/// `station_ids` are the stations that the app can play. `live_now_ids` are the
+/// live items that the app can play, or `None` before the first read of the live
+/// rows. A station that is not in the list, or a live item that is not live now,
+/// gives the queue item. An empty queue gives [`LaunchShown::Nothing`].
+#[must_use]
+pub fn launch_shown(
+    stored: &LastSource,
+    station_ids: &[String],
+    live_now_ids: Option<&[String]>,
+    queue_has_current: bool,
+) -> LaunchShown {
+    match stored {
+        LastSource::Station { id } if station_ids.contains(id) => {
+            return LaunchShown::Station { id: id.clone() };
+        }
+        LastSource::LiveItem { id } => match live_now_ids {
+            None => return LaunchShown::WaitForLive,
+            Some(ids) if ids.contains(id) => return LaunchShown::LiveItem { id: id.clone() },
+            Some(_) => {}
+        },
+        _ => {}
+    }
+    if queue_has_current {
+        LaunchShown::QueueItem
+    } else {
+        LaunchShown::Nothing
+    }
+}

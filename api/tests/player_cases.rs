@@ -1,8 +1,8 @@
 //! Runs the player cases against complete results and views.
 
 use musicindex_api::player::{
-    OnDemandEvent, OnDemandPlays, PlaybackLog, PlaybackQueue, QueueEndAction, QueueEvent,
-    boost_threshold_seconds, queue_end_action_setting,
+    LastSource, LaunchShown, OnDemandEvent, OnDemandPlays, PlaybackLog, PlaybackQueue,
+    QueueEndAction, QueueEvent, boost_threshold_seconds, launch_shown, queue_end_action_setting,
 };
 use serde_json::{Value, json};
 
@@ -309,5 +309,66 @@ fn screen_cases() {
             "{}",
             c["name"]
         );
+    }
+}
+
+fn last_source(value: &Value) -> LastSource {
+    let id = || value["id"].as_str().unwrap().to_owned();
+    match value["type"].as_str().unwrap() {
+        "queue" => LastSource::Queue,
+        "station" => LastSource::Station { id: id() },
+        "live_item" => LastSource::LiveItem { id: id() },
+        other => panic!("unknown last source {other}"),
+    }
+}
+fn shown_value(value: &LaunchShown) -> Value {
+    match value {
+        LaunchShown::Station { id } => json!({"type":"station","id":id}),
+        LaunchShown::LiveItem { id } => json!({"type":"live_item","id":id}),
+        LaunchShown::QueueItem => json!({"type":"queue_item"}),
+        LaunchShown::Nothing => json!({"type":"nothing"}),
+        LaunchShown::WaitForLive => json!({"type":"wait_for_live"}),
+    }
+}
+fn ids(value: &Value) -> Vec<String> {
+    value
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|id| id.as_str().unwrap().to_owned())
+        .collect()
+}
+
+#[test]
+fn launch_source_cases() {
+    for case in cases("launch-source") {
+        let name = &case["name"];
+        match case["kind"].as_str().unwrap() {
+            "read" => {
+                let stored = case["stored_text"].as_str().map(str::as_bytes);
+                let read = LastSource::read(stored);
+                assert_eq!(read, last_source(&case["last_source"]), "{name}");
+                assert_eq!(LastSource::read(Some(&read.to_json())), read, "{name}");
+            }
+            "write" => {
+                let source = last_source(&case["last_source"]);
+                assert_eq!(
+                    String::from_utf8(source.to_json()).unwrap(),
+                    case["json_text"].as_str().unwrap(),
+                    "{name}"
+                );
+            }
+            "shown" => {
+                let live = (!case["live_now_ids"].is_null()).then(|| ids(&case["live_now_ids"]));
+                let shown = launch_shown(
+                    &last_source(&case["stored"]),
+                    &ids(&case["station_ids"]),
+                    live.as_deref(),
+                    case["queue_has_current"].as_bool().unwrap(),
+                );
+                assert_eq!(shown_value(&shown), case["shown"], "{name}");
+            }
+            other => panic!("unknown kind {other}"),
+        }
     }
 }

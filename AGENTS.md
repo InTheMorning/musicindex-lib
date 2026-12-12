@@ -412,6 +412,9 @@ The module `player` holds the queue logic of the two phone apps (Rainbrook ADR 0
 `PlaybackQueue` holds the context, Up Next, the history of 50 items and the current item. `Previous` and `Next` give
 the item to play, a restart, the station or the end of the queue. It reads and writes the iPhone file `queue.json`
 with the Swift key names. `queue_end_action_setting` gives the end action and moves the earlier switch value.
+`LastSource` reads and writes the file `last-source.json` next to `queue.json`. It reads the iPhone form and the
+Android form, and a missing or bad file gives the queue. `launch_shown` gives the start state: the station, the live
+item, the queue item, nothing, or a wait for the live rows (Rainbrook ADR 0034 §Persistence).
 `OnDemandPlays` counts the audio that played, and `PlaybackLog` keeps the last 500 playback lines. The app makes each
 identity, and it keeps the files, the settings store, the audio player and the clock. `ffi/src/player.rs` exports the
 models. The case files are in `api/cases/player/`, and the iPhone fixtures are in `api/cases/player/queue/`

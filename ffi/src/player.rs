@@ -830,6 +830,90 @@ pub fn queue_item(item: crate::api::FeedPageItem, id: String) -> QueueItem {
     };
     api::queue_item(&item, id).into()
 }
+/// The last source that the listener started (Rainbrook ADR 0034 §Persistence)
+#[derive(Clone, Debug, PartialEq, uniffi::Enum)]
+pub enum LastSource {
+    /// The queue played last.
+    Queue,
+    /// The station with this ID played last.
+    Station { id: String },
+    /// The live item with this ID played last.
+    LiveItem { id: String },
+}
+impl From<api::LastSource> for LastSource {
+    fn from(value: api::LastSource) -> Self {
+        match value {
+            api::LastSource::Queue => Self::Queue,
+            api::LastSource::Station { id } => Self::Station { id },
+            api::LastSource::LiveItem { id } => Self::LiveItem { id },
+        }
+    }
+}
+impl From<LastSource> for api::LastSource {
+    fn from(value: LastSource) -> Self {
+        match value {
+            LastSource::Queue => Self::Queue,
+            LastSource::Station { id } => Self::Station { id },
+            LastSource::LiveItem { id } => Self::LiveItem { id },
+        }
+    }
+}
+/// What the player shows after a start of the app
+#[derive(Clone, Debug, PartialEq, uniffi::Enum)]
+pub enum LaunchShown {
+    /// The stored station.
+    Station { id: String },
+    /// The stored live item, which is live now.
+    LiveItem { id: String },
+    /// The current queue item.
+    QueueItem,
+    /// No item: the queue is empty.
+    Nothing,
+    /// The stored live item waits for the first read of the live rows.
+    WaitForLive,
+}
+impl From<api::LaunchShown> for LaunchShown {
+    fn from(value: api::LaunchShown) -> Self {
+        match value {
+            api::LaunchShown::Station { id } => Self::Station { id },
+            api::LaunchShown::LiveItem { id } => Self::LiveItem { id },
+            api::LaunchShown::QueueItem => Self::QueueItem,
+            api::LaunchShown::Nothing => Self::Nothing,
+            api::LaunchShown::WaitForLive => Self::WaitForLive,
+        }
+    }
+}
+/// Reads `last-source.json`. No bytes or bad bytes give the queue
+#[uniffi::export]
+#[must_use]
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values.")]
+pub fn last_source_read(bytes: Option<Vec<u8>>) -> LastSource {
+    api::LastSource::read(bytes.as_deref()).into()
+}
+/// Gives the bytes of `last-source.json`
+#[uniffi::export]
+#[must_use]
+pub fn last_source_json(source: LastSource) -> Vec<u8> {
+    api::LastSource::from(source).to_json()
+}
+/// Gives the start state from the stored last source (Rainbrook ADR 0034 §Persistence)
+#[uniffi::export]
+#[must_use]
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values.")]
+pub fn launch_shown(
+    stored: LastSource,
+    station_ids: Vec<String>,
+    live_now_ids: Option<Vec<String>>,
+    queue_has_current: bool,
+) -> LaunchShown {
+    api::launch_shown(
+        &stored.into(),
+        &station_ids,
+        live_now_ids.as_deref(),
+        queue_has_current,
+    )
+    .into()
+}
 /// Gives the setting and store operations that the app applies
 #[uniffi::export]
 #[must_use]

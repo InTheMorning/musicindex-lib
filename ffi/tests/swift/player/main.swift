@@ -104,13 +104,50 @@ func bytes(_ event: Object, _ root: String) -> Data {
     if let value=event["body_text"] as? String { return Data(value.utf8) }
     return try! JSONSerialization.data(withJSONObject:event["body"]!)
 }
+func lastSource(_ value: Object) -> LastSource {
+    switch text(value,"type") {
+    case "station":return .station(id:text(value,"id"))
+    case "live_item":return .liveItem(id:text(value,"id"))
+    default:return .queue
+    }
+}
+func lastSourceValue(_ value: LastSource) -> Object {
+    switch value {
+    case .queue:return ["type":"queue"]
+    case .station(let id):return ["type":"station","id":id]
+    case .liveItem(let id):return ["type":"live_item","id":id]
+    }
+}
+func launchShownValue(_ value: LaunchShown) -> Object {
+    switch value {
+    case .station(let id):return ["type":"station","id":id]
+    case .liveItem(let id):return ["type":"live_item","id":id]
+    case .queueItem:return ["type":"queue_item"]
+    case .nothing:return ["type":"nothing"]
+    case .waitForLive:return ["type":"wait_for_live"]
+    }
+}
 let root=CommandLine.arguments[1]
 var count=0
-for subject in ["queue","end-action","on-demand","log"] {
+for subject in ["queue","end-action","on-demand","log","launch-source"] {
     let document=try! JSONSerialization.jsonObject(with:Data(contentsOf:URL(fileURLWithPath:root+"/"+subject+"-cases.json"))) as! Object
     for c in document["cases"] as! [Object] {
         count += 1
         let label=subject+" "+text(c,"name")
+        if subject == "launch-source" {
+            switch text(c,"kind") {
+            case "read":
+                let read=lastSourceRead(bytes:(c["stored_text"] as? String).map { Data($0.utf8) })
+                check(lastSourceValue(read),c["last_source"]!,label)
+                check(lastSourceValue(lastSourceRead(bytes:lastSourceJson(source:read))),c["last_source"]!,label+" round trip")
+            case "write":
+                check(String(decoding:lastSourceJson(source:lastSource(c["last_source"] as! Object)),as:UTF8.self),c["json_text"]!,label)
+            default:
+                let shown=launchShown(stored:lastSource(c["stored"] as! Object),stationIds:c["station_ids"] as! [String],liveNowIds:c["live_now_ids"] as? [String],queueHasCurrent:c["queue_has_current"] as! Bool)
+                check(launchShownValue(shown),c["shown"]!,label)
+            }
+            continue
+        }
         if subject == "end-action" {
             let s=queueEndActionSetting(stored:c["stored"] as? String,thenPlayStation:c["then_play_station"] as! Bool)
             check(["action":queueEndActionText(action:s.action),"write":nullable(s.write),"remove_then_play_station":s.removeThenPlayStation],c["result"]!,label)

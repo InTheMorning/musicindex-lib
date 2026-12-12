@@ -1,0 +1,323 @@
+{
+  "cases": [
+    {
+      "name": "read-missing",
+      "kind": "read",
+      "owner": "Rainbrook ADR 0034 §Persistence",
+      "source": "Rainbrook 7f421ac PlaybackLaunchSource.swift; Rainbrook for Android 383905a LaunchSource.kt",
+      "stored_text": null,
+      "last_source": {
+        "type": "queue"
+      }
+    },
+    {
+      "name": "read-bad-bytes",
+      "kind": "read",
+      "owner": "Rainbrook ADR 0034 §Persistence",
+      "source": "Rainbrook 7f421ac PlaybackLaunchSource.swift; Rainbrook for Android 383905a LaunchSource.kt",
+      "stored_text": "not json",
+      "last_source": {
+        "type": "queue"
+      }
+    },
+    {
+      "name": "read-swift-queue",
+      "kind": "read",
+      "owner": "Rainbrook ADR 0034 §Persistence",
+      "source": "Rainbrook 7f421ac PlaybackLaunchSource.swift; Rainbrook for Android 383905a LaunchSource.kt",
+      "stored_text": "{\"queue\":{}}",
+      "last_source": {
+        "type": "queue"
+      }
+    },
+    {
+      "name": "read-swift-station",
+      "kind": "read",
+      "owner": "Rainbrook ADR 0034 §Persistence",
+      "source": "Rainbrook 7f421ac PlaybackLaunchSource.swift; Rainbrook for Android 383905a LaunchSource.kt",
+      "stored_text": "{\"station\":{\"id\":\"s1\"}}",
+      "last_source": {
+        "type": "station",
+        "id": "s1"
+      }
+    },
+    {
+      "name": "read-swift-live-item",
+      "kind": "read",
+      "owner": "Rainbrook ADR 0034 §Persistence",
+      "source": "Rainbrook 7f421ac PlaybackLaunchSource.swift; Rainbrook for Android 383905a LaunchSource.kt",
+      "stored_text": "{\"liveItem\":{\"id\":\"l1\"}}",
+      "last_source": {
+        "type": "live_item",
+        "id": "l1"
+      }
+    },
+    {
+      "name": "read-swift-two-keys",
+      "kind": "read",
+      "owner": "Rainbrook ADR 0034 §Persistence",
+      "source": "Rainbrook 7f421ac PlaybackLaunchSource.swift; Rainbrook for Android 383905a LaunchSource.kt",
+      "stored_text": "{\"station\":{\"id\":\"s1\"},\"queue\":{}}",
+      "last_source": {
+        "type": "queue"
+      }
+    },
+    {
+      "name": "read-swift-station-no-id",
+      "kind": "read",
+      "owner": "Rainbrook ADR 0034 §Persistence",
+      "source": "Rainbrook 7f421ac PlaybackLaunchSource.swift; Rainbrook for Android 383905a LaunchSource.kt",
+      "stored_text": "{\"station\":{}}",
+      "last_source": {
+        "type": "queue"
+      }
+    },
+    {
+      "name": "read-android-queue",
+      "kind": "read",
+      "owner": "Rainbrook ADR 0034 §Persistence",
+      "source": "Rainbrook 7f421ac PlaybackLaunchSource.swift; Rainbrook for Android 383905a LaunchSource.kt",
+      "stored_text": "{\"kind\":\"queue\"}",
+      "last_source": {
+        "type": "queue"
+      }
+    },
+    {
+      "name": "read-android-station",
+      "kind": "read",
+      "owner": "Rainbrook ADR 0034 §Persistence",
+      "source": "Rainbrook 7f421ac PlaybackLaunchSource.swift; Rainbrook for Android 383905a LaunchSource.kt",
+      "stored_text": "{\"kind\":\"station\",\"id\":\"s1\"}",
+      "last_source": {
+        "type": "station",
+        "id": "s1"
+      }
+    },
+    {
+      "name": "read-android-live",
+      "kind": "read",
+      "owner": "Rainbrook ADR 0034 §Persistence",
+      "source": "Rainbrook 7f421ac PlaybackLaunchSource.swift; Rainbrook for Android 383905a LaunchSource.kt",
+      "stored_text": "{\"kind\":\"live\",\"id\":\"l1\"}",
+      "last_source": {
+        "type": "live_item",
+        "id": "l1"
+      }
+    },
+    {
+      "name": "read-android-unknown-kind",
+      "kind": "read",
+      "owner": "Rainbrook ADR 0034 §Persistence",
+      "source": "Rainbrook 7f421ac PlaybackLaunchSource.swift; Rainbrook for Android 383905a LaunchSource.kt",
+      "stored_text": "{\"kind\":\"radio\",\"id\":\"s1\"}",
+      "last_source": {
+        "type": "queue"
+      }
+    },
+    {
+      "name": "read-android-station-no-id",
+      "kind": "read",
+      "owner": "Rainbrook ADR 0034 §Persistence",
+      "source": "Rainbrook 7f421ac PlaybackLaunchSource.swift; Rainbrook for Android 383905a LaunchSource.kt",
+      "stored_text": "{\"kind\":\"station\"}",
+      "last_source": {
+        "type": "queue"
+      }
+    },
+    {
+      "name": "write-queue",
+      "kind": "write",
+      "owner": "Rainbrook ADR 0034 §Persistence",
+      "source": "Rainbrook 7f421ac PlaybackLaunchSource.swift; Rainbrook for Android 383905a LaunchSource.kt",
+      "last_source": {
+        "type": "queue"
+      },
+      "json_text": "{\"queue\":{}}"
+    },
+    {
+      "name": "write-station",
+      "kind": "write",
+      "owner": "Rainbrook ADR 0034 §Persistence",
+      "source": "Rainbrook 7f421ac PlaybackLaunchSource.swift; Rainbrook for Android 383905a LaunchSource.kt",
+      "last_source": {
+        "type": "station",
+        "id": "s1"
+      },
+      "json_text": "{\"station\":{\"id\":\"s1\"}}"
+    },
+    {
+      "name": "write-live-item",
+      "kind": "write",
+      "owner": "Rainbrook ADR 0034 §Persistence",
+      "source": "Rainbrook 7f421ac PlaybackLaunchSource.swift; Rainbrook for Android 383905a LaunchSource.kt",
+      "last_source": {
+        "type": "live_item",
+        "id": "l1"
+      },
+      "json_text": "{\"liveItem\":{\"id\":\"l1\"}}"
+    },
+    {
+      "name": "station-found",
+      "kind": "shown",
+      "owner": "Rainbrook ADR 0034 §Persistence",
+      "source": "Rainbrook 7f421ac PlaybackLaunchSource.swift; Rainbrook for Android 383905a LaunchSource.kt",
+      "stored": {
+        "type": "station",
+        "id": "s1"
+      },
+      "station_ids": [
+        "s0",
+        "s1"
+      ],
+      "live_now_ids": null,
+      "queue_has_current": true,
+      "shown": {
+        "type": "station",
+        "id": "s1"
+      }
+    },
+    {
+      "name": "station-deleted-queue",
+      "kind": "shown",
+      "owner": "Rainbrook ADR 0034 §Persistence",
+      "source": "Rainbrook 7f421ac PlaybackLaunchSource.swift; Rainbrook for Android 383905a LaunchSource.kt",
+      "stored": {
+        "type": "station",
+        "id": "s9"
+      },
+      "station_ids": [
+        "s0",
+        "s1"
+      ],
+      "live_now_ids": null,
+      "queue_has_current": true,
+      "shown": {
+        "type": "queue_item"
+      }
+    },
+    {
+      "name": "station-deleted-empty-queue",
+      "kind": "shown",
+      "owner": "Rainbrook ADR 0034 §Persistence",
+      "source": "Rainbrook 7f421ac PlaybackLaunchSource.swift; Rainbrook for Android 383905a LaunchSource.kt",
+      "stored": {
+        "type": "station",
+        "id": "s9"
+      },
+      "station_ids": [
+        "s0"
+      ],
+      "live_now_ids": null,
+      "queue_has_current": false,
+      "shown": {
+        "type": "nothing"
+      }
+    },
+    {
+      "name": "live-wait",
+      "kind": "shown",
+      "owner": "Rainbrook ADR 0034 §Persistence",
+      "source": "Rainbrook 7f421ac PlaybackLaunchSource.swift; Rainbrook for Android 383905a LaunchSource.kt",
+      "stored": {
+        "type": "live_item",
+        "id": "l1"
+      },
+      "station_ids": [],
+      "live_now_ids": null,
+      "queue_has_current": true,
+      "shown": {
+        "type": "wait_for_live"
+      }
+    },
+    {
+      "name": "live-now",
+      "kind": "shown",
+      "owner": "Rainbrook ADR 0034 §Persistence",
+      "source": "Rainbrook 7f421ac PlaybackLaunchSource.swift; Rainbrook for Android 383905a LaunchSource.kt",
+      "stored": {
+        "type": "live_item",
+        "id": "l1"
+      },
+      "station_ids": [],
+      "live_now_ids": [
+        "l0",
+        "l1"
+      ],
+      "queue_has_current": true,
+      "shown": {
+        "type": "live_item",
+        "id": "l1"
+      }
+    },
+    {
+      "name": "live-ended-queue",
+      "kind": "shown",
+      "owner": "Rainbrook ADR 0034 §Persistence",
+      "source": "Rainbrook 7f421ac PlaybackLaunchSource.swift; Rainbrook for Android 383905a LaunchSource.kt",
+      "stored": {
+        "type": "live_item",
+        "id": "l1"
+      },
+      "station_ids": [],
+      "live_now_ids": [
+        "l0"
+      ],
+      "queue_has_current": true,
+      "shown": {
+        "type": "queue_item"
+      }
+    },
+    {
+      "name": "live-ended-empty-queue",
+      "kind": "shown",
+      "owner": "Rainbrook ADR 0034 §Persistence",
+      "source": "Rainbrook 7f421ac PlaybackLaunchSource.swift; Rainbrook for Android 383905a LaunchSource.kt",
+      "stored": {
+        "type": "live_item",
+        "id": "l1"
+      },
+      "station_ids": [],
+      "live_now_ids": [],
+      "queue_has_current": false,
+      "shown": {
+        "type": "nothing"
+      }
+    },
+    {
+      "name": "queue",
+      "kind": "shown",
+      "owner": "Rainbrook ADR 0034 §Persistence",
+      "source": "Rainbrook 7f421ac PlaybackLaunchSource.swift; Rainbrook for Android 383905a LaunchSource.kt",
+      "stored": {
+        "type": "queue"
+      },
+      "station_ids": [
+        "s1"
+      ],
+      "live_now_ids": [
+        "l1"
+      ],
+      "queue_has_current": true,
+      "shown": {
+        "type": "queue_item"
+      }
+    },
+    {
+      "name": "queue-empty",
+      "kind": "shown",
+      "owner": "Rainbrook ADR 0034 §Persistence",
+      "source": "Rainbrook 7f421ac PlaybackLaunchSource.swift; Rainbrook for Android 383905a LaunchSource.kt",
+      "stored": {
+        "type": "queue"
+      },
+      "station_ids": [
+        "s1"
+      ],
+      "live_now_ids": null,
+      "queue_has_current": false,
+      "shown": {
+        "type": "nothing"
+      }
+    }
+  ]
+}

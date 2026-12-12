@@ -96,15 +96,49 @@ private fun bytes(v: JSONObject, root: String): ByteArray = when {
     v.has("body_text") -> v.getString("body_text").toByteArray()
     else -> v.getJSONObject("body").toString().toByteArray()
 }
+private fun stringList(v: JSONArray) = (0 until v.length()).map { v.getString(it) }
+private fun lastSource(v: JSONObject): LastSource = when (v.getString("type")) {
+    "station" -> LastSource.Station(v.getString("id"))
+    "live_item" -> LastSource.LiveItem(v.getString("id"))
+    else -> LastSource.Queue
+}
+private fun lastSourceValue(v: LastSource) = when (v) {
+    is LastSource.Queue -> obj("type" to "queue")
+    is LastSource.Station -> obj("type" to "station", "id" to v.id)
+    is LastSource.LiveItem -> obj("type" to "live_item", "id" to v.id)
+}
+private fun launchShownValue(v: LaunchShown) = when (v) {
+    is LaunchShown.Station -> obj("type" to "station", "id" to v.id)
+    is LaunchShown.LiveItem -> obj("type" to "live_item", "id" to v.id)
+    is LaunchShown.QueueItem -> obj("type" to "queue_item")
+    is LaunchShown.Nothing -> obj("type" to "nothing")
+    is LaunchShown.WaitForLive -> obj("type" to "wait_for_live")
+}
 fun main(args: Array<String>) {
     val root = args[0]
     screenCases(root)
     var count = 0
-    for (subject in listOf("queue", "end-action", "on-demand", "log")) {
+    for (subject in listOf("queue", "end-action", "on-demand", "log", "launch-source")) {
         val cases = JSONObject(File(root, "$subject-cases.json").readText()).getJSONArray("cases").objects()
         for (case in cases) {
             count++
             val label = "$subject ${case.getString("name")}"
+            if (subject == "launch-source") {
+                when (case.getString("kind")) {
+                    "read" -> {
+                        val read = lastSourceRead(case.optionalString("stored_text")?.toByteArray())
+                        check(lastSourceValue(read), case.get("last_source"), label)
+                        check(lastSourceValue(lastSourceRead(lastSourceJson(read))), case.get("last_source"), "$label round trip")
+                    }
+                    "write" -> check(String(lastSourceJson(lastSource(case.getJSONObject("last_source")))), case.get("json_text"), label)
+                    else -> {
+                        val live = if (case.isNull("live_now_ids")) null else stringList(case.getJSONArray("live_now_ids"))
+                        val shown = launchShown(lastSource(case.getJSONObject("stored")), stringList(case.getJSONArray("station_ids")), live, case.getBoolean("queue_has_current"))
+                        check(launchShownValue(shown), case.get("shown"), label)
+                    }
+                }
+                continue
+            }
             if (subject == "end-action") {
                 val setting = queueEndActionSetting(case.optionalString("stored"), case.getBoolean("then_play_station"))
                 check(obj("action" to queueEndActionText(setting.action), "write" to setting.write, "remove_then_play_station" to setting.removeThenPlayStation), case.get("result"), label)
