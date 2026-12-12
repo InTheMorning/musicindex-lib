@@ -86,3 +86,6 @@ pub use station::{
 };
 
 pub mod boost;
+
+/// Download rules with no platform I/O.
+pub mod download;

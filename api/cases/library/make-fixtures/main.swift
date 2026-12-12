@@ -1,7 +1,33 @@
 import Foundation
+#if !DOWNLOAD_FIXTURES
 import RainbrookCore
 import MusicIndexFFI
+#endif
 
+#if DOWNLOAD_FIXTURES
+
+if CommandLine.arguments.contains("--downloads-only") {
+    var queue = DownloadQueue()
+    func job(_ id: String) -> DownloadJob {
+        DownloadJob(feedGuid: "feed-" + id, trackGuid: id,
+            audioURL: URL(string: "https://example.org/" + id + ".aac?token=example")!)
+    }
+    queue.enqueue([job("failed")])
+    for _ in 0..<3 {
+        _ = queue.start(now: 0)
+        queue.failed(trackGuid: "failed", rateLimitSeconds: nil, now: 0)
+    }
+    queue.enqueue([job("running")])
+    _ = queue.start(now: 0)
+    queue.enqueue([job("queued")])
+    let destination = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
+    try FileManager.default.createDirectory(at: destination, withIntermediateDirectories: true)
+    try JSONEncoder().encode(queue).write(to: destination.appendingPathComponent("iphone-download-queue.json"))
+    try JSONEncoder().encode(Set(["deleted-1", "deleted-2"])).write(to: destination.appendingPathComponent("iphone-pending-deletions.json"))
+    exit(0)
+}
+
+#else
 let output = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
 func write<T: Encodable>(_ value: T, _ name: String) throws {
     if !name.contains("playlists-current") && !name.contains("library-private") && FileManager.default.fileExists(atPath: output.appendingPathComponent(name).path) { return }
@@ -102,3 +128,5 @@ struct StoredRelease: Encodable {
         tracks = release.tracks
     }
 }
+
+#endif

@@ -1,0 +1,115 @@
+// Runs the shared download cases (musicindex ADR 0117 R-CORE-5).
+package musicindex.ffi.kotlin.download
+import uniffi.musicindex_ffi.*
+import org.json.JSONObject
+import org.json.JSONArray
+import org.json.JSONTokener
+import java.io.File
+
+private fun obj(vararg pairs:Pair<String,Any?>)=JSONObject().apply { pairs.forEach { (k,v)->put(k,v?:JSONObject.NULL) } }
+private fun JSONObject.optional(k:String):Any?=if(!has(k)||isNull(k)) null else get(k)
+private fun JSONObject.strings(k:String)=getJSONArray(k).let { a->(0 until a.length()).map { a.getString(it) } }
+private fun JSONObject.objects(k:String):List<JSONObject> =(optional(k) as? JSONArray)?.let { a->(0 until a.length()).map { a.getJSONObject(it) } }?:emptyList()
+private fun JSONObject.u(k:String):ULong=optional(k)?.toString()?.toULong()?:0uL
+private fun json(bytes:ByteArray):Any=JSONTokener(bytes.toString(Charsets.UTF_8)).nextValue()
+private fun bytes(v:Any):ByteArray=v.toString().toByteArray()
+private fun equal(a:Any?,b:Any?):Boolean {
+    if(a==null||a===JSONObject.NULL)return b==null||b===JSONObject.NULL
+    if(a is JSONObject&&b is JSONObject)return a.keySet()==b.keySet()&&a.keySet().all { equal(a.get(it),b.get(it)) }
+    if(a is JSONArray&&b is JSONArray)return a.length()==b.length()&&(0 until a.length()).all { equal(a.get(it),b.get(it)) }
+    if(a is Number&&b is Number)return a.toString()==b.toString()||kotlin.math.abs(a.toDouble()-b.toDouble())<1e-12
+    return a==b
+}
+private fun checkValue(a:Any?,b:Any?) { check(equal(a,b)) { "Actual: $a\nExpected: $b" } }
+private fun ul(v:ULong?):Any?=v?.let { java.math.BigInteger(it.toString()) }
+private fun job(v:JSONObject)=DownloadJob(v.getString("feedGuid"),v.getString("trackGuid"),v.getString("audioURL"))
+private fun jobJson(v:DownloadJob)=obj("feedGuid" to v.feedGuid,"trackGuid" to v.trackGuid,"audioURL" to v.audioUrl)
+private fun jobState(v:Any?):DownloadJobState?=when(v) { "queued"->DownloadJobState.QUEUED;"running"->DownloadJobState.RUNNING;"failed"->DownloadJobState.FAILED;else->null }
+private fun jobStateJson(v:DownloadJobState?):Any?=v?.name?.lowercase()
+private fun fraction(v:Any?):Double?=when(v) { "nan"->Double.NaN;"infinity"->Double.POSITIVE_INFINITY;"-infinity"->Double.NEGATIVE_INFINITY;else->(v as? Number)?.toDouble() }
+private fun state(v:JSONObject):LibraryItemState=when(v.getString("type")) {
+    "not_in_library"->LibraryItemState.NotInLibrary;"in_library"->LibraryItemState.InLibrary;"queued"->LibraryItemState.Queued;"downloaded"->LibraryItemState.Downloaded;"failed"->LibraryItemState.Failed
+    "downloading"->LibraryItemState.Downloading(fraction(v.get("fraction"))!!);"partly"->LibraryItemState.Partly(v.getInt("downloaded").toUInt(),v.getInt("of").toUInt());else->error("Unknown state")
+}
+private fun stateJson(v:LibraryItemState):JSONObject=when(v) {
+    is LibraryItemState.NotInLibrary->obj("type" to "not_in_library");is LibraryItemState.InLibrary->obj("type" to "in_library");is LibraryItemState.Queued->obj("type" to "queued");is LibraryItemState.Downloaded->obj("type" to "downloaded");is LibraryItemState.Failed->obj("type" to "failed");is LibraryItemState.Downloading->obj("type" to "downloading","fraction" to v.fraction);is LibraryItemState.Partly->obj("type" to "partly","downloaded" to v.downloaded.toLong(),"of" to v.of.toLong())
+}
+private fun event(e:JSONObject):DownloadEvent {
+    val now=e.u("now_ms")
+    return when(e.getString("type")) {
+        "launch"->DownloadEvent.Launch(e.optional("queue")?.let(::bytes),e.optional("pending_deletions")?.let(::bytes),e.strings("downloaded"))
+        "recovered"->DownloadEvent.Recovered(e.objects("tasks").map { ExistingTask(it.optional("track_guid") as? String,it.getString("task_id"),it.getBoolean("live")) },now)
+        "task_started"->DownloadEvent.TaskStarted(e.getString("track_guid"),e.getString("task_id"))
+        "progress"->DownloadEvent.Progress(e.getString("track_guid"),e.getString("task_id"),fraction(e.optional("fraction")))
+        "completed"->{val o=e.getJSONObject("outcome");DownloadEvent.Completed(e.getString("track_guid"),e.getString("task_id"),if(o.getString("type")=="stored") DownloadOutcome.Stored else DownloadOutcome.Failed((o.optional("status") as? Number)?.toInt()?.toUShort(),o.optional("retry_after") as? String),now)}
+        "enqueue"->DownloadEvent.Enqueue(e.objects("jobs").map(::job),now)
+        "stop"->DownloadEvent.Stop(e.strings("track_guids"),now)
+        "mark_for_deletion"->DownloadEvent.MarkForDeletion(e.strings("track_guids"))
+        "keep"->DownloadEvent.Keep(e.strings("track_guids"))
+        "commit"->DownloadEvent.Commit(e.strings("track_guids"),now)
+        "cancel_and_delete"->DownloadEvent.CancelAndDelete(e.strings("track_guids"),now)
+        "wake"->DownloadEvent.Wake(now)
+        else->error("Unknown event")
+    }
+}
+private fun effectJson(e:DownloadEffect):JSONObject=when(e) {
+    is DownloadEffect.StartDownload->obj("type" to "start_download","job" to jobJson(e.job))
+    is DownloadEffect.ResumeTask->obj("type" to "resume_task","task_id" to e.taskId)
+    is DownloadEffect.CancelTask->obj("type" to "cancel_task","task_id" to e.taskId)
+    is DownloadEffect.DeleteFiles->obj("type" to "delete_files","track_guids" to JSONArray(e.trackGuids))
+    is DownloadEffect.SaveQueue->obj("type" to "save_queue","json" to json(e.json))
+    is DownloadEffect.SavePendingDeletions->obj("type" to "save_pending_deletions","json" to json(e.json))
+    is DownloadEffect.WakeAt->obj("type" to "wake_at","at_ms" to ul(e.atMs))
+}
+private fun libraryTrack(v:JSONObject)=LibraryTrack(feedGuid=v.getString("feedGuid"),trackGuid=v.getString("trackGuid"),title=v.getString("title"),artist=v.getString("artist"),artistInputs=null,releaseTitle=v.getString("releaseTitle"),typeWord=v.getString("typeWord"),releaseKind=null,trackCount=null,source=null,medium=null,podcastGuid=null,valueBlocks=null,releaseDate=null,artworkUrl=null,durationSeconds=null,audioUrl=v.getString("audioURL"),match=null,itemGuid=null,channelValueBlocks=null)
+fun main(args:Array<String>) {
+    val root=File(args[0])
+    for(subject in listOf("queue","stored","file-name","item-state","model","playback")) {
+        val cases=JSONArray(File(root,"$subject-cases.json").readText())
+        for(index in 0 until cases.length()) {
+            val c=cases.getJSONObject(index)
+            println("$subject: ${c.getString("name")}")
+            check(c.has("owner")&&c.has("source"))
+            when(subject) {
+                "queue"->{var queue=DownloadQueue();for(s in c.objects("steps")) {
+                    val now=s.u("now_ms")
+                    when(s.getString("op")) {
+                        "enqueue"->queue.enqueue(s.objects("jobs").map(::job))
+                        "start"->checkValue(JSONArray(queue.start(now).map(::jobJson)),s.get("started"))
+                        "finished"->queue.finished(s.getString("track_guid"))
+                        "failed"->queue.failed(s.getString("track_guid"),s.optional("rate_limit_secs")?.toString()?.toULong(),now)
+                        "cancel"->queue.cancel(s.strings("track_guids"))
+                        "requeue"->queue.requeueRunning(s.strings("except_"))
+                        "roundtrip"->{val written=queue.write();queue=DownloadQueue.read(written);checkValue(json(queue.write()),json(written))}
+                        else->error("Unknown operation")
+                    }
+                    (s.optional("states") as? JSONObject)?.let { states->states.keySet().forEach { g->checkValue(jobStateJson(queue.state(g)),states.get(g)) } }
+                    checkValue(ul(queue.nextStart(now)),s.get("next_start"))
+                }}
+                "stored"->{val input=(c.optional("file") as? String)?.let { File(root,it).readBytes() }?:c.getString("bytes").toByteArray()
+                    if(c.getString("op").startsWith("queue"))checkValue(json(DownloadQueue.read(input).write()),c.optional("expected")?:json(input))
+                    else {val got=readPendingDeletions(input);val arr=(c.optional("expected")?:json(input)) as JSONArray;val expected=(0 until arr.length()).map { arr.getString(it) }.toSet().sorted();checkValue(JSONArray(got.sorted()),JSONArray(expected));checkValue(json(writePendingDeletions(got)),JSONArray(got.sorted()))}
+                }
+                "file-name"->{if(c.getString("op")=="name") {checkValue(downloadFileStem(c.getString("track_guid")),c.get("stem"));checkValue(downloadFileName(c.getString("track_guid"),c.getString("audio_url")),c.get("file_name"))};checkValue(downloadTrackGuid(c.getString("file_name")),c.get("expected"))}
+                "item-state"->when(c.getString("op")) {
+                    "track"->checkValue(stateJson(trackItemState(c.getBoolean("in_library"),c.getBoolean("has_file"),jobState(c.optional("job")),fraction(c.optional("fraction")))),c.get("expected"))
+                    "release"->checkValue(stateJson(releaseItemState(c.getBoolean("in_library"),c.objects("tracks").map(::state))),c.get("expected"))
+                    "words"->{val s=state(c.getJSONObject("state"));checkValue(libraryItemWord(s),c.get("word"));checkValue(libraryItemPageWord(s),c.get("page_word"));checkValue(libraryItemTap(s).name.lowercase(),c.get("tap"));checkValue(libraryItemColorRole(s).name.lowercase(),c.get("color_role"))}
+                    else->error("Unknown operation")
+                }
+                "model"->{val model=DownloadModel();for(s in c.objects("steps")) {
+                    checkValue(JSONArray(model.update(event(s.getJSONObject("event"))).map(::effectJson)),s.get("effects"))
+                    for(q in s.objects("queries")) {val g=q.getString("track_guid");val member=q.getBoolean("in_library");checkValue(stateJson(model.trackState(g,member)),q.get("state"));checkValue(stateJson(model.releaseState(member,listOf(DownloadTrack(g,member)))),q.get("state"));checkValue(model.canDownload(g),q.get("can_download"));checkValue(model.hasDownload(g),q.get("has_download"));checkValue(model.playsFromFile(g),q.get("plays_from_file"))}
+                    for(q in s.objects("may_store"))checkValue(model.mayStore(q.getString("track_guid"),q.getString("task_id")),q.get("expected"))
+                }}
+                "playback"->when(c.getString("op")) {
+                    "job"->checkValue(jobJson(downloadJob(libraryTrack(c.getJSONObject("track")))),c.get("expected"))
+                    "setting"->{checkValue(downloadWhatYouAddKey(),c.get("key"));checkValue(downloadWhatYouAddDefault(),c.get("default"))}
+                    "source"->{val v=c.getJSONObject("item");val item=QueueItem(v.getString("id"),v.getString("feedGuid"),v.getString("trackGuid"),v.getString("title"),null,null,v.getString("audioURL"),null);val result=when(val p=playbackSource(item,c.strings("downloaded"))) {is PlaybackSource.File->obj("type" to "file","track_guid" to p.trackGuid);is PlaybackSource.Stream->obj("type" to "stream","audio_url" to p.audioUrl)};checkValue(result,c.get("expected"))}
+                    else->error("Unknown operation")
+                }
+            }
+        }
+        println("$subject: ${cases.length()} cases")
+    }
+}

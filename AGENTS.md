@@ -278,7 +278,7 @@ Each binding runs the case files of each subject that it exposes (R-CORE-5 item 
   `nwc/cases/nwc-cases.json`. `ffi/tests/swift/feed/main.swift` runs
   `feed/cases/private-feed-cases.json`. `ffi/tests/swift/api/main.swift` runs
   `api/cases/search-list-cases.json`. `ffi/tests/swift/boost/main.swift` runs the case files of
-  `api/cases/boost/`. The CI job `ffi-swift` runs the script.
+  `api/cases/boost/`, and `ffi/tests/swift/download/main.swift` runs the case files of `api/cases/download/`. The CI job `ffi-swift` runs the script.
 - `wasm/tests/run.sh` builds the WebAssembly binding in `target/wasm-js`.
   `wasm/tests/value_cases.test.mjs` then runs `value/cases/amounts.json`, and
   `wasm/tests/search_cases.test.mjs` runs the `example_cases` of
@@ -289,7 +289,8 @@ Each binding runs the case files of each subject that it exposes (R-CORE-5 item 
   `ffi/tests/kotlin/publisher/PublisherCases.kt`, `ffi/tests/kotlin/relay/RelayCases.kt` and
   `ffi/tests/kotlin/stream/StreamCases.kt`, `ffi/tests/kotlin/nwc/NwcCases.kt`,
   `ffi/tests/kotlin/feed/FeedCases.kt`, `ffi/tests/kotlin/api/ApiCases.kt` and
-  `ffi/tests/kotlin/boost/BoostCases.kt` run the case files of the Swift test.
+  `ffi/tests/kotlin/boost/BoostCases.kt` and
+  `ffi/tests/kotlin/download/DownloadCases.kt` run the case files of the Swift test.
   The script pins the Kotlin compiler, JNA and org.json with their SHA-256 values. It
   downloads them one time into `target/ffi-kotlin-tools`. The CI job `ffi-kotlin` runs it on JDK 17
   ([ffi task 001](docs/tasks/ffi-task-001.md)).
@@ -432,6 +433,18 @@ auto-boost line, the heart mark, the status texts, the override amount, the dail
 with its JSON file. The app gives each time, each play identifier and each stored value, and it keeps the stores,
 the wallet and the payment. `ffi/src/boost.rs` exports the module. The case files are in `api/cases/boost/`
 ([api task 029](docs/tasks/api-task-029.md)). No app uses this code at this time.
+
+The module `download` holds the download rules of the two phone apps (Rainbrook ADR 0044 items 25 to 33, musicindex
+ADR 0126 R-LIBRARY-2 and R-LIBRARY-3). `DownloadQueue` gives the sequence of the jobs and the limit of running jobs.
+It also gives the three tries and the stop of a host after status 429. It reads and writes the iPhone queue file with
+the Swift keys. The module also gives the file name of a download and the GUID of a file name. It gives the state
+and the words of a Library item, and the playback source.
+
+`DownloadModel` holds the rules of the Swift `DownloadModel`. These are the pending deletions, the recovery after a
+restart, the task match, the progress step and the file store decision `may_store`. The app sends `TaskStarted` for
+each `StartDownload` before the next event. The app keeps the HTTP download, the files, the setting store and the
+screens. `ffi/src/download.rs` exports the module, and the case files are in `api/cases/download/`
+([api task 030](docs/tasks/api-task-030.md)). No app uses this code at this time.
 
 The module `display_session` of `stream/` holds the relay display session (Rainbrook ADR 0008, ADR 0011, ADR 0018 and
 ADR 0028 rule 13). `DisplaySession` takes the relay events and gives the waits and the shown track. The app runs each

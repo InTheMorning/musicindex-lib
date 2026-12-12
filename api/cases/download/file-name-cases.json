@@ -1,0 +1,367 @@
+[
+  {
+    "name": "file name 0",
+    "op": "name",
+    "track_guid": "../track/音楽?%",
+    "audio_url": "https://example.org/audio.aac",
+    "stem": "track-Li4vdHJhY2sv6Z-z5qW9PyU=",
+    "file_name": "track-Li4vdHJhY2sv6Z-z5qW9PyU=.aac",
+    "expected": "../track/音楽?%",
+    "source": "testStoreMovesSafeFileAndDeletesAcrossExtensions",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "file name 1",
+    "op": "name",
+    "track_guid": "t",
+    "audio_url": "https://example.org/audio",
+    "stem": "track-dA==",
+    "file_name": "track-dA==.mp3",
+    "expected": "t",
+    "source": "testStoreMovesSafeFileAndDeletesAcrossExtensions",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "file name 2",
+    "op": "name",
+    "track_guid": "t",
+    "audio_url": "https://example.org/a.MP3?x=a.wav#b.aac",
+    "stem": "track-dA==",
+    "file_name": "track-dA==.MP3",
+    "expected": "t",
+    "source": "testStoreMovesSafeFileAndDeletesAcrossExtensions",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "file name 3",
+    "op": "name",
+    "track_guid": "t",
+    "audio_url": "https://example.org/.aac",
+    "stem": "track-dA==",
+    "file_name": "track-dA==.mp3",
+    "expected": "t",
+    "source": "testStoreMovesSafeFileAndDeletesAcrossExtensions",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "file name 4",
+    "op": "name",
+    "track_guid": "t",
+    "audio_url": "https://example.org/a.",
+    "stem": "track-dA==",
+    "file_name": "track-dA==.mp3",
+    "expected": "t",
+    "source": "testStoreMovesSafeFileAndDeletesAcrossExtensions",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "file name 5",
+    "op": "name",
+    "track_guid": "t",
+    "audio_url": "https://example.org/a.mp3/",
+    "stem": "track-dA==",
+    "file_name": "track-dA==.mp3",
+    "expected": "t",
+    "source": "testStoreMovesSafeFileAndDeletesAcrossExtensions",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "file name 6",
+    "op": "name",
+    "track_guid": "t",
+    "audio_url": "https://example.org/a%2Emp3",
+    "stem": "track-dA==",
+    "file_name": "track-dA==.mp3",
+    "expected": "t",
+    "source": "testStoreMovesSafeFileAndDeletesAcrossExtensions",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "file name 7",
+    "op": "name",
+    "track_guid": "t",
+    "audio_url": "https://example.org/a.mp%33",
+    "stem": "track-dA==",
+    "file_name": "track-dA==.mp3",
+    "expected": "t",
+    "source": "testStoreMovesSafeFileAndDeletesAcrossExtensions",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "file name 8",
+    "op": "name",
+    "track_guid": "t",
+    "audio_url": "https://example.org/a%2Fb.aac",
+    "stem": "track-dA==",
+    "file_name": "track-dA==.aac",
+    "expected": "t",
+    "source": "testStoreMovesSafeFileAndDeletesAcrossExtensions",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "file name 9",
+    "op": "name",
+    "track_guid": "t",
+    "audio_url": "https://example.org/a.mp3%2F",
+    "stem": "track-dA==",
+    "file_name": "track-dA==.mp3",
+    "expected": "t",
+    "source": "testStoreMovesSafeFileAndDeletesAcrossExtensions",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "file name 10",
+    "op": "name",
+    "track_guid": "t",
+    "audio_url": "https://example.org/a..mp3",
+    "stem": "track-dA==",
+    "file_name": "track-dA==.mp3",
+    "expected": "t",
+    "source": "testStoreMovesSafeFileAndDeletesAcrossExtensions",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "file name 11",
+    "op": "name",
+    "track_guid": "t",
+    "audio_url": "https://example.org/..",
+    "stem": "track-dA==",
+    "file_name": "track-dA==.mp3",
+    "expected": "t",
+    "source": "testStoreMovesSafeFileAndDeletesAcrossExtensions",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "file name 12",
+    "op": "name",
+    "track_guid": "t",
+    "audio_url": "https://example.org/a%3Fb.mp3",
+    "stem": "track-dA==",
+    "file_name": "track-dA==.mp3",
+    "expected": "t",
+    "source": "testStoreMovesSafeFileAndDeletesAcrossExtensions",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "file name 13",
+    "op": "name",
+    "track_guid": "࿿࿾",
+    "audio_url": "https://example.org/a.flac",
+    "stem": "track-4L-_4L--",
+    "file_name": "track-4L-_4L--.flac",
+    "expected": "࿿࿾",
+    "source": "testStoreMovesSafeFileAndDeletesAcrossExtensions",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "file name 14",
+    "op": "name",
+    "track_guid": "",
+    "audio_url": "https://example.org/a",
+    "stem": "track-",
+    "file_name": "track-.mp3",
+    "expected": "",
+    "source": "testStoreMovesSafeFileAndDeletesAcrossExtensions",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "decode wrong-dA==.mp3",
+    "op": "guid",
+    "file_name": "wrong-dA==.mp3",
+    "expected": null,
+    "source": "Rainbrook/Core/DownloadStore.swift lines 94 to 101 at 530cfdb",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "decode track-??.mp3",
+    "op": "guid",
+    "file_name": "track-??.mp3",
+    "expected": null,
+    "source": "Rainbrook/Core/DownloadStore.swift lines 94 to 101 at 530cfdb",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "decode track-_w==.mp3",
+    "op": "guid",
+    "file_name": "track-_w==.mp3",
+    "expected": null,
+    "source": "Rainbrook/Core/DownloadStore.swift lines 94 to 101 at 530cfdb",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "decode track-dA.mp3",
+    "op": "guid",
+    "file_name": "track-dA.mp3",
+    "expected": null,
+    "source": "Rainbrook/Core/DownloadStore.swift lines 94 to 101 at 530cfdb",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "decode track-dB==.mp3",
+    "op": "guid",
+    "file_name": "track-dB==.mp3",
+    "expected": "t",
+    "source": "Rainbrook/Core/DownloadStore.swift lines 94 to 101 at 530cfdb",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "decode track-dA==",
+    "op": "guid",
+    "file_name": "track-dA==",
+    "expected": "t",
+    "source": "Rainbrook/Core/DownloadStore.swift lines 94 to 101 at 530cfdb",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "Foundation extra padding",
+    "op": "guid",
+    "file_name": "track-dA===.mp3",
+    "expected": "t",
+    "owner": "Rainbrook ADR 0044 item 28",
+    "source": "Rainbrook/Core/DownloadStore.swift lines 94 to 101 at 530cfdb"
+  },
+  {
+    "name": "Foundation relative URL a.aac",
+    "op": "name",
+    "track_guid": "t",
+    "audio_url": "a.aac",
+    "stem": "track-dA==",
+    "file_name": "track-dA==.aac",
+    "expected": "t",
+    "owner": "Rainbrook ADR 0044 item 28",
+    "source": "Rainbrook/Core/DownloadStore.swift lines 20 to 22 at 530cfdb"
+  },
+  {
+    "name": "Foundation relative URL //example.org/a.flac?x=.wav",
+    "op": "name",
+    "track_guid": "t",
+    "audio_url": "//example.org/a.flac?x=.wav",
+    "stem": "track-dA==",
+    "file_name": "track-dA==.flac",
+    "expected": "t",
+    "owner": "Rainbrook ADR 0044 item 28",
+    "source": "Rainbrook/Core/DownloadStore.swift lines 20 to 22 at 530cfdb"
+  },
+  {
+    "name": "Foundation relative URL a.MP3#x",
+    "op": "name",
+    "track_guid": "t",
+    "audio_url": "a.MP3#x",
+    "stem": "track-dA==",
+    "file_name": "track-dA==.MP3",
+    "expected": "t",
+    "owner": "Rainbrook ADR 0044 item 28",
+    "source": "Rainbrook/Core/DownloadStore.swift lines 20 to 22 at 530cfdb"
+  },
+  {
+    "name": "Foundation path https://example.org/a.aac/.",
+    "op": "name",
+    "track_guid": "t",
+    "audio_url": "https://example.org/a.aac/.",
+    "stem": "track-dA==",
+    "file_name": "track-dA==.mp3",
+    "expected": "t",
+    "owner": "Rainbrook ADR 0044 item 28",
+    "source": "Rainbrook/Core/DownloadStore.swift lines 20 to 22 at 530cfdb"
+  },
+  {
+    "name": "Foundation path https://example.org/a.aac/./",
+    "op": "name",
+    "track_guid": "t",
+    "audio_url": "https://example.org/a.aac/./",
+    "stem": "track-dA==",
+    "file_name": "track-dA==.mp3",
+    "expected": "t",
+    "owner": "Rainbrook ADR 0044 item 28",
+    "source": "Rainbrook/Core/DownloadStore.swift lines 20 to 22 at 530cfdb"
+  },
+  {
+    "name": "Foundation path https://example.org/a.aac/%2e",
+    "op": "name",
+    "track_guid": "t",
+    "audio_url": "https://example.org/a.aac/%2e",
+    "stem": "track-dA==",
+    "file_name": "track-dA==.mp3",
+    "expected": "t",
+    "owner": "Rainbrook ADR 0044 item 28",
+    "source": "Rainbrook/Core/DownloadStore.swift lines 20 to 22 at 530cfdb"
+  },
+  {
+    "name": "Foundation path https://example.org/a.aac/..",
+    "op": "name",
+    "track_guid": "t",
+    "audio_url": "https://example.org/a.aac/..",
+    "stem": "track-dA==",
+    "file_name": "track-dA==.mp3",
+    "expected": "t",
+    "owner": "Rainbrook ADR 0044 item 28",
+    "source": "Rainbrook/Core/DownloadStore.swift lines 20 to 22 at 530cfdb"
+  },
+  {
+    "name": "Foundation path /a.b:c",
+    "op": "name",
+    "track_guid": "t",
+    "audio_url": "/a.b:c",
+    "stem": "track-dA==",
+    "file_name": "track-dA==.b:c",
+    "expected": "t",
+    "owner": "Rainbrook ADR 0044 item 28",
+    "source": "Rainbrook/Core/DownloadStore.swift lines 20 to 22 at 530cfdb"
+  },
+  {
+    "name": "Foundation padding-only =",
+    "op": "guid",
+    "file_name": "track-=.mp3",
+    "expected": null,
+    "owner": "Rainbrook ADR 0044 item 28",
+    "source": "Rainbrook/Core/DownloadStore.swift lines 94 to 101 at 530cfdb"
+  },
+  {
+    "name": "Foundation padding-only ==",
+    "op": "guid",
+    "file_name": "track-==.mp3",
+    "expected": null,
+    "owner": "Rainbrook ADR 0044 item 28",
+    "source": "Rainbrook/Core/DownloadStore.swift lines 94 to 101 at 530cfdb"
+  },
+  {
+    "name": "Foundation padding-only ===",
+    "op": "guid",
+    "file_name": "track-===.mp3",
+    "expected": null,
+    "owner": "Rainbrook ADR 0044 item 28",
+    "source": "Rainbrook/Core/DownloadStore.swift lines 94 to 101 at 530cfdb"
+  },
+  {
+    "name": "Foundation padding-only ====",
+    "op": "guid",
+    "file_name": "track-====.mp3",
+    "expected": "\u0000",
+    "owner": "Rainbrook ADR 0044 item 28",
+    "source": "Rainbrook/Core/DownloadStore.swift lines 94 to 101 at 530cfdb"
+  },
+  {
+    "name": "Foundation padding-only ======",
+    "op": "guid",
+    "file_name": "track-======.mp3",
+    "expected": "\u0000",
+    "owner": "Rainbrook ADR 0044 item 28",
+    "source": "Rainbrook/Core/DownloadStore.swift lines 94 to 101 at 530cfdb"
+  },
+  {
+    "name": "decode standard alphabet track-4L++.mp3",
+    "op": "guid",
+    "file_name": "track-4L++.mp3",
+    "expected": "࿾",
+    "source": "Rainbrook/Core/DownloadStore.swift lines 94 to 101 at 530cfdb",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "decode standard and URL alphabet track-4L-+.mp3",
+    "op": "guid",
+    "file_name": "track-4L-+.mp3",
+    "expected": "࿾",
+    "source": "Rainbrook/Core/DownloadStore.swift lines 94 to 101 at 530cfdb",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  }
+]

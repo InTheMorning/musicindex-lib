@@ -1,0 +1,398 @@
+[
+  {
+    "name": "track not_in_library",
+    "op": "track",
+    "in_library": false,
+    "has_file": false,
+    "job": null,
+    "fraction": null,
+    "expected": {
+      "type": "not_in_library"
+    },
+    "source": "testLibraryItemStatePrecedenceAndWords",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "track in_library",
+    "op": "track",
+    "in_library": true,
+    "has_file": false,
+    "job": null,
+    "fraction": null,
+    "expected": {
+      "type": "in_library"
+    },
+    "source": "testLibraryItemStatePrecedenceAndWords",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "track queued",
+    "op": "track",
+    "in_library": true,
+    "has_file": true,
+    "job": "queued",
+    "fraction": null,
+    "expected": {
+      "type": "queued"
+    },
+    "source": "testLibraryItemStatePrecedenceAndWords",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "track downloading",
+    "op": "track",
+    "in_library": false,
+    "has_file": true,
+    "job": "running",
+    "fraction": 0.5,
+    "expected": {
+      "type": "downloading",
+      "fraction": 0.5
+    },
+    "source": "testLibraryItemStatePrecedenceAndWords",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "track downloaded",
+    "op": "track",
+    "in_library": true,
+    "has_file": true,
+    "job": null,
+    "fraction": null,
+    "expected": {
+      "type": "downloaded"
+    },
+    "source": "testLibraryItemStatePrecedenceAndWords",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "track failed",
+    "op": "track",
+    "in_library": true,
+    "has_file": true,
+    "job": "failed",
+    "fraction": null,
+    "expected": {
+      "type": "failed"
+    },
+    "source": "testLibraryItemStatePrecedenceAndWords",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "words not_in_library",
+    "op": "words",
+    "state": {
+      "type": "not_in_library"
+    },
+    "word": "Not in Library",
+    "page_word": "Add to Library",
+    "tap": "add_to_library",
+    "color_role": "secondary",
+    "source": "testLibraryItemStatePrecedenceAndWords",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "words in_library",
+    "op": "words",
+    "state": {
+      "type": "in_library"
+    },
+    "word": "In Library",
+    "page_word": "In Library",
+    "tap": "more",
+    "color_role": "accent",
+    "source": "testLibraryItemStatePrecedenceAndWords",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "words queued",
+    "op": "words",
+    "state": {
+      "type": "queued"
+    },
+    "word": "Queued",
+    "page_word": "Queued",
+    "tap": "stop_download",
+    "color_role": "accent",
+    "source": "testLibraryItemStatePrecedenceAndWords",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "words downloading",
+    "op": "words",
+    "state": {
+      "type": "downloading",
+      "fraction": 0.5
+    },
+    "word": "Downloading, 50 percent",
+    "page_word": "Downloading",
+    "tap": "stop_download",
+    "color_role": "accent",
+    "source": "testLibraryItemStatePrecedenceAndWords",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "words partly",
+    "op": "words",
+    "state": {
+      "type": "partly",
+      "downloaded": 2,
+      "of": 3
+    },
+    "word": "2 of 3 downloaded",
+    "page_word": "Partly downloaded",
+    "tap": "more",
+    "color_role": "accent",
+    "source": "testLibraryItemStatePrecedenceAndWords",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "words downloaded",
+    "op": "words",
+    "state": {
+      "type": "downloaded"
+    },
+    "word": "Downloaded",
+    "page_word": "Downloaded",
+    "tap": "more",
+    "color_role": "accent",
+    "source": "testLibraryItemStatePrecedenceAndWords",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "words failed",
+    "op": "words",
+    "state": {
+      "type": "failed"
+    },
+    "word": "Download failed",
+    "page_word": "Download failed",
+    "tap": "retry_download",
+    "color_role": "warning",
+    "source": "testLibraryItemStatePrecedenceAndWords",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "release 0",
+    "op": "release",
+    "in_library": false,
+    "tracks": [],
+    "expected": {
+      "type": "not_in_library"
+    },
+    "source": "testLibraryItemStatePrecedenceAndWords",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "release 1",
+    "op": "release",
+    "in_library": true,
+    "tracks": [],
+    "expected": {
+      "type": "in_library"
+    },
+    "source": "testLibraryItemStatePrecedenceAndWords",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "release 2",
+    "op": "release",
+    "in_library": true,
+    "tracks": [
+      {
+        "type": "downloaded"
+      },
+      {
+        "type": "queued"
+      },
+      {
+        "type": "failed"
+      }
+    ],
+    "expected": {
+      "type": "queued"
+    },
+    "source": "testLibraryItemStatePrecedenceAndWords",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "release 3",
+    "op": "release",
+    "in_library": true,
+    "tracks": [
+      {
+        "type": "failed"
+      },
+      {
+        "type": "downloaded"
+      }
+    ],
+    "expected": {
+      "type": "failed"
+    },
+    "source": "testLibraryItemStatePrecedenceAndWords",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "release 4",
+    "op": "release",
+    "in_library": true,
+    "tracks": [
+      {
+        "type": "downloaded"
+      },
+      {
+        "type": "downloaded"
+      },
+      {
+        "type": "in_library"
+      }
+    ],
+    "expected": {
+      "type": "partly",
+      "downloaded": 2,
+      "of": 3
+    },
+    "source": "testLibraryItemStatePrecedenceAndWords",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "release 5",
+    "op": "release",
+    "in_library": true,
+    "tracks": [
+      {
+        "type": "downloaded"
+      }
+    ],
+    "expected": {
+      "type": "downloaded"
+    },
+    "source": "testLibraryItemStatePrecedenceAndWords",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "release 6",
+    "op": "release",
+    "in_library": true,
+    "tracks": [
+      {
+        "type": "downloaded"
+      },
+      {
+        "type": "downloading",
+        "fraction": 0.5
+      },
+      {
+        "type": "queued"
+      },
+      {
+        "type": "failed"
+      }
+    ],
+    "expected": {
+      "type": "downloading",
+      "fraction": 0.375
+    },
+    "source": "testLibraryItemStatePrecedenceAndWords",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "bounded nan",
+    "op": "track",
+    "in_library": true,
+    "has_file": false,
+    "job": "running",
+    "fraction": "nan",
+    "expected": {
+      "type": "downloading",
+      "fraction": 0.0
+    },
+    "source": "testLibraryItemStatePrecedenceAndWords",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "bounded infinity",
+    "op": "track",
+    "in_library": true,
+    "has_file": false,
+    "job": "running",
+    "fraction": "infinity",
+    "expected": {
+      "type": "downloading",
+      "fraction": 0.0
+    },
+    "source": "testLibraryItemStatePrecedenceAndWords",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "bounded -infinity",
+    "op": "track",
+    "in_library": true,
+    "has_file": false,
+    "job": "running",
+    "fraction": "-infinity",
+    "expected": {
+      "type": "downloading",
+      "fraction": 0.0
+    },
+    "source": "testLibraryItemStatePrecedenceAndWords",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "bounded -1",
+    "op": "track",
+    "in_library": true,
+    "has_file": false,
+    "job": "running",
+    "fraction": -1.0,
+    "expected": {
+      "type": "downloading",
+      "fraction": 0.0
+    },
+    "source": "testLibraryItemStatePrecedenceAndWords",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "bounded 2",
+    "op": "track",
+    "in_library": true,
+    "has_file": false,
+    "job": "running",
+    "fraction": 2.0,
+    "expected": {
+      "type": "downloading",
+      "fraction": 1.0
+    },
+    "source": "testLibraryItemStatePrecedenceAndWords",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "bounded 0.005",
+    "op": "track",
+    "in_library": true,
+    "has_file": false,
+    "job": "running",
+    "fraction": 0.005,
+    "expected": {
+      "type": "downloading",
+      "fraction": 0.005
+    },
+    "source": "testLibraryItemStatePrecedenceAndWords",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "half percent word",
+    "op": "words",
+    "state": {
+      "type": "downloading",
+      "fraction": 0.005
+    },
+    "word": "Downloading, 1 percent",
+    "page_word": "Downloading",
+    "tap": "stop_download",
+    "color_role": "accent",
+    "source": "testLibraryItemStatePrecedenceAndWords",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  }
+]

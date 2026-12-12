@@ -10,6 +10,7 @@
 //! generated Swift and Kotlin code (R-CORE-5 item 2).
 
 pub mod api;
+pub mod download;
 pub mod feed;
 pub mod library;
 pub mod nwc;

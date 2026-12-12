@@ -1,0 +1,563 @@
+[
+  {
+    "name": "sequence and duplicates",
+    "source": "testSequenceSkipsBusyReleasesAndLimitsRunningJobs",
+    "steps": [
+      {
+        "op": "enqueue",
+        "next_start": null,
+        "jobs": [
+          {
+            "feedGuid": "a",
+            "trackGuid": "a1",
+            "audioURL": "https://example.org/a1.mp3"
+          },
+          {
+            "feedGuid": "a",
+            "trackGuid": "a2",
+            "audioURL": "https://example.org/a2.mp3"
+          },
+          {
+            "feedGuid": "b",
+            "trackGuid": "b",
+            "audioURL": "https://example.org/b.mp3"
+          },
+          {
+            "feedGuid": "c",
+            "trackGuid": "c",
+            "audioURL": "https://example.org/c.mp3"
+          },
+          {
+            "feedGuid": "d",
+            "trackGuid": "d",
+            "audioURL": "https://example.org/d.mp3"
+          }
+        ]
+      },
+      {
+        "op": "start",
+        "next_start": null,
+        "now_ms": 0,
+        "started": [
+          {
+            "feedGuid": "a",
+            "trackGuid": "a1",
+            "audioURL": "https://example.org/a1.mp3"
+          },
+          {
+            "feedGuid": "b",
+            "trackGuid": "b",
+            "audioURL": "https://example.org/b.mp3"
+          },
+          {
+            "feedGuid": "c",
+            "trackGuid": "c",
+            "audioURL": "https://example.org/c.mp3"
+          }
+        ],
+        "states": {
+          "a2": "queued"
+        }
+      },
+      {
+        "op": "start",
+        "next_start": null,
+        "now_ms": 0,
+        "started": []
+      },
+      {
+        "op": "enqueue",
+        "next_start": null,
+        "jobs": [
+          {
+            "feedGuid": "a",
+            "trackGuid": "a1",
+            "audioURL": "https://example.org/a1.mp3"
+          },
+          {
+            "feedGuid": "a",
+            "trackGuid": "a2",
+            "audioURL": "https://example.org/a2.mp3"
+          }
+        ]
+      },
+      {
+        "op": "finished",
+        "next_start": null,
+        "track_guid": "a1",
+        "states": {
+          "a1": null
+        }
+      },
+      {
+        "op": "start",
+        "next_start": null,
+        "now_ms": 1,
+        "started": [
+          {
+            "feedGuid": "a",
+            "trackGuid": "a2",
+            "audioURL": "https://example.org/a2.mp3"
+          }
+        ]
+      },
+      {
+        "op": "finished",
+        "next_start": null,
+        "track_guid": "b"
+      },
+      {
+        "op": "start",
+        "next_start": null,
+        "now_ms": 2,
+        "started": [
+          {
+            "feedGuid": "d",
+            "trackGuid": "d",
+            "audioURL": "https://example.org/d.mp3"
+          }
+        ]
+      }
+    ],
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "three tries and explicit retry",
+    "source": "testThreeFailuresAndExplicitRetry",
+    "steps": [
+      {
+        "op": "enqueue",
+        "next_start": null,
+        "jobs": [
+          {
+            "feedGuid": "a",
+            "trackGuid": "a",
+            "audioURL": "https://example.org/a.mp3"
+          }
+        ]
+      },
+      {
+        "op": "start",
+        "next_start": null,
+        "now_ms": 0,
+        "started": [
+          {
+            "feedGuid": "a",
+            "trackGuid": "a",
+            "audioURL": "https://example.org/a.mp3"
+          }
+        ]
+      },
+      {
+        "op": "failed",
+        "next_start": null,
+        "track_guid": "a",
+        "now_ms": 0,
+        "rate_limit_secs": null,
+        "states": {
+          "a": "queued"
+        }
+      },
+      {
+        "op": "start",
+        "next_start": null,
+        "now_ms": 0,
+        "started": [
+          {
+            "feedGuid": "a",
+            "trackGuid": "a",
+            "audioURL": "https://example.org/a.mp3"
+          }
+        ]
+      },
+      {
+        "op": "failed",
+        "next_start": null,
+        "track_guid": "a",
+        "now_ms": 0,
+        "rate_limit_secs": null,
+        "states": {
+          "a": "queued"
+        }
+      },
+      {
+        "op": "start",
+        "next_start": null,
+        "now_ms": 0,
+        "started": [
+          {
+            "feedGuid": "a",
+            "trackGuid": "a",
+            "audioURL": "https://example.org/a.mp3"
+          }
+        ]
+      },
+      {
+        "op": "failed",
+        "next_start": null,
+        "track_guid": "a",
+        "now_ms": 0,
+        "rate_limit_secs": null,
+        "states": {
+          "a": "failed"
+        }
+      },
+      {
+        "op": "enqueue",
+        "next_start": null,
+        "jobs": [
+          {
+            "feedGuid": "a",
+            "trackGuid": "a",
+            "audioURL": "https://example.org/a.mp3"
+          }
+        ],
+        "states": {
+          "a": "queued"
+        }
+      },
+      {
+        "op": "start",
+        "next_start": null,
+        "now_ms": 0,
+        "started": [
+          {
+            "feedGuid": "a",
+            "trackGuid": "a",
+            "audioURL": "https://example.org/a.mp3"
+          }
+        ]
+      },
+      {
+        "op": "failed",
+        "next_start": null,
+        "track_guid": "a",
+        "now_ms": 0,
+        "rate_limit_secs": null,
+        "states": {
+          "a": "queued"
+        }
+      },
+      {
+        "op": "start",
+        "next_start": null,
+        "now_ms": 0,
+        "started": [
+          {
+            "feedGuid": "a",
+            "trackGuid": "a",
+            "audioURL": "https://example.org/a.mp3"
+          }
+        ]
+      },
+      {
+        "op": "failed",
+        "next_start": null,
+        "track_guid": "a",
+        "now_ms": 0,
+        "rate_limit_secs": null,
+        "states": {
+          "a": "queued"
+        }
+      },
+      {
+        "op": "start",
+        "next_start": null,
+        "now_ms": 0,
+        "started": [
+          {
+            "feedGuid": "a",
+            "trackGuid": "a",
+            "audioURL": "https://example.org/a.mp3"
+          }
+        ]
+      },
+      {
+        "op": "failed",
+        "next_start": null,
+        "track_guid": "a",
+        "now_ms": 0,
+        "rate_limit_secs": null,
+        "states": {
+          "a": "failed"
+        }
+      }
+    ],
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "host stop and round trip",
+    "source": "testRateLimitStopsHostAndFileDropsTheStop",
+    "steps": [
+      {
+        "op": "enqueue",
+        "next_start": null,
+        "jobs": [
+          {
+            "feedGuid": "a",
+            "trackGuid": "a",
+            "audioURL": "https://example.org/a.mp3"
+          }
+        ]
+      },
+      {
+        "op": "start",
+        "next_start": null,
+        "now_ms": 100000,
+        "started": [
+          {
+            "feedGuid": "a",
+            "trackGuid": "a",
+            "audioURL": "https://example.org/a.mp3"
+          }
+        ]
+      },
+      {
+        "op": "failed",
+        "track_guid": "a",
+        "rate_limit_secs": 10,
+        "now_ms": 100000,
+        "next_start": 110000
+      },
+      {
+        "op": "enqueue",
+        "jobs": [
+          {
+            "feedGuid": "b",
+            "trackGuid": "b",
+            "audioURL": "https://EXAMPLE.org/b.mp3"
+          },
+          {
+            "feedGuid": "c",
+            "trackGuid": "c",
+            "audioURL": "https://other.org/c.mp3"
+          }
+        ],
+        "now_ms": 105000,
+        "next_start": 110000
+      },
+      {
+        "op": "start",
+        "now_ms": 105000,
+        "started": [
+          {
+            "feedGuid": "c",
+            "trackGuid": "c",
+            "audioURL": "https://other.org/c.mp3"
+          }
+        ],
+        "next_start": 110000
+      },
+      {
+        "op": "start",
+        "next_start": null,
+        "now_ms": 110000,
+        "started": [
+          {
+            "feedGuid": "a",
+            "trackGuid": "a",
+            "audioURL": "https://example.org/a.mp3"
+          },
+          {
+            "feedGuid": "b",
+            "trackGuid": "b",
+            "audioURL": "https://EXAMPLE.org/b.mp3"
+          }
+        ]
+      },
+      {
+        "op": "failed",
+        "track_guid": "a",
+        "rate_limit_secs": 20,
+        "now_ms": 110000,
+        "next_start": 130000
+      },
+      {
+        "op": "failed",
+        "track_guid": "b",
+        "rate_limit_secs": 1,
+        "now_ms": 111000,
+        "next_start": 130000
+      },
+      {
+        "op": "roundtrip",
+        "next_start": null,
+        "now_ms": 111000,
+        "states": {
+          "a": "queued",
+          "b": "queued",
+          "c": "running"
+        }
+      }
+    ],
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "cancel and recovery",
+    "source": "testRecoveryCancellationAndRoundTrip",
+    "steps": [
+      {
+        "op": "enqueue",
+        "next_start": null,
+        "jobs": [
+          {
+            "feedGuid": "a",
+            "trackGuid": "a",
+            "audioURL": "https://example.org/a.mp3"
+          },
+          {
+            "feedGuid": "b",
+            "trackGuid": "b",
+            "audioURL": "https://example.org/b.mp3"
+          },
+          {
+            "feedGuid": "c",
+            "trackGuid": "c",
+            "audioURL": "https://example.org/c.mp3"
+          },
+          {
+            "feedGuid": "d",
+            "trackGuid": "d",
+            "audioURL": "https://example.org/d.mp3"
+          }
+        ]
+      },
+      {
+        "op": "start",
+        "next_start": null,
+        "now_ms": 0,
+        "started": [
+          {
+            "feedGuid": "a",
+            "trackGuid": "a",
+            "audioURL": "https://example.org/a.mp3"
+          },
+          {
+            "feedGuid": "b",
+            "trackGuid": "b",
+            "audioURL": "https://example.org/b.mp3"
+          },
+          {
+            "feedGuid": "c",
+            "trackGuid": "c",
+            "audioURL": "https://example.org/c.mp3"
+          }
+        ]
+      },
+      {
+        "op": "requeue",
+        "next_start": null,
+        "except_": [
+          "b"
+        ],
+        "states": {
+          "a": "queued",
+          "b": "running",
+          "c": "queued"
+        }
+      },
+      {
+        "op": "roundtrip",
+        "next_start": null
+      },
+      {
+        "op": "cancel",
+        "next_start": null,
+        "track_guids": [
+          "a",
+          "b",
+          "d"
+        ],
+        "states": {
+          "a": null,
+          "b": null,
+          "d": null
+        }
+      },
+      {
+        "op": "start",
+        "next_start": null,
+        "now_ms": 0,
+        "started": [
+          {
+            "feedGuid": "c",
+            "trackGuid": "c",
+            "audioURL": "https://example.org/c.mp3"
+          }
+        ]
+      },
+      {
+        "op": "cancel",
+        "next_start": null,
+        "track_guids": [
+          "c",
+          "unknown"
+        ],
+        "states": {
+          "c": null
+        }
+      },
+      {
+        "op": "start",
+        "next_start": null,
+        "now_ms": 0,
+        "started": []
+      }
+    ],
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "hostless and saturating stop",
+    "source": "Rainbrook/Core/DownloadQueue.swift lines 74 to 82 at 530cfdb",
+    "steps": [
+      {
+        "op": "enqueue",
+        "next_start": null,
+        "jobs": [
+          {
+            "feedGuid": "a",
+            "trackGuid": "a",
+            "audioURL": "file:///a.mp3"
+          },
+          {
+            "feedGuid": "b",
+            "trackGuid": "b",
+            "audioURL": "https://example.org/b.mp3"
+          }
+        ]
+      },
+      {
+        "op": "start",
+        "next_start": null,
+        "now_ms": 0,
+        "started": [
+          {
+            "feedGuid": "a",
+            "trackGuid": "a",
+            "audioURL": "file:///a.mp3"
+          },
+          {
+            "feedGuid": "b",
+            "trackGuid": "b",
+            "audioURL": "https://example.org/b.mp3"
+          }
+        ]
+      },
+      {
+        "op": "failed",
+        "next_start": null,
+        "track_guid": "a",
+        "rate_limit_secs": 100,
+        "now_ms": 0
+      },
+      {
+        "op": "failed",
+        "track_guid": "b",
+        "rate_limit_secs": 18446744073709551615,
+        "now_ms": 1,
+        "next_start": 18446744073709551615
+      }
+    ],
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  }
+]

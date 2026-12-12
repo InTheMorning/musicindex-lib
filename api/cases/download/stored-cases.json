@@ -1,0 +1,119 @@
+[
+  {
+    "name": "Swift queue fixture",
+    "op": "queue_fixture",
+    "file": "iphone-download-queue.json",
+    "source": "testQueueAndPendingDeletionsPersistenceAndInvalidFiles",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "Swift pending fixture",
+    "op": "pending_fixture",
+    "file": "iphone-pending-deletions.json",
+    "source": "testQueueAndPendingDeletionsPersistenceAndInvalidFiles",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "invalid queue 0",
+    "op": "queue",
+    "bytes": "bad JSON",
+    "expected": {
+      "entries": []
+    },
+    "source": "testQueueAndPendingDeletionsPersistenceAndInvalidFiles",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "invalid queue 1",
+    "op": "queue",
+    "bytes": "null",
+    "expected": {
+      "entries": []
+    },
+    "source": "testQueueAndPendingDeletionsPersistenceAndInvalidFiles",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "invalid queue 2",
+    "op": "queue",
+    "bytes": "{}",
+    "expected": {
+      "entries": []
+    },
+    "source": "testQueueAndPendingDeletionsPersistenceAndInvalidFiles",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "invalid queue 3",
+    "op": "queue",
+    "bytes": "[1]",
+    "expected": {
+      "entries": []
+    },
+    "source": "testQueueAndPendingDeletionsPersistenceAndInvalidFiles",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "invalid pending 0",
+    "op": "pending",
+    "bytes": "bad JSON",
+    "expected": [],
+    "source": "testQueueAndPendingDeletionsPersistenceAndInvalidFiles",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "invalid pending 1",
+    "op": "pending",
+    "bytes": "null",
+    "expected": [],
+    "source": "testQueueAndPendingDeletionsPersistenceAndInvalidFiles",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "invalid pending 2",
+    "op": "pending",
+    "bytes": "{}",
+    "expected": [],
+    "source": "testQueueAndPendingDeletionsPersistenceAndInvalidFiles",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "invalid pending 3",
+    "op": "pending",
+    "bytes": "[1]",
+    "expected": [],
+    "source": "testQueueAndPendingDeletionsPersistenceAndInvalidFiles",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "pending sorted set",
+    "op": "pending",
+    "bytes": "[\"z\",\"a\",\"a\"]",
+    "expected": [
+      "a",
+      "z"
+    ],
+    "source": "testQueueAndPendingDeletionsPersistenceAndInvalidFiles",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "invalid queue array payload",
+    "op": "queue",
+    "bytes": "{\"entries\":[{\"job\":{\"feedGuid\":\"f\",\"trackGuid\":\"t\",\"audioURL\":\"https://example.org/a.mp3\"},\"state\":{\"queued\":[]},\"tries\":0}]}",
+    "expected": {
+      "entries": []
+    },
+    "source": "Rainbrook/Core/DownloadQueue.swift line 21 and Rainbrook/Core/DownloadStore.swift line 74 at 530cfdb",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "invalid queue two state keys",
+    "op": "queue",
+    "bytes": "{\"entries\":[{\"job\":{\"feedGuid\":\"f\",\"trackGuid\":\"t\",\"audioURL\":\"https://example.org/a.mp3\"},\"state\":{\"queued\":{},\"failed\":{}},\"tries\":0}]}",
+    "expected": {
+      "entries": []
+    },
+    "source": "Rainbrook/Core/DownloadQueue.swift line 21 and Rainbrook/Core/DownloadStore.swift line 74 at 530cfdb",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  }
+]

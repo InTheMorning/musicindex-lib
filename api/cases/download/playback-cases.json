@@ -1,0 +1,88 @@
+[
+  {
+    "name": "library job",
+    "op": "job",
+    "track": {
+      "feedGuid": "f",
+      "trackGuid": "t",
+      "title": "T",
+      "artist": "A",
+      "releaseTitle": "R",
+      "typeWord": "Album",
+      "audioURL": "https://example.org/a.mp3"
+    },
+    "expected": {
+      "feedGuid": "f",
+      "trackGuid": "t",
+      "audioURL": "https://example.org/a.mp3"
+    },
+    "source": "testPlaybackSourceAndLibraryJob",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "playback []",
+    "op": "source",
+    "item": {
+      "id": "t",
+      "feedGuid": "f",
+      "trackGuid": "t",
+      "title": "T",
+      "audioURL": "https://example.org/a.mp3"
+    },
+    "downloaded": [],
+    "expected": {
+      "type": "stream",
+      "audio_url": "https://example.org/a.mp3"
+    },
+    "source": "testPlaybackSourceAndLibraryJob",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "playback ['t']",
+    "op": "source",
+    "item": {
+      "id": "t",
+      "feedGuid": "f",
+      "trackGuid": "t",
+      "title": "T",
+      "audioURL": "https://example.org/a.mp3"
+    },
+    "downloaded": [
+      "t"
+    ],
+    "expected": {
+      "type": "file",
+      "track_guid": "t"
+    },
+    "source": "testPlaybackSourceAndLibraryJob",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "playback ['other']",
+    "op": "source",
+    "item": {
+      "id": "t",
+      "feedGuid": "f",
+      "trackGuid": "t",
+      "title": "T",
+      "audioURL": "https://example.org/a.mp3"
+    },
+    "downloaded": [
+      "other"
+    ],
+    "expected": {
+      "type": "stream",
+      "audio_url": "https://example.org/a.mp3"
+    },
+    "source": "testPlaybackSourceAndLibraryJob",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "setting",
+    "op": "setting",
+    "key": "rainbrook.downloads.downloadWhatYouAdd",
+    "default": false,
+    "source": "testSettingDefaultsOffAndPersists",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  }
+]

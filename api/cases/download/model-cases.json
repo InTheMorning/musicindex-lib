@@ -1,0 +1,2053 @@
+[
+  {
+    "name": "launch deletions and recovered tasks",
+    "steps": [
+      {
+        "event": {
+          "type": "launch",
+          "queue": {
+            "entries": [
+              {
+                "job": {
+                  "feedGuid": "a",
+                  "trackGuid": "a",
+                  "audioURL": "https://example.org/a.mp3"
+                },
+                "state": {
+                  "running": {}
+                },
+                "tries": 0
+              },
+              {
+                "job": {
+                  "feedGuid": "b",
+                  "trackGuid": "b",
+                  "audioURL": "https://example.org/b.mp3"
+                },
+                "state": {
+                  "running": {}
+                },
+                "tries": 0
+              },
+              {
+                "job": {
+                  "feedGuid": "c",
+                  "trackGuid": "c",
+                  "audioURL": "https://example.org/c.mp3"
+                },
+                "state": {
+                  "running": {}
+                },
+                "tries": 0
+              }
+            ]
+          },
+          "pending_deletions": [
+            "a"
+          ],
+          "downloaded": [
+            "a",
+            "d"
+          ]
+        },
+        "effects": [
+          {
+            "type": "delete_files",
+            "track_guids": [
+              "a"
+            ]
+          },
+          {
+            "type": "save_pending_deletions",
+            "json": []
+          }
+        ],
+        "queries": [
+          {
+            "track_guid": "a",
+            "in_library": true,
+            "state": {
+              "type": "in_library"
+            },
+            "can_download": true,
+            "has_download": false,
+            "plays_from_file": false
+          },
+          {
+            "track_guid": "d",
+            "in_library": true,
+            "state": {
+              "type": "downloaded"
+            },
+            "can_download": false,
+            "has_download": true,
+            "plays_from_file": true
+          }
+        ],
+        "may_store": [
+          {
+            "track_guid": "a",
+            "task_id": "old",
+            "expected": false
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "recovered",
+          "tasks": [
+            {
+              "track_guid": "b",
+              "task_id": "live",
+              "live": true
+            },
+            {
+              "track_guid": "c",
+              "task_id": "dead",
+              "live": false
+            },
+            {
+              "track_guid": null,
+              "task_id": "missing",
+              "live": true
+            }
+          ],
+          "now_ms": 0
+        },
+        "effects": [
+          {
+            "type": "resume_task",
+            "task_id": "live"
+          },
+          {
+            "type": "cancel_task",
+            "task_id": "dead"
+          },
+          {
+            "type": "cancel_task",
+            "task_id": "missing"
+          },
+          {
+            "type": "start_download",
+            "job": {
+              "feedGuid": "c",
+              "trackGuid": "c",
+              "audioURL": "https://example.org/c.mp3"
+            }
+          },
+          {
+            "type": "save_queue",
+            "json": {
+              "entries": [
+                {
+                  "job": {
+                    "feedGuid": "b",
+                    "trackGuid": "b",
+                    "audioURL": "https://example.org/b.mp3"
+                  },
+                  "state": {
+                    "running": {}
+                  },
+                  "tries": 0
+                },
+                {
+                  "job": {
+                    "feedGuid": "c",
+                    "trackGuid": "c",
+                    "audioURL": "https://example.org/c.mp3"
+                  },
+                  "state": {
+                    "running": {}
+                  },
+                  "tries": 0
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "task_started",
+          "track_guid": "c",
+          "task_id": "new"
+        },
+        "effects": [
+          {
+            "type": "resume_task",
+            "task_id": "new"
+          }
+        ],
+        "may_store": [
+          {
+            "track_guid": "c",
+            "task_id": "dead",
+            "expected": false
+          },
+          {
+            "track_guid": "c",
+            "task_id": "new",
+            "expected": true
+          }
+        ]
+      }
+    ],
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3",
+    "source": "Rainbrook/DownloadModel.swift lines 26 to 59 at 530cfdb"
+  },
+  {
+    "name": "early result and old task",
+    "steps": [
+      {
+        "event": {
+          "type": "launch",
+          "queue": {
+            "entries": [
+              {
+                "job": {
+                  "feedGuid": "a",
+                  "trackGuid": "a",
+                  "audioURL": "https://example.org/a.mp3"
+                },
+                "state": {
+                  "running": {}
+                },
+                "tries": 0
+              }
+            ]
+          },
+          "pending_deletions": null,
+          "downloaded": []
+        },
+        "effects": [
+          {
+            "type": "delete_files",
+            "track_guids": []
+          },
+          {
+            "type": "save_pending_deletions",
+            "json": []
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "completed",
+          "track_guid": "a",
+          "task_id": "early",
+          "outcome": {
+            "type": "stored"
+          },
+          "now_ms": 1
+        },
+        "effects": []
+      },
+      {
+        "event": {
+          "type": "recovered",
+          "tasks": [],
+          "now_ms": 0
+        },
+        "effects": [
+          {
+            "type": "save_queue",
+            "json": {
+              "entries": []
+            }
+          }
+        ],
+        "queries": [
+          {
+            "track_guid": "a",
+            "in_library": true,
+            "state": {
+              "type": "downloaded"
+            },
+            "can_download": false,
+            "has_download": true,
+            "plays_from_file": true
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "completed",
+          "track_guid": "a",
+          "task_id": "old",
+          "outcome": {
+            "type": "failed",
+            "status": 500,
+            "retry_after": null
+          },
+          "now_ms": 2
+        },
+        "effects": [],
+        "queries": [
+          {
+            "track_guid": "a",
+            "in_library": true,
+            "state": {
+              "type": "downloaded"
+            },
+            "can_download": false,
+            "has_download": true,
+            "plays_from_file": true
+          }
+        ]
+      }
+    ],
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3",
+    "source": "Rainbrook/DownloadModel.swift lines 154 to 172 at 530cfdb"
+  },
+  {
+    "name": "progress steps and rate limit",
+    "steps": [
+      {
+        "event": {
+          "type": "launch",
+          "queue": null,
+          "pending_deletions": null,
+          "downloaded": []
+        },
+        "effects": [
+          {
+            "type": "delete_files",
+            "track_guids": []
+          },
+          {
+            "type": "save_pending_deletions",
+            "json": []
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "recovered",
+          "tasks": [],
+          "now_ms": 0
+        },
+        "effects": [
+          {
+            "type": "save_queue",
+            "json": {
+              "entries": []
+            }
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "enqueue",
+          "jobs": [
+            {
+              "feedGuid": "a",
+              "trackGuid": "a",
+              "audioURL": "https://example.org/a.mp3"
+            }
+          ],
+          "now_ms": 0
+        },
+        "effects": [
+          {
+            "type": "start_download",
+            "job": {
+              "feedGuid": "a",
+              "trackGuid": "a",
+              "audioURL": "https://example.org/a.mp3"
+            }
+          },
+          {
+            "type": "save_queue",
+            "json": {
+              "entries": [
+                {
+                  "job": {
+                    "feedGuid": "a",
+                    "trackGuid": "a",
+                    "audioURL": "https://example.org/a.mp3"
+                  },
+                  "state": {
+                    "running": {}
+                  },
+                  "tries": 0
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "task_started",
+          "track_guid": "a",
+          "task_id": "one"
+        },
+        "effects": [
+          {
+            "type": "resume_task",
+            "task_id": "one"
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "progress",
+          "track_guid": "a",
+          "task_id": "old",
+          "fraction": 0.9
+        },
+        "effects": [],
+        "queries": [
+          {
+            "track_guid": "a",
+            "in_library": true,
+            "state": {
+              "type": "downloading",
+              "fraction": 0.0
+            },
+            "can_download": false,
+            "has_download": true,
+            "plays_from_file": false
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "progress",
+          "track_guid": "a",
+          "task_id": "one",
+          "fraction": 0.101
+        },
+        "effects": [],
+        "queries": [
+          {
+            "track_guid": "a",
+            "in_library": true,
+            "state": {
+              "type": "downloading",
+              "fraction": 0.101
+            },
+            "can_download": false,
+            "has_download": true,
+            "plays_from_file": false
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "progress",
+          "track_guid": "a",
+          "task_id": "one",
+          "fraction": 0.104
+        },
+        "effects": [],
+        "queries": [
+          {
+            "track_guid": "a",
+            "in_library": true,
+            "state": {
+              "type": "downloading",
+              "fraction": 0.101
+            },
+            "can_download": false,
+            "has_download": true,
+            "plays_from_file": false
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "progress",
+          "track_guid": "a",
+          "task_id": "one",
+          "fraction": 0.106
+        },
+        "effects": [],
+        "queries": [
+          {
+            "track_guid": "a",
+            "in_library": true,
+            "state": {
+              "type": "downloading",
+              "fraction": 0.106
+            },
+            "can_download": false,
+            "has_download": true,
+            "plays_from_file": false
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "progress",
+          "track_guid": "a",
+          "task_id": "one",
+          "fraction": null
+        },
+        "effects": [],
+        "queries": [
+          {
+            "track_guid": "a",
+            "in_library": true,
+            "state": {
+              "type": "downloading",
+              "fraction": 0.0
+            },
+            "can_download": false,
+            "has_download": true,
+            "plays_from_file": false
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "completed",
+          "track_guid": "a",
+          "task_id": "old",
+          "outcome": {
+            "type": "stored"
+          },
+          "now_ms": 0
+        },
+        "effects": []
+      },
+      {
+        "event": {
+          "type": "completed",
+          "track_guid": "a",
+          "task_id": "one",
+          "outcome": {
+            "type": "failed",
+            "status": 429,
+            "retry_after": " 12 "
+          },
+          "now_ms": 1000
+        },
+        "effects": [
+          {
+            "type": "save_queue",
+            "json": {
+              "entries": [
+                {
+                  "job": {
+                    "feedGuid": "a",
+                    "trackGuid": "a",
+                    "audioURL": "https://example.org/a.mp3"
+                  },
+                  "state": {
+                    "queued": {}
+                  },
+                  "tries": 1
+                }
+              ]
+            }
+          },
+          {
+            "type": "wake_at",
+            "at_ms": 13000
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "wake",
+          "now_ms": 12000
+        },
+        "effects": [
+          {
+            "type": "save_queue",
+            "json": {
+              "entries": [
+                {
+                  "job": {
+                    "feedGuid": "a",
+                    "trackGuid": "a",
+                    "audioURL": "https://example.org/a.mp3"
+                  },
+                  "state": {
+                    "queued": {}
+                  },
+                  "tries": 1
+                }
+              ]
+            }
+          },
+          {
+            "type": "wake_at",
+            "at_ms": 13000
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "wake",
+          "now_ms": 13000
+        },
+        "effects": [
+          {
+            "type": "start_download",
+            "job": {
+              "feedGuid": "a",
+              "trackGuid": "a",
+              "audioURL": "https://example.org/a.mp3"
+            }
+          },
+          {
+            "type": "save_queue",
+            "json": {
+              "entries": [
+                {
+                  "job": {
+                    "feedGuid": "a",
+                    "trackGuid": "a",
+                    "audioURL": "https://example.org/a.mp3"
+                  },
+                  "state": {
+                    "running": {}
+                  },
+                  "tries": 1
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3",
+    "source": "Rainbrook/DownloadModel.swift lines 99 to 105 and 154 to 196 at 530cfdb"
+  },
+  {
+    "name": "pending keep commit stop and file permission",
+    "steps": [
+      {
+        "event": {
+          "type": "launch",
+          "queue": null,
+          "pending_deletions": null,
+          "downloaded": [
+            "file"
+          ]
+        },
+        "effects": [
+          {
+            "type": "delete_files",
+            "track_guids": []
+          },
+          {
+            "type": "save_pending_deletions",
+            "json": []
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "recovered",
+          "tasks": [],
+          "now_ms": 0
+        },
+        "effects": [
+          {
+            "type": "save_queue",
+            "json": {
+              "entries": []
+            }
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "enqueue",
+          "jobs": [
+            {
+              "feedGuid": "a",
+              "trackGuid": "a",
+              "audioURL": "https://example.org/a.mp3"
+            },
+            {
+              "feedGuid": "file",
+              "trackGuid": "file",
+              "audioURL": "https://example.org/file.mp3"
+            }
+          ],
+          "now_ms": 0
+        },
+        "effects": [
+          {
+            "type": "start_download",
+            "job": {
+              "feedGuid": "a",
+              "trackGuid": "a",
+              "audioURL": "https://example.org/a.mp3"
+            }
+          },
+          {
+            "type": "save_queue",
+            "json": {
+              "entries": [
+                {
+                  "job": {
+                    "feedGuid": "a",
+                    "trackGuid": "a",
+                    "audioURL": "https://example.org/a.mp3"
+                  },
+                  "state": {
+                    "running": {}
+                  },
+                  "tries": 0
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "task_started",
+          "track_guid": "a",
+          "task_id": "old"
+        },
+        "effects": [
+          {
+            "type": "resume_task",
+            "task_id": "old"
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "mark_for_deletion",
+          "track_guids": [
+            "a",
+            "file"
+          ]
+        },
+        "effects": [
+          {
+            "type": "save_pending_deletions",
+            "json": [
+              "a",
+              "file"
+            ]
+          }
+        ],
+        "queries": [
+          {
+            "track_guid": "file",
+            "in_library": true,
+            "state": {
+              "type": "in_library"
+            },
+            "can_download": false,
+            "has_download": false,
+            "plays_from_file": true
+          },
+          {
+            "track_guid": "a",
+            "in_library": true,
+            "state": {
+              "type": "in_library"
+            },
+            "can_download": false,
+            "has_download": false,
+            "plays_from_file": false
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "keep",
+          "track_guids": [
+            "a"
+          ]
+        },
+        "effects": [
+          {
+            "type": "save_pending_deletions",
+            "json": [
+              "file"
+            ]
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "commit",
+          "track_guids": [
+            "file",
+            "a"
+          ],
+          "now_ms": 0
+        },
+        "effects": [
+          {
+            "type": "delete_files",
+            "track_guids": [
+              "file"
+            ]
+          },
+          {
+            "type": "save_queue",
+            "json": {
+              "entries": [
+                {
+                  "job": {
+                    "feedGuid": "a",
+                    "trackGuid": "a",
+                    "audioURL": "https://example.org/a.mp3"
+                  },
+                  "state": {
+                    "running": {}
+                  },
+                  "tries": 0
+                }
+              ]
+            }
+          },
+          {
+            "type": "save_pending_deletions",
+            "json": []
+          }
+        ],
+        "queries": [
+          {
+            "track_guid": "a",
+            "in_library": true,
+            "state": {
+              "type": "downloading",
+              "fraction": 0.0
+            },
+            "can_download": false,
+            "has_download": true,
+            "plays_from_file": false
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "stop",
+          "track_guids": [
+            "a",
+            "unknown"
+          ],
+          "now_ms": 0
+        },
+        "effects": [
+          {
+            "type": "cancel_task",
+            "task_id": "old"
+          },
+          {
+            "type": "delete_files",
+            "track_guids": [
+              "a"
+            ]
+          },
+          {
+            "type": "save_queue",
+            "json": {
+              "entries": []
+            }
+          }
+        ],
+        "may_store": [
+          {
+            "track_guid": "a",
+            "task_id": "old",
+            "expected": false
+          },
+          {
+            "track_guid": "a",
+            "task_id": "unknown",
+            "expected": false
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "completed",
+          "track_guid": "a",
+          "task_id": "old",
+          "outcome": {
+            "type": "stored"
+          },
+          "now_ms": 0
+        },
+        "effects": []
+      },
+      {
+        "event": {
+          "type": "enqueue",
+          "jobs": [
+            {
+              "feedGuid": "a",
+              "trackGuid": "a",
+              "audioURL": "https://example.org/a.mp3"
+            }
+          ],
+          "now_ms": 0
+        },
+        "effects": [
+          {
+            "type": "start_download",
+            "job": {
+              "feedGuid": "a",
+              "trackGuid": "a",
+              "audioURL": "https://example.org/a.mp3"
+            }
+          },
+          {
+            "type": "save_queue",
+            "json": {
+              "entries": [
+                {
+                  "job": {
+                    "feedGuid": "a",
+                    "trackGuid": "a",
+                    "audioURL": "https://example.org/a.mp3"
+                  },
+                  "state": {
+                    "running": {}
+                  },
+                  "tries": 0
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "task_started",
+          "track_guid": "a",
+          "task_id": "new"
+        },
+        "effects": [
+          {
+            "type": "resume_task",
+            "task_id": "new"
+          }
+        ],
+        "may_store": [
+          {
+            "track_guid": "a",
+            "task_id": "new",
+            "expected": true
+          },
+          {
+            "track_guid": "a",
+            "task_id": "old",
+            "expected": false
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "completed",
+          "track_guid": "a",
+          "task_id": "new",
+          "outcome": {
+            "type": "stored"
+          },
+          "now_ms": 0
+        },
+        "effects": [
+          {
+            "type": "save_queue",
+            "json": {
+              "entries": []
+            }
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "stop",
+          "track_guids": [
+            "a"
+          ],
+          "now_ms": 0
+        },
+        "effects": [
+          {
+            "type": "delete_files",
+            "track_guids": []
+          },
+          {
+            "type": "save_queue",
+            "json": {
+              "entries": []
+            }
+          }
+        ],
+        "queries": [
+          {
+            "track_guid": "a",
+            "in_library": true,
+            "state": {
+              "type": "downloaded"
+            },
+            "can_download": false,
+            "has_download": true,
+            "plays_from_file": true
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "cancel_and_delete",
+          "track_guids": [
+            "a"
+          ],
+          "now_ms": 0
+        },
+        "effects": [
+          {
+            "type": "delete_files",
+            "track_guids": [
+              "a"
+            ]
+          },
+          {
+            "type": "save_queue",
+            "json": {
+              "entries": []
+            }
+          }
+        ],
+        "queries": [
+          {
+            "track_guid": "a",
+            "in_library": true,
+            "state": {
+              "type": "in_library"
+            },
+            "can_download": true,
+            "has_download": false,
+            "plays_from_file": false
+          }
+        ]
+      }
+    ],
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3",
+    "source": "Rainbrook/DownloadModel.swift lines 79 to 151 and 211 to 226 at 530cfdb"
+  },
+  {
+    "name": "Retry-After None",
+    "source": "testRetryAfterPreservesWholeSecondParsing",
+    "steps": [
+      {
+        "event": {
+          "type": "launch",
+          "queue": {
+            "entries": [
+              {
+                "job": {
+                  "feedGuid": "a",
+                  "trackGuid": "a",
+                  "audioURL": "https://example.org/a.mp3"
+                },
+                "state": {
+                  "running": {}
+                },
+                "tries": 0
+              }
+            ]
+          },
+          "pending_deletions": null,
+          "downloaded": []
+        },
+        "effects": [
+          {
+            "type": "delete_files",
+            "track_guids": []
+          },
+          {
+            "type": "save_pending_deletions",
+            "json": []
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "completed",
+          "track_guid": "a",
+          "task_id": "early",
+          "outcome": {
+            "type": "failed",
+            "status": 429,
+            "retry_after": null
+          },
+          "now_ms": 0
+        },
+        "effects": []
+      },
+      {
+        "event": {
+          "type": "recovered",
+          "tasks": [],
+          "now_ms": 1000
+        },
+        "effects": [
+          {
+            "type": "save_queue",
+            "json": {
+              "entries": [
+                {
+                  "job": {
+                    "feedGuid": "a",
+                    "trackGuid": "a",
+                    "audioURL": "https://example.org/a.mp3"
+                  },
+                  "state": {
+                    "queued": {}
+                  },
+                  "tries": 1
+                }
+              ]
+            }
+          },
+          {
+            "type": "wake_at",
+            "at_ms": 31000
+          }
+        ]
+      }
+    ],
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "Retry-After ",
+    "source": "testRetryAfterPreservesWholeSecondParsing",
+    "steps": [
+      {
+        "event": {
+          "type": "launch",
+          "queue": {
+            "entries": [
+              {
+                "job": {
+                  "feedGuid": "a",
+                  "trackGuid": "a",
+                  "audioURL": "https://example.org/a.mp3"
+                },
+                "state": {
+                  "running": {}
+                },
+                "tries": 0
+              }
+            ]
+          },
+          "pending_deletions": null,
+          "downloaded": []
+        },
+        "effects": [
+          {
+            "type": "delete_files",
+            "track_guids": []
+          },
+          {
+            "type": "save_pending_deletions",
+            "json": []
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "completed",
+          "track_guid": "a",
+          "task_id": "early",
+          "outcome": {
+            "type": "failed",
+            "status": 429,
+            "retry_after": ""
+          },
+          "now_ms": 0
+        },
+        "effects": []
+      },
+      {
+        "event": {
+          "type": "recovered",
+          "tasks": [],
+          "now_ms": 1000
+        },
+        "effects": [
+          {
+            "type": "save_queue",
+            "json": {
+              "entries": [
+                {
+                  "job": {
+                    "feedGuid": "a",
+                    "trackGuid": "a",
+                    "audioURL": "https://example.org/a.mp3"
+                  },
+                  "state": {
+                    "queued": {}
+                  },
+                  "tries": 1
+                }
+              ]
+            }
+          },
+          {
+            "type": "wake_at",
+            "at_ms": 31000
+          }
+        ]
+      }
+    ],
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "Retry-After bad",
+    "source": "testRetryAfterPreservesWholeSecondParsing",
+    "steps": [
+      {
+        "event": {
+          "type": "launch",
+          "queue": {
+            "entries": [
+              {
+                "job": {
+                  "feedGuid": "a",
+                  "trackGuid": "a",
+                  "audioURL": "https://example.org/a.mp3"
+                },
+                "state": {
+                  "running": {}
+                },
+                "tries": 0
+              }
+            ]
+          },
+          "pending_deletions": null,
+          "downloaded": []
+        },
+        "effects": [
+          {
+            "type": "delete_files",
+            "track_guids": []
+          },
+          {
+            "type": "save_pending_deletions",
+            "json": []
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "completed",
+          "track_guid": "a",
+          "task_id": "early",
+          "outcome": {
+            "type": "failed",
+            "status": 429,
+            "retry_after": "bad"
+          },
+          "now_ms": 0
+        },
+        "effects": []
+      },
+      {
+        "event": {
+          "type": "recovered",
+          "tasks": [],
+          "now_ms": 1000
+        },
+        "effects": [
+          {
+            "type": "save_queue",
+            "json": {
+              "entries": [
+                {
+                  "job": {
+                    "feedGuid": "a",
+                    "trackGuid": "a",
+                    "audioURL": "https://example.org/a.mp3"
+                  },
+                  "state": {
+                    "queued": {}
+                  },
+                  "tries": 1
+                }
+              ]
+            }
+          },
+          {
+            "type": "wake_at",
+            "at_ms": 31000
+          }
+        ]
+      }
+    ],
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "Retry-After 1.5",
+    "source": "testRetryAfterPreservesWholeSecondParsing",
+    "steps": [
+      {
+        "event": {
+          "type": "launch",
+          "queue": {
+            "entries": [
+              {
+                "job": {
+                  "feedGuid": "a",
+                  "trackGuid": "a",
+                  "audioURL": "https://example.org/a.mp3"
+                },
+                "state": {
+                  "running": {}
+                },
+                "tries": 0
+              }
+            ]
+          },
+          "pending_deletions": null,
+          "downloaded": []
+        },
+        "effects": [
+          {
+            "type": "delete_files",
+            "track_guids": []
+          },
+          {
+            "type": "save_pending_deletions",
+            "json": []
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "completed",
+          "track_guid": "a",
+          "task_id": "early",
+          "outcome": {
+            "type": "failed",
+            "status": 429,
+            "retry_after": "1.5"
+          },
+          "now_ms": 0
+        },
+        "effects": []
+      },
+      {
+        "event": {
+          "type": "recovered",
+          "tasks": [],
+          "now_ms": 1000
+        },
+        "effects": [
+          {
+            "type": "save_queue",
+            "json": {
+              "entries": [
+                {
+                  "job": {
+                    "feedGuid": "a",
+                    "trackGuid": "a",
+                    "audioURL": "https://example.org/a.mp3"
+                  },
+                  "state": {
+                    "queued": {}
+                  },
+                  "tries": 1
+                }
+              ]
+            }
+          },
+          {
+            "type": "wake_at",
+            "at_ms": 31000
+          }
+        ]
+      }
+    ],
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "Retry-After Wed, 21 Oct 2015 07:28:00 GMT",
+    "source": "testRetryAfterPreservesWholeSecondParsing",
+    "steps": [
+      {
+        "event": {
+          "type": "launch",
+          "queue": {
+            "entries": [
+              {
+                "job": {
+                  "feedGuid": "a",
+                  "trackGuid": "a",
+                  "audioURL": "https://example.org/a.mp3"
+                },
+                "state": {
+                  "running": {}
+                },
+                "tries": 0
+              }
+            ]
+          },
+          "pending_deletions": null,
+          "downloaded": []
+        },
+        "effects": [
+          {
+            "type": "delete_files",
+            "track_guids": []
+          },
+          {
+            "type": "save_pending_deletions",
+            "json": []
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "completed",
+          "track_guid": "a",
+          "task_id": "early",
+          "outcome": {
+            "type": "failed",
+            "status": 429,
+            "retry_after": "Wed, 21 Oct 2015 07:28:00 GMT"
+          },
+          "now_ms": 0
+        },
+        "effects": []
+      },
+      {
+        "event": {
+          "type": "recovered",
+          "tasks": [],
+          "now_ms": 1000
+        },
+        "effects": [
+          {
+            "type": "save_queue",
+            "json": {
+              "entries": [
+                {
+                  "job": {
+                    "feedGuid": "a",
+                    "trackGuid": "a",
+                    "audioURL": "https://example.org/a.mp3"
+                  },
+                  "state": {
+                    "queued": {}
+                  },
+                  "tries": 1
+                }
+              ]
+            }
+          },
+          {
+            "type": "wake_at",
+            "at_ms": 31000
+          }
+        ]
+      }
+    ],
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "Retry-After 999999999999999999999999",
+    "source": "testRetryAfterPreservesWholeSecondParsing",
+    "steps": [
+      {
+        "event": {
+          "type": "launch",
+          "queue": {
+            "entries": [
+              {
+                "job": {
+                  "feedGuid": "a",
+                  "trackGuid": "a",
+                  "audioURL": "https://example.org/a.mp3"
+                },
+                "state": {
+                  "running": {}
+                },
+                "tries": 0
+              }
+            ]
+          },
+          "pending_deletions": null,
+          "downloaded": []
+        },
+        "effects": [
+          {
+            "type": "delete_files",
+            "track_guids": []
+          },
+          {
+            "type": "save_pending_deletions",
+            "json": []
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "completed",
+          "track_guid": "a",
+          "task_id": "early",
+          "outcome": {
+            "type": "failed",
+            "status": 429,
+            "retry_after": "999999999999999999999999"
+          },
+          "now_ms": 0
+        },
+        "effects": []
+      },
+      {
+        "event": {
+          "type": "recovered",
+          "tasks": [],
+          "now_ms": 1000
+        },
+        "effects": [
+          {
+            "type": "save_queue",
+            "json": {
+              "entries": [
+                {
+                  "job": {
+                    "feedGuid": "a",
+                    "trackGuid": "a",
+                    "audioURL": "https://example.org/a.mp3"
+                  },
+                  "state": {
+                    "queued": {}
+                  },
+                  "tries": 1
+                }
+              ]
+            }
+          },
+          {
+            "type": "wake_at",
+            "at_ms": 31000
+          }
+        ]
+      }
+    ],
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "Retry-After -3",
+    "source": "testRetryAfterPreservesWholeSecondParsing",
+    "steps": [
+      {
+        "event": {
+          "type": "launch",
+          "queue": {
+            "entries": [
+              {
+                "job": {
+                  "feedGuid": "a",
+                  "trackGuid": "a",
+                  "audioURL": "https://example.org/a.mp3"
+                },
+                "state": {
+                  "running": {}
+                },
+                "tries": 0
+              }
+            ]
+          },
+          "pending_deletions": null,
+          "downloaded": []
+        },
+        "effects": [
+          {
+            "type": "delete_files",
+            "track_guids": []
+          },
+          {
+            "type": "save_pending_deletions",
+            "json": []
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "completed",
+          "track_guid": "a",
+          "task_id": "early",
+          "outcome": {
+            "type": "failed",
+            "status": 429,
+            "retry_after": "-3"
+          },
+          "now_ms": 0
+        },
+        "effects": []
+      },
+      {
+        "event": {
+          "type": "recovered",
+          "tasks": [],
+          "now_ms": 1000
+        },
+        "effects": [
+          {
+            "type": "start_download",
+            "job": {
+              "feedGuid": "a",
+              "trackGuid": "a",
+              "audioURL": "https://example.org/a.mp3"
+            }
+          },
+          {
+            "type": "save_queue",
+            "json": {
+              "entries": [
+                {
+                  "job": {
+                    "feedGuid": "a",
+                    "trackGuid": "a",
+                    "audioURL": "https://example.org/a.mp3"
+                  },
+                  "state": {
+                    "running": {}
+                  },
+                  "tries": 1
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "Retry-After 0",
+    "source": "testRetryAfterPreservesWholeSecondParsing",
+    "steps": [
+      {
+        "event": {
+          "type": "launch",
+          "queue": {
+            "entries": [
+              {
+                "job": {
+                  "feedGuid": "a",
+                  "trackGuid": "a",
+                  "audioURL": "https://example.org/a.mp3"
+                },
+                "state": {
+                  "running": {}
+                },
+                "tries": 0
+              }
+            ]
+          },
+          "pending_deletions": null,
+          "downloaded": []
+        },
+        "effects": [
+          {
+            "type": "delete_files",
+            "track_guids": []
+          },
+          {
+            "type": "save_pending_deletions",
+            "json": []
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "completed",
+          "track_guid": "a",
+          "task_id": "early",
+          "outcome": {
+            "type": "failed",
+            "status": 429,
+            "retry_after": "0"
+          },
+          "now_ms": 0
+        },
+        "effects": []
+      },
+      {
+        "event": {
+          "type": "recovered",
+          "tasks": [],
+          "now_ms": 1000
+        },
+        "effects": [
+          {
+            "type": "start_download",
+            "job": {
+              "feedGuid": "a",
+              "trackGuid": "a",
+              "audioURL": "https://example.org/a.mp3"
+            }
+          },
+          {
+            "type": "save_queue",
+            "json": {
+              "entries": [
+                {
+                  "job": {
+                    "feedGuid": "a",
+                    "trackGuid": "a",
+                    "audioURL": "https://example.org/a.mp3"
+                  },
+                  "state": {
+                    "running": {}
+                  },
+                  "tries": 1
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+  },
+  {
+    "name": "stop keeps failed jobs and finished files",
+    "owner": "Rainbrook ADR 0044 item 33",
+    "source": "Rainbrook/DownloadModel.swift lines 92 to 97 at 530cfdb",
+    "steps": [
+      {
+        "event": {
+          "type": "launch",
+          "queue": {
+            "entries": [
+              {
+                "job": {
+                  "feedGuid": "a",
+                  "trackGuid": "a",
+                  "audioURL": "https://example.org/a.mp3"
+                },
+                "state": {
+                  "failed": {}
+                },
+                "tries": 3
+              }
+            ]
+          },
+          "pending_deletions": null,
+          "downloaded": [
+            "b"
+          ]
+        },
+        "effects": [
+          {
+            "type": "delete_files",
+            "track_guids": []
+          },
+          {
+            "type": "save_pending_deletions",
+            "json": []
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "recovered",
+          "tasks": [],
+          "now_ms": 0
+        },
+        "effects": [
+          {
+            "type": "save_queue",
+            "json": {
+              "entries": [
+                {
+                  "job": {
+                    "feedGuid": "a",
+                    "trackGuid": "a",
+                    "audioURL": "https://example.org/a.mp3"
+                  },
+                  "state": {
+                    "failed": {}
+                  },
+                  "tries": 3
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "stop",
+          "track_guids": [
+            "a",
+            "b"
+          ],
+          "now_ms": 0
+        },
+        "effects": [
+          {
+            "type": "delete_files",
+            "track_guids": []
+          },
+          {
+            "type": "save_queue",
+            "json": {
+              "entries": [
+                {
+                  "job": {
+                    "feedGuid": "a",
+                    "trackGuid": "a",
+                    "audioURL": "https://example.org/a.mp3"
+                  },
+                  "state": {
+                    "failed": {}
+                  },
+                  "tries": 3
+                }
+              ]
+            }
+          }
+        ],
+        "queries": [
+          {
+            "track_guid": "a",
+            "in_library": true,
+            "state": {
+              "type": "failed"
+            },
+            "can_download": true,
+            "has_download": true,
+            "plays_from_file": false
+          },
+          {
+            "track_guid": "b",
+            "in_library": true,
+            "state": {
+              "type": "downloaded"
+            },
+            "can_download": false,
+            "has_download": true,
+            "plays_from_file": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "late task after stop and second task",
+    "source": "Rainbrook/DownloadModel.swift lines 139 to 150 and 180 to 186 at 530cfdb; the model guard of api task 030 Review finding 1",
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3",
+    "steps": [
+      {
+        "event": {
+          "type": "launch",
+          "queue": null,
+          "pending_deletions": null,
+          "downloaded": []
+        },
+        "effects": [
+          {
+            "type": "delete_files",
+            "track_guids": []
+          },
+          {
+            "type": "save_pending_deletions",
+            "json": []
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "recovered",
+          "tasks": [],
+          "now_ms": 0
+        },
+        "effects": [
+          {
+            "type": "save_queue",
+            "json": {
+              "entries": []
+            }
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "enqueue",
+          "jobs": [
+            {
+              "feedGuid": "a",
+              "trackGuid": "a",
+              "audioURL": "https://example.org/a.mp3"
+            }
+          ],
+          "now_ms": 0
+        },
+        "effects": [
+          {
+            "type": "start_download",
+            "job": {
+              "feedGuid": "a",
+              "trackGuid": "a",
+              "audioURL": "https://example.org/a.mp3"
+            }
+          },
+          {
+            "type": "save_queue",
+            "json": {
+              "entries": [
+                {
+                  "job": {
+                    "feedGuid": "a",
+                    "trackGuid": "a",
+                    "audioURL": "https://example.org/a.mp3"
+                  },
+                  "state": {
+                    "running": {}
+                  },
+                  "tries": 0
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "stop",
+          "track_guids": [
+            "a"
+          ],
+          "now_ms": 0
+        },
+        "effects": [
+          {
+            "type": "delete_files",
+            "track_guids": [
+              "a"
+            ]
+          },
+          {
+            "type": "save_queue",
+            "json": {
+              "entries": []
+            }
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "task_started",
+          "track_guid": "a",
+          "task_id": "late"
+        },
+        "effects": [
+          {
+            "type": "cancel_task",
+            "task_id": "late"
+          }
+        ],
+        "may_store": [
+          {
+            "track_guid": "a",
+            "task_id": "late",
+            "expected": false
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "completed",
+          "track_guid": "a",
+          "task_id": "late",
+          "outcome": {
+            "type": "stored"
+          },
+          "now_ms": 0
+        },
+        "effects": []
+      },
+      {
+        "event": {
+          "type": "enqueue",
+          "jobs": [
+            {
+              "feedGuid": "a",
+              "trackGuid": "a",
+              "audioURL": "https://example.org/a.mp3"
+            }
+          ],
+          "now_ms": 0
+        },
+        "effects": [
+          {
+            "type": "start_download",
+            "job": {
+              "feedGuid": "a",
+              "trackGuid": "a",
+              "audioURL": "https://example.org/a.mp3"
+            }
+          },
+          {
+            "type": "save_queue",
+            "json": {
+              "entries": [
+                {
+                  "job": {
+                    "feedGuid": "a",
+                    "trackGuid": "a",
+                    "audioURL": "https://example.org/a.mp3"
+                  },
+                  "state": {
+                    "running": {}
+                  },
+                  "tries": 0
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "task_started",
+          "track_guid": "a",
+          "task_id": "first"
+        },
+        "effects": [
+          {
+            "type": "resume_task",
+            "task_id": "first"
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "task_started",
+          "track_guid": "a",
+          "task_id": "second"
+        },
+        "effects": [
+          {
+            "type": "cancel_task",
+            "task_id": "second"
+          }
+        ],
+        "may_store": [
+          {
+            "track_guid": "a",
+            "task_id": "first",
+            "expected": true
+          },
+          {
+            "track_guid": "a",
+            "task_id": "second",
+            "expected": false
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,143 @@
+// Runs the shared download cases (musicindex ADR 0117 R-CORE-5).
+import Foundation
+import CoreFoundation
+
+typealias Object = [String: Any]
+let null = NSNull()
+func txt(_ v: Object, _ k: String) -> String { v[k] as! String }
+func flag(_ v: Object, _ k: String) -> Bool { v[k] as! Bool }
+func uint(_ v: Object, _ k: String) -> UInt64 { (v[k] as? NSNumber)?.uint64Value ?? 0 }
+func list(_ v: Object, _ k: String) -> [String] { v[k] as! [String] }
+func opt(_ v: Any?) -> Any { v ?? null }
+func data(_ v: Any) -> Data { try! JSONSerialization.data(withJSONObject:v, options:.fragmentsAllowed) }
+func json(_ v: Data) -> Any { try! JSONSerialization.jsonObject(with:v, options:.fragmentsAllowed) }
+func equal(_ a: Any, _ b: Any) -> Bool {
+    if a is NSNull { return b is NSNull }
+    if let a=a as? Object,let b=b as? Object { return Set(a.keys)==Set(b.keys) && a.allSatisfy { equal($0.value,b[$0.key]!) } }
+    if let a=a as? [Any],let b=b as? [Any] { return a.count==b.count && zip(a,b).allSatisfy { equal($0.0,$0.1) } }
+    if let a=a as? NSNumber,let b=b as? NSNumber { return a==b || (CFGetTypeID(a) != CFBooleanGetTypeID() && CFGetTypeID(b) != CFBooleanGetTypeID() && abs(a.doubleValue-b.doubleValue)<1e-12) }
+    return (a as? String).map { $0 == b as? String } ?? false
+}
+func check(_ actual: Any, _ expected: Any) { precondition(equal(actual,expected),"Actual: \(actual)\nExpected: \(expected)") }
+func job(_ v: Object) -> DownloadJob { DownloadJob(feedGuid:txt(v,"feedGuid"),trackGuid:txt(v,"trackGuid"),audioUrl:txt(v,"audioURL")) }
+func jobJSON(_ v: DownloadJob) -> Object { ["feedGuid":v.feedGuid,"trackGuid":v.trackGuid,"audioURL":v.audioUrl] }
+func jobState(_ v: Any?) -> DownloadJobState? { switch v as? String { case "queued": .queued;case "running": .running;case "failed": .failed;default:nil } }
+func jobStateJSON(_ v: DownloadJobState?) -> Any { switch v { case .queued:"queued";case .running:"running";case .failed:"failed";case nil:null } }
+func fraction(_ v: Any?) -> Double? { switch v as? String { case "nan": .nan;case "infinity": .infinity;case "-infinity": -.infinity;default:(v as? NSNumber)?.doubleValue } }
+func state(_ v: Object) -> LibraryItemState {
+    switch txt(v,"type") {
+    case "not_in_library": .notInLibrary;case "in_library": .inLibrary;case "queued": .queued;case "downloaded": .downloaded;case "failed": .failed
+    case "downloading": .downloading(fraction:fraction(v["fraction"])!)
+    case "partly": .partly(downloaded:UInt32(uint(v,"downloaded")),of:UInt32(uint(v,"of")))
+    default: fatalError("Unknown state")
+    }
+}
+func stateJSON(_ v: LibraryItemState) -> Object {
+    switch v { case .notInLibrary:["type":"not_in_library"];case .inLibrary:["type":"in_library"];case .queued:["type":"queued"];case .downloaded:["type":"downloaded"];case .failed:["type":"failed"];case .downloading(let f):["type":"downloading","fraction":f];case .partly(let d,let n):["type":"partly","downloaded":d,"of":n] }
+}
+func event(_ e: Object) -> DownloadEvent {
+    let now=uint(e,"now_ms")
+    switch txt(e,"type") {
+    case "launch": return .launch(queue:(e["queue"] is NSNull) ? nil:data(e["queue"]!),pendingDeletions:(e["pending_deletions"] is NSNull) ? nil:data(e["pending_deletions"]!),downloaded:list(e,"downloaded"))
+    case "recovered":return .recovered(tasks:(e["tasks"] as! [Object]).map { ExistingTask(trackGuid:$0["track_guid"] as? String,taskId:txt($0,"task_id"),live:flag($0,"live")) },nowMs:now)
+    case "task_started":return .taskStarted(trackGuid:txt(e,"track_guid"),taskId:txt(e,"task_id"))
+    case "progress":return .progress(trackGuid:txt(e,"track_guid"),taskId:txt(e,"task_id"),fraction:fraction(e["fraction"]))
+    case "completed":let o=e["outcome"] as! Object;let outcome:DownloadOutcome=txt(o,"type")=="stored" ? .stored:.failed(status:(o["status"] as? NSNumber).map { $0.uint16Value },retryAfter:o["retry_after"] as? String);return .completed(trackGuid:txt(e,"track_guid"),taskId:txt(e,"task_id"),outcome:outcome,nowMs:now)
+    case "enqueue":return .enqueue(jobs:(e["jobs"] as! [Object]).map(job),nowMs:now)
+    case "stop":return .stop(trackGuids:list(e,"track_guids"),nowMs:now)
+    case "mark_for_deletion":return .markForDeletion(trackGuids:list(e,"track_guids"))
+    case "keep":return .keep(trackGuids:list(e,"track_guids"))
+    case "commit":return .commit(trackGuids:list(e,"track_guids"),nowMs:now)
+    case "cancel_and_delete":return .cancelAndDelete(trackGuids:list(e,"track_guids"),nowMs:now)
+    case "wake":return .wake(nowMs:now)
+    default:fatalError("Unknown event")
+    }
+}
+func effectJSON(_ e: DownloadEffect) -> Object {
+    switch e {
+    case .startDownload(let job):["type":"start_download","job":jobJSON(job)]
+    case .resumeTask(let id):["type":"resume_task","task_id":id]
+    case .cancelTask(let id):["type":"cancel_task","task_id":id]
+    case .deleteFiles(let guids):["type":"delete_files","track_guids":guids]
+    case .saveQueue(let bytes):["type":"save_queue","json":json(bytes)]
+    case .savePendingDeletions(let bytes):["type":"save_pending_deletions","json":json(bytes)]
+    case .wakeAt(let at):["type":"wake_at","at_ms":at]
+    }
+}
+func libraryTrack(_ v: Object) -> LibraryTrack {
+    LibraryTrack(feedGuid:txt(v,"feedGuid"),trackGuid:txt(v,"trackGuid"),title:txt(v,"title"),artist:txt(v,"artist"),artistInputs:nil,releaseTitle:txt(v,"releaseTitle"),typeWord:txt(v,"typeWord"),releaseKind:nil,trackCount:nil,source:nil,medium:nil,podcastGuid:nil,valueBlocks:nil,releaseDate:nil,artworkUrl:nil,durationSeconds:nil,audioUrl:txt(v,"audioURL"),match:nil,itemGuid:nil,channelValueBlocks:nil)
+}
+let root=URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true)
+for subject in ["queue","stored","file-name","item-state","model","playback"] {
+    let cases=json(try! Data(contentsOf:root.appendingPathComponent(subject+"-cases.json"))) as! [Object]
+    for c in cases {
+        print(subject+": "+txt(c,"name"))
+        precondition(c["owner"] is String && c["source"] is String)
+        switch subject {
+        case "queue":
+            var queue=DownloadQueue()
+            for s in c["steps"] as! [Object] {
+                let now=uint(s,"now_ms")
+                switch txt(s,"op") {
+                case "enqueue":queue.enqueue(jobs:(s["jobs"] as! [Object]).map(job))
+                case "start":check(queue.start(nowMs:now).map(jobJSON),s["started"]!)
+                case "finished":queue.finished(trackGuid:txt(s,"track_guid"))
+                case "failed":queue.failed(trackGuid:txt(s,"track_guid"),rateLimitSecs:(s["rate_limit_secs"] as? NSNumber)?.uint64Value,nowMs:now)
+                case "cancel":queue.cancel(trackGuids:list(s,"track_guids"))
+                case "requeue":queue.requeueRunning(except:list(s,"except_"))
+                case "roundtrip":let written=queue.write();queue=DownloadQueue.read(bytes:written);check(json(queue.write()),json(written))
+                default:fatalError("Unknown operation")
+                }
+                for (guid,expected) in s["states"] as? Object ?? [:] { check(jobStateJSON(queue.state(trackGuid:guid)),expected) }
+                check(opt(queue.nextStart(nowMs:now)),s["next_start"]!)
+            }
+        case "stored":
+            let input=(c["file"] as? String).map { try! Data(contentsOf:root.appendingPathComponent($0)) } ?? txt(c,"bytes").data(using:.utf8)!
+            if txt(c,"op").hasPrefix("queue") { check(json(DownloadQueue.read(bytes:input).write()),c["expected"] ?? json(input)) }
+            else {
+                let got=readPendingDeletions(bytes:input)
+                let expected=c["expected"] as? [String] ?? (json(input) as! [String])
+                check(got.sorted(),Array(Set(expected)).sorted());check(json(writePendingDeletions(trackGuids:got)),got.sorted())
+            }
+        case "file-name":
+            if txt(c,"op")=="name" { check(downloadFileStem(trackGuid:txt(c,"track_guid")),c["stem"]!);check(downloadFileName(trackGuid:txt(c,"track_guid"),audioUrl:txt(c,"audio_url")),c["file_name"]!) }
+            check(opt(downloadTrackGuid(fileName:txt(c,"file_name"))),c["expected"]!)
+        case "item-state":
+            switch txt(c,"op") {
+            case "track":check(stateJSON(trackItemState(inLibrary:flag(c,"in_library"),hasFile:flag(c,"has_file"),job:jobState(c["job"]),fraction:fraction(c["fraction"]))),c["expected"]!)
+            case "release":check(stateJSON(releaseItemState(inLibrary:flag(c,"in_library"),tracks:(c["tracks"] as! [Object]).map(state))),c["expected"]!)
+            case "words":
+                let s=state(c["state"] as! Object);check(libraryItemWord(state:s),c["word"]!);check(libraryItemPageWord(state:s),c["page_word"]!)
+                let tap:String=switch libraryItemTap(state:s) {case .addToLibrary:"add_to_library";case .more:"more";case .stopDownload:"stop_download";case .retryDownload:"retry_download"}
+                let color:String=switch libraryItemColorRole(state:s) {case .secondary:"secondary";case .accent:"accent";case .warning:"warning"}
+                check(tap,c["tap"]!);check(color,c["color_role"]!)
+            default:fatalError("Unknown operation")
+            }
+        case "model":
+            let model=DownloadModel()
+            for s in c["steps"] as! [Object] {
+                check(model.update(event:event(s["event"] as! Object)).map(effectJSON),s["effects"]!)
+                for q in s["queries"] as? [Object] ?? [] {
+                    let g=txt(q,"track_guid"),member=flag(q,"in_library")
+                    check(stateJSON(model.trackState(trackGuid:g,inLibrary:member)),q["state"]!)
+                    check(stateJSON(model.releaseState(inLibrary:member,tracks:[DownloadTrack(trackGuid:g,inLibrary:member)])),q["state"]!)
+                    check(model.canDownload(trackGuid:g),q["can_download"]!);check(model.hasDownload(trackGuid:g),q["has_download"]!);check(model.playsFromFile(trackGuid:g),q["plays_from_file"]!)
+                }
+                for q in s["may_store"] as? [Object] ?? [] { check(model.mayStore(trackGuid:txt(q,"track_guid"),taskId:txt(q,"task_id")),q["expected"]!) }
+            }
+        case "playback":
+            switch txt(c,"op") {
+            case "job":check(jobJSON(try! downloadJob(track:libraryTrack(c["track"] as! Object))),c["expected"]!)
+            case "setting":check(downloadWhatYouAddKey(),c["key"]!);check(downloadWhatYouAddDefault(),c["default"]!)
+            case "source":
+                let v=c["item"] as! Object
+                let item=QueueItem(id:txt(v,"id"),feedGuid:txt(v,"feedGuid"),trackGuid:txt(v,"trackGuid"),title:txt(v,"title"),artist:nil,imageUrl:nil,audioUrl:txt(v,"audioURL"),durationSeconds:nil)
+                let result:Object=switch playbackSource(item:item,downloaded:list(c,"downloaded")) {case .file(let g):["type":"file","track_guid":g];case .stream(let u):["type":"stream","audio_url":u]}
+                check(result,c["expected"]!)
+            default:fatalError("Unknown operation")
+            }
+        default:fatalError("Unknown subject")
+        }
+    }
+    print("\(subject): \(cases.count) cases")
+}

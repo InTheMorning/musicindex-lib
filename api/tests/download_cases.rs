@@ -1,0 +1,228 @@
+//! Shared download cases (musicindex ADR 0117 R-CORE-5).
+use musicindex_api::download::*;
+use serde::de::DeserializeOwned;
+use serde_json::{Value, json};
+use std::{collections::BTreeSet, path::Path};
+fn read<T: DeserializeOwned>(v: &Value) -> T {
+    serde_json::from_value(v.clone()).unwrap()
+}
+fn text<'a>(v: &'a Value, k: &str) -> &'a str {
+    v[k].as_str().unwrap()
+}
+fn fraction(v: &Value) -> Option<f64> {
+    match v.as_str() {
+        Some("nan") => Some(f64::NAN),
+        Some("infinity") => Some(f64::INFINITY),
+        Some("-infinity") => Some(f64::NEG_INFINITY),
+        _ => v.as_f64(),
+    }
+}
+fn bytes(v: &Value) -> Vec<u8> {
+    serde_json::to_vec(v).unwrap()
+}
+fn effects_json(effects: Vec<DownloadEffect>) -> Value {
+    let mut value = serde_json::to_value(effects).unwrap();
+    for e in value.as_array_mut().unwrap() {
+        if e.get("json").is_some() {
+            e["json"] = serde_json::from_slice(&read::<Vec<u8>>(&e["json"])).unwrap();
+        }
+    }
+    value
+}
+#[test]
+#[expect(
+    clippy::too_many_lines,
+    reason = "The runner dispatches the six shared case files"
+)]
+fn shared_download_cases() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("cases/download");
+    for subject in [
+        "queue",
+        "stored",
+        "file-name",
+        "item-state",
+        "model",
+        "playback",
+    ] {
+        let cases: Vec<Value> = serde_json::from_slice(
+            &std::fs::read(root.join(format!("{subject}-cases.json"))).unwrap(),
+        )
+        .unwrap();
+        for c in &cases {
+            eprintln!("{subject}: {}", c["name"]);
+            assert!(c["owner"].is_string() && c["source"].is_string());
+            match subject {
+                "queue" => {
+                    let mut queue = DownloadQueue::new();
+                    for step in c["steps"].as_array().unwrap() {
+                        let now = step["now_ms"].as_u64().unwrap_or(0);
+                        match text(step, "op") {
+                            "enqueue" => queue.enqueue(read(&step["jobs"])),
+                            "start" => assert_eq!(json!(queue.start(now)), step["started"]),
+                            "finished" => queue.finished(text(step, "track_guid")),
+                            "failed" => queue.failed(
+                                text(step, "track_guid"),
+                                read(&step["rate_limit_secs"]),
+                                now,
+                            ),
+                            "cancel" => queue.cancel(&read(&step["track_guids"])),
+                            "requeue" => queue.requeue_running(&read(&step["except_"])),
+                            "roundtrip" => {
+                                let written = queue.write();
+                                queue = DownloadQueue::read(&written);
+                                assert_eq!(
+                                    serde_json::from_slice::<Value>(&queue.write()).unwrap(),
+                                    serde_json::from_slice::<Value>(&written).unwrap()
+                                );
+                            }
+                            op => panic!("Unknown operation {op}"),
+                        }
+                        if let Some(states) = step["states"].as_object() {
+                            for (guid, state) in states {
+                                assert_eq!(json!(queue.state(guid)), *state);
+                            }
+                        }
+                        assert_eq!(json!(queue.next_start(now)), step["next_start"]);
+                    }
+                }
+                "stored" => {
+                    let input = if let Some(file) = c["file"].as_str() {
+                        std::fs::read(root.join(file)).unwrap()
+                    } else {
+                        text(c, "bytes").as_bytes().to_vec()
+                    };
+                    if text(c, "op").starts_with("queue") {
+                        let result: Value =
+                            serde_json::from_slice(&DownloadQueue::read(&input).write()).unwrap();
+                        let expected = if c.get("file").is_some() {
+                            serde_json::from_slice(&input).unwrap()
+                        } else {
+                            c["expected"].clone()
+                        };
+                        assert_eq!(result, expected);
+                    } else {
+                        let result = read_pending_deletions(&input);
+                        let expected: BTreeSet<String> = if c.get("file").is_some() {
+                            serde_json::from_slice(&input).unwrap()
+                        } else {
+                            read(&c["expected"])
+                        };
+                        assert_eq!(result, expected);
+                        assert_eq!(
+                            serde_json::from_slice::<Vec<String>>(&write_pending_deletions(
+                                &result
+                            ))
+                            .unwrap(),
+                            result.into_iter().collect::<Vec<_>>()
+                        );
+                    }
+                }
+                "file-name" => {
+                    if text(c, "op") == "name" {
+                        assert_eq!(download_file_stem(text(c, "track_guid")), text(c, "stem"));
+                        assert_eq!(
+                            download_file_name(text(c, "track_guid"), text(c, "audio_url")),
+                            text(c, "file_name")
+                        );
+                    }
+                    assert_eq!(
+                        json!(download_track_guid(text(c, "file_name"))),
+                        c["expected"]
+                    );
+                }
+                "item-state" => match text(c, "op") {
+                    "track" => assert_eq!(
+                        json!(track_item_state(
+                            c["in_library"].as_bool().unwrap(),
+                            c["has_file"].as_bool().unwrap(),
+                            read(&c["job"]),
+                            fraction(&c["fraction"])
+                        )),
+                        c["expected"]
+                    ),
+                    "release" => assert_eq!(
+                        json!(release_item_state(
+                            c["in_library"].as_bool().unwrap(),
+                            &read::<Vec<LibraryItemState>>(&c["tracks"])
+                        )),
+                        c["expected"]
+                    ),
+                    "words" => {
+                        let s: LibraryItemState = read(&c["state"]);
+                        assert_eq!(s.word(), text(c, "word"));
+                        assert_eq!(s.page_word(), text(c, "page_word"));
+                        assert_eq!(json!(s.tap()), c["tap"]);
+                        assert_eq!(json!(s.color_role()), c["color_role"]);
+                    }
+                    op => panic!("Unknown operation {op}"),
+                },
+                "model" => {
+                    let mut model = DownloadModel::new();
+                    for step in c["steps"].as_array().unwrap() {
+                        let mut event = step["event"].clone();
+                        if event["type"] == "launch" {
+                            for k in ["queue", "pending_deletions"] {
+                                if !event[k].is_null() {
+                                    event[k] = json!(bytes(&event[k]));
+                                }
+                            }
+                        }
+                        assert_eq!(
+                            effects_json(model.update(read(&event))),
+                            step["effects"],
+                            "{}",
+                            step["event"]
+                        );
+                        if let Some(queries) = step["queries"].as_array() {
+                            for query in queries {
+                                let g = text(query, "track_guid");
+                                let member = query["in_library"].as_bool().unwrap();
+                                assert_eq!(json!(model.track_state(g, member)), query["state"]);
+                                assert_eq!(
+                                    json!(model.release_state(member, &[(g.into(), member)])),
+                                    query["state"]
+                                );
+                                assert_eq!(json!(model.can_download(g)), query["can_download"]);
+                                assert_eq!(json!(model.has_download(g)), query["has_download"]);
+                                assert_eq!(
+                                    json!(model.plays_from_file(g)),
+                                    query["plays_from_file"]
+                                );
+                            }
+                        }
+                        if let Some(queries) = step["may_store"].as_array() {
+                            for query in queries {
+                                assert_eq!(
+                                    json!(model.may_store(
+                                        text(query, "track_guid"),
+                                        text(query, "task_id")
+                                    )),
+                                    query["expected"]
+                                );
+                            }
+                        }
+                    }
+                }
+                "playback" => match text(c, "op") {
+                    "job" => {
+                        let track: musicindex_api::library::LibraryTrack = read(&c["track"]);
+                        let job = DownloadJob::from(&track);
+                        assert_eq!(job.id(), track.track_guid);
+                        assert_eq!(json!(job), c["expected"]);
+                    }
+                    "source" => assert_eq!(
+                        json!(playback_source(&read(&c["item"]), &read(&c["downloaded"]))),
+                        c["expected"]
+                    ),
+                    "setting" => {
+                        assert_eq!(DOWNLOAD_WHAT_YOU_ADD_KEY, text(c, "key"));
+                        assert_eq!(json!(DOWNLOAD_WHAT_YOU_ADD_DEFAULT), c["default"]);
+                    }
+                    op => panic!("Unknown operation {op}"),
+                },
+                _ => unreachable!(),
+            }
+        }
+        println!("{subject}: {} cases", cases.len());
+    }
+}

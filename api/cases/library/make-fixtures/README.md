@@ -25,3 +25,23 @@ The older fixture has no `releaseKind` or `trackCount`.
 Its fields use the stored form from before Rainbrook commit `39a84cd`.
 Each Library fixture contains fractional date values.
 The current fixture also contains a private source and value blocks.
+
+
+## Download Fixtures
+
+The download source is Rainbrook commit `530cfdb`.
+Use this command to write only the two download fixtures:
+
+```sh
+bash api/cases/library/make-fixtures/run.sh --downloads-only
+```
+
+The script reads the pinned `DownloadQueue.swift` into `target/library-fixtures`.
+It excludes only the initializer that takes a Library track.
+The stored types and encoder stay unchanged.
+The tool uses `DownloadQueue` and `Set<String>` with the Swift encoder.
+
+The queue contains the states `queued`, `running` and `failed`.
+The `failed` entry has three tries.
+Each audio URL contains an example query parameter.
+This mode does not write the Library fixtures or change the Xcode repository.
