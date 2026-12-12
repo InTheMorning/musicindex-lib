@@ -552,7 +552,7 @@ private fun runPageActions(path: String) {
 }
 private fun feedEvent(value: JSONObject): FeedPageEvent = when (value.text("type")) {
     "node_options" -> FeedPageEvent.NodeOptions(nodeOptions(200u, body(value)))
-    "open" -> FeedPageEvent.Open(FeedPageKind.valueOf(value.text("kind").uppercase()), value.text("feed_guid"),
+    "open" -> FeedPageEvent.Open(feedKind(value.text("kind")), value.text("feed_guid"),
         if (value.isNull("track_guid")) null else value.text("track_guid"))
     "response" -> FeedPageEvent.Response(value.getLong("request").toULong(), value.getInt("status").toUShort(),
         if (value.isNull("retry_after")) null else value.text("retry_after"), body(value), value.getLong("now_ms").toULong())
@@ -563,13 +563,28 @@ private fun feedEvent(value: JSONObject): FeedPageEvent = when (value.text("type
     "closed" -> FeedPageEvent.Closed
     else -> error("unknown feed event")
 }
+private fun feedKind(name: String): FeedPageKind = when (name) {
+    "artist" -> FeedPageKind.ARTIST_PUBLISHER
+    else -> FeedPageKind.valueOf(name.uppercase())
+}
+private fun feedKindText(kind: FeedPageKind): String = when (kind) {
+    FeedPageKind.ARTIST_PUBLISHER -> "artist"
+    else -> kind.name.lowercase()
+}
+private fun workJSON(w: PageWork): JSONObject = obj(
+    "feed_guid" to w.feedGuid, "title" to w.title, "title_is_fallback" to w.titleIsFallback, "image_url" to w.imageUrl,
+    "newest_item_at" to w.newestItemAt, "state" to w.state.name.lowercase(), "target" to feedTarget(w.target),
+)
 private fun feedTarget(value: SearchListRowTarget): JSONObject = when (value) {
+    is SearchListRowTarget.Release -> obj("kind" to "release", "feed_guid" to value.feedGuid, "title" to value.title)
+    is SearchListRowTarget.Playlist -> obj("kind" to "playlist", "feed_guid" to value.feedGuid, "title" to value.title)
     is SearchListRowTarget.ArtistPublisher -> obj("kind" to "artist_publisher", "feed_guid" to value.feedGuid, "name" to value.name)
     is SearchListRowTarget.Curator -> obj("kind" to "curator", "feed_guid" to value.feedGuid, "name" to value.name)
     else -> error("unexpected feed target")
 }
 private fun feedView(view: FeedPageView): JSONObject = obj(
-    "kind" to view.kind?.name?.lowercase(), "state" to state(view.state), "can_play" to view.canPlay,
+    "kind" to view.kind?.let { feedKindText(it) }, "state" to state(view.state), "can_play" to view.canPlay,
+    "works" to view.works?.let { w -> obj("listed" to JSONArray(w.listed.map { workJSON(it) }), "claims" to JSONArray(w.claims.map { workJSON(it) })) },
     "can_add_release" to view.canAddRelease,
     "footer" to view.footer?.let { obj("date" to it.date, "total" to it.total) },
     "release" to view.release?.let { releaseJSON(it) },

@@ -593,7 +593,7 @@ func runPageActions(_ path: String) throws {
 func feedEvent(_ value: Object) -> FeedPageEvent {
     switch text(value, "type") {
     case "node_options": return .nodeOptions(options: nodeOptions(status: 200, body: body(value)))
-    case "open": return .open(kind: text(value, "kind") == "release" ? .release : .publicPlaylist, feedGuid: text(value, "feed_guid"), trackGuid: value["track_guid"] as? String)
+    case "open": return .open(kind: feedKind(text(value, "kind")), feedGuid: text(value, "feed_guid"), trackGuid: value["track_guid"] as? String)
     case "response": return .response(request: number(value, "request"), status: UInt16(number(value, "status")),
         retryAfter: value["retry_after"] as? String, body: body(value), nowMs: number(value, "now_ms"))
     case "network_failed": return .networkFailed(request: number(value, "request"))
@@ -604,8 +604,39 @@ func feedEvent(_ value: Object) -> FeedPageEvent {
     default: fatalError("unknown feed event")
     }
 }
+func feedKind(_ name: String) -> FeedPageKind {
+    switch name {
+    case "release": return .release
+    case "public_playlist": return .publicPlaylist
+    case "artist": return .artistPublisher
+    case "curator": return .curator
+    default: fatalError("unknown feed page kind")
+    }
+}
+func feedKindText(_ kind: FeedPageKind) -> String {
+    switch kind {
+    case .release: return "release"
+    case .publicPlaylist: return "public_playlist"
+    case .artistPublisher: return "artist"
+    case .curator: return "curator"
+    }
+}
+func linkStateText(_ state: LinkState) -> String {
+    switch state {
+    case .confirmed: return "confirmed"
+    case .roleFromRelease: return "role_from_release"
+    case .claim: return "claim"
+    case .name: return "name"
+    }
+}
+func workJSON(_ w: PageWork) -> Object {
+    ["feed_guid":w.feedGuid, "title":w.title, "title_is_fallback":w.titleIsFallback, "image_url":nullable(w.imageUrl),
+     "newest_item_at":nullable(w.newestItemAt), "state":linkStateText(w.state), "target":feedTarget(w.target)]
+}
 func feedTarget(_ value: SearchListRowTarget) -> Object {
     switch value {
+    case .release(let feedGuid, let title): return ["kind":"release", "feed_guid":feedGuid, "title":title]
+    case .playlist(let feedGuid, let title): return ["kind":"playlist", "feed_guid":feedGuid, "title":title]
     case .artistPublisher(let feedGuid, let name): return ["kind":"artist_publisher", "feed_guid":feedGuid, "name":name]
     case .curator(let feedGuid, let name): return ["kind":"curator", "feed_guid":feedGuid, "name":name]
     default: fatalError("unexpected feed target")
@@ -626,7 +657,8 @@ func feedView(_ view: FeedPageView) -> Object {
             "duration_secs":nullable(i.durationSecs), "image_url":nullable(i.imageUrl), "audio_url":i.audioUrl,
         ] } ?? null,
     ] }
-    return ["kind":nullable(view.kind.map { $0 == .release ? "release" : "public_playlist" }),
+    return ["kind":nullable(view.kind.map(feedKindText)),
+        "works":view.works.map { ["listed":$0.listed.map(workJSON), "claims":$0.claims.map(workJSON)] as Object } ?? null,
         "state":state(view.state), "header":header, "release":view.release.map(releaseJSON) ?? null, "rows":rows, "can_play":view.canPlay,
         "can_add_release":view.canAddRelease, "footer":view.footer.map { ["date":nullable($0.date), "total":$0.total] as Object } ?? null]
 }

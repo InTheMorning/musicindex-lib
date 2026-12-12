@@ -1800,12 +1800,18 @@ pub enum FeedPageKind {
     Release,
     /// A public playlist.
     PublicPlaylist,
+    /// A publisher feed of an artist.
+    ArtistPublisher,
+    /// A publisher feed of a curator.
+    Curator,
 }
 impl From<api::FeedPageKind> for FeedPageKind {
     fn from(value: api::FeedPageKind) -> Self {
         match value {
             api::FeedPageKind::Release => Self::Release,
             api::FeedPageKind::PublicPlaylist => Self::PublicPlaylist,
+            api::FeedPageKind::ArtistPublisher => Self::ArtistPublisher,
+            api::FeedPageKind::Curator => Self::Curator,
         }
     }
 }
@@ -1814,6 +1820,8 @@ impl From<FeedPageKind> for api::FeedPageKind {
         match value {
             FeedPageKind::Release => Self::Release,
             FeedPageKind::PublicPlaylist => Self::PublicPlaylist,
+            FeedPageKind::ArtistPublisher => Self::ArtistPublisher,
+            FeedPageKind::Curator => Self::Curator,
         }
     }
 }
@@ -2280,6 +2288,53 @@ impl From<api::FeedPageHeader> for FeedPageHeader {
         }
     }
 }
+/// The binding type for `musicindex_api::PageWork`
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct PageWork {
+    /// The GUID of the release or the playlist feed.
+    pub feed_guid: String,
+    /// The title, or the GUID when the link has no title.
+    pub title: String,
+    /// `true` when the title is the GUID.
+    pub title_is_fallback: bool,
+    /// The image URL of the work.
+    pub image_url: Option<String>,
+    /// The time of the newest item, in seconds.
+    pub newest_item_at: Option<i64>,
+    /// The link state (musicindex ADR 0143).
+    pub state: crate::publisher::LinkState,
+    /// The page that a tap opens.
+    pub target: SearchListRowTarget,
+}
+impl From<api::PageWork> for PageWork {
+    fn from(value: api::PageWork) -> Self {
+        Self {
+            feed_guid: value.feed_guid,
+            title: value.title,
+            title_is_fallback: value.title_is_fallback,
+            image_url: value.image_url,
+            newest_item_at: value.newest_item_at,
+            state: value.state.into(),
+            target: value.target.into(),
+        }
+    }
+}
+/// The binding type for `musicindex_api::PageWorks`
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct PageWorks {
+    /// The listed works, in feed sequence.
+    pub listed: Vec<PageWork>,
+    /// The claims, in feed sequence.
+    pub claims: Vec<PageWork>,
+}
+impl From<api::PageWorks> for PageWorks {
+    fn from(value: api::PageWorks) -> Self {
+        Self {
+            listed: value.listed.into_iter().map(Into::into).collect(),
+            claims: value.claims.into_iter().map(Into::into).collect(),
+        }
+    }
+}
 /// The binding type for `musicindex_api::FeedPageView`
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct FeedPageView {
@@ -2300,6 +2355,9 @@ pub struct FeedPageView {
     /// `true` when the page has a complete release that the Library can add.
     #[uniffi(default = false)]
     pub can_add_release: bool,
+    /// The works of a publisher page (musicindex ADR 0143 R-LINKSTATE-1).
+    #[uniffi(default = None)]
+    pub works: Option<PageWorks>,
 }
 impl From<api::FeedPageView> for FeedPageView {
     fn from(value: api::FeedPageView) -> Self {
@@ -2312,6 +2370,7 @@ impl From<api::FeedPageView> for FeedPageView {
             rows: value.rows.into_iter().map(Into::into).collect(),
             can_play: value.can_play,
             can_add_release: value.can_add_release,
+            works: value.works.map(Into::into),
         }
     }
 }

@@ -3,9 +3,10 @@ mod common;
 use common::{body, document, effect, state};
 use musicindex_api::{
     FeedPage, FeedPageEvent, FeedPageItem, FeedPageKind, FeedPageRelease, FeedPageView,
-    PageActions, PageKind, PageMenuItem, PagePlay, PageRightIcon, RowTarget, library_track,
-    page_actions,
+    PageActions, PageKind, PageMenuItem, PagePlay, PageRightIcon, PageWork, RowTarget,
+    library_track, page_actions,
 };
+use musicindex_publisher::link_state::LinkState;
 use serde_json::{Value, json};
 fn kind(text: &str) -> PageKind {
     match text {
@@ -62,7 +63,9 @@ fn event(value: &Value) -> FeedPageEvent {
             kind: match kind(value["kind"].as_str().expect("kind")) {
                 PageKind::Release => FeedPageKind::Release,
                 PageKind::PublicPlaylist => FeedPageKind::PublicPlaylist,
-                _ => panic!("unsupported feed page kind"),
+                PageKind::Artist => FeedPageKind::ArtistPublisher,
+                PageKind::Curator => FeedPageKind::Curator,
+                PageKind::PersonalPlaylist => panic!("unsupported feed page kind"),
             },
             feed_guid: value["feed_guid"].as_str().expect("feed_guid").into(),
             track_guid: value["track_guid"].as_str().map(str::to_owned),
@@ -96,8 +99,23 @@ fn target(value: &RowTarget) -> Value {
         RowTarget::Curator { feed_guid, name } => {
             json!({"kind":"curator","feed_guid":feed_guid,"name":name})
         }
-        _ => panic!("unexpected target"),
+        RowTarget::Release { feed_guid, title } => {
+            json!({"kind":"release","feed_guid":feed_guid,"title":title})
+        }
+        RowTarget::Playlist { feed_guid, title } => {
+            json!({"kind":"playlist","feed_guid":feed_guid,"title":title})
+        }
+        RowTarget::ArtistName { .. } => panic!("unexpected target"),
     }
+}
+fn work(value: &PageWork) -> Value {
+    json!({"feed_guid":value.feed_guid,"title":value.title,"title_is_fallback":value.title_is_fallback,
+        "image_url":value.image_url,"newest_item_at":value.newest_item_at,"state":match value.state {
+            LinkState::Confirmed => "confirmed",
+            LinkState::RoleFromRelease => "role_from_release",
+            LinkState::Claim => "claim",
+            LinkState::Name => "name",
+        },"target":target(&value.target)})
 }
 fn view(value: &FeedPageView) -> Value {
     let header = value.header.as_ref().map(|header| json!({
@@ -131,7 +149,8 @@ fn view(value: &FeedPageView) -> Value {
         "item":row.item.as_ref().map(|item| json!({"feed_guid":item.feed_guid,"track_guid":item.track_guid,
             "title":item.title,"artist":item.artist,"image_url":item.image_url,"audio_url":item.audio_url,"duration_secs":item.duration_secs}))
     })).collect();
-    json!({"footer":value.footer.as_ref().map(|footer| json!({"date":footer.date,"total":footer.total})),"kind":value.kind.map(|kind| kind_text(kind.into())),"state":state(&value.state),"header":header,"release":release,"rows":rows,"can_play":value.can_play,"can_add_release":value.can_add_release})
+    json!({"footer":value.footer.as_ref().map(|footer| json!({"date":footer.date,"total":footer.total})),"kind":value.kind.map(|kind| kind_text(kind.into())),"state":state(&value.state),"header":header,"release":release,"rows":rows,"can_play":value.can_play,"can_add_release":value.can_add_release,
+        "works":value.works.as_ref().map(|works| json!({"listed":works.listed.iter().map(work).collect::<Vec<_>>(),"claims":works.claims.iter().map(work).collect::<Vec<_>>()}))})
 }
 #[test]
 fn feed_page_cases() {

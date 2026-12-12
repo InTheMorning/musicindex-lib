@@ -514,6 +514,13 @@ ADR 0040 item 32). The case files are `api/cases/feed-page-cases.json`,
 ([api task 006](docs/tasks/api-task-006.md) and [api task 007](docs/tasks/api-task-007.md)). The
 binding exports them as `FeedPage`, `feed_page_library_track` and `page_actions`.
 
+`FeedPage` also opens the publisher feed of an artist (`FeedPageKind::ArtistPublisher`) or of a curator
+(`FeedPageKind::Curator`). `FeedPageView.works` gives the unique releases or playlists of the feed in feed sequence,
+with the link state of each work. `entity_page_works` divides them into the listed works and the claims, and a
+conflict is in no list (musicindex ADR 0143 R-LINKSTATE-1 item 2). The header has the ADR 0142 values of the artist
+page and of the curator page. The cases are in `api/cases/feed-page-cases.json`
+([api task 032](docs/tasks/api-task-032.md)).
+
 `LibraryModel` in `api/src/library/` holds the Library contents and the follow list of the client
 apps (musicindex ADR 0125, Rainbrook ADR 0044). It reads and writes the iPhone files `library.json`
 and `follows.json` as bytes, also a file from before 2026-12-07. The app reads and writes the files.

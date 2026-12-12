@@ -1,8 +1,11 @@
-//! Release and public playlist pages (musicindex ADR 0125 R-VIEW-4)
+//! Release, public playlist, artist publisher and curator pages (musicindex ADR
+//! 0125 R-VIEW-4)
 //!
 //! The model reads all feed pages before it resolves the different tracks.
 //! With `track_batch`, each group has a maximum of 100 tracks.
-//! Rows appear after the first feed answer. The app sends requests
+//! Rows appear after the first feed answer. An artist publisher page and a
+//! curator page have no track rows. They give their releases or playlists as
+//! works, with the link state of each work (musicindex ADR 0143). The app sends requests
 //! and supplies the clock (musicindex ADR 0121 R-IO-1).
 //!
 //! # Examples
@@ -17,18 +20,20 @@
 //! ```
 
 use crate::generated::{
-    FeedDetailPage, FeedResponse, TrackBatchPage, TrackBatchPair, TrackBatchRequest,
-    TrackDetailPage, TrackResponse,
+    FeedDetailPage, FeedResponse, PublisherResponse, TrackBatchPage, TrackBatchPair,
+    TrackBatchRequest, TrackDetailPage, TrackResponse,
 };
 use crate::library::can_add_release;
 use crate::page_header::{
-    PageActions, PageFooter, PageMetadataLine, page_actions, page_total_text, plain_description,
-    playlist_metadata_line, release_metadata_line,
+    PageActions, PageFooter, PageMetadataLine, artist_metadata_line, page_actions, page_total_text,
+    plain_description, playlist_metadata_line, release_metadata_line,
 };
 use crate::request::{PagedRequest, Requests, Response};
 use crate::url::{feed_path, track_path, url};
 use crate::{ListEffect, ListState, NodeOptions, RowTarget, UNAVAILABLE_TEXT};
+use musicindex_publisher::link_state::{LinkState, entity_page_works};
 use musicindex_publisher::release_artist::ReleasePublisherRow;
+use musicindex_publisher::roles::KnownRole;
 use musicindex_publisher::row_text::{
     PLAYLIST_WORD, TRACK_NOT_INDEXED, release_credit_line, release_type_word, track_credit_line,
 };
@@ -42,6 +47,10 @@ pub enum FeedPageKind {
     Release,
     /// A public playlist.
     PublicPlaylist,
+    /// An artist or label publisher feed. Its works are its releases.
+    ArtistPublisher,
+    /// A curator feed. Its works are its playlists.
+    Curator,
 }
 
 /// The kind of a browser page header
@@ -63,8 +72,41 @@ impl From<FeedPageKind> for PageKind {
         match value {
             FeedPageKind::Release => Self::Release,
             FeedPageKind::PublicPlaylist => Self::PublicPlaylist,
+            FeedPageKind::ArtistPublisher => Self::Artist,
+            FeedPageKind::Curator => Self::Curator,
         }
     }
+}
+
+/// One release or playlist of an artist publisher page or a curator page
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct PageWork {
+    /// The GUID of the release or the playlist.
+    pub feed_guid: String,
+    /// The title that the node holds, else the GUID.
+    pub title: String,
+    /// `true` when the node holds no title, so `title` is the GUID.
+    pub title_is_fallback: bool,
+    /// The image URL of the work.
+    pub image_url: Option<String>,
+    /// The `newest_item_at` of the work in Unix seconds. On a release it is the
+    /// release date.
+    pub newest_item_at: Option<i64>,
+    /// The link state (musicindex ADR 0143 R-LINKSTATE-1).
+    pub state: LinkState,
+    /// The page that a tap opens.
+    pub target: RowTarget,
+}
+
+/// The works of an artist publisher page or a curator page (musicindex ADR 0143
+/// R-LINKSTATE-1 item 2)
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct PageWorks {
+    /// The works of the confirmed links and of the links with the role from the
+    /// release, in feed sequence.
+    pub listed: Vec<PageWork>,
+    /// The works of the claims, in feed sequence, for a separate section.
+    pub claims: Vec<PageWork>,
 }
 
 /// A playable track of the page
@@ -225,6 +267,9 @@ pub struct FeedPageView {
     pub can_play: bool,
     /// `true` when the page has a complete release that the Library can add.
     pub can_add_release: bool,
+    /// The works of an artist publisher page or a curator page after the first
+    /// feed answer. `None` on each other page.
+    pub works: Option<PageWorks>,
 }
 
 /// An input to the feed page model
@@ -278,6 +323,8 @@ struct OpenPage {
     feed: Option<FeedResponse>,
     feed_page: PagedRequest,
     entries: Vec<Entry>,
+    /// The publisher rows of each feed answer page of a publisher kind.
+    links: Vec<PublisherResponse>,
     keys: Vec<TrackKey>,
     tracks: HashMap<TrackKey, Option<TrackResponse>>,
     track_page: PagedRequest,
@@ -295,6 +342,7 @@ impl OpenPage {
             feed: None,
             feed_page: PagedRequest::new(true),
             entries: Vec::new(),
+            links: Vec::new(),
             keys: Vec::new(),
             tracks: HashMap::new(),
             track_page: PagedRequest::new(false),
@@ -370,6 +418,9 @@ impl OpenPage {
                     let include = match self.kind {
                         FeedPageKind::Release => "tracks,remote_items,source_links,publisher",
                         FeedPageKind::PublicPlaylist => "tracks,remote_items,source_links",
+                        FeedPageKind::ArtistPublisher | FeedPageKind::Curator => {
+                            "source_links,publisher"
+                        }
                     };
                     let mut pairs = vec![("include", include.into())];
                     if let Some(cursor) = cursor {
@@ -413,7 +464,84 @@ impl OpenPage {
                     });
                 }
             }
+            FeedPageKind::ArtistPublisher | FeedPageKind::Curator => {
+                self.links.extend(feed.publisher.take().unwrap_or_default());
+            }
         }
+    }
+    /// Gives the works of a publisher kind. The rule of each list is
+    /// `entity_page_works` (musicindex ADR 0143 R-LINKSTATE-1 item 2). A link
+    /// with no state is in no list (musicindex ADR 0132 item 84).
+    fn works(&self) -> Option<PageWorks> {
+        let direction = match self.kind {
+            FeedPageKind::ArtistPublisher => "publisher_to_music",
+            FeedPageKind::Curator => "publisher_to_playlist",
+            FeedPageKind::Release | FeedPageKind::PublicPlaylist => return None,
+        };
+        self.feed.as_ref()?;
+        let links: Vec<_> = self
+            .links
+            .iter()
+            .filter(|link| link.direction == direction && !link.music_feed_guid.is_empty())
+            .collect();
+        let rows: Vec<_> = links
+            .iter()
+            .map(|link| ReleasePublisherRow {
+                feed_guid: link.music_feed_guid.clone(),
+                remote_feed_title: link.remote_feed_title.clone(),
+                remote_release_artist: None,
+                remote_release_artist_source: None,
+                two_way_validated: link.two_way_validated,
+                role_agreement: link.role_agreement.clone(),
+                publisher_rel: link.publisher_rel.clone(),
+                music_rel: link.music_rel.clone(),
+            })
+            .collect();
+        let work = |guid: &String, listed: bool| {
+            let (link, state) = links.iter().zip(&rows).find_map(|(link, row)| {
+                let state = row.link_state()?;
+                (row.feed_guid == *guid && state.on_entity_page() == listed)
+                    .then_some((link, state))
+            })?;
+            let title = link
+                .remote_feed_title
+                .clone()
+                .filter(|title| !title.is_empty());
+            let title_is_fallback = title.is_none();
+            let title = title.unwrap_or_else(|| guid.clone());
+            Some(PageWork {
+                feed_guid: guid.clone(),
+                title: title.clone(),
+                title_is_fallback,
+                image_url: link.remote_feed_image_url.clone(),
+                newest_item_at: link.newest_item_at,
+                state,
+                target: if self.kind == FeedPageKind::Curator {
+                    RowTarget::Playlist {
+                        feed_guid: guid.clone(),
+                        title,
+                    }
+                } else {
+                    RowTarget::Release {
+                        feed_guid: guid.clone(),
+                        title,
+                    }
+                },
+            })
+        };
+        let works = entity_page_works(&rows);
+        Some(PageWorks {
+            listed: works
+                .listed
+                .iter()
+                .filter_map(|guid| work(guid, true))
+                .collect(),
+            claims: works
+                .claims
+                .iter()
+                .filter_map(|guid| work(guid, false))
+                .collect(),
+        })
     }
     fn response(
         &mut self,
@@ -604,6 +732,8 @@ impl OpenPage {
             )
             .map(str::to_owned),
             FeedPageKind::PublicPlaylist => Some(PLAYLIST_WORD.into()),
+            FeedPageKind::ArtistPublisher => Some(KnownRole::Artist.screen_word().into()),
+            FeedPageKind::Curator => Some(KnownRole::Curator.screen_word().into()),
         }
     }
     fn release(&self) -> Option<FeedPageRelease> {
@@ -676,6 +806,9 @@ impl OpenPage {
                             name: text.clone(),
                         }),
                 }),
+            // An artist page has no line here (musicindex ADR 0142 R-PAGEHEADER-2
+            // item 1.3). A curator page has no curator line.
+            FeedPageKind::ArtistPublisher | FeedPageKind::Curator => None,
         };
         let mut links: Vec<_> = feed
             .source_links
@@ -700,8 +833,21 @@ impl OpenPage {
                 FeedPageKind::PublicPlaylist => Some(playlist_metadata_line(
                     feed.last_build_date.or(feed.newest_item_at),
                 )),
+                FeedPageKind::ArtistPublisher => {
+                    Some(artist_metadata_line(self.works().map(|works| {
+                        i64::try_from(works.listed.len()).unwrap_or(i64::MAX)
+                    })))
+                }
+                FeedPageKind::Curator => None,
             },
-            description: plain_description(feed.description.as_deref()),
+            // The artist data has no description (musicindex ADR 0142
+            // R-PAGEHEADER-6 item 4).
+            description: match self.kind {
+                FeedPageKind::Release | FeedPageKind::PublicPlaylist => {
+                    plain_description(feed.description.as_deref())
+                }
+                FeedPageKind::ArtistPublisher | FeedPageKind::Curator => None,
+            },
             subtitle,
             image_url: feed.image_url.clone(),
             actions: page_actions(kind, can_play, !funding_links.is_empty()),
@@ -828,17 +974,25 @@ impl FeedPage {
                 rows: Vec::new(),
                 can_play: false,
                 can_add_release: false,
+                works: None,
             };
         };
         let rows = open.rows();
         let can_play = rows.iter().any(|row| row.item.is_some());
         let state = self.requests.state(open.active());
         let release = open.release();
+        let works = open.works();
         FeedPageView {
             kind: Some(open.kind),
             can_add_release: can_add_release(&state, release.as_ref(), &rows),
             state,
-            header: open.header(can_play),
+            header: open.header(if open.kind == FeedPageKind::ArtistPublisher {
+                // An artist page plays its releases (musicindex ADR 0142
+                // R-PAGEHEADER-5 item 2).
+                works.as_ref().is_some_and(|works| !works.listed.is_empty())
+            } else {
+                can_play
+            }),
             footer: open.feed.as_ref().and_then(|feed| {
                 page_total_text(&rows.iter().map(|row| row.duration_secs).collect::<Vec<_>>()).map(
                     |total| PageFooter {
@@ -852,6 +1006,7 @@ impl FeedPage {
             release,
             rows,
             can_play,
+            works,
         }
     }
 }
