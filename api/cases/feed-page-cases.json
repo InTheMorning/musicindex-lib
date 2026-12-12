@@ -22546,7 +22546,7 @@
                   "feed_guid": "w2",
                   "image_url": null,
                   "newest_item_at": null,
-                  "row_text": "Artist",
+                  "row_text": "Artist · Label",
                   "state": "confirmed",
                   "target": {
                     "feed_guid": "w2",

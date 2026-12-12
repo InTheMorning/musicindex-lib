@@ -1940,10 +1940,10 @@
         "dot": "label",
         "hollow": false,
         "state": "confirmed",
-        "word": "Label"
+        "word": "Label · Publisher"
       },
       "medium": null,
-      "name": "the first role in the role sequence gives the word and the dot",
+      "name": "the role label joins the roles in the role sequence and the first role gives the dot",
       "owner": "musicindex ADR 0122 R-CLIENT-4 items 3 and 4 and musicindex ADR 0102 R-WORD-3 and R-WORD-7 and musicindex ADR 0143 R-LINKSTATE-2 item 2",
       "playlist_links": true,
       "release_kind": null,
@@ -1956,6 +1956,30 @@
         "two_way_link_count": 2
       },
       "source": "musicindex search.html at 026782b publisherKindFromRow and publisherRowKind"
+    },
+    {
+      "entity": "publisher",
+      "episode_count": null,
+      "expected": {
+        "dot": "artist",
+        "hollow": false,
+        "state": "confirmed",
+        "word": "Artist · Label"
+      },
+      "medium": null,
+      "name": "the roles label and artist give the word \"Artist · Label\" and the artist dot",
+      "owner": "musicindex ADR 0122 R-CLIENT-4 items 3 and 4 and musicindex ADR 0102 R-WORD-3 and R-WORD-7 and musicindex ADR 0143 R-LINKSTATE-2 item 2",
+      "playlist_links": true,
+      "release_kind": null,
+      "row": {
+        "agreed_roles": [
+          "label",
+          "artist"
+        ],
+        "title": "A",
+        "two_way_link_count": 2
+      },
+      "source": "musicindex.org search.html roleLabel line 4244 and ROLE_COLORS line 4223, orchestrator 2026-12-12"
     },
     {
       "entity": "publisher",

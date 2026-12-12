@@ -159,9 +159,10 @@ The orchestrator session answered on commit `6fb3067`.
   now has `row_text`, from `work_row_text` in `publisher/src/row_text.rs` (R-LINKSTATE-2 item 2).
 - A confirmed link takes its role word from the agreed roles. A link with the role from the release takes its role
   word from `music_rel`, the `rel` of the release side. A claim has the word "Claim" (R-LINKSTATE-4 item 2).
-- Lib choice: a link with no known role takes the role of the page. This is "Artist" on an artist page and
-  "Curator" on a curator page. The curator word is open for the orchestrator.
-- Lib choice: two or more agreed roles give the screen word of the first known role, in the sequence of
-  `KnownRole::ALL`. This is the rule of a publisher search row (`publisher_type_word`). The orchestrator asked for
-  the joined label, for example "Artist · Label", but the search rows do not join the roles. The choice is open
-  for the orchestrator.
+- Orchestrator choice: a link with no known role takes the role of the page. This is "Artist" on an artist page
+  and "Curator" on a curator page.
+- Orchestrator choice: the role word of a page work and of a publisher search row is the `role_label` of the known
+  roles, in the sequence of `KnownRole::ALL`. For example, "label, artist" gives "Artist · Label" and the artist
+  dot. The source is `roleLabel` and `ROLE_COLORS` in musicindex.org `search.html` (lines 4223 and 4244). The
+  search row case "the first role in the role sequence gives the word and the dot" stated the old rule. It now
+  expects "Label · Publisher".

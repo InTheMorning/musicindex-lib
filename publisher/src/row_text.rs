@@ -312,7 +312,9 @@ pub fn release_type_word(
 
 /// The first word of the label of a publisher feed, from the kind of
 /// [`publisher_kind`] (R-CLIENT-4 item 3, musicindex ADR 0102 R-WORD-3 and
-/// R-WORD-7). An inferred artist keeps the word "Artist" with a ring (R-WORD-3
+/// R-WORD-7). The word is the [`role_label`] of the known roles, for example
+/// "Artist · Label", and the dot has the color of the first role. The source is
+/// `roleLabel` in `search.html` of the site. An inferred artist keeps the word "Artist" with a ring (R-WORD-3
 /// item 3). Each feed with no role has the word "Feed" with a ring (R-WORD-3 item
 /// 5).
 ///
@@ -340,15 +342,16 @@ fn publisher_type_word(facts: &PublisherRow, playlist_links: bool) -> TypeWord {
             state,
         );
     }
-    match role_label(&kind.roles).role {
-        Some(role) => TypeWord::linked(role.screen_word(), RowDot::Role(role), state),
+    let label = role_label(&kind.roles);
+    match label.role {
+        Some(role) => TypeWord::linked(&label.text, RowDot::Role(role), state),
         None => TypeWord::linked(FEED_WORD, RowDot::Feed, state),
     }
 }
 
 /// Gives the row text of a work on an entity page (musicindex ADR 0143
 /// R-LINKSTATE-2 item 2). The role word has the rule of a publisher search row:
-/// the screen word of the first known role. A confirmed link takes its role from
+/// the role label of the known roles, for example "Artist · Label". A confirmed link takes its role from
 /// the agreed roles. A link with the role from the release takes its role from the
 /// `rel` of the release side. When the link gives no known role, the role word is
 /// `page_role`. A claim gives the word "Claim" (R-LINKSTATE-4 item 2). A link
@@ -361,8 +364,13 @@ pub fn work_row_text(row: &ReleasePublisherRow, page_role: KnownRole) -> Option<
         LinkState::Confirmed => known_roles(&row.agreed_roles()),
         LinkState::RoleFromRelease => known_roles(&[row.music_rel.as_deref().unwrap_or_default()]),
     };
-    let role = role_label(&roles).role.unwrap_or(page_role);
-    Some(state.row_text(role.screen_word()))
+    let label = role_label(&roles);
+    let role_word = if label.role.is_some() {
+        label.text
+    } else {
+        page_role.screen_word().to_owned()
+    };
+    Some(state.row_text(&role_word))
 }
 
 /// Gives the type word and the dot of a row of the Artists browse tab

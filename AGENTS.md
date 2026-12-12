@@ -528,7 +528,8 @@ confirmed link is a claim when its `one_way_link_count` is above 0, and its word
 no field, it has no state. A row with the state `Name` has
 no dot and no ring. `ArtistBrowseRow.link_state` gives the state, and the subtitle starts with the row text.
 Each `PageWork` of an artist page or a curator page has `row_text` from `work_row_text`, for example "Artist",
-"Label · role from the release" or "Claim".
+"Label · role from the release" or "Claim". The role word of a page work and of a publisher search row is the
+`role_label` of the known roles, for example "Artist · Label".
 `PageSubtitle.state` gives the state of the release credit. The crate selects the publisher row of the credit by
 its feed GUID. A credit with no feed has the target `RowTarget::Search`. `TypeWord.state` in `publisher/src/row_text.rs` gives the
 state from the same facts that set `hollow`. A conflict has no state. The open choices are in
