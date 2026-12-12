@@ -1305,6 +1305,13 @@ impl RecentTracksList {
     }
 }
 
+/// Tells if a feed or track key is the local key of a private feed
+#[uniffi::export]
+#[must_use]
+pub fn is_private_key(key: &str) -> bool {
+    api::is_private_key(key)
+}
+
 /// Gives the capabilities URL of the node
 #[uniffi::export]
 #[must_use]

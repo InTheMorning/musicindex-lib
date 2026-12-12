@@ -913,6 +913,7 @@ private fun runPrivate028(path: String) {
                 check(json(JSONObject(String(data)))==json(JSONObject(String(saved.json))))
             }
             "library" -> libraryCase028(c)
+            "private_key" -> check(isPrivateKey(c.getString("key"))==c.getBoolean("expect")) { c.getString("name") }
             "value_rows" -> {
                 val view=library028("iphone-library-private.json").view();var track=view.allTracks[0]
                 check(privateReleaseRow(view.releases[0]).secondLine=="Show");check(privateTrackRow(track).secondLine=="Example show")

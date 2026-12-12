@@ -467,6 +467,38 @@
       "owner": "Rainbrook ADR 0045",
       "source": "PrivateFeedLibrary.swift:70-99; PrivateFeedText.swift:22-38",
       "kind": "value_rows"
+    },
+    {
+      "name": "is_private_key: private key",
+      "owner": "Rainbrook ADR 0045",
+      "source": "BoostModel.swift:278; TrackInfoModel.swift:27 and 887; Core/MusicIndexAPI.swift:35; Core/PlaybackQueue.swift:8",
+      "kind": "private_key",
+      "key": "private:local",
+      "expect": true
+    },
+    {
+      "name": "is_private_key: feed GUID",
+      "owner": "Rainbrook ADR 0045",
+      "source": "BoostModel.swift:278; TrackInfoModel.swift:27 and 887; Core/MusicIndexAPI.swift:35; Core/PlaybackQueue.swift:8",
+      "kind": "private_key",
+      "key": "917393e3-1b1e-5cef-ace4-edaa54e1f810",
+      "expect": false
+    },
+    {
+      "name": "is_private_key: empty key",
+      "owner": "Rainbrook ADR 0045",
+      "source": "BoostModel.swift:278; TrackInfoModel.swift:27 and 887; Core/MusicIndexAPI.swift:35; Core/PlaybackQueue.swift:8",
+      "kind": "private_key",
+      "key": "",
+      "expect": false
+    },
+    {
+      "name": "is_private_key: private with no colon",
+      "owner": "Rainbrook ADR 0045",
+      "source": "BoostModel.swift:278; TrackInfoModel.swift:27 and 887; Core/MusicIndexAPI.swift:35; Core/PlaybackQueue.swift:8",
+      "kind": "private_key",
+      "key": "privatelocal",
+      "expect": false
     }
   ]
 }

@@ -51,7 +51,11 @@ pub(crate) fn track_path(feed: &str, track: &str) -> String {
     path
 }
 
-pub(crate) fn is_private_key(key: &str) -> bool {
+/// Tells if a feed or track key is the local key of a private feed (Rainbrook ADR 0045)
+///
+/// The key has the prefix `private:`.
+#[must_use]
+pub fn is_private_key(key: &str) -> bool {
     key.starts_with("private:")
 }
 

@@ -203,6 +203,12 @@ fn private_feed_cases() {
             }
             "library" => library_case(c),
             "value_rows" => value_rows(),
+            "private_key" => assert_eq!(
+                musicindex_api::is_private_key(c["key"].as_str().unwrap()),
+                c["expect"].as_bool().unwrap(),
+                "{}",
+                c["name"]
+            ),
             _ => panic!("unknown case"),
         }
     }

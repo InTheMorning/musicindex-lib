@@ -986,6 +986,8 @@ func runPrivate028(_ path: String) throws {
             guard case .saveLibrary(let written) = effects.first else { fatalError("missing save") }
             try check028((try JSONSerialization.jsonObject(with:data) as! NSDictionary).isEqual(try JSONSerialization.jsonObject(with:written)))
         case "library": try libraryCase028(c)
+        case "private_key":
+            try check028(isPrivateKey(key:text(c,"key")) == flag(c,"expect"))
         case "value_rows":
             let view = try library028("iphone-library-private.json").view()
             var track = view.allTracks[0]

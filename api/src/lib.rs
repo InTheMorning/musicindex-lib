@@ -45,6 +45,7 @@ pub use recent_feeds::{
     RecentFeedsView,
 };
 pub use recent_tracks::{RecentTrackRow, RecentTracksEvent, RecentTracksList, RecentTracksView};
+pub use url::is_private_key;
 
 pub mod live_tab;
 pub use live_tab::{
