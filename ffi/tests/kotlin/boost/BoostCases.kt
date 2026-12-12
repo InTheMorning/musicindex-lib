@@ -1,0 +1,149 @@
+// Runs the shared boost cases through Kotlin (musicindex ADR 0117 R-CORE-5).
+package musicindex.ffi.kotlin.boost
+import java.io.File
+import org.json.JSONArray
+import org.json.JSONObject
+import uniffi.musicindex_ffi.*
+
+private fun obj(vararg pairs: Pair<String,Any?>) = JSONObject().apply { pairs.forEach { (k,v) -> put(k,v ?: JSONObject.NULL) } }
+private fun JSONArray.objects() = (0 until length()).map { getJSONObject(it) }
+private fun JSONObject.stringOrNull(k:String) = if(isNull(k)) null else getString(k)
+private fun JSONObject.doubleOrNull(k:String) = if(isNull(k)) null else getDouble(k)
+private fun JSONObject.longOrNull(k:String) = if(isNull(k)) null else getLong(k)
+private fun JSONObject.boolOrNull(k:String) = if(isNull(k)) null else getBoolean(k)
+private fun strings(v:JSONArray) = (0 until v.length()).map { v.getString(it) }
+private fun equal(a:Any?,b:Any?):Boolean {
+    if(a==null || a===JSONObject.NULL) return b==null || b===JSONObject.NULL
+    if(a is JSONObject && b is JSONObject) return a.keySet()==b.keySet() && a.keySet().all { equal(a.get(it),b.get(it)) }
+    val aa=if(a is JSONArray) (0 until a.length()).map { a.get(it) } else a
+    val bb=if(b is JSONArray) (0 until b.length()).map { b.get(it) } else b
+    if(aa is List<*> && bb is List<*>) return aa.size==bb.size && aa.zip(bb).all { equal(it.first,it.second) }
+    if(a is Number && b is Number) return a.toString()==b.toString() || kotlin.math.abs(a.toDouble()-b.toDouble())<=1e-9
+    return a==b
+}
+private fun track(v:JSONObject?) = v?.let { decodeTrackDisplay(obj("track" to it).toString().toByteArray()) }
+private fun payload(v:JSONObject?) = v?.let { decodeLiveValue(it.toString().toByteArray()) }
+private fun trackJson(t:RelayTrackDisplay?):Any? = t?.let { obj("artist" to it.artist,"title" to it.title,"block" to it.value?.blockGuid,"song_line" to it.songLine) }
+private fun destinationJson(d:RelayValueDestination):JSONObject {
+    val (kind,address)=when(val k=d.kind) { is RelayDestinationKind.Node -> "node" to k.pubkey;is RelayDestinationKind.LightningAddress -> "lnaddress" to "${k.name}@${k.host}" }
+    return obj("type" to kind,"address" to address,"name" to d.name,"split" to d.split,"fee" to d.fee,"customKey" to d.customKey,"customValue" to d.customValue)
+}
+private fun target(v:JSONObject):BoostOverrideTarget = if(v.getString("type")=="release") BoostOverrideTarget.Release(v.getString("feed_guid")) else BoostOverrideTarget.Station(v.getString("id"))
+private fun targetJson(v:BoostOverrideTarget):JSONObject = when(v) { is BoostOverrideTarget.Release -> obj("type" to "release","feed_guid" to v.feedGuid);is BoostOverrideTarget.Station -> obj("type" to "station","id" to v.id) }
+private fun amount(v:JSONObject):AutoBoostAmount = when(v.getString("type")) { "amount" -> AutoBoostAmount.Amount(v.getLong("sats"));"not_permitted" -> AutoBoostAmount.NotPermitted;else -> AutoBoostAmount.Never(target(v.getJSONObject("target"))) }
+private fun amountJson(v:AutoBoostAmount):JSONObject = when(v) { is AutoBoostAmount.Amount -> obj("type" to "amount","sats" to v.sats);is AutoBoostAmount.NotPermitted -> obj("type" to "not_permitted");is AutoBoostAmount.Never -> obj("type" to "never","target" to targetJson(v.target)) }
+private fun choice(v:JSONObject):BoostOverrideChoice = if(v.getString("type")=="amount") BoostOverrideChoice.Amount(v.getLong("sats")) else BoostOverrideChoice.Never
+private fun choiceJson(v:BoostOverrideChoice):JSONObject = when(v) { is BoostOverrideChoice.Amount -> obj("type" to "amount","sats" to v.sats);is BoostOverrideChoice.Never -> obj("type" to "never") }
+private fun override(v:JSONObject) = BoostOverride(target(v.getJSONObject("target")),v.getString("name"),choice(v.getJSONObject("choice")))
+private fun overrideJson(v:BoostOverride) = obj("target" to targetJson(v.target),"name" to v.name,"choice" to choiceJson(v.choice))
+private fun daily(v:JSONObject):DailyLimit = if(v.getString("type")=="no_limit") DailyLimit.NoLimit else DailyLimit.Sats(v.getLong("sats"))
+private fun dailyJson(v:DailyLimit):JSONObject = when(v) { is DailyLimit.NoLimit -> obj("type" to "no_limit");is DailyLimit.Sats -> obj("type" to "sats","sats" to v.sats) }
+private fun limit(v:JSONObject) = SpendingLimit(daily(v.getJSONObject("daily")),v.getLong("spent_sats"),v.getString("day"))
+private fun limitJson(v:SpendingLimit) = obj("daily" to dailyJson(v.daily),"spent_sats" to v.spentSats,"day" to v.day)
+private fun reason(v:JSONObject):BoostSkipReason = when(v.getString("type")) {
+    "disabled" -> BoostSkipReason.Disabled;"out_of_scope" -> BoostSkipReason.OutOfScope;"no_track" -> BoostSkipReason.NoTrack;"no_payload" -> BoostSkipReason.NoPayload
+    "already_paid" -> BoostSkipReason.AlreadyPaid;"song_paid_today" -> BoostSkipReason.SongPaidToday;"nothing_to_pay" -> BoostSkipReason.NothingToPay
+    "never" -> BoostSkipReason.Never(target(v.getJSONObject("target")));"too_short" -> BoostSkipReason.TooShort(v.getLong("minimum_seconds"));else -> BoostSkipReason.OverDailyLimit(v.getLong("remaining_sats"))
+}
+private fun reasonJson(v:BoostSkipReason):JSONObject = when(v) {
+    is BoostSkipReason.Disabled -> obj("type" to "disabled");is BoostSkipReason.OutOfScope -> obj("type" to "out_of_scope");is BoostSkipReason.NoTrack -> obj("type" to "no_track");is BoostSkipReason.NoPayload -> obj("type" to "no_payload")
+    is BoostSkipReason.AlreadyPaid -> obj("type" to "already_paid");is BoostSkipReason.SongPaidToday -> obj("type" to "song_paid_today");is BoostSkipReason.NothingToPay -> obj("type" to "nothing_to_pay")
+    is BoostSkipReason.Never -> obj("type" to "never","target" to targetJson(v.target));is BoostSkipReason.TooShort -> obj("type" to "too_short","minimum_seconds" to v.minimumSeconds);is BoostSkipReason.OverDailyLimit -> obj("type" to "over_daily_limit","remaining_sats" to v.remainingSats)
+}
+private fun partJson(v:BoostPart) = obj("destination" to destinationJson(v.destination),"msat" to v.msat,"sats" to wholeSats(v.msat.coerceAtLeast(0).toULong()).toLong())
+private fun payloadJson(p:RelayValuePayload) = obj("title" to p.title,"event_guid" to p.eventGuid,"block_guid" to p.blockGuid,"feed_guid" to p.feedGuid,"item_guid" to p.itemGuid,"destinations" to p.destinations.map(::destinationJson),"podcast_name" to p.podcastName,"image" to p.image,"is_dead_block" to p.isDeadBlock,"is_payable" to p.isPayable)
+private fun decisionJson(v:BoostDecision):JSONObject = when(v) { is BoostDecision.Skip -> obj("type" to "skip","reason" to reasonJson(v.reason));is BoostDecision.Pay -> obj("type" to "pay","block" to v.payload.blockGuid,"payload" to payloadJson(v.payload),"parts" to v.parts.map(::partJson)) }
+private fun result(v:JSONObject) = BoostResult(v.getLong("paid_msat"),v.getLong("unknown_msat"),v.getLong("paid_parts"),v.getLong("unknown_parts"),v.getLong("total_parts"))
+private fun moment(v:JSONObject) = PlayMoment(v.getString("play_id"),v.getString("item_id"),v.getDouble("played_seconds"),v.doubleOrNull("duration_seconds"))
+private fun pairingCapacity():Int {
+    val p=BoostPairing()
+    val first=track(obj("artist" to "Artist","title" to "Song","value" to obj("eventGuid" to "event","blockGuid" to "capacity-0")))!!
+    for(index in 0 until 32) {
+        val v=payload(obj("title" to "Song","eventGuid" to "event","blockGuid" to "capacity-$index","value" to obj("destinations" to listOf(obj("type" to "lnaddress","address" to "artist@merchant.io","split" to 100)))))!!
+        p.receive(v,null,null)
+        if(p.payload(first)==null) return index
+    }
+    error("The capacity test exceeded its bound")
+}
+private class State {
+    val trigger=BoostTrigger();val pairing=BoostPairing();val mark=AutoBoostHeartMark();var record=DailySongRecord()
+    fun apply(e:JSONObject):Any? {
+        val op=e.getString("op")
+        return when(op) {
+            "receive_text","selected_track","end_session","scope" -> {
+                val c=when(op) {
+                    "receive_text" -> trigger.receiveText(e.getString("text"),track(e.optJSONObject("track")),e.getDouble("time"))
+                    "selected_track" -> trigger.selectedTrack(track(e.optJSONObject("track")),e.getDouble("time"))
+                    "scope" -> { trigger.setStationsAndLiveItems(e.getBoolean("enabled"));null }
+                    else -> { trigger.endSession();null }
+                }
+                obj("completed" to c?.let { obj("icy_text" to it.icyText,"track" to trackJson(it.track),"played_seconds" to it.playedSeconds,"in_scope" to it.inScope) },"running" to trigger.running()?.let { obj("id" to it.id,"track" to trackJson(it.track),"start_time" to it.startTime,"in_scope" to it.inScope) })
+            }
+            "running_seconds" -> boostRunningPlayedSeconds(trigger.running()!!,e.getDouble("time"))
+            "receive","hear","position_jumped","position_lost","clear","pairing_read" -> {
+                when(op) { "receive" -> pairing.receive(payload(e.getJSONObject("payload"))!!,e.doubleOrNull("audio_at"),e.doubleOrNull("live_at"));"hear" -> pairing.hear(e.getDouble("now"));"position_jumped" -> pairing.positionJumped();"position_lost" -> pairing.positionLost();"clear" -> pairing.clear() }
+                val t=track(e.optJSONObject("track"))
+                obj("next_audio_time" to pairing.nextAudioTime(),"dead" to pairing.deadBlockIsHeard(),"payload" to t?.let { pairing.payload(it)?.blockGuid },"manual" to t?.let { pairing.manualPayload(it,e.optBoolean("value_ended",false))?.blockGuid })
+            }
+            "heart" -> {
+                val a=amount(e.getJSONObject("amount"));val enabled=e.getBoolean("enabled");val value=e.boolOrNull("has_value");val p=e.getDouble("played");val t=e.getDouble("threshold")
+                val h=autoBoostHeart(enabled,a,value,p,t,e.getBoolean("reduce_motion"))
+                obj("heart" to obj("fill" to h.fill,"amount" to h.amount,"accessibility_value" to h.accessibilityValue),"line" to autoBoostLineBefore(enabled,a,value,p,t))
+            }
+            "heart_none" -> obj("fill" to 0,"amount" to null,"accessibility_value" to null)
+            "mark_record" -> { mark.record(e.getBoolean("failed"),e.stringOrNull("boosted"),e.stringOrNull("current"));mark.isShown() }
+            "mark_play" -> { mark.playStarted(e.getString("id"));mark.isShown() }
+            "mark_read" -> mark.isShown()
+            "result" -> {
+                val r=result(e.getJSONObject("result"))
+                obj("text" to boostStatusText(r),"retry" to boostRetryText(r),"failed" to boostResultFailed(r),"paid_sats" to wholeSats(r.paidMsat.coerceAtLeast(0).toULong()).toLong(),"unknown_sats" to wholeSats(r.unknownMsat.coerceAtLeast(0).toULong()).toLong(),"after" to autoBoostLineAfter(e.getString("title"),e.getLong("amount_sats"),strings(e.getJSONArray("recipients")),r))
+            }
+            "skip_text" -> boostSkipText(reason(e.getJSONObject("reason")))
+            "no_wallet" -> boostNoWalletText()
+            "split" -> {
+                val ds=payload(e.getJSONObject("payload"))!!.destinations
+                val shares=boostShares(e.getLong("amount_sats"),ds).map { obj("destination" to destinationJson(it.destination),"percent" to it.percent,"msat" to it.msat,"sats" to wholeSats(it.msat.coerceAtLeast(0).toULong()).toLong()) }
+                obj("shares" to shares,"parts" to boostParts(e.getLong("amount_sats"),ds).map(::partJson))
+            }
+            "decide" -> decisionJson(boostDecide(e.getBoolean("enabled"),e.getLong("amount_sats"),track(e.optJSONObject("track")),pairing,strings(e.getJSONArray("paid_blocks")),limit(e.getJSONObject("limit")),e.getString("day"),e.getDouble("played"),e.getLong("minimum"),e.getBoolean("in_scope"),if(e.getBoolean("use_record")) record else null))
+            "on_demand" -> decisionJson(boostDecideOnDemand(e.getBoolean("enabled"),amount(e.getJSONObject("amount")),payload(e.optJSONObject("payload")),strings(e.getJSONArray("paid_blocks")),limit(e.getJSONObject("limit")),e.getString("day"),moment(e.getJSONObject("moment")),e.getLong("minimum"),if(e.getBoolean("use_record")) record else null))
+            "manual" -> {
+                val t=e.optJSONObject("target")?.let { if(it.getString("type")=="station") ManualBoostTarget.Station(track(it.getJSONObject("track"))!!) else ManualBoostTarget.OnDemand(it.getString("title"),it.getString("artist"),payload(it.getJSONObject("payload"))!!) }
+                decisionJson(boostDecideManual(e.getLong("amount_sats"),t,pairing))
+            }
+            "override_amount" -> amountJson(boostOverrideAmount(e.getJSONArray("overrides").objects().map(::override),e.getBoolean("permitted"),e.optJSONObject("release")?.let(::target),e.optJSONObject("station")?.let(::target),e.getLong("default")))
+            "set_override" -> boostSetOverride(e.getJSONArray("overrides").objects().map(::override),e.optJSONObject("choice")?.let(::choice),target(e.getJSONObject("target")),e.getString("name"))?.map(::overrideJson)
+            "valid_overrides" -> boostValidOverrides(e.getJSONArray("overrides").objects().map(::override)).map(::overrideJson)
+            "on_demand_target" -> targetJson(boostOnDemandTarget(e.getString("feed_guid")))
+            "constants" -> {
+                val a=boostAmountRange();val d=dailyLimitConstants()
+                obj("amount_range" to listOf(a.minimum,a.maximum),"custom_range" to listOf(d.minimum,d.maximum),"default" to dailyJson(d.defaultDailyLimit),"fallback" to d.fallbackDailySats,"choices" to d.choices,"capacity" to pairingCapacity())
+            }
+            "limit" -> {
+                val l=limit(e.getJSONObject("limit"));val day=e.getString("day");val a=e.getLong("amount")
+                obj("remaining" to spendingLimitRemaining(l,day),"permits" to spendingLimitPermits(l,a,day),"recording" to limitJson(spendingLimitRecording(l,a,day)))
+            }
+            "stored_limit" -> { val s=e.longOrNull("daily_sats");obj("stored" to storedDailySats(s),"limit" to limitJson(spendingLimitFromStored(s,e.getBoolean("off"),e.longOrNull("spent_sats"),e.stringOrNull("spent_day"),e.getString("today")))) }
+            "day_key" -> dayKey(e.getInt("year"),e.getInt("month"),e.getInt("day"))
+            "song_identity" -> dailySongIdentity(payload(e.getJSONObject("payload"))!!)
+            "record_insert","record_read","record_roundtrip","record_contains" -> {
+                when(op) { "record_insert" -> record.insert(e.getString("identity"),e.getString("day"));"record_read" -> record=DailySongRecord.read(e.getString("body").toByteArray());"record_roundtrip" -> record=DailySongRecord.read(record.write()) }
+                obj("day" to record.day(),"json" to JSONObject(record.write().toString(Charsets.UTF_8)),"contains" to record.contains(e.getString("identity"),e.getString("day")))
+            }
+            else -> error("Unknown boost operation: $op")
+        }
+    }
+}
+fun main(args:Array<String>) {
+    for(subject in listOf("trigger","heart","split","plan","override","limit","song-record","pairing","status-text")) {
+        val cases=JSONObject(File(args[0],"$subject-cases.json").readText()).getJSONArray("cases").objects()
+        for(c in cases) {
+            val state=State()
+            for((i,step) in c.getJSONArray("steps").objects().withIndex()) {
+                val actual=state.apply(step.getJSONObject("event"));val expected=step.get("expected")
+                check(equal(actual,expected)) { "$subject ${c.getString("name")} step $i: actual $actual, expected $expected" }
+            }
+        }
+        println("Kotlin boost: ${cases.size} cases of $subject passed")
+    }
+}

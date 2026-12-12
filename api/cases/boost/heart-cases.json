@@ -1,0 +1,1834 @@
+{
+  "cases": [
+    {
+      "name": "testFillFollowsPlayedAudioAndClampsAtBothEnds",
+      "owner": "Rainbrook ADR 0047 §The signals items 1 to 10",
+      "source": "AutoBoostHeartTests.testFillFollowsPlayedAudioAndClampsAtBothEnds",
+      "steps": [
+        {
+          "event": {
+            "op": "heart",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 100
+            },
+            "has_value": true,
+            "played": -10,
+            "threshold": 60,
+            "reduce_motion": false
+          },
+          "expected": {
+            "heart": {
+              "fill": 0,
+              "amount": 100,
+              "accessibility_value": "Auto-boost sends 100 sats when this song ends, after 70 more seconds."
+            },
+            "line": "100 sats when this song ends, after 1:10 more"
+          }
+        },
+        {
+          "event": {
+            "op": "heart",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 100
+            },
+            "has_value": true,
+            "played": 0,
+            "threshold": 60,
+            "reduce_motion": false
+          },
+          "expected": {
+            "heart": {
+              "fill": 0,
+              "amount": 100,
+              "accessibility_value": "Auto-boost sends 100 sats when this song ends, after 60 more seconds."
+            },
+            "line": "100 sats when this song ends, after 1:00 more"
+          }
+        },
+        {
+          "event": {
+            "op": "heart",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 100
+            },
+            "has_value": true,
+            "played": 30,
+            "threshold": 60,
+            "reduce_motion": false
+          },
+          "expected": {
+            "heart": {
+              "fill": 0.5,
+              "amount": 100,
+              "accessibility_value": "Auto-boost sends 100 sats when this song ends, after 30 more seconds."
+            },
+            "line": "100 sats when this song ends, after 0:30 more"
+          }
+        },
+        {
+          "event": {
+            "op": "heart",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 100
+            },
+            "has_value": true,
+            "played": 60,
+            "threshold": 60,
+            "reduce_motion": false
+          },
+          "expected": {
+            "heart": {
+              "fill": 1,
+              "amount": 100,
+              "accessibility_value": "Auto-boost sends 100 sats when this song ends."
+            },
+            "line": "100 sats when this song ends"
+          }
+        },
+        {
+          "event": {
+            "op": "heart",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 100
+            },
+            "has_value": true,
+            "played": 90,
+            "threshold": 60,
+            "reduce_motion": false
+          },
+          "expected": {
+            "heart": {
+              "fill": 1,
+              "amount": 100,
+              "accessibility_value": "Auto-boost sends 100 sats when this song ends."
+            },
+            "line": "100 sats when this song ends"
+          }
+        },
+        {
+          "event": {
+            "op": "heart",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 100
+            },
+            "has_value": true,
+            "played": 0,
+            "threshold": 0,
+            "reduce_motion": false
+          },
+          "expected": {
+            "heart": {
+              "fill": 1,
+              "amount": 100,
+              "accessibility_value": "Auto-boost sends 100 sats when this song ends."
+            },
+            "line": "100 sats when this song ends"
+          }
+        },
+        {
+          "event": {
+            "op": "heart",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 100
+            },
+            "has_value": true,
+            "played": 0,
+            "threshold": -1,
+            "reduce_motion": false
+          },
+          "expected": {
+            "heart": {
+              "fill": 1,
+              "amount": 100,
+              "accessibility_value": "Auto-boost sends 100 sats when this song ends."
+            },
+            "line": "100 sats when this song ends"
+          }
+        },
+        {
+          "event": {
+            "op": "heart_none"
+          },
+          "expected": {
+            "fill": 0,
+            "amount": null,
+            "accessibility_value": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "testDefaultAndReleaseOverrideAmounts",
+      "owner": "Rainbrook ADR 0047 §The signals items 1 to 10",
+      "source": "AutoBoostHeartTests.testDefaultAndReleaseOverrideAmounts",
+      "steps": [
+        {
+          "event": {
+            "op": "override_amount",
+            "overrides": [],
+            "permitted": true,
+            "release": {
+              "type": "release",
+              "feed_guid": "feed"
+            },
+            "station": null,
+            "default": 100
+          },
+          "expected": {
+            "type": "amount",
+            "sats": 100
+          }
+        },
+        {
+          "event": {
+            "op": "heart",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 100
+            },
+            "has_value": true,
+            "played": 0,
+            "threshold": 60,
+            "reduce_motion": false
+          },
+          "expected": {
+            "heart": {
+              "fill": 0,
+              "amount": 100,
+              "accessibility_value": "Auto-boost sends 100 sats when this song ends, after 60 more seconds."
+            },
+            "line": "100 sats when this song ends, after 1:00 more"
+          }
+        },
+        {
+          "event": {
+            "op": "override_amount",
+            "overrides": [
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "choice": {
+                  "type": "amount",
+                  "sats": 250
+                },
+                "name": "Release"
+              }
+            ],
+            "permitted": true,
+            "release": {
+              "type": "release",
+              "feed_guid": "feed"
+            },
+            "station": null,
+            "default": 100
+          },
+          "expected": {
+            "type": "amount",
+            "sats": 250
+          }
+        },
+        {
+          "event": {
+            "op": "heart",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 250
+            },
+            "has_value": true,
+            "played": 0,
+            "threshold": 60,
+            "reduce_motion": false
+          },
+          "expected": {
+            "heart": {
+              "fill": 0,
+              "amount": 250,
+              "accessibility_value": "Auto-boost sends 250 sats when this song ends, after 60 more seconds."
+            },
+            "line": "250 sats when this song ends, after 1:00 more"
+          }
+        }
+      ]
+    },
+    {
+      "name": "testVoiceOverBeforeAndAfterThreshold",
+      "owner": "Rainbrook ADR 0047 §The signals items 1 to 10",
+      "source": "AutoBoostHeartTests.testVoiceOverBeforeAndAfterThreshold",
+      "steps": [
+        {
+          "event": {
+            "op": "heart",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 100
+            },
+            "has_value": true,
+            "played": 24,
+            "threshold": 60,
+            "reduce_motion": false
+          },
+          "expected": {
+            "heart": {
+              "fill": 0.4,
+              "amount": 100,
+              "accessibility_value": "Auto-boost sends 100 sats when this song ends, after 36 more seconds."
+            },
+            "line": "100 sats when this song ends, after 0:36 more"
+          }
+        },
+        {
+          "event": {
+            "op": "heart",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 100
+            },
+            "has_value": true,
+            "played": 58.1,
+            "threshold": 60,
+            "reduce_motion": false
+          },
+          "expected": {
+            "heart": {
+              "fill": 0.9683333333333334,
+              "amount": 100,
+              "accessibility_value": "Auto-boost sends 100 sats when this song ends, after 2 more seconds."
+            },
+            "line": "100 sats when this song ends, after 0:02 more"
+          }
+        },
+        {
+          "event": {
+            "op": "heart",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 100
+            },
+            "has_value": true,
+            "played": 59.1,
+            "threshold": 60,
+            "reduce_motion": false
+          },
+          "expected": {
+            "heart": {
+              "fill": 0.985,
+              "amount": 100,
+              "accessibility_value": "Auto-boost sends 100 sats when this song ends, after 1 more second."
+            },
+            "line": "100 sats when this song ends, after 0:01 more"
+          }
+        },
+        {
+          "event": {
+            "op": "heart",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 100
+            },
+            "has_value": true,
+            "played": 60,
+            "threshold": 60,
+            "reduce_motion": false
+          },
+          "expected": {
+            "heart": {
+              "fill": 1,
+              "amount": 100,
+              "accessibility_value": "Auto-boost sends 100 sats when this song ends."
+            },
+            "line": "100 sats when this song ends"
+          }
+        },
+        {
+          "event": {
+            "op": "heart",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 100
+            },
+            "has_value": true,
+            "played": 90,
+            "threshold": 60,
+            "reduce_motion": false
+          },
+          "expected": {
+            "heart": {
+              "fill": 1,
+              "amount": 100,
+              "accessibility_value": "Auto-boost sends 100 sats when this song ends."
+            },
+            "line": "100 sats when this song ends"
+          }
+        },
+        {
+          "event": {
+            "op": "heart",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 100
+            },
+            "has_value": true,
+            "played": 0,
+            "threshold": 0,
+            "reduce_motion": false
+          },
+          "expected": {
+            "heart": {
+              "fill": 1,
+              "amount": 100,
+              "accessibility_value": "Auto-boost sends 100 sats when this song ends."
+            },
+            "line": "100 sats when this song ends"
+          }
+        }
+      ]
+    },
+    {
+      "name": "testUnavailableAutoBoostHasNoFillOrAmountAndUsesExistingReason",
+      "owner": "Rainbrook ADR 0047 §The signals items 1 to 10",
+      "source": "AutoBoostHeartTests.testUnavailableAutoBoostHasNoFillOrAmountAndUsesExistingReason",
+      "steps": [
+        {
+          "event": {
+            "op": "heart",
+            "enabled": false,
+            "amount": {
+              "type": "amount",
+              "sats": 100
+            },
+            "has_value": true,
+            "played": 0,
+            "threshold": 60,
+            "reduce_motion": false
+          },
+          "expected": {
+            "heart": {
+              "fill": 0,
+              "amount": null,
+              "accessibility_value": "Auto-boost is off"
+            },
+            "line": "Auto-boost is off"
+          }
+        },
+        {
+          "event": {
+            "op": "heart",
+            "enabled": false,
+            "amount": {
+              "type": "not_permitted"
+            },
+            "has_value": null,
+            "played": 0,
+            "threshold": 60,
+            "reduce_motion": false
+          },
+          "expected": {
+            "heart": {
+              "fill": 0,
+              "amount": null,
+              "accessibility_value": "Auto-boost is off"
+            },
+            "line": "Auto-boost is off"
+          }
+        },
+        {
+          "event": {
+            "op": "heart",
+            "enabled": true,
+            "amount": {
+              "type": "never",
+              "target": {
+                "type": "release",
+                "feed_guid": "feed"
+              }
+            },
+            "has_value": true,
+            "played": 0,
+            "threshold": 60,
+            "reduce_motion": false
+          },
+          "expected": {
+            "heart": {
+              "fill": 0,
+              "amount": null,
+              "accessibility_value": "Auto-boost is off for this release"
+            },
+            "line": "Auto-boost is off for this release"
+          }
+        },
+        {
+          "event": {
+            "op": "heart",
+            "enabled": true,
+            "amount": {
+              "type": "never",
+              "target": {
+                "type": "station",
+                "id": "00000000-0000-0000-0000-000000000001"
+              }
+            },
+            "has_value": true,
+            "played": 0,
+            "threshold": 60,
+            "reduce_motion": false
+          },
+          "expected": {
+            "heart": {
+              "fill": 0,
+              "amount": null,
+              "accessibility_value": "Auto-boost is off for this station"
+            },
+            "line": "Auto-boost is off for this station"
+          }
+        },
+        {
+          "event": {
+            "op": "heart",
+            "enabled": true,
+            "amount": {
+              "type": "not_permitted"
+            },
+            "has_value": true,
+            "played": 0,
+            "threshold": 60,
+            "reduce_motion": false
+          },
+          "expected": {
+            "heart": {
+              "fill": 0,
+              "amount": null,
+              "accessibility_value": null
+            },
+            "line": null
+          }
+        },
+        {
+          "event": {
+            "op": "heart",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 100
+            },
+            "has_value": null,
+            "played": 0,
+            "threshold": 60,
+            "reduce_motion": false
+          },
+          "expected": {
+            "heart": {
+              "fill": 0,
+              "amount": null,
+              "accessibility_value": null
+            },
+            "line": null
+          }
+        },
+        {
+          "event": {
+            "op": "heart",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 100
+            },
+            "has_value": false,
+            "played": 0,
+            "threshold": 60,
+            "reduce_motion": false
+          },
+          "expected": {
+            "heart": {
+              "fill": 0,
+              "amount": null,
+              "accessibility_value": "No auto-boost. This track has no recipient."
+            },
+            "line": "No auto-boost. This track has no recipient."
+          }
+        }
+      ]
+    },
+    {
+      "name": "testReduceMotionRoundsDownToQuartersWithoutChangingVoiceOver",
+      "owner": "Rainbrook ADR 0047 §The signals items 1 to 10",
+      "source": "AutoBoostHeartTests.testReduceMotionRoundsDownToQuartersWithoutChangingVoiceOver",
+      "steps": [
+        {
+          "event": {
+            "op": "heart",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 100
+            },
+            "has_value": true,
+            "played": 20.0,
+            "threshold": 100,
+            "reduce_motion": false
+          },
+          "expected": {
+            "heart": {
+              "fill": 0.2,
+              "amount": 100,
+              "accessibility_value": "Auto-boost sends 100 sats when this song ends, after 80 more seconds."
+            },
+            "line": "100 sats when this song ends, after 1:20 more"
+          }
+        },
+        {
+          "event": {
+            "op": "heart",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 100
+            },
+            "has_value": true,
+            "played": 20.0,
+            "threshold": 100,
+            "reduce_motion": true
+          },
+          "expected": {
+            "heart": {
+              "fill": 0.0,
+              "amount": 100,
+              "accessibility_value": "Auto-boost sends 100 sats when this song ends, after 80 more seconds."
+            },
+            "line": "100 sats when this song ends, after 1:20 more"
+          }
+        },
+        {
+          "event": {
+            "op": "heart",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 100
+            },
+            "has_value": true,
+            "played": 30.0,
+            "threshold": 100,
+            "reduce_motion": false
+          },
+          "expected": {
+            "heart": {
+              "fill": 0.3,
+              "amount": 100,
+              "accessibility_value": "Auto-boost sends 100 sats when this song ends, after 70 more seconds."
+            },
+            "line": "100 sats when this song ends, after 1:10 more"
+          }
+        },
+        {
+          "event": {
+            "op": "heart",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 100
+            },
+            "has_value": true,
+            "played": 30.0,
+            "threshold": 100,
+            "reduce_motion": true
+          },
+          "expected": {
+            "heart": {
+              "fill": 0.25,
+              "amount": 100,
+              "accessibility_value": "Auto-boost sends 100 sats when this song ends, after 70 more seconds."
+            },
+            "line": "100 sats when this song ends, after 1:10 more"
+          }
+        },
+        {
+          "event": {
+            "op": "heart",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 100
+            },
+            "has_value": true,
+            "played": 50.0,
+            "threshold": 100,
+            "reduce_motion": false
+          },
+          "expected": {
+            "heart": {
+              "fill": 0.5,
+              "amount": 100,
+              "accessibility_value": "Auto-boost sends 100 sats when this song ends, after 50 more seconds."
+            },
+            "line": "100 sats when this song ends, after 0:50 more"
+          }
+        },
+        {
+          "event": {
+            "op": "heart",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 100
+            },
+            "has_value": true,
+            "played": 50.0,
+            "threshold": 100,
+            "reduce_motion": true
+          },
+          "expected": {
+            "heart": {
+              "fill": 0.5,
+              "amount": 100,
+              "accessibility_value": "Auto-boost sends 100 sats when this song ends, after 50 more seconds."
+            },
+            "line": "100 sats when this song ends, after 0:50 more"
+          }
+        },
+        {
+          "event": {
+            "op": "heart",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 100
+            },
+            "has_value": true,
+            "played": 99.0,
+            "threshold": 100,
+            "reduce_motion": false
+          },
+          "expected": {
+            "heart": {
+              "fill": 0.99,
+              "amount": 100,
+              "accessibility_value": "Auto-boost sends 100 sats when this song ends, after 1 more second."
+            },
+            "line": "100 sats when this song ends, after 0:01 more"
+          }
+        },
+        {
+          "event": {
+            "op": "heart",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 100
+            },
+            "has_value": true,
+            "played": 99.0,
+            "threshold": 100,
+            "reduce_motion": true
+          },
+          "expected": {
+            "heart": {
+              "fill": 0.75,
+              "amount": 100,
+              "accessibility_value": "Auto-boost sends 100 sats when this song ends, after 1 more second."
+            },
+            "line": "100 sats when this song ends, after 0:01 more"
+          }
+        },
+        {
+          "event": {
+            "op": "heart",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 100
+            },
+            "has_value": true,
+            "played": 100,
+            "threshold": 100,
+            "reduce_motion": false
+          },
+          "expected": {
+            "heart": {
+              "fill": 1,
+              "amount": 100,
+              "accessibility_value": "Auto-boost sends 100 sats when this song ends."
+            },
+            "line": "100 sats when this song ends"
+          }
+        },
+        {
+          "event": {
+            "op": "heart",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 100
+            },
+            "has_value": true,
+            "played": 100,
+            "threshold": 100,
+            "reduce_motion": true
+          },
+          "expected": {
+            "heart": {
+              "fill": 1.0,
+              "amount": 100,
+              "accessibility_value": "Auto-boost sends 100 sats when this song ends."
+            },
+            "line": "100 sats when this song ends"
+          }
+        },
+        {
+          "event": {
+            "op": "heart",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 100
+            },
+            "has_value": true,
+            "played": 150.0,
+            "threshold": 100,
+            "reduce_motion": false
+          },
+          "expected": {
+            "heart": {
+              "fill": 1,
+              "amount": 100,
+              "accessibility_value": "Auto-boost sends 100 sats when this song ends."
+            },
+            "line": "100 sats when this song ends"
+          }
+        },
+        {
+          "event": {
+            "op": "heart",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 100
+            },
+            "has_value": true,
+            "played": 150.0,
+            "threshold": 100,
+            "reduce_motion": true
+          },
+          "expected": {
+            "heart": {
+              "fill": 1.0,
+              "amount": 100,
+              "accessibility_value": "Auto-boost sends 100 sats when this song ends."
+            },
+            "line": "100 sats when this song ends"
+          }
+        }
+      ]
+    },
+    {
+      "name": "testMarkStaysUntilNextPlayOrNextResult",
+      "owner": "Rainbrook ADR 0047 §The signals items 1 to 10",
+      "source": "AutoBoostHeartTests.testMarkStaysUntilNextPlayOrNextResult",
+      "steps": [
+        {
+          "event": {
+            "op": "mark_read"
+          },
+          "expected": false
+        },
+        {
+          "event": {
+            "op": "mark_record",
+            "failed": true,
+            "boosted": "boosted",
+            "current": "next"
+          },
+          "expected": true
+        },
+        {
+          "event": {
+            "op": "mark_play",
+            "id": "next"
+          },
+          "expected": true
+        },
+        {
+          "event": {
+            "op": "mark_play",
+            "id": "later"
+          },
+          "expected": false
+        }
+      ]
+    },
+    {
+      "name": "testMarkOfResultBeforeNextPlayShowsOnNextPlay",
+      "owner": "Rainbrook ADR 0047 §The signals items 1 to 10",
+      "source": "AutoBoostHeartTests.testMarkOfResultBeforeNextPlayShowsOnNextPlay",
+      "steps": [
+        {
+          "event": {
+            "op": "mark_record",
+            "failed": true,
+            "boosted": "boosted",
+            "current": "boosted"
+          },
+          "expected": true
+        },
+        {
+          "event": {
+            "op": "mark_play",
+            "id": "boosted"
+          },
+          "expected": true
+        },
+        {
+          "event": {
+            "op": "mark_play",
+            "id": "next"
+          },
+          "expected": true
+        },
+        {
+          "event": {
+            "op": "mark_play",
+            "id": "next"
+          },
+          "expected": true
+        },
+        {
+          "event": {
+            "op": "mark_play",
+            "id": "later"
+          },
+          "expected": false
+        }
+      ]
+    },
+    {
+      "name": "testMarkStaysAtQueueEndAndNextResultChangesIt",
+      "owner": "Rainbrook ADR 0047 §The signals items 1 to 10",
+      "source": "AutoBoostHeartTests.testMarkStaysAtQueueEndAndNextResultChangesIt",
+      "steps": [
+        {
+          "event": {
+            "op": "mark_record",
+            "failed": true,
+            "boosted": "boosted",
+            "current": null
+          },
+          "expected": true
+        },
+        {
+          "event": {
+            "op": "mark_play",
+            "id": "next"
+          },
+          "expected": true
+        },
+        {
+          "event": {
+            "op": "mark_record",
+            "failed": false,
+            "boosted": null,
+            "current": "next"
+          },
+          "expected": false
+        },
+        {
+          "event": {
+            "op": "mark_record",
+            "failed": true,
+            "boosted": null,
+            "current": "next"
+          },
+          "expected": true
+        },
+        {
+          "event": {
+            "op": "mark_play",
+            "id": "later"
+          },
+          "expected": false
+        }
+      ]
+    },
+    {
+      "name": "testMarkClassifiesFailedPaidUnknownAndMixedParts",
+      "owner": "Rainbrook ADR 0047 §The signals items 1 to 10",
+      "source": "AutoBoostHeartTests.testMarkClassifiesFailedPaidUnknownAndMixedParts",
+      "steps": [
+        {
+          "event": {
+            "op": "result",
+            "result": {
+              "paid_msat": 0,
+              "unknown_msat": 0,
+              "paid_parts": 0,
+              "unknown_parts": 0,
+              "total_parts": 0
+            },
+            "title": "Song",
+            "amount_sats": 100,
+            "recipients": [
+              "A",
+              "B"
+            ]
+          },
+          "expected": {
+            "text": "The boost failed. No payment was sent.",
+            "retry": "Retry: The boost failed. No payment was sent.",
+            "failed": true,
+            "paid_sats": 0,
+            "unknown_sats": 0,
+            "after": "Song, 100 sats to A, B. The boost failed. No payment was sent."
+          }
+        },
+        {
+          "event": {
+            "op": "result",
+            "result": {
+              "paid_msat": 0,
+              "unknown_msat": 0,
+              "paid_parts": 0,
+              "unknown_parts": 0,
+              "total_parts": 1
+            },
+            "title": "Song",
+            "amount_sats": 100,
+            "recipients": [
+              "A",
+              "B"
+            ]
+          },
+          "expected": {
+            "text": "The boost failed. No payment was sent.",
+            "retry": "Retry: The boost failed. No payment was sent.",
+            "failed": true,
+            "paid_sats": 0,
+            "unknown_sats": 0,
+            "after": "Song, 100 sats to A, B. The boost failed. No payment was sent."
+          }
+        },
+        {
+          "event": {
+            "op": "result",
+            "result": {
+              "paid_msat": 50000,
+              "unknown_msat": 0,
+              "paid_parts": 1,
+              "unknown_parts": 0,
+              "total_parts": 2
+            },
+            "title": "Song",
+            "amount_sats": 100,
+            "recipients": [
+              "A",
+              "B"
+            ]
+          },
+          "expected": {
+            "text": "Boosted 50 sats. 1 of 2 payments failed.",
+            "retry": "Retry: Boosted 50 sats. 1 of 2 payments failed.",
+            "failed": true,
+            "paid_sats": 50,
+            "unknown_sats": 0,
+            "after": "Song, 100 sats to A, B. Boosted 50 sats. 1 of 2 payments failed."
+          }
+        },
+        {
+          "event": {
+            "op": "result",
+            "result": {
+              "paid_msat": 0,
+              "unknown_msat": 50000,
+              "paid_parts": 0,
+              "unknown_parts": 1,
+              "total_parts": 2
+            },
+            "title": "Song",
+            "amount_sats": 100,
+            "recipients": [
+              "A",
+              "B"
+            ]
+          },
+          "expected": {
+            "text": "1 of 2 payments failed. The result of 1 payments is not known.",
+            "retry": "Retry: 1 of 2 payments failed. The result of 1 payments is not known.",
+            "failed": true,
+            "paid_sats": 0,
+            "unknown_sats": 50,
+            "after": "Song, 100 sats to A, B. 1 of 2 payments failed. The result of 1 payments is not known."
+          }
+        },
+        {
+          "event": {
+            "op": "result",
+            "result": {
+              "paid_msat": 100000,
+              "unknown_msat": 0,
+              "paid_parts": 2,
+              "unknown_parts": 0,
+              "total_parts": 2
+            },
+            "title": "Song",
+            "amount_sats": 100,
+            "recipients": [
+              "A",
+              "B"
+            ]
+          },
+          "expected": {
+            "text": "Boosted 100 sats.",
+            "retry": "Retry: Boosted 100 sats.",
+            "failed": false,
+            "paid_sats": 100,
+            "unknown_sats": 0,
+            "after": "Song, 100 sats to A, B. Boosted 100 sats."
+          }
+        },
+        {
+          "event": {
+            "op": "result",
+            "result": {
+              "paid_msat": 0,
+              "unknown_msat": 50000,
+              "paid_parts": 0,
+              "unknown_parts": 1,
+              "total_parts": 1
+            },
+            "title": "Song",
+            "amount_sats": 100,
+            "recipients": [
+              "A",
+              "B"
+            ]
+          },
+          "expected": {
+            "text": "The result of 1 payments is not known.",
+            "retry": "Retry: The result of 1 payments is not known.",
+            "failed": false,
+            "paid_sats": 0,
+            "unknown_sats": 50,
+            "after": "Song, 100 sats to A, B. The result of 1 payments is not known."
+          }
+        },
+        {
+          "event": {
+            "op": "result",
+            "result": {
+              "paid_msat": 50000,
+              "unknown_msat": 50000,
+              "paid_parts": 1,
+              "unknown_parts": 1,
+              "total_parts": 2
+            },
+            "title": "Song",
+            "amount_sats": 100,
+            "recipients": [
+              "A",
+              "B"
+            ]
+          },
+          "expected": {
+            "text": "Boosted 50 sats. The result of 1 payments is not known.",
+            "retry": "Retry: Boosted 50 sats. The result of 1 payments is not known.",
+            "failed": false,
+            "paid_sats": 50,
+            "unknown_sats": 50,
+            "after": "Song, 100 sats to A, B. Boosted 50 sats. The result of 1 payments is not known."
+          }
+        }
+      ]
+    },
+    {
+      "name": "testBeforeTextConditionsAndPrecedence",
+      "owner": "Rainbrook ADR 0047 §The signals items 1 to 10",
+      "source": "AutoBoostLineTests.testBeforeTextConditionsAndPrecedence",
+      "steps": [
+        {
+          "event": {
+            "op": "heart",
+            "enabled": false,
+            "amount": {
+              "type": "amount",
+              "sats": 100
+            },
+            "has_value": true,
+            "played": 0,
+            "threshold": 60,
+            "reduce_motion": false
+          },
+          "expected": {
+            "heart": {
+              "fill": 0,
+              "amount": null,
+              "accessibility_value": "Auto-boost is off"
+            },
+            "line": "Auto-boost is off"
+          }
+        },
+        {
+          "event": {
+            "op": "heart",
+            "enabled": false,
+            "amount": {
+              "type": "not_permitted"
+            },
+            "has_value": null,
+            "played": 0,
+            "threshold": 60,
+            "reduce_motion": false
+          },
+          "expected": {
+            "heart": {
+              "fill": 0,
+              "amount": null,
+              "accessibility_value": "Auto-boost is off"
+            },
+            "line": "Auto-boost is off"
+          }
+        },
+        {
+          "event": {
+            "op": "heart",
+            "enabled": true,
+            "amount": {
+              "type": "never",
+              "target": {
+                "type": "release",
+                "feed_guid": "feed"
+              }
+            },
+            "has_value": true,
+            "played": 0,
+            "threshold": 60,
+            "reduce_motion": false
+          },
+          "expected": {
+            "heart": {
+              "fill": 0,
+              "amount": null,
+              "accessibility_value": "Auto-boost is off for this release"
+            },
+            "line": "Auto-boost is off for this release"
+          }
+        },
+        {
+          "event": {
+            "op": "heart",
+            "enabled": true,
+            "amount": {
+              "type": "never",
+              "target": {
+                "type": "station",
+                "id": "00000000-0000-0000-0000-000000000001"
+              }
+            },
+            "has_value": true,
+            "played": 0,
+            "threshold": 60,
+            "reduce_motion": false
+          },
+          "expected": {
+            "heart": {
+              "fill": 0,
+              "amount": null,
+              "accessibility_value": "Auto-boost is off for this station"
+            },
+            "line": "Auto-boost is off for this station"
+          }
+        },
+        {
+          "event": {
+            "op": "heart",
+            "enabled": true,
+            "amount": {
+              "type": "not_permitted"
+            },
+            "has_value": true,
+            "played": 0,
+            "threshold": 60,
+            "reduce_motion": false
+          },
+          "expected": {
+            "heart": {
+              "fill": 0,
+              "amount": null,
+              "accessibility_value": null
+            },
+            "line": null
+          }
+        },
+        {
+          "event": {
+            "op": "heart",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 100
+            },
+            "has_value": null,
+            "played": 0,
+            "threshold": 60,
+            "reduce_motion": false
+          },
+          "expected": {
+            "heart": {
+              "fill": 0,
+              "amount": null,
+              "accessibility_value": null
+            },
+            "line": null
+          }
+        },
+        {
+          "event": {
+            "op": "heart",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 100
+            },
+            "has_value": false,
+            "played": 0,
+            "threshold": 60,
+            "reduce_motion": false
+          },
+          "expected": {
+            "heart": {
+              "fill": 0,
+              "amount": null,
+              "accessibility_value": "No auto-boost. This track has no recipient."
+            },
+            "line": "No auto-boost. This track has no recipient."
+          }
+        },
+        {
+          "event": {
+            "op": "heart",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 100
+            },
+            "has_value": true,
+            "played": 34,
+            "threshold": 60,
+            "reduce_motion": false
+          },
+          "expected": {
+            "heart": {
+              "fill": 0.5666666666666667,
+              "amount": 100,
+              "accessibility_value": "Auto-boost sends 100 sats when this song ends, after 26 more seconds."
+            },
+            "line": "100 sats when this song ends, after 0:26 more"
+          }
+        },
+        {
+          "event": {
+            "op": "heart",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 250
+            },
+            "has_value": true,
+            "played": 33.1,
+            "threshold": 60,
+            "reduce_motion": false
+          },
+          "expected": {
+            "heart": {
+              "fill": 0.5516666666666666,
+              "amount": 250,
+              "accessibility_value": "Auto-boost sends 250 sats when this song ends, after 27 more seconds."
+            },
+            "line": "250 sats when this song ends, after 0:27 more"
+          }
+        },
+        {
+          "event": {
+            "op": "heart",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 100
+            },
+            "has_value": true,
+            "played": 0,
+            "threshold": 125,
+            "reduce_motion": false
+          },
+          "expected": {
+            "heart": {
+              "fill": 0,
+              "amount": 100,
+              "accessibility_value": "Auto-boost sends 100 sats when this song ends, after 125 more seconds."
+            },
+            "line": "100 sats when this song ends, after 2:05 more"
+          }
+        },
+        {
+          "event": {
+            "op": "heart",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 100
+            },
+            "has_value": true,
+            "played": 60,
+            "threshold": 60,
+            "reduce_motion": false
+          },
+          "expected": {
+            "heart": {
+              "fill": 1,
+              "amount": 100,
+              "accessibility_value": "Auto-boost sends 100 sats when this song ends."
+            },
+            "line": "100 sats when this song ends"
+          }
+        },
+        {
+          "event": {
+            "op": "heart",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 100
+            },
+            "has_value": true,
+            "played": 61,
+            "threshold": 60,
+            "reduce_motion": false
+          },
+          "expected": {
+            "heart": {
+              "fill": 1,
+              "amount": 100,
+              "accessibility_value": "Auto-boost sends 100 sats when this song ends."
+            },
+            "line": "100 sats when this song ends"
+          }
+        },
+        {
+          "event": {
+            "op": "heart",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 100
+            },
+            "has_value": true,
+            "played": 0,
+            "threshold": 0,
+            "reduce_motion": false
+          },
+          "expected": {
+            "heart": {
+              "fill": 1,
+              "amount": 100,
+              "accessibility_value": "Auto-boost sends 100 sats when this song ends."
+            },
+            "line": "100 sats when this song ends"
+          }
+        },
+        {
+          "event": {
+            "op": "skip_text",
+            "reason": {
+              "type": "never",
+              "target": {
+                "type": "release",
+                "feed_guid": "feed"
+              }
+            }
+          },
+          "expected": "No boost. Auto-boost is off for this release."
+        },
+        {
+          "event": {
+            "op": "skip_text",
+            "reason": {
+              "type": "never",
+              "target": {
+                "type": "station",
+                "id": "00000000-0000-0000-0000-000000000001"
+              }
+            }
+          },
+          "expected": "No boost. Auto-boost is off for this station."
+        }
+      ]
+    },
+    {
+      "name": "testAfterWithAndWithoutRecipientNames",
+      "owner": "Rainbrook ADR 0047 §The signals items 1 to 10",
+      "source": "AutoBoostLineTests.testAfterWithAndWithoutRecipientNames",
+      "steps": [
+        {
+          "event": {
+            "op": "result",
+            "result": {
+              "paid_msat": 0,
+              "unknown_msat": 0,
+              "paid_parts": 0,
+              "unknown_parts": 0,
+              "total_parts": 0
+            },
+            "title": "Song",
+            "amount_sats": 100,
+            "recipients": [
+              "A",
+              "B"
+            ]
+          },
+          "expected": {
+            "text": "The boost failed. No payment was sent.",
+            "retry": "Retry: The boost failed. No payment was sent.",
+            "failed": true,
+            "paid_sats": 0,
+            "unknown_sats": 0,
+            "after": "Song, 100 sats to A, B. The boost failed. No payment was sent."
+          }
+        },
+        {
+          "event": {
+            "op": "result",
+            "result": {
+              "paid_msat": 0,
+              "unknown_msat": 0,
+              "paid_parts": 0,
+              "unknown_parts": 0,
+              "total_parts": 0
+            },
+            "title": "Song",
+            "amount_sats": 100,
+            "recipients": []
+          },
+          "expected": {
+            "text": "The boost failed. No payment was sent.",
+            "retry": "Retry: The boost failed. No payment was sent.",
+            "failed": true,
+            "paid_sats": 0,
+            "unknown_sats": 0,
+            "after": "Song, 100 sats. The boost failed. No payment was sent."
+          }
+        }
+      ]
+    },
+    {
+      "name": "testFullHeartWaitsForBoostMomentAndNextPlayStartsEmpty",
+      "owner": "Rainbrook ADR 0047 §The signals items 1 to 10",
+      "source": "AutoBoostHeartTests.testFullHeartWaitsForBoostMomentAndNextPlayStartsEmpty",
+      "steps": [
+        {
+          "event": {
+            "op": "heart",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 100
+            },
+            "has_value": true,
+            "played": 60,
+            "threshold": 60,
+            "reduce_motion": false
+          },
+          "expected": {
+            "heart": {
+              "fill": 1,
+              "amount": 100,
+              "accessibility_value": "Auto-boost sends 100 sats when this song ends."
+            },
+            "line": "100 sats when this song ends"
+          }
+        },
+        {
+          "event": {
+            "op": "heart",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 100
+            },
+            "has_value": true,
+            "played": 89,
+            "threshold": 60,
+            "reduce_motion": false
+          },
+          "expected": {
+            "heart": {
+              "fill": 1,
+              "amount": 100,
+              "accessibility_value": "Auto-boost sends 100 sats when this song ends."
+            },
+            "line": "100 sats when this song ends"
+          }
+        },
+        {
+          "event": {
+            "op": "on_demand",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 100
+            },
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            },
+            "paid_blocks": [],
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 0,
+              "day": "2026-10-06"
+            },
+            "day": "2026-10-06",
+            "moment": {
+              "play_id": "p",
+              "item_id": "i",
+              "played_seconds": 90,
+              "duration_seconds": 90
+            },
+            "minimum": 60,
+            "use_record": false
+          },
+          "expected": {
+            "type": "pay",
+            "block": "block-1",
+            "parts": [
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "artist@merchant.io",
+                  "name": "artist",
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "msat": 100000,
+                "sats": 100
+              }
+            ],
+            "payload": {
+              "title": "So What",
+              "event_guid": "event-1",
+              "block_guid": "block-1",
+              "feed_guid": "feed-1",
+              "item_guid": "item-1",
+              "destinations": [
+                {
+                  "type": "lnaddress",
+                  "address": "artist@merchant.io",
+                  "name": "artist",
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                }
+              ],
+              "podcast_name": null,
+              "image": null,
+              "is_dead_block": false,
+              "is_payable": true
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "heart",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 100
+            },
+            "has_value": true,
+            "played": 0,
+            "threshold": 60,
+            "reduce_motion": false
+          },
+          "expected": {
+            "heart": {
+              "fill": 0,
+              "amount": 100,
+              "accessibility_value": "Auto-boost sends 100 sats when this song ends, after 60 more seconds."
+            },
+            "line": "100 sats when this song ends, after 1:00 more"
+          }
+        },
+        {
+          "event": {
+            "op": "heart",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 100
+            },
+            "has_value": true,
+            "played": 90,
+            "threshold": 60,
+            "reduce_motion": false
+          },
+          "expected": {
+            "heart": {
+              "fill": 1,
+              "amount": 100,
+              "accessibility_value": "Auto-boost sends 100 sats when this song ends."
+            },
+            "line": "100 sats when this song ends"
+          }
+        }
+      ]
+    },
+    {
+      "name": "station candidate heart",
+      "owner": "Rainbrook ADR 0047 §The signals items 1, 3, 6 and 7",
+      "source": "Rainbrook/BoostModel.swift:395-425 (stationAmount and stationAutoBoostHeart) at 530cfdb",
+      "steps": [
+        {
+          "event": {
+            "op": "override_amount",
+            "overrides": [
+              {
+                "target": {
+                  "type": "station",
+                  "id": "station-1"
+                },
+                "name": "Station",
+                "choice": {
+                  "type": "amount",
+                  "sats": 50
+                }
+              }
+            ],
+            "permitted": true,
+            "release": null,
+            "station": {
+              "type": "station",
+              "id": "station-1"
+            },
+            "default": 100
+          },
+          "expected": {
+            "type": "amount",
+            "sats": 50
+          }
+        },
+        {
+          "event": {
+            "op": "heart",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 50
+            },
+            "has_value": true,
+            "played": 30,
+            "threshold": 60,
+            "reduce_motion": false
+          },
+          "expected": {
+            "heart": {
+              "fill": 0.5,
+              "amount": 50,
+              "accessibility_value": "Auto-boost sends 50 sats when this song ends, after 30 more seconds."
+            },
+            "line": "50 sats when this song ends, after 0:30 more"
+          }
+        },
+        {
+          "event": {
+            "op": "override_amount",
+            "overrides": [
+              {
+                "target": {
+                  "type": "station",
+                  "id": "station-1"
+                },
+                "name": "Station",
+                "choice": {
+                  "type": "amount",
+                  "sats": 50
+                }
+              }
+            ],
+            "permitted": false,
+            "release": null,
+            "station": {
+              "type": "station",
+              "id": "station-1"
+            },
+            "default": 100
+          },
+          "expected": {
+            "type": "not_permitted"
+          }
+        },
+        {
+          "event": {
+            "op": "heart",
+            "enabled": true,
+            "amount": {
+              "type": "not_permitted"
+            },
+            "has_value": true,
+            "played": 30,
+            "threshold": 60,
+            "reduce_motion": false
+          },
+          "expected": {
+            "heart": {
+              "fill": 0,
+              "amount": null,
+              "accessibility_value": null
+            },
+            "line": null
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1461 @@
+{
+  "cases": [
+    {
+      "name": "testFeeComesFirstAndTheRestIsSharedInDestinationOrder",
+      "owner": "Rainbrook ADR 0047 \u00a7The split items 1 to 4; musicindex ADR 0114 R-AMOUNT-1",
+      "source": "BoostSplitTests.testFeeComesFirstAndTheRestIsSharedInDestinationOrder",
+      "steps": [
+        {
+          "event": {
+            "op": "split",
+            "amount_sats": 100,
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "a@merchant.io",
+                    "name": "a",
+                    "split": 90,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  },
+                  {
+                    "type": "lnaddress",
+                    "address": "b@merchant.io",
+                    "name": "b",
+                    "split": 10,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  },
+                  {
+                    "type": "lnaddress",
+                    "address": "c@merchant.io",
+                    "name": "c",
+                    "split": 5,
+                    "fee": true,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "shares": [
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "a@merchant.io",
+                  "name": "a",
+                  "split": 90,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "percent": 85.71428571428571,
+                "msat": 85000,
+                "sats": 85
+              },
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "b@merchant.io",
+                  "name": "b",
+                  "split": 10,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "percent": 9.523809523809524,
+                "msat": 9000,
+                "sats": 9
+              },
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "c@merchant.io",
+                  "name": "c",
+                  "split": 5,
+                  "fee": true,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "percent": 4.761904761904762,
+                "msat": 4000,
+                "sats": 4
+              }
+            ],
+            "parts": [
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "a@merchant.io",
+                  "name": "a",
+                  "split": 90,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "msat": 85000,
+                "sats": 85
+              },
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "b@merchant.io",
+                  "name": "b",
+                  "split": 10,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "msat": 9000,
+                "sats": 9
+              },
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "c@merchant.io",
+                  "name": "c",
+                  "split": 5,
+                  "fee": true,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "msat": 4000,
+                "sats": 4
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "testPartUnderOneSatIsLeftOut",
+      "owner": "Rainbrook ADR 0047 \u00a7The split items 1 to 4; musicindex ADR 0114 R-AMOUNT-1",
+      "source": "BoostSplitTests.testPartUnderOneSatIsLeftOut",
+      "steps": [
+        {
+          "event": {
+            "op": "split",
+            "amount_sats": 100,
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "a@merchant.io",
+                    "name": "a",
+                    "split": 999,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  },
+                  {
+                    "type": "lnaddress",
+                    "address": "b@merchant.io",
+                    "name": "b",
+                    "split": 1,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "shares": [
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "a@merchant.io",
+                  "name": "a",
+                  "split": 999,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "percent": 99.9,
+                "msat": 99000,
+                "sats": 99
+              },
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "b@merchant.io",
+                  "name": "b",
+                  "split": 1,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "percent": 0.1,
+                "msat": 0,
+                "sats": 0
+              }
+            ],
+            "parts": [
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "a@merchant.io",
+                  "name": "a",
+                  "split": 999,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "msat": 99000,
+                "sats": 99
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "testFeeSplitsOverOneHundredPercentGiveNoParts",
+      "owner": "Rainbrook ADR 0047 \u00a7The split items 1 to 4; musicindex ADR 0114 R-AMOUNT-1",
+      "source": "BoostSplitTests.testFeeSplitsOverOneHundredPercentGiveNoParts",
+      "steps": [
+        {
+          "event": {
+            "op": "split",
+            "amount_sats": 100,
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "a@merchant.io",
+                    "name": "a",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  },
+                  {
+                    "type": "lnaddress",
+                    "address": "fee1@merchant.io",
+                    "name": "fee1",
+                    "split": 60,
+                    "fee": true,
+                    "customKey": null,
+                    "customValue": null
+                  },
+                  {
+                    "type": "lnaddress",
+                    "address": "fee2@merchant.io",
+                    "name": "fee2",
+                    "split": 50,
+                    "fee": true,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "shares": [
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "a@merchant.io",
+                  "name": "a",
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "percent": 47.61904761904761,
+                "msat": 47000,
+                "sats": 47
+              },
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "fee1@merchant.io",
+                  "name": "fee1",
+                  "split": 60,
+                  "fee": true,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "percent": 28.57142857142857,
+                "msat": 28000,
+                "sats": 28
+              },
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "fee2@merchant.io",
+                  "name": "fee2",
+                  "split": 50,
+                  "fee": true,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "percent": 23.809523809523807,
+                "msat": 23000,
+                "sats": 23
+              }
+            ],
+            "parts": [
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "a@merchant.io",
+                  "name": "a",
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "msat": 47000,
+                "sats": 47
+              },
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "fee1@merchant.io",
+                  "name": "fee1",
+                  "split": 60,
+                  "fee": true,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "msat": 28000,
+                "sats": 28
+              },
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "fee2@merchant.io",
+                  "name": "fee2",
+                  "split": 50,
+                  "fee": true,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "msat": 23000,
+                "sats": 23
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "testSumIsNotMoreThanTheAmountForThreeEqualSplits",
+      "owner": "Rainbrook ADR 0047 \u00a7The split items 1 to 4; musicindex ADR 0114 R-AMOUNT-1",
+      "source": "BoostSplitTests.testSumIsNotMoreThanTheAmountForThreeEqualSplits",
+      "steps": [
+        {
+          "event": {
+            "op": "split",
+            "amount_sats": 100,
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "a@merchant.io",
+                    "name": "a",
+                    "split": 1,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  },
+                  {
+                    "type": "lnaddress",
+                    "address": "b@merchant.io",
+                    "name": "b",
+                    "split": 1,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  },
+                  {
+                    "type": "lnaddress",
+                    "address": "c@merchant.io",
+                    "name": "c",
+                    "split": 1,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "shares": [
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "a@merchant.io",
+                  "name": "a",
+                  "split": 1,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "percent": 33.33333333333333,
+                "msat": 33000,
+                "sats": 33
+              },
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "b@merchant.io",
+                  "name": "b",
+                  "split": 1,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "percent": 33.33333333333333,
+                "msat": 33000,
+                "sats": 33
+              },
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "c@merchant.io",
+                  "name": "c",
+                  "split": 1,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "percent": 33.33333333333333,
+                "msat": 33000,
+                "sats": 33
+              }
+            ],
+            "parts": [
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "a@merchant.io",
+                  "name": "a",
+                  "split": 1,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "msat": 33000,
+                "sats": 33
+              },
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "b@merchant.io",
+                  "name": "b",
+                  "split": 1,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "msat": 33000,
+                "sats": 33
+              },
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "c@merchant.io",
+                  "name": "c",
+                  "split": 1,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "msat": 33000,
+                "sats": 33
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "testSumIsNotMoreThanTheAmountWithFeeAndRoundedShares",
+      "owner": "Rainbrook ADR 0047 \u00a7The split items 1 to 4; musicindex ADR 0114 R-AMOUNT-1",
+      "source": "BoostSplitTests.testSumIsNotMoreThanTheAmountWithFeeAndRoundedShares",
+      "steps": [
+        {
+          "event": {
+            "op": "split",
+            "amount_sats": 21,
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "a@merchant.io",
+                    "name": "a",
+                    "split": 33.4,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  },
+                  {
+                    "type": "lnaddress",
+                    "address": "b@merchant.io",
+                    "name": "b",
+                    "split": 66.6,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  },
+                  {
+                    "type": "lnaddress",
+                    "address": "fee@merchant.io",
+                    "name": "fee",
+                    "split": 2.5,
+                    "fee": true,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "shares": [
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "a@merchant.io",
+                  "name": "a",
+                  "split": 33.4,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "percent": 32.58536585365854,
+                "msat": 6000,
+                "sats": 6
+              },
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "b@merchant.io",
+                  "name": "b",
+                  "split": 66.6,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "percent": 64.97560975609755,
+                "msat": 13000,
+                "sats": 13
+              },
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "fee@merchant.io",
+                  "name": "fee",
+                  "split": 2.5,
+                  "fee": true,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "percent": 2.4390243902439024,
+                "msat": 0,
+                "sats": 0
+              }
+            ],
+            "parts": [
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "a@merchant.io",
+                  "name": "a",
+                  "split": 33.4,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "msat": 6000,
+                "sats": 6
+              },
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "b@merchant.io",
+                  "name": "b",
+                  "split": 66.6,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "msat": 13000,
+                "sats": 13
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "testFeeOnlyLeavesTheRestUnpaid",
+      "owner": "Rainbrook ADR 0047 \u00a7The split items 1 to 4; musicindex ADR 0114 R-AMOUNT-1",
+      "source": "BoostSplitTests.testFeeOnlyLeavesTheRestUnpaid",
+      "steps": [
+        {
+          "event": {
+            "op": "split",
+            "amount_sats": 100,
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "fee@merchant.io",
+                    "name": "fee",
+                    "split": 10,
+                    "fee": true,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "shares": [
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "fee@merchant.io",
+                  "name": "fee",
+                  "split": 10,
+                  "fee": true,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "percent": 100,
+                "msat": 100000,
+                "sats": 100
+              }
+            ],
+            "parts": [
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "fee@merchant.io",
+                  "name": "fee",
+                  "split": 10,
+                  "fee": true,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "msat": 100000,
+                "sats": 100
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "testNoDestinationsGivesNoParts",
+      "owner": "Rainbrook ADR 0047 \u00a7The split items 1 to 4; musicindex ADR 0114 R-AMOUNT-1",
+      "source": "BoostSplitTests.testNoDestinationsGivesNoParts",
+      "steps": [
+        {
+          "event": {
+            "op": "split",
+            "amount_sats": 100,
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": []
+              }
+            }
+          },
+          "expected": {
+            "shares": [],
+            "parts": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "testSharesKeepARecipientUnderOneSat",
+      "owner": "Rainbrook ADR 0047 \u00a7The split items 1 to 4; musicindex ADR 0114 R-AMOUNT-1",
+      "source": "BoostSplitTests.testSharesKeepARecipientUnderOneSat",
+      "steps": [
+        {
+          "event": {
+            "op": "split",
+            "amount_sats": 100,
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "phil@merchant.io",
+                    "name": "phil",
+                    "split": 97,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  },
+                  {
+                    "type": "lnaddress",
+                    "address": "small1@merchant.io",
+                    "name": "small1",
+                    "split": 1,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  },
+                  {
+                    "type": "lnaddress",
+                    "address": "small2@merchant.io",
+                    "name": "small2",
+                    "split": 1,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  },
+                  {
+                    "type": "lnaddress",
+                    "address": "small3@merchant.io",
+                    "name": "small3",
+                    "split": 1,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  },
+                  {
+                    "type": "lnaddress",
+                    "address": "small4@merchant.io",
+                    "name": "small4",
+                    "split": 1,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "shares": [
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "phil@merchant.io",
+                  "name": "phil",
+                  "split": 97,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "percent": 96.03960396039604,
+                "msat": 96000,
+                "sats": 96
+              },
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "small1@merchant.io",
+                  "name": "small1",
+                  "split": 1,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "percent": 0.9900990099009901,
+                "msat": 0,
+                "sats": 0
+              },
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "small2@merchant.io",
+                  "name": "small2",
+                  "split": 1,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "percent": 0.9900990099009901,
+                "msat": 0,
+                "sats": 0
+              },
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "small3@merchant.io",
+                  "name": "small3",
+                  "split": 1,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "percent": 0.9900990099009901,
+                "msat": 0,
+                "sats": 0
+              },
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "small4@merchant.io",
+                  "name": "small4",
+                  "split": 1,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "percent": 0.9900990099009901,
+                "msat": 0,
+                "sats": 0
+              }
+            ],
+            "parts": [
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "phil@merchant.io",
+                  "name": "phil",
+                  "split": 97,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "msat": 96000,
+                "sats": 96
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "testSharePercentUsesTheFeeSplitAndTheRest",
+      "owner": "Rainbrook ADR 0047 \u00a7The split items 1 to 4; musicindex ADR 0114 R-AMOUNT-1",
+      "source": "BoostSplitTests.testSharePercentUsesTheFeeSplitAndTheRest",
+      "steps": [
+        {
+          "event": {
+            "op": "split",
+            "amount_sats": 100,
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "a@merchant.io",
+                    "name": "a",
+                    "split": 90,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  },
+                  {
+                    "type": "lnaddress",
+                    "address": "b@merchant.io",
+                    "name": "b",
+                    "split": 10,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  },
+                  {
+                    "type": "lnaddress",
+                    "address": "fee@merchant.io",
+                    "name": "fee",
+                    "split": 5,
+                    "fee": true,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "shares": [
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "a@merchant.io",
+                  "name": "a",
+                  "split": 90,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "percent": 85.71428571428571,
+                "msat": 85000,
+                "sats": 85
+              },
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "b@merchant.io",
+                  "name": "b",
+                  "split": 10,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "percent": 9.523809523809524,
+                "msat": 9000,
+                "sats": 9
+              },
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "fee@merchant.io",
+                  "name": "fee",
+                  "split": 5,
+                  "fee": true,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "percent": 4.761904761904762,
+                "msat": 4000,
+                "sats": 4
+              }
+            ],
+            "parts": [
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "a@merchant.io",
+                  "name": "a",
+                  "split": 90,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "msat": 85000,
+                "sats": 85
+              },
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "b@merchant.io",
+                  "name": "b",
+                  "split": 10,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "msat": 9000,
+                "sats": 9
+              },
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "fee@merchant.io",
+                  "name": "fee",
+                  "split": 5,
+                  "fee": true,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "msat": 4000,
+                "sats": 4
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "testFeeSplitsOverOneHundredPercentUseTheSharesMethod",
+      "owner": "Rainbrook ADR 0047 \u00a7The split items 1 to 4; musicindex ADR 0114 R-AMOUNT-1",
+      "source": "BoostSplitTests.testFeeSplitsOverOneHundredPercentUseTheSharesMethod",
+      "steps": [
+        {
+          "event": {
+            "op": "split",
+            "amount_sats": 100,
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "a@merchant.io",
+                    "name": "a",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  },
+                  {
+                    "type": "lnaddress",
+                    "address": "fee1@merchant.io",
+                    "name": "fee1",
+                    "split": 60,
+                    "fee": true,
+                    "customKey": null,
+                    "customValue": null
+                  },
+                  {
+                    "type": "lnaddress",
+                    "address": "fee2@merchant.io",
+                    "name": "fee2",
+                    "split": 50,
+                    "fee": true,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "shares": [
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "a@merchant.io",
+                  "name": "a",
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "percent": 47.61904761904761,
+                "msat": 47000,
+                "sats": 47
+              },
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "fee1@merchant.io",
+                  "name": "fee1",
+                  "split": 60,
+                  "fee": true,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "percent": 28.57142857142857,
+                "msat": 28000,
+                "sats": 28
+              },
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "fee2@merchant.io",
+                  "name": "fee2",
+                  "split": 50,
+                  "fee": true,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "percent": 23.809523809523807,
+                "msat": 23000,
+                "sats": 23
+              }
+            ],
+            "parts": [
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "a@merchant.io",
+                  "name": "a",
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "msat": 47000,
+                "sats": 47
+              },
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "fee1@merchant.io",
+                  "name": "fee1",
+                  "split": 60,
+                  "fee": true,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "msat": 28000,
+                "sats": 28
+              },
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "fee2@merchant.io",
+                  "name": "fee2",
+                  "split": 50,
+                  "fee": true,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "msat": 23000,
+                "sats": 23
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "testKeysendPartPaysMillisatsAndLightningAddressPartPaysFullSats",
+      "owner": "Rainbrook ADR 0047 \u00a7The split items 1 to 4; musicindex ADR 0114 R-AMOUNT-1",
+      "source": "BoostSplitTests.testKeysendPartPaysMillisatsAndLightningAddressPartPaysFullSats",
+      "steps": [
+        {
+          "event": {
+            "op": "split",
+            "amount_sats": 3,
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "name": "node",
+                    "split": 1,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  },
+                  {
+                    "type": "lnaddress",
+                    "address": "address@merchant.io",
+                    "name": "address",
+                    "split": 1,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "shares": [
+              {
+                "destination": {
+                  "type": "node",
+                  "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "name": "node",
+                  "split": 1,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "percent": 50.0,
+                "msat": 1500,
+                "sats": 1
+              },
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "address@merchant.io",
+                  "name": "address",
+                  "split": 1,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "percent": 50.0,
+                "msat": 1000,
+                "sats": 1
+              }
+            ],
+            "parts": [
+              {
+                "destination": {
+                  "type": "node",
+                  "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "name": "node",
+                  "split": 1,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "msat": 1500,
+                "sats": 1
+              },
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "address@merchant.io",
+                  "name": "address",
+                  "split": 1,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "msat": 1000,
+                "sats": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "testPartBelowOneSatIsPaidOnlyByKeysend",
+      "owner": "Rainbrook ADR 0047 \u00a7The split items 1 to 4; musicindex ADR 0114 R-AMOUNT-1",
+      "source": "BoostSplitTests.testPartBelowOneSatIsPaidOnlyByKeysend",
+      "steps": [
+        {
+          "event": {
+            "op": "split",
+            "amount_sats": 1,
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "name": "node",
+                    "split": 1,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  },
+                  {
+                    "type": "lnaddress",
+                    "address": "address@merchant.io",
+                    "name": "address",
+                    "split": 1,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "shares": [
+              {
+                "destination": {
+                  "type": "node",
+                  "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "name": "node",
+                  "split": 1,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "percent": 50.0,
+                "msat": 500,
+                "sats": 0
+              },
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "address@merchant.io",
+                  "name": "address",
+                  "split": 1,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "percent": 50.0,
+                "msat": 0,
+                "sats": 0
+              }
+            ],
+            "parts": [
+              {
+                "destination": {
+                  "type": "node",
+                  "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "name": "node",
+                  "split": 1,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "msat": 500,
+                "sats": 0
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "testZeroAmountGivesNoParts",
+      "owner": "Rainbrook ADR 0047 \u00a7The split items 1 to 4; musicindex ADR 0114 R-AMOUNT-1",
+      "source": "BoostSplitTests.testZeroAmountGivesNoParts",
+      "steps": [
+        {
+          "event": {
+            "op": "split",
+            "amount_sats": 0,
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "shares": [],
+            "parts": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "swift:68-70--1",
+      "owner": "Rainbrook ADR 0047 \u00a7The split items 1 to 4; musicindex ADR 0114 R-AMOUNT-1",
+      "source": "BoostSplit.swift:68-70",
+      "steps": [
+        {
+          "event": {
+            "op": "split",
+            "amount_sats": -1,
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "shares": [],
+            "parts": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "swift:68-70-9223372036854776",
+      "owner": "Rainbrook ADR 0047 \u00a7The split items 1 to 4; musicindex ADR 0114 R-AMOUNT-1",
+      "source": "BoostSplit.swift:68-70",
+      "steps": [
+        {
+          "event": {
+            "op": "split",
+            "amount_sats": 9223372036854776,
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "shares": [],
+            "parts": []
+          }
+        }
+      ]
+    }
+  ]
+}

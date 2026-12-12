@@ -1,0 +1,262 @@
+{
+  "cases": [
+    {
+      "name": "testNewDayRemovesEarlierIdentities",
+      "owner": "Rainbrook ADR 0047 \u00a7Where auto-boost applies item 1, \u00a7The limits",
+      "source": "DailySongRecordTests.testNewDayRemovesEarlierIdentities",
+      "steps": [
+        {
+          "event": {
+            "op": "record_insert",
+            "identity": "feed-a item-a",
+            "day": "2026-12-02"
+          },
+          "expected": {
+            "day": "2026-12-02",
+            "json": {
+              "day": "2026-12-02",
+              "identities": [
+                "feed-a item-a"
+              ]
+            },
+            "contains": true
+          }
+        },
+        {
+          "event": {
+            "op": "record_insert",
+            "identity": "feed-b item-b",
+            "day": "2026-12-03"
+          },
+          "expected": {
+            "day": "2026-12-03",
+            "json": {
+              "day": "2026-12-03",
+              "identities": [
+                "feed-b item-b"
+              ]
+            },
+            "contains": true
+          }
+        },
+        {
+          "event": {
+            "op": "record_contains",
+            "identity": "feed-a item-a",
+            "day": "2026-12-02"
+          },
+          "expected": {
+            "day": "2026-12-03",
+            "json": {
+              "day": "2026-12-03",
+              "identities": [
+                "feed-b item-b"
+              ]
+            },
+            "contains": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "testSongIdentityNeedsItemGuid",
+      "owner": "Rainbrook ADR 0047 \u00a7Where auto-boost applies item 1, \u00a7The limits",
+      "source": "DailySongRecordTests.testSongIdentityNeedsItemGuid",
+      "steps": [
+        {
+          "event": {
+            "op": "song_identity",
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": null,
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "song_identity",
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "f",
+              "itemGuid": "t",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": "f t"
+        },
+        {
+          "event": {
+            "op": "song_identity",
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "",
+              "itemGuid": "t",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "song_identity",
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "f",
+              "itemGuid": "",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": null
+        }
+      ]
+    },
+    {
+      "name": "testFileStoreLoadsSavedRecordAndReturnsEmptyForMissingOrBadFile",
+      "owner": "Rainbrook ADR 0047 \u00a7Where auto-boost applies item 1, \u00a7The limits",
+      "source": "DailySongRecordTests.testFileStoreLoadsSavedRecordAndReturnsEmptyForMissingOrBadFile",
+      "steps": [
+        {
+          "event": {
+            "op": "record_read",
+            "identity": "feed item",
+            "day": "2026-12-03",
+            "body": "not json"
+          },
+          "expected": {
+            "day": null,
+            "json": {
+              "identities": []
+            },
+            "contains": false
+          }
+        },
+        {
+          "event": {
+            "op": "record_insert",
+            "identity": "feed item",
+            "day": "2026-12-03"
+          },
+          "expected": {
+            "day": "2026-12-03",
+            "json": {
+              "day": "2026-12-03",
+              "identities": [
+                "feed item"
+              ]
+            },
+            "contains": true
+          }
+        },
+        {
+          "event": {
+            "op": "record_roundtrip",
+            "identity": "feed item",
+            "day": "2026-12-03"
+          },
+          "expected": {
+            "day": "2026-12-03",
+            "json": {
+              "day": "2026-12-03",
+              "identities": [
+                "feed item"
+              ]
+            },
+            "contains": true
+          }
+        },
+        {
+          "event": {
+            "op": "record_read",
+            "identity": "feed item",
+            "day": "2026-12-03",
+            "body": "{\"identities\": [\"z\", \"a\", \"a\"]}"
+          },
+          "expected": {
+            "day": null,
+            "json": {
+              "identities": [
+                "a",
+                "z"
+              ]
+            },
+            "contains": false
+          }
+        },
+        {
+          "event": {
+            "op": "record_read",
+            "identity": "feed item",
+            "day": "2026-12-03",
+            "body": "{\"day\":\"x\"}"
+          },
+          "expected": {
+            "day": null,
+            "json": {
+              "identities": []
+            },
+            "contains": false
+          }
+        }
+      ]
+    }
+  ]
+}

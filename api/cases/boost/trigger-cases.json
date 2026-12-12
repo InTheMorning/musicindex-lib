@@ -1,0 +1,2527 @@
+{
+  "cases": [
+    {
+      "name": "testFirstTextStartsNoCandidateAndOnlyMiddleTextCompletes",
+      "owner": "Rainbrook ADR 0047 \u00a7The trigger items 1 to 9, \u00a7The switch back; ADR 0024 \u00a7The chapter change",
+      "source": "BoostTriggerTests.testFirstTextStartsNoCandidateAndOnlyMiddleTextCompletes",
+      "steps": [
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Track A",
+            "time": 0,
+            "track": null
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Track B",
+            "time": 10,
+            "track": null
+          },
+          "expected": {
+            "completed": null,
+            "running": {
+              "id": "candidate-1",
+              "track": null,
+              "start_time": 10,
+              "in_scope": true
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Track C",
+            "time": 25,
+            "track": null
+          },
+          "expected": {
+            "completed": {
+              "icy_text": "Track B",
+              "track": null,
+              "played_seconds": 15,
+              "in_scope": true
+            },
+            "running": {
+              "id": "candidate-2",
+              "track": null,
+              "start_time": 25,
+              "in_scope": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testCandidateKeepsScopeValueFromItsStart",
+      "owner": "Rainbrook ADR 0047 \u00a7The trigger items 1 to 9, \u00a7The switch back; ADR 0024 \u00a7The chapter change",
+      "source": "BoostTriggerTests.testCandidateKeepsScopeValueFromItsStart",
+      "steps": [
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "A",
+            "time": 0,
+            "track": null
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        },
+        {
+          "event": {
+            "op": "scope",
+            "enabled": true
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "B",
+            "time": 10,
+            "track": null
+          },
+          "expected": {
+            "completed": null,
+            "running": {
+              "id": "candidate-1",
+              "track": null,
+              "start_time": 10,
+              "in_scope": true
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "scope",
+            "enabled": false
+          },
+          "expected": {
+            "completed": null,
+            "running": {
+              "id": "candidate-1",
+              "track": null,
+              "start_time": 10,
+              "in_scope": true
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "C",
+            "time": 20,
+            "track": null
+          },
+          "expected": {
+            "completed": {
+              "icy_text": "B",
+              "track": null,
+              "played_seconds": 10,
+              "in_scope": true
+            },
+            "running": {
+              "id": "candidate-2",
+              "track": null,
+              "start_time": 20,
+              "in_scope": false
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "end_session"
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "A",
+            "time": 30,
+            "track": null
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        },
+        {
+          "event": {
+            "op": "scope",
+            "enabled": false
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "B",
+            "time": 40,
+            "track": null
+          },
+          "expected": {
+            "completed": null,
+            "running": {
+              "id": "candidate-3",
+              "track": null,
+              "start_time": 40,
+              "in_scope": false
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "scope",
+            "enabled": true
+          },
+          "expected": {
+            "completed": null,
+            "running": {
+              "id": "candidate-3",
+              "track": null,
+              "start_time": 40,
+              "in_scope": false
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "C",
+            "time": 50,
+            "track": null
+          },
+          "expected": {
+            "completed": {
+              "icy_text": "B",
+              "track": null,
+              "played_seconds": 10,
+              "in_scope": false
+            },
+            "running": {
+              "id": "candidate-4",
+              "track": null,
+              "start_time": 50,
+              "in_scope": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testFourTextsCompleteSecondThenThird",
+      "owner": "Rainbrook ADR 0047 \u00a7The trigger items 1 to 9, \u00a7The switch back; ADR 0024 \u00a7The chapter change",
+      "source": "BoostTriggerTests.testFourTextsCompleteSecondThenThird",
+      "steps": [
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Track A",
+            "time": 0,
+            "track": null
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Track B",
+            "time": 10,
+            "track": null
+          },
+          "expected": {
+            "completed": null,
+            "running": {
+              "id": "candidate-1",
+              "track": null,
+              "start_time": 10,
+              "in_scope": true
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Track C",
+            "time": 25,
+            "track": null
+          },
+          "expected": {
+            "completed": {
+              "icy_text": "Track B",
+              "track": null,
+              "played_seconds": 15,
+              "in_scope": true
+            },
+            "running": {
+              "id": "candidate-2",
+              "track": null,
+              "start_time": 25,
+              "in_scope": true
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Track D",
+            "time": 40,
+            "track": null
+          },
+          "expected": {
+            "completed": {
+              "icy_text": "Track C",
+              "track": null,
+              "played_seconds": 15,
+              "in_scope": true
+            },
+            "running": {
+              "id": "candidate-3",
+              "track": null,
+              "start_time": 40,
+              "in_scope": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testEmptyTextCompletesCandidateButDoesNotStartOne",
+      "owner": "Rainbrook ADR 0047 \u00a7The trigger items 1 to 9, \u00a7The switch back; ADR 0024 \u00a7The chapter change",
+      "source": "BoostTriggerTests.testEmptyTextCompletesCandidateButDoesNotStartOne",
+      "steps": [
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Track A",
+            "time": 0,
+            "track": null
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Track B",
+            "time": 10,
+            "track": null
+          },
+          "expected": {
+            "completed": null,
+            "running": {
+              "id": "candidate-1",
+              "track": null,
+              "start_time": 10,
+              "in_scope": true
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "",
+            "time": 20,
+            "track": null
+          },
+          "expected": {
+            "completed": {
+              "icy_text": "Track B",
+              "track": null,
+              "played_seconds": 10,
+              "in_scope": true
+            },
+            "running": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "",
+            "time": 24,
+            "track": null
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Track D",
+            "time": 30,
+            "track": null
+          },
+          "expected": {
+            "completed": null,
+            "running": {
+              "id": "candidate-2",
+              "track": null,
+              "start_time": 30,
+              "in_scope": true
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Track E",
+            "time": 42,
+            "track": null
+          },
+          "expected": {
+            "completed": {
+              "icy_text": "Track D",
+              "track": null,
+              "played_seconds": 12,
+              "in_scope": true
+            },
+            "running": {
+              "id": "candidate-3",
+              "track": null,
+              "start_time": 42,
+              "in_scope": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testRepeatOfPriorTextDropsCandidate",
+      "owner": "Rainbrook ADR 0047 \u00a7The trigger items 1 to 9, \u00a7The switch back; ADR 0024 \u00a7The chapter change",
+      "source": "BoostTriggerTests.testRepeatOfPriorTextDropsCandidate",
+      "steps": [
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Track A",
+            "time": 0,
+            "track": null
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Track B",
+            "time": 10,
+            "track": null
+          },
+          "expected": {
+            "completed": null,
+            "running": {
+              "id": "candidate-1",
+              "track": null,
+              "start_time": 10,
+              "in_scope": true
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Track A",
+            "time": 15,
+            "track": null
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Track B",
+            "time": 20,
+            "track": null
+          },
+          "expected": {
+            "completed": null,
+            "running": {
+              "id": "candidate-2",
+              "track": null,
+              "start_time": 20,
+              "in_scope": true
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Track C",
+            "time": 35,
+            "track": null
+          },
+          "expected": {
+            "completed": {
+              "icy_text": "Track B",
+              "track": null,
+              "played_seconds": 15,
+              "in_scope": true
+            },
+            "running": {
+              "id": "candidate-3",
+              "track": null,
+              "start_time": 35,
+              "in_scope": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testEndSessionDropsCandidateAndStartsNewSession",
+      "owner": "Rainbrook ADR 0047 \u00a7The trigger items 1 to 9, \u00a7The switch back; ADR 0024 \u00a7The chapter change",
+      "source": "BoostTriggerTests.testEndSessionDropsCandidateAndStartsNewSession",
+      "steps": [
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Track A",
+            "time": 0,
+            "track": null
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Track B",
+            "time": 10,
+            "track": null
+          },
+          "expected": {
+            "completed": null,
+            "running": {
+              "id": "candidate-1",
+              "track": null,
+              "start_time": 10,
+              "in_scope": true
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "end_session"
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Track C",
+            "time": 20,
+            "track": null
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Track D",
+            "time": 30,
+            "track": null
+          },
+          "expected": {
+            "completed": null,
+            "running": {
+              "id": "candidate-2",
+              "track": null,
+              "start_time": 30,
+              "in_scope": true
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Track E",
+            "time": 45,
+            "track": null
+          },
+          "expected": {
+            "completed": {
+              "icy_text": "Track D",
+              "track": null,
+              "played_seconds": 15,
+              "in_scope": true
+            },
+            "running": {
+              "id": "candidate-3",
+              "track": null,
+              "start_time": 45,
+              "in_scope": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testSameTextOrCaseOrSpacingDifferenceChangesNothing",
+      "owner": "Rainbrook ADR 0047 \u00a7The trigger items 1 to 9, \u00a7The switch back; ADR 0024 \u00a7The chapter change",
+      "source": "BoostTriggerTests.testSameTextOrCaseOrSpacingDifferenceChangesNothing",
+      "steps": [
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Track A",
+            "time": 0,
+            "track": null
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Track A",
+            "time": 5,
+            "track": null
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Track B",
+            "time": 10,
+            "track": null
+          },
+          "expected": {
+            "completed": null,
+            "running": {
+              "id": "candidate-1",
+              "track": null,
+              "start_time": 10,
+              "in_scope": true
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "track b",
+            "time": 15,
+            "track": null
+          },
+          "expected": {
+            "completed": null,
+            "running": {
+              "id": "candidate-1",
+              "track": null,
+              "start_time": 10,
+              "in_scope": true
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "  Track   B  ",
+            "time": 18,
+            "track": null
+          },
+          "expected": {
+            "completed": null,
+            "running": {
+              "id": "candidate-1",
+              "track": null,
+              "start_time": 10,
+              "in_scope": true
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Track C",
+            "time": 30,
+            "track": null
+          },
+          "expected": {
+            "completed": {
+              "icy_text": "Track B",
+              "track": null,
+              "played_seconds": 20,
+              "in_scope": true
+            },
+            "running": {
+              "id": "candidate-2",
+              "track": null,
+              "start_time": 30,
+              "in_scope": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testCompletedTrackIsNewestNonNilAndNilDoesNotClearIt",
+      "owner": "Rainbrook ADR 0047 \u00a7The trigger items 1 to 9, \u00a7The switch back; ADR 0024 \u00a7The chapter change",
+      "source": "BoostTriggerTests.testCompletedTrackIsNewestNonNilAndNilDoesNotClearIt",
+      "steps": [
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Track A",
+            "time": 0,
+            "track": null
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Track B",
+            "time": 10,
+            "track": null
+          },
+          "expected": {
+            "completed": null,
+            "running": {
+              "id": "candidate-1",
+              "track": null,
+              "start_time": 10,
+              "in_scope": true
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "selected_track",
+            "track": {
+              "artist": "Older Artist",
+              "title": "Older Title"
+            },
+            "time": 15
+          },
+          "expected": {
+            "completed": null,
+            "running": {
+              "id": "candidate-1",
+              "track": {
+                "artist": "Older Artist",
+                "title": "Older Title",
+                "block": null,
+                "song_line": null
+              },
+              "start_time": 10,
+              "in_scope": true
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "selected_track",
+            "track": null,
+            "time": 15
+          },
+          "expected": {
+            "completed": null,
+            "running": {
+              "id": "candidate-1",
+              "track": {
+                "artist": "Older Artist",
+                "title": "Older Title",
+                "block": null,
+                "song_line": null
+              },
+              "start_time": 10,
+              "in_scope": true
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "selected_track",
+            "track": {
+              "artist": "Newer Artist",
+              "title": "Newer Title"
+            },
+            "time": 15
+          },
+          "expected": {
+            "completed": null,
+            "running": {
+              "id": "candidate-1",
+              "track": {
+                "artist": "Newer Artist",
+                "title": "Newer Title",
+                "block": null,
+                "song_line": null
+              },
+              "start_time": 10,
+              "in_scope": true
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Track C",
+            "time": 22,
+            "track": null
+          },
+          "expected": {
+            "completed": {
+              "icy_text": "Track B",
+              "track": {
+                "artist": "Newer Artist",
+                "title": "Newer Title",
+                "block": null,
+                "song_line": null
+              },
+              "played_seconds": 12,
+              "in_scope": true
+            },
+            "running": {
+              "id": "candidate-2",
+              "track": null,
+              "start_time": 22,
+              "in_scope": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testCandidateWithNoGivenTrackCompletesWithNilTrack",
+      "owner": "Rainbrook ADR 0047 \u00a7The trigger items 1 to 9, \u00a7The switch back; ADR 0024 \u00a7The chapter change",
+      "source": "BoostTriggerTests.testCandidateWithNoGivenTrackCompletesWithNilTrack",
+      "steps": [
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Track A",
+            "time": 0,
+            "track": null
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Track B",
+            "time": 10,
+            "track": null
+          },
+          "expected": {
+            "completed": null,
+            "running": {
+              "id": "candidate-1",
+              "track": null,
+              "start_time": 10,
+              "in_scope": true
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Track C",
+            "time": 25,
+            "track": null
+          },
+          "expected": {
+            "completed": {
+              "icy_text": "Track B",
+              "track": null,
+              "played_seconds": 15,
+              "in_scope": true
+            },
+            "running": {
+              "id": "candidate-2",
+              "track": null,
+              "start_time": 25,
+              "in_scope": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testSwitchBackWithTwoDifferentKnownBlocksCompletesAndStartsACandidate",
+      "owner": "Rainbrook ADR 0047 \u00a7The trigger items 1 to 9, \u00a7The switch back; ADR 0024 \u00a7The chapter change",
+      "source": "BoostTriggerTests.testSwitchBackWithTwoDifferentKnownBlocksCompletesAndStartsACandidate",
+      "steps": [
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Track A",
+            "time": 0,
+            "track": {
+              "artist": "Artist",
+              "title": "Track",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "a1"
+              }
+            }
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Track B",
+            "time": 10,
+            "track": {
+              "artist": "Artist",
+              "title": "Track",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "b1"
+              }
+            }
+          },
+          "expected": {
+            "completed": null,
+            "running": {
+              "id": "candidate-1",
+              "track": {
+                "artist": "Artist",
+                "title": "Track",
+                "block": "b1",
+                "song_line": null
+              },
+              "start_time": 10,
+              "in_scope": true
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Track A",
+            "time": 20,
+            "track": {
+              "artist": "Artist",
+              "title": "Track",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "a2"
+              }
+            }
+          },
+          "expected": {
+            "completed": {
+              "icy_text": "Track B",
+              "track": {
+                "artist": "Artist",
+                "title": "Track",
+                "block": "b1",
+                "song_line": null
+              },
+              "played_seconds": 10,
+              "in_scope": true
+            },
+            "running": {
+              "id": "candidate-2",
+              "track": {
+                "artist": "Artist",
+                "title": "Track",
+                "block": "a2",
+                "song_line": null
+              },
+              "start_time": 20,
+              "in_scope": true
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Track C",
+            "time": 35,
+            "track": {
+              "artist": "Artist",
+              "title": "Track",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "c1"
+              }
+            }
+          },
+          "expected": {
+            "completed": {
+              "icy_text": "Track A",
+              "track": {
+                "artist": "Artist",
+                "title": "Track",
+                "block": "a2",
+                "song_line": null
+              },
+              "played_seconds": 15,
+              "in_scope": true
+            },
+            "running": {
+              "id": "candidate-3",
+              "track": {
+                "artist": "Artist",
+                "title": "Track",
+                "block": "c1",
+                "song_line": null
+              },
+              "start_time": 35,
+              "in_scope": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testSwitchBackToAnEmptyTextCompletesAndStartsNoCandidate",
+      "owner": "Rainbrook ADR 0047 \u00a7The trigger items 1 to 9, \u00a7The switch back; ADR 0024 \u00a7The chapter change",
+      "source": "BoostTriggerTests.testSwitchBackToAnEmptyTextCompletesAndStartsNoCandidate",
+      "steps": [
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "",
+            "time": 0,
+            "track": {
+              "artist": "Artist",
+              "title": "Track",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "p1"
+              }
+            }
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Song A",
+            "time": 10,
+            "track": {
+              "artist": "Artist",
+              "title": "Track",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "a1"
+              }
+            }
+          },
+          "expected": {
+            "completed": null,
+            "running": {
+              "id": "candidate-1",
+              "track": {
+                "artist": "Artist",
+                "title": "Track",
+                "block": "a1",
+                "song_line": null
+              },
+              "start_time": 10,
+              "in_scope": true
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "",
+            "time": 80,
+            "track": {
+              "artist": "Artist",
+              "title": "Track",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "p2"
+              }
+            }
+          },
+          "expected": {
+            "completed": {
+              "icy_text": "Song A",
+              "track": {
+                "artist": "Artist",
+                "title": "Track",
+                "block": "a1",
+                "song_line": null
+              },
+              "played_seconds": 70,
+              "in_scope": true
+            },
+            "running": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Song B",
+            "time": 120,
+            "track": {
+              "artist": "Artist",
+              "title": "Track",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "b1"
+              }
+            }
+          },
+          "expected": {
+            "completed": null,
+            "running": {
+              "id": "candidate-2",
+              "track": {
+                "artist": "Artist",
+                "title": "Track",
+                "block": "b1",
+                "song_line": null
+              },
+              "start_time": 120,
+              "in_scope": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testSwitchBackWithTheSameBlockDropsTheCandidateAsARepeat",
+      "owner": "Rainbrook ADR 0047 \u00a7The trigger items 1 to 9, \u00a7The switch back; ADR 0024 \u00a7The chapter change",
+      "source": "BoostTriggerTests.testSwitchBackWithTheSameBlockDropsTheCandidateAsARepeat",
+      "steps": [
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Track A",
+            "time": 0,
+            "track": {
+              "artist": "Artist",
+              "title": "Track",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "a1"
+              }
+            }
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Track B",
+            "time": 10,
+            "track": {
+              "artist": "Artist",
+              "title": "Track",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "b1"
+              }
+            }
+          },
+          "expected": {
+            "completed": null,
+            "running": {
+              "id": "candidate-1",
+              "track": {
+                "artist": "Artist",
+                "title": "Track",
+                "block": "b1",
+                "song_line": null
+              },
+              "start_time": 10,
+              "in_scope": true
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Track A",
+            "time": 20,
+            "track": {
+              "artist": "Artist",
+              "title": "Track",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "a1"
+              }
+            }
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Track C",
+            "time": 30,
+            "track": null
+          },
+          "expected": {
+            "completed": null,
+            "running": {
+              "id": "candidate-2",
+              "track": null,
+              "start_time": 30,
+              "in_scope": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testSwitchBackWithNoBlockForTheSecondPlayDropsTheCandidateAsARepeat",
+      "owner": "Rainbrook ADR 0047 \u00a7The trigger items 1 to 9, \u00a7The switch back; ADR 0024 \u00a7The chapter change",
+      "source": "BoostTriggerTests.testSwitchBackWithNoBlockForTheSecondPlayDropsTheCandidateAsARepeat",
+      "steps": [
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Track A",
+            "time": 0,
+            "track": {
+              "artist": "Artist",
+              "title": "Track",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "a1"
+              }
+            }
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Track B",
+            "time": 10,
+            "track": {
+              "artist": "Artist",
+              "title": "Track",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "b1"
+              }
+            }
+          },
+          "expected": {
+            "completed": null,
+            "running": {
+              "id": "candidate-1",
+              "track": {
+                "artist": "Artist",
+                "title": "Track",
+                "block": "b1",
+                "song_line": null
+              },
+              "start_time": 10,
+              "in_scope": true
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Track A",
+            "time": 20,
+            "track": null
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Track C",
+            "time": 30,
+            "track": null
+          },
+          "expected": {
+            "completed": null,
+            "running": {
+              "id": "candidate-2",
+              "track": null,
+              "start_time": 30,
+              "in_scope": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testPlayedSecondsIsTheTimeFromTheTextToTheTextThatCompletesIt",
+      "owner": "Rainbrook ADR 0047 \u00a7The trigger items 1 to 9, \u00a7The switch back; ADR 0024 \u00a7The chapter change",
+      "source": "BoostTriggerTests.testPlayedSecondsIsTheTimeFromTheTextToTheTextThatCompletesIt",
+      "steps": [
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Track A",
+            "time": 100,
+            "track": null
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Track B",
+            "time": 130,
+            "track": null
+          },
+          "expected": {
+            "completed": null,
+            "running": {
+              "id": "candidate-1",
+              "track": null,
+              "start_time": 130,
+              "in_scope": true
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Track C",
+            "time": 300,
+            "track": null
+          },
+          "expected": {
+            "completed": {
+              "icy_text": "Track B",
+              "track": null,
+              "played_seconds": 170,
+              "in_scope": true
+            },
+            "running": {
+              "id": "candidate-2",
+              "track": null,
+              "start_time": 300,
+              "in_scope": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testThreeChapterStatesWithOneSongLineGiveThreeCandidates",
+      "owner": "Rainbrook ADR 0047 \u00a7The trigger items 1 to 9, \u00a7The switch back; ADR 0024 \u00a7The chapter change",
+      "source": "BoostTriggerTests.testThreeChapterStatesWithOneSongLineGiveThreeCandidates",
+      "steps": [
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Song S",
+            "time": 0,
+            "track": null
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Show - Episode 7",
+            "time": 100,
+            "track": {
+              "artist": "Chapter Artist c1",
+              "title": "Chapter Title c1",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "c1"
+              },
+              "songLine": "Show - Episode 7"
+            }
+          },
+          "expected": {
+            "completed": null,
+            "running": {
+              "id": "candidate-1",
+              "track": {
+                "artist": "Chapter Artist c1",
+                "title": "Chapter Title c1",
+                "block": "c1",
+                "song_line": "Show - Episode 7"
+              },
+              "start_time": 100,
+              "in_scope": true
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "selected_track",
+            "track": {
+              "artist": "Chapter Artist c1",
+              "title": "Chapter Title c1",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "c1"
+              },
+              "songLine": "Show - Episode 7"
+            },
+            "time": 100
+          },
+          "expected": {
+            "completed": null,
+            "running": {
+              "id": "candidate-1",
+              "track": {
+                "artist": "Chapter Artist c1",
+                "title": "Chapter Title c1",
+                "block": "c1",
+                "song_line": "Show - Episode 7"
+              },
+              "start_time": 100,
+              "in_scope": true
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "selected_track",
+            "track": {
+              "artist": "Chapter Artist c2",
+              "title": "Chapter Title c2",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "c2"
+              },
+              "songLine": "Show - Episode 7"
+            },
+            "time": 400
+          },
+          "expected": {
+            "completed": {
+              "icy_text": "Show - Episode 7",
+              "track": {
+                "artist": "Chapter Artist c1",
+                "title": "Chapter Title c1",
+                "block": "c1",
+                "song_line": "Show - Episode 7"
+              },
+              "played_seconds": 300,
+              "in_scope": true
+            },
+            "running": {
+              "id": "candidate-2",
+              "track": {
+                "artist": "Chapter Artist c2",
+                "title": "Chapter Title c2",
+                "block": "c2",
+                "song_line": "Show - Episode 7"
+              },
+              "start_time": 400,
+              "in_scope": true
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "selected_track",
+            "track": {
+              "artist": "Chapter Artist c3",
+              "title": "Chapter Title c3",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "c3"
+              },
+              "songLine": "Show - Episode 7"
+            },
+            "time": 650
+          },
+          "expected": {
+            "completed": {
+              "icy_text": "Show - Episode 7",
+              "track": {
+                "artist": "Chapter Artist c2",
+                "title": "Chapter Title c2",
+                "block": "c2",
+                "song_line": "Show - Episode 7"
+              },
+              "played_seconds": 250,
+              "in_scope": true
+            },
+            "running": {
+              "id": "candidate-3",
+              "track": {
+                "artist": "Chapter Artist c3",
+                "title": "Chapter Title c3",
+                "block": "c3",
+                "song_line": "Show - Episode 7"
+              },
+              "start_time": 650,
+              "in_scope": true
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Song T",
+            "time": 900,
+            "track": null
+          },
+          "expected": {
+            "completed": {
+              "icy_text": "Show - Episode 7",
+              "track": {
+                "artist": "Chapter Artist c3",
+                "title": "Chapter Title c3",
+                "block": "c3",
+                "song_line": "Show - Episode 7"
+              },
+              "played_seconds": 250,
+              "in_scope": true
+            },
+            "running": {
+              "id": "candidate-4",
+              "track": null,
+              "start_time": 900,
+              "in_scope": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testChapterCandidateKeepsDisabledScopeAtStart",
+      "owner": "Rainbrook ADR 0047 \u00a7The trigger items 1 to 9, \u00a7The switch back; ADR 0024 \u00a7The chapter change",
+      "source": "BoostTriggerTests.testChapterCandidateKeepsDisabledScopeAtStart",
+      "steps": [
+        {
+          "event": {
+            "op": "scope",
+            "enabled": false
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Show - Episode 7",
+            "time": 0,
+            "track": {
+              "artist": "Chapter Artist c1",
+              "title": "Chapter Title c1",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "c1"
+              },
+              "songLine": "Show - Episode 7"
+            }
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Song",
+            "time": 5,
+            "track": {
+              "artist": "Chapter Artist c1",
+              "title": "Chapter Title c1",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "c1"
+              },
+              "songLine": "Show - Episode 7"
+            }
+          },
+          "expected": {
+            "completed": null,
+            "running": {
+              "id": "candidate-1",
+              "track": {
+                "artist": "Chapter Artist c1",
+                "title": "Chapter Title c1",
+                "block": "c1",
+                "song_line": "Show - Episode 7"
+              },
+              "start_time": 5,
+              "in_scope": false
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "selected_track",
+            "track": {
+              "artist": "Chapter Artist c2",
+              "title": "Chapter Title c2",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "c2"
+              },
+              "songLine": "Show - Episode 7"
+            },
+            "time": 10
+          },
+          "expected": {
+            "completed": {
+              "icy_text": "Song",
+              "track": {
+                "artist": "Chapter Artist c1",
+                "title": "Chapter Title c1",
+                "block": "c1",
+                "song_line": "Show - Episode 7"
+              },
+              "played_seconds": 5,
+              "in_scope": false
+            },
+            "running": {
+              "id": "candidate-2",
+              "track": {
+                "artist": "Chapter Artist c2",
+                "title": "Chapter Title c2",
+                "block": "c2",
+                "song_line": "Show - Episode 7"
+              },
+              "start_time": 10,
+              "in_scope": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testChapterChangeStartsACandidateWhenTheListenerJoinedInTheEpisode",
+      "owner": "Rainbrook ADR 0047 \u00a7The trigger items 1 to 9, \u00a7The switch back; ADR 0024 \u00a7The chapter change",
+      "source": "BoostTriggerTests.testChapterChangeStartsACandidateWhenTheListenerJoinedInTheEpisode",
+      "steps": [
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Show - Episode 7",
+            "time": 0,
+            "track": {
+              "artist": "Chapter Artist c1",
+              "title": "Chapter Title c1",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "c1"
+              },
+              "songLine": "Show - Episode 7"
+            }
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        },
+        {
+          "event": {
+            "op": "selected_track",
+            "track": {
+              "artist": "Chapter Artist c2",
+              "title": "Chapter Title c2",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "c2"
+              },
+              "songLine": "Show - Episode 7"
+            },
+            "time": 50
+          },
+          "expected": {
+            "completed": null,
+            "running": {
+              "id": "candidate-1",
+              "track": {
+                "artist": "Chapter Artist c2",
+                "title": "Chapter Title c2",
+                "block": "c2",
+                "song_line": "Show - Episode 7"
+              },
+              "start_time": 50,
+              "in_scope": true
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "selected_track",
+            "track": {
+              "artist": "Chapter Artist c3",
+              "title": "Chapter Title c3",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "c3"
+              },
+              "songLine": "Show - Episode 7"
+            },
+            "time": 290
+          },
+          "expected": {
+            "completed": {
+              "icy_text": "Show - Episode 7",
+              "track": {
+                "artist": "Chapter Artist c2",
+                "title": "Chapter Title c2",
+                "block": "c2",
+                "song_line": "Show - Episode 7"
+              },
+              "played_seconds": 240,
+              "in_scope": true
+            },
+            "running": {
+              "id": "candidate-2",
+              "track": {
+                "artist": "Chapter Artist c3",
+                "title": "Chapter Title c3",
+                "block": "c3",
+                "song_line": "Show - Episode 7"
+              },
+              "start_time": 290,
+              "in_scope": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testNewBlockWithoutTheSameSongLineIsNotAChapterChange",
+      "owner": "Rainbrook ADR 0047 \u00a7The trigger items 1 to 9, \u00a7The switch back; ADR 0024 \u00a7The chapter change",
+      "source": "BoostTriggerTests.testNewBlockWithoutTheSameSongLineIsNotAChapterChange",
+      "steps": [
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Track A",
+            "time": 0,
+            "track": null
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Track B",
+            "time": 10,
+            "track": {
+              "artist": "Artist",
+              "title": "Track",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "b1"
+              }
+            }
+          },
+          "expected": {
+            "completed": null,
+            "running": {
+              "id": "candidate-1",
+              "track": {
+                "artist": "Artist",
+                "title": "Track",
+                "block": "b1",
+                "song_line": null
+              },
+              "start_time": 10,
+              "in_scope": true
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "selected_track",
+            "track": {
+              "artist": "Artist",
+              "title": "Track",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "b2"
+              }
+            },
+            "time": 20
+          },
+          "expected": {
+            "completed": null,
+            "running": {
+              "id": "candidate-1",
+              "track": {
+                "artist": "Artist",
+                "title": "Track",
+                "block": "b2",
+                "song_line": null
+              },
+              "start_time": 10,
+              "in_scope": true
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "selected_track",
+            "track": {
+              "artist": "Chapter Artist c1",
+              "title": "Chapter Title c1",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "c1"
+              },
+              "songLine": "Track B"
+            },
+            "time": 30
+          },
+          "expected": {
+            "completed": null,
+            "running": {
+              "id": "candidate-1",
+              "track": {
+                "artist": "Chapter Artist c1",
+                "title": "Chapter Title c1",
+                "block": "c1",
+                "song_line": "Track B"
+              },
+              "start_time": 10,
+              "in_scope": true
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Track C",
+            "time": 40,
+            "track": null
+          },
+          "expected": {
+            "completed": {
+              "icy_text": "Track B",
+              "track": {
+                "artist": "Chapter Artist c1",
+                "title": "Chapter Title c1",
+                "block": "c1",
+                "song_line": "Track B"
+              },
+              "played_seconds": 30,
+              "in_scope": true
+            },
+            "running": {
+              "id": "candidate-2",
+              "track": null,
+              "start_time": 40,
+              "in_scope": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testReconnectRepeatBackToAnEpisodeDropsTheCandidate",
+      "owner": "Rainbrook ADR 0047 \u00a7The trigger items 1 to 9, \u00a7The switch back; ADR 0024 \u00a7The chapter change",
+      "source": "BoostTriggerTests.testReconnectRepeatBackToAnEpisodeDropsTheCandidate",
+      "steps": [
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Song S",
+            "time": 0,
+            "track": null
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Show - Episode 7",
+            "time": 10,
+            "track": {
+              "artist": "Chapter Artist c1",
+              "title": "Chapter Title c1",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "c1"
+              },
+              "songLine": "Show - Episode 7"
+            }
+          },
+          "expected": {
+            "completed": null,
+            "running": {
+              "id": "candidate-1",
+              "track": {
+                "artist": "Chapter Artist c1",
+                "title": "Chapter Title c1",
+                "block": "c1",
+                "song_line": "Show - Episode 7"
+              },
+              "start_time": 10,
+              "in_scope": true
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "selected_track",
+            "track": {
+              "artist": "Chapter Artist c2",
+              "title": "Chapter Title c2",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "c2"
+              },
+              "songLine": "Show - Episode 7"
+            },
+            "time": 300
+          },
+          "expected": {
+            "completed": {
+              "icy_text": "Show - Episode 7",
+              "track": {
+                "artist": "Chapter Artist c1",
+                "title": "Chapter Title c1",
+                "block": "c1",
+                "song_line": "Show - Episode 7"
+              },
+              "played_seconds": 290,
+              "in_scope": true
+            },
+            "running": {
+              "id": "candidate-2",
+              "track": {
+                "artist": "Chapter Artist c2",
+                "title": "Chapter Title c2",
+                "block": "c2",
+                "song_line": "Show - Episode 7"
+              },
+              "start_time": 300,
+              "in_scope": true
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Song T",
+            "time": 500,
+            "track": {
+              "artist": "Artist",
+              "title": "Track",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "t1"
+              }
+            }
+          },
+          "expected": {
+            "completed": {
+              "icy_text": "Show - Episode 7",
+              "track": {
+                "artist": "Chapter Artist c2",
+                "title": "Chapter Title c2",
+                "block": "c2",
+                "song_line": "Show - Episode 7"
+              },
+              "played_seconds": 200,
+              "in_scope": true
+            },
+            "running": {
+              "id": "candidate-3",
+              "track": {
+                "artist": "Artist",
+                "title": "Track",
+                "block": "t1",
+                "song_line": null
+              },
+              "start_time": 500,
+              "in_scope": true
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Show - Episode 7",
+            "time": 520,
+            "track": {
+              "artist": "Chapter Artist c2",
+              "title": "Chapter Title c2",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "c2"
+              },
+              "songLine": "Show - Episode 7"
+            }
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Song U",
+            "time": 700,
+            "track": null
+          },
+          "expected": {
+            "completed": null,
+            "running": {
+              "id": "candidate-4",
+              "track": null,
+              "start_time": 700,
+              "in_scope": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testRunningIsNilForTheFirstTextAndForAnEmptyText",
+      "owner": "Rainbrook ADR 0047 \u00a7The trigger items 1 to 9, \u00a7The switch back; ADR 0024 \u00a7The chapter change",
+      "source": "BoostTriggerTests.testRunningIsNilForTheFirstTextAndForAnEmptyText",
+      "steps": [
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "A",
+            "time": 0,
+            "track": null
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "B",
+            "time": 10,
+            "track": null
+          },
+          "expected": {
+            "completed": null,
+            "running": {
+              "id": "candidate-1",
+              "track": null,
+              "start_time": 10,
+              "in_scope": true
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "",
+            "time": 20,
+            "track": null
+          },
+          "expected": {
+            "completed": {
+              "icy_text": "B",
+              "track": null,
+              "played_seconds": 10,
+              "in_scope": true
+            },
+            "running": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "testRunningGivesThePlayTimeTheTrackAndTheScope",
+      "owner": "Rainbrook ADR 0047 \u00a7The trigger items 1 to 9, \u00a7The switch back; ADR 0024 \u00a7The chapter change",
+      "source": "BoostTriggerTests.testRunningGivesThePlayTimeTheTrackAndTheScope",
+      "steps": [
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "A",
+            "time": 0,
+            "track": null
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        },
+        {
+          "event": {
+            "op": "scope",
+            "enabled": false
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "B",
+            "time": 10,
+            "track": null
+          },
+          "expected": {
+            "completed": null,
+            "running": {
+              "id": "candidate-1",
+              "track": null,
+              "start_time": 10,
+              "in_scope": false
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "running_seconds",
+            "time": 46
+          },
+          "expected": 36
+        },
+        {
+          "event": {
+            "op": "running_seconds",
+            "time": 5
+          },
+          "expected": 0
+        },
+        {
+          "event": {
+            "op": "selected_track",
+            "track": {
+              "artist": "Artist",
+              "title": "Song B",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "block-b"
+              }
+            },
+            "time": 12
+          },
+          "expected": {
+            "completed": null,
+            "running": {
+              "id": "candidate-1",
+              "track": {
+                "artist": "Artist",
+                "title": "Song B",
+                "block": "block-b",
+                "song_line": null
+              },
+              "start_time": 10,
+              "in_scope": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testEachCandidateHasItsOwnIdentityAndEndSessionDropsIt",
+      "owner": "Rainbrook ADR 0047 \u00a7The trigger items 1 to 9, \u00a7The switch back; ADR 0024 \u00a7The chapter change",
+      "source": "BoostTriggerTests.testEachCandidateHasItsOwnIdentityAndEndSessionDropsIt",
+      "steps": [
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Track A",
+            "time": 0,
+            "track": null
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Track B",
+            "time": 10,
+            "track": null
+          },
+          "expected": {
+            "completed": null,
+            "running": {
+              "id": "candidate-1",
+              "track": null,
+              "start_time": 10,
+              "in_scope": true
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Track C",
+            "time": 20,
+            "track": null
+          },
+          "expected": {
+            "completed": {
+              "icy_text": "Track B",
+              "track": null,
+              "played_seconds": 10,
+              "in_scope": true
+            },
+            "running": {
+              "id": "candidate-2",
+              "track": null,
+              "start_time": 20,
+              "in_scope": true
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "end_session"
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "D",
+            "time": 30,
+            "track": null
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "E",
+            "time": 40,
+            "track": null
+          },
+          "expected": {
+            "completed": null,
+            "running": {
+              "id": "candidate-3",
+              "track": null,
+              "start_time": 40,
+              "in_scope": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testRelayTracksBeforeTheFirstIcyTextStartNoAutoBoost",
+      "owner": "Rainbrook ADR 0047 \u00a7The trigger items 1 to 9, \u00a7The switch back; ADR 0024 \u00a7The chapter change",
+      "source": "BoostBeforeIcyTests.testRelayTracksBeforeTheFirstIcyTextStartNoAutoBoost",
+      "steps": [
+        {
+          "event": {
+            "op": "selected_track",
+            "track": {
+              "artist": "Artist",
+              "title": "Track",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "song-block"
+              }
+            },
+            "time": 0
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        },
+        {
+          "event": {
+            "op": "selected_track",
+            "track": {
+              "artist": "Artist",
+              "title": "Track",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "next-block"
+              }
+            },
+            "time": 200
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "Anni Powell - Beyond the Hills",
+            "time": 210,
+            "track": {
+              "artist": "Artist",
+              "title": "Track",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "next-block"
+              }
+            }
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        },
+        {
+          "event": {
+            "op": "selected_track",
+            "track": {
+              "artist": "Artist",
+              "title": "Track",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "third-block"
+              }
+            },
+            "time": 400
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "socket-song-keys-and-reconnect",
+      "owner": "Rainbrook ADR 0047 \u00a7The trigger item 9; ADR 0038 items 4 and 5",
+      "source": "BoostTrigger.swift:88-171",
+      "steps": [
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "event block-a",
+            "track": {
+              "artist": "Artist",
+              "title": "Song",
+              "value": {
+                "eventGuid": "event",
+                "blockGuid": "block-a"
+              }
+            },
+            "time": 0
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "event block-b",
+            "track": {
+              "artist": "Artist",
+              "title": "Song",
+              "value": {
+                "eventGuid": "event",
+                "blockGuid": "block-b"
+              }
+            },
+            "time": 10
+          },
+          "expected": {
+            "completed": null,
+            "running": {
+              "id": "candidate-1",
+              "track": {
+                "artist": "Artist",
+                "title": "Song",
+                "block": "block-b",
+                "song_line": null
+              },
+              "start_time": 10,
+              "in_scope": true
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "event block-b",
+            "track": {
+              "artist": "Artist",
+              "title": "Song",
+              "value": {
+                "eventGuid": "event",
+                "blockGuid": "block-b"
+              }
+            },
+            "time": 15
+          },
+          "expected": {
+            "completed": null,
+            "running": {
+              "id": "candidate-1",
+              "track": {
+                "artist": "Artist",
+                "title": "Song",
+                "block": "block-b",
+                "song_line": null
+              },
+              "start_time": 10,
+              "in_scope": true
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "event block-a",
+            "track": {
+              "artist": "Artist",
+              "title": "Song",
+              "value": {
+                "eventGuid": "event",
+                "blockGuid": "block-a"
+              }
+            },
+            "time": 20
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "event block-c",
+            "track": {
+              "artist": "Artist",
+              "title": "Song",
+              "value": {
+                "eventGuid": "event",
+                "blockGuid": "block-c"
+              }
+            },
+            "time": 30
+          },
+          "expected": {
+            "completed": null,
+            "running": {
+              "id": "candidate-2",
+              "track": {
+                "artist": "Artist",
+                "title": "Song",
+                "block": "block-c",
+                "song_line": null
+              },
+              "start_time": 30,
+              "in_scope": true
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "end_session"
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive_text",
+            "text": "event block-d",
+            "track": {
+              "artist": "Artist",
+              "title": "Song",
+              "value": {
+                "eventGuid": "event",
+                "blockGuid": "block-d"
+              }
+            },
+            "time": 40
+          },
+          "expected": {
+            "completed": null,
+            "running": null
+          }
+        }
+      ]
+    }
+  ]
+}

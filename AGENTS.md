@@ -277,7 +277,8 @@ Each binding runs the case files of each subject that it exposes (R-CORE-5 item 
   five case files of `stream/cases/`. `ffi/tests/swift/nwc/main.swift` runs
   `nwc/cases/nwc-cases.json`. `ffi/tests/swift/feed/main.swift` runs
   `feed/cases/private-feed-cases.json`. `ffi/tests/swift/api/main.swift` runs
-  `api/cases/search-list-cases.json`. The CI job `ffi-swift` runs the script.
+  `api/cases/search-list-cases.json`. `ffi/tests/swift/boost/main.swift` runs the case files of
+  `api/cases/boost/`. The CI job `ffi-swift` runs the script.
 - `wasm/tests/run.sh` builds the WebAssembly binding in `target/wasm-js`.
   `wasm/tests/value_cases.test.mjs` then runs `value/cases/amounts.json`, and
   `wasm/tests/search_cases.test.mjs` runs the `example_cases` of
@@ -287,8 +288,8 @@ Each binding runs the case files of each subject that it exposes (R-CORE-5 item 
   with JNA. `ffi/tests/kotlin/value/ValueCases.kt`, `ffi/tests/kotlin/search/SearchCases.kt`,
   `ffi/tests/kotlin/publisher/PublisherCases.kt`, `ffi/tests/kotlin/relay/RelayCases.kt` and
   `ffi/tests/kotlin/stream/StreamCases.kt`, `ffi/tests/kotlin/nwc/NwcCases.kt`,
-  `ffi/tests/kotlin/feed/FeedCases.kt` and `ffi/tests/kotlin/api/ApiCases.kt` run the case
-  files of the Swift test.
+  `ffi/tests/kotlin/feed/FeedCases.kt`, `ffi/tests/kotlin/api/ApiCases.kt` and
+  `ffi/tests/kotlin/boost/BoostCases.kt` run the case files of the Swift test.
   The script pins the Kotlin compiler, JNA and org.json with their SHA-256 values. It
   downloads them one time into `target/ffi-kotlin-tools`. The CI job `ffi-kotlin` runs it on JDK 17
   ([ffi task 001](docs/tasks/ffi-task-001.md)).
@@ -421,6 +422,16 @@ state. The module `transport` gives the lock screen commands, Previous and Next,
 of each source kind. The module `play_time` gives the time text, the time behind live and the spoken time (musicindex
 ADR 0085 R-DATE-1). The app gives its name to `source_name`. The case files are `screen-cases.json`,
 `transport-cases.json` and `play-time-cases.json` in `api/cases/player/` ([api task 026](docs/tasks/api-task-026.md)).
+
+The module `boost` holds the boost rules of the two phone apps (Rainbrook ADR 0047, ADR 0038, ADR 0039 and ADR 0024).
+`BoostTrigger` takes the ICY texts or the Socket.IO song keys and the selected tracks, and gives the completed
+candidate. It also gives the running candidate for the heart, with the identifier `candidate-N`. `BoostPairing` pairs
+each value payload with its audio time. `decide`, `decide_on_demand` and `decide_manual` give the payment parts or
+the skip reason, and the split uses `split_amount` of `musicindex-value`. The module also gives the heart, the
+auto-boost line, the heart mark, the status texts, the override amount, the daily limit and the daily song record
+with its JSON file. The app gives each time, each play identifier and each stored value, and it keeps the stores,
+the wallet and the payment. `ffi/src/boost.rs` exports the module. The case files are in `api/cases/boost/`
+([api task 029](docs/tasks/api-task-029.md)). No app uses this code at this time.
 
 The module `display_session` of `stream/` holds the relay display session (Rainbrook ADR 0008, ADR 0011, ADR 0018 and
 ADR 0028 rule 13). `DisplaySession` takes the relay events and gives the waits and the shown track. The app runs each

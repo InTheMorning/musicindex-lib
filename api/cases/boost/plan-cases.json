@@ -1,0 +1,3652 @@
+{
+  "cases": [
+    {
+      "name": "testDisabledSkips",
+      "owner": "Rainbrook ADR 0047 \u00a7The limits, \u00a7The minimum play time, \u00a7Auto-boost of an on-demand item items 6 and 7",
+      "source": "BoostPlanTests.testDisabledSkips",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "decide",
+            "enabled": false,
+            "amount_sats": 100,
+            "track": {
+              "artist": "Miles Davis",
+              "title": "So What"
+            },
+            "paid_blocks": [],
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 0,
+              "day": "2026-10-06"
+            },
+            "day": "2026-10-06",
+            "played": 120,
+            "minimum": 0,
+            "in_scope": true,
+            "use_record": false
+          },
+          "expected": {
+            "type": "skip",
+            "reason": {
+              "type": "disabled"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testNoTrackSkips",
+      "owner": "Rainbrook ADR 0047 \u00a7The limits, \u00a7The minimum play time, \u00a7Auto-boost of an on-demand item items 6 and 7",
+      "source": "BoostPlanTests.testNoTrackSkips",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "decide",
+            "enabled": true,
+            "amount_sats": 100,
+            "track": null,
+            "paid_blocks": [],
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 0,
+              "day": "2026-10-06"
+            },
+            "day": "2026-10-06",
+            "played": 120,
+            "minimum": 0,
+            "in_scope": true,
+            "use_record": false
+          },
+          "expected": {
+            "type": "skip",
+            "reason": {
+              "type": "no_track"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testNoPayloadSkips",
+      "owner": "Rainbrook ADR 0047 \u00a7The limits, \u00a7The minimum play time, \u00a7Auto-boost of an on-demand item items 6 and 7",
+      "source": "BoostPlanTests.testNoPayloadSkips",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "decide",
+            "enabled": true,
+            "amount_sats": 100,
+            "track": {
+              "artist": "Miles Davis",
+              "title": "Blue in Green"
+            },
+            "paid_blocks": [],
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 0,
+              "day": "2026-10-06"
+            },
+            "day": "2026-10-06",
+            "played": 120,
+            "minimum": 0,
+            "in_scope": true,
+            "use_record": false
+          },
+          "expected": {
+            "type": "skip",
+            "reason": {
+              "type": "no_payload"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testPaidBlockSkips",
+      "owner": "Rainbrook ADR 0047 \u00a7The limits, \u00a7The minimum play time, \u00a7Auto-boost of an on-demand item items 6 and 7",
+      "source": "BoostPlanTests.testPaidBlockSkips",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "decide",
+            "enabled": true,
+            "amount_sats": 100,
+            "track": {
+              "artist": "Miles Davis",
+              "title": "So What"
+            },
+            "paid_blocks": [
+              "block-1"
+            ],
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 0,
+              "day": "2026-10-06"
+            },
+            "day": "2026-10-06",
+            "played": 120,
+            "minimum": 0,
+            "in_scope": true,
+            "use_record": false
+          },
+          "expected": {
+            "type": "skip",
+            "reason": {
+              "type": "already_paid"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testOverDailyLimitSkipsWithRemainingSats",
+      "owner": "Rainbrook ADR 0047 \u00a7The limits, \u00a7The minimum play time, \u00a7Auto-boost of an on-demand item items 6 and 7",
+      "source": "BoostPlanTests.testOverDailyLimitSkipsWithRemainingSats",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "decide",
+            "enabled": true,
+            "amount_sats": 100,
+            "track": {
+              "artist": "Miles Davis",
+              "title": "So What"
+            },
+            "paid_blocks": [],
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 950,
+              "day": "2026-10-06"
+            },
+            "day": "2026-10-06",
+            "played": 120,
+            "minimum": 0,
+            "in_scope": true,
+            "use_record": false
+          },
+          "expected": {
+            "type": "skip",
+            "reason": {
+              "type": "over_daily_limit",
+              "remaining_sats": 50
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testNoLimitPaysEvenWhenSpentTotalIsLarge",
+      "owner": "Rainbrook ADR 0047 \u00a7The limits, \u00a7The minimum play time, \u00a7Auto-boost of an on-demand item items 6 and 7",
+      "source": "BoostPlanTests.testNoLimitPaysEvenWhenSpentTotalIsLarge",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "decide",
+            "enabled": true,
+            "amount_sats": 100,
+            "track": {
+              "artist": "Miles Davis",
+              "title": "So What"
+            },
+            "paid_blocks": [],
+            "limit": {
+              "daily": {
+                "type": "no_limit"
+              },
+              "spent_sats": 10000000,
+              "day": "2026-10-06"
+            },
+            "day": "2026-10-06",
+            "played": 120,
+            "minimum": 0,
+            "in_scope": true,
+            "use_record": false
+          },
+          "expected": {
+            "type": "pay",
+            "block": "block-1",
+            "parts": [
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "artist@merchant.io",
+                  "name": "artist",
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "msat": 100000,
+                "sats": 100
+              }
+            ],
+            "payload": {
+              "title": "So What",
+              "event_guid": "event-1",
+              "block_guid": "block-1",
+              "feed_guid": "feed-1",
+              "item_guid": "item-1",
+              "destinations": [
+                {
+                  "type": "lnaddress",
+                  "address": "artist@merchant.io",
+                  "name": "artist",
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                }
+              ],
+              "podcast_name": null,
+              "image": null,
+              "is_dead_block": false,
+              "is_payable": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testNoLimitWithZeroAmountDoesNotGiveOverDailyLimit",
+      "owner": "Rainbrook ADR 0047 \u00a7The limits, \u00a7The minimum play time, \u00a7Auto-boost of an on-demand item items 6 and 7",
+      "source": "BoostPlanTests.testNoLimitWithZeroAmountDoesNotGiveOverDailyLimit",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "decide",
+            "enabled": true,
+            "amount_sats": 0,
+            "track": {
+              "artist": "Miles Davis",
+              "title": "So What"
+            },
+            "paid_blocks": [],
+            "limit": {
+              "daily": {
+                "type": "no_limit"
+              },
+              "spent_sats": 0,
+              "day": "2026-10-06"
+            },
+            "day": "2026-10-06",
+            "played": 120,
+            "minimum": 0,
+            "in_scope": true,
+            "use_record": false
+          },
+          "expected": {
+            "type": "skip",
+            "reason": {
+              "type": "nothing_to_pay"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testPayGivesThePayloadAndTheParts",
+      "owner": "Rainbrook ADR 0047 \u00a7The limits, \u00a7The minimum play time, \u00a7Auto-boost of an on-demand item items 6 and 7",
+      "source": "BoostPlanTests.testPayGivesThePayloadAndTheParts",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "decide",
+            "enabled": true,
+            "amount_sats": 100,
+            "track": {
+              "artist": "Miles Davis",
+              "title": "So What"
+            },
+            "paid_blocks": [],
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 0,
+              "day": "2026-10-06"
+            },
+            "day": "2026-10-06",
+            "played": 120,
+            "minimum": 0,
+            "in_scope": true,
+            "use_record": false
+          },
+          "expected": {
+            "type": "pay",
+            "block": "block-1",
+            "parts": [
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "artist@merchant.io",
+                  "name": "artist",
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "msat": 100000,
+                "sats": 100
+              }
+            ],
+            "payload": {
+              "title": "So What",
+              "event_guid": "event-1",
+              "block_guid": "block-1",
+              "feed_guid": "feed-1",
+              "item_guid": "item-1",
+              "destinations": [
+                {
+                  "type": "lnaddress",
+                  "address": "artist@merchant.io",
+                  "name": "artist",
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                }
+              ],
+              "podcast_name": null,
+              "image": null,
+              "is_dead_block": false,
+              "is_payable": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testPlayedSecondsBelowTheMinimumGivesTooShort",
+      "owner": "Rainbrook ADR 0047 \u00a7The limits, \u00a7The minimum play time, \u00a7Auto-boost of an on-demand item items 6 and 7",
+      "source": "BoostPlanTests.testPlayedSecondsBelowTheMinimumGivesTooShort",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "decide",
+            "enabled": true,
+            "amount_sats": 100,
+            "track": {
+              "artist": "Miles Davis",
+              "title": "So What"
+            },
+            "paid_blocks": [],
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 0,
+              "day": "2026-10-06"
+            },
+            "day": "2026-10-06",
+            "played": 59.5,
+            "minimum": 60,
+            "in_scope": true,
+            "use_record": false
+          },
+          "expected": {
+            "type": "skip",
+            "reason": {
+              "type": "too_short",
+              "minimum_seconds": 60
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testPlayedSecondsEqualToTheMinimumGivesPay",
+      "owner": "Rainbrook ADR 0047 \u00a7The limits, \u00a7The minimum play time, \u00a7Auto-boost of an on-demand item items 6 and 7",
+      "source": "BoostPlanTests.testPlayedSecondsEqualToTheMinimumGivesPay",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "decide",
+            "enabled": true,
+            "amount_sats": 100,
+            "track": {
+              "artist": "Miles Davis",
+              "title": "So What"
+            },
+            "paid_blocks": [],
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 0,
+              "day": "2026-10-06"
+            },
+            "day": "2026-10-06",
+            "played": 60,
+            "minimum": 60,
+            "in_scope": true,
+            "use_record": false
+          },
+          "expected": {
+            "type": "pay",
+            "block": "block-1",
+            "parts": [
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "artist@merchant.io",
+                  "name": "artist",
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "msat": 100000,
+                "sats": 100
+              }
+            ],
+            "payload": {
+              "title": "So What",
+              "event_guid": "event-1",
+              "block_guid": "block-1",
+              "feed_guid": "feed-1",
+              "item_guid": "item-1",
+              "destinations": [
+                {
+                  "type": "lnaddress",
+                  "address": "artist@merchant.io",
+                  "name": "artist",
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                }
+              ],
+              "podcast_name": null,
+              "image": null,
+              "is_dead_block": false,
+              "is_payable": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testMinimumOfZeroGivesPayForAVeryShortPlay",
+      "owner": "Rainbrook ADR 0047 \u00a7The limits, \u00a7The minimum play time, \u00a7Auto-boost of an on-demand item items 6 and 7",
+      "source": "BoostPlanTests.testMinimumOfZeroGivesPayForAVeryShortPlay",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "decide",
+            "enabled": true,
+            "amount_sats": 100,
+            "track": {
+              "artist": "Miles Davis",
+              "title": "So What"
+            },
+            "paid_blocks": [],
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 0,
+              "day": "2026-10-06"
+            },
+            "day": "2026-10-06",
+            "played": 1,
+            "minimum": 0,
+            "in_scope": true,
+            "use_record": false
+          },
+          "expected": {
+            "type": "pay",
+            "block": "block-1",
+            "parts": [
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "artist@merchant.io",
+                  "name": "artist",
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "msat": 100000,
+                "sats": 100
+              }
+            ],
+            "payload": {
+              "title": "So What",
+              "event_guid": "event-1",
+              "block_guid": "block-1",
+              "feed_guid": "feed-1",
+              "item_guid": "item-1",
+              "destinations": [
+                {
+                  "type": "lnaddress",
+                  "address": "artist@merchant.io",
+                  "name": "artist",
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                }
+              ],
+              "podcast_name": null,
+              "image": null,
+              "is_dead_block": false,
+              "is_payable": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testNoPayloadSkipsBeforeTheMinimumPlayTimeCheck",
+      "owner": "Rainbrook ADR 0047 \u00a7The limits, \u00a7The minimum play time, \u00a7Auto-boost of an on-demand item items 6 and 7",
+      "source": "BoostPlanTests.testNoPayloadSkipsBeforeTheMinimumPlayTimeCheck",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "decide",
+            "enabled": true,
+            "amount_sats": 100,
+            "track": {
+              "artist": "Miles Davis",
+              "title": "Blue in Green"
+            },
+            "paid_blocks": [],
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 0,
+              "day": "2026-10-06"
+            },
+            "day": "2026-10-06",
+            "played": 10,
+            "minimum": 60,
+            "in_scope": true,
+            "use_record": false
+          },
+          "expected": {
+            "type": "skip",
+            "reason": {
+              "type": "no_payload"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testOutOfScopeSkipsAfterDisabledCheck",
+      "owner": "Rainbrook ADR 0047 \u00a7The limits, \u00a7The minimum play time, \u00a7Auto-boost of an on-demand item items 6 and 7",
+      "source": "BoostPlanTests.testOutOfScopeSkipsAfterDisabledCheck",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "decide",
+            "enabled": true,
+            "amount_sats": 100,
+            "track": {
+              "artist": "Miles Davis",
+              "title": "So What"
+            },
+            "paid_blocks": [],
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 0,
+              "day": "2026-10-06"
+            },
+            "day": "2026-10-06",
+            "played": 120,
+            "minimum": 0,
+            "in_scope": false,
+            "use_record": false
+          },
+          "expected": {
+            "type": "skip",
+            "reason": {
+              "type": "out_of_scope"
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "decide",
+            "enabled": false,
+            "amount_sats": 100,
+            "track": {
+              "artist": "Miles Davis",
+              "title": "So What"
+            },
+            "paid_blocks": [],
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 0,
+              "day": "2026-10-06"
+            },
+            "day": "2026-10-06",
+            "played": 120,
+            "minimum": 0,
+            "in_scope": false,
+            "use_record": false
+          },
+          "expected": {
+            "type": "skip",
+            "reason": {
+              "type": "disabled"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testPaidSongSkipsOnlyForTheSameDayAndKnownIdentity",
+      "owner": "Rainbrook ADR 0047 \u00a7The limits, \u00a7The minimum play time, \u00a7Auto-boost of an on-demand item items 6 and 7",
+      "source": "BoostPlanTests.testPaidSongSkipsOnlyForTheSameDayAndKnownIdentity",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "record_insert",
+            "identity": "feed-1 item-1",
+            "day": "2026-10-06"
+          },
+          "expected": {
+            "day": "2026-10-06",
+            "json": {
+              "day": "2026-10-06",
+              "identities": [
+                "feed-1 item-1"
+              ]
+            },
+            "contains": true
+          }
+        },
+        {
+          "event": {
+            "op": "decide",
+            "enabled": true,
+            "amount_sats": 100,
+            "track": {
+              "artist": "Miles Davis",
+              "title": "So What"
+            },
+            "paid_blocks": [],
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 0,
+              "day": "2026-10-06"
+            },
+            "day": "2026-10-06",
+            "played": 120,
+            "minimum": 0,
+            "in_scope": true,
+            "use_record": true
+          },
+          "expected": {
+            "type": "skip",
+            "reason": {
+              "type": "song_paid_today"
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "decide",
+            "enabled": true,
+            "amount_sats": 100,
+            "track": {
+              "artist": "Miles Davis",
+              "title": "So What"
+            },
+            "paid_blocks": [],
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 0,
+              "day": "2026-10-06"
+            },
+            "day": "2026-10-06",
+            "played": 120,
+            "minimum": 0,
+            "in_scope": true,
+            "use_record": false
+          },
+          "expected": {
+            "type": "pay",
+            "block": "block-1",
+            "parts": [
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "artist@merchant.io",
+                  "name": "artist",
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "msat": 100000,
+                "sats": 100
+              }
+            ],
+            "payload": {
+              "title": "So What",
+              "event_guid": "event-1",
+              "block_guid": "block-1",
+              "feed_guid": "feed-1",
+              "item_guid": "item-1",
+              "destinations": [
+                {
+                  "type": "lnaddress",
+                  "address": "artist@merchant.io",
+                  "name": "artist",
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                }
+              ],
+              "podcast_name": null,
+              "image": null,
+              "is_dead_block": false,
+              "is_payable": true
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "record_insert",
+            "identity": "feed-1 item-1",
+            "day": "2026-10-05"
+          },
+          "expected": {
+            "day": "2026-10-05",
+            "json": {
+              "day": "2026-10-05",
+              "identities": [
+                "feed-1 item-1"
+              ]
+            },
+            "contains": true
+          }
+        },
+        {
+          "event": {
+            "op": "decide",
+            "enabled": true,
+            "amount_sats": 100,
+            "track": {
+              "artist": "Miles Davis",
+              "title": "So What"
+            },
+            "paid_blocks": [],
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 0,
+              "day": "2026-10-06"
+            },
+            "day": "2026-10-06",
+            "played": 120,
+            "minimum": 0,
+            "in_scope": true,
+            "use_record": true
+          },
+          "expected": {
+            "type": "pay",
+            "block": "block-1",
+            "parts": [
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "artist@merchant.io",
+                  "name": "artist",
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "msat": 100000,
+                "sats": 100
+              }
+            ],
+            "payload": {
+              "title": "So What",
+              "event_guid": "event-1",
+              "block_guid": "block-1",
+              "feed_guid": "feed-1",
+              "item_guid": "item-1",
+              "destinations": [
+                {
+                  "type": "lnaddress",
+                  "address": "artist@merchant.io",
+                  "name": "artist",
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                }
+              ],
+              "podcast_name": null,
+              "image": null,
+              "is_dead_block": false,
+              "is_payable": true
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": null,
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "record_insert",
+            "identity": "feed-1 item-1",
+            "day": "2026-10-06"
+          },
+          "expected": {
+            "day": "2026-10-06",
+            "json": {
+              "day": "2026-10-06",
+              "identities": [
+                "feed-1 item-1"
+              ]
+            },
+            "contains": true
+          }
+        },
+        {
+          "event": {
+            "op": "decide",
+            "enabled": true,
+            "amount_sats": 100,
+            "track": {
+              "artist": "Miles Davis",
+              "title": "So What"
+            },
+            "paid_blocks": [],
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 0,
+              "day": "2026-10-06"
+            },
+            "day": "2026-10-06",
+            "played": 120,
+            "minimum": 0,
+            "in_scope": true,
+            "use_record": true
+          },
+          "expected": {
+            "type": "pay",
+            "block": "block-1",
+            "parts": [
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "artist@merchant.io",
+                  "name": "artist",
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "msat": 100000,
+                "sats": 100
+              }
+            ],
+            "payload": {
+              "title": "So What",
+              "event_guid": "event-1",
+              "block_guid": "block-1",
+              "feed_guid": "feed-1",
+              "item_guid": null,
+              "destinations": [
+                {
+                  "type": "lnaddress",
+                  "address": "artist@merchant.io",
+                  "name": "artist",
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                }
+              ],
+              "podcast_name": null,
+              "image": null,
+              "is_dead_block": false,
+              "is_payable": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testDailyLimitStopsAnOverrideAmount",
+      "owner": "Rainbrook ADR 0047 \u00a7The limits, \u00a7The minimum play time, \u00a7Auto-boost of an on-demand item items 6 and 7",
+      "source": "BoostPlanTests.testDailyLimitStopsAnOverrideAmount",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "override_amount",
+            "overrides": [
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "choice": {
+                  "type": "amount",
+                  "sats": 200
+                },
+                "name": "Release"
+              }
+            ],
+            "permitted": true,
+            "release": {
+              "type": "release",
+              "feed_guid": "feed"
+            },
+            "station": {
+              "type": "station",
+              "id": "00000000-0000-0000-0000-000000000001"
+            },
+            "default": 100
+          },
+          "expected": {
+            "type": "amount",
+            "sats": 200
+          }
+        },
+        {
+          "event": {
+            "op": "decide",
+            "enabled": true,
+            "amount_sats": 200,
+            "track": {
+              "artist": "Miles Davis",
+              "title": "So What"
+            },
+            "paid_blocks": [],
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 950,
+              "day": "2026-10-06"
+            },
+            "day": "2026-10-06",
+            "played": 120,
+            "minimum": 0,
+            "in_scope": true,
+            "use_record": false
+          },
+          "expected": {
+            "type": "skip",
+            "reason": {
+              "type": "over_daily_limit",
+              "remaining_sats": 50
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testFeeOverOneHundredPercentUsesTheSharesMethod",
+      "owner": "Rainbrook ADR 0047 \u00a7The limits, \u00a7The minimum play time, \u00a7Auto-boost of an on-demand item items 6 and 7",
+      "source": "BoostPlanTests.testFeeOverOneHundredPercentUsesTheSharesMethod",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  },
+                  {
+                    "type": "lnaddress",
+                    "address": "app@merchant.io",
+                    "name": "app",
+                    "split": 150,
+                    "fee": true,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "decide",
+            "enabled": true,
+            "amount_sats": 100,
+            "track": {
+              "artist": "Miles Davis",
+              "title": "So What"
+            },
+            "paid_blocks": [],
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 0,
+              "day": "2026-10-06"
+            },
+            "day": "2026-10-06",
+            "played": 120,
+            "minimum": 0,
+            "in_scope": true,
+            "use_record": false
+          },
+          "expected": {
+            "type": "pay",
+            "block": "block-1",
+            "parts": [
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "artist@merchant.io",
+                  "name": "artist",
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "msat": 40000,
+                "sats": 40
+              },
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "app@merchant.io",
+                  "name": "app",
+                  "split": 150,
+                  "fee": true,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "msat": 60000,
+                "sats": 60
+              }
+            ],
+            "payload": {
+              "title": "So What",
+              "event_guid": "event-1",
+              "block_guid": "block-1",
+              "feed_guid": "feed-1",
+              "item_guid": "item-1",
+              "destinations": [
+                {
+                  "type": "lnaddress",
+                  "address": "artist@merchant.io",
+                  "name": "artist",
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                {
+                  "type": "lnaddress",
+                  "address": "app@merchant.io",
+                  "name": "app",
+                  "split": 150,
+                  "fee": true,
+                  "customKey": null,
+                  "customValue": null
+                }
+              ],
+              "podcast_name": null,
+              "image": null,
+              "is_dead_block": false,
+              "is_payable": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testRuleOrder",
+      "owner": "Rainbrook ADR 0047 \u00a7The limits, \u00a7The minimum play time, \u00a7Auto-boost of an on-demand item items 6 and 7",
+      "source": "BoostPlanTests.testRuleOrder",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  },
+                  {
+                    "type": "lnaddress",
+                    "address": "app@merchant.io",
+                    "name": "app",
+                    "split": 150,
+                    "fee": true,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "decide",
+            "enabled": false,
+            "amount_sats": 100,
+            "track": null,
+            "paid_blocks": [
+              "block-1"
+            ],
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 950,
+              "day": "2026-10-06"
+            },
+            "day": "2026-10-06",
+            "played": 120,
+            "minimum": 0,
+            "in_scope": true,
+            "use_record": false
+          },
+          "expected": {
+            "type": "skip",
+            "reason": {
+              "type": "disabled"
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "decide",
+            "enabled": true,
+            "amount_sats": 100,
+            "track": null,
+            "paid_blocks": [
+              "block-1"
+            ],
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 950,
+              "day": "2026-10-06"
+            },
+            "day": "2026-10-06",
+            "played": 120,
+            "minimum": 0,
+            "in_scope": true,
+            "use_record": false
+          },
+          "expected": {
+            "type": "skip",
+            "reason": {
+              "type": "no_track"
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "decide",
+            "enabled": true,
+            "amount_sats": 100,
+            "track": {
+              "artist": "Miles Davis",
+              "title": "Blue in Green"
+            },
+            "paid_blocks": [
+              "block-1"
+            ],
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 950,
+              "day": "2026-10-06"
+            },
+            "day": "2026-10-06",
+            "played": 120,
+            "minimum": 0,
+            "in_scope": true,
+            "use_record": false
+          },
+          "expected": {
+            "type": "skip",
+            "reason": {
+              "type": "no_payload"
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "decide",
+            "enabled": true,
+            "amount_sats": 100,
+            "track": {
+              "artist": "Miles Davis",
+              "title": "So What"
+            },
+            "paid_blocks": [
+              "block-1"
+            ],
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 950,
+              "day": "2026-10-06"
+            },
+            "day": "2026-10-06",
+            "played": 120,
+            "minimum": 0,
+            "in_scope": true,
+            "use_record": false
+          },
+          "expected": {
+            "type": "skip",
+            "reason": {
+              "type": "already_paid"
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "decide",
+            "enabled": true,
+            "amount_sats": 100,
+            "track": {
+              "artist": "Miles Davis",
+              "title": "So What"
+            },
+            "paid_blocks": [],
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 950,
+              "day": "2026-10-06"
+            },
+            "day": "2026-10-06",
+            "played": 120,
+            "minimum": 0,
+            "in_scope": true,
+            "use_record": false
+          },
+          "expected": {
+            "type": "skip",
+            "reason": {
+              "type": "over_daily_limit",
+              "remaining_sats": 50
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "decide",
+            "enabled": true,
+            "amount_sats": 100,
+            "track": {
+              "artist": "Miles Davis",
+              "title": "So What"
+            },
+            "paid_blocks": [],
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 0,
+              "day": "2026-10-06"
+            },
+            "day": "2026-10-06",
+            "played": 120,
+            "minimum": 0,
+            "in_scope": true,
+            "use_record": false
+          },
+          "expected": {
+            "type": "pay",
+            "block": "block-1",
+            "parts": [
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "artist@merchant.io",
+                  "name": "artist",
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "msat": 40000,
+                "sats": 40
+              },
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "app@merchant.io",
+                  "name": "app",
+                  "split": 150,
+                  "fee": true,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "msat": 60000,
+                "sats": 60
+              }
+            ],
+            "payload": {
+              "title": "So What",
+              "event_guid": "event-1",
+              "block_guid": "block-1",
+              "feed_guid": "feed-1",
+              "item_guid": "item-1",
+              "destinations": [
+                {
+                  "type": "lnaddress",
+                  "address": "artist@merchant.io",
+                  "name": "artist",
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                {
+                  "type": "lnaddress",
+                  "address": "app@merchant.io",
+                  "name": "app",
+                  "split": 150,
+                  "fee": true,
+                  "customKey": null,
+                  "customValue": null
+                }
+              ],
+              "podcast_name": null,
+              "image": null,
+              "is_dead_block": false,
+              "is_payable": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testManualNoTrackSkips",
+      "owner": "Rainbrook ADR 0047 \u00a7The limits, \u00a7The minimum play time, \u00a7Auto-boost of an on-demand item items 6 and 7",
+      "source": "BoostPlanTests.testManualNoTrackSkips",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "manual",
+            "amount_sats": 100,
+            "target": null
+          },
+          "expected": {
+            "type": "skip",
+            "reason": {
+              "type": "no_track"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testManualNoPayloadSkips",
+      "owner": "Rainbrook ADR 0047 \u00a7The limits, \u00a7The minimum play time, \u00a7Auto-boost of an on-demand item items 6 and 7",
+      "source": "BoostPlanTests.testManualNoPayloadSkips",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "manual",
+            "amount_sats": 100,
+            "target": {
+              "type": "station",
+              "track": {
+                "artist": "Miles Davis",
+                "title": "Blue in Green"
+              }
+            }
+          },
+          "expected": {
+            "type": "skip",
+            "reason": {
+              "type": "no_payload"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testManualPayGivesThePayloadAndTheParts",
+      "owner": "Rainbrook ADR 0047 \u00a7The limits, \u00a7The minimum play time, \u00a7Auto-boost of an on-demand item items 6 and 7",
+      "source": "BoostPlanTests.testManualPayGivesThePayloadAndTheParts",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "manual",
+            "amount_sats": 100,
+            "target": {
+              "type": "station",
+              "track": {
+                "artist": "Miles Davis",
+                "title": "So What"
+              }
+            }
+          },
+          "expected": {
+            "type": "pay",
+            "block": "block-1",
+            "parts": [
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "artist@merchant.io",
+                  "name": "artist",
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "msat": 100000,
+                "sats": 100
+              }
+            ],
+            "payload": {
+              "title": "So What",
+              "event_guid": "event-1",
+              "block_guid": "block-1",
+              "feed_guid": "feed-1",
+              "item_guid": "item-1",
+              "destinations": [
+                {
+                  "type": "lnaddress",
+                  "address": "artist@merchant.io",
+                  "name": "artist",
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                }
+              ],
+              "podcast_name": null,
+              "image": null,
+              "is_dead_block": false,
+              "is_payable": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testManualPaysSharesWhoseTotalIsOverOneHundredPercent",
+      "owner": "Rainbrook ADR 0047 \u00a7The limits, \u00a7The minimum play time, \u00a7Auto-boost of an on-demand item items 6 and 7",
+      "source": "BoostPlanTests.testManualPaysSharesWhoseTotalIsOverOneHundredPercent",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  },
+                  {
+                    "type": "lnaddress",
+                    "address": "app@merchant.io",
+                    "name": "app",
+                    "split": 150,
+                    "fee": true,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "manual",
+            "amount_sats": 100,
+            "target": {
+              "type": "station",
+              "track": {
+                "artist": "Miles Davis",
+                "title": "So What"
+              }
+            }
+          },
+          "expected": {
+            "type": "pay",
+            "block": "block-1",
+            "parts": [
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "artist@merchant.io",
+                  "name": "artist",
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "msat": 40000,
+                "sats": 40
+              },
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "app@merchant.io",
+                  "name": "app",
+                  "split": 150,
+                  "fee": true,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "msat": 60000,
+                "sats": 60
+              }
+            ],
+            "payload": {
+              "title": "So What",
+              "event_guid": "event-1",
+              "block_guid": "block-1",
+              "feed_guid": "feed-1",
+              "item_guid": "item-1",
+              "destinations": [
+                {
+                  "type": "lnaddress",
+                  "address": "artist@merchant.io",
+                  "name": "artist",
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                {
+                  "type": "lnaddress",
+                  "address": "app@merchant.io",
+                  "name": "app",
+                  "split": 150,
+                  "fee": true,
+                  "customKey": null,
+                  "customValue": null
+                }
+              ],
+              "podcast_name": null,
+              "image": null,
+              "is_dead_block": false,
+              "is_payable": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testManualPaysWhereAutoBoostStopsForThePaidBlockAndTheDailyLimit",
+      "owner": "Rainbrook ADR 0047 \u00a7The limits, \u00a7The minimum play time, \u00a7Auto-boost of an on-demand item items 6 and 7",
+      "source": "BoostPlanTests.testManualPaysWhereAutoBoostStopsForThePaidBlockAndTheDailyLimit",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "decide",
+            "enabled": true,
+            "amount_sats": 100,
+            "track": {
+              "artist": "Miles Davis",
+              "title": "So What"
+            },
+            "paid_blocks": [
+              "block-1"
+            ],
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 950,
+              "day": "2026-10-06"
+            },
+            "day": "2026-10-06",
+            "played": 120,
+            "minimum": 0,
+            "in_scope": true,
+            "use_record": false
+          },
+          "expected": {
+            "type": "skip",
+            "reason": {
+              "type": "already_paid"
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "decide",
+            "enabled": true,
+            "amount_sats": 100,
+            "track": {
+              "artist": "Miles Davis",
+              "title": "So What"
+            },
+            "paid_blocks": [],
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 950,
+              "day": "2026-10-06"
+            },
+            "day": "2026-10-06",
+            "played": 120,
+            "minimum": 0,
+            "in_scope": true,
+            "use_record": false
+          },
+          "expected": {
+            "type": "skip",
+            "reason": {
+              "type": "over_daily_limit",
+              "remaining_sats": 50
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "manual",
+            "amount_sats": 100,
+            "target": {
+              "type": "station",
+              "track": {
+                "artist": "Miles Davis",
+                "title": "So What"
+              }
+            }
+          },
+          "expected": {
+            "type": "pay",
+            "block": "block-1",
+            "parts": [
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "artist@merchant.io",
+                  "name": "artist",
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "msat": 100000,
+                "sats": 100
+              }
+            ],
+            "payload": {
+              "title": "So What",
+              "event_guid": "event-1",
+              "block_guid": "block-1",
+              "feed_guid": "feed-1",
+              "item_guid": "item-1",
+              "destinations": [
+                {
+                  "type": "lnaddress",
+                  "address": "artist@merchant.io",
+                  "name": "artist",
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                }
+              ],
+              "podcast_name": null,
+              "image": null,
+              "is_dead_block": false,
+              "is_payable": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testManualRuleOrder",
+      "owner": "Rainbrook ADR 0047 \u00a7The limits, \u00a7The minimum play time, \u00a7Auto-boost of an on-demand item items 6 and 7",
+      "source": "BoostPlanTests.testManualRuleOrder",
+      "steps": [
+        {
+          "event": {
+            "op": "manual",
+            "amount_sats": 100,
+            "target": null
+          },
+          "expected": {
+            "type": "skip",
+            "reason": {
+              "type": "no_track"
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  },
+                  {
+                    "type": "lnaddress",
+                    "address": "app@merchant.io",
+                    "name": "app",
+                    "split": 150,
+                    "fee": true,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "manual",
+            "amount_sats": 100,
+            "target": null
+          },
+          "expected": {
+            "type": "skip",
+            "reason": {
+              "type": "no_track"
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "manual",
+            "amount_sats": 100,
+            "target": {
+              "type": "station",
+              "track": {
+                "artist": "Miles Davis",
+                "title": "Blue in Green"
+              }
+            }
+          },
+          "expected": {
+            "type": "skip",
+            "reason": {
+              "type": "no_payload"
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "manual",
+            "amount_sats": 0,
+            "target": {
+              "type": "station",
+              "track": {
+                "artist": "Miles Davis",
+                "title": "So What"
+              }
+            }
+          },
+          "expected": {
+            "type": "skip",
+            "reason": {
+              "type": "nothing_to_pay"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testOnDemandDecisionOrderAndOverrideLimit",
+      "owner": "Rainbrook ADR 0047 \u00a7The limits, \u00a7The minimum play time, \u00a7Auto-boost of an on-demand item items 6 and 7",
+      "source": "BoostPlanTests.testOnDemandDecisionOrderAndOverrideLimit",
+      "steps": [
+        {
+          "event": {
+            "op": "record_insert",
+            "identity": "feed-1 item-1",
+            "day": "2026-10-06"
+          },
+          "expected": {
+            "day": "2026-10-06",
+            "json": {
+              "day": "2026-10-06",
+              "identities": [
+                "feed-1 item-1"
+              ]
+            },
+            "contains": true
+          }
+        },
+        {
+          "event": {
+            "op": "on_demand",
+            "enabled": false,
+            "amount": {
+              "type": "not_permitted"
+            },
+            "payload": null,
+            "paid_blocks": [],
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 0,
+              "day": "2026-10-06"
+            },
+            "day": "2026-10-06",
+            "moment": {
+              "play_id": "play-1",
+              "item_id": "item-1",
+              "played_seconds": 45.2,
+              "duration_seconds": 45.2
+            },
+            "minimum": 60,
+            "use_record": false
+          },
+          "expected": {
+            "type": "skip",
+            "reason": {
+              "type": "disabled"
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "on_demand",
+            "enabled": true,
+            "amount": {
+              "type": "not_permitted"
+            },
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            },
+            "paid_blocks": [],
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 0,
+              "day": "2026-10-06"
+            },
+            "day": "2026-10-06",
+            "moment": {
+              "play_id": "play-1",
+              "item_id": "item-1",
+              "played_seconds": 45.2,
+              "duration_seconds": 45.2
+            },
+            "minimum": 60,
+            "use_record": false
+          },
+          "expected": {
+            "type": "skip",
+            "reason": {
+              "type": "out_of_scope"
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "on_demand",
+            "enabled": true,
+            "amount": {
+              "type": "never",
+              "target": {
+                "type": "release",
+                "feed_guid": "feed"
+              }
+            },
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            },
+            "paid_blocks": [],
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 0,
+              "day": "2026-10-06"
+            },
+            "day": "2026-10-06",
+            "moment": {
+              "play_id": "play-1",
+              "item_id": "item-1",
+              "played_seconds": 45.2,
+              "duration_seconds": 45.2
+            },
+            "minimum": 60,
+            "use_record": false
+          },
+          "expected": {
+            "type": "skip",
+            "reason": {
+              "type": "never",
+              "target": {
+                "type": "release",
+                "feed_guid": "feed"
+              }
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "on_demand",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 100
+            },
+            "payload": null,
+            "paid_blocks": [],
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 0,
+              "day": "2026-10-06"
+            },
+            "day": "2026-10-06",
+            "moment": {
+              "play_id": "play-1",
+              "item_id": "item-1",
+              "played_seconds": 45.2,
+              "duration_seconds": 45.2
+            },
+            "minimum": 60,
+            "use_record": false
+          },
+          "expected": {
+            "type": "skip",
+            "reason": {
+              "type": "no_payload"
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "on_demand",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 100
+            },
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            },
+            "paid_blocks": [
+              "block-1"
+            ],
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 0,
+              "day": "2026-10-06"
+            },
+            "day": "2026-10-06",
+            "moment": {
+              "play_id": "play-1",
+              "item_id": "item-1",
+              "played_seconds": 45.2,
+              "duration_seconds": 45.2
+            },
+            "minimum": 60,
+            "use_record": false
+          },
+          "expected": {
+            "type": "skip",
+            "reason": {
+              "type": "already_paid"
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "on_demand",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 100
+            },
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            },
+            "paid_blocks": [],
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 0,
+              "day": "2026-10-06"
+            },
+            "day": "2026-10-06",
+            "moment": {
+              "play_id": "play-1",
+              "item_id": "item-1",
+              "played_seconds": 45.2,
+              "duration_seconds": 45.2
+            },
+            "minimum": 60,
+            "use_record": true
+          },
+          "expected": {
+            "type": "skip",
+            "reason": {
+              "type": "song_paid_today"
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "on_demand",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 100
+            },
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            },
+            "paid_blocks": [],
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 0,
+              "day": "2026-10-06"
+            },
+            "day": "2026-10-06",
+            "moment": {
+              "play_id": "p",
+              "item_id": "i",
+              "played_seconds": 0,
+              "duration_seconds": 45.2
+            },
+            "minimum": 60,
+            "use_record": false
+          },
+          "expected": {
+            "type": "skip",
+            "reason": {
+              "type": "too_short",
+              "minimum_seconds": 46
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "on_demand",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 200
+            },
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            },
+            "paid_blocks": [],
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 950,
+              "day": "2026-10-06"
+            },
+            "day": "2026-10-06",
+            "moment": {
+              "play_id": "play-1",
+              "item_id": "item-1",
+              "played_seconds": 45.2,
+              "duration_seconds": 45.2
+            },
+            "minimum": 60,
+            "use_record": false
+          },
+          "expected": {
+            "type": "skip",
+            "reason": {
+              "type": "over_daily_limit",
+              "remaining_sats": 50
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "on_demand",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 0
+            },
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            },
+            "paid_blocks": [],
+            "limit": {
+              "daily": {
+                "type": "no_limit"
+              },
+              "spent_sats": 0,
+              "day": "2026-10-06"
+            },
+            "day": "2026-10-06",
+            "moment": {
+              "play_id": "play-1",
+              "item_id": "item-1",
+              "played_seconds": 45.2,
+              "duration_seconds": 45.2
+            },
+            "minimum": 60,
+            "use_record": false
+          },
+          "expected": {
+            "type": "skip",
+            "reason": {
+              "type": "nothing_to_pay"
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "on_demand",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 200
+            },
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            },
+            "paid_blocks": [],
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 0,
+              "day": "2026-10-06"
+            },
+            "day": "2026-10-06",
+            "moment": {
+              "play_id": "play-1",
+              "item_id": "item-1",
+              "played_seconds": 45.2,
+              "duration_seconds": 45.2
+            },
+            "minimum": 60,
+            "use_record": false
+          },
+          "expected": {
+            "type": "pay",
+            "block": "block-1",
+            "parts": [
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "artist@merchant.io",
+                  "name": "artist",
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "msat": 200000,
+                "sats": 200
+              }
+            ],
+            "payload": {
+              "title": "So What",
+              "event_guid": "event-1",
+              "block_guid": "block-1",
+              "feed_guid": "feed-1",
+              "item_guid": "item-1",
+              "destinations": [
+                {
+                  "type": "lnaddress",
+                  "address": "artist@merchant.io",
+                  "name": "artist",
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                }
+              ],
+              "podcast_name": null,
+              "image": null,
+              "is_dead_block": false,
+              "is_payable": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testOnDemandSecondPlayAndDailySongRecord",
+      "owner": "Rainbrook ADR 0047 \u00a7The limits, \u00a7The minimum play time, \u00a7Auto-boost of an on-demand item items 6 and 7",
+      "source": "BoostPlanTests.testOnDemandSecondPlayAndDailySongRecord",
+      "steps": [
+        {
+          "event": {
+            "op": "on_demand",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 100
+            },
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            },
+            "paid_blocks": [
+              "block-1"
+            ],
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 0,
+              "day": "2026-10-06"
+            },
+            "day": "2026-10-06",
+            "moment": {
+              "play_id": "play-1",
+              "item_id": "item-1",
+              "played_seconds": 45.2,
+              "duration_seconds": 45.2
+            },
+            "minimum": 60,
+            "use_record": false
+          },
+          "expected": {
+            "type": "skip",
+            "reason": {
+              "type": "already_paid"
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "record_insert",
+            "identity": "feed-1 item-1",
+            "day": "2026-10-06"
+          },
+          "expected": {
+            "day": "2026-10-06",
+            "json": {
+              "day": "2026-10-06",
+              "identities": [
+                "feed-1 item-1"
+              ]
+            },
+            "contains": true
+          }
+        },
+        {
+          "event": {
+            "op": "record_roundtrip",
+            "identity": "feed-1 item-1",
+            "day": "2026-10-06"
+          },
+          "expected": {
+            "day": "2026-10-06",
+            "json": {
+              "day": "2026-10-06",
+              "identities": [
+                "feed-1 item-1"
+              ]
+            },
+            "contains": true
+          }
+        },
+        {
+          "event": {
+            "op": "on_demand",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 100
+            },
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-2",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            },
+            "paid_blocks": [
+              "block-1"
+            ],
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 0,
+              "day": "2026-10-06"
+            },
+            "day": "2026-10-06",
+            "moment": {
+              "play_id": "play-1",
+              "item_id": "item-1",
+              "played_seconds": 45.2,
+              "duration_seconds": 45.2
+            },
+            "minimum": 60,
+            "use_record": true
+          },
+          "expected": {
+            "type": "skip",
+            "reason": {
+              "type": "song_paid_today"
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "record_insert",
+            "identity": "feed-1 item-1",
+            "day": "2026-10-05"
+          },
+          "expected": {
+            "day": "2026-10-05",
+            "json": {
+              "day": "2026-10-05",
+              "identities": [
+                "feed-1 item-1"
+              ]
+            },
+            "contains": true
+          }
+        },
+        {
+          "event": {
+            "op": "on_demand",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 100
+            },
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-2",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            },
+            "paid_blocks": [
+              "block-1"
+            ],
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 0,
+              "day": "2026-10-06"
+            },
+            "day": "2026-10-06",
+            "moment": {
+              "play_id": "play-1",
+              "item_id": "item-1",
+              "played_seconds": 45.2,
+              "duration_seconds": 45.2
+            },
+            "minimum": 60,
+            "use_record": true
+          },
+          "expected": {
+            "type": "pay",
+            "block": "block-2",
+            "parts": [
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "artist@merchant.io",
+                  "name": "artist",
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "msat": 100000,
+                "sats": 100
+              }
+            ],
+            "payload": {
+              "title": "So What",
+              "event_guid": "event-1",
+              "block_guid": "block-2",
+              "feed_guid": "feed-1",
+              "item_guid": "item-1",
+              "destinations": [
+                {
+                  "type": "lnaddress",
+                  "address": "artist@merchant.io",
+                  "name": "artist",
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                }
+              ],
+              "podcast_name": null,
+              "image": null,
+              "is_dead_block": false,
+              "is_payable": true
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "on_demand",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 100
+            },
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-2",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            },
+            "paid_blocks": [],
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 0,
+              "day": "2026-10-06"
+            },
+            "day": "2026-10-06",
+            "moment": {
+              "play_id": "p",
+              "item_id": "i",
+              "played_seconds": 45,
+              "duration_seconds": null
+            },
+            "minimum": 60,
+            "use_record": false
+          },
+          "expected": {
+            "type": "skip",
+            "reason": {
+              "type": "too_short",
+              "minimum_seconds": 60
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "on_demand",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 100
+            },
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-2",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            },
+            "paid_blocks": [],
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 0,
+              "day": "2026-10-06"
+            },
+            "day": "2026-10-06",
+            "moment": {
+              "play_id": "p",
+              "item_id": "i",
+              "played_seconds": 0,
+              "duration_seconds": null
+            },
+            "minimum": 0,
+            "use_record": false
+          },
+          "expected": {
+            "type": "pay",
+            "block": "block-2",
+            "parts": [
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "artist@merchant.io",
+                  "name": "artist",
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "msat": 100000,
+                "sats": 100
+              }
+            ],
+            "payload": {
+              "title": "So What",
+              "event_guid": "event-1",
+              "block_guid": "block-2",
+              "feed_guid": "feed-1",
+              "item_guid": "item-1",
+              "destinations": [
+                {
+                  "type": "lnaddress",
+                  "address": "artist@merchant.io",
+                  "name": "artist",
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                }
+              ],
+              "podcast_name": null,
+              "image": null,
+              "is_dead_block": false,
+              "is_payable": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testOnDemandPlayWithPayableValueGivesBoostOn",
+      "owner": "Rainbrook ADR 0047 \u00a7The limits, \u00a7The minimum play time, \u00a7Auto-boost of an on-demand item items 6 and 7",
+      "source": "PlayerScreenModelTests.testOnDemandPlayWithPayableValueGivesBoostOn",
+      "steps": [
+        {
+          "event": {
+            "op": "manual",
+            "amount_sats": 100,
+            "target": {
+              "type": "on_demand",
+              "title": "Song",
+              "artist": "Artist",
+              "payload": {
+                "title": "So What",
+                "eventGuid": "event-1",
+                "blockGuid": "block-1",
+                "feedGuid": "feed-1",
+                "itemGuid": "item-1",
+                "value": {
+                  "destinations": [
+                    {
+                      "type": "lnaddress",
+                      "address": "artist@merchant.io",
+                      "name": "artist",
+                      "split": 100,
+                      "fee": false,
+                      "customKey": null,
+                      "customValue": null
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "expected": {
+            "type": "pay",
+            "block": "block-1",
+            "parts": [
+              {
+                "destination": {
+                  "type": "lnaddress",
+                  "address": "artist@merchant.io",
+                  "name": "artist",
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                },
+                "msat": 100000,
+                "sats": 100
+              }
+            ],
+            "payload": {
+              "title": "So What",
+              "event_guid": "event-1",
+              "block_guid": "block-1",
+              "feed_guid": "feed-1",
+              "item_guid": "item-1",
+              "destinations": [
+                {
+                  "type": "lnaddress",
+                  "address": "artist@merchant.io",
+                  "name": "artist",
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                }
+              ],
+              "podcast_name": null,
+              "image": null,
+              "is_dead_block": false,
+              "is_payable": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testOnDemandPlayWithNoPayableValueGivesBoostOff",
+      "owner": "Rainbrook ADR 0047 \u00a7The limits, \u00a7The minimum play time, \u00a7Auto-boost of an on-demand item items 6 and 7",
+      "source": "PlayerScreenModelTests.testOnDemandPlayWithNoPayableValueGivesBoostOff",
+      "steps": [
+        {
+          "event": {
+            "op": "manual",
+            "amount_sats": 100,
+            "target": {
+              "type": "on_demand",
+              "title": "Song",
+              "artist": "Artist",
+              "payload": {
+                "title": "So What",
+                "eventGuid": "event-1",
+                "blockGuid": "block-1",
+                "feedGuid": "feed-1",
+                "itemGuid": "item-1",
+                "value": {
+                  "destinations": []
+                }
+              }
+            }
+          },
+          "expected": {
+            "type": "skip",
+            "reason": {
+              "type": "no_payload"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

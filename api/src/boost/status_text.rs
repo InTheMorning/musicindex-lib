@@ -1,0 +1,105 @@
+//! Boost result counts and status text (Rainbrook ADR 0047).
+use super::{overrides::BoostOverrideTarget, plan::BoostSkipReason};
+use serde::{Deserialize, Serialize};
+
+/// The result counts that the status text and heart mark use
+#[derive(Clone, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
+pub struct BoostResult {
+    /// The confirmed amount in millisats.
+    pub paid_msat: i64,
+    /// The amount with an unknown result in millisats.
+    pub unknown_msat: i64,
+    /// The number of confirmed parts.
+    pub paid_parts: i64,
+    /// The number of parts with an unknown result.
+    pub unknown_parts: i64,
+    /// The total number of attempted parts.
+    pub total_parts: i64,
+}
+/// Gives full sats from a signed millisat amount with a minimum of zero
+#[must_use]
+pub(super) fn sats(msat: i64) -> i64 {
+    i64::try_from(musicindex_value::amount::whole_sats(
+        u64::try_from(msat).unwrap_or(0),
+    ))
+    .expect("division by 1000 fits i64")
+}
+impl BoostResult {
+    /// Gives the full sats of confirmed parts
+    #[must_use]
+    pub fn paid_sats(&self) -> i64 {
+        sats(self.paid_msat)
+    }
+    /// Gives the full sats of unknown parts
+    #[must_use]
+    pub fn unknown_sats(&self) -> i64 {
+        sats(self.unknown_msat)
+    }
+    /// States if no part succeeded or one part failed
+    #[must_use]
+    pub fn failed(&self) -> bool {
+        (self.paid_parts == 0 && self.unknown_parts == 0)
+            || self.total_parts > self.paid_parts + self.unknown_parts
+    }
+}
+/// The text for an absent wallet
+pub const NO_WALLET_TEXT: &str = "No boost. Connect a wallet.";
+/// Gives the status text for the result counts
+#[must_use]
+pub fn boost_status_text(result: &BoostResult) -> String {
+    if result.paid_parts <= 0 && result.unknown_parts <= 0 {
+        return "The boost failed. No payment was sent.".into();
+    }
+    let mut sentences = Vec::new();
+    if result.paid_parts > 0 {
+        sentences.push(format!("Boosted {} sats.", result.paid_sats()));
+    }
+    let failed = result.total_parts - result.paid_parts - result.unknown_parts;
+    if failed > 0 {
+        sentences.push(format!(
+            "{failed} of {} payments failed.",
+            result.total_parts
+        ));
+    }
+    if result.unknown_parts > 0 {
+        sentences.push(format!(
+            "The result of {} payments is not known.",
+            result.unknown_parts
+        ));
+    }
+    sentences.join(" ")
+}
+/// Gives the result text with the retry prefix
+#[must_use]
+pub fn boost_retry_text(result: &BoostResult) -> String {
+    format!("Retry: {}", boost_status_text(result))
+}
+/// Gives a skip message when the reason needs one
+#[must_use]
+pub fn boost_skip_text(reason: &BoostSkipReason) -> Option<String> {
+    Some(match reason {
+        BoostSkipReason::OverDailyLimit { remaining_sats } => {
+            format!("No boost. Only {remaining_sats} sats of the daily limit remain.")
+        }
+        BoostSkipReason::NothingToPay => "No boost. The track has no recipient.".into(),
+        BoostSkipReason::TooShort { minimum_seconds } => {
+            format!("No boost. The track played for less than {minimum_seconds} seconds.")
+        }
+        BoostSkipReason::Never { target } => format!(
+            "No boost. Auto-boost is off for this {}.",
+            target_word(target)
+        ),
+        BoostSkipReason::SongPaidToday => "No boost. This song got an auto-boost today.".into(),
+        BoostSkipReason::Disabled
+        | BoostSkipReason::OutOfScope
+        | BoostSkipReason::NoTrack
+        | BoostSkipReason::NoPayload
+        | BoostSkipReason::AlreadyPaid => return None,
+    })
+}
+pub(super) fn target_word(target: &BoostOverrideTarget) -> &'static str {
+    match target {
+        BoostOverrideTarget::Release { .. } => "release",
+        BoostOverrideTarget::Station { .. } => "station",
+    }
+}

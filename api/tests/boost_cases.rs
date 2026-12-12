@@ -1,0 +1,319 @@
+//! Shared boost cases from the Swift tests at Rainbrook 530cfdb.
+#![expect(
+    clippy::too_many_lines,
+    reason = "each operation maps one case event to the public API"
+)]
+use musicindex_api::{
+    boost::{
+        heart::{self, AutoBoostHeartMark},
+        limit::{self, SpendingLimit},
+        overrides::{
+            self, AutoBoostAmount, BoostOverride, BoostOverrideChoice, BoostOverrideTarget,
+        },
+        pairing::BoostPairing,
+        plan::{self, BoostDecision, ManualBoostTarget},
+        song_record::{self, DailySongRecord},
+        status_text::{self, BoostResult},
+        trigger::BoostTrigger,
+    },
+    player::PlayMoment,
+};
+use musicindex_relay_client::{
+    live_value::{self, DestinationKind, LiveValueDestination, LiveValuePayload},
+    track_display::{self, TrackDisplay},
+};
+use serde::de::DeserializeOwned;
+use serde_json::{Value, json};
+fn read<T: DeserializeOwned>(v: &Value) -> T {
+    serde_json::from_value(v.clone()).unwrap()
+}
+fn text(v: &Value, k: &str) -> String {
+    v[k].as_str().unwrap().into()
+}
+fn number(v: &Value, k: &str) -> f64 {
+    v[k].as_f64().unwrap()
+}
+fn int(v: &Value, k: &str) -> i64 {
+    v[k].as_i64().unwrap()
+}
+fn boolean(v: &Value, k: &str) -> bool {
+    v[k].as_bool().unwrap()
+}
+fn track(v: &Value) -> Option<TrackDisplay> {
+    if v.is_null() {
+        None
+    } else {
+        track_display::decode_track_display(&serde_json::to_vec(&json!({"track":v})).unwrap())
+            .unwrap()
+    }
+}
+fn payload(v: &Value) -> Option<LiveValuePayload> {
+    if v.is_null() {
+        None
+    } else {
+        live_value::decode_live_value(&serde_json::to_vec(v).unwrap()).unwrap()
+    }
+}
+fn track_json(v: Option<&TrackDisplay>) -> Value {
+    v.map_or(Value::Null, |t| json!({"artist":t.artist,"title":t.title,"block":t.value.as_ref().map(|v| &v.block_guid),"song_line":t.song_line}))
+}
+fn destination_json(d: &LiveValueDestination) -> Value {
+    let (kind, address) = match &d.kind {
+        DestinationKind::Node { pubkey } => ("node", pubkey.clone()),
+        DestinationKind::LightningAddress { name, host } => ("lnaddress", format!("{name}@{host}")),
+    };
+    json!({"type":kind,"address":address,"name":d.name,"split":d.split,"fee":d.fee,"customKey":d.custom_key,"customValue":d.custom_value})
+}
+fn payload_json(p: &LiveValuePayload) -> Value {
+    json!({"title":p.title,"event_guid":p.event_guid,"block_guid":p.block_guid,
+        "feed_guid":p.feed_guid,"item_guid":p.item_guid,"destinations":p.destinations.iter().map(destination_json).collect::<Vec<_>>(),
+        "podcast_name":p.podcast_name,"image":p.image,"is_dead_block":p.is_dead_block,"is_payable":p.is_payable})
+}
+fn decision_json(d: BoostDecision) -> Value {
+    match d {
+        BoostDecision::Skip(reason) => json!({"type":"skip","reason":reason}),
+        BoostDecision::Pay { payload, parts } => {
+            json!({"type":"pay","block":payload.block_guid,"payload":payload_json(&payload),"parts":parts.iter().map(|p| json!({"destination":destination_json(&p.destination),"msat":p.msat,"sats":p.sats()})).collect::<Vec<_>>()})
+        }
+    }
+}
+#[derive(Default)]
+struct State {
+    trigger: BoostTrigger,
+    pairing: BoostPairing,
+    mark: AutoBoostHeartMark,
+    record: DailySongRecord,
+}
+impl State {
+    fn apply(&mut self, e: &Value) -> Value {
+        match e["op"].as_str().unwrap() {
+            "receive_text" | "selected_track" | "end_session" | "scope" => {
+                let completed = match e["op"].as_str().unwrap() {
+                    "receive_text" => self.trigger.receive_text(
+                        &text(e, "text"),
+                        track(&e["track"]),
+                        number(e, "time"),
+                    ),
+                    "selected_track" => self
+                        .trigger
+                        .selected_track(track(&e["track"]), number(e, "time")),
+                    "scope" => {
+                        self.trigger.stations_and_live_items = boolean(e, "enabled");
+                        None
+                    }
+                    _ => {
+                        self.trigger.end_session();
+                        None
+                    }
+                };
+                json!({"completed":completed.map(|c|json!({"icy_text":c.icy_text,"track":track_json(c.track.as_ref()),"played_seconds":c.played_seconds,"in_scope":c.in_scope})),"running":self.trigger.running().map(|r|json!({"id":r.id,"track":track_json(r.track.as_ref()),"start_time":r.start_time,"in_scope":r.in_scope}))})
+            }
+            "running_seconds" => json!(
+                self.trigger
+                    .running()
+                    .unwrap()
+                    .played_seconds(number(e, "time"))
+            ),
+            "receive" | "hear" | "position_jumped" | "position_lost" | "clear" | "pairing_read" => {
+                match e["op"].as_str().unwrap() {
+                    "receive" => self.pairing.receive(
+                        payload(&e["payload"]).unwrap(),
+                        e["audio_at"].as_f64(),
+                        e["live_at"].as_f64(),
+                    ),
+                    "hear" => self.pairing.hear(number(e, "now")),
+                    "position_jumped" => self.pairing.position_jumped(),
+                    "position_lost" => self.pairing.position_lost(),
+                    "clear" => self.pairing.clear(),
+                    _ => (),
+                }
+                let t = track(&e["track"]);
+                json!({"next_audio_time":self.pairing.next_audio_time(),"dead":self.pairing.dead_block_is_heard(),"payload":t.as_ref().and_then(|t| self.pairing.payload(t)).map(|p| p.block_guid),"manual":t.as_ref().and_then(|t| self.pairing.manual_payload(t,e["value_ended"].as_bool().unwrap_or(false))).map(|p| p.block_guid)})
+            }
+            "heart" => {
+                let amount: AutoBoostAmount = read(&e["amount"]);
+                json!({"heart":heart::auto_boost_heart(boolean(e,"enabled"),&amount,e["has_value"].as_bool(),number(e,"played"),number(e,"threshold"),boolean(e,"reduce_motion")),"line":heart::auto_boost_line_before(boolean(e,"enabled"),&amount,e["has_value"].as_bool(),number(e,"played"),number(e,"threshold"))})
+            }
+            "heart_none" => json!(heart::AutoBoostHeart::NONE),
+            "mark_record" => {
+                self.mark.record(
+                    boolean(e, "failed"),
+                    read(&e["boosted"]),
+                    read(&e["current"]),
+                );
+                json!(self.mark.is_shown())
+            }
+            "mark_play" => {
+                self.mark.play_started(text(e, "id"));
+                json!(self.mark.is_shown())
+            }
+            "mark_read" => json!(self.mark.is_shown()),
+            "result" => {
+                let r: BoostResult = read(&e["result"]);
+                json!({"text":status_text::boost_status_text(&r),"retry":status_text::boost_retry_text(&r),"failed":r.failed(),"paid_sats":r.paid_sats(),"unknown_sats":r.unknown_sats(),"after":heart::auto_boost_line_after(&text(e,"title"),int(e,"amount_sats"),&read::<Vec<String>>(&e["recipients"]),&r)})
+            }
+            "skip_text" => json!(status_text::boost_skip_text(&read(&e["reason"]))),
+            "no_wallet" => json!(status_text::NO_WALLET_TEXT),
+            "split" => {
+                let ds = payload(&e["payload"]).unwrap().destinations;
+                for d in &ds {
+                    assert_eq!(
+                        musicindex_value::parse_share(&d.split.to_string()),
+                        Some(d.split)
+                    );
+                }
+                let shares = plan::boost_shares(int(e, "amount_sats"), &ds);
+                json!({"shares":shares.iter().map(|p|json!({"destination":destination_json(&p.destination),"percent":p.percent,"msat":p.msat,"sats":p.sats()})).collect::<Vec<_>>(),"parts":plan::boost_parts(int(e,"amount_sats"),&ds).iter().map(|p|json!({"destination":destination_json(&p.destination),"msat":p.msat,"sats":p.sats()})).collect::<Vec<_>>()})
+            }
+            "decide" => decision_json(plan::decide(
+                boolean(e, "enabled"),
+                int(e, "amount_sats"),
+                track(&e["track"]).as_ref(),
+                &self.pairing,
+                &read::<Vec<String>>(&e["paid_blocks"]),
+                &read(&e["limit"]),
+                &text(e, "day"),
+                number(e, "played"),
+                int(e, "minimum"),
+                boolean(e, "in_scope"),
+                boolean(e, "use_record").then_some(&self.record),
+            )),
+            "on_demand" => {
+                let moment: PlayMoment = read(&e["moment"]);
+                decision_json(plan::decide_on_demand(
+                    boolean(e, "enabled"),
+                    &read(&e["amount"]),
+                    payload(&e["payload"]).as_ref(),
+                    &read::<Vec<String>>(&e["paid_blocks"]),
+                    &read(&e["limit"]),
+                    &text(e, "day"),
+                    &moment,
+                    int(e, "minimum"),
+                    boolean(e, "use_record").then_some(&self.record),
+                ))
+            }
+            "manual" => {
+                let target = match e["target"]["type"].as_str() {
+                    Some("station") => Some(ManualBoostTarget::Station(
+                        track(&e["target"]["track"]).unwrap(),
+                    )),
+                    Some("on_demand") => Some(ManualBoostTarget::OnDemand {
+                        title: text(&e["target"], "title"),
+                        artist: text(&e["target"], "artist"),
+                        payload: payload(&e["target"]["payload"]).unwrap(),
+                    }),
+                    _ => None,
+                };
+                decision_json(plan::decide_manual(
+                    int(e, "amount_sats"),
+                    target.as_ref(),
+                    &self.pairing,
+                ))
+            }
+            "override_amount" => {
+                let values: Vec<BoostOverride> = read(&e["overrides"]);
+                let release: Option<BoostOverrideTarget> = read(&e["release"]);
+                let station: Option<BoostOverrideTarget> = read(&e["station"]);
+                json!(overrides::override_amount(
+                    &values,
+                    boolean(e, "permitted"),
+                    release.as_ref(),
+                    station.as_ref(),
+                    int(e, "default")
+                ))
+            }
+            "set_override" => {
+                let values: Vec<BoostOverride> = read(&e["overrides"]);
+                let choice: Option<BoostOverrideChoice> = read(&e["choice"]);
+                json!(overrides::set_override(
+                    &values,
+                    choice,
+                    read(&e["target"]),
+                    text(e, "name")
+                ))
+            }
+            "valid_overrides" => json!(overrides::valid_overrides(&read::<Vec<BoostOverride>>(
+                &e["overrides"]
+            ))),
+            "on_demand_target" => json!(overrides::on_demand_target(text(e, "feed_guid"))),
+            "constants" => {
+                json!({"amount_range":[*overrides::AMOUNT_RANGE.start(),*overrides::AMOUNT_RANGE.end()],"custom_range":[*limit::CUSTOM_RANGE.start(),*limit::CUSTOM_RANGE.end()],"default":limit::DEFAULT_DAILY_LIMIT,"fallback":limit::FALLBACK_DAILY_SATS,"choices":limit::CHOICES,"capacity":musicindex_api::boost::pairing::CAPACITY})
+            }
+            "limit" => {
+                let l: SpendingLimit = read(&e["limit"]);
+                json!({"remaining":l.remaining(&text(e,"day")),"permits":l.permits(int(e,"amount"),&text(e,"day")),"recording":l.recording(int(e,"amount"),&text(e,"day"))})
+            }
+            "stored_limit" => {
+                json!({"stored":limit::stored_daily_sats(read(&e["daily_sats"])),"limit":limit::spending_limit_from_stored(read(&e["daily_sats"]),boolean(e,"off"),read(&e["spent_sats"]),read(&e["spent_day"]),text(e,"today"))})
+            }
+            "day_key" => json!(limit::day_key(
+                read(&e["year"]),
+                read(&e["month"]),
+                read(&e["day"])
+            )),
+            "song_identity" => json!(song_record::song_identity(&payload(&e["payload"]).unwrap())),
+            "record_insert" | "record_read" | "record_roundtrip" | "record_contains" => {
+                match e["op"].as_str().unwrap() {
+                    "record_insert" => self.record.insert(text(e, "identity"), text(e, "day")),
+                    "record_read" => {
+                        self.record = DailySongRecord::read(text(e, "body").as_bytes());
+                    }
+                    "record_roundtrip" => self.record = DailySongRecord::read(&self.record.write()),
+                    _ => (),
+                }
+                json!({"day":self.record.day(),"json":serde_json::from_slice::<Value>(&self.record.write()).unwrap(),"contains":self.record.contains(&text(e,"identity"),&text(e,"day"))})
+            }
+            op => panic!("unknown boost operation {op}"),
+        }
+    }
+}
+fn equal(actual: &Value, expected: &Value) -> bool {
+    match (actual, expected) {
+        (Value::Number(a), Value::Number(b)) => {
+            a == b || (a.as_f64().unwrap() - b.as_f64().unwrap()).abs() <= 1e-9
+        }
+        (Value::Array(a), Value::Array(b)) => {
+            a.len() == b.len() && a.iter().zip(b).all(|(a, b)| equal(a, b))
+        }
+        (Value::Object(a), Value::Object(b)) => {
+            a.len() == b.len() && a.iter().all(|(k, a)| b.get(k).is_some_and(|b| equal(a, b)))
+        }
+        _ => actual == expected,
+    }
+}
+#[test]
+fn boost_cases() {
+    for subject in [
+        "trigger",
+        "heart",
+        "split",
+        "plan",
+        "override",
+        "limit",
+        "song-record",
+        "pairing",
+        "status-text",
+    ] {
+        let path = format!(
+            "{}/cases/boost/{subject}-cases.json",
+            env!("CARGO_MANIFEST_DIR")
+        );
+        let file: Value = serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
+        let cases = file["cases"].as_array().unwrap();
+        for c in cases {
+            assert!(c["owner"].as_str().is_some_and(|v| !v.is_empty()));
+            assert!(c["source"].as_str().is_some_and(|v| !v.is_empty()));
+            let mut state = State::default();
+            for (i, step) in c["steps"].as_array().unwrap().iter().enumerate() {
+                let actual = state.apply(&step["event"]);
+                assert!(
+                    equal(&actual, &step["expected"]),
+                    "{subject} {} step {i}: actual {actual}, expected {}",
+                    c["name"],
+                    step["expected"]
+                );
+            }
+        }
+        println!("Rust boost: {} cases of {subject} passed", cases.len());
+    }
+}

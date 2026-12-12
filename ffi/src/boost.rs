@@ -1,0 +1,1087 @@
+//! Boost bindings. The crate owns each rule (musicindex ADR 0117).
+use crate::player::PlayMoment;
+use crate::relay::{RelayTrackDisplay, RelayValueDestination, RelayValuePayload};
+use musicindex_api::boost::{
+    heart, limit, overrides, pairing, plan, song_record, status_text, trigger,
+};
+use std::sync::{Arc, Mutex};
+
+/// The binding value for `BoostCompleted`
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct BoostCompleted {
+    /// The text of the completed candidate, as received.
+    pub icy_text: String,
+    /// The newest selected relay track.
+    pub track: Option<RelayTrackDisplay>,
+    /// The counted audio time in seconds.
+    pub played_seconds: f64,
+    /// The station scope value when the candidate started.
+    pub in_scope: bool,
+}
+impl From<BoostCompleted> for trigger::BoostCompleted {
+    fn from(v: BoostCompleted) -> Self {
+        Self {
+            icy_text: v.icy_text,
+            track: v.track.map(Into::into),
+            played_seconds: v.played_seconds,
+            in_scope: v.in_scope,
+        }
+    }
+}
+impl From<trigger::BoostCompleted> for BoostCompleted {
+    fn from(v: trigger::BoostCompleted) -> Self {
+        Self {
+            icy_text: v.icy_text,
+            track: v.track.map(Into::into),
+            played_seconds: v.played_seconds,
+            in_scope: v.in_scope,
+        }
+    }
+}
+
+/// The binding value for `BoostRunning`
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct BoostRunning {
+    /// The identifier supplied by the app or the trigger.
+    pub id: String,
+    /// The newest selected relay track.
+    pub track: Option<RelayTrackDisplay>,
+    /// The audio time when the candidate started.
+    pub start_time: f64,
+    /// The station scope value when the candidate started.
+    pub in_scope: bool,
+}
+impl From<BoostRunning> for trigger::BoostRunning {
+    fn from(v: BoostRunning) -> Self {
+        Self {
+            id: v.id,
+            track: v.track.map(Into::into),
+            start_time: v.start_time,
+            in_scope: v.in_scope,
+        }
+    }
+}
+impl From<trigger::BoostRunning> for BoostRunning {
+    fn from(v: trigger::BoostRunning) -> Self {
+        Self {
+            id: v.id,
+            track: v.track.map(Into::into),
+            start_time: v.start_time,
+            in_scope: v.in_scope,
+        }
+    }
+}
+
+/// The binding value for `AutoBoostHeart`
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct AutoBoostHeart {
+    /// The heart fill from zero to one.
+    pub fill: f64,
+    /// The selected amount in sats.
+    pub amount: Option<i64>,
+    /// The auto-boost text for accessibility when one applies.
+    pub accessibility_value: Option<String>,
+}
+impl From<AutoBoostHeart> for heart::AutoBoostHeart {
+    fn from(v: AutoBoostHeart) -> Self {
+        Self {
+            fill: v.fill,
+            amount: v.amount,
+            accessibility_value: v.accessibility_value,
+        }
+    }
+}
+impl From<heart::AutoBoostHeart> for AutoBoostHeart {
+    fn from(v: heart::AutoBoostHeart) -> Self {
+        Self {
+            fill: v.fill,
+            amount: v.amount,
+            accessibility_value: v.accessibility_value,
+        }
+    }
+}
+
+/// The binding value for `BoostResult`
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct BoostResult {
+    /// The confirmed amount in millisats.
+    pub paid_msat: i64,
+    /// The amount with an unknown result in millisats.
+    pub unknown_msat: i64,
+    /// The number of confirmed parts.
+    pub paid_parts: i64,
+    /// The number of parts with an unknown result.
+    pub unknown_parts: i64,
+    /// The total number of attempted parts.
+    pub total_parts: i64,
+}
+impl From<BoostResult> for status_text::BoostResult {
+    fn from(v: BoostResult) -> Self {
+        Self {
+            paid_msat: v.paid_msat,
+            unknown_msat: v.unknown_msat,
+            paid_parts: v.paid_parts,
+            unknown_parts: v.unknown_parts,
+            total_parts: v.total_parts,
+        }
+    }
+}
+impl From<status_text::BoostResult> for BoostResult {
+    fn from(v: status_text::BoostResult) -> Self {
+        Self {
+            paid_msat: v.paid_msat,
+            unknown_msat: v.unknown_msat,
+            paid_parts: v.paid_parts,
+            unknown_parts: v.unknown_parts,
+            total_parts: v.total_parts,
+        }
+    }
+}
+
+/// The binding value for `BoostPart`
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct BoostPart {
+    /// The payable destination from the value payload.
+    pub destination: RelayValueDestination,
+    /// The paid amount in millisats.
+    pub msat: i64,
+}
+impl From<BoostPart> for plan::BoostPart {
+    fn from(v: BoostPart) -> Self {
+        Self {
+            destination: v.destination.into(),
+            msat: v.msat,
+        }
+    }
+}
+impl From<plan::BoostPart> for BoostPart {
+    fn from(v: plan::BoostPart) -> Self {
+        Self {
+            destination: v.destination.into(),
+            msat: v.msat,
+        }
+    }
+}
+
+/// The binding value for `BoostShare`
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct BoostShare {
+    /// The payable destination from the value payload.
+    pub destination: RelayValueDestination,
+    /// The percentage from the shares method.
+    pub percent: f64,
+    /// The paid amount in millisats.
+    pub msat: i64,
+}
+impl From<BoostShare> for plan::BoostShare {
+    fn from(v: BoostShare) -> Self {
+        Self {
+            destination: v.destination.into(),
+            percent: v.percent,
+            msat: v.msat,
+        }
+    }
+}
+impl From<plan::BoostShare> for BoostShare {
+    fn from(v: plan::BoostShare) -> Self {
+        Self {
+            destination: v.destination.into(),
+            percent: v.percent,
+            msat: v.msat,
+        }
+    }
+}
+
+/// The binding value for `BoostOverride`
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct BoostOverride {
+    /// The override target supplied by the app.
+    pub target: BoostOverrideTarget,
+    /// The target name supplied by the app.
+    pub name: String,
+    /// The selected override amount or Never.
+    pub choice: BoostOverrideChoice,
+}
+impl From<BoostOverride> for overrides::BoostOverride {
+    fn from(v: BoostOverride) -> Self {
+        Self {
+            target: v.target.into(),
+            name: v.name,
+            choice: v.choice.into(),
+        }
+    }
+}
+impl From<overrides::BoostOverride> for BoostOverride {
+    fn from(v: overrides::BoostOverride) -> Self {
+        Self {
+            target: v.target.into(),
+            name: v.name,
+            choice: v.choice.into(),
+        }
+    }
+}
+
+/// The binding value for `SpendingLimit`
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct SpendingLimit {
+    /// The daily amount or no limit.
+    pub daily: DailyLimit,
+    /// The spent amount for the recorded day.
+    pub spent_sats: i64,
+    /// The local day key supplied by the app.
+    pub day: String,
+}
+impl From<SpendingLimit> for limit::SpendingLimit {
+    fn from(v: SpendingLimit) -> Self {
+        Self {
+            daily: v.daily.into(),
+            spent_sats: v.spent_sats,
+            day: v.day,
+        }
+    }
+}
+impl From<limit::SpendingLimit> for SpendingLimit {
+    fn from(v: limit::SpendingLimit) -> Self {
+        Self {
+            daily: v.daily.into(),
+            spent_sats: v.spent_sats,
+            day: v.day,
+        }
+    }
+}
+
+/// The binding choice for `BoostOverrideTarget`
+#[derive(Clone, Debug, PartialEq, uniffi::Enum)]
+pub enum BoostOverrideTarget {
+    Release { feed_guid: String },
+    Station { id: String },
+}
+impl From<BoostOverrideTarget> for overrides::BoostOverrideTarget {
+    fn from(v: BoostOverrideTarget) -> Self {
+        match v {
+            BoostOverrideTarget::Release { feed_guid } => Self::Release { feed_guid },
+            BoostOverrideTarget::Station { id } => Self::Station { id },
+        }
+    }
+}
+impl From<overrides::BoostOverrideTarget> for BoostOverrideTarget {
+    fn from(v: overrides::BoostOverrideTarget) -> Self {
+        match v {
+            overrides::BoostOverrideTarget::Release { feed_guid } => Self::Release { feed_guid },
+            overrides::BoostOverrideTarget::Station { id } => Self::Station { id },
+        }
+    }
+}
+
+/// The binding choice for `BoostOverrideChoice`
+#[derive(Clone, Debug, PartialEq, uniffi::Enum)]
+pub enum BoostOverrideChoice {
+    Amount { sats: i64 },
+    Never,
+}
+impl From<BoostOverrideChoice> for overrides::BoostOverrideChoice {
+    fn from(v: BoostOverrideChoice) -> Self {
+        match v {
+            BoostOverrideChoice::Amount { sats } => Self::Amount { sats },
+            BoostOverrideChoice::Never => Self::Never,
+        }
+    }
+}
+impl From<overrides::BoostOverrideChoice> for BoostOverrideChoice {
+    fn from(v: overrides::BoostOverrideChoice) -> Self {
+        match v {
+            overrides::BoostOverrideChoice::Amount { sats } => Self::Amount { sats },
+            overrides::BoostOverrideChoice::Never => Self::Never,
+        }
+    }
+}
+
+/// The binding choice for `AutoBoostAmount`
+#[derive(Clone, Debug, PartialEq, uniffi::Enum)]
+pub enum AutoBoostAmount {
+    Amount { sats: i64 },
+    NotPermitted,
+    Never { target: BoostOverrideTarget },
+}
+impl From<AutoBoostAmount> for overrides::AutoBoostAmount {
+    fn from(v: AutoBoostAmount) -> Self {
+        match v {
+            AutoBoostAmount::Amount { sats } => Self::Amount { sats },
+            AutoBoostAmount::NotPermitted => Self::NotPermitted,
+            AutoBoostAmount::Never { target } => Self::Never {
+                target: target.into(),
+            },
+        }
+    }
+}
+impl From<overrides::AutoBoostAmount> for AutoBoostAmount {
+    fn from(v: overrides::AutoBoostAmount) -> Self {
+        match v {
+            overrides::AutoBoostAmount::Amount { sats } => Self::Amount { sats },
+            overrides::AutoBoostAmount::NotPermitted => Self::NotPermitted,
+            overrides::AutoBoostAmount::Never { target } => Self::Never {
+                target: target.into(),
+            },
+        }
+    }
+}
+
+/// The binding choice for `DailyLimit`
+#[derive(Clone, Debug, PartialEq, uniffi::Enum)]
+pub enum DailyLimit {
+    Sats { sats: i64 },
+    NoLimit,
+}
+impl From<DailyLimit> for limit::DailyLimit {
+    fn from(v: DailyLimit) -> Self {
+        match v {
+            DailyLimit::Sats { sats } => Self::Sats { sats },
+            DailyLimit::NoLimit => Self::NoLimit,
+        }
+    }
+}
+impl From<limit::DailyLimit> for DailyLimit {
+    fn from(v: limit::DailyLimit) -> Self {
+        match v {
+            limit::DailyLimit::Sats { sats } => Self::Sats { sats },
+            limit::DailyLimit::NoLimit => Self::NoLimit,
+        }
+    }
+}
+
+/// The binding choice for `BoostSkipReason`
+#[derive(Clone, Debug, PartialEq, uniffi::Enum)]
+pub enum BoostSkipReason {
+    Disabled,
+    OutOfScope,
+    NoTrack,
+    NoPayload,
+    AlreadyPaid,
+    SongPaidToday,
+    NothingToPay,
+    Never { target: BoostOverrideTarget },
+    TooShort { minimum_seconds: i64 },
+    OverDailyLimit { remaining_sats: i64 },
+}
+impl From<BoostSkipReason> for plan::BoostSkipReason {
+    fn from(v: BoostSkipReason) -> Self {
+        match v {
+            BoostSkipReason::Disabled => Self::Disabled,
+            BoostSkipReason::OutOfScope => Self::OutOfScope,
+            BoostSkipReason::NoTrack => Self::NoTrack,
+            BoostSkipReason::NoPayload => Self::NoPayload,
+            BoostSkipReason::AlreadyPaid => Self::AlreadyPaid,
+            BoostSkipReason::SongPaidToday => Self::SongPaidToday,
+            BoostSkipReason::NothingToPay => Self::NothingToPay,
+            BoostSkipReason::Never { target } => Self::Never {
+                target: target.into(),
+            },
+            BoostSkipReason::TooShort { minimum_seconds } => Self::TooShort { minimum_seconds },
+            BoostSkipReason::OverDailyLimit { remaining_sats } => {
+                Self::OverDailyLimit { remaining_sats }
+            }
+        }
+    }
+}
+impl From<plan::BoostSkipReason> for BoostSkipReason {
+    fn from(v: plan::BoostSkipReason) -> Self {
+        match v {
+            plan::BoostSkipReason::Disabled => Self::Disabled,
+            plan::BoostSkipReason::OutOfScope => Self::OutOfScope,
+            plan::BoostSkipReason::NoTrack => Self::NoTrack,
+            plan::BoostSkipReason::NoPayload => Self::NoPayload,
+            plan::BoostSkipReason::AlreadyPaid => Self::AlreadyPaid,
+            plan::BoostSkipReason::SongPaidToday => Self::SongPaidToday,
+            plan::BoostSkipReason::NothingToPay => Self::NothingToPay,
+            plan::BoostSkipReason::Never { target } => Self::Never {
+                target: target.into(),
+            },
+            plan::BoostSkipReason::TooShort { minimum_seconds } => {
+                Self::TooShort { minimum_seconds }
+            }
+            plan::BoostSkipReason::OverDailyLimit { remaining_sats } => {
+                Self::OverDailyLimit { remaining_sats }
+            }
+        }
+    }
+}
+
+/// The binding choice for `BoostDecision`
+#[derive(Clone, Debug, PartialEq, uniffi::Enum)]
+pub enum BoostDecision {
+    Pay {
+        payload: RelayValuePayload,
+        parts: Vec<BoostPart>,
+    },
+    Skip {
+        reason: BoostSkipReason,
+    },
+}
+impl From<BoostDecision> for plan::BoostDecision {
+    fn from(v: BoostDecision) -> Self {
+        match v {
+            BoostDecision::Pay { payload, parts } => Self::Pay {
+                payload: payload.into(),
+                parts: parts.into_iter().map(Into::into).collect(),
+            },
+            BoostDecision::Skip { reason } => Self::Skip(reason.into()),
+        }
+    }
+}
+impl From<plan::BoostDecision> for BoostDecision {
+    fn from(v: plan::BoostDecision) -> Self {
+        match v {
+            plan::BoostDecision::Pay { payload, parts } => Self::Pay {
+                payload: payload.into(),
+                parts: parts.into_iter().map(Into::into).collect(),
+            },
+            plan::BoostDecision::Skip(reason) => Self::Skip {
+                reason: reason.into(),
+            },
+        }
+    }
+}
+
+/// The binding choice for `ManualBoostTarget`
+#[derive(Clone, Debug, PartialEq, uniffi::Enum)]
+pub enum ManualBoostTarget {
+    Station {
+        track: RelayTrackDisplay,
+    },
+    OnDemand {
+        title: String,
+        artist: String,
+        payload: RelayValuePayload,
+    },
+}
+impl From<ManualBoostTarget> for plan::ManualBoostTarget {
+    fn from(v: ManualBoostTarget) -> Self {
+        match v {
+            ManualBoostTarget::Station { track } => Self::Station(track.into()),
+            ManualBoostTarget::OnDemand {
+                title,
+                artist,
+                payload,
+            } => Self::OnDemand {
+                title,
+                artist,
+                payload: payload.into(),
+            },
+        }
+    }
+}
+impl From<plan::ManualBoostTarget> for ManualBoostTarget {
+    fn from(v: plan::ManualBoostTarget) -> Self {
+        match v {
+            plan::ManualBoostTarget::Station(track) => Self::Station {
+                track: track.into(),
+            },
+            plan::ManualBoostTarget::OnDemand {
+                title,
+                artist,
+                payload,
+            } => Self::OnDemand {
+                title,
+                artist,
+                payload: payload.into(),
+            },
+        }
+    }
+}
+
+/// The trigger object for station candidates
+#[derive(Debug, Default, uniffi::Object)]
+pub struct BoostTrigger {
+    inner: Mutex<trigger::BoostTrigger>,
+}
+#[uniffi::export]
+impl BoostTrigger {
+    /// Makes an empty object with the crate defaults
+    #[uniffi::constructor]
+    #[must_use]
+    pub fn new() -> Self {
+        Self::default()
+    }
+    /// Gives the scope setting for new station candidates
+    #[must_use]
+    pub fn stations_and_live_items(&self) -> bool {
+        crate::lock(&self.inner).stations_and_live_items
+    }
+    /// Sets the scope for each new station candidate
+    pub fn set_stations_and_live_items(&self, value: bool) {
+        crate::lock(&self.inner).stations_and_live_items = value;
+    }
+    /// Applies one ICY text or Socket.IO song key
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "UniFFI takes owned input values"
+    )]
+    #[must_use]
+    pub fn receive_text(
+        &self,
+        text: String,
+        track: Option<RelayTrackDisplay>,
+        time: f64,
+    ) -> Option<BoostCompleted> {
+        crate::lock(&self.inner)
+            .receive_text(&text, track.map(Into::into), time)
+            .map(Into::into)
+    }
+    /// Applies the selected track and returns any completed chapter
+    #[must_use]
+    pub fn selected_track(
+        &self,
+        track: Option<RelayTrackDisplay>,
+        time: f64,
+    ) -> Option<BoostCompleted> {
+        crate::lock(&self.inner)
+            .selected_track(track.map(Into::into), time)
+            .map(Into::into)
+    }
+    /// Gives the candidate that supplies the heart state
+    #[must_use]
+    pub fn running(&self) -> Option<BoostRunning> {
+        crate::lock(&self.inner).running().map(Into::into)
+    }
+    /// Drops the candidate and clears the session texts
+    pub fn end_session(&self) {
+        crate::lock(&self.inner).end_session();
+    }
+}
+/// The pairing object for value payloads and heard audio
+#[derive(Debug, Default, uniffi::Object)]
+pub struct BoostPairing {
+    inner: Mutex<pairing::BoostPairing>,
+}
+#[uniffi::export]
+impl BoostPairing {
+    /// Makes an empty object with the crate defaults
+    #[uniffi::constructor]
+    #[must_use]
+    pub fn new() -> Self {
+        Self::default()
+    }
+    /// Adds a value payload with its optional audio and live times
+    pub fn receive(&self, payload: RelayValuePayload, audio_at: Option<f64>, live_at: Option<f64>) {
+        crate::lock(&self.inner).receive(payload.into(), audio_at, live_at);
+    }
+    /// Hears each waiting payload through the supplied audio time
+    pub fn hear(&self, now: f64) {
+        crate::lock(&self.inner).hear(now);
+    }
+    /// Clears the heard dead block after a seek
+    pub fn position_jumped(&self) {
+        crate::lock(&self.inner).position_jumped();
+    }
+    /// Moves waiting payloads to their live times after a pause
+    pub fn position_lost(&self) {
+        crate::lock(&self.inner).position_lost();
+    }
+    /// Gives the earliest waiting audio time
+    #[must_use]
+    pub fn next_audio_time(&self) -> Option<f64> {
+        crate::lock(&self.inner).next_audio_time()
+    }
+    /// States if the newest heard payload is a dead block
+    #[must_use]
+    pub fn dead_block_is_heard(&self) -> bool {
+        crate::lock(&self.inner).dead_block_is_heard()
+    }
+    /// Gives the payload while the track value remains active
+    #[must_use]
+    pub fn manual_payload(
+        &self,
+        track: RelayTrackDisplay,
+        value_ended: bool,
+    ) -> Option<RelayValuePayload> {
+        crate::lock(&self.inner)
+            .manual_payload(&track.into(), value_ended)
+            .map(Into::into)
+    }
+    /// Removes each payload and the heard audio state
+    pub fn clear(&self) {
+        crate::lock(&self.inner).clear();
+    }
+    /// Finds the payable payload for the selected track
+    #[must_use]
+    pub fn payload(&self, track: RelayTrackDisplay) -> Option<RelayValuePayload> {
+        crate::lock(&self.inner)
+            .payload(&track.into())
+            .map(Into::into)
+    }
+}
+/// The failed heart mark object
+#[derive(Debug, Default, uniffi::Object)]
+pub struct AutoBoostHeartMark {
+    inner: Mutex<heart::AutoBoostHeartMark>,
+}
+#[uniffi::export]
+impl AutoBoostHeartMark {
+    /// Makes an empty object with the crate defaults
+    #[uniffi::constructor]
+    #[must_use]
+    pub fn new() -> Self {
+        Self::default()
+    }
+    /// Records the result for its boosted play and current play
+    pub fn record(
+        &self,
+        failed: bool,
+        boosted_play_id: Option<String>,
+        current_play_id: Option<String>,
+    ) {
+        crate::lock(&self.inner).record(failed, boosted_play_id, current_play_id);
+    }
+    /// Retains the mark for the next play and clears a later play
+    pub fn play_started(&self, id: String) {
+        crate::lock(&self.inner).play_started(id);
+    }
+    /// States if the failed result mark shows
+    #[must_use]
+    pub fn is_shown(&self) -> bool {
+        crate::lock(&self.inner).is_shown()
+    }
+}
+/// The daily song record object
+#[derive(Debug, Default, uniffi::Object)]
+pub struct DailySongRecord {
+    inner: Mutex<song_record::DailySongRecord>,
+}
+#[uniffi::export]
+impl DailySongRecord {
+    /// Makes an empty object with the crate defaults
+    #[uniffi::constructor]
+    #[must_use]
+    pub fn new() -> Self {
+        Self::default()
+    }
+    /// Reads Swift JSON and gives an empty record for invalid bytes
+    #[uniffi::constructor]
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "UniFFI takes owned input values"
+    )]
+    #[must_use]
+    pub fn read(bytes: Vec<u8>) -> Self {
+        Self {
+            inner: Mutex::new(song_record::DailySongRecord::read(&bytes)),
+        }
+    }
+    /// Gives the recorded local day
+    #[must_use]
+    pub fn day(&self) -> Option<String> {
+        crate::lock(&self.inner).day().map(str::to_owned)
+    }
+    /// Tests a song identity on the supplied local day
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "UniFFI takes owned input values"
+    )]
+    #[must_use]
+    pub fn contains(&self, identity: String, day: String) -> bool {
+        crate::lock(&self.inner).contains(&identity, &day)
+    }
+    /// Adds a song identity and clears identities from an earlier day
+    pub fn insert(&self, identity: String, day: String) {
+        crate::lock(&self.inner).insert(identity, day);
+    }
+    /// Writes Swift JSON with identities in sorted sequence
+    #[must_use]
+    pub fn write(&self) -> Vec<u8> {
+        crate::lock(&self.inner).write()
+    }
+}
+
+/// The valid boost amount bounds
+#[derive(Clone, Debug, uniffi::Record)]
+pub struct BoostAmountRange {
+    /// The minimum valid amount in sats.
+    pub minimum: i64,
+    /// The maximum valid amount in sats.
+    pub maximum: i64,
+}
+/// The daily limit constants from the crate
+#[derive(Clone, Debug, uniffi::Record)]
+pub struct DailyLimitConstants {
+    /// The minimum valid amount in sats.
+    pub minimum: i64,
+    /// The maximum valid amount in sats.
+    pub maximum: i64,
+    /// The limit for a store with no value.
+    pub default_daily_limit: DailyLimit,
+    /// The amount for an invalid stored amount.
+    pub fallback_daily_sats: i64,
+    /// The fixed daily amount choices in sats.
+    pub choices: Vec<i64>,
+}
+
+/// Calls the crate rule `boost_running_played_seconds`
+#[uniffi::export]
+#[must_use]
+pub fn boost_running_played_seconds(running: BoostRunning, time: f64) -> f64 {
+    trigger::BoostRunning::from(running).played_seconds(time)
+}
+
+/// Calls the crate rule `auto_boost_heart`
+#[uniffi::export]
+#[must_use]
+pub fn auto_boost_heart(
+    enabled: bool,
+    amount: AutoBoostAmount,
+    has_value: Option<bool>,
+    played_seconds: f64,
+    threshold_seconds: f64,
+    reduce_motion: bool,
+) -> AutoBoostHeart {
+    heart::auto_boost_heart(
+        enabled,
+        &amount.into(),
+        has_value,
+        played_seconds,
+        threshold_seconds,
+        reduce_motion,
+    )
+    .into()
+}
+
+/// Calls the crate rule `auto_boost_line_before`
+#[uniffi::export]
+#[must_use]
+pub fn auto_boost_line_before(
+    enabled: bool,
+    amount: AutoBoostAmount,
+    has_value: Option<bool>,
+    played_seconds: f64,
+    threshold_seconds: f64,
+) -> Option<String> {
+    heart::auto_boost_line_before(
+        enabled,
+        &amount.into(),
+        has_value,
+        played_seconds,
+        threshold_seconds,
+    )
+}
+
+/// Calls the crate rule `auto_boost_line_after`
+#[uniffi::export]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
+#[must_use]
+pub fn auto_boost_line_after(
+    title: String,
+    amount_sats: i64,
+    recipients: Vec<String>,
+    result: BoostResult,
+) -> String {
+    heart::auto_boost_line_after(&title, amount_sats, &recipients, &result.into())
+}
+
+/// Calls the crate rule `boost_result_failed`
+#[uniffi::export]
+#[must_use]
+pub fn boost_result_failed(result: BoostResult) -> bool {
+    status_text::BoostResult::from(result).failed()
+}
+
+/// Calls the crate rule `boost_status_text`
+#[uniffi::export]
+#[must_use]
+pub fn boost_status_text(result: BoostResult) -> String {
+    status_text::boost_status_text(&result.into())
+}
+
+/// Calls the crate rule `boost_retry_text`
+#[uniffi::export]
+#[must_use]
+pub fn boost_retry_text(result: BoostResult) -> String {
+    status_text::boost_retry_text(&result.into())
+}
+
+/// Calls the crate rule `boost_skip_text`
+#[uniffi::export]
+#[must_use]
+pub fn boost_skip_text(reason: BoostSkipReason) -> Option<String> {
+    status_text::boost_skip_text(&reason.into())
+}
+
+/// Calls the crate rule `boost_no_wallet_text`
+#[uniffi::export]
+#[must_use]
+pub fn boost_no_wallet_text() -> String {
+    status_text::NO_WALLET_TEXT.into()
+}
+
+/// Calls the crate rule `boost_shares`
+#[uniffi::export]
+#[must_use]
+pub fn boost_shares(amount_sats: i64, destinations: Vec<RelayValueDestination>) -> Vec<BoostShare> {
+    plan::boost_shares(
+        amount_sats,
+        &destinations.into_iter().map(Into::into).collect::<Vec<_>>(),
+    )
+    .into_iter()
+    .map(Into::into)
+    .collect()
+}
+
+/// Calls the crate rule `boost_parts`
+#[uniffi::export]
+#[must_use]
+pub fn boost_parts(amount_sats: i64, destinations: Vec<RelayValueDestination>) -> Vec<BoostPart> {
+    plan::boost_parts(
+        amount_sats,
+        &destinations.into_iter().map(Into::into).collect::<Vec<_>>(),
+    )
+    .into_iter()
+    .map(Into::into)
+    .collect()
+}
+
+/// Calls the crate rule `boost_decide`
+#[uniffi::export]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "the task preserves the Swift decision arguments"
+)]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
+#[must_use]
+pub fn boost_decide(
+    enabled: bool,
+    amount_sats: i64,
+    track: Option<RelayTrackDisplay>,
+    pairing: Arc<BoostPairing>,
+    paid_blocks: Vec<String>,
+    limit: SpendingLimit,
+    day: String,
+    played_seconds: f64,
+    minimum_play_seconds: i64,
+    in_scope: bool,
+    paid_songs: Option<Arc<DailySongRecord>>,
+) -> BoostDecision {
+    plan::decide(
+        enabled,
+        amount_sats,
+        track.map(Into::into).as_ref(),
+        &crate::lock(&pairing.inner),
+        &paid_blocks,
+        &limit.into(),
+        &day,
+        played_seconds,
+        minimum_play_seconds,
+        in_scope,
+        paid_songs.map(|s| crate::lock(&s.inner).clone()).as_ref(),
+    )
+    .into()
+}
+
+/// Calls the crate rule `boost_decide_on_demand`
+#[uniffi::export]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "the task preserves the Swift decision arguments"
+)]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
+#[must_use]
+pub fn boost_decide_on_demand(
+    enabled: bool,
+    amount: AutoBoostAmount,
+    payload: Option<RelayValuePayload>,
+    paid_blocks: Vec<String>,
+    limit: SpendingLimit,
+    day: String,
+    moment: PlayMoment,
+    minimum_play_seconds: i64,
+    paid_songs: Option<Arc<DailySongRecord>>,
+) -> BoostDecision {
+    plan::decide_on_demand(
+        enabled,
+        &amount.into(),
+        payload.map(Into::into).as_ref(),
+        &paid_blocks,
+        &limit.into(),
+        &day,
+        &moment.into(),
+        minimum_play_seconds,
+        paid_songs.map(|s| crate::lock(&s.inner).clone()).as_ref(),
+    )
+    .into()
+}
+
+/// Calls the crate rule `boost_decide_manual`
+#[uniffi::export]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
+#[must_use]
+pub fn boost_decide_manual(
+    amount_sats: i64,
+    target: Option<ManualBoostTarget>,
+    pairing: Arc<BoostPairing>,
+) -> BoostDecision {
+    plan::decide_manual(
+        amount_sats,
+        target.map(Into::into).as_ref(),
+        &crate::lock(&pairing.inner),
+    )
+    .into()
+}
+
+/// Calls the crate rule `boost_override_amount`
+#[uniffi::export]
+#[must_use]
+pub fn boost_override_amount(
+    overrides: Vec<BoostOverride>,
+    permitted: bool,
+    release: Option<BoostOverrideTarget>,
+    station: Option<BoostOverrideTarget>,
+    default_amount: i64,
+) -> AutoBoostAmount {
+    overrides::override_amount(
+        &overrides.into_iter().map(Into::into).collect::<Vec<_>>(),
+        permitted,
+        release.map(Into::into).as_ref(),
+        station.map(Into::into).as_ref(),
+        default_amount,
+    )
+    .into()
+}
+
+/// Calls the crate rule `boost_set_override`
+#[uniffi::export]
+#[must_use]
+pub fn boost_set_override(
+    overrides: Vec<BoostOverride>,
+    choice: Option<BoostOverrideChoice>,
+    target: BoostOverrideTarget,
+    name: String,
+) -> Option<Vec<BoostOverride>> {
+    overrides::set_override(
+        &overrides.into_iter().map(Into::into).collect::<Vec<_>>(),
+        choice.map(Into::into),
+        target.into(),
+        name,
+    )
+    .map(|v| v.into_iter().map(Into::into).collect())
+}
+
+/// Calls the crate rule `boost_valid_overrides`
+#[uniffi::export]
+#[must_use]
+pub fn boost_valid_overrides(overrides: Vec<BoostOverride>) -> Vec<BoostOverride> {
+    overrides::valid_overrides(&overrides.into_iter().map(Into::into).collect::<Vec<_>>())
+        .into_iter()
+        .map(Into::into)
+        .collect()
+}
+
+/// Calls the crate rule `boost_on_demand_target`
+#[uniffi::export]
+#[must_use]
+pub fn boost_on_demand_target(feed_guid: String) -> BoostOverrideTarget {
+    overrides::on_demand_target(feed_guid).into()
+}
+
+/// Calls the crate rule `boost_amount_range`
+#[uniffi::export]
+#[must_use]
+pub fn boost_amount_range() -> BoostAmountRange {
+    BoostAmountRange {
+        minimum: *overrides::AMOUNT_RANGE.start(),
+        maximum: *overrides::AMOUNT_RANGE.end(),
+    }
+}
+
+/// Calls the crate rule `spending_limit_remaining`
+#[uniffi::export]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
+#[must_use]
+pub fn spending_limit_remaining(limit: SpendingLimit, day: String) -> Option<i64> {
+    limit::SpendingLimit::from(limit).remaining(&day)
+}
+
+/// Calls the crate rule `spending_limit_permits`
+#[uniffi::export]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
+#[must_use]
+pub fn spending_limit_permits(limit: SpendingLimit, amount: i64, day: String) -> bool {
+    limit::SpendingLimit::from(limit).permits(amount, &day)
+}
+
+/// Calls the crate rule `spending_limit_recording`
+#[uniffi::export]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
+#[must_use]
+pub fn spending_limit_recording(limit: SpendingLimit, amount: i64, day: String) -> SpendingLimit {
+    limit::SpendingLimit::from(limit)
+        .recording(amount, &day)
+        .into()
+}
+
+/// Calls the crate rule `spending_limit_from_stored`
+///
+/// Give `None` for `daily_sats` only when the store has no daily amount key.
+/// When the key holds a value that is not an integer, give `Some(0)`.
+#[uniffi::export]
+#[must_use]
+pub fn spending_limit_from_stored(
+    daily_sats: Option<i64>,
+    limit_off: bool,
+    spent_sats: Option<i64>,
+    spent_day: Option<String>,
+    today: String,
+) -> SpendingLimit {
+    limit::spending_limit_from_stored(daily_sats, limit_off, spent_sats, spent_day, today).into()
+}
+
+/// Calls the crate rule `stored_daily_sats`
+#[uniffi::export]
+#[must_use]
+pub fn stored_daily_sats(stored: Option<i64>) -> i64 {
+    limit::stored_daily_sats(stored)
+}
+
+/// Calls the crate rule `daily_limit_constants`
+#[uniffi::export]
+#[must_use]
+pub fn daily_limit_constants() -> DailyLimitConstants {
+    DailyLimitConstants {
+        minimum: *limit::CUSTOM_RANGE.start(),
+        maximum: *limit::CUSTOM_RANGE.end(),
+        default_daily_limit: limit::DEFAULT_DAILY_LIMIT.into(),
+        fallback_daily_sats: limit::FALLBACK_DAILY_SATS,
+        choices: limit::CHOICES.to_vec(),
+    }
+}
+
+/// Calls the crate rule `day_key`
+#[uniffi::export]
+#[must_use]
+pub fn day_key(year: i32, month: i32, day: i32) -> String {
+    limit::day_key(year, month, day)
+}
+
+/// Calls the crate rule `daily_song_identity`
+#[uniffi::export]
+#[must_use]
+pub fn daily_song_identity(payload: RelayValuePayload) -> Option<String> {
+    song_record::song_identity(&payload.into())
+}

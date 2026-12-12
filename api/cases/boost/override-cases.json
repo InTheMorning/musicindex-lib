@@ -1,0 +1,608 @@
+{
+  "cases": [
+    {
+      "name": "testReleaseThenStationThenDefault",
+      "owner": "Rainbrook ADR 0047 \u00a7Overrides items 1 to 11; ADR 0048 item 29",
+      "source": "BoostOverrideTests.testReleaseThenStationThenDefault",
+      "steps": [
+        {
+          "event": {
+            "op": "override_amount",
+            "overrides": [
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "choice": {
+                  "type": "amount",
+                  "sats": 400
+                },
+                "name": "Release"
+              },
+              {
+                "target": {
+                  "type": "station",
+                  "id": "00000000-0000-0000-0000-000000000001"
+                },
+                "choice": {
+                  "type": "amount",
+                  "sats": 200
+                },
+                "name": "Station"
+              }
+            ],
+            "permitted": true,
+            "release": {
+              "type": "release",
+              "feed_guid": "feed"
+            },
+            "station": {
+              "type": "station",
+              "id": "00000000-0000-0000-0000-000000000001"
+            },
+            "default": 100
+          },
+          "expected": {
+            "type": "amount",
+            "sats": 400
+          }
+        },
+        {
+          "event": {
+            "op": "override_amount",
+            "overrides": [
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "choice": {
+                  "type": "amount",
+                  "sats": 400
+                },
+                "name": "Release"
+              },
+              {
+                "target": {
+                  "type": "station",
+                  "id": "00000000-0000-0000-0000-000000000001"
+                },
+                "choice": {
+                  "type": "amount",
+                  "sats": 200
+                },
+                "name": "Station"
+              }
+            ],
+            "permitted": true,
+            "release": null,
+            "station": {
+              "type": "station",
+              "id": "00000000-0000-0000-0000-000000000001"
+            },
+            "default": 100
+          },
+          "expected": {
+            "type": "amount",
+            "sats": 200
+          }
+        },
+        {
+          "event": {
+            "op": "override_amount",
+            "overrides": [
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "choice": {
+                  "type": "amount",
+                  "sats": 400
+                },
+                "name": "Release"
+              },
+              {
+                "target": {
+                  "type": "station",
+                  "id": "00000000-0000-0000-0000-000000000001"
+                },
+                "choice": {
+                  "type": "amount",
+                  "sats": 200
+                },
+                "name": "Station"
+              }
+            ],
+            "permitted": true,
+            "release": null,
+            "station": null,
+            "default": 100
+          },
+          "expected": {
+            "type": "amount",
+            "sats": 100
+          }
+        }
+      ]
+    },
+    {
+      "name": "testWrongTargetKindInPositionIsIgnored",
+      "owner": "Rainbrook ADR 0047 \u00a7Overrides items 1 to 11; ADR 0048 item 29",
+      "source": "BoostOverrideTests.testWrongTargetKindInPositionIsIgnored",
+      "steps": [
+        {
+          "event": {
+            "op": "override_amount",
+            "overrides": [
+              {
+                "target": {
+                  "type": "station",
+                  "id": "00000000-0000-0000-0000-000000000001"
+                },
+                "choice": {
+                  "type": "amount",
+                  "sats": 500
+                },
+                "name": "Station"
+              }
+            ],
+            "permitted": true,
+            "release": {
+              "type": "station",
+              "id": "00000000-0000-0000-0000-000000000001"
+            },
+            "station": null,
+            "default": 100
+          },
+          "expected": {
+            "type": "amount",
+            "sats": 100
+          }
+        }
+      ]
+    },
+    {
+      "name": "testNotPermittedTakesPrecedenceOverOverrides",
+      "owner": "Rainbrook ADR 0047 \u00a7Overrides items 1 to 11; ADR 0048 item 29",
+      "source": "BoostOverrideTests.testNotPermittedTakesPrecedenceOverOverrides",
+      "steps": [
+        {
+          "event": {
+            "op": "override_amount",
+            "overrides": [
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "choice": {
+                  "type": "amount",
+                  "sats": 400
+                },
+                "name": "Release"
+              },
+              {
+                "target": {
+                  "type": "station",
+                  "id": "00000000-0000-0000-0000-000000000001"
+                },
+                "choice": {
+                  "type": "amount",
+                  "sats": 200
+                },
+                "name": "Station"
+              }
+            ],
+            "permitted": false,
+            "release": {
+              "type": "release",
+              "feed_guid": "feed"
+            },
+            "station": {
+              "type": "station",
+              "id": "00000000-0000-0000-0000-000000000001"
+            },
+            "default": 100
+          },
+          "expected": {
+            "type": "not_permitted"
+          }
+        }
+      ]
+    },
+    {
+      "name": "testNeverReleaseWinsAndDoesNotChangeManualBoostAmount",
+      "owner": "Rainbrook ADR 0047 \u00a7Overrides items 1 to 11; ADR 0048 item 29",
+      "source": "BoostOverrideTests.testNeverReleaseWinsAndDoesNotChangeManualBoostAmount",
+      "steps": [
+        {
+          "event": {
+            "op": "override_amount",
+            "overrides": [
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "choice": {
+                  "type": "never"
+                },
+                "name": "Release"
+              },
+              {
+                "target": {
+                  "type": "station",
+                  "id": "00000000-0000-0000-0000-000000000001"
+                },
+                "choice": {
+                  "type": "amount",
+                  "sats": 200
+                },
+                "name": "Station"
+              }
+            ],
+            "permitted": true,
+            "release": {
+              "type": "release",
+              "feed_guid": "feed"
+            },
+            "station": {
+              "type": "station",
+              "id": "00000000-0000-0000-0000-000000000001"
+            },
+            "default": 100
+          },
+          "expected": {
+            "type": "never",
+            "target": {
+              "type": "release",
+              "feed_guid": "feed"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testSetRemovalValidationPersistenceAndPosition",
+      "owner": "Rainbrook ADR 0047 \u00a7Overrides items 1 to 11; ADR 0048 item 29",
+      "source": "BoostOverrideTests.testSetRemovalValidationPersistenceAndPosition",
+      "steps": [
+        {
+          "event": {
+            "op": "set_override",
+            "overrides": [],
+            "choice": {
+              "type": "amount",
+              "sats": 100
+            },
+            "target": {
+              "type": "release",
+              "feed_guid": "feed"
+            },
+            "name": "Release"
+          },
+          "expected": [
+            {
+              "target": {
+                "type": "release",
+                "feed_guid": "feed"
+              },
+              "choice": {
+                "type": "amount",
+                "sats": 100
+              },
+              "name": "Release"
+            }
+          ]
+        },
+        {
+          "event": {
+            "op": "set_override",
+            "overrides": [
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "choice": {
+                  "type": "amount",
+                  "sats": 100
+                },
+                "name": "Release"
+              }
+            ],
+            "choice": {
+              "type": "amount",
+              "sats": 300
+            },
+            "target": {
+              "type": "station",
+              "id": "00000000-0000-0000-0000-000000000001"
+            },
+            "name": "Station"
+          },
+          "expected": [
+            {
+              "target": {
+                "type": "release",
+                "feed_guid": "feed"
+              },
+              "choice": {
+                "type": "amount",
+                "sats": 100
+              },
+              "name": "Release"
+            },
+            {
+              "target": {
+                "type": "station",
+                "id": "00000000-0000-0000-0000-000000000001"
+              },
+              "choice": {
+                "type": "amount",
+                "sats": 300
+              },
+              "name": "Station"
+            }
+          ]
+        },
+        {
+          "event": {
+            "op": "set_override",
+            "overrides": [
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "choice": {
+                  "type": "amount",
+                  "sats": 100
+                },
+                "name": "Release"
+              },
+              {
+                "target": {
+                  "type": "station",
+                  "id": "00000000-0000-0000-0000-000000000001"
+                },
+                "choice": {
+                  "type": "amount",
+                  "sats": 300
+                },
+                "name": "Station"
+              }
+            ],
+            "choice": {
+              "type": "amount",
+              "sats": 0
+            },
+            "target": {
+              "type": "release",
+              "feed_guid": "feed"
+            },
+            "name": "Invalid"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "set_override",
+            "overrides": [
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "choice": {
+                  "type": "amount",
+                  "sats": 100
+                },
+                "name": "Release"
+              },
+              {
+                "target": {
+                  "type": "station",
+                  "id": "00000000-0000-0000-0000-000000000001"
+                },
+                "choice": {
+                  "type": "amount",
+                  "sats": 300
+                },
+                "name": "Station"
+              }
+            ],
+            "choice": {
+              "type": "amount",
+              "sats": 100001
+            },
+            "target": {
+              "type": "release",
+              "feed_guid": "feed"
+            },
+            "name": "Invalid"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "set_override",
+            "overrides": [
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "choice": {
+                  "type": "amount",
+                  "sats": 100
+                },
+                "name": "Release"
+              },
+              {
+                "target": {
+                  "type": "station",
+                  "id": "00000000-0000-0000-0000-000000000001"
+                },
+                "choice": {
+                  "type": "amount",
+                  "sats": 300
+                },
+                "name": "Station"
+              }
+            ],
+            "choice": {
+              "type": "amount",
+              "sats": 250
+            },
+            "target": {
+              "type": "release",
+              "feed_guid": "feed"
+            },
+            "name": "Changed"
+          },
+          "expected": [
+            {
+              "target": {
+                "type": "release",
+                "feed_guid": "feed"
+              },
+              "choice": {
+                "type": "amount",
+                "sats": 250
+              },
+              "name": "Changed"
+            },
+            {
+              "target": {
+                "type": "station",
+                "id": "00000000-0000-0000-0000-000000000001"
+              },
+              "choice": {
+                "type": "amount",
+                "sats": 300
+              },
+              "name": "Station"
+            }
+          ]
+        },
+        {
+          "event": {
+            "op": "set_override",
+            "overrides": [
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "choice": {
+                  "type": "amount",
+                  "sats": 250
+                },
+                "name": "Changed"
+              },
+              {
+                "target": {
+                  "type": "station",
+                  "id": "00000000-0000-0000-0000-000000000001"
+                },
+                "choice": {
+                  "type": "amount",
+                  "sats": 300
+                },
+                "name": "Station"
+              }
+            ],
+            "choice": null,
+            "target": {
+              "type": "release",
+              "feed_guid": "feed"
+            },
+            "name": "Release"
+          },
+          "expected": [
+            {
+              "target": {
+                "type": "station",
+                "id": "00000000-0000-0000-0000-000000000001"
+              },
+              "choice": {
+                "type": "amount",
+                "sats": 300
+              },
+              "name": "Station"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "testInvalidStoredAmountIsDroppedAndBadDataGivesEmptyList",
+      "owner": "Rainbrook ADR 0047 \u00a7Overrides items 1 to 11; ADR 0048 item 29",
+      "source": "BoostOverrideTests.testInvalidStoredAmountIsDroppedAndBadDataGivesEmptyList",
+      "steps": [
+        {
+          "event": {
+            "op": "valid_overrides",
+            "overrides": [
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "choice": {
+                  "type": "amount",
+                  "sats": 100
+                },
+                "name": "Release"
+              },
+              {
+                "target": {
+                  "type": "station",
+                  "id": "00000000-0000-0000-0000-000000000001"
+                },
+                "choice": {
+                  "type": "amount",
+                  "sats": 100001
+                },
+                "name": "Station"
+              }
+            ]
+          },
+          "expected": [
+            {
+              "target": {
+                "type": "release",
+                "feed_guid": "feed"
+              },
+              "choice": {
+                "type": "amount",
+                "sats": 100
+              },
+              "name": "Release"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "testOnDemandTargetIsOnlyTheRelease",
+      "owner": "Rainbrook ADR 0047 \u00a7Overrides items 1 to 11; ADR 0048 item 29",
+      "source": "BoostOverrideTests.testOnDemandTargetIsOnlyTheRelease",
+      "steps": [
+        {
+          "event": {
+            "op": "on_demand_target",
+            "feed_guid": "feed"
+          },
+          "expected": {
+            "type": "release",
+            "feed_guid": "feed"
+          }
+        }
+      ]
+    }
+  ]
+}

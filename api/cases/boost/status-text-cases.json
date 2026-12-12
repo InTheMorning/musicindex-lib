@@ -1,0 +1,396 @@
+{
+  "cases": [
+    {
+      "name": "testAllPartsPaid",
+      "owner": "Rainbrook ADR 0047 \u00a7The signals items 5, 9 and 10, \u00a7The retry",
+      "source": "BoostStatusTextTests.testAllPartsPaid",
+      "steps": [
+        {
+          "event": {
+            "op": "result",
+            "result": {
+              "paid_msat": 100000,
+              "unknown_msat": 0,
+              "paid_parts": 3,
+              "unknown_parts": 0,
+              "total_parts": 3
+            },
+            "title": "Song",
+            "amount_sats": 100,
+            "recipients": [
+              "A",
+              "B"
+            ]
+          },
+          "expected": {
+            "text": "Boosted 100 sats.",
+            "retry": "Retry: Boosted 100 sats.",
+            "failed": false,
+            "paid_sats": 100,
+            "unknown_sats": 0,
+            "after": "Song, 100 sats to A, B. Boosted 100 sats."
+          }
+        }
+      ]
+    },
+    {
+      "name": "testSomePartsPaid",
+      "owner": "Rainbrook ADR 0047 \u00a7The signals items 5, 9 and 10, \u00a7The retry",
+      "source": "BoostStatusTextTests.testSomePartsPaid",
+      "steps": [
+        {
+          "event": {
+            "op": "result",
+            "result": {
+              "paid_msat": 70000,
+              "unknown_msat": 0,
+              "paid_parts": 2,
+              "unknown_parts": 0,
+              "total_parts": 3
+            },
+            "title": "Song",
+            "amount_sats": 100,
+            "recipients": [
+              "A",
+              "B"
+            ]
+          },
+          "expected": {
+            "text": "Boosted 70 sats. 1 of 3 payments failed.",
+            "retry": "Retry: Boosted 70 sats. 1 of 3 payments failed.",
+            "failed": true,
+            "paid_sats": 70,
+            "unknown_sats": 0,
+            "after": "Song, 100 sats to A, B. Boosted 70 sats. 1 of 3 payments failed."
+          }
+        }
+      ]
+    },
+    {
+      "name": "testPartWithAnUnknownResult",
+      "owner": "Rainbrook ADR 0047 \u00a7The signals items 5, 9 and 10, \u00a7The retry",
+      "source": "BoostStatusTextTests.testPartWithAnUnknownResult",
+      "steps": [
+        {
+          "event": {
+            "op": "result",
+            "result": {
+              "paid_msat": 50000,
+              "unknown_msat": 30000,
+              "paid_parts": 1,
+              "unknown_parts": 1,
+              "total_parts": 3
+            },
+            "title": "Song",
+            "amount_sats": 100,
+            "recipients": [
+              "A",
+              "B"
+            ]
+          },
+          "expected": {
+            "text": "Boosted 50 sats. 1 of 3 payments failed. The result of 1 payments is not known.",
+            "retry": "Retry: Boosted 50 sats. 1 of 3 payments failed. The result of 1 payments is not known.",
+            "failed": true,
+            "paid_sats": 50,
+            "unknown_sats": 30,
+            "after": "Song, 100 sats to A, B. Boosted 50 sats. 1 of 3 payments failed. The result of 1 payments is not known."
+          }
+        }
+      ]
+    },
+    {
+      "name": "testUnknownResultAndNoFailedPart",
+      "owner": "Rainbrook ADR 0047 \u00a7The signals items 5, 9 and 10, \u00a7The retry",
+      "source": "BoostStatusTextTests.testUnknownResultAndNoFailedPart",
+      "steps": [
+        {
+          "event": {
+            "op": "result",
+            "result": {
+              "paid_msat": 50000,
+              "unknown_msat": 50000,
+              "paid_parts": 1,
+              "unknown_parts": 1,
+              "total_parts": 2
+            },
+            "title": "Song",
+            "amount_sats": 100,
+            "recipients": [
+              "A",
+              "B"
+            ]
+          },
+          "expected": {
+            "text": "Boosted 50 sats. The result of 1 payments is not known.",
+            "retry": "Retry: Boosted 50 sats. The result of 1 payments is not known.",
+            "failed": false,
+            "paid_sats": 50,
+            "unknown_sats": 50,
+            "after": "Song, 100 sats to A, B. Boosted 50 sats. The result of 1 payments is not known."
+          }
+        }
+      ]
+    },
+    {
+      "name": "testOnlyUnknownResultsDoNotSayBoosted",
+      "owner": "Rainbrook ADR 0047 \u00a7The signals items 5, 9 and 10, \u00a7The retry",
+      "source": "BoostStatusTextTests.testOnlyUnknownResultsDoNotSayBoosted",
+      "steps": [
+        {
+          "event": {
+            "op": "result",
+            "result": {
+              "paid_msat": 0,
+              "unknown_msat": 60000,
+              "paid_parts": 0,
+              "unknown_parts": 2,
+              "total_parts": 3
+            },
+            "title": "Song",
+            "amount_sats": 100,
+            "recipients": [
+              "A",
+              "B"
+            ]
+          },
+          "expected": {
+            "text": "1 of 3 payments failed. The result of 2 payments is not known.",
+            "retry": "Retry: 1 of 3 payments failed. The result of 2 payments is not known.",
+            "failed": true,
+            "paid_sats": 0,
+            "unknown_sats": 60,
+            "after": "Song, 100 sats to A, B. 1 of 3 payments failed. The result of 2 payments is not known."
+          }
+        }
+      ]
+    },
+    {
+      "name": "testNoPartPaid",
+      "owner": "Rainbrook ADR 0047 \u00a7The signals items 5, 9 and 10, \u00a7The retry",
+      "source": "BoostStatusTextTests.testNoPartPaid",
+      "steps": [
+        {
+          "event": {
+            "op": "result",
+            "result": {
+              "paid_msat": 0,
+              "unknown_msat": 0,
+              "paid_parts": 0,
+              "unknown_parts": 0,
+              "total_parts": 2
+            },
+            "title": "Song",
+            "amount_sats": 100,
+            "recipients": [
+              "A",
+              "B"
+            ]
+          },
+          "expected": {
+            "text": "The boost failed. No payment was sent.",
+            "retry": "Retry: The boost failed. No payment was sent.",
+            "failed": true,
+            "paid_sats": 0,
+            "unknown_sats": 0,
+            "after": "Song, 100 sats to A, B. The boost failed. No payment was sent."
+          }
+        }
+      ]
+    },
+    {
+      "name": "testRetryText",
+      "owner": "Rainbrook ADR 0047 \u00a7The signals items 5, 9 and 10, \u00a7The retry",
+      "source": "BoostStatusTextTests.testRetryText",
+      "steps": [
+        {
+          "event": {
+            "op": "result",
+            "result": {
+              "paid_msat": 70000,
+              "unknown_msat": 0,
+              "paid_parts": 1,
+              "unknown_parts": 0,
+              "total_parts": 2
+            },
+            "title": "Song",
+            "amount_sats": 100,
+            "recipients": [
+              "A",
+              "B"
+            ]
+          },
+          "expected": {
+            "text": "Boosted 70 sats. 1 of 2 payments failed.",
+            "retry": "Retry: Boosted 70 sats. 1 of 2 payments failed.",
+            "failed": true,
+            "paid_sats": 70,
+            "unknown_sats": 0,
+            "after": "Song, 100 sats to A, B. Boosted 70 sats. 1 of 2 payments failed."
+          }
+        }
+      ]
+    },
+    {
+      "name": "testOverDailyLimit",
+      "owner": "Rainbrook ADR 0047 \u00a7The signals items 5, 9 and 10, \u00a7The retry",
+      "source": "BoostStatusTextTests.testOverDailyLimit",
+      "steps": [
+        {
+          "event": {
+            "op": "skip_text",
+            "reason": {
+              "type": "over_daily_limit",
+              "remaining_sats": 40
+            }
+          },
+          "expected": "No boost. Only 40 sats of the daily limit remain."
+        }
+      ]
+    },
+    {
+      "name": "testNothingToPay",
+      "owner": "Rainbrook ADR 0047 \u00a7The signals items 5, 9 and 10, \u00a7The retry",
+      "source": "BoostStatusTextTests.testNothingToPay",
+      "steps": [
+        {
+          "event": {
+            "op": "skip_text",
+            "reason": {
+              "type": "nothing_to_pay"
+            }
+          },
+          "expected": "No boost. The track has no recipient."
+        }
+      ]
+    },
+    {
+      "name": "testTooShort",
+      "owner": "Rainbrook ADR 0047 \u00a7The signals items 5, 9 and 10, \u00a7The retry",
+      "source": "BoostStatusTextTests.testTooShort",
+      "steps": [
+        {
+          "event": {
+            "op": "skip_text",
+            "reason": {
+              "type": "too_short",
+              "minimum_seconds": 60
+            }
+          },
+          "expected": "No boost. The track played for less than 60 seconds."
+        }
+      ]
+    },
+    {
+      "name": "testSongPaidToday",
+      "owner": "Rainbrook ADR 0047 \u00a7The signals items 5, 9 and 10, \u00a7The retry",
+      "source": "BoostStatusTextTests.testSongPaidToday",
+      "steps": [
+        {
+          "event": {
+            "op": "skip_text",
+            "reason": {
+              "type": "song_paid_today"
+            }
+          },
+          "expected": "No boost. This song got an auto-boost today."
+        }
+      ]
+    },
+    {
+      "name": "testReasonsWithNoMessage",
+      "owner": "Rainbrook ADR 0047 \u00a7The signals items 5, 9 and 10, \u00a7The retry",
+      "source": "BoostStatusTextTests.testReasonsWithNoMessage",
+      "steps": [
+        {
+          "event": {
+            "op": "skip_text",
+            "reason": {
+              "type": "disabled"
+            }
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "skip_text",
+            "reason": {
+              "type": "no_track"
+            }
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "skip_text",
+            "reason": {
+              "type": "no_payload"
+            }
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "skip_text",
+            "reason": {
+              "type": "already_paid"
+            }
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "skip_text",
+            "reason": {
+              "type": "out_of_scope"
+            }
+          },
+          "expected": null
+        }
+      ]
+    },
+    {
+      "name": "testNoWallet",
+      "owner": "Rainbrook ADR 0047 \u00a7The signals items 5, 9 and 10, \u00a7The retry",
+      "source": "BoostStatusTextTests.testNoWallet",
+      "steps": [
+        {
+          "event": {
+            "op": "no_wallet"
+          },
+          "expected": "No boost. Connect a wallet."
+        }
+      ]
+    },
+    {
+      "name": "signed-millisats-floor",
+      "owner": "Rainbrook ADR 0047 \u00a7The signals items 5, 9 and 10",
+      "source": "BoostPayer.swift:19-31",
+      "steps": [
+        {
+          "event": {
+            "op": "result",
+            "result": {
+              "paid_msat": -1,
+              "unknown_msat": 1999,
+              "paid_parts": 1,
+              "unknown_parts": 1,
+              "total_parts": 2
+            },
+            "title": "Song",
+            "amount_sats": 100,
+            "recipients": []
+          },
+          "expected": {
+            "text": "Boosted 0 sats. The result of 1 payments is not known.",
+            "retry": "Retry: Boosted 0 sats. The result of 1 payments is not known.",
+            "failed": false,
+            "paid_sats": 0,
+            "unknown_sats": 1,
+            "after": "Song, 100 sats. Boosted 0 sats. The result of 1 payments is not known."
+          }
+        }
+      ]
+    }
+  ]
+}

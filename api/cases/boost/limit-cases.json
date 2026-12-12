@@ -1,0 +1,726 @@
+{
+  "cases": [
+    {
+      "name": "testDefaultDailyLimitIsNoLimitAndFallbackIsOneThousand",
+      "owner": "Rainbrook ADR 0039 items 1 to 7",
+      "source": "SpendingLimitTests.testDefaultDailyLimitIsNoLimitAndFallbackIsOneThousand",
+      "steps": [
+        {
+          "event": {
+            "op": "constants"
+          },
+          "expected": {
+            "amount_range": [
+              1,
+              100000
+            ],
+            "custom_range": [
+              1,
+              1000000
+            ],
+            "default": {
+              "type": "no_limit"
+            },
+            "fallback": 1000,
+            "choices": [
+              100,
+              500,
+              1000,
+              2500,
+              5000,
+              10000
+            ],
+            "capacity": 8
+          }
+        }
+      ]
+    },
+    {
+      "name": "testPermitsAnAmountThatFits",
+      "owner": "Rainbrook ADR 0039 items 1 to 7",
+      "source": "SpendingLimitTests.testPermitsAnAmountThatFits",
+      "steps": [
+        {
+          "event": {
+            "op": "limit",
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 0,
+              "day": "2026-10-04"
+            },
+            "amount": 1000,
+            "day": "2026-10-04"
+          },
+          "expected": {
+            "remaining": 1000,
+            "permits": true,
+            "recording": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 1000,
+              "day": "2026-10-04"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testPermitsRejectsAnAmountThatDoesNotFit",
+      "owner": "Rainbrook ADR 0039 items 1 to 7",
+      "source": "SpendingLimitTests.testPermitsRejectsAnAmountThatDoesNotFit",
+      "steps": [
+        {
+          "event": {
+            "op": "limit",
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 800,
+              "day": "2026-10-04"
+            },
+            "amount": 201,
+            "day": "2026-10-04"
+          },
+          "expected": {
+            "remaining": 200,
+            "permits": false,
+            "recording": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 1001,
+              "day": "2026-10-04"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testPermitsRejectsZero",
+      "owner": "Rainbrook ADR 0039 items 1 to 7",
+      "source": "SpendingLimitTests.testPermitsRejectsZero",
+      "steps": [
+        {
+          "event": {
+            "op": "limit",
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 0,
+              "day": "2026-10-04"
+            },
+            "amount": 0,
+            "day": "2026-10-04"
+          },
+          "expected": {
+            "remaining": 1000,
+            "permits": false,
+            "recording": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 0,
+              "day": "2026-10-04"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testRecordingAddsAmountsOnTheSameDay",
+      "owner": "Rainbrook ADR 0039 items 1 to 7",
+      "source": "SpendingLimitTests.testRecordingAddsAmountsOnTheSameDay",
+      "steps": [
+        {
+          "event": {
+            "op": "limit",
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 200,
+              "day": "2026-10-04"
+            },
+            "amount": 300,
+            "day": "2026-10-04"
+          },
+          "expected": {
+            "remaining": 800,
+            "permits": true,
+            "recording": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 500,
+              "day": "2026-10-04"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testRemainingOnANewDayIsTheFullDailyLimit",
+      "owner": "Rainbrook ADR 0039 items 1 to 7",
+      "source": "SpendingLimitTests.testRemainingOnANewDayIsTheFullDailyLimit",
+      "steps": [
+        {
+          "event": {
+            "op": "limit",
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 900,
+              "day": "2026-10-03"
+            },
+            "amount": 100,
+            "day": "2026-10-04"
+          },
+          "expected": {
+            "remaining": 1000,
+            "permits": true,
+            "recording": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 100,
+              "day": "2026-10-04"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testRecordingOnANewDayStartsFromTheAmount",
+      "owner": "Rainbrook ADR 0039 items 1 to 7",
+      "source": "SpendingLimitTests.testRecordingOnANewDayStartsFromTheAmount",
+      "steps": [
+        {
+          "event": {
+            "op": "limit",
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 900,
+              "day": "2026-10-03"
+            },
+            "amount": 300,
+            "day": "2026-10-04"
+          },
+          "expected": {
+            "remaining": 1000,
+            "permits": true,
+            "recording": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 300,
+              "day": "2026-10-04"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testRemainingNeverGoesBelowZero",
+      "owner": "Rainbrook ADR 0039 items 1 to 7",
+      "source": "SpendingLimitTests.testRemainingNeverGoesBelowZero",
+      "steps": [
+        {
+          "event": {
+            "op": "limit",
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 1500,
+              "day": "2026-10-04"
+            },
+            "amount": 100,
+            "day": "2026-10-04"
+          },
+          "expected": {
+            "remaining": 0,
+            "permits": false,
+            "recording": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 1600,
+              "day": "2026-10-04"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testDayKeyGivesTheFixedDateInTheFixedTimeZone",
+      "owner": "Rainbrook ADR 0039 items 1 to 7",
+      "source": "SpendingLimitTests.testDayKeyGivesTheFixedDateInTheFixedTimeZone",
+      "steps": [
+        {
+          "event": {
+            "op": "day_key",
+            "year": 2026,
+            "month": 10,
+            "day": 4
+          },
+          "expected": "2026-10-04"
+        }
+      ]
+    },
+    {
+      "name": "testStoreWithNoStoredValueGivesNoLimit",
+      "owner": "Rainbrook ADR 0039 items 1 to 7",
+      "source": "SpendingLimitTests.testStoreWithNoStoredValueGivesNoLimit",
+      "steps": [
+        {
+          "event": {
+            "op": "stored_limit",
+            "daily_sats": null,
+            "off": false,
+            "spent_sats": null,
+            "spent_day": null,
+            "today": "2026-10-04"
+          },
+          "expected": {
+            "stored": 1000,
+            "limit": {
+              "daily": {
+                "type": "no_limit"
+              },
+              "spent_sats": 0,
+              "day": "2026-10-04"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testStoreKeepsAStoredChoice",
+      "owner": "Rainbrook ADR 0039 items 1 to 7",
+      "source": "SpendingLimitTests.testStoreKeepsAStoredChoice",
+      "steps": [
+        {
+          "event": {
+            "op": "stored_limit",
+            "daily_sats": 2500,
+            "off": false,
+            "spent_sats": null,
+            "spent_day": null,
+            "today": "2026-10-04"
+          },
+          "expected": {
+            "stored": 2500,
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 2500
+              },
+              "spent_sats": 0,
+              "day": "2026-10-04"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testStoreUnknownStoredValueUsesDefault",
+      "owner": "Rainbrook ADR 0039 items 1 to 7",
+      "source": "SpendingLimitTests.testStoreUnknownStoredValueUsesDefault",
+      "steps": [
+        {
+          "event": {
+            "op": "stored_limit",
+            "daily_sats": 0,
+            "off": false,
+            "spent_sats": null,
+            "spent_day": null,
+            "today": "2026-10-04"
+          },
+          "expected": {
+            "stored": 1000,
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 0,
+              "day": "2026-10-04"
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "stored_limit",
+            "daily_sats": 1000001,
+            "off": false,
+            "spent_sats": null,
+            "spent_day": null,
+            "today": "2026-10-04"
+          },
+          "expected": {
+            "stored": 1000,
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000
+              },
+              "spent_sats": 0,
+              "day": "2026-10-04"
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "stored_limit",
+            "daily_sats": 750,
+            "off": false,
+            "spent_sats": null,
+            "spent_day": null,
+            "today": "2026-10-04"
+          },
+          "expected": {
+            "stored": 750,
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 750
+              },
+              "spent_sats": 0,
+              "day": "2026-10-04"
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "stored_limit",
+            "daily_sats": 1,
+            "off": false,
+            "spent_sats": null,
+            "spent_day": null,
+            "today": "2026-10-04"
+          },
+          "expected": {
+            "stored": 1,
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 1
+              },
+              "spent_sats": 0,
+              "day": "2026-10-04"
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "stored_limit",
+            "daily_sats": 1000000,
+            "off": false,
+            "spent_sats": null,
+            "spent_day": null,
+            "today": "2026-10-04"
+          },
+          "expected": {
+            "stored": 1000000,
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 1000000
+              },
+              "spent_sats": 0,
+              "day": "2026-10-04"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testNoLimitPermitsPositiveAmountsAndHasNoRemainingValue",
+      "owner": "Rainbrook ADR 0039 items 1 to 7",
+      "source": "SpendingLimitTests.testNoLimitPermitsPositiveAmountsAndHasNoRemainingValue",
+      "steps": [
+        {
+          "event": {
+            "op": "limit",
+            "limit": {
+              "daily": {
+                "type": "no_limit"
+              },
+              "spent_sats": 20000000,
+              "day": "2026-10-04"
+            },
+            "amount": 1,
+            "day": "2026-10-04"
+          },
+          "expected": {
+            "remaining": null,
+            "permits": true,
+            "recording": {
+              "daily": {
+                "type": "no_limit"
+              },
+              "spent_sats": 20000001,
+              "day": "2026-10-04"
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "limit",
+            "limit": {
+              "daily": {
+                "type": "no_limit"
+              },
+              "spent_sats": 20000000,
+              "day": "2026-10-04"
+            },
+            "amount": 10000000,
+            "day": "2026-10-04"
+          },
+          "expected": {
+            "remaining": null,
+            "permits": true,
+            "recording": {
+              "daily": {
+                "type": "no_limit"
+              },
+              "spent_sats": 30000000,
+              "day": "2026-10-04"
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "limit",
+            "limit": {
+              "daily": {
+                "type": "no_limit"
+              },
+              "spent_sats": 20000000,
+              "day": "2026-10-04"
+            },
+            "amount": 0,
+            "day": "2026-10-04"
+          },
+          "expected": {
+            "remaining": null,
+            "permits": false,
+            "recording": {
+              "daily": {
+                "type": "no_limit"
+              },
+              "spent_sats": 20000000,
+              "day": "2026-10-04"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testStoreKeepsNoLimitAndStoredAmountSeparately",
+      "owner": "Rainbrook ADR 0039 items 1 to 7",
+      "source": "SpendingLimitTests.testStoreKeepsNoLimitAndStoredAmountSeparately",
+      "steps": [
+        {
+          "event": {
+            "op": "stored_limit",
+            "daily_sats": null,
+            "off": true,
+            "spent_sats": null,
+            "spent_day": null,
+            "today": "2026-10-04"
+          },
+          "expected": {
+            "stored": 1000,
+            "limit": {
+              "daily": {
+                "type": "no_limit"
+              },
+              "spent_sats": 0,
+              "day": "2026-10-04"
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "stored_limit",
+            "daily_sats": 750,
+            "off": false,
+            "spent_sats": null,
+            "spent_day": null,
+            "today": "2026-10-04"
+          },
+          "expected": {
+            "stored": 750,
+            "limit": {
+              "daily": {
+                "type": "sats",
+                "sats": 750
+              },
+              "spent_sats": 0,
+              "day": "2026-10-04"
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "stored_limit",
+            "daily_sats": 750,
+            "off": true,
+            "spent_sats": null,
+            "spent_day": null,
+            "today": "2026-10-04"
+          },
+          "expected": {
+            "stored": 750,
+            "limit": {
+              "daily": {
+                "type": "no_limit"
+              },
+              "spent_sats": 0,
+              "day": "2026-10-04"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testStoreRecordPersistsTheSpentAmount",
+      "owner": "Rainbrook ADR 0039 items 1 to 7",
+      "source": "SpendingLimitTests.testStoreRecordPersistsTheSpentAmount",
+      "steps": [
+        {
+          "event": {
+            "op": "limit",
+            "limit": {
+              "daily": {
+                "type": "no_limit"
+              },
+              "spent_sats": 0,
+              "day": "2026-10-04"
+            },
+            "amount": 300,
+            "day": "2026-10-04"
+          },
+          "expected": {
+            "remaining": null,
+            "permits": true,
+            "recording": {
+              "daily": {
+                "type": "no_limit"
+              },
+              "spent_sats": 300,
+              "day": "2026-10-04"
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "limit",
+            "limit": {
+              "daily": {
+                "type": "no_limit"
+              },
+              "spent_sats": 300,
+              "day": "2026-10-04"
+            },
+            "amount": 200,
+            "day": "2026-10-04"
+          },
+          "expected": {
+            "remaining": null,
+            "permits": true,
+            "recording": {
+              "daily": {
+                "type": "no_limit"
+              },
+              "spent_sats": 500,
+              "day": "2026-10-04"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "testStoreRecordOnANewDayResetsTheSpentAmount",
+      "owner": "Rainbrook ADR 0039 items 1 to 7",
+      "source": "SpendingLimitTests.testStoreRecordOnANewDayResetsTheSpentAmount",
+      "steps": [
+        {
+          "event": {
+            "op": "limit",
+            "limit": {
+              "daily": {
+                "type": "no_limit"
+              },
+              "spent_sats": 900,
+              "day": "2026-10-03"
+            },
+            "amount": 100,
+            "day": "2026-10-04"
+          },
+          "expected": {
+            "remaining": null,
+            "permits": true,
+            "recording": {
+              "daily": {
+                "type": "no_limit"
+              },
+              "spent_sats": 100,
+              "day": "2026-10-04"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "stored-spending-and-day",
+      "owner": "Rainbrook ADR 0039 item 5",
+      "source": "SpendingLimit.swift:81-96",
+      "steps": [
+        {
+          "event": {
+            "op": "stored_limit",
+            "daily_sats": 750,
+            "off": true,
+            "spent_sats": 500,
+            "spent_day": "2026-12-10",
+            "today": "2026-12-11"
+          },
+          "expected": {
+            "stored": 750,
+            "limit": {
+              "daily": {
+                "type": "no_limit"
+              },
+              "spent_sats": 500,
+              "day": "2026-12-10"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

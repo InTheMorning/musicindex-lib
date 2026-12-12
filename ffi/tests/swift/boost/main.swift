@@ -1,0 +1,187 @@
+// Runs the shared boost cases through Swift (musicindex ADR 0117 R-CORE-5).
+import Foundation
+import CoreFoundation
+
+typealias Object = [String: Any]
+let null = NSNull()
+func nullable<T>(_ v: T?) -> Any { v.map { $0 as Any } ?? null }
+func text(_ v: Object, _ k: String) -> String { v[k] as! String }
+func number(_ v: Object, _ k: String) -> Double { (v[k] as! NSNumber).doubleValue }
+func int(_ v: Object, _ k: String) -> Int64 { (v[k] as! NSNumber).int64Value }
+func bool(_ v: Object, _ k: String) -> Bool { v[k] as! Bool }
+func data(_ v: Any) -> Data { try! JSONSerialization.data(withJSONObject:v, options:.fragmentsAllowed) }
+func equal(_ a: Any, _ b: Any) -> Bool {
+    if a is NSNull { return b is NSNull }
+    if let a=a as? Object,let b=b as? Object { return Set(a.keys)==Set(b.keys) && a.allSatisfy { equal($0.value,b[$0.key]!) } }
+    if let a=a as? [Any],let b=b as? [Any] { return a.count==b.count && zip(a,b).allSatisfy { equal($0.0,$0.1) } }
+    if let a=a as? NSNumber,let b=b as? NSNumber {
+        let ab=CFGetTypeID(a)==CFBooleanGetTypeID(),bb=CFGetTypeID(b)==CFBooleanGetTypeID()
+        return ab==bb && (a==b || (!ab && abs(a.doubleValue-b.doubleValue)<=1e-9))
+    }
+    return (a as? String).map { $0 == b as? String } ?? false
+}
+func track(_ v: Any?) -> RelayTrackDisplay? {
+    guard let v=v as? Object else { return nil }
+    return try! decodeTrackDisplay(body:data(["track":v]))
+}
+func payload(_ v: Any?) -> RelayValuePayload? {
+    guard let v=v as? Object else { return nil }
+    return try! decodeLiveValue(body:data(v))
+}
+func trackJSON(_ t: RelayTrackDisplay?) -> Any {
+    guard let t else { return null }
+    return ["artist":t.artist,"title":t.title,"block":nullable(t.value?.blockGuid),"song_line":nullable(t.songLine)] as Object
+}
+func destinationJSON(_ d: RelayValueDestination) -> Object {
+    let kind:String,address:String
+    switch d.kind { case .node(let key):kind="node";address=key;case .lightningAddress(let name,let host):kind="lnaddress";address=name+"@"+host }
+    return ["type":kind,"address":address,"name":nullable(d.name),"split":d.split,"fee":d.fee,"customKey":nullable(d.customKey),"customValue":nullable(d.customValue)]
+}
+func target(_ v: Object) -> BoostOverrideTarget {
+    text(v,"type")=="release" ? .release(feedGuid:text(v,"feed_guid")) : .station(id:text(v,"id"))
+}
+func targetJSON(_ v: BoostOverrideTarget) -> Object {
+    switch v { case .release(let guid):return ["type":"release","feed_guid":guid];case .station(let id):return ["type":"station","id":id] }
+}
+func amount(_ v: Object) -> AutoBoostAmount {
+    switch text(v,"type") { case "amount":return .amount(sats:int(v,"sats"));case "not_permitted":return .notPermitted;default:return .never(target:target(v["target"] as! Object)) }
+}
+func amountJSON(_ v: AutoBoostAmount) -> Object {
+    switch v { case .amount(let sats):return ["type":"amount","sats":sats];case .notPermitted:return ["type":"not_permitted"];case .never(let t):return ["type":"never","target":targetJSON(t)] }
+}
+func choice(_ v: Object) -> BoostOverrideChoice { text(v,"type")=="amount" ? .amount(sats:int(v,"sats")) : .never }
+func choiceJSON(_ v: BoostOverrideChoice) -> Object { switch v { case .amount(let sats):return ["type":"amount","sats":sats];case .never:return ["type":"never"] } }
+func override(_ v: Object) -> BoostOverride { BoostOverride(target:target(v["target"] as! Object),name:text(v,"name"),choice:choice(v["choice"] as! Object)) }
+func overrideJSON(_ v: BoostOverride) -> Object { ["target":targetJSON(v.target),"name":v.name,"choice":choiceJSON(v.choice)] }
+func daily(_ v: Object) -> DailyLimit { text(v,"type")=="no_limit" ? .noLimit : .sats(sats:int(v,"sats")) }
+func dailyJSON(_ v: DailyLimit) -> Object { switch v { case .noLimit:return ["type":"no_limit"];case .sats(let sats):return ["type":"sats","sats":sats] } }
+func limit(_ v: Object) -> SpendingLimit { SpendingLimit(daily:daily(v["daily"] as! Object),spentSats:int(v,"spent_sats"),day:text(v,"day")) }
+func limitJSON(_ v: SpendingLimit) -> Object { ["daily":dailyJSON(v.daily),"spent_sats":v.spentSats,"day":v.day] }
+func reason(_ v: Object) -> BoostSkipReason {
+    switch text(v,"type") {
+    case "disabled":return .disabled;case "out_of_scope":return .outOfScope;case "no_track":return .noTrack;case "no_payload":return .noPayload
+    case "already_paid":return .alreadyPaid;case "song_paid_today":return .songPaidToday;case "nothing_to_pay":return .nothingToPay
+    case "never":return .never(target:target(v["target"] as! Object));case "too_short":return .tooShort(minimumSeconds:int(v,"minimum_seconds"))
+    default:return .overDailyLimit(remainingSats:int(v,"remaining_sats"))
+    }
+}
+func reasonJSON(_ v: BoostSkipReason) -> Object {
+    switch v {
+    case .disabled:return ["type":"disabled"];case .outOfScope:return ["type":"out_of_scope"];case .noTrack:return ["type":"no_track"];case .noPayload:return ["type":"no_payload"]
+    case .alreadyPaid:return ["type":"already_paid"];case .songPaidToday:return ["type":"song_paid_today"];case .nothingToPay:return ["type":"nothing_to_pay"]
+    case .never(let t):return ["type":"never","target":targetJSON(t)];case .tooShort(let s):return ["type":"too_short","minimum_seconds":s]
+    case .overDailyLimit(let s):return ["type":"over_daily_limit","remaining_sats":s]
+    }
+}
+func partJSON(_ p: BoostPart) -> Object { ["destination":destinationJSON(p.destination),"msat":p.msat,"sats":wholeSats(msat:UInt64(max(0,p.msat)))] }
+func payloadJSON(_ p: RelayValuePayload) -> Object {
+    ["title":p.title,"event_guid":p.eventGuid,"block_guid":p.blockGuid,"feed_guid":nullable(p.feedGuid),"item_guid":nullable(p.itemGuid),
+     "destinations":p.destinations.map(destinationJSON),"podcast_name":nullable(p.podcastName),"image":nullable(p.image),"is_dead_block":p.isDeadBlock,"is_payable":p.isPayable]
+}
+func decisionJSON(_ v: BoostDecision) -> Object {
+    switch v { case .skip(let r):return ["type":"skip","reason":reasonJSON(r)];case .pay(let p,let parts):return ["type":"pay","block":p.blockGuid,"payload":payloadJSON(p),"parts":parts.map(partJSON)] }
+}
+func result(_ v: Object) -> BoostResult { BoostResult(paidMsat:int(v,"paid_msat"),unknownMsat:int(v,"unknown_msat"),paidParts:int(v,"paid_parts"),unknownParts:int(v,"unknown_parts"),totalParts:int(v,"total_parts")) }
+func moment(_ v: Object) -> PlayMoment { PlayMoment(playId:text(v,"play_id"),itemId:text(v,"item_id"),playedSeconds:number(v,"played_seconds"),durationSeconds:v["duration_seconds"] as? Double) }
+func pairingCapacity() -> Int {
+    let p=BoostPairing()
+    let first=track(["artist":"Artist","title":"Song","value":["eventGuid":"event","blockGuid":"capacity-0"]])!
+    for index in 0..<32 {
+        let v=payload(["title":"Song","eventGuid":"event","blockGuid":"capacity-\(index)","value":["destinations":[["type":"lnaddress","address":"artist@merchant.io","split":100]]]])!
+        p.receive(payload:v,audioAt:nil,liveAt:nil)
+        if p.payload(track:first)==nil { return index }
+    }
+    fatalError("The capacity test exceeded its bound")
+}
+final class State {
+    let trigger=BoostTrigger(),pairing=BoostPairing(),mark=AutoBoostHeartMark()
+    var record=DailySongRecord()
+    func apply(_ e: Object) -> Any {
+        let op=text(e,"op")
+        switch op {
+        case "receive_text","selected_track","end_session","scope":
+            let completed:BoostCompleted?
+            switch op {
+            case "receive_text":completed=trigger.receiveText(text:text(e,"text"),track:track(e["track"]),time:number(e,"time"))
+            case "selected_track":completed=trigger.selectedTrack(track:track(e["track"]),time:number(e,"time"))
+            case "scope":trigger.setStationsAndLiveItems(value:bool(e,"enabled"));completed=nil
+            default:trigger.endSession();completed=nil
+            }
+            let c:Any=completed.map { ["icy_text":$0.icyText,"track":trackJSON($0.track),"played_seconds":$0.playedSeconds,"in_scope":$0.inScope] as Object } ?? null
+            let r:Any=trigger.running().map { ["id":$0.id,"track":trackJSON($0.track),"start_time":$0.startTime,"in_scope":$0.inScope] as Object } ?? null
+            return ["completed":c,"running":r] as Object
+        case "running_seconds":return boostRunningPlayedSeconds(running:trigger.running()!,time:number(e,"time"))
+        case "receive","hear","position_jumped","position_lost","clear","pairing_read":
+            switch op {
+            case "receive":pairing.receive(payload:payload(e["payload"])!,audioAt:e["audio_at"] as? Double,liveAt:e["live_at"] as? Double)
+            case "hear":pairing.hear(now:number(e,"now"));case "position_jumped":pairing.positionJumped();case "position_lost":pairing.positionLost();case "clear":pairing.clear();default:break
+            }
+            let t=track(e["track"])
+            return ["next_audio_time":nullable(pairing.nextAudioTime()),"dead":pairing.deadBlockIsHeard(),"payload":nullable(t.flatMap { pairing.payload(track:$0)?.blockGuid }),"manual":nullable(t.flatMap { pairing.manualPayload(track:$0,valueEnded:e["value_ended"] as? Bool ?? false)?.blockGuid })] as Object
+        case "heart":
+            let a=amount(e["amount"] as! Object),enabled=bool(e,"enabled"),value=e["has_value"] as? Bool,p=number(e,"played"),t=number(e,"threshold")
+            let h=autoBoostHeart(enabled:enabled,amount:a,hasValue:value,playedSeconds:p,thresholdSeconds:t,reduceMotion:bool(e,"reduce_motion"))
+            return ["heart":["fill":h.fill,"amount":nullable(h.amount),"accessibility_value":nullable(h.accessibilityValue)],"line":nullable(autoBoostLineBefore(enabled:enabled,amount:a,hasValue:value,playedSeconds:p,thresholdSeconds:t))] as Object
+        case "heart_none":
+            // No candidate gives the empty heart in the app.
+            return ["fill":0,"amount":null,"accessibility_value":null] as Object
+        case "mark_record":mark.record(failed:bool(e,"failed"),boostedPlayId:e["boosted"] as? String,currentPlayId:e["current"] as? String);return mark.isShown()
+        case "mark_play":mark.playStarted(id:text(e,"id"));return mark.isShown()
+        case "mark_read":return mark.isShown()
+        case "result":
+            let r=result(e["result"] as! Object)
+            return ["text":boostStatusText(result:r),"retry":boostRetryText(result:r),"failed":boostResultFailed(result:r),"paid_sats":wholeSats(msat:UInt64(max(0,r.paidMsat))),"unknown_sats":wholeSats(msat:UInt64(max(0,r.unknownMsat))),"after":autoBoostLineAfter(title:text(e,"title"),amountSats:int(e,"amount_sats"),recipients:e["recipients"] as! [String],result:r)] as Object
+        case "skip_text":return nullable(boostSkipText(reason:reason(e["reason"] as! Object)))
+        case "no_wallet":return boostNoWalletText()
+        case "split":
+            let ds=payload(e["payload"])!.destinations
+            for d in ds { precondition(Double(String(d.split))==d.split) }
+            let parsedPercents=percentages(shares:ds.map { String($0.split) })
+            let rustShares=boostShares(amountSats:int(e,"amount_sats"),destinations:ds)
+            for (s,p) in zip(rustShares,parsedPercents) { precondition(abs(s.percent-(p ?? 0))<=1e-9) }
+            let shares=boostShares(amountSats:int(e,"amount_sats"),destinations:ds).map { ["destination":destinationJSON($0.destination),"percent":$0.percent,"msat":$0.msat,"sats":wholeSats(msat:UInt64(max(0,$0.msat)))] as Object }
+            return ["shares":shares,"parts":boostParts(amountSats:int(e,"amount_sats"),destinations:ds).map(partJSON)] as Object
+        case "decide":return decisionJSON(boostDecide(enabled:bool(e,"enabled"),amountSats:int(e,"amount_sats"),track:track(e["track"]),pairing:pairing,paidBlocks:e["paid_blocks"] as! [String],limit:limit(e["limit"] as! Object),day:text(e,"day"),playedSeconds:number(e,"played"),minimumPlaySeconds:int(e,"minimum"),inScope:bool(e,"in_scope"),paidSongs:bool(e,"use_record") ? record : nil))
+        case "on_demand":return decisionJSON(boostDecideOnDemand(enabled:bool(e,"enabled"),amount:amount(e["amount"] as! Object),payload:payload(e["payload"]),paidBlocks:e["paid_blocks"] as! [String],limit:limit(e["limit"] as! Object),day:text(e,"day"),moment:moment(e["moment"] as! Object),minimumPlaySeconds:int(e,"minimum"),paidSongs:bool(e,"use_record") ? record : nil))
+        case "manual":
+            let target:ManualBoostTarget?
+            if let v=e["target"] as? Object {
+                if text(v,"type")=="station" { target = .station(track:track(v["track"])!) }
+                else { target = .onDemand(title:text(v,"title"),artist:text(v,"artist"),payload:payload(v["payload"])!) }
+            } else { target=nil }
+            return decisionJSON(boostDecideManual(amountSats:int(e,"amount_sats"),target:target,pairing:pairing))
+        case "override_amount":return amountJSON(boostOverrideAmount(overrides:(e["overrides"] as! [Object]).map(override),permitted:bool(e,"permitted"),release:(e["release"] as? Object).map(target),station:(e["station"] as? Object).map(target),defaultAmount:int(e,"default")))
+        case "set_override":return boostSetOverride(overrides:(e["overrides"] as! [Object]).map(override),choice:(e["choice"] as? Object).map(choice),target:target(e["target"] as! Object),name:text(e,"name")).map { $0.map(overrideJSON) } ?? null
+        case "valid_overrides":return boostValidOverrides(overrides:(e["overrides"] as! [Object]).map(override)).map(overrideJSON)
+        case "on_demand_target":return targetJSON(boostOnDemandTarget(feedGuid:text(e,"feed_guid")))
+        case "constants":
+            let a=boostAmountRange(),d=dailyLimitConstants()
+            return ["amount_range":[a.minimum,a.maximum],"custom_range":[d.minimum,d.maximum],"default":dailyJSON(d.defaultDailyLimit),"fallback":d.fallbackDailySats,"choices":d.choices,"capacity":pairingCapacity()] as Object
+        case "limit":
+            let l=limit(e["limit"] as! Object),day=text(e,"day"),a=int(e,"amount")
+            return ["remaining":nullable(spendingLimitRemaining(limit:l,day:day)),"permits":spendingLimitPermits(limit:l,amount:a,day:day),"recording":limitJSON(spendingLimitRecording(limit:l,amount:a,day:day))] as Object
+        case "stored_limit":
+            let s=(e["daily_sats"] as? NSNumber)?.int64Value
+            return ["stored":storedDailySats(stored:s),"limit":limitJSON(spendingLimitFromStored(dailySats:s,limitOff:bool(e,"off"),spentSats:(e["spent_sats"] as? NSNumber)?.int64Value,spentDay:e["spent_day"] as? String,today:text(e,"today")))] as Object
+        case "day_key":return dayKey(year:Int32(int(e,"year")),month:Int32(int(e,"month")),day:Int32(int(e,"day")))
+        case "song_identity":return nullable(dailySongIdentity(payload:payload(e["payload"])!))
+        case "record_insert","record_read","record_roundtrip","record_contains":
+            switch op { case "record_insert":record.insert(identity:text(e,"identity"),day:text(e,"day"));case "record_read":record=DailySongRecord.read(bytes:Data(text(e,"body").utf8));case "record_roundtrip":record=DailySongRecord.read(bytes:record.write());default:break }
+            return ["day":nullable(record.day()),"json":try! JSONSerialization.jsonObject(with:record.write()),"contains":record.contains(identity:text(e,"identity"),day:text(e,"day"))] as Object
+        default:fatalError("Unknown boost operation: \(op)")
+        }
+    }
+}
+let root=CommandLine.arguments[1]
+for subject in ["trigger","heart","split","plan","override","limit","song-record","pairing","status-text"] {
+    let file=URL(fileURLWithPath:root).appendingPathComponent(subject+"-cases.json")
+    let cases=(try! JSONSerialization.jsonObject(with:Data(contentsOf:file)) as! Object)["cases"] as! [Object]
+    for c in cases {
+        let state=State()
+        for (index,step) in (c["steps"] as! [Object]).enumerated() {
+            let actual=state.apply(step["event"] as! Object),expected=step["expected"]!
+            precondition(equal(actual,expected),"\(subject) \(text(c,"name")) step \(index): actual \(actual), expected \(expected)")
+        }
+    }
+    print("Swift boost: \(cases.count) cases of \(subject) passed")
+}

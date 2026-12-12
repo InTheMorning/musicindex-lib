@@ -1,0 +1,4161 @@
+{
+  "cases": [
+    {
+      "name": "testCapacityConstantIsEight",
+      "owner": "Rainbrook ADR 0047 \u00a7The pairing, \u00a7Manual boost; ADR 0035 \u00a7The HLS window item 10",
+      "source": "BoostPairingTests.testCapacityConstantIsEight",
+      "steps": [
+        {
+          "event": {
+            "op": "constants"
+          },
+          "expected": {
+            "amount_range": [
+              1,
+              100000
+            ],
+            "custom_range": [
+              1,
+              1000000
+            ],
+            "default": {
+              "type": "no_limit"
+            },
+            "fallback": 1000,
+            "choices": [
+              100,
+              500,
+              1000,
+              2500,
+              5000,
+              10000
+            ],
+            "capacity": 8
+          }
+        }
+      ]
+    },
+    {
+      "name": "testPairsByNormalizedTitleWithNewestWinning",
+      "owner": "Rainbrook ADR 0047 \u00a7The pairing, \u00a7Manual boost; ADR 0035 \u00a7The HLS window item 10",
+      "source": "BoostPairingTests.testPairsByNormalizedTitleWithNewestWinning",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "Pharaoh's Dance",
+              "eventGuid": "event-1",
+              "blockGuid": "older-block",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "PHARAOH'S DANCE",
+              "eventGuid": "event-1",
+              "blockGuid": "newer-block",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "pairing_read",
+            "track": {
+              "artist": "Miles Davis",
+              "title": "pharaoh's dance"
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": "newer-block",
+            "manual": "newer-block"
+          }
+        }
+      ]
+    },
+    {
+      "name": "testPairingByTitleGivesNilForDifferentTitle",
+      "owner": "Rainbrook ADR 0047 \u00a7The pairing, \u00a7Manual boost; ADR 0035 \u00a7The HLS window item 10",
+      "source": "BoostPairingTests.testPairingByTitleGivesNilForDifferentTitle",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "Pharaoh's Dance",
+              "eventGuid": "event-1",
+              "blockGuid": "older-block",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "pairing_read",
+            "track": {
+              "artist": "Artist",
+              "title": "So What"
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "testPairingByTitleGivesNilForNonPayablePayload",
+      "owner": "Rainbrook ADR 0047 \u00a7The pairing, \u00a7Manual boost; ADR 0035 \u00a7The HLS window item 10",
+      "source": "BoostPairingTests.testPairingByTitleGivesNilForNonPayablePayload",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "Pharaoh's Dance",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": []
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": true,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "pairing_read",
+            "track": {
+              "artist": "Miles Davis",
+              "title": "pharaoh's dance"
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": true,
+            "payload": null,
+            "manual": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "testPairingByBlockGuidGivesNilWhenMissing",
+      "owner": "Rainbrook ADR 0047 \u00a7The pairing, \u00a7Manual boost; ADR 0035 \u00a7The HLS window item 10",
+      "source": "BoostPairingTests.testPairingByBlockGuidGivesNilWhenMissing",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "Pharaoh's Dance",
+              "eventGuid": "event-1",
+              "blockGuid": "older-block",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "pairing_read",
+            "track": {
+              "artist": "Artist",
+              "title": "Pharaoh's Dance",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "missing"
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "testTitlePairingMatchesArtistAndTitleOfTheTrack",
+      "owner": "Rainbrook ADR 0047 \u00a7The pairing, \u00a7Manual boost; ADR 0035 \u00a7The HLS window item 10",
+      "source": "BoostPairingTests.testTitlePairingMatchesArtistAndTitleOfTheTrack",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "Anni Powell - Beyond the Hills",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "pairing_read",
+            "track": {
+              "artist": "Anni Powell",
+              "title": "Beyond the Hills"
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": "block-1",
+            "manual": "block-1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "testTitlePairingMatchesTheSongLineOfTheTrack",
+      "owner": "Rainbrook ADR 0047 \u00a7The pairing, \u00a7Manual boost; ADR 0035 \u00a7The HLS window item 10",
+      "source": "BoostPairingTests.testTitlePairingMatchesTheSongLineOfTheTrack",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "Anni Powell - Beyond the Hills",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "pairing_read",
+            "track": {
+              "artist": "Artist",
+              "title": "Other",
+              "songLine": "anni powell -  Beyond the Hills"
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": "block-1",
+            "manual": "block-1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "testTitlePairingGivesNilForANonPayableKeyMatch",
+      "owner": "Rainbrook ADR 0047 \u00a7The pairing, \u00a7Manual boost; ADR 0035 \u00a7The HLS window item 10",
+      "source": "BoostPairingTests.testTitlePairingGivesNilForANonPayableKeyMatch",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "Anni Powell - Beyond the Hills",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": []
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": true,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "pairing_read",
+            "track": {
+              "artist": "Anni Powell",
+              "title": "Beyond the Hills"
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": true,
+            "payload": null,
+            "manual": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "testMetadataSnapshotPayloadPairsWithRelayTrackByBlockGuid",
+      "owner": "Rainbrook ADR 0047 \u00a7The pairing, \u00a7Manual boost; ADR 0035 \u00a7The HLS window item 10",
+      "source": "BoostPairingTests.testMetadataSnapshotPayloadPairsWithRelayTrackByBlockGuid",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "Pharaoh's Dance",
+              "eventGuid": "event-1",
+              "blockGuid": "block-b",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "pairing_read",
+            "track": {
+              "artist": "Artist",
+              "title": "Pharaoh's Dance",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "block-b"
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": "block-b",
+            "manual": "block-b"
+          }
+        }
+      ]
+    },
+    {
+      "name": "testPairsByBlockGuidEvenWhenNewerPayloadSharesTitle",
+      "owner": "Rainbrook ADR 0047 \u00a7The pairing, \u00a7Manual boost; ADR 0035 \u00a7The HLS window item 10",
+      "source": "BoostPairingTests.testPairsByBlockGuidEvenWhenNewerPayloadSharesTitle",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "Pharaoh's Dance",
+              "eventGuid": "event-1",
+              "blockGuid": "older-block",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "PHARAOH'S DANCE",
+              "eventGuid": "event-1",
+              "blockGuid": "newer-block",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "pairing_read",
+            "track": {
+              "artist": "Artist",
+              "title": "Pharaoh's Dance",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "older-block"
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": "older-block",
+            "manual": "older-block"
+          }
+        }
+      ]
+    },
+    {
+      "name": "testListKeepsEightPayloadsNewestFirst",
+      "owner": "Rainbrook ADR 0047 \u00a7The pairing, \u00a7Manual boost; ADR 0035 \u00a7The HLS window item 10",
+      "source": "BoostPairingTests.testListKeepsEightPayloadsNewestFirst",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "Track 1",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "Track 2",
+              "eventGuid": "event-1",
+              "blockGuid": "block-2",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "Track 3",
+              "eventGuid": "event-1",
+              "blockGuid": "block-3",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "Track 4",
+              "eventGuid": "event-1",
+              "blockGuid": "block-4",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "Track 5",
+              "eventGuid": "event-1",
+              "blockGuid": "block-5",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "Track 6",
+              "eventGuid": "event-1",
+              "blockGuid": "block-6",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "Track 7",
+              "eventGuid": "event-1",
+              "blockGuid": "block-7",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "Track 8",
+              "eventGuid": "event-1",
+              "blockGuid": "block-8",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "Track 9",
+              "eventGuid": "event-1",
+              "blockGuid": "block-9",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "pairing_read",
+            "track": {
+              "artist": "Artist",
+              "title": "Track",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "block-9"
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": "block-9",
+            "manual": "block-9"
+          }
+        },
+        {
+          "event": {
+            "op": "pairing_read",
+            "track": {
+              "artist": "Artist",
+              "title": "Track",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "block-1"
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "testEqualBlockGuidReplacesOlderPayload",
+      "owner": "Rainbrook ADR 0047 \u00a7The pairing, \u00a7Manual boost; ADR 0035 \u00a7The HLS window item 10",
+      "source": "BoostPairingTests.testEqualBlockGuidReplacesOlderPayload",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "First Title",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "Second Title",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "pairing_read",
+            "track": {
+              "artist": "Artist",
+              "title": "Second Title"
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": "block-1",
+            "manual": "block-1"
+          }
+        },
+        {
+          "event": {
+            "op": "pairing_read",
+            "track": {
+              "artist": "Artist",
+              "title": "First Title"
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "testClearRemovesAllPayloads",
+      "owner": "Rainbrook ADR 0047 \u00a7The pairing, \u00a7Manual boost; ADR 0035 \u00a7The HLS window item 10",
+      "source": "BoostPairingTests.testClearRemovesAllPayloads",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "Pharaoh's Dance",
+              "eventGuid": "event-1",
+              "blockGuid": "older-block",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "clear",
+            "track": {
+              "artist": "Miles Davis",
+              "title": "pharaoh's dance"
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "testEachChapterStatePairsWithItsOwnBlock",
+      "owner": "Rainbrook ADR 0047 \u00a7The pairing, \u00a7Manual boost; ADR 0035 \u00a7The HLS window item 10",
+      "source": "BoostPairingTests.testEachChapterStatePairsWithItsOwnBlock",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "Chapter Song 1",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "Chapter Song 2",
+              "eventGuid": "event-1",
+              "blockGuid": "block-2",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "Chapter Song 3",
+              "eventGuid": "event-1",
+              "blockGuid": "block-3",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "pairing_read",
+            "track": {
+              "artist": "Artist",
+              "title": "Chapter Song 1",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "block-1"
+              },
+              "songLine": "Show Host - Episode 12"
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": "block-1",
+            "manual": "block-1"
+          }
+        },
+        {
+          "event": {
+            "op": "pairing_read",
+            "track": {
+              "artist": "Artist",
+              "title": "Chapter Song 2",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "block-2"
+              },
+              "songLine": "Show Host - Episode 12"
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": "block-2",
+            "manual": "block-2"
+          }
+        },
+        {
+          "event": {
+            "op": "pairing_read",
+            "track": {
+              "artist": "Artist",
+              "title": "Chapter Song 3",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "block-3"
+              },
+              "songLine": "Show Host - Episode 12"
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": "block-3",
+            "manual": "block-3"
+          }
+        }
+      ]
+    },
+    {
+      "name": "testTitlePairingPrefersTheKeyOverTheTitle",
+      "owner": "Rainbrook ADR 0047 \u00a7The pairing, \u00a7Manual boost; ADR 0035 \u00a7The HLS window item 10",
+      "source": "BoostPairingTests.testTitlePairingPrefersTheKeyOverTheTitle",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "Anni Powell - Beyond the Hills",
+              "eventGuid": "event-1",
+              "blockGuid": "key-block",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "Beyond the Hills",
+              "eventGuid": "event-1",
+              "blockGuid": "title-block",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "pairing_read",
+            "track": {
+              "artist": "Anni Powell",
+              "title": "Beyond the Hills"
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": "key-block",
+            "manual": "key-block"
+          }
+        }
+      ]
+    },
+    {
+      "name": "testDeadBlockWithAStationTitleNeverPairs",
+      "owner": "Rainbrook ADR 0047 \u00a7The pairing, \u00a7Manual boost; ADR 0035 \u00a7The HLS window item 10",
+      "source": "BoostPairingTests.testDeadBlockWithAStationTitleNeverPairs",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "HeyCitizen Test Stream",
+              "eventGuid": "event-1",
+              "blockGuid": "dead-block",
+              "feedGuid": null,
+              "itemGuid": null,
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "no-v4v-track@example.invalid",
+                    "split": "100"
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": true,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "pairing_read",
+            "track": {
+              "artist": "Artist",
+              "title": "HeyCitizen Test Stream"
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": true,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "pairing_read",
+            "track": {
+              "artist": "Artist",
+              "title": "Other",
+              "songLine": "HeyCitizen Test Stream"
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": true,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "pairing_read",
+            "track": {
+              "artist": "Artist",
+              "title": "Jingle",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "dead-block"
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": true,
+            "payload": null,
+            "manual": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "testWithoutIcyThePayableRelayTrackIsTheBoostTarget",
+      "owner": "Rainbrook ADR 0047 \u00a7The pairing, \u00a7Manual boost; ADR 0035 \u00a7The HLS window item 10",
+      "source": "BoostBeforeIcyTests.testWithoutIcyThePayableRelayTrackIsTheBoostTarget",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": {
+              "artist": "Anni Powell",
+              "title": "Beyond the Hills",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "anni-block"
+              },
+              "songLine": "Anni Powell - Beyond the Hills"
+            },
+            "payload": {
+              "title": "Anni Powell - Beyond the Hills",
+              "eventGuid": "event-1",
+              "blockGuid": "anni-block",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": "anni-block",
+            "manual": "anni-block"
+          }
+        }
+      ]
+    },
+    {
+      "name": "testWithoutIcyTheDeadBlockIsNoBoostTarget",
+      "owner": "Rainbrook ADR 0047 \u00a7The pairing, \u00a7Manual boost; ADR 0035 \u00a7The HLS window item 10",
+      "source": "BoostBeforeIcyTests.testWithoutIcyTheDeadBlockIsNoBoostTarget",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": {
+              "artist": "Anni Powell",
+              "title": "Beyond the Hills",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "anni-block"
+              },
+              "songLine": "Anni Powell - Beyond the Hills"
+            },
+            "payload": {
+              "title": "Anni Powell - Beyond the Hills",
+              "eventGuid": "event-1",
+              "blockGuid": "anni-block",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": "anni-block",
+            "manual": "anni-block"
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": {
+              "artist": "Artist",
+              "title": "Track",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "dead-block"
+              }
+            },
+            "payload": {
+              "title": "HeyCitizen Test Stream",
+              "eventGuid": "event-1",
+              "blockGuid": "dead-block",
+              "feedGuid": null,
+              "itemGuid": null,
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "no-v4v-track@example.invalid",
+                    "split": "100"
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": true,
+            "payload": null,
+            "manual": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "testADeadBlockWithNoDestinationsIsNotPayable",
+      "owner": "Rainbrook ADR 0047 \u00a7The pairing, \u00a7Manual boost; ADR 0035 \u00a7The HLS window item 10",
+      "source": "DeadBlockPairingTests.testADeadBlockWithNoDestinationsIsNotPayable",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": {
+              "artist": "Artist",
+              "title": "HeyCitizen Test Stream",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "dead-block"
+              }
+            },
+            "payload": {
+              "title": "HeyCitizen Test Stream",
+              "eventGuid": "event-1",
+              "blockGuid": "dead-block",
+              "feedGuid": null,
+              "itemGuid": null,
+              "value": {
+                "destinations": []
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": true,
+            "payload": null,
+            "manual": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "testTheTitlePairingStillFindsTheSongThatEnded",
+      "owner": "Rainbrook ADR 0047 \u00a7The pairing, \u00a7Manual boost; ADR 0035 \u00a7The HLS window item 10",
+      "source": "DeadBlockPairingTests.testTheTitlePairingStillFindsTheSongThatEnded",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": {
+              "artist": "Anni Powell",
+              "title": "Beyond the Hills",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "anni-block"
+              },
+              "songLine": "Anni Powell - Beyond the Hills"
+            },
+            "payload": {
+              "title": "Anni Powell - Beyond the Hills",
+              "eventGuid": "event-1",
+              "blockGuid": "anni-block",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": "anni-block",
+            "manual": "anni-block"
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": {
+              "artist": "Anni Powell",
+              "title": "Beyond the Hills",
+              "songLine": "Anni Powell - Beyond the Hills"
+            },
+            "payload": {
+              "title": "HeyCitizen Test Stream",
+              "eventGuid": "event-1",
+              "blockGuid": "dead-block",
+              "feedGuid": null,
+              "itemGuid": null,
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "no-v4v-track@example.invalid",
+                    "split": "100"
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": true,
+            "payload": "anni-block",
+            "manual": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "testTheDeadBlockPayloadAloneGivesNoManualTargetWhenItsAudioPlays",
+      "owner": "Rainbrook ADR 0047 \u00a7The pairing, \u00a7Manual boost; ADR 0035 \u00a7The HLS window item 10",
+      "source": "DeadBlockPairingTests.testTheDeadBlockPayloadAloneGivesNoManualTargetWhenItsAudioPlays",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": {
+              "artist": "Anni Powell",
+              "title": "Beyond the Hills",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "anni-block"
+              },
+              "songLine": "Anni Powell - Beyond the Hills"
+            },
+            "payload": {
+              "title": "Anni Powell - Beyond the Hills",
+              "eventGuid": "event-1",
+              "blockGuid": "anni-block",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": "anni-block",
+            "manual": "anni-block"
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": {
+              "artist": "Anni Powell",
+              "title": "Beyond the Hills",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "anni-block"
+              },
+              "songLine": "Anni Powell - Beyond the Hills"
+            },
+            "payload": {
+              "title": "HeyCitizen Test Stream",
+              "eventGuid": "event-1",
+              "blockGuid": "dead-block",
+              "feedGuid": null,
+              "itemGuid": null,
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "no-v4v-track@example.invalid",
+                    "split": "100"
+                  }
+                ]
+              }
+            },
+            "audio_at": 20
+          },
+          "expected": {
+            "next_audio_time": 20,
+            "dead": false,
+            "payload": "anni-block",
+            "manual": "anni-block"
+          }
+        },
+        {
+          "event": {
+            "op": "hear",
+            "track": {
+              "artist": "Anni Powell",
+              "title": "Beyond the Hills",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "anni-block"
+              },
+              "songLine": "Anni Powell - Beyond the Hills"
+            },
+            "now": 19
+          },
+          "expected": {
+            "next_audio_time": 20,
+            "dead": false,
+            "payload": "anni-block",
+            "manual": "anni-block"
+          }
+        },
+        {
+          "event": {
+            "op": "hear",
+            "track": {
+              "artist": "Anni Powell",
+              "title": "Beyond the Hills",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "anni-block"
+              },
+              "songLine": "Anni Powell - Beyond the Hills"
+            },
+            "now": 20
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": true,
+            "payload": "anni-block",
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "pairing_read",
+            "track": {
+              "artist": "Anni Powell",
+              "title": "Beyond the Hills",
+              "songLine": "Anni Powell - Beyond the Hills"
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": true,
+            "payload": "anni-block",
+            "manual": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "testTheDeadBlockPayloadWithNoDestinationsGivesNoManualTarget",
+      "owner": "Rainbrook ADR 0047 \u00a7The pairing, \u00a7Manual boost; ADR 0035 \u00a7The HLS window item 10",
+      "source": "DeadBlockPairingTests.testTheDeadBlockPayloadWithNoDestinationsGivesNoManualTarget",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": {
+              "artist": "Anni Powell",
+              "title": "Beyond the Hills",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "anni-block"
+              },
+              "songLine": "Anni Powell - Beyond the Hills"
+            },
+            "payload": {
+              "title": "Anni Powell - Beyond the Hills",
+              "eventGuid": "event-1",
+              "blockGuid": "anni-block",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": "anni-block",
+            "manual": "anni-block"
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": {
+              "artist": "Anni Powell",
+              "title": "Beyond the Hills",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "anni-block"
+              },
+              "songLine": "Anni Powell - Beyond the Hills"
+            },
+            "payload": {
+              "title": "HeyCitizen Test Stream",
+              "eventGuid": "event-1",
+              "blockGuid": "dead-block",
+              "feedGuid": null,
+              "itemGuid": null,
+              "value": {
+                "destinations": []
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": true,
+            "payload": "anni-block",
+            "manual": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "testTheNextSongPayloadGivesTheManualTargetAgain",
+      "owner": "Rainbrook ADR 0047 \u00a7The pairing, \u00a7Manual boost; ADR 0035 \u00a7The HLS window item 10",
+      "source": "DeadBlockPairingTests.testTheNextSongPayloadGivesTheManualTargetAgain",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": {
+              "artist": "Anni Powell",
+              "title": "Beyond the Hills",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "anni-block"
+              },
+              "songLine": "Anni Powell - Beyond the Hills"
+            },
+            "payload": {
+              "title": "Anni Powell - Beyond the Hills",
+              "eventGuid": "event-1",
+              "blockGuid": "anni-block",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": "anni-block",
+            "manual": "anni-block"
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": {
+              "artist": "Anni Powell",
+              "title": "Beyond the Hills",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "anni-block"
+              },
+              "songLine": "Anni Powell - Beyond the Hills"
+            },
+            "payload": {
+              "title": "HeyCitizen Test Stream",
+              "eventGuid": "event-1",
+              "blockGuid": "dead-block",
+              "feedGuid": null,
+              "itemGuid": null,
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "no-v4v-track@example.invalid",
+                    "split": "100"
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": true,
+            "payload": "anni-block",
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": {
+              "artist": "12 Rods",
+              "title": "Red",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "rods-block"
+              }
+            },
+            "payload": {
+              "title": "12 Rods - Red",
+              "eventGuid": "event-1",
+              "blockGuid": "rods-block",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": "rods-block",
+            "manual": "rods-block"
+          }
+        }
+      ]
+    },
+    {
+      "name": "testTheNextSongPayloadDoesNotCancelTheJingle",
+      "owner": "Rainbrook ADR 0047 \u00a7The pairing, \u00a7Manual boost; ADR 0035 \u00a7The HLS window item 10",
+      "source": "DeadBlockPairingTests.testTheNextSongPayloadDoesNotCancelTheJingle",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": {
+              "artist": "Anni Powell",
+              "title": "Beyond the Hills",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "anni-block"
+              },
+              "songLine": "Anni Powell - Beyond the Hills"
+            },
+            "payload": {
+              "title": "Anni Powell - Beyond the Hills",
+              "eventGuid": "event-1",
+              "blockGuid": "anni-block",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": "anni-block",
+            "manual": "anni-block"
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "HeyCitizen Test Stream",
+              "eventGuid": "event-1",
+              "blockGuid": "dead-block",
+              "feedGuid": null,
+              "itemGuid": null,
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "no-v4v-track@example.invalid",
+                    "split": "100"
+                  }
+                ]
+              }
+            },
+            "audio_at": 20
+          },
+          "expected": {
+            "next_audio_time": 20,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "12 Rods - Red",
+              "eventGuid": "event-1",
+              "blockGuid": "rods-block",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            },
+            "audio_at": 25
+          },
+          "expected": {
+            "next_audio_time": 20,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "hear",
+            "track": {
+              "artist": "Anni Powell",
+              "title": "Beyond the Hills",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "anni-block"
+              },
+              "songLine": "Anni Powell - Beyond the Hills"
+            },
+            "now": 10
+          },
+          "expected": {
+            "next_audio_time": 20,
+            "dead": false,
+            "payload": "anni-block",
+            "manual": "anni-block"
+          }
+        },
+        {
+          "event": {
+            "op": "hear",
+            "track": {
+              "artist": "Anni Powell",
+              "title": "Beyond the Hills",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "anni-block"
+              },
+              "songLine": "Anni Powell - Beyond the Hills"
+            },
+            "now": 20
+          },
+          "expected": {
+            "next_audio_time": 25,
+            "dead": true,
+            "payload": "anni-block",
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "hear",
+            "track": {
+              "artist": "12 Rods",
+              "title": "Red",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "rods-block"
+              }
+            },
+            "now": 25
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": "rods-block",
+            "manual": "rods-block"
+          }
+        }
+      ]
+    },
+    {
+      "name": "testASeekEndsTheHeardDeadBlock",
+      "owner": "Rainbrook ADR 0047 \u00a7The pairing, \u00a7Manual boost; ADR 0035 \u00a7The HLS window item 10",
+      "source": "DeadBlockPairingTests.testASeekEndsTheHeardDeadBlock",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": {
+              "artist": "Anni Powell",
+              "title": "Beyond the Hills",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "anni-block"
+              },
+              "songLine": "Anni Powell - Beyond the Hills"
+            },
+            "payload": {
+              "title": "Anni Powell - Beyond the Hills",
+              "eventGuid": "event-1",
+              "blockGuid": "anni-block",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": "anni-block",
+            "manual": "anni-block"
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "HeyCitizen Test Stream",
+              "eventGuid": "event-1",
+              "blockGuid": "dead-block",
+              "feedGuid": null,
+              "itemGuid": null,
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "no-v4v-track@example.invalid",
+                    "split": "100"
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": true,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "position_jumped",
+            "track": {
+              "artist": "Anni Powell",
+              "title": "Beyond the Hills",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "anni-block"
+              },
+              "songLine": "Anni Powell - Beyond the Hills"
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": "anni-block",
+            "manual": "anni-block"
+          }
+        }
+      ]
+    },
+    {
+      "name": "testANewItemAfterAPauseGivesEachWaitingPayloadItsLiveTime",
+      "owner": "Rainbrook ADR 0047 \u00a7The pairing, \u00a7Manual boost; ADR 0035 \u00a7The HLS window item 10",
+      "source": "DeadBlockPairingTests.testANewItemAfterAPauseGivesEachWaitingPayloadItsLiveTime",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": {
+              "artist": "Anni Powell",
+              "title": "Beyond the Hills",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "anni-block"
+              },
+              "songLine": "Anni Powell - Beyond the Hills"
+            },
+            "payload": {
+              "title": "Anni Powell - Beyond the Hills",
+              "eventGuid": "event-1",
+              "blockGuid": "anni-block",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": "anni-block",
+            "manual": "anni-block"
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "HeyCitizen Test Stream",
+              "eventGuid": "event-1",
+              "blockGuid": "dead-block",
+              "feedGuid": null,
+              "itemGuid": null,
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "no-v4v-track@example.invalid",
+                    "split": "100"
+                  }
+                ]
+              }
+            },
+            "audio_at": 80,
+            "live_at": 130
+          },
+          "expected": {
+            "next_audio_time": 80,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "position_lost",
+            "track": {
+              "artist": "Anni Powell",
+              "title": "Beyond the Hills",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "anni-block"
+              },
+              "songLine": "Anni Powell - Beyond the Hills"
+            }
+          },
+          "expected": {
+            "next_audio_time": 130,
+            "dead": false,
+            "payload": "anni-block",
+            "manual": "anni-block"
+          }
+        },
+        {
+          "event": {
+            "op": "hear",
+            "track": null,
+            "now": 130
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": true,
+            "payload": null,
+            "manual": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "testARepeatOfAWaitingDeadBlockKeepsItsFirstTime",
+      "owner": "Rainbrook ADR 0047 \u00a7The pairing, \u00a7Manual boost; ADR 0035 \u00a7The HLS window item 10",
+      "source": "DeadBlockPairingTests.testARepeatOfAWaitingDeadBlockKeepsItsFirstTime",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": {
+              "artist": "Anni Powell",
+              "title": "Beyond the Hills",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "anni-block"
+              },
+              "songLine": "Anni Powell - Beyond the Hills"
+            },
+            "payload": {
+              "title": "Anni Powell - Beyond the Hills",
+              "eventGuid": "event-1",
+              "blockGuid": "anni-block",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": "anni-block",
+            "manual": "anni-block"
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "HeyCitizen Test Stream",
+              "eventGuid": "event-1",
+              "blockGuid": "dead-block",
+              "feedGuid": null,
+              "itemGuid": null,
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "no-v4v-track@example.invalid",
+                    "split": "100"
+                  }
+                ]
+              }
+            },
+            "audio_at": 20
+          },
+          "expected": {
+            "next_audio_time": 20,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "HeyCitizen Test Stream",
+              "eventGuid": "event-1",
+              "blockGuid": "dead-block",
+              "feedGuid": null,
+              "itemGuid": null,
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "no-v4v-track@example.invalid",
+                    "split": "100"
+                  }
+                ]
+              }
+            },
+            "audio_at": 30
+          },
+          "expected": {
+            "next_audio_time": 20,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "hear",
+            "track": null,
+            "now": 15
+          },
+          "expected": {
+            "next_audio_time": 20,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "hear",
+            "track": null,
+            "now": 20
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": true,
+            "payload": null,
+            "manual": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "testAReplayAfterTheSnapshotKeepsTheCurrentSongHeard",
+      "owner": "Rainbrook ADR 0047 \u00a7The pairing, \u00a7Manual boost; ADR 0035 \u00a7The HLS window item 10",
+      "source": "DeadBlockPairingTests.testAReplayAfterTheSnapshotKeepsTheCurrentSongHeard",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "12 Rods - Red",
+              "eventGuid": "event-1",
+              "blockGuid": "rods-block",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            },
+            "audio_at": 1
+          },
+          "expected": {
+            "next_audio_time": 1,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "HeyCitizen Test Stream",
+              "eventGuid": "event-1",
+              "blockGuid": "dead-block",
+              "feedGuid": null,
+              "itemGuid": null,
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "no-v4v-track@example.invalid",
+                    "split": "100"
+                  }
+                ]
+              }
+            },
+            "audio_at": 1
+          },
+          "expected": {
+            "next_audio_time": 1,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "12 Rods - Red",
+              "eventGuid": "event-1",
+              "blockGuid": "rods-block",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            },
+            "audio_at": 1
+          },
+          "expected": {
+            "next_audio_time": 1,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "hear",
+            "track": {
+              "artist": "12 Rods",
+              "title": "Red",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "rods-block"
+              }
+            },
+            "now": 1
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": "rods-block",
+            "manual": "rods-block"
+          }
+        }
+      ]
+    },
+    {
+      "name": "testASecondJingleWhileTheFirstWaitsIsKept",
+      "owner": "Rainbrook ADR 0047 \u00a7The pairing, \u00a7Manual boost; ADR 0035 \u00a7The HLS window item 10",
+      "source": "DeadBlockPairingTests.testASecondJingleWhileTheFirstWaitsIsKept",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": {
+              "artist": "Anni Powell",
+              "title": "Beyond the Hills",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "anni-block"
+              },
+              "songLine": "Anni Powell - Beyond the Hills"
+            },
+            "payload": {
+              "title": "Anni Powell - Beyond the Hills",
+              "eventGuid": "event-1",
+              "blockGuid": "anni-block",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": "anni-block",
+            "manual": "anni-block"
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "HeyCitizen Test Stream",
+              "eventGuid": "event-1",
+              "blockGuid": "dead-block",
+              "feedGuid": null,
+              "itemGuid": null,
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "no-v4v-track@example.invalid",
+                    "split": "100"
+                  }
+                ]
+              }
+            },
+            "audio_at": 20
+          },
+          "expected": {
+            "next_audio_time": 20,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "12 Rods - Red",
+              "eventGuid": "event-1",
+              "blockGuid": "rods-block",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            },
+            "audio_at": 25
+          },
+          "expected": {
+            "next_audio_time": 20,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "HeyCitizen Test Stream",
+              "eventGuid": "event-1",
+              "blockGuid": "dead-block",
+              "feedGuid": null,
+              "itemGuid": null,
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "no-v4v-track@example.invalid",
+                    "split": "100"
+                  }
+                ]
+              }
+            },
+            "audio_at": 30
+          },
+          "expected": {
+            "next_audio_time": 20,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "hear",
+            "track": null,
+            "now": 25
+          },
+          "expected": {
+            "next_audio_time": 30,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "hear",
+            "track": null,
+            "now": 30
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": true,
+            "payload": null,
+            "manual": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "testALaterPayloadWithAnEarlierTimeEndsTheWaitOfTheEarlierPayload",
+      "owner": "Rainbrook ADR 0047 \u00a7The pairing, \u00a7Manual boost; ADR 0035 \u00a7The HLS window item 10",
+      "source": "DeadBlockPairingTests.testALaterPayloadWithAnEarlierTimeEndsTheWaitOfTheEarlierPayload",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": {
+              "artist": "Anni Powell",
+              "title": "Beyond the Hills",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "anni-block"
+              },
+              "songLine": "Anni Powell - Beyond the Hills"
+            },
+            "payload": {
+              "title": "Anni Powell - Beyond the Hills",
+              "eventGuid": "event-1",
+              "blockGuid": "anni-block",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": "anni-block",
+            "manual": "anni-block"
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "HeyCitizen Test Stream",
+              "eventGuid": "event-1",
+              "blockGuid": "dead-block",
+              "feedGuid": null,
+              "itemGuid": null,
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "no-v4v-track@example.invalid",
+                    "split": "100"
+                  }
+                ]
+              }
+            },
+            "audio_at": 20
+          },
+          "expected": {
+            "next_audio_time": 20,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "12 Rods - Red",
+              "eventGuid": "event-1",
+              "blockGuid": "rods-block",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            },
+            "audio_at": 10
+          },
+          "expected": {
+            "next_audio_time": 10,
+            "dead": false,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "hear",
+            "track": {
+              "artist": "12 Rods",
+              "title": "Red",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "rods-block"
+              }
+            },
+            "now": 10
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": "rods-block",
+            "manual": "rods-block"
+          }
+        }
+      ]
+    },
+    {
+      "name": "testTheSameDeadBlockAtTheNextJingleWaitsForItsAudio",
+      "owner": "Rainbrook ADR 0047 \u00a7The pairing, \u00a7Manual boost; ADR 0035 \u00a7The HLS window item 10",
+      "source": "DeadBlockPairingTests.testTheSameDeadBlockAtTheNextJingleWaitsForItsAudio",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "HeyCitizen Test Stream",
+              "eventGuid": "event-1",
+              "blockGuid": "dead-block",
+              "feedGuid": null,
+              "itemGuid": null,
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "no-v4v-track@example.invalid",
+                    "split": "100"
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": true,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "Anni Powell - Beyond the Hills",
+              "eventGuid": "event-1",
+              "blockGuid": "anni-block",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            },
+            "audio_at": 10
+          },
+          "expected": {
+            "next_audio_time": 10,
+            "dead": true,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "HeyCitizen Test Stream",
+              "eventGuid": "event-1",
+              "blockGuid": "dead-block",
+              "feedGuid": null,
+              "itemGuid": null,
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "no-v4v-track@example.invalid",
+                    "split": "100"
+                  }
+                ]
+              }
+            },
+            "audio_at": 30
+          },
+          "expected": {
+            "next_audio_time": 10,
+            "dead": true,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "hear",
+            "track": {
+              "artist": "Anni Powell",
+              "title": "Beyond the Hills",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "anni-block"
+              },
+              "songLine": "Anni Powell - Beyond the Hills"
+            },
+            "now": 10
+          },
+          "expected": {
+            "next_audio_time": 30,
+            "dead": false,
+            "payload": "anni-block",
+            "manual": "anni-block"
+          }
+        },
+        {
+          "event": {
+            "op": "hear",
+            "track": null,
+            "now": 30
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": true,
+            "payload": null,
+            "manual": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "testAnEndedValueGivesNoManualTarget",
+      "owner": "Rainbrook ADR 0047 \u00a7The pairing, \u00a7Manual boost; ADR 0035 \u00a7The HLS window item 10",
+      "source": "DeadBlockPairingTests.testAnEndedValueGivesNoManualTarget",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": {
+              "artist": "Anni Powell",
+              "title": "Beyond the Hills",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "anni-block"
+              },
+              "songLine": "Anni Powell - Beyond the Hills"
+            },
+            "payload": {
+              "title": "Anni Powell - Beyond the Hills",
+              "eventGuid": "event-1",
+              "blockGuid": "anni-block",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": "anni-block",
+            "manual": "anni-block"
+          }
+        },
+        {
+          "event": {
+            "op": "pairing_read",
+            "track": {
+              "artist": "Anni Powell",
+              "title": "Beyond the Hills",
+              "songLine": "Anni Powell - Beyond the Hills"
+            },
+            "value_ended": true
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": "anni-block",
+            "manual": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "testTheHeardDeadBlockStaysWhenTheListRemovesIt",
+      "owner": "Rainbrook ADR 0047 \u00a7The pairing, \u00a7Manual boost; ADR 0035 \u00a7The HLS window item 10",
+      "source": "DeadBlockPairingTests.testTheHeardDeadBlockStaysWhenTheListRemovesIt",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": {
+              "artist": "Anni Powell",
+              "title": "Beyond the Hills",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "anni-block"
+              },
+              "songLine": "Anni Powell - Beyond the Hills"
+            },
+            "payload": {
+              "title": "Anni Powell - Beyond the Hills",
+              "eventGuid": "event-1",
+              "blockGuid": "anni-block",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": "anni-block",
+            "manual": "anni-block"
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "HeyCitizen Test Stream",
+              "eventGuid": "event-1",
+              "blockGuid": "dead-block",
+              "feedGuid": null,
+              "itemGuid": null,
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "no-v4v-track@example.invalid",
+                    "split": "100"
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": true,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "Song 0",
+              "eventGuid": "event-1",
+              "blockGuid": "block-0",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            },
+            "audio_at": 100
+          },
+          "expected": {
+            "next_audio_time": 100,
+            "dead": true,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "Song 1",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            },
+            "audio_at": 100
+          },
+          "expected": {
+            "next_audio_time": 100,
+            "dead": true,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "Song 2",
+              "eventGuid": "event-1",
+              "blockGuid": "block-2",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            },
+            "audio_at": 100
+          },
+          "expected": {
+            "next_audio_time": 100,
+            "dead": true,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "Song 3",
+              "eventGuid": "event-1",
+              "blockGuid": "block-3",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            },
+            "audio_at": 100
+          },
+          "expected": {
+            "next_audio_time": 100,
+            "dead": true,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "Song 4",
+              "eventGuid": "event-1",
+              "blockGuid": "block-4",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            },
+            "audio_at": 100
+          },
+          "expected": {
+            "next_audio_time": 100,
+            "dead": true,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "Song 5",
+              "eventGuid": "event-1",
+              "blockGuid": "block-5",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            },
+            "audio_at": 100
+          },
+          "expected": {
+            "next_audio_time": 100,
+            "dead": true,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "Song 6",
+              "eventGuid": "event-1",
+              "blockGuid": "block-6",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            },
+            "audio_at": 100
+          },
+          "expected": {
+            "next_audio_time": 100,
+            "dead": true,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": null,
+            "payload": {
+              "title": "Song 7",
+              "eventGuid": "event-1",
+              "blockGuid": "block-7",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            },
+            "audio_at": 100
+          },
+          "expected": {
+            "next_audio_time": 100,
+            "dead": true,
+            "payload": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": {
+              "artist": "Anni Powell",
+              "title": "Beyond the Hills",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "anni-block"
+              },
+              "songLine": "Anni Powell - Beyond the Hills"
+            },
+            "payload": {
+              "title": "Anni Powell - Beyond the Hills",
+              "eventGuid": "event-1",
+              "blockGuid": "anni-block",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            },
+            "audio_at": 100
+          },
+          "expected": {
+            "next_audio_time": 100,
+            "dead": true,
+            "payload": "anni-block",
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "hear",
+            "track": {
+              "artist": "Anni Powell",
+              "title": "Beyond the Hills",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "anni-block"
+              },
+              "songLine": "Anni Powell - Beyond the Hills"
+            },
+            "now": 50
+          },
+          "expected": {
+            "next_audio_time": 100,
+            "dead": true,
+            "payload": "anni-block",
+            "manual": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "testTheJingleOf20261125ShowsTheStationLinesAndNoManualTarget",
+      "owner": "Rainbrook ADR 0047 \u00a7The pairing, \u00a7Manual boost; ADR 0035 \u00a7The HLS window item 10",
+      "source": "JingleReplayTests.testTheJingleOf20261125ShowsTheStationLinesAndNoManualTarget",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": {
+              "artist": "Anni Powell",
+              "title": "Beyond the Hills",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "anni-block"
+              },
+              "songLine": "Anni Powell - Beyond the Hills"
+            },
+            "payload": {
+              "title": "Anni Powell - Beyond the Hills",
+              "eventGuid": "event-1",
+              "blockGuid": "anni-block",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": "anni-block",
+            "manual": "anni-block"
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": {
+              "artist": "Anni Powell",
+              "title": "Beyond the Hills",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "anni-block"
+              },
+              "songLine": "Anni Powell - Beyond the Hills"
+            },
+            "payload": {
+              "title": "HeyCitizen Test Stream",
+              "eventGuid": "event-1",
+              "blockGuid": "dead-block",
+              "feedGuid": null,
+              "itemGuid": null,
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "no-v4v-track@example.invalid",
+                    "split": "100"
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": true,
+            "payload": "anni-block",
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": {
+              "artist": "12 Rods",
+              "title": "Red",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "rods-block"
+              }
+            },
+            "payload": {
+              "title": "12 Rods - Red",
+              "eventGuid": "event-1",
+              "blockGuid": "rods-block",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": "rods-block",
+            "manual": "rods-block"
+          }
+        }
+      ]
+    },
+    {
+      "name": "testTheDisplayStateBeforeTheDeadBlockGivesTheSameResult",
+      "owner": "Rainbrook ADR 0047 \u00a7The pairing, \u00a7Manual boost; ADR 0035 \u00a7The HLS window item 10",
+      "source": "JingleReplayTests.testTheDisplayStateBeforeTheDeadBlockGivesTheSameResult",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": {
+              "artist": "Anni Powell",
+              "title": "Beyond the Hills",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "anni-block"
+              },
+              "songLine": "Anni Powell - Beyond the Hills"
+            },
+            "payload": {
+              "title": "Anni Powell - Beyond the Hills",
+              "eventGuid": "event-1",
+              "blockGuid": "anni-block",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": "anni-block",
+            "manual": "anni-block"
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": {
+              "artist": "Anni Powell",
+              "title": "Beyond the Hills",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "anni-block"
+              },
+              "songLine": "Anni Powell - Beyond the Hills"
+            },
+            "payload": {
+              "title": "HeyCitizen Test Stream",
+              "eventGuid": "event-1",
+              "blockGuid": "dead-block",
+              "feedGuid": null,
+              "itemGuid": null,
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "no-v4v-track@example.invalid",
+                    "split": "100"
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": true,
+            "payload": "anni-block",
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": {
+              "artist": "12 Rods",
+              "title": "Red",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "rods-block"
+              }
+            },
+            "payload": {
+              "title": "12 Rods - Red",
+              "eventGuid": "event-1",
+              "blockGuid": "rods-block",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": "rods-block",
+            "manual": "rods-block"
+          }
+        }
+      ]
+    },
+    {
+      "name": "testTheDeadBlockWithAReservedHostGivesTheSameResult",
+      "owner": "Rainbrook ADR 0047 \u00a7The pairing, \u00a7Manual boost; ADR 0035 \u00a7The HLS window item 10",
+      "source": "JingleReplayTests.testTheDeadBlockWithAReservedHostGivesTheSameResult",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": {
+              "artist": "Anni Powell",
+              "title": "Beyond the Hills",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "anni-block"
+              },
+              "songLine": "Anni Powell - Beyond the Hills"
+            },
+            "payload": {
+              "title": "Anni Powell - Beyond the Hills",
+              "eventGuid": "event-1",
+              "blockGuid": "anni-block",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": "anni-block",
+            "manual": "anni-block"
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": {
+              "artist": "Anni Powell",
+              "title": "Beyond the Hills",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "anni-block"
+              },
+              "songLine": "Anni Powell - Beyond the Hills"
+            },
+            "payload": {
+              "title": "HeyCitizen Test Stream",
+              "eventGuid": "event-1",
+              "blockGuid": "dead-block",
+              "feedGuid": null,
+              "itemGuid": null,
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "no-v4v-track@example.invalid",
+                    "split": "100"
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": true,
+            "payload": "anni-block",
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": {
+              "artist": "12 Rods",
+              "title": "Red",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "rods-block"
+              }
+            },
+            "payload": {
+              "title": "12 Rods - Red",
+              "eventGuid": "event-1",
+              "blockGuid": "rods-block",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": "rods-block",
+            "manual": "rods-block"
+          }
+        }
+      ]
+    },
+    {
+      "name": "testOnHlsTheStationLinesWaitForThePlayTime",
+      "owner": "Rainbrook ADR 0047 \u00a7The pairing, \u00a7Manual boost; ADR 0035 \u00a7The HLS window item 10",
+      "source": "JingleReplayTests.testOnHlsTheStationLinesWaitForThePlayTime",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": {
+              "artist": "Anni Powell",
+              "title": "Beyond the Hills",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "anni-block"
+              },
+              "songLine": "Anni Powell - Beyond the Hills"
+            },
+            "payload": {
+              "title": "Anni Powell - Beyond the Hills",
+              "eventGuid": "event-1",
+              "blockGuid": "anni-block",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": "anni-block",
+            "manual": "anni-block"
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": {
+              "artist": "Anni Powell",
+              "title": "Beyond the Hills",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "anni-block"
+              },
+              "songLine": "Anni Powell - Beyond the Hills"
+            },
+            "payload": {
+              "title": "HeyCitizen Test Stream",
+              "eventGuid": "event-1",
+              "blockGuid": "dead-block",
+              "feedGuid": null,
+              "itemGuid": null,
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "no-v4v-track@example.invalid",
+                    "split": "100"
+                  }
+                ]
+              }
+            },
+            "audio_at": 1
+          },
+          "expected": {
+            "next_audio_time": 1,
+            "dead": false,
+            "payload": "anni-block",
+            "manual": "anni-block"
+          }
+        },
+        {
+          "event": {
+            "op": "hear",
+            "track": {
+              "artist": "Anni Powell",
+              "title": "Beyond the Hills",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "anni-block"
+              },
+              "songLine": "Anni Powell - Beyond the Hills"
+            },
+            "now": 1
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": true,
+            "payload": "anni-block",
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": {
+              "artist": "12 Rods",
+              "title": "Red",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "rods-block"
+              }
+            },
+            "payload": {
+              "title": "12 Rods - Red",
+              "eventGuid": "event-1",
+              "blockGuid": "rods-block",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": "rods-block",
+            "manual": "rods-block"
+          }
+        }
+      ]
+    },
+    {
+      "name": "testTheDeadBlockAloneStopsTheManualBoostWhenItsAudioPlays",
+      "owner": "Rainbrook ADR 0047 \u00a7The pairing, \u00a7Manual boost; ADR 0035 \u00a7The HLS window item 10",
+      "source": "JingleReplayTests.testTheDeadBlockAloneStopsTheManualBoostWhenItsAudioPlays",
+      "steps": [
+        {
+          "event": {
+            "op": "receive",
+            "track": {
+              "artist": "Anni Powell",
+              "title": "Beyond the Hills",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "anni-block"
+              },
+              "songLine": "Anni Powell - Beyond the Hills"
+            },
+            "payload": {
+              "title": "Anni Powell - Beyond the Hills",
+              "eventGuid": "event-1",
+              "blockGuid": "anni-block",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": "anni-block",
+            "manual": "anni-block"
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": {
+              "artist": "Anni Powell",
+              "title": "Beyond the Hills",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "anni-block"
+              },
+              "songLine": "Anni Powell - Beyond the Hills"
+            },
+            "payload": {
+              "title": "HeyCitizen Test Stream",
+              "eventGuid": "event-1",
+              "blockGuid": "dead-block",
+              "feedGuid": null,
+              "itemGuid": null,
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "no-v4v-track@example.invalid",
+                    "split": "100"
+                  }
+                ]
+              }
+            },
+            "audio_at": 1
+          },
+          "expected": {
+            "next_audio_time": 1,
+            "dead": false,
+            "payload": "anni-block",
+            "manual": "anni-block"
+          }
+        },
+        {
+          "event": {
+            "op": "hear",
+            "track": {
+              "artist": "Anni Powell",
+              "title": "Beyond the Hills",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "anni-block"
+              },
+              "songLine": "Anni Powell - Beyond the Hills"
+            },
+            "now": 1
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": true,
+            "payload": "anni-block",
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "receive",
+            "track": {
+              "artist": "12 Rods",
+              "title": "Red",
+              "value": {
+                "eventGuid": "event-1",
+                "blockGuid": "rods-block"
+              }
+            },
+            "payload": {
+              "title": "12 Rods - Red",
+              "eventGuid": "event-1",
+              "blockGuid": "rods-block",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": {
+            "next_audio_time": null,
+            "dead": false,
+            "payload": "rods-block",
+            "manual": "rods-block"
+          }
+        }
+      ]
+    }
+  ]
+}
