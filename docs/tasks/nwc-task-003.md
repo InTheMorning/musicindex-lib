@@ -4,23 +4,29 @@ Owner: musicindex ADR 0121 R-IO-1 and R-IO-2, and musicindex ADR 0123 R-NWC-2. R
 test and ADR 0012 §The payment name the sequence. The source is the task L2 of the orchestrator session of
 2026-12-12, for the Android plan `docs/plans/parity-step-6-payments-plan.md` at rainbrook-android `3c7dbaf`.
 
-Status: written. No code starts before the orchestrator answers the points in "Before Code".
+Source of the move into the crate: musicindex ADR 0117, revised on 2026-12-11 (musicindex `fd482ba`). Logic for
+the two phone apps starts in musicindex-lib, and the parse of a relay event is an example of client logic.
 
-## Goal
-
-The crate gives the NWC session as a step function. The session holds the NIP-01 relay messages, the info
-subscription and the subscription before the request. It also holds the `OK` refusal, the time limits and the
-outcome of each request. Rainbrook and Rainbrook for Android then keep only the WebSocket, the clock and the call of
-`nwc_request_event`. The rules are the rules of the iPhone app at xcode `933c95b`.
+Status: written. No code starts before the change of ADR 0123 is in a musicindex commit.
 
 ## Before Code
 
 1. ADR 0123 R-NWC-3 says that each app keeps the relay messages and the timer of each request. The lead sentence
-   of R-NWC-2 says that the crate keeps no state. This task moves the relay messages and the time limits into a
-   session with a state. ADR 0121 R-IO-2 permits a step function with a state. ADR 0123 is in the musicindex
-   repository, and this session does not change it. The orchestrator changes R-NWC-2 and R-NWC-3, or tells the
-   lib session which record permits this task.
-2. Lib choice A in "Design" (the app signs each request on an effect of the session). Open for the orchestrator.
+   of R-NWC-2 says that the crate keeps no state. These rules are older than the revision of ADR 0117.
+2. The orchestrator asked the `website` session to change ADR 0123. The relay messages and the session go into the
+   crate as a step function. The app keeps the socket, the wake timer, the URI store and the screen labels. The
+   orchestrator sends the hash of that commit, and then the code starts.
+
+## Orchestrator Choices, 2026-12-12
+
+- The orchestrator accepts choice A. The session gives `MakeRequest`, and the app calls `nwc_request_event` and
+  gives `RequestMade`.
+- The orchestrator accepts the other lib choices of "Design":
+  - The fixed subscription ids.
+  - `CLOSED` of `info` has the effect of `EOSE`.
+  - `CLOSED` of a request subscription gives at once the outcome of the time limit.
+  - The info limit of `pay` starts at `Start`.
+  - The limit values of the iPhone.
 
 ## Files
 
