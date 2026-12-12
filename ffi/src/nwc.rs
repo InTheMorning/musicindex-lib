@@ -1,9 +1,8 @@
 //! The NWC subject: the crate `musicindex-nwc` (musicindex ADR 0123 R-NWC-2).
 //!
-//! Each function takes the canonical URI or the URI of the user, and parses it again. Thus the
-//! binding keeps no state and gives no separate secret (ADR 0123 "What This Record Leaves Open"
-//! item 4). Each type copies a crate type, because UniFFI cannot export a type of a different
-//! crate. Each function calls the crate, so the rules have one copy.
+//! The message functions parse the URI again. The session object keeps the protocol state.
+//! The secret stays in the URI (ADR 0123). Each type copies a crate type, because UniFFI
+//! cannot export a type of a different crate. Each function calls the crate, so the rules have one copy.
 
 use musicindex_nwc::{
     self as nwc, Cipher, Connection, MessageError, Response, TestFailure, TlvRecord, UriError,
@@ -396,4 +395,291 @@ pub fn nwc_not_a_wallet_connection_text() -> String {
 #[must_use]
 pub fn nwc_storage_failure_text() -> String {
     nwc::STORAGE_FAILURE.to_owned()
+}
+
+/// The result of the request event operation
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum NwcRequestResult {
+    Success { event: NwcRequestEvent },
+    Failure { error: NwcError },
+}
+
+/// One input from the app
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum NwcSessionInput {
+    Start {
+        now_ms: u64,
+    },
+    Opened {
+        now_ms: u64,
+    },
+    Received {
+        text: String,
+        now_ms: u64,
+    },
+    ConnectionFailed {
+        now_ms: u64,
+    },
+    Wake {
+        now_ms: u64,
+    },
+    RequestMade {
+        number: u64,
+        result: NwcRequestResult,
+        now_ms: u64,
+    },
+}
+
+/// The connection test result
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum NwcTestResult {
+    Success {
+        alias: Option<String>,
+        methods: Vec<String>,
+        cipher: NwcCipher,
+    },
+    Failure {
+        failure: NwcTestFailure,
+    },
+}
+
+/// The outcome of one payment
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum NwcPaymentOutcome {
+    Paid,
+    Unsupported,
+    WalletError { code: String, message: String },
+    Timeout,
+    InvalidResponse,
+    NotSent,
+}
+
+/// The results of the payment session
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum NwcPaymentsResult {
+    Success { outcomes: Vec<NwcPaymentOutcome> },
+    Failure { failure: NwcTestFailure },
+}
+
+/// One operation that the app executes in sequence
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum NwcSessionEffect {
+    Open {
+        relay: String,
+    },
+    Send {
+        text: String,
+    },
+    MakeRequest {
+        number: u64,
+        request: NwcRequest,
+        info: NwcWalletInfo,
+    },
+    WakeAt {
+        at_ms: u64,
+    },
+    Close,
+    TestFinished {
+        result: NwcTestResult,
+    },
+    PaymentsFinished {
+        result: NwcPaymentsResult,
+    },
+}
+
+impl From<NwcSessionInput> for nwc::SessionInput {
+    fn from(input: NwcSessionInput) -> Self {
+        match input {
+            NwcSessionInput::Start { now_ms } => Self::Start { now_ms },
+            NwcSessionInput::Opened { now_ms } => Self::Opened { now_ms },
+            NwcSessionInput::Received { text, now_ms } => Self::Received { text, now_ms },
+            NwcSessionInput::ConnectionFailed { now_ms } => Self::ConnectionFailed { now_ms },
+            NwcSessionInput::Wake { now_ms } => Self::Wake { now_ms },
+            NwcSessionInput::RequestMade {
+                number,
+                result,
+                now_ms,
+            } => Self::RequestMade {
+                number,
+                now_ms,
+                result: match result {
+                    NwcRequestResult::Success { event } => Ok(nwc::RequestEvent {
+                        event_id: event.event_id,
+                        event_json: event.event_json,
+                    }),
+                    NwcRequestResult::Failure { error } => Err(match error {
+                        NwcError::Unsupported => MessageError::Unsupported,
+                        NwcError::UnsupportedEncryption => MessageError::UnsupportedEncryption,
+                        NwcError::InvalidEvent => MessageError::InvalidEvent,
+                        NwcError::Scheme
+                        | NwcError::PublicKey
+                        | NwcError::Relay
+                        | NwcError::Secret
+                        | NwcError::Encrypt => MessageError::Encrypt,
+                    }),
+                },
+            },
+        }
+    }
+}
+impl From<WalletInfo> for NwcWalletInfo {
+    fn from(info: WalletInfo) -> Self {
+        Self {
+            methods: info.methods,
+            cipher: info.cipher.into(),
+        }
+    }
+}
+impl From<WalletRequest> for NwcRequest {
+    fn from(request: WalletRequest) -> Self {
+        match request {
+            WalletRequest::GetInfo => Self::GetInfo,
+            WalletRequest::PayInvoice { invoice } => Self::PayInvoice { invoice },
+            WalletRequest::PayKeysend {
+                amount_msat,
+                pubkey,
+                tlv_records,
+            } => Self::PayKeysend {
+                amount_msat,
+                pubkey,
+                tlv_records: tlv_records
+                    .into_iter()
+                    .map(|r| NwcTlvRecord {
+                        tlv_type: r.tlv_type,
+                        value: r.value,
+                    })
+                    .collect(),
+            },
+        }
+    }
+}
+
+impl From<nwc::TestFailure> for NwcTestFailure {
+    fn from(value: nwc::TestFailure) -> Self {
+        match value {
+            nwc::TestFailure::NoInfoEvent => Self::NoInfoEvent,
+            nwc::TestFailure::UnsupportedEncryption => Self::UnsupportedEncryption,
+            nwc::TestFailure::RelayRejected => Self::RelayRejected,
+            nwc::TestFailure::WalletError { code } => Self::WalletError { code },
+            nwc::TestFailure::InvalidResponse => Self::InvalidResponse,
+            nwc::TestFailure::Timeout => Self::Timeout,
+            nwc::TestFailure::RelayConnection => Self::RelayConnection,
+        }
+    }
+}
+
+impl From<nwc::PaymentOutcome> for NwcPaymentOutcome {
+    fn from(value: nwc::PaymentOutcome) -> Self {
+        match value {
+            nwc::PaymentOutcome::Paid => Self::Paid,
+            nwc::PaymentOutcome::Unsupported => Self::Unsupported,
+            nwc::PaymentOutcome::WalletError { code, message } => {
+                Self::WalletError { code, message }
+            }
+            nwc::PaymentOutcome::Timeout => Self::Timeout,
+            nwc::PaymentOutcome::InvalidResponse => Self::InvalidResponse,
+            nwc::PaymentOutcome::NotSent => Self::NotSent,
+        }
+    }
+}
+
+impl From<nwc::TestResult> for NwcTestResult {
+    fn from(value: nwc::TestResult) -> Self {
+        match value {
+            nwc::TestResult::Success {
+                alias,
+                methods,
+                cipher,
+            } => Self::Success {
+                alias,
+                methods,
+                cipher: cipher.into(),
+            },
+            nwc::TestResult::Failure { failure } => Self::Failure {
+                failure: failure.into(),
+            },
+        }
+    }
+}
+
+impl From<nwc::PaymentsResult> for NwcPaymentsResult {
+    fn from(value: nwc::PaymentsResult) -> Self {
+        match value {
+            nwc::PaymentsResult::Success { outcomes } => Self::Success {
+                outcomes: outcomes.into_iter().map(Into::into).collect(),
+            },
+            nwc::PaymentsResult::Failure { failure } => Self::Failure {
+                failure: failure.into(),
+            },
+        }
+    }
+}
+
+impl From<nwc::SessionEffect> for NwcSessionEffect {
+    fn from(value: nwc::SessionEffect) -> Self {
+        match value {
+            nwc::SessionEffect::Open { relay } => Self::Open { relay },
+            nwc::SessionEffect::Send { text } => Self::Send { text },
+            nwc::SessionEffect::MakeRequest {
+                number,
+                request,
+                info,
+            } => Self::MakeRequest {
+                number,
+                request: request.into(),
+                info: info.into(),
+            },
+            nwc::SessionEffect::WakeAt { at_ms } => Self::WakeAt { at_ms },
+            nwc::SessionEffect::Close => Self::Close,
+            nwc::SessionEffect::TestFinished { result } => Self::TestFinished {
+                result: result.into(),
+            },
+            nwc::SessionEffect::PaymentsFinished { result } => Self::PaymentsFinished {
+                result: result.into(),
+            },
+        }
+    }
+}
+
+/// An NWC session protected by the shared binding lock
+#[derive(Debug, uniffi::Object)]
+pub struct NwcSession {
+    inner: std::sync::Mutex<nwc::Session>,
+}
+
+#[uniffi::export]
+impl NwcSession {
+    /// Makes a connection test session
+    ///
+    /// # Errors
+    /// Returns the URI error when the URI cannot be parsed.
+    #[uniffi::constructor]
+    pub fn test(uri: &str) -> Result<Self, NwcError> {
+        Ok(Self {
+            inner: std::sync::Mutex::new(nwc::Session::test(uri)?),
+        })
+    }
+
+    /// Makes a payment session
+    ///
+    /// # Errors
+    /// Returns the URI error when the URI cannot be parsed.
+    #[uniffi::constructor]
+    pub fn pay(uri: &str, payments: Vec<NwcRequest>) -> Result<Self, NwcError> {
+        Ok(Self {
+            inner: std::sync::Mutex::new(nwc::Session::pay(
+                uri,
+                payments.into_iter().map(Into::into).collect(),
+            )?),
+        })
+    }
+
+    /// Applies one input and gives the app operations
+    pub fn step(&self, input: NwcSessionInput) -> Vec<NwcSessionEffect> {
+        crate::lock(&self.inner)
+            .step(input.into())
+            .into_iter()
+            .map(Into::into)
+            .collect()
+    }
 }

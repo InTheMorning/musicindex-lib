@@ -1256,5 +1256,5165 @@
       "failure": "relay_connection",
       "expected": "Rainbrook cannot connect to the relay."
     }
+  ],
+  "sessions": [
+    {
+      "name": "test success",
+      "owner": "musicindex ADR 0123 R-NWC-2 items 5 and 6",
+      "source": "NWCClient.swift: getInfo, readWalletInfo, sendPayments and readPaymentOutcome",
+      "kind": "test",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "steps": [
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 100
+          },
+          "effects": [
+            {
+              "type": "open",
+              "relay": "wss://relay.example.com"
+            },
+            {
+              "type": "wake_at",
+              "at_ms": 10100
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 110
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"info\",{\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[13194],\"limit\":1}]"
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EVENT\",\"info\",{\"content\":\"get_info pay_invoice pay_keysend\",\"created_at\":1700000000,\"id\":\"1cca0f4d0d1ecd05f34a8fffc84604145d8858cd13a3eaec3be3fc9992228391\",\"kind\":13194,\"pubkey\":\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"sig\":\"10afbe6d369249367b171845a1afb6466b5b371a880b05d862661905756ac2621db02ba227d3d8e6dea5c17f78391ef8afcac8aa4febb1d71e3c2494fbab1818\",\"tags\":[[\"encryption\",\"nip44_v2 nip04\"]]}]",
+            "now_ms": 120
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EOSE\",\"info\"]",
+            "now_ms": 120
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"CLOSE\",\"info\"]"
+            },
+            {
+              "type": "make_request",
+              "number": 1,
+              "request": {
+                "method": "get_info"
+              },
+              "info": {
+                "methods": [
+                  "get_info",
+                  "pay_invoice",
+                  "pay_keysend"
+                ],
+                "cipher": "nip44_v2"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "request_made",
+            "number": 1,
+            "result": {
+              "event": {
+                "event_id": "1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f",
+                "event_json": "{\"id\":\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"}"
+              }
+            },
+            "now_ms": 150
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"request-1\",{\"#e\":[\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"],\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[23195]}]"
+            },
+            {
+              "type": "send",
+              "text": "[\"EVENT\",{\"id\":\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"}]"
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EVENT\",\"request-1\",{\"content\":\"Ai56YXEXgExDm0OUR15BUT54OJQBIdUWpxDzXW4EKrDozlUd6vbPhaLqithFRvl2J29ki9XNeQNN6d0+0GH23MyNOGvM+dSuQMXOy22PRTmzVBg++6a5SP5G4MLByaD7hUc9WCpXAmQvow1Kdp7eam6i3Jcq+u9RTuy+9jdNocjzlBBcdIFjRG7O92xpVWzkwic8413suNhAXBsRFhv2Yg0YrA==\",\"created_at\":1700000100,\"id\":\"25e583e7dfeb5d1e3c8579acbb6cd47fdef38d655b25c2f7303739bb6540c90a\",\"kind\":23195,\"pubkey\":\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"sig\":\"5a178749ed8ca46154700548c45f93dc9f1e3aae1ad5786218aa03453af83244734403d58b6141a049dfafb8272f16a313aec4d30a95f51f40264255fb7d4451\",\"tags\":[[\"p\",\"2f8bde4d1a07209355b4a7250a5c5128e88b84bddc619ab7cba8d569b240efe4\"],[\"e\",\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"]]}]",
+            "now_ms": 120
+          },
+          "effects": [
+            {
+              "type": "close"
+            },
+            {
+              "type": "test_finished",
+              "result": {
+                "type": "success",
+                "alias": "Test wallet",
+                "methods": [
+                  "get_info",
+                  "pay_invoice"
+                ],
+                "cipher": "nip44_v2"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "connection_failed",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "wake",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 99999
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "name": "test no info",
+      "owner": "musicindex ADR 0123 R-NWC-2 items 5 and 6",
+      "source": "NWCClient.swift: getInfo, readWalletInfo, sendPayments and readPaymentOutcome",
+      "kind": "test",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "steps": [
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 100
+          },
+          "effects": [
+            {
+              "type": "open",
+              "relay": "wss://relay.example.com"
+            },
+            {
+              "type": "wake_at",
+              "at_ms": 10100
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 110
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"info\",{\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[13194],\"limit\":1}]"
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EOSE\",\"info\"]",
+            "now_ms": 120
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"CLOSE\",\"info\"]"
+            },
+            {
+              "type": "close"
+            },
+            {
+              "type": "test_finished",
+              "result": {
+                "type": "failure",
+                "failure": {
+                  "failure": "no_info_event"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "connection_failed",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "wake",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 99999
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "name": "test invalid info then valid",
+      "owner": "musicindex ADR 0123 R-NWC-2 items 5 and 6",
+      "source": "NWCClient.swift: getInfo, readWalletInfo, sendPayments and readPaymentOutcome",
+      "kind": "test",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "steps": [
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 100
+          },
+          "effects": [
+            {
+              "type": "open",
+              "relay": "wss://relay.example.com"
+            },
+            {
+              "type": "wake_at",
+              "at_ms": 10100
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 110
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"info\",{\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[13194],\"limit\":1}]"
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EVENT\",\"info\",{\"content\":\"get_info\",\"created_at\":1700000000,\"id\":\"017c5e3bcf6f0cfd277c6f75789152ad49057504d4f8e84e97ced43f8a012262\",\"kind\":13194,\"pubkey\":\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"sig\":\"0803a8154397d865197bf0d671e765e6834177073a6efe7ae51f0719bc78c6f42d7391b17b49ccfef604585aca749b0dddbdf44b28d65e242649619b4aa0975c\",\"tags\":[[\"encryption\",\"nip44_v2\"]]}]",
+            "now_ms": 120
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EVENT\",\"info\",{\"content\":\"get_info pay_invoice pay_keysend\",\"created_at\":1700000000,\"id\":\"1cca0f4d0d1ecd05f34a8fffc84604145d8858cd13a3eaec3be3fc9992228391\",\"kind\":13194,\"pubkey\":\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"sig\":\"10afbe6d369249367b171845a1afb6466b5b371a880b05d862661905756ac2621db02ba227d3d8e6dea5c17f78391ef8afcac8aa4febb1d71e3c2494fbab1818\",\"tags\":[[\"encryption\",\"nip44_v2 nip04\"]]}]",
+            "now_ms": 120
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EOSE\",\"info\"]",
+            "now_ms": 120
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"CLOSE\",\"info\"]"
+            },
+            {
+              "type": "make_request",
+              "number": 1,
+              "request": {
+                "method": "get_info"
+              },
+              "info": {
+                "methods": [
+                  "get_info",
+                  "pay_invoice",
+                  "pay_keysend"
+                ],
+                "cipher": "nip44_v2"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "request_made",
+            "number": 1,
+            "result": {
+              "event": {
+                "event_id": "1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f",
+                "event_json": "{\"id\":\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"}"
+              }
+            },
+            "now_ms": 150
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"request-1\",{\"#e\":[\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"],\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[23195]}]"
+            },
+            {
+              "type": "send",
+              "text": "[\"EVENT\",{\"id\":\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"}]"
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EVENT\",\"request-1\",{\"content\":\"Ai56YXEXgExDm0OUR15BUT54OJQBIdUWpxDzXW4EKrDozlUd6vbPhaLqithFRvl2J29ki9XNeQNN6d0+0GH23MyNOGvM+dSuQMXOy22PRTmzVBg++6a5SP5G4MLByaD7hUc9WCpXAmQvow1Kdp7eam6i3Jcq+u9RTuy+9jdNocjzlBBcdIFjRG7O92xpVWzkwic8413suNhAXBsRFhv2Yg0YrA==\",\"created_at\":1700000100,\"id\":\"25e583e7dfeb5d1e3c8579acbb6cd47fdef38d655b25c2f7303739bb6540c90a\",\"kind\":23195,\"pubkey\":\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"sig\":\"5a178749ed8ca46154700548c45f93dc9f1e3aae1ad5786218aa03453af83244734403d58b6141a049dfafb8272f16a313aec4d30a95f51f40264255fb7d4451\",\"tags\":[[\"p\",\"2f8bde4d1a07209355b4a7250a5c5128e88b84bddc619ab7cba8d569b240efe4\"],[\"e\",\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"]]}]",
+            "now_ms": 120
+          },
+          "effects": [
+            {
+              "type": "close"
+            },
+            {
+              "type": "test_finished",
+              "result": {
+                "type": "success",
+                "alias": "Test wallet",
+                "methods": [
+                  "get_info",
+                  "pay_invoice"
+                ],
+                "cipher": "nip44_v2"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "connection_failed",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "wake",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 99999
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "name": "test unsupported encryption",
+      "owner": "musicindex ADR 0123 R-NWC-2 items 5 and 6",
+      "source": "NWCClient.swift: getInfo, readWalletInfo, sendPayments and readPaymentOutcome",
+      "kind": "test",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "steps": [
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 100
+          },
+          "effects": [
+            {
+              "type": "open",
+              "relay": "wss://relay.example.com"
+            },
+            {
+              "type": "wake_at",
+              "at_ms": 10100
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 110
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"info\",{\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[13194],\"limit\":1}]"
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EVENT\",\"info\",{\"content\":\"get_info\",\"created_at\":1700000000,\"id\":\"30e4d19767735e2b81af3a71611502450e2007aad9f97780cba8fc9afcf4c47f\",\"kind\":13194,\"pubkey\":\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"sig\":\"db36135771cbfcdd96b0fe0efbc3eff1088977705a05ac06d63c892eadd189ad069c072ef4263720ed424613d57b39df47ba064dd2bfc0c1be78f933794c0d07\",\"tags\":[[\"encryption\",\"nip44_v1 other\"]]}]",
+            "now_ms": 120
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EVENT\",\"info\",{\"content\":\"get_info pay_invoice pay_keysend\",\"created_at\":1700000000,\"id\":\"1cca0f4d0d1ecd05f34a8fffc84604145d8858cd13a3eaec3be3fc9992228391\",\"kind\":13194,\"pubkey\":\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"sig\":\"10afbe6d369249367b171845a1afb6466b5b371a880b05d862661905756ac2621db02ba227d3d8e6dea5c17f78391ef8afcac8aa4febb1d71e3c2494fbab1818\",\"tags\":[[\"encryption\",\"nip44_v2 nip04\"]]}]",
+            "now_ms": 120
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EOSE\",\"info\"]",
+            "now_ms": 120
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"CLOSE\",\"info\"]"
+            },
+            {
+              "type": "close"
+            },
+            {
+              "type": "test_finished",
+              "result": {
+                "type": "failure",
+                "failure": {
+                  "failure": "unsupported_encryption"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "connection_failed",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "wake",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 99999
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "name": "test relay rejection",
+      "owner": "musicindex ADR 0123 R-NWC-2 items 5 and 6",
+      "source": "NWCClient.swift: getInfo, readWalletInfo, sendPayments and readPaymentOutcome",
+      "kind": "test",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "steps": [
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 100
+          },
+          "effects": [
+            {
+              "type": "open",
+              "relay": "wss://relay.example.com"
+            },
+            {
+              "type": "wake_at",
+              "at_ms": 10100
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 110
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"info\",{\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[13194],\"limit\":1}]"
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EVENT\",\"info\",{\"content\":\"get_info pay_invoice pay_keysend\",\"created_at\":1700000000,\"id\":\"1cca0f4d0d1ecd05f34a8fffc84604145d8858cd13a3eaec3be3fc9992228391\",\"kind\":13194,\"pubkey\":\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"sig\":\"10afbe6d369249367b171845a1afb6466b5b371a880b05d862661905756ac2621db02ba227d3d8e6dea5c17f78391ef8afcac8aa4febb1d71e3c2494fbab1818\",\"tags\":[[\"encryption\",\"nip44_v2 nip04\"]]}]",
+            "now_ms": 120
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EOSE\",\"info\"]",
+            "now_ms": 120
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"CLOSE\",\"info\"]"
+            },
+            {
+              "type": "make_request",
+              "number": 1,
+              "request": {
+                "method": "get_info"
+              },
+              "info": {
+                "methods": [
+                  "get_info",
+                  "pay_invoice",
+                  "pay_keysend"
+                ],
+                "cipher": "nip44_v2"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "request_made",
+            "number": 1,
+            "result": {
+              "event": {
+                "event_id": "1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f",
+                "event_json": "{\"id\":\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"}"
+              }
+            },
+            "now_ms": 150
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"request-1\",{\"#e\":[\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"],\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[23195]}]"
+            },
+            {
+              "type": "send",
+              "text": "[\"EVENT\",{\"id\":\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"}]"
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"OK\",\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\",true,\"ok\"]",
+            "now_ms": 120
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"OK\",\"2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f\",false,\"other\"]",
+            "now_ms": 120
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"OK\",\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\",false,\"refused\"]",
+            "now_ms": 120
+          },
+          "effects": [
+            {
+              "type": "close"
+            },
+            {
+              "type": "test_finished",
+              "result": {
+                "type": "failure",
+                "failure": {
+                  "failure": "relay_rejected"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "connection_failed",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "wake",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 99999
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "name": "test time limit",
+      "owner": "musicindex ADR 0123 R-NWC-2 items 5 and 6",
+      "source": "NWCClient.swift: getInfo, readWalletInfo, sendPayments and readPaymentOutcome",
+      "kind": "test",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "steps": [
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 100
+          },
+          "effects": [
+            {
+              "type": "open",
+              "relay": "wss://relay.example.com"
+            },
+            {
+              "type": "wake_at",
+              "at_ms": 10100
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "wake",
+            "now_ms": 10099
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "wake",
+            "now_ms": 10100
+          },
+          "effects": [
+            {
+              "type": "close"
+            },
+            {
+              "type": "test_finished",
+              "result": {
+                "type": "failure",
+                "failure": {
+                  "failure": "timeout"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "connection_failed",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "wake",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 99999
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "name": "test connection failure opening",
+      "owner": "musicindex ADR 0123 R-NWC-2 items 5 and 6",
+      "source": "NWCClient.swift: getInfo, readWalletInfo, sendPayments and readPaymentOutcome",
+      "kind": "test",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "steps": [
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 100
+          },
+          "effects": [
+            {
+              "type": "open",
+              "relay": "wss://relay.example.com"
+            },
+            {
+              "type": "wake_at",
+              "at_ms": 10100
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "connection_failed",
+            "now_ms": 160
+          },
+          "effects": [
+            {
+              "type": "close"
+            },
+            {
+              "type": "test_finished",
+              "result": {
+                "type": "failure",
+                "failure": {
+                  "failure": "relay_connection"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "connection_failed",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "wake",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 99999
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "name": "test connection failure info",
+      "owner": "musicindex ADR 0123 R-NWC-2 items 5 and 6",
+      "source": "NWCClient.swift: getInfo, readWalletInfo, sendPayments and readPaymentOutcome",
+      "kind": "test",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "steps": [
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 100
+          },
+          "effects": [
+            {
+              "type": "open",
+              "relay": "wss://relay.example.com"
+            },
+            {
+              "type": "wake_at",
+              "at_ms": 10100
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 110
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"info\",{\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[13194],\"limit\":1}]"
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "connection_failed",
+            "now_ms": 160
+          },
+          "effects": [
+            {
+              "type": "close"
+            },
+            {
+              "type": "test_finished",
+              "result": {
+                "type": "failure",
+                "failure": {
+                  "failure": "relay_connection"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "connection_failed",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "wake",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 99999
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "name": "test connection failure making",
+      "owner": "musicindex ADR 0123 R-NWC-2 items 5 and 6",
+      "source": "NWCClient.swift: getInfo, readWalletInfo, sendPayments and readPaymentOutcome",
+      "kind": "test",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "steps": [
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 100
+          },
+          "effects": [
+            {
+              "type": "open",
+              "relay": "wss://relay.example.com"
+            },
+            {
+              "type": "wake_at",
+              "at_ms": 10100
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 110
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"info\",{\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[13194],\"limit\":1}]"
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EVENT\",\"info\",{\"content\":\"get_info pay_invoice pay_keysend\",\"created_at\":1700000000,\"id\":\"1cca0f4d0d1ecd05f34a8fffc84604145d8858cd13a3eaec3be3fc9992228391\",\"kind\":13194,\"pubkey\":\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"sig\":\"10afbe6d369249367b171845a1afb6466b5b371a880b05d862661905756ac2621db02ba227d3d8e6dea5c17f78391ef8afcac8aa4febb1d71e3c2494fbab1818\",\"tags\":[[\"encryption\",\"nip44_v2 nip04\"]]}]",
+            "now_ms": 120
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EOSE\",\"info\"]",
+            "now_ms": 120
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"CLOSE\",\"info\"]"
+            },
+            {
+              "type": "make_request",
+              "number": 1,
+              "request": {
+                "method": "get_info"
+              },
+              "info": {
+                "methods": [
+                  "get_info",
+                  "pay_invoice",
+                  "pay_keysend"
+                ],
+                "cipher": "nip44_v2"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "connection_failed",
+            "now_ms": 160
+          },
+          "effects": [
+            {
+              "type": "close"
+            },
+            {
+              "type": "test_finished",
+              "result": {
+                "type": "failure",
+                "failure": {
+                  "failure": "relay_connection"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "connection_failed",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "wake",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 99999
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "name": "test connection failure waiting",
+      "owner": "musicindex ADR 0123 R-NWC-2 items 5 and 6",
+      "source": "NWCClient.swift: getInfo, readWalletInfo, sendPayments and readPaymentOutcome",
+      "kind": "test",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "steps": [
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 100
+          },
+          "effects": [
+            {
+              "type": "open",
+              "relay": "wss://relay.example.com"
+            },
+            {
+              "type": "wake_at",
+              "at_ms": 10100
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 110
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"info\",{\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[13194],\"limit\":1}]"
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EVENT\",\"info\",{\"content\":\"get_info pay_invoice pay_keysend\",\"created_at\":1700000000,\"id\":\"1cca0f4d0d1ecd05f34a8fffc84604145d8858cd13a3eaec3be3fc9992228391\",\"kind\":13194,\"pubkey\":\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"sig\":\"10afbe6d369249367b171845a1afb6466b5b371a880b05d862661905756ac2621db02ba227d3d8e6dea5c17f78391ef8afcac8aa4febb1d71e3c2494fbab1818\",\"tags\":[[\"encryption\",\"nip44_v2 nip04\"]]}]",
+            "now_ms": 120
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EOSE\",\"info\"]",
+            "now_ms": 120
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"CLOSE\",\"info\"]"
+            },
+            {
+              "type": "make_request",
+              "number": 1,
+              "request": {
+                "method": "get_info"
+              },
+              "info": {
+                "methods": [
+                  "get_info",
+                  "pay_invoice",
+                  "pay_keysend"
+                ],
+                "cipher": "nip44_v2"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "request_made",
+            "number": 1,
+            "result": {
+              "event": {
+                "event_id": "1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f",
+                "event_json": "{\"id\":\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"}"
+              }
+            },
+            "now_ms": 150
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"request-1\",{\"#e\":[\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"],\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[23195]}]"
+            },
+            {
+              "type": "send",
+              "text": "[\"EVENT\",{\"id\":\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"}]"
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "connection_failed",
+            "now_ms": 160
+          },
+          "effects": [
+            {
+              "type": "close"
+            },
+            {
+              "type": "test_finished",
+              "result": {
+                "type": "failure",
+                "failure": {
+                  "failure": "relay_connection"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "connection_failed",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "wake",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 99999
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "name": "test wallet error",
+      "owner": "musicindex ADR 0123 R-NWC-2 items 5 and 6",
+      "source": "NWCClient.swift: getInfo, readWalletInfo, sendPayments and readPaymentOutcome",
+      "kind": "test",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "steps": [
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 100
+          },
+          "effects": [
+            {
+              "type": "open",
+              "relay": "wss://relay.example.com"
+            },
+            {
+              "type": "wake_at",
+              "at_ms": 10100
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 110
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"info\",{\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[13194],\"limit\":1}]"
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EVENT\",\"info\",{\"content\":\"get_info pay_invoice pay_keysend\",\"created_at\":1700000000,\"id\":\"1cca0f4d0d1ecd05f34a8fffc84604145d8858cd13a3eaec3be3fc9992228391\",\"kind\":13194,\"pubkey\":\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"sig\":\"10afbe6d369249367b171845a1afb6466b5b371a880b05d862661905756ac2621db02ba227d3d8e6dea5c17f78391ef8afcac8aa4febb1d71e3c2494fbab1818\",\"tags\":[[\"encryption\",\"nip44_v2 nip04\"]]}]",
+            "now_ms": 120
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EOSE\",\"info\"]",
+            "now_ms": 120
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"CLOSE\",\"info\"]"
+            },
+            {
+              "type": "make_request",
+              "number": 1,
+              "request": {
+                "method": "get_info"
+              },
+              "info": {
+                "methods": [
+                  "get_info",
+                  "pay_invoice",
+                  "pay_keysend"
+                ],
+                "cipher": "nip44_v2"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "request_made",
+            "number": 1,
+            "result": {
+              "event": {
+                "event_id": "1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f",
+                "event_json": "{\"id\":\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"}"
+              }
+            },
+            "now_ms": 150
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"request-1\",{\"#e\":[\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"],\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[23195]}]"
+            },
+            {
+              "type": "send",
+              "text": "[\"EVENT\",{\"id\":\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"}]"
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EVENT\",\"request-1\",{\"content\":\"As+pz0oRZf9Aik41oCpCnqYKVFqJIfFBUyBHaidHW3ykb1uI6EAbXxrhQJxw7XSLumRNQzcg3Ajt8Q6lsa64YcjHKX+1f2zeWNMP3aK4nbBylnmIQR+hLWR9lUxy9I3EjJI0nC6+aHosaB7pew/FwViFKkl1nBynWgbNxePSzTbFN23Ri+KOTA424PrtvVdz/vlVuzshF/ZbYuBPle4fphVCTCbSXW9AIOo/ilt0psOnzGJ25NmumQS3WdcW3CjdOcVd\",\"created_at\":1700000100,\"id\":\"f642827370ec3fbe6aa2e5a587f207634ee812b3408ab3bfaf7e9ae3903c9e9a\",\"kind\":23195,\"pubkey\":\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"sig\":\"010501753be0801d664e5804f05c18fa1c7468cc10dbc7da795fc047dd8a1daca571a477951332af47f8865e0e786c50cf09fd3c6a56faf054823c6f09c61410\",\"tags\":[[\"p\",\"2f8bde4d1a07209355b4a7250a5c5128e88b84bddc619ab7cba8d569b240efe4\"],[\"e\",\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"]]}]",
+            "now_ms": 120
+          },
+          "effects": [
+            {
+              "type": "close"
+            },
+            {
+              "type": "test_finished",
+              "result": {
+                "type": "failure",
+                "failure": {
+                  "failure": "wallet_error",
+                  "code": "INSUFFICIENT_BALANCE"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "connection_failed",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "wake",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 99999
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "name": "test invalid response",
+      "owner": "musicindex ADR 0123 R-NWC-2 items 5 and 6",
+      "source": "NWCClient.swift: getInfo, readWalletInfo, sendPayments and readPaymentOutcome",
+      "kind": "test",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "steps": [
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 100
+          },
+          "effects": [
+            {
+              "type": "open",
+              "relay": "wss://relay.example.com"
+            },
+            {
+              "type": "wake_at",
+              "at_ms": 10100
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 110
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"info\",{\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[13194],\"limit\":1}]"
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EVENT\",\"info\",{\"content\":\"get_info pay_invoice pay_keysend\",\"created_at\":1700000000,\"id\":\"1cca0f4d0d1ecd05f34a8fffc84604145d8858cd13a3eaec3be3fc9992228391\",\"kind\":13194,\"pubkey\":\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"sig\":\"10afbe6d369249367b171845a1afb6466b5b371a880b05d862661905756ac2621db02ba227d3d8e6dea5c17f78391ef8afcac8aa4febb1d71e3c2494fbab1818\",\"tags\":[[\"encryption\",\"nip44_v2 nip04\"]]}]",
+            "now_ms": 120
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EOSE\",\"info\"]",
+            "now_ms": 120
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"CLOSE\",\"info\"]"
+            },
+            {
+              "type": "make_request",
+              "number": 1,
+              "request": {
+                "method": "get_info"
+              },
+              "info": {
+                "methods": [
+                  "get_info",
+                  "pay_invoice",
+                  "pay_keysend"
+                ],
+                "cipher": "nip44_v2"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "request_made",
+            "number": 1,
+            "result": {
+              "event": {
+                "event_id": "1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f",
+                "event_json": "{\"id\":\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"}"
+              }
+            },
+            "now_ms": 150
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"request-1\",{\"#e\":[\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"],\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[23195]}]"
+            },
+            {
+              "type": "send",
+              "text": "[\"EVENT\",{\"id\":\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"}]"
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EVENT\",\"request-1\",{\"content\":\"AhdHgSbuKg0wH8zy6V4IoNcUWw135C9yzbhIXAialdSXkN1ODp4LKdE6Jl+SirZxALrzkk8hger/utCElP35/S3I9luofcg5TIfBlUWMAnZ4xyjRV+x5kzEOMenK2rJhMSPe\",\"created_at\":1700000100,\"id\":\"376ac573f6832950ec34e1211b21b418210b7e083f89e31af1fa64be0f0a1529\",\"kind\":23195,\"pubkey\":\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"sig\":\"c68fb500518e8b1c7c075035b77e273b709ce6d94171cb8d0aa37474efd4226f75a69126c259fa12e63450eb7de0a1de8cec7798aa80889b95056930b9848823\",\"tags\":[[\"p\",\"2f8bde4d1a07209355b4a7250a5c5128e88b84bddc619ab7cba8d569b240efe4\"],[\"e\",\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"]]}]",
+            "now_ms": 120
+          },
+          "effects": [
+            {
+              "type": "close"
+            },
+            {
+              "type": "test_finished",
+              "result": {
+                "type": "failure",
+                "failure": {
+                  "failure": "invalid_response"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "connection_failed",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "wake",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 99999
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "name": "test ignores unrelated messages",
+      "owner": "musicindex ADR 0123 R-NWC-2 items 5 and 6",
+      "source": "NWCClient.swift: getInfo, readWalletInfo, sendPayments and readPaymentOutcome",
+      "kind": "test",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "steps": [
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 100
+          },
+          "effects": [
+            {
+              "type": "open",
+              "relay": "wss://relay.example.com"
+            },
+            {
+              "type": "wake_at",
+              "at_ms": 10100
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 110
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"info\",{\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[13194],\"limit\":1}]"
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EVENT\",\"info\",{\"content\":\"get_info pay_invoice pay_keysend\",\"created_at\":1700000000,\"id\":\"1cca0f4d0d1ecd05f34a8fffc84604145d8858cd13a3eaec3be3fc9992228391\",\"kind\":13194,\"pubkey\":\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"sig\":\"10afbe6d369249367b171845a1afb6466b5b371a880b05d862661905756ac2621db02ba227d3d8e6dea5c17f78391ef8afcac8aa4febb1d71e3c2494fbab1818\",\"tags\":[[\"encryption\",\"nip44_v2 nip04\"]]}]",
+            "now_ms": 120
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EOSE\",\"info\"]",
+            "now_ms": 120
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"CLOSE\",\"info\"]"
+            },
+            {
+              "type": "make_request",
+              "number": 1,
+              "request": {
+                "method": "get_info"
+              },
+              "info": {
+                "methods": [
+                  "get_info",
+                  "pay_invoice",
+                  "pay_keysend"
+                ],
+                "cipher": "nip44_v2"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "request_made",
+            "number": 1,
+            "result": {
+              "event": {
+                "event_id": "1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f",
+                "event_json": "{\"id\":\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"}"
+              }
+            },
+            "now_ms": 150
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"request-1\",{\"#e\":[\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"],\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[23195]}]"
+            },
+            {
+              "type": "send",
+              "text": "[\"EVENT\",{\"id\":\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"}]"
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EVENT\",\"other\",{\"content\":\"Ai56YXEXgExDm0OUR15BUT54OJQBIdUWpxDzXW4EKrDozlUd6vbPhaLqithFRvl2J29ki9XNeQNN6d0+0GH23MyNOGvM+dSuQMXOy22PRTmzVBg++6a5SP5G4MLByaD7hUc9WCpXAmQvow1Kdp7eam6i3Jcq+u9RTuy+9jdNocjzlBBcdIFjRG7O92xpVWzkwic8413suNhAXBsRFhv2Yg0YrA==\",\"created_at\":1700000100,\"id\":\"25e583e7dfeb5d1e3c8579acbb6cd47fdef38d655b25c2f7303739bb6540c90a\",\"kind\":23195,\"pubkey\":\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"sig\":\"5a178749ed8ca46154700548c45f93dc9f1e3aae1ad5786218aa03453af83244734403d58b6141a049dfafb8272f16a313aec4d30a95f51f40264255fb7d4451\",\"tags\":[[\"p\",\"2f8bde4d1a07209355b4a7250a5c5128e88b84bddc619ab7cba8d569b240efe4\"],[\"e\",\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"]]}]",
+            "now_ms": 120
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EVENT\",\"request-1\",{\"content\":\"AslTMNv8d9+Hz0CwkY3U7KP/S7BNHzSsqjRtHCE2V2fkQR8o7ELtcxzP+bkpOgSc4VSDzxKNsWPR9voyiLk9TKVzOqgwq5LsNVLXImgfshzqwpAIokbOsgOlKaBjLhXnF0TW\",\"created_at\":1700000100,\"id\":\"be7b3edffc044073b3822757a0d7f782a4e60dae845756b5f7bd23e3658c65c2\",\"kind\":23195,\"pubkey\":\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"sig\":\"eec70ffdfb381570d45cf3c7bac28529b43d6241500bc0e9b3f594ec5bde8f4e6ff57aae1d8e4a436050ef1053fefa202a3f3831cee48000dbc79f53ff724ed1\",\"tags\":[[\"p\",\"2f8bde4d1a07209355b4a7250a5c5128e88b84bddc619ab7cba8d569b240efe4\"],[\"e\",\"2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e\"]]}]",
+            "now_ms": 120
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EOSE\",\"request-1\"]",
+            "now_ms": 120
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"NOTICE\",\"notice\"]",
+            "now_ms": 120
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "wrong",
+            "now_ms": 155
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"OTHER\"]",
+            "now_ms": 120
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EVENT\",\"request-1\",{\"content\":\"Ai56YXEXgExDm0OUR15BUT54OJQBIdUWpxDzXW4EKrDozlUd6vbPhaLqithFRvl2J29ki9XNeQNN6d0+0GH23MyNOGvM+dSuQMXOy22PRTmzVBg++6a5SP5G4MLByaD7hUc9WCpXAmQvow1Kdp7eam6i3Jcq+u9RTuy+9jdNocjzlBBcdIFjRG7O92xpVWzkwic8413suNhAXBsRFhv2Yg0YrA==\",\"created_at\":1700000100,\"id\":\"25e583e7dfeb5d1e3c8579acbb6cd47fdef38d655b25c2f7303739bb6540c90a\",\"kind\":23195,\"pubkey\":\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"sig\":\"5a178749ed8ca46154700548c45f93dc9f1e3aae1ad5786218aa03453af83244734403d58b6141a049dfafb8272f16a313aec4d30a95f51f40264255fb7d4451\",\"tags\":[[\"p\",\"2f8bde4d1a07209355b4a7250a5c5128e88b84bddc619ab7cba8d569b240efe4\"],[\"e\",\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"]]}]",
+            "now_ms": 120
+          },
+          "effects": [
+            {
+              "type": "close"
+            },
+            {
+              "type": "test_finished",
+              "result": {
+                "type": "success",
+                "alias": "Test wallet",
+                "methods": [
+                  "get_info",
+                  "pay_invoice"
+                ],
+                "cipher": "nip44_v2"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "connection_failed",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "wake",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 99999
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "name": "pay empty",
+      "owner": "musicindex ADR 0123 R-NWC-2 items 5 and 6",
+      "source": "NWCClient.swift: getInfo, readWalletInfo, sendPayments and readPaymentOutcome",
+      "kind": "pay",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "steps": [
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 100
+          },
+          "effects": [
+            {
+              "type": "payments_finished",
+              "result": {
+                "type": "success",
+                "outcomes": []
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "connection_failed",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "wake",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 99999
+          },
+          "effects": []
+        }
+      ],
+      "payments": []
+    },
+    {
+      "name": "pay both paid",
+      "owner": "musicindex ADR 0123 R-NWC-2 items 5 and 6",
+      "source": "NWCClient.swift: getInfo, readWalletInfo, sendPayments and readPaymentOutcome",
+      "kind": "pay",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "steps": [
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 100
+          },
+          "effects": [
+            {
+              "type": "open",
+              "relay": "wss://relay.example.com"
+            },
+            {
+              "type": "wake_at",
+              "at_ms": 30100
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 110
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"info\",{\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[13194],\"limit\":1}]"
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EVENT\",\"info\",{\"content\":\"get_info pay_invoice pay_keysend\",\"created_at\":1700000000,\"id\":\"1cca0f4d0d1ecd05f34a8fffc84604145d8858cd13a3eaec3be3fc9992228391\",\"kind\":13194,\"pubkey\":\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"sig\":\"10afbe6d369249367b171845a1afb6466b5b371a880b05d862661905756ac2621db02ba227d3d8e6dea5c17f78391ef8afcac8aa4febb1d71e3c2494fbab1818\",\"tags\":[[\"encryption\",\"nip44_v2 nip04\"]]}]",
+            "now_ms": 120
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EOSE\",\"info\"]",
+            "now_ms": 120
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"CLOSE\",\"info\"]"
+            },
+            {
+              "type": "make_request",
+              "number": 1,
+              "request": {
+                "method": "pay_invoice",
+                "invoice": "lnbc-test"
+              },
+              "info": {
+                "methods": [
+                  "get_info",
+                  "pay_invoice",
+                  "pay_keysend"
+                ],
+                "cipher": "nip44_v2"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "request_made",
+            "number": 1,
+            "result": {
+              "event": {
+                "event_id": "1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f",
+                "event_json": "{\"id\":\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"}"
+              }
+            },
+            "now_ms": 150
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"request-1\",{\"#e\":[\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"],\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[23195]}]"
+            },
+            {
+              "type": "send",
+              "text": "[\"EVENT\",{\"id\":\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"}]"
+            },
+            {
+              "type": "wake_at",
+              "at_ms": 30150
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EVENT\",\"request-1\",{\"content\":\"AuJ/GFZD/SCklLypZuzP7iDjwyuqwYHFYYC/W7s8TQ1I+FHR5kffrR29c9r/F272nmDLzjL9dZhUdynrv9PD2It1dRinluZ2dVPHzowiTh47/f3BhRS4PTSRYyt6DVnLzK6OcyzwAF8F0zGWrPPFlPlYLWun3m+Ah/eHY1VW1feEKf4TskzvtvHr637nSmH1lhEWJeOWdsLMXc4crsKdzLApAvEu9kuqbHs7aHuS3j1YO5++l+5ZUuePLVtyl/Z4jTf8\",\"created_at\":1700000100,\"id\":\"650214840b1e4e11f157cf04666ca2cb3cdc5400e7b28343f50d291dcfbb674c\",\"kind\":23195,\"pubkey\":\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"sig\":\"6791a00e43e9fdd6de71a26a97b3028a70449bc7783b224a2e6bf19cbd27f55cf5a40de21d4713e38f8ca7eb72e8428fe02898dc0874662699708ae957c6200d\",\"tags\":[[\"p\",\"2f8bde4d1a07209355b4a7250a5c5128e88b84bddc619ab7cba8d569b240efe4\"],[\"e\",\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"]]}]",
+            "now_ms": 120
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"CLOSE\",\"request-1\"]"
+            },
+            {
+              "type": "make_request",
+              "number": 2,
+              "request": {
+                "method": "pay_invoice",
+                "invoice": "lnbc-test"
+              },
+              "info": {
+                "methods": [
+                  "get_info",
+                  "pay_invoice",
+                  "pay_keysend"
+                ],
+                "cipher": "nip44_v2"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "request_made",
+            "number": 2,
+            "result": {
+              "event": {
+                "event_id": "2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f",
+                "event_json": "{\"id\":\"2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f\"}"
+              }
+            },
+            "now_ms": 200
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"request-2\",{\"#e\":[\"2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f\"],\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[23195]}]"
+            },
+            {
+              "type": "send",
+              "text": "[\"EVENT\",{\"id\":\"2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f\"}]"
+            },
+            {
+              "type": "wake_at",
+              "at_ms": 30200
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EVENT\",\"request-2\",{\"content\":\"AgUDVk3wTSe+oJOgWjIfv2FzovbUdE67Ssq/smVWWAU5fWtVLTXO1S5A0OUx4G1zyK6QKEKSdP29F646T+pb7MpCO0s/FWSNtzyoKMteqgfkdpDmsBU/hPBc7TEwET1an/gZ\",\"created_at\":1700000000,\"id\":\"9ba0454246e66ef968927c317ed385259b5c6169b15ac1b38cf038ead67595eb\",\"kind\":23195,\"pubkey\":\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"sig\":\"9f053042dbcecc9ee7e3e4fa45b7144f69b3d80599e62d616c13361264e25df5447e2ec9826aaebcd7dce72088e8ea246119ba878e83a4765dbfe052813da698\",\"tags\":[[\"e\",\"2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f\"]]}]",
+            "now_ms": 120
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"CLOSE\",\"request-2\"]"
+            },
+            {
+              "type": "close"
+            },
+            {
+              "type": "payments_finished",
+              "result": {
+                "type": "success",
+                "outcomes": [
+                  {
+                    "type": "paid"
+                  },
+                  {
+                    "type": "paid"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "connection_failed",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "wake",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 99999
+          },
+          "effects": []
+        }
+      ],
+      "payments": [
+        {
+          "method": "pay_invoice",
+          "invoice": "lnbc-test"
+        },
+        {
+          "method": "pay_invoice",
+          "invoice": "lnbc-test"
+        }
+      ]
+    },
+    {
+      "name": "pay unsupported then paid",
+      "owner": "musicindex ADR 0123 R-NWC-2 items 5 and 6",
+      "source": "NWCClient.swift: getInfo, readWalletInfo, sendPayments and readPaymentOutcome",
+      "kind": "pay",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "steps": [
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 100
+          },
+          "effects": [
+            {
+              "type": "open",
+              "relay": "wss://relay.example.com"
+            },
+            {
+              "type": "wake_at",
+              "at_ms": 30100
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 110
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"info\",{\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[13194],\"limit\":1}]"
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EVENT\",\"info\",{\"content\":\"get_info pay_invoice pay_keysend\",\"created_at\":1700000000,\"id\":\"1cca0f4d0d1ecd05f34a8fffc84604145d8858cd13a3eaec3be3fc9992228391\",\"kind\":13194,\"pubkey\":\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"sig\":\"10afbe6d369249367b171845a1afb6466b5b371a880b05d862661905756ac2621db02ba227d3d8e6dea5c17f78391ef8afcac8aa4febb1d71e3c2494fbab1818\",\"tags\":[[\"encryption\",\"nip44_v2 nip04\"]]}]",
+            "now_ms": 120
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EOSE\",\"info\"]",
+            "now_ms": 120
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"CLOSE\",\"info\"]"
+            },
+            {
+              "type": "make_request",
+              "number": 1,
+              "request": {
+                "method": "pay_invoice",
+                "invoice": "lnbc-test"
+              },
+              "info": {
+                "methods": [
+                  "get_info",
+                  "pay_invoice",
+                  "pay_keysend"
+                ],
+                "cipher": "nip44_v2"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "request_made",
+            "number": 1,
+            "result": {
+              "error": "unsupported"
+            },
+            "now_ms": 150
+          },
+          "effects": [
+            {
+              "type": "make_request",
+              "number": 2,
+              "request": {
+                "method": "pay_invoice",
+                "invoice": "lnbc-test"
+              },
+              "info": {
+                "methods": [
+                  "get_info",
+                  "pay_invoice",
+                  "pay_keysend"
+                ],
+                "cipher": "nip44_v2"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "request_made",
+            "number": 2,
+            "result": {
+              "event": {
+                "event_id": "2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f",
+                "event_json": "{\"id\":\"2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f\"}"
+              }
+            },
+            "now_ms": 200
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"request-2\",{\"#e\":[\"2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f\"],\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[23195]}]"
+            },
+            {
+              "type": "send",
+              "text": "[\"EVENT\",{\"id\":\"2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f\"}]"
+            },
+            {
+              "type": "wake_at",
+              "at_ms": 30200
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EVENT\",\"request-2\",{\"content\":\"AgUDVk3wTSe+oJOgWjIfv2FzovbUdE67Ssq/smVWWAU5fWtVLTXO1S5A0OUx4G1zyK6QKEKSdP29F646T+pb7MpCO0s/FWSNtzyoKMteqgfkdpDmsBU/hPBc7TEwET1an/gZ\",\"created_at\":1700000000,\"id\":\"9ba0454246e66ef968927c317ed385259b5c6169b15ac1b38cf038ead67595eb\",\"kind\":23195,\"pubkey\":\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"sig\":\"9f053042dbcecc9ee7e3e4fa45b7144f69b3d80599e62d616c13361264e25df5447e2ec9826aaebcd7dce72088e8ea246119ba878e83a4765dbfe052813da698\",\"tags\":[[\"e\",\"2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f\"]]}]",
+            "now_ms": 120
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"CLOSE\",\"request-2\"]"
+            },
+            {
+              "type": "close"
+            },
+            {
+              "type": "payments_finished",
+              "result": {
+                "type": "success",
+                "outcomes": [
+                  {
+                    "type": "unsupported"
+                  },
+                  {
+                    "type": "paid"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "connection_failed",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "wake",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 99999
+          },
+          "effects": []
+        }
+      ],
+      "payments": [
+        {
+          "method": "pay_invoice",
+          "invoice": "lnbc-test"
+        },
+        {
+          "method": "pay_invoice",
+          "invoice": "lnbc-test"
+        }
+      ]
+    },
+    {
+      "name": "pay time limit then paid",
+      "owner": "musicindex ADR 0123 R-NWC-2 items 5 and 6",
+      "source": "NWCClient.swift: getInfo, readWalletInfo, sendPayments and readPaymentOutcome",
+      "kind": "pay",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "steps": [
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 100
+          },
+          "effects": [
+            {
+              "type": "open",
+              "relay": "wss://relay.example.com"
+            },
+            {
+              "type": "wake_at",
+              "at_ms": 30100
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 110
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"info\",{\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[13194],\"limit\":1}]"
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EVENT\",\"info\",{\"content\":\"get_info pay_invoice pay_keysend\",\"created_at\":1700000000,\"id\":\"1cca0f4d0d1ecd05f34a8fffc84604145d8858cd13a3eaec3be3fc9992228391\",\"kind\":13194,\"pubkey\":\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"sig\":\"10afbe6d369249367b171845a1afb6466b5b371a880b05d862661905756ac2621db02ba227d3d8e6dea5c17f78391ef8afcac8aa4febb1d71e3c2494fbab1818\",\"tags\":[[\"encryption\",\"nip44_v2 nip04\"]]}]",
+            "now_ms": 120
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EOSE\",\"info\"]",
+            "now_ms": 120
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"CLOSE\",\"info\"]"
+            },
+            {
+              "type": "make_request",
+              "number": 1,
+              "request": {
+                "method": "pay_invoice",
+                "invoice": "lnbc-test"
+              },
+              "info": {
+                "methods": [
+                  "get_info",
+                  "pay_invoice",
+                  "pay_keysend"
+                ],
+                "cipher": "nip44_v2"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "request_made",
+            "number": 1,
+            "result": {
+              "event": {
+                "event_id": "1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f",
+                "event_json": "{\"id\":\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"}"
+              }
+            },
+            "now_ms": 150
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"request-1\",{\"#e\":[\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"],\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[23195]}]"
+            },
+            {
+              "type": "send",
+              "text": "[\"EVENT\",{\"id\":\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"}]"
+            },
+            {
+              "type": "wake_at",
+              "at_ms": 30150
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "wake",
+            "now_ms": 30149
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "wake",
+            "now_ms": 30150
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"CLOSE\",\"request-1\"]"
+            },
+            {
+              "type": "make_request",
+              "number": 2,
+              "request": {
+                "method": "pay_invoice",
+                "invoice": "lnbc-test"
+              },
+              "info": {
+                "methods": [
+                  "get_info",
+                  "pay_invoice",
+                  "pay_keysend"
+                ],
+                "cipher": "nip44_v2"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "request_made",
+            "number": 2,
+            "result": {
+              "event": {
+                "event_id": "2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f",
+                "event_json": "{\"id\":\"2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f\"}"
+              }
+            },
+            "now_ms": 30200
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"request-2\",{\"#e\":[\"2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f\"],\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[23195]}]"
+            },
+            {
+              "type": "send",
+              "text": "[\"EVENT\",{\"id\":\"2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f\"}]"
+            },
+            {
+              "type": "wake_at",
+              "at_ms": 60200
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "wake",
+            "now_ms": 30150
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EVENT\",\"request-2\",{\"content\":\"AgUDVk3wTSe+oJOgWjIfv2FzovbUdE67Ssq/smVWWAU5fWtVLTXO1S5A0OUx4G1zyK6QKEKSdP29F646T+pb7MpCO0s/FWSNtzyoKMteqgfkdpDmsBU/hPBc7TEwET1an/gZ\",\"created_at\":1700000000,\"id\":\"9ba0454246e66ef968927c317ed385259b5c6169b15ac1b38cf038ead67595eb\",\"kind\":23195,\"pubkey\":\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"sig\":\"9f053042dbcecc9ee7e3e4fa45b7144f69b3d80599e62d616c13361264e25df5447e2ec9826aaebcd7dce72088e8ea246119ba878e83a4765dbfe052813da698\",\"tags\":[[\"e\",\"2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f\"]]}]",
+            "now_ms": 120
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"CLOSE\",\"request-2\"]"
+            },
+            {
+              "type": "close"
+            },
+            {
+              "type": "payments_finished",
+              "result": {
+                "type": "success",
+                "outcomes": [
+                  {
+                    "type": "timeout"
+                  },
+                  {
+                    "type": "paid"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "connection_failed",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "wake",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 99999
+          },
+          "effects": []
+        }
+      ],
+      "payments": [
+        {
+          "method": "pay_invoice",
+          "invoice": "lnbc-test"
+        },
+        {
+          "method": "pay_invoice",
+          "invoice": "lnbc-test"
+        }
+      ]
+    },
+    {
+      "name": "pay connection failure making",
+      "owner": "musicindex ADR 0123 R-NWC-2 items 5 and 6",
+      "source": "NWCClient.swift: getInfo, readWalletInfo, sendPayments and readPaymentOutcome; a connection failure before the request is sent gives not_sent (review of 2026-12-12)",
+      "kind": "pay",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "steps": [
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 100
+          },
+          "effects": [
+            {
+              "type": "open",
+              "relay": "wss://relay.example.com"
+            },
+            {
+              "type": "wake_at",
+              "at_ms": 30100
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 110
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"info\",{\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[13194],\"limit\":1}]"
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EVENT\",\"info\",{\"content\":\"get_info pay_invoice pay_keysend\",\"created_at\":1700000000,\"id\":\"1cca0f4d0d1ecd05f34a8fffc84604145d8858cd13a3eaec3be3fc9992228391\",\"kind\":13194,\"pubkey\":\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"sig\":\"10afbe6d369249367b171845a1afb6466b5b371a880b05d862661905756ac2621db02ba227d3d8e6dea5c17f78391ef8afcac8aa4febb1d71e3c2494fbab1818\",\"tags\":[[\"encryption\",\"nip44_v2 nip04\"]]}]",
+            "now_ms": 120
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EOSE\",\"info\"]",
+            "now_ms": 120
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"CLOSE\",\"info\"]"
+            },
+            {
+              "type": "make_request",
+              "number": 1,
+              "request": {
+                "method": "pay_invoice",
+                "invoice": "lnbc-test"
+              },
+              "info": {
+                "methods": [
+                  "get_info",
+                  "pay_invoice",
+                  "pay_keysend"
+                ],
+                "cipher": "nip44_v2"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "connection_failed",
+            "now_ms": 160
+          },
+          "effects": [
+            {
+              "type": "close"
+            },
+            {
+              "type": "payments_finished",
+              "result": {
+                "type": "success",
+                "outcomes": [
+                  {
+                    "type": "not_sent"
+                  },
+                  {
+                    "type": "not_sent"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "connection_failed",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "wake",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 99999
+          },
+          "effects": []
+        }
+      ],
+      "payments": [
+        {
+          "method": "pay_invoice",
+          "invoice": "lnbc-test"
+        },
+        {
+          "method": "pay_invoice",
+          "invoice": "lnbc-test"
+        }
+      ]
+    },
+    {
+      "name": "pay connection failure waiting",
+      "owner": "musicindex ADR 0123 R-NWC-2 items 5 and 6",
+      "source": "NWCClient.swift: getInfo, readWalletInfo, sendPayments and readPaymentOutcome",
+      "kind": "pay",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "steps": [
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 100
+          },
+          "effects": [
+            {
+              "type": "open",
+              "relay": "wss://relay.example.com"
+            },
+            {
+              "type": "wake_at",
+              "at_ms": 30100
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 110
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"info\",{\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[13194],\"limit\":1}]"
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EVENT\",\"info\",{\"content\":\"get_info pay_invoice pay_keysend\",\"created_at\":1700000000,\"id\":\"1cca0f4d0d1ecd05f34a8fffc84604145d8858cd13a3eaec3be3fc9992228391\",\"kind\":13194,\"pubkey\":\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"sig\":\"10afbe6d369249367b171845a1afb6466b5b371a880b05d862661905756ac2621db02ba227d3d8e6dea5c17f78391ef8afcac8aa4febb1d71e3c2494fbab1818\",\"tags\":[[\"encryption\",\"nip44_v2 nip04\"]]}]",
+            "now_ms": 120
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EOSE\",\"info\"]",
+            "now_ms": 120
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"CLOSE\",\"info\"]"
+            },
+            {
+              "type": "make_request",
+              "number": 1,
+              "request": {
+                "method": "pay_invoice",
+                "invoice": "lnbc-test"
+              },
+              "info": {
+                "methods": [
+                  "get_info",
+                  "pay_invoice",
+                  "pay_keysend"
+                ],
+                "cipher": "nip44_v2"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "request_made",
+            "number": 1,
+            "result": {
+              "event": {
+                "event_id": "1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f",
+                "event_json": "{\"id\":\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"}"
+              }
+            },
+            "now_ms": 150
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"request-1\",{\"#e\":[\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"],\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[23195]}]"
+            },
+            {
+              "type": "send",
+              "text": "[\"EVENT\",{\"id\":\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"}]"
+            },
+            {
+              "type": "wake_at",
+              "at_ms": 30150
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "connection_failed",
+            "now_ms": 160
+          },
+          "effects": [
+            {
+              "type": "close"
+            },
+            {
+              "type": "payments_finished",
+              "result": {
+                "type": "success",
+                "outcomes": [
+                  {
+                    "type": "timeout"
+                  },
+                  {
+                    "type": "not_sent"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "connection_failed",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "wake",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 99999
+          },
+          "effects": []
+        }
+      ],
+      "payments": [
+        {
+          "method": "pay_invoice",
+          "invoice": "lnbc-test"
+        },
+        {
+          "method": "pay_invoice",
+          "invoice": "lnbc-test"
+        }
+      ]
+    },
+    {
+      "name": "pay relay rejection",
+      "owner": "musicindex ADR 0123 R-NWC-2 items 5 and 6",
+      "source": "NWCClient.swift: getInfo, readWalletInfo, sendPayments and readPaymentOutcome",
+      "kind": "pay",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "steps": [
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 100
+          },
+          "effects": [
+            {
+              "type": "open",
+              "relay": "wss://relay.example.com"
+            },
+            {
+              "type": "wake_at",
+              "at_ms": 30100
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 110
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"info\",{\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[13194],\"limit\":1}]"
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EVENT\",\"info\",{\"content\":\"get_info pay_invoice pay_keysend\",\"created_at\":1700000000,\"id\":\"1cca0f4d0d1ecd05f34a8fffc84604145d8858cd13a3eaec3be3fc9992228391\",\"kind\":13194,\"pubkey\":\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"sig\":\"10afbe6d369249367b171845a1afb6466b5b371a880b05d862661905756ac2621db02ba227d3d8e6dea5c17f78391ef8afcac8aa4febb1d71e3c2494fbab1818\",\"tags\":[[\"encryption\",\"nip44_v2 nip04\"]]}]",
+            "now_ms": 120
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EOSE\",\"info\"]",
+            "now_ms": 120
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"CLOSE\",\"info\"]"
+            },
+            {
+              "type": "make_request",
+              "number": 1,
+              "request": {
+                "method": "pay_invoice",
+                "invoice": "lnbc-test"
+              },
+              "info": {
+                "methods": [
+                  "get_info",
+                  "pay_invoice",
+                  "pay_keysend"
+                ],
+                "cipher": "nip44_v2"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "request_made",
+            "number": 1,
+            "result": {
+              "event": {
+                "event_id": "1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f",
+                "event_json": "{\"id\":\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"}"
+              }
+            },
+            "now_ms": 150
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"request-1\",{\"#e\":[\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"],\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[23195]}]"
+            },
+            {
+              "type": "send",
+              "text": "[\"EVENT\",{\"id\":\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"}]"
+            },
+            {
+              "type": "wake_at",
+              "at_ms": 30150
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"OK\",\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\",false,\"refused\"]",
+            "now_ms": 120
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"CLOSE\",\"request-1\"]"
+            },
+            {
+              "type": "close"
+            },
+            {
+              "type": "payments_finished",
+              "result": {
+                "type": "success",
+                "outcomes": [
+                  {
+                    "type": "wallet_error",
+                    "code": "RELAY_REJECTED",
+                    "message": "refused"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "connection_failed",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "wake",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 99999
+          },
+          "effects": []
+        }
+      ],
+      "payments": [
+        {
+          "method": "pay_invoice",
+          "invoice": "lnbc-test"
+        }
+      ]
+    },
+    {
+      "name": "test info closed",
+      "owner": "musicindex ADR 0123 R-NWC-2 items 5 and 6",
+      "source": "NWCClient.swift: getInfo, readWalletInfo, sendPayments and readPaymentOutcome",
+      "kind": "test",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "steps": [
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 100
+          },
+          "effects": [
+            {
+              "type": "open",
+              "relay": "wss://relay.example.com"
+            },
+            {
+              "type": "wake_at",
+              "at_ms": 10100
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 110
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"info\",{\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[13194],\"limit\":1}]"
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EVENT\",\"info\",{\"content\":\"get_info pay_invoice pay_keysend\",\"created_at\":1700000000,\"id\":\"1cca0f4d0d1ecd05f34a8fffc84604145d8858cd13a3eaec3be3fc9992228391\",\"kind\":13194,\"pubkey\":\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"sig\":\"10afbe6d369249367b171845a1afb6466b5b371a880b05d862661905756ac2621db02ba227d3d8e6dea5c17f78391ef8afcac8aa4febb1d71e3c2494fbab1818\",\"tags\":[[\"encryption\",\"nip44_v2 nip04\"]]}]",
+            "now_ms": 120
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"CLOSED\",\"info\",\"closed\"]",
+            "now_ms": 120
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"CLOSE\",\"info\"]"
+            },
+            {
+              "type": "make_request",
+              "number": 1,
+              "request": {
+                "method": "get_info"
+              },
+              "info": {
+                "methods": [
+                  "get_info",
+                  "pay_invoice",
+                  "pay_keysend"
+                ],
+                "cipher": "nip44_v2"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "request_made",
+            "number": 1,
+            "result": {
+              "event": {
+                "event_id": "1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f",
+                "event_json": "{\"id\":\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"}"
+              }
+            },
+            "now_ms": 150
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"request-1\",{\"#e\":[\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"],\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[23195]}]"
+            },
+            {
+              "type": "send",
+              "text": "[\"EVENT\",{\"id\":\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"}]"
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"CLOSED\",\"request-1\",\"closed\"]",
+            "now_ms": 120
+          },
+          "effects": [
+            {
+              "type": "close"
+            },
+            {
+              "type": "test_finished",
+              "result": {
+                "type": "failure",
+                "failure": {
+                  "failure": "timeout"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "connection_failed",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "wake",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 99999
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "name": "pay info closed",
+      "owner": "musicindex ADR 0123 R-NWC-2 items 5 and 6",
+      "source": "NWCClient.swift: getInfo, readWalletInfo, sendPayments and readPaymentOutcome",
+      "kind": "pay",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "steps": [
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 100
+          },
+          "effects": [
+            {
+              "type": "open",
+              "relay": "wss://relay.example.com"
+            },
+            {
+              "type": "wake_at",
+              "at_ms": 30100
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 110
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"info\",{\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[13194],\"limit\":1}]"
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EVENT\",\"info\",{\"content\":\"get_info pay_invoice pay_keysend\",\"created_at\":1700000000,\"id\":\"1cca0f4d0d1ecd05f34a8fffc84604145d8858cd13a3eaec3be3fc9992228391\",\"kind\":13194,\"pubkey\":\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"sig\":\"10afbe6d369249367b171845a1afb6466b5b371a880b05d862661905756ac2621db02ba227d3d8e6dea5c17f78391ef8afcac8aa4febb1d71e3c2494fbab1818\",\"tags\":[[\"encryption\",\"nip44_v2 nip04\"]]}]",
+            "now_ms": 120
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"CLOSED\",\"info\",\"closed\"]",
+            "now_ms": 120
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"CLOSE\",\"info\"]"
+            },
+            {
+              "type": "make_request",
+              "number": 1,
+              "request": {
+                "method": "pay_invoice",
+                "invoice": "lnbc-test"
+              },
+              "info": {
+                "methods": [
+                  "get_info",
+                  "pay_invoice",
+                  "pay_keysend"
+                ],
+                "cipher": "nip44_v2"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "request_made",
+            "number": 1,
+            "result": {
+              "event": {
+                "event_id": "1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f",
+                "event_json": "{\"id\":\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"}"
+              }
+            },
+            "now_ms": 150
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"request-1\",{\"#e\":[\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"],\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[23195]}]"
+            },
+            {
+              "type": "send",
+              "text": "[\"EVENT\",{\"id\":\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"}]"
+            },
+            {
+              "type": "wake_at",
+              "at_ms": 30150
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"CLOSED\",\"request-1\",\"closed\"]",
+            "now_ms": 120
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"CLOSE\",\"request-1\"]"
+            },
+            {
+              "type": "close"
+            },
+            {
+              "type": "payments_finished",
+              "result": {
+                "type": "success",
+                "outcomes": [
+                  {
+                    "type": "timeout"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "connection_failed",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "wake",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 99999
+          },
+          "effects": []
+        }
+      ],
+      "payments": [
+        {
+          "method": "pay_invoice",
+          "invoice": "lnbc-test"
+        }
+      ]
+    },
+    {
+      "name": "pay no info",
+      "owner": "musicindex ADR 0123 R-NWC-2 items 5 and 6",
+      "source": "NWCClient.swift: getInfo, readWalletInfo, sendPayments and readPaymentOutcome",
+      "kind": "pay",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "steps": [
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 100
+          },
+          "effects": [
+            {
+              "type": "open",
+              "relay": "wss://relay.example.com"
+            },
+            {
+              "type": "wake_at",
+              "at_ms": 30100
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 110
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"info\",{\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[13194],\"limit\":1}]"
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EOSE\",\"info\"]",
+            "now_ms": 120
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"CLOSE\",\"info\"]"
+            },
+            {
+              "type": "close"
+            },
+            {
+              "type": "payments_finished",
+              "result": {
+                "type": "failure",
+                "failure": {
+                  "failure": "no_info_event"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "connection_failed",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "wake",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 99999
+          },
+          "effects": []
+        }
+      ],
+      "payments": [
+        {
+          "method": "pay_invoice",
+          "invoice": "lnbc-test"
+        },
+        {
+          "method": "pay_invoice",
+          "invoice": "lnbc-test"
+        }
+      ]
+    },
+    {
+      "name": "pay info timeout",
+      "owner": "musicindex ADR 0123 R-NWC-2 items 5 and 6",
+      "source": "NWCClient.swift: getInfo, readWalletInfo, sendPayments and readPaymentOutcome",
+      "kind": "pay",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "steps": [
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 100
+          },
+          "effects": [
+            {
+              "type": "open",
+              "relay": "wss://relay.example.com"
+            },
+            {
+              "type": "wake_at",
+              "at_ms": 30100
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "wake",
+            "now_ms": 30100
+          },
+          "effects": [
+            {
+              "type": "close"
+            },
+            {
+              "type": "payments_finished",
+              "result": {
+                "type": "failure",
+                "failure": {
+                  "failure": "timeout"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "connection_failed",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "wake",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 99999
+          },
+          "effects": []
+        }
+      ],
+      "payments": [
+        {
+          "method": "pay_invoice",
+          "invoice": "lnbc-test"
+        },
+        {
+          "method": "pay_invoice",
+          "invoice": "lnbc-test"
+        }
+      ]
+    },
+    {
+      "name": "pay info connection failure",
+      "owner": "musicindex ADR 0123 R-NWC-2 items 5 and 6",
+      "source": "NWCClient.swift: getInfo, readWalletInfo, sendPayments and readPaymentOutcome",
+      "kind": "pay",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "steps": [
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 100
+          },
+          "effects": [
+            {
+              "type": "open",
+              "relay": "wss://relay.example.com"
+            },
+            {
+              "type": "wake_at",
+              "at_ms": 30100
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 110
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"info\",{\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[13194],\"limit\":1}]"
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "connection_failed",
+            "now_ms": 200
+          },
+          "effects": [
+            {
+              "type": "close"
+            },
+            {
+              "type": "payments_finished",
+              "result": {
+                "type": "failure",
+                "failure": {
+                  "failure": "relay_connection"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "connection_failed",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "wake",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 99999
+          },
+          "effects": []
+        }
+      ],
+      "payments": [
+        {
+          "method": "pay_invoice",
+          "invoice": "lnbc-test"
+        },
+        {
+          "method": "pay_invoice",
+          "invoice": "lnbc-test"
+        }
+      ]
+    },
+    {
+      "name": "test stale request number",
+      "owner": "musicindex ADR 0123 R-NWC-2 items 5 and 6",
+      "source": "NWCClient.swift: getInfo, readWalletInfo, sendPayments and readPaymentOutcome",
+      "kind": "test",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "steps": [
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 100
+          },
+          "effects": [
+            {
+              "type": "open",
+              "relay": "wss://relay.example.com"
+            },
+            {
+              "type": "wake_at",
+              "at_ms": 10100
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 110
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"info\",{\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[13194],\"limit\":1}]"
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EVENT\",\"info\",{\"content\":\"get_info pay_invoice pay_keysend\",\"created_at\":1700000000,\"id\":\"1cca0f4d0d1ecd05f34a8fffc84604145d8858cd13a3eaec3be3fc9992228391\",\"kind\":13194,\"pubkey\":\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"sig\":\"10afbe6d369249367b171845a1afb6466b5b371a880b05d862661905756ac2621db02ba227d3d8e6dea5c17f78391ef8afcac8aa4febb1d71e3c2494fbab1818\",\"tags\":[[\"encryption\",\"nip44_v2 nip04\"]]}]",
+            "now_ms": 120
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EOSE\",\"info\"]",
+            "now_ms": 120
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"CLOSE\",\"info\"]"
+            },
+            {
+              "type": "make_request",
+              "number": 1,
+              "request": {
+                "method": "get_info"
+              },
+              "info": {
+                "methods": [
+                  "get_info",
+                  "pay_invoice",
+                  "pay_keysend"
+                ],
+                "cipher": "nip44_v2"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "request_made",
+            "number": 99,
+            "result": {
+              "error": "encrypt"
+            },
+            "now_ms": 130
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "request_made",
+            "number": 1,
+            "result": {
+              "event": {
+                "event_id": "1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f",
+                "event_json": "{\"id\":\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"}"
+              }
+            },
+            "now_ms": 150
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"request-1\",{\"#e\":[\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"],\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[23195]}]"
+            },
+            {
+              "type": "send",
+              "text": "[\"EVENT\",{\"id\":\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"}]"
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "request_made",
+            "number": 1,
+            "result": {
+              "error": "encrypt"
+            },
+            "now_ms": 155
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EVENT\",\"request-1\",{\"content\":\"Ai56YXEXgExDm0OUR15BUT54OJQBIdUWpxDzXW4EKrDozlUd6vbPhaLqithFRvl2J29ki9XNeQNN6d0+0GH23MyNOGvM+dSuQMXOy22PRTmzVBg++6a5SP5G4MLByaD7hUc9WCpXAmQvow1Kdp7eam6i3Jcq+u9RTuy+9jdNocjzlBBcdIFjRG7O92xpVWzkwic8413suNhAXBsRFhv2Yg0YrA==\",\"created_at\":1700000100,\"id\":\"25e583e7dfeb5d1e3c8579acbb6cd47fdef38d655b25c2f7303739bb6540c90a\",\"kind\":23195,\"pubkey\":\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"sig\":\"5a178749ed8ca46154700548c45f93dc9f1e3aae1ad5786218aa03453af83244734403d58b6141a049dfafb8272f16a313aec4d30a95f51f40264255fb7d4451\",\"tags\":[[\"p\",\"2f8bde4d1a07209355b4a7250a5c5128e88b84bddc619ab7cba8d569b240efe4\"],[\"e\",\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"]]}]",
+            "now_ms": 120
+          },
+          "effects": [
+            {
+              "type": "close"
+            },
+            {
+              "type": "test_finished",
+              "result": {
+                "type": "success",
+                "alias": "Test wallet",
+                "methods": [
+                  "get_info",
+                  "pay_invoice"
+                ],
+                "cipher": "nip44_v2"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "connection_failed",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "wake",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 99999
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "name": "test request error",
+      "owner": "musicindex ADR 0123 R-NWC-2 items 5 and 6",
+      "source": "NWCClient.swift: getInfo, readWalletInfo, sendPayments and readPaymentOutcome",
+      "kind": "test",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "steps": [
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 100
+          },
+          "effects": [
+            {
+              "type": "open",
+              "relay": "wss://relay.example.com"
+            },
+            {
+              "type": "wake_at",
+              "at_ms": 10100
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 110
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"info\",{\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[13194],\"limit\":1}]"
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EVENT\",\"info\",{\"content\":\"get_info pay_invoice pay_keysend\",\"created_at\":1700000000,\"id\":\"1cca0f4d0d1ecd05f34a8fffc84604145d8858cd13a3eaec3be3fc9992228391\",\"kind\":13194,\"pubkey\":\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"sig\":\"10afbe6d369249367b171845a1afb6466b5b371a880b05d862661905756ac2621db02ba227d3d8e6dea5c17f78391ef8afcac8aa4febb1d71e3c2494fbab1818\",\"tags\":[[\"encryption\",\"nip44_v2 nip04\"]]}]",
+            "now_ms": 120
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EOSE\",\"info\"]",
+            "now_ms": 120
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"CLOSE\",\"info\"]"
+            },
+            {
+              "type": "make_request",
+              "number": 1,
+              "request": {
+                "method": "get_info"
+              },
+              "info": {
+                "methods": [
+                  "get_info",
+                  "pay_invoice",
+                  "pay_keysend"
+                ],
+                "cipher": "nip44_v2"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "request_made",
+            "number": 1,
+            "result": {
+              "error": "encrypt"
+            },
+            "now_ms": 150
+          },
+          "effects": [
+            {
+              "type": "close"
+            },
+            {
+              "type": "test_finished",
+              "result": {
+                "type": "failure",
+                "failure": {
+                  "failure": "relay_connection"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "connection_failed",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "wake",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 99999
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "name": "pay stale request number",
+      "owner": "musicindex ADR 0123 R-NWC-2 items 5 and 6",
+      "source": "NWCClient.swift: getInfo, readWalletInfo, sendPayments and readPaymentOutcome",
+      "kind": "pay",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "steps": [
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 100
+          },
+          "effects": [
+            {
+              "type": "open",
+              "relay": "wss://relay.example.com"
+            },
+            {
+              "type": "wake_at",
+              "at_ms": 30100
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 110
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"info\",{\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[13194],\"limit\":1}]"
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EVENT\",\"info\",{\"content\":\"get_info pay_invoice pay_keysend\",\"created_at\":1700000000,\"id\":\"1cca0f4d0d1ecd05f34a8fffc84604145d8858cd13a3eaec3be3fc9992228391\",\"kind\":13194,\"pubkey\":\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"sig\":\"10afbe6d369249367b171845a1afb6466b5b371a880b05d862661905756ac2621db02ba227d3d8e6dea5c17f78391ef8afcac8aa4febb1d71e3c2494fbab1818\",\"tags\":[[\"encryption\",\"nip44_v2 nip04\"]]}]",
+            "now_ms": 120
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EOSE\",\"info\"]",
+            "now_ms": 120
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"CLOSE\",\"info\"]"
+            },
+            {
+              "type": "make_request",
+              "number": 1,
+              "request": {
+                "method": "pay_invoice",
+                "invoice": "lnbc-test"
+              },
+              "info": {
+                "methods": [
+                  "get_info",
+                  "pay_invoice",
+                  "pay_keysend"
+                ],
+                "cipher": "nip44_v2"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "request_made",
+            "number": 99,
+            "result": {
+              "error": "encrypt"
+            },
+            "now_ms": 130
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "request_made",
+            "number": 1,
+            "result": {
+              "event": {
+                "event_id": "1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f",
+                "event_json": "{\"id\":\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"}"
+              }
+            },
+            "now_ms": 150
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"request-1\",{\"#e\":[\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"],\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[23195]}]"
+            },
+            {
+              "type": "send",
+              "text": "[\"EVENT\",{\"id\":\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"}]"
+            },
+            {
+              "type": "wake_at",
+              "at_ms": 30150
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "request_made",
+            "number": 1,
+            "result": {
+              "error": "encrypt"
+            },
+            "now_ms": 155
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EVENT\",\"request-1\",{\"content\":\"AuJ/GFZD/SCklLypZuzP7iDjwyuqwYHFYYC/W7s8TQ1I+FHR5kffrR29c9r/F272nmDLzjL9dZhUdynrv9PD2It1dRinluZ2dVPHzowiTh47/f3BhRS4PTSRYyt6DVnLzK6OcyzwAF8F0zGWrPPFlPlYLWun3m+Ah/eHY1VW1feEKf4TskzvtvHr637nSmH1lhEWJeOWdsLMXc4crsKdzLApAvEu9kuqbHs7aHuS3j1YO5++l+5ZUuePLVtyl/Z4jTf8\",\"created_at\":1700000100,\"id\":\"650214840b1e4e11f157cf04666ca2cb3cdc5400e7b28343f50d291dcfbb674c\",\"kind\":23195,\"pubkey\":\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"sig\":\"6791a00e43e9fdd6de71a26a97b3028a70449bc7783b224a2e6bf19cbd27f55cf5a40de21d4713e38f8ca7eb72e8428fe02898dc0874662699708ae957c6200d\",\"tags\":[[\"p\",\"2f8bde4d1a07209355b4a7250a5c5128e88b84bddc619ab7cba8d569b240efe4\"],[\"e\",\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"]]}]",
+            "now_ms": 120
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"CLOSE\",\"request-1\"]"
+            },
+            {
+              "type": "close"
+            },
+            {
+              "type": "payments_finished",
+              "result": {
+                "type": "success",
+                "outcomes": [
+                  {
+                    "type": "paid"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "connection_failed",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "wake",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 99999
+          },
+          "effects": []
+        }
+      ],
+      "payments": [
+        {
+          "method": "pay_invoice",
+          "invoice": "lnbc-test"
+        }
+      ]
+    },
+    {
+      "name": "pay request error",
+      "owner": "musicindex ADR 0123 R-NWC-2 items 5 and 6",
+      "source": "NWCClient.swift: getInfo, readWalletInfo, sendPayments and readPaymentOutcome",
+      "kind": "pay",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "steps": [
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 100
+          },
+          "effects": [
+            {
+              "type": "open",
+              "relay": "wss://relay.example.com"
+            },
+            {
+              "type": "wake_at",
+              "at_ms": 30100
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 110
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"info\",{\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[13194],\"limit\":1}]"
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EVENT\",\"info\",{\"content\":\"get_info pay_invoice pay_keysend\",\"created_at\":1700000000,\"id\":\"1cca0f4d0d1ecd05f34a8fffc84604145d8858cd13a3eaec3be3fc9992228391\",\"kind\":13194,\"pubkey\":\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"sig\":\"10afbe6d369249367b171845a1afb6466b5b371a880b05d862661905756ac2621db02ba227d3d8e6dea5c17f78391ef8afcac8aa4febb1d71e3c2494fbab1818\",\"tags\":[[\"encryption\",\"nip44_v2 nip04\"]]}]",
+            "now_ms": 120
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EOSE\",\"info\"]",
+            "now_ms": 120
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"CLOSE\",\"info\"]"
+            },
+            {
+              "type": "make_request",
+              "number": 1,
+              "request": {
+                "method": "pay_invoice",
+                "invoice": "lnbc-test"
+              },
+              "info": {
+                "methods": [
+                  "get_info",
+                  "pay_invoice",
+                  "pay_keysend"
+                ],
+                "cipher": "nip44_v2"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "request_made",
+            "number": 1,
+            "result": {
+              "error": "encrypt"
+            },
+            "now_ms": 150
+          },
+          "effects": [
+            {
+              "type": "close"
+            },
+            {
+              "type": "payments_finished",
+              "result": {
+                "type": "success",
+                "outcomes": [
+                  {
+                    "type": "timeout"
+                  },
+                  {
+                    "type": "not_sent"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "connection_failed",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "wake",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 99999
+          },
+          "effects": []
+        }
+      ],
+      "payments": [
+        {
+          "method": "pay_invoice",
+          "invoice": "lnbc-test"
+        },
+        {
+          "method": "pay_invoice",
+          "invoice": "lnbc-test"
+        }
+      ]
+    },
+    {
+      "name": "pay wallet error",
+      "owner": "musicindex ADR 0123 R-NWC-2 items 5 and 6",
+      "source": "NWCClient.swift: getInfo, readWalletInfo, sendPayments and readPaymentOutcome",
+      "kind": "pay",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "steps": [
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 100
+          },
+          "effects": [
+            {
+              "type": "open",
+              "relay": "wss://relay.example.com"
+            },
+            {
+              "type": "wake_at",
+              "at_ms": 30100
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 110
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"info\",{\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[13194],\"limit\":1}]"
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EVENT\",\"info\",{\"content\":\"get_info pay_invoice pay_keysend\",\"created_at\":1700000000,\"id\":\"1cca0f4d0d1ecd05f34a8fffc84604145d8858cd13a3eaec3be3fc9992228391\",\"kind\":13194,\"pubkey\":\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"sig\":\"10afbe6d369249367b171845a1afb6466b5b371a880b05d862661905756ac2621db02ba227d3d8e6dea5c17f78391ef8afcac8aa4febb1d71e3c2494fbab1818\",\"tags\":[[\"encryption\",\"nip44_v2 nip04\"]]}]",
+            "now_ms": 120
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EOSE\",\"info\"]",
+            "now_ms": 120
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"CLOSE\",\"info\"]"
+            },
+            {
+              "type": "make_request",
+              "number": 1,
+              "request": {
+                "method": "pay_invoice",
+                "invoice": "lnbc-test"
+              },
+              "info": {
+                "methods": [
+                  "get_info",
+                  "pay_invoice",
+                  "pay_keysend"
+                ],
+                "cipher": "nip44_v2"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "request_made",
+            "number": 1,
+            "result": {
+              "event": {
+                "event_id": "1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f",
+                "event_json": "{\"id\":\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"}"
+              }
+            },
+            "now_ms": 150
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"request-1\",{\"#e\":[\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"],\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[23195]}]"
+            },
+            {
+              "type": "send",
+              "text": "[\"EVENT\",{\"id\":\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"}]"
+            },
+            {
+              "type": "wake_at",
+              "at_ms": 30150
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EVENT\",\"request-1\",{\"content\":\"As+pz0oRZf9Aik41oCpCnqYKVFqJIfFBUyBHaidHW3ykb1uI6EAbXxrhQJxw7XSLumRNQzcg3Ajt8Q6lsa64YcjHKX+1f2zeWNMP3aK4nbBylnmIQR+hLWR9lUxy9I3EjJI0nC6+aHosaB7pew/FwViFKkl1nBynWgbNxePSzTbFN23Ri+KOTA424PrtvVdz/vlVuzshF/ZbYuBPle4fphVCTCbSXW9AIOo/ilt0psOnzGJ25NmumQS3WdcW3CjdOcVd\",\"created_at\":1700000100,\"id\":\"f642827370ec3fbe6aa2e5a587f207634ee812b3408ab3bfaf7e9ae3903c9e9a\",\"kind\":23195,\"pubkey\":\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"sig\":\"010501753be0801d664e5804f05c18fa1c7468cc10dbc7da795fc047dd8a1daca571a477951332af47f8865e0e786c50cf09fd3c6a56faf054823c6f09c61410\",\"tags\":[[\"p\",\"2f8bde4d1a07209355b4a7250a5c5128e88b84bddc619ab7cba8d569b240efe4\"],[\"e\",\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"]]}]",
+            "now_ms": 120
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"CLOSE\",\"request-1\"]"
+            },
+            {
+              "type": "close"
+            },
+            {
+              "type": "payments_finished",
+              "result": {
+                "type": "success",
+                "outcomes": [
+                  {
+                    "type": "wallet_error",
+                    "code": "INSUFFICIENT_BALANCE",
+                    "message": "The balance is too low."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "connection_failed",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "wake",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 99999
+          },
+          "effects": []
+        }
+      ],
+      "payments": [
+        {
+          "method": "pay_invoice",
+          "invoice": "lnbc-test"
+        }
+      ]
+    },
+    {
+      "name": "pay invalid response",
+      "owner": "musicindex ADR 0123 R-NWC-2 items 5 and 6",
+      "source": "NWCClient.swift: getInfo, readWalletInfo, sendPayments and readPaymentOutcome",
+      "kind": "pay",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "steps": [
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 100
+          },
+          "effects": [
+            {
+              "type": "open",
+              "relay": "wss://relay.example.com"
+            },
+            {
+              "type": "wake_at",
+              "at_ms": 30100
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 110
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"info\",{\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[13194],\"limit\":1}]"
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EVENT\",\"info\",{\"content\":\"get_info pay_invoice pay_keysend\",\"created_at\":1700000000,\"id\":\"1cca0f4d0d1ecd05f34a8fffc84604145d8858cd13a3eaec3be3fc9992228391\",\"kind\":13194,\"pubkey\":\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"sig\":\"10afbe6d369249367b171845a1afb6466b5b371a880b05d862661905756ac2621db02ba227d3d8e6dea5c17f78391ef8afcac8aa4febb1d71e3c2494fbab1818\",\"tags\":[[\"encryption\",\"nip44_v2 nip04\"]]}]",
+            "now_ms": 120
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EOSE\",\"info\"]",
+            "now_ms": 120
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"CLOSE\",\"info\"]"
+            },
+            {
+              "type": "make_request",
+              "number": 1,
+              "request": {
+                "method": "pay_invoice",
+                "invoice": "lnbc-test"
+              },
+              "info": {
+                "methods": [
+                  "get_info",
+                  "pay_invoice",
+                  "pay_keysend"
+                ],
+                "cipher": "nip44_v2"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "request_made",
+            "number": 1,
+            "result": {
+              "event": {
+                "event_id": "1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f",
+                "event_json": "{\"id\":\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"}"
+              }
+            },
+            "now_ms": 150
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"request-1\",{\"#e\":[\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"],\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[23195]}]"
+            },
+            {
+              "type": "send",
+              "text": "[\"EVENT\",{\"id\":\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"}]"
+            },
+            {
+              "type": "wake_at",
+              "at_ms": 30150
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EVENT\",\"request-1\",{\"content\":\"AhdHgSbuKg0wH8zy6V4IoNcUWw135C9yzbhIXAialdSXkN1ODp4LKdE6Jl+SirZxALrzkk8hger/utCElP35/S3I9luofcg5TIfBlUWMAnZ4xyjRV+x5kzEOMenK2rJhMSPe\",\"created_at\":1700000100,\"id\":\"376ac573f6832950ec34e1211b21b418210b7e083f89e31af1fa64be0f0a1529\",\"kind\":23195,\"pubkey\":\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"sig\":\"c68fb500518e8b1c7c075035b77e273b709ce6d94171cb8d0aa37474efd4226f75a69126c259fa12e63450eb7de0a1de8cec7798aa80889b95056930b9848823\",\"tags\":[[\"p\",\"2f8bde4d1a07209355b4a7250a5c5128e88b84bddc619ab7cba8d569b240efe4\"],[\"e\",\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"]]}]",
+            "now_ms": 120
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"CLOSE\",\"request-1\"]"
+            },
+            {
+              "type": "close"
+            },
+            {
+              "type": "payments_finished",
+              "result": {
+                "type": "success",
+                "outcomes": [
+                  {
+                    "type": "invalid_response"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "connection_failed",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "wake",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 99999
+          },
+          "effects": []
+        }
+      ],
+      "payments": [
+        {
+          "method": "pay_invoice",
+          "invoice": "lnbc-test"
+        }
+      ]
+    },
+    {
+      "name": "test timeout while waiting",
+      "owner": "musicindex ADR 0123 R-NWC-2 items 5 and 6",
+      "source": "NWCClient.swift: getInfo, readWalletInfo, sendPayments and readPaymentOutcome",
+      "kind": "test",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "steps": [
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 100
+          },
+          "effects": [
+            {
+              "type": "open",
+              "relay": "wss://relay.example.com"
+            },
+            {
+              "type": "wake_at",
+              "at_ms": 10100
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 110
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"info\",{\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[13194],\"limit\":1}]"
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EVENT\",\"info\",{\"content\":\"get_info pay_invoice pay_keysend\",\"created_at\":1700000000,\"id\":\"1cca0f4d0d1ecd05f34a8fffc84604145d8858cd13a3eaec3be3fc9992228391\",\"kind\":13194,\"pubkey\":\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"sig\":\"10afbe6d369249367b171845a1afb6466b5b371a880b05d862661905756ac2621db02ba227d3d8e6dea5c17f78391ef8afcac8aa4febb1d71e3c2494fbab1818\",\"tags\":[[\"encryption\",\"nip44_v2 nip04\"]]}]",
+            "now_ms": 120
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EOSE\",\"info\"]",
+            "now_ms": 120
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"CLOSE\",\"info\"]"
+            },
+            {
+              "type": "make_request",
+              "number": 1,
+              "request": {
+                "method": "get_info"
+              },
+              "info": {
+                "methods": [
+                  "get_info",
+                  "pay_invoice",
+                  "pay_keysend"
+                ],
+                "cipher": "nip44_v2"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "request_made",
+            "number": 1,
+            "result": {
+              "event": {
+                "event_id": "1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f",
+                "event_json": "{\"id\":\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"}"
+              }
+            },
+            "now_ms": 10000
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"request-1\",{\"#e\":[\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"],\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[23195]}]"
+            },
+            {
+              "type": "send",
+              "text": "[\"EVENT\",{\"id\":\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"}]"
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "wake",
+            "now_ms": 10100
+          },
+          "effects": [
+            {
+              "type": "close"
+            },
+            {
+              "type": "test_finished",
+              "result": {
+                "type": "failure",
+                "failure": {
+                  "failure": "timeout"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "connection_failed",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "wake",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 99999
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "name": "test timeout while making",
+      "owner": "musicindex ADR 0123 R-NWC-2 items 5 and 6",
+      "source": "NWCClient.swift: getInfo, readWalletInfo, sendPayments and readPaymentOutcome",
+      "kind": "test",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "steps": [
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 100
+          },
+          "effects": [
+            {
+              "type": "open",
+              "relay": "wss://relay.example.com"
+            },
+            {
+              "type": "wake_at",
+              "at_ms": 10100
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 110
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"info\",{\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[13194],\"limit\":1}]"
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EVENT\",\"info\",{\"content\":\"get_info pay_invoice pay_keysend\",\"created_at\":1700000000,\"id\":\"1cca0f4d0d1ecd05f34a8fffc84604145d8858cd13a3eaec3be3fc9992228391\",\"kind\":13194,\"pubkey\":\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"sig\":\"10afbe6d369249367b171845a1afb6466b5b371a880b05d862661905756ac2621db02ba227d3d8e6dea5c17f78391ef8afcac8aa4febb1d71e3c2494fbab1818\",\"tags\":[[\"encryption\",\"nip44_v2 nip04\"]]}]",
+            "now_ms": 120
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EOSE\",\"info\"]",
+            "now_ms": 120
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"CLOSE\",\"info\"]"
+            },
+            {
+              "type": "make_request",
+              "number": 1,
+              "request": {
+                "method": "get_info"
+              },
+              "info": {
+                "methods": [
+                  "get_info",
+                  "pay_invoice",
+                  "pay_keysend"
+                ],
+                "cipher": "nip44_v2"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "wake",
+            "now_ms": 10100
+          },
+          "effects": [
+            {
+              "type": "close"
+            },
+            {
+              "type": "test_finished",
+              "result": {
+                "type": "failure",
+                "failure": {
+                  "failure": "timeout"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "connection_failed",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "wake",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 99999
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "name": "pay closed request subscription then paid",
+      "owner": "musicindex ADR 0123 R-NWC-2 items 5 and 6",
+      "source": "NWCClient.swift: getInfo, readWalletInfo, sendPayments and readPaymentOutcome",
+      "kind": "pay",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "steps": [
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 100
+          },
+          "effects": [
+            {
+              "type": "open",
+              "relay": "wss://relay.example.com"
+            },
+            {
+              "type": "wake_at",
+              "at_ms": 30100
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 110
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"info\",{\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[13194],\"limit\":1}]"
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EVENT\",\"info\",{\"content\":\"get_info pay_invoice pay_keysend\",\"created_at\":1700000000,\"id\":\"1cca0f4d0d1ecd05f34a8fffc84604145d8858cd13a3eaec3be3fc9992228391\",\"kind\":13194,\"pubkey\":\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"sig\":\"10afbe6d369249367b171845a1afb6466b5b371a880b05d862661905756ac2621db02ba227d3d8e6dea5c17f78391ef8afcac8aa4febb1d71e3c2494fbab1818\",\"tags\":[[\"encryption\",\"nip44_v2 nip04\"]]}]",
+            "now_ms": 120
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EOSE\",\"info\"]",
+            "now_ms": 120
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"CLOSE\",\"info\"]"
+            },
+            {
+              "type": "make_request",
+              "number": 1,
+              "request": {
+                "method": "pay_invoice",
+                "invoice": "lnbc-test"
+              },
+              "info": {
+                "methods": [
+                  "get_info",
+                  "pay_invoice",
+                  "pay_keysend"
+                ],
+                "cipher": "nip44_v2"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "request_made",
+            "number": 1,
+            "result": {
+              "event": {
+                "event_id": "1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f",
+                "event_json": "{\"id\":\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"}"
+              }
+            },
+            "now_ms": 150
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"request-1\",{\"#e\":[\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"],\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[23195]}]"
+            },
+            {
+              "type": "send",
+              "text": "[\"EVENT\",{\"id\":\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"}]"
+            },
+            {
+              "type": "wake_at",
+              "at_ms": 30150
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"CLOSED\",\"request-1\",\"error: blocked\"]",
+            "now_ms": 200
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"CLOSE\",\"request-1\"]"
+            },
+            {
+              "type": "make_request",
+              "number": 2,
+              "request": {
+                "method": "pay_invoice",
+                "invoice": "lnbc-test"
+              },
+              "info": {
+                "methods": [
+                  "get_info",
+                  "pay_invoice",
+                  "pay_keysend"
+                ],
+                "cipher": "nip44_v2"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "request_made",
+            "number": 2,
+            "result": {
+              "event": {
+                "event_id": "2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f",
+                "event_json": "{\"id\":\"2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f\"}"
+              }
+            },
+            "now_ms": 30200
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"request-2\",{\"#e\":[\"2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f\"],\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[23195]}]"
+            },
+            {
+              "type": "send",
+              "text": "[\"EVENT\",{\"id\":\"2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f\"}]"
+            },
+            {
+              "type": "wake_at",
+              "at_ms": 60200
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "wake",
+            "now_ms": 30150
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EVENT\",\"request-2\",{\"content\":\"AgUDVk3wTSe+oJOgWjIfv2FzovbUdE67Ssq/smVWWAU5fWtVLTXO1S5A0OUx4G1zyK6QKEKSdP29F646T+pb7MpCO0s/FWSNtzyoKMteqgfkdpDmsBU/hPBc7TEwET1an/gZ\",\"created_at\":1700000000,\"id\":\"9ba0454246e66ef968927c317ed385259b5c6169b15ac1b38cf038ead67595eb\",\"kind\":23195,\"pubkey\":\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"sig\":\"9f053042dbcecc9ee7e3e4fa45b7144f69b3d80599e62d616c13361264e25df5447e2ec9826aaebcd7dce72088e8ea246119ba878e83a4765dbfe052813da698\",\"tags\":[[\"e\",\"2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f\"]]}]",
+            "now_ms": 120
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"CLOSE\",\"request-2\"]"
+            },
+            {
+              "type": "close"
+            },
+            {
+              "type": "payments_finished",
+              "result": {
+                "type": "success",
+                "outcomes": [
+                  {
+                    "type": "timeout"
+                  },
+                  {
+                    "type": "paid"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "connection_failed",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "wake",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 99999
+          },
+          "effects": []
+        }
+      ],
+      "payments": [
+        {
+          "method": "pay_invoice",
+          "invoice": "lnbc-test"
+        },
+        {
+          "method": "pay_invoice",
+          "invoice": "lnbc-test"
+        }
+      ]
+    },
+    {
+      "name": "test closed request subscription",
+      "owner": "musicindex ADR 0123 R-NWC-2 items 5 and 6",
+      "source": "NWCClient.swift: getInfo, readWalletInfo, sendPayments and readPaymentOutcome",
+      "kind": "test",
+      "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
+      "steps": [
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 100
+          },
+          "effects": [
+            {
+              "type": "open",
+              "relay": "wss://relay.example.com"
+            },
+            {
+              "type": "wake_at",
+              "at_ms": 10100
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 110
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"info\",{\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[13194],\"limit\":1}]"
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EVENT\",\"info\",{\"content\":\"get_info pay_invoice pay_keysend\",\"created_at\":1700000000,\"id\":\"1cca0f4d0d1ecd05f34a8fffc84604145d8858cd13a3eaec3be3fc9992228391\",\"kind\":13194,\"pubkey\":\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\",\"sig\":\"10afbe6d369249367b171845a1afb6466b5b371a880b05d862661905756ac2621db02ba227d3d8e6dea5c17f78391ef8afcac8aa4febb1d71e3c2494fbab1818\",\"tags\":[[\"encryption\",\"nip44_v2 nip04\"]]}]",
+            "now_ms": 120
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"EOSE\",\"info\"]",
+            "now_ms": 120
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"CLOSE\",\"info\"]"
+            },
+            {
+              "type": "make_request",
+              "number": 1,
+              "request": {
+                "method": "get_info"
+              },
+              "info": {
+                "methods": [
+                  "get_info",
+                  "pay_invoice",
+                  "pay_keysend"
+                ],
+                "cipher": "nip44_v2"
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "request_made",
+            "number": 1,
+            "result": {
+              "event": {
+                "event_id": "1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f",
+                "event_json": "{\"id\":\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"}"
+              }
+            },
+            "now_ms": 150
+          },
+          "effects": [
+            {
+              "type": "send",
+              "text": "[\"REQ\",\"request-1\",{\"#e\":[\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"],\"authors\":[\"f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"],\"kinds\":[23195]}]"
+            },
+            {
+              "type": "send",
+              "text": "[\"EVENT\",{\"id\":\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"}]"
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "received",
+            "text": "[\"CLOSED\",\"request-1\",\"error: blocked\"]",
+            "now_ms": 200
+          },
+          "effects": [
+            {
+              "type": "close"
+            },
+            {
+              "type": "test_finished",
+              "result": {
+                "type": "failure",
+                "failure": {
+                  "failure": "timeout"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "input": {
+            "type": "start",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "connection_failed",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "wake",
+            "now_ms": 99999
+          },
+          "effects": []
+        },
+        {
+          "input": {
+            "type": "opened",
+            "now_ms": 99999
+          },
+          "effects": []
+        }
+      ]
+    }
+  ],
+  "relay_messages": [
+    {
+      "name": "EVENT with an object",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 5",
+      "source": "RelayMessage.swift:81-127",
+      "text": "[\"EVENT\",\"info\",{\"id\":\"abc\"}]",
+      "expected": {
+        "type": "event",
+        "subscription_id": "info",
+        "event_json": "{\"id\":\"abc\"}"
+      }
+    },
+    {
+      "name": "OK with false",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 5",
+      "source": "RelayMessage.swift:81-127",
+      "text": "[\"OK\",\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\",false,\"rejected\"]",
+      "expected": {
+        "type": "ok",
+        "event_id": "1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f",
+        "accepted": false,
+        "message": "rejected"
+      }
+    },
+    {
+      "name": "EOSE",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 5",
+      "source": "RelayMessage.swift:81-127",
+      "text": "[\"EOSE\",\"info\"]",
+      "expected": {
+        "type": "eose",
+        "subscription_id": "info"
+      }
+    },
+    {
+      "name": "NOTICE",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 5",
+      "source": "RelayMessage.swift:81-127",
+      "text": "[\"NOTICE\",\"text\"]",
+      "expected": {
+        "type": "notice",
+        "message": "text"
+      }
+    },
+    {
+      "name": "CLOSED",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 5",
+      "source": "RelayMessage.swift:81-127",
+      "text": "[\"CLOSED\",\"info\",\"closed\"]",
+      "expected": {
+        "type": "closed",
+        "subscription_id": "info",
+        "message": "closed"
+      }
+    },
+    {
+      "name": "EVENT with a list",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 5",
+      "source": "RelayMessage.swift:81-127",
+      "text": "[\"EVENT\",\"info\",[]]",
+      "expected": {
+        "error": "malformed"
+      }
+    },
+    {
+      "name": "OK with a number for the flag",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 5",
+      "source": "RelayMessage.swift:81-127",
+      "text": "[\"OK\",\"1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\",1,\"x\"]",
+      "expected": {
+        "error": "malformed"
+      }
+    },
+    {
+      "name": "EOSE with an extra item",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 5",
+      "source": "RelayMessage.swift:81-127",
+      "text": "[\"EOSE\",\"info\",\"extra\"]",
+      "expected": {
+        "error": "malformed"
+      }
+    },
+    {
+      "name": "NOTICE with no text",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 5",
+      "source": "RelayMessage.swift:81-127",
+      "text": "[\"NOTICE\",false]",
+      "expected": {
+        "error": "malformed"
+      }
+    },
+    {
+      "name": "CLOSED with no message",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 5",
+      "source": "RelayMessage.swift:81-127",
+      "text": "[\"CLOSED\",\"info\"]",
+      "expected": {
+        "error": "malformed"
+      }
+    },
+    {
+      "name": "empty array",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 5",
+      "source": "RelayMessage.swift:81-127",
+      "text": "[]",
+      "expected": {
+        "error": "malformed"
+      }
+    },
+    {
+      "name": "first item that is not text",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 5",
+      "source": "RelayMessage.swift:81-127",
+      "text": "[1]",
+      "expected": {
+        "error": "malformed"
+      }
+    },
+    {
+      "name": "JSON object",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 5",
+      "source": "RelayMessage.swift:81-127",
+      "text": "{}",
+      "expected": {
+        "error": "malformed"
+      }
+    },
+    {
+      "name": "EVENT with a number for the subscription",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 5",
+      "source": "RelayMessage.swift:81-127",
+      "text": "[\"EVENT\",1,{}]",
+      "expected": {
+        "error": "malformed"
+      }
+    },
+    {
+      "name": "unknown type",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 5",
+      "source": "RelayMessage.swift:81-127",
+      "text": "[\"OTHER\"]",
+      "expected": {
+        "error": "unknown_type",
+        "label": "OTHER"
+      }
+    },
+    {
+      "name": "text is not JSON",
+      "owner": "musicindex ADR 0123 R-NWC-2 item 5",
+      "source": "RelayMessage.swift:81-127",
+      "text": "wrong",
+      "expected": {
+        "error": "malformed"
+      }
+    }
   ]
 }

@@ -377,14 +377,24 @@ information event, makes the signed request event and reads the response event (
 
 The keys, the ciphers, the event and the signature come from `nostr` 0.45 with the features `std`,
 `os-rng` and `nip47`. Studio uses the same minor version of `nostr` (R-NWC-1 item 3). The crate
-has no network call, no timer and no store (musicindex ADR 0121 R-IO-1). The app keeps the relay
-connection, the time limit of each request and the store of the URI (R-NWC-3). The cases in
-`nwc/cases/nwc-cases.json` come from the Swift tests of Rainbrook.
+has no network call, no timer and no store (musicindex ADR 0121 R-IO-1). The app keeps the socket,
+the wake timer, the URI store and the screen labels (R-NWC-3). The cases in
+`nwc/cases/nwc-cases.json` cover the Swift tests and the session sequence of Rainbrook.
 
 `musicindex-ffi` exports the subject in `ffi/src/nwc.rs` for Rainbrook and the Android client
 app. The functions are `parse_nwc_uri`, `nwc_wallet_info`, `nwc_request_event` and
-`nwc_response`. Each function takes the URI and parses it again, so the binding keeps no state.
+`nwc_response`. Each message function parses the URI again.
 `musicindex-wasm` does not export the subject ([nwc task 001](docs/tasks/nwc-task-001.md)).
+
+The module `relay` builds the NIP-01 client messages and reads the relay messages (musicindex ADR
+0123 R-NWC-2 item 5). `Session::step` takes one input of the app and gives the effects: the relay
+messages, the request to sign, the wake time and the result of a connection test or of payments in
+sequence. The session owns the time limits (R-NWC-2 item 6). The app signs each request with
+`nwc_request_event` and gives the result in the input `RequestMade`.
+
+`NwcSession` in `ffi/src/nwc.rs` exports the constructors `test` and `pay` and the method `step`.
+The Rust test reads the sections `relay_messages` and `sessions` of `nwc/cases/nwc-cases.json`. The
+Swift and Kotlin runners also read `sessions` ([nwc task 003](docs/tasks/nwc-task-003.md)).
 
 The module `nwc/src/text.rs` gives the wallet summary and the texts of the Wallet section of
 Settings, with the words of the iPhone app. The binding functions are `nwc_wallet_summary`,

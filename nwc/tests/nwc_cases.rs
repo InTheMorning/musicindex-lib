@@ -243,7 +243,7 @@ fn nwc_cases() {
     let file: Value =
         serde_json::from_str(&fs::read_to_string(path).expect("case file reads")).expect("JSON");
     let sections = file.as_object().expect("sections");
-    assert_eq!(sections.len(), 7, "the file has seven sections");
+    assert_eq!(sections.len(), 9, "the file has nine sections");
     let mut differences = Vec::new();
     let mut count = 0;
     for (section, cases) in sections {
@@ -254,7 +254,12 @@ fn nwc_cases() {
             for key in ["name", "owner", "source"] {
                 assert!(!s(case, key).is_empty(), "{key} is empty");
             }
+            if section == "sessions" {
+                session_case(case);
+                continue;
+            }
             let actual = match section.as_str() {
+                "relay_messages" => relay_case(case),
                 "uris" => uri_case(case),
                 "wallet_infos" => wallet_info_case(case),
                 "requests" => request_case(case),
@@ -274,4 +279,151 @@ fn nwc_cases() {
     }
     println!("Rust: {count} cases of nwc-cases.json");
     assert!(differences.is_empty(), "{}", differences.join("\n"));
+}
+
+fn session_input(v: &Value) -> musicindex_nwc::SessionInput {
+    use musicindex_nwc::{RequestEvent, SessionInput as I};
+    let now_ms = v["now_ms"].as_u64().expect("now_ms");
+    match s(v, "type") {
+        "start" => I::Start { now_ms },
+        "opened" => I::Opened { now_ms },
+        "received" => I::Received {
+            text: s(v, "text").to_owned(),
+            now_ms,
+        },
+        "connection_failed" => I::ConnectionFailed { now_ms },
+        "wake" => I::Wake { now_ms },
+        "request_made" => I::RequestMade {
+            number: v["number"].as_u64().expect("number"),
+            now_ms,
+            result: if let Some(error) = v["result"]["error"].as_str() {
+                Err(match error {
+                    "unsupported" => MessageError::Unsupported,
+                    "unsupported_encryption" => MessageError::UnsupportedEncryption,
+                    "invalid_event" => MessageError::InvalidEvent,
+                    "encrypt" => MessageError::Encrypt,
+                    _ => panic!("unknown error"),
+                })
+            } else {
+                let event = &v["result"]["event"];
+                Ok(RequestEvent {
+                    event_id: s(event, "event_id").to_owned(),
+                    event_json: s(event, "event_json").to_owned(),
+                })
+            },
+        },
+        _ => panic!("unknown input"),
+    }
+}
+
+fn failure_json(failure: TestFailure) -> Value {
+    match failure {
+        TestFailure::NoInfoEvent => json!({"failure":"no_info_event"}),
+        TestFailure::UnsupportedEncryption => json!({"failure":"unsupported_encryption"}),
+        TestFailure::RelayRejected => json!({"failure":"relay_rejected"}),
+        TestFailure::WalletError { code } => json!({"failure":"wallet_error", "code":code}),
+        TestFailure::InvalidResponse => json!({"failure":"invalid_response"}),
+        TestFailure::Timeout => json!({"failure":"timeout"}),
+        TestFailure::RelayConnection => json!({"failure":"relay_connection"}),
+    }
+}
+
+fn payment_json(outcome: musicindex_nwc::PaymentOutcome) -> Value {
+    use musicindex_nwc::PaymentOutcome as O;
+    match outcome {
+        O::Paid => json!({"type":"paid"}),
+        O::Unsupported => json!({"type":"unsupported"}),
+        O::WalletError { code, message } => {
+            json!({"type":"wallet_error","code":code,"message":message})
+        }
+        O::Timeout => json!({"type":"timeout"}),
+        O::InvalidResponse => json!({"type":"invalid_response"}),
+        O::NotSent => json!({"type":"not_sent"}),
+    }
+}
+
+fn effect_json(effect: musicindex_nwc::SessionEffect) -> Value {
+    use musicindex_nwc::{PaymentsResult, SessionEffect as E, TestResult};
+    match effect {
+        E::Open { relay } => json!({"type":"open","relay":relay}),
+        E::Send { text } => json!({"type":"send","text":text}),
+        E::MakeRequest {
+            number,
+            request,
+            info,
+        } => {
+            let request: Value = serde_json::from_str(&request.content()).expect("request");
+            let request = match request["method"].as_str().expect("method") {
+                "get_info" => json!({"method":"get_info"}),
+                "pay_invoice" => {
+                    json!({"method":"pay_invoice","invoice":request["params"]["invoice"]})
+                }
+                _ => panic!("unexpected request"),
+            };
+            json!({"type":"make_request","number":number,"request":request,"info":{"methods":info.methods,"cipher":cipher_name(info.cipher)}})
+        }
+        E::WakeAt { at_ms } => json!({"type":"wake_at","at_ms":at_ms}),
+        E::Close => json!({"type":"close"}),
+        E::TestFinished { result } => json!({"type":"test_finished","result": match result {
+            TestResult::Success { alias, methods, cipher } => json!({"type":"success","alias":alias,"methods":methods,"cipher":cipher_name(cipher)}),
+            TestResult::Failure { failure } => json!({"type":"failure","failure":failure_json(failure)}),
+        }}),
+        E::PaymentsFinished { result } => {
+            json!({"type":"payments_finished","result": match result {
+                PaymentsResult::Success { outcomes } => json!({"type":"success","outcomes":outcomes.into_iter().map(payment_json).collect::<Vec<_>>()}),
+                PaymentsResult::Failure { failure } => json!({"type":"failure","failure":failure_json(failure)}),
+            }})
+        }
+    }
+}
+
+fn session_case(case: &Value) {
+    use musicindex_nwc::Session;
+    let mut session = if s(case, "kind") == "test" {
+        Session::test(s(case, "uri"))
+    } else {
+        Session::pay(
+            s(case, "uri"),
+            case["payments"]
+                .as_array()
+                .expect("payments")
+                .iter()
+                .map(request)
+                .collect(),
+        )
+    }
+    .expect("session URI");
+    for (index, step) in case["steps"].as_array().expect("steps").iter().enumerate() {
+        let actual = json!(
+            session
+                .step(session_input(&step["input"]))
+                .into_iter()
+                .map(effect_json)
+                .collect::<Vec<_>>()
+        );
+        assert_eq!(actual, step["effects"], "{} step {index}", case["name"]);
+    }
+}
+
+fn relay_case(case: &Value) -> Value {
+    use musicindex_nwc::relay::{RelayError, RelayMessage as M};
+    match M::parse(s(case, "text")) {
+        Ok(M::Event {
+            subscription_id,
+            event_json,
+        }) => json!({"type":"event","subscription_id":subscription_id,"event_json":event_json}),
+        Ok(M::Ok {
+            event_id,
+            accepted,
+            message,
+        }) => json!({"type":"ok","event_id":event_id,"accepted":accepted,"message":message}),
+        Ok(M::Eose { subscription_id }) => json!({"type":"eose","subscription_id":subscription_id}),
+        Ok(M::Notice { message }) => json!({"type":"notice","message":message}),
+        Ok(M::Closed {
+            subscription_id,
+            message,
+        }) => json!({"type":"closed","subscription_id":subscription_id,"message":message}),
+        Err(RelayError::Malformed) => json!({"error":"malformed"}),
+        Err(RelayError::UnknownType(label)) => json!({"error":"unknown_type","label":label}),
+    }
 }

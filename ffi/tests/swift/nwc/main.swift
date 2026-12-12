@@ -167,19 +167,111 @@ func walletTextCase(_ c: Object) -> Any {
     }
 }
 
+func sessionInput(_ v: Object) -> NwcSessionInput {
+    let now = number(v, "now_ms")
+    switch text(v, "type") {
+    case "start": return .start(nowMs: now)
+    case "opened": return .opened(nowMs: now)
+    case "received": return .received(text: text(v, "text"), nowMs: now)
+    case "connection_failed": return .connectionFailed(nowMs: now)
+    case "wake": return .wake(nowMs: now)
+    case "request_made":
+        let r = v["result"] as! Object
+        let result: NwcRequestResult
+        if let word = r["error"] as? String { result = .failure(error: error(word)) }
+        else {
+            let event = r["event"] as! Object
+            result = .success(event: NwcRequestEvent(eventId: text(event, "event_id"), eventJson: text(event, "event_json")))
+        }
+        return .requestMade(number: number(v, "number"), result: result, nowMs: now)
+    default: preconditionFailure("Unknown input")
+    }
+}
+func failureJSON(_ f: NwcTestFailure) -> Object {
+    switch f {
+    case .noInfoEvent: return ["failure": "no_info_event"]
+    case .unsupportedEncryption: return ["failure": "unsupported_encryption"]
+    case .relayRejected: return ["failure": "relay_rejected"]
+    case .walletError(let code): return ["failure": "wallet_error", "code": code]
+    case .invalidResponse: return ["failure": "invalid_response"]
+    case .timeout: return ["failure": "timeout"]
+    case .relayConnection: return ["failure": "relay_connection"]
+    }
+}
+func paymentJSON(_ o: NwcPaymentOutcome) -> Object {
+    switch o {
+    case .paid: return ["type": "paid"]
+    case .unsupported: return ["type": "unsupported"]
+    case .walletError(let code, let message): return ["type": "wallet_error", "code": code, "message": message]
+    case .timeout: return ["type": "timeout"]
+    case .invalidResponse: return ["type": "invalid_response"]
+    case .notSent: return ["type": "not_sent"]
+    }
+}
+func requestJSON(_ r: NwcRequest) -> Object {
+    switch r {
+    case .getInfo: return ["method": "get_info"]
+    case .payInvoice(let invoice): return ["method": "pay_invoice", "invoice": invoice]
+    case .payKeysend(let amount, let pubkey, let records):
+        return ["method": "pay_keysend", "amount_msat": amount, "pubkey": pubkey,
+                "tlv_records": records.map { ["type": $0.tlvType, "value": $0.value] as Object }]
+    }
+}
+func effectJSON(_ effect: NwcSessionEffect) -> Object {
+    switch effect {
+    case .open(let relay): return ["type": "open", "relay": relay]
+    case .send(let text): return ["type": "send", "text": text]
+    case .makeRequest(let number, let request, let info):
+        return ["type": "make_request", "number": number, "request": requestJSON(request),
+                "info": ["methods": info.methods, "cipher": word(info.cipher)]]
+    case .wakeAt(let at): return ["type": "wake_at", "at_ms": at]
+    case .close: return ["type": "close"]
+    case .testFinished(let result):
+        let value: Object
+        switch result {
+        case .success(let alias, let methods, let cipher):
+            value = ["type": "success", "alias": nullable(alias), "methods": methods, "cipher": word(cipher)]
+        case .failure(let failure): value = ["type": "failure", "failure": failureJSON(failure)]
+        }
+        return ["type": "test_finished", "result": value]
+    case .paymentsFinished(let result):
+        let value: Object
+        switch result {
+        case .success(let outcomes): value = ["type": "success", "outcomes": outcomes.map(paymentJSON)]
+        case .failure(let failure): value = ["type": "failure", "failure": failureJSON(failure)]
+        }
+        return ["type": "payments_finished", "result": value]
+    }
+}
+@MainActor func sessionCase(_ c: Object, _ label: String) throws {
+    let session = try text(c, "kind") == "test" ? NwcSession.test(uri: text(c, "uri")) :
+        NwcSession.pay(uri: text(c, "uri"), payments: (c["payments"] as! [Object]).map(request))
+    for (index, step) in (c["steps"] as! [Object]).enumerated() {
+        let actual = session.step(input: sessionInput(step["input"] as! Object)).map(effectJSON)
+        if !equal(actual, step["effects"]!) {
+            differences.append("\(label) step \(index): \(actual) differs from \(step["effects"]!)")
+        }
+    }
+}
+
 precondition(CommandLine.arguments.count == 2, "Supply nwc/cases/nwc-cases.json")
 var differences: [String] = []
 let data = try Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1]))
 let sections = try JSONSerialization.jsonObject(with: data) as! Object
-precondition(Set(sections.keys) == ["uris", "wallet_infos", "requests", "responses", "wallet_summaries", "error_texts", "wallet_texts"], "The sections differ")
+precondition(Set(sections.keys) == ["uris", "wallet_infos", "requests", "responses", "wallet_summaries", "error_texts", "wallet_texts", "relay_messages", "sessions"], "The sections differ")
 var count = 0
-for section in sections.keys.sorted() {
+print("Swift binding: \((sections["sessions"] as! [Object]).count) session cases.")
+for section in sections.keys.sorted() where section != "relay_messages" {
     let cases = sections[section] as! [Object]
     precondition(!cases.isEmpty, "The section is empty: \(section)")
     for c in cases {
         count += 1
         for key in ["name", "owner", "source"] { precondition(!text(c, key).isEmpty) }
         let label = "\(text(c, "owner")): \(text(c, "name"))"
+        if section == "sessions" {
+            try sessionCase(c, label)
+            continue
+        }
         var expected = c["expected"]!
         let actual: Any
         switch section {

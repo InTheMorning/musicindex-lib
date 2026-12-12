@@ -4,12 +4,19 @@
 //! The crate parses the NWC URI, reads the wallet information event, makes the signed request
 //! event and reads the response event. It also gives the wallet summary and the texts of the
 //! Wallet section of Settings. The keys, the ciphers, the event and the signature come
-//! from `nostr`. The crate makes no network call, starts no timer and keeps no state (musicindex
-//! ADR 0121 R-IO-1). The app keeps the relay connection and the time limit of each request.
+//! from `nostr`. The crate makes no network call and starts no timer (musicindex
+//! ADR 0121 R-IO-1). The session gives relay operations and wake times.
+//! The app keeps the socket and wake timer.
 
+pub mod relay;
+mod session;
 mod text;
 mod uri;
 mod wallet;
+
+pub use session::{
+    PaymentOutcome, PaymentsResult, Session, SessionEffect, SessionInput, TestResult,
+};
 
 pub use text::{
     NOT_A_WALLET_CONNECTION, STORAGE_FAILURE, TestFailure, WalletSummary, connected_text,

@@ -89,23 +89,99 @@ private fun walletText(c: JSONObject): Any? = when (c.text("text")) {
     else -> error("Unknown text ${c.text("text")}")
 }
 
+private fun sessionInput(v: JSONObject): NwcSessionInput {
+    val now = v.getLong("now_ms").toULong()
+    return when (v.text("type")) {
+        "start" -> NwcSessionInput.Start(now)
+        "opened" -> NwcSessionInput.Opened(now)
+        "received" -> NwcSessionInput.Received(v.text("text"), now)
+        "connection_failed" -> NwcSessionInput.ConnectionFailed(now)
+        "wake" -> NwcSessionInput.Wake(now)
+        "request_made" -> {
+            val r = v.getJSONObject("result")
+            val result = if (r.has("error")) NwcRequestResult.Failure(nwcError(r.text("error"))) else {
+                val event = r.getJSONObject("event")
+                NwcRequestResult.Success(NwcRequestEvent(event.text("event_id"), event.text("event_json")))
+            }
+            NwcSessionInput.RequestMade(v.getLong("number").toULong(), result, now)
+        }
+        else -> error("Unknown input")
+    }
+}
+private fun failureJSON(f: NwcTestFailure): JSONObject = when (f) {
+    NwcTestFailure.NoInfoEvent -> obj("failure" to "no_info_event")
+    NwcTestFailure.UnsupportedEncryption -> obj("failure" to "unsupported_encryption")
+    NwcTestFailure.RelayRejected -> obj("failure" to "relay_rejected")
+    is NwcTestFailure.WalletError -> obj("failure" to "wallet_error", "code" to f.code)
+    NwcTestFailure.InvalidResponse -> obj("failure" to "invalid_response")
+    NwcTestFailure.Timeout -> obj("failure" to "timeout")
+    NwcTestFailure.RelayConnection -> obj("failure" to "relay_connection")
+}
+private fun paymentJSON(o: NwcPaymentOutcome): JSONObject = when (o) {
+    NwcPaymentOutcome.Paid -> obj("type" to "paid")
+    NwcPaymentOutcome.Unsupported -> obj("type" to "unsupported")
+    is NwcPaymentOutcome.WalletError -> obj("type" to "wallet_error", "code" to o.code, "message" to o.message)
+    NwcPaymentOutcome.Timeout -> obj("type" to "timeout")
+    NwcPaymentOutcome.InvalidResponse -> obj("type" to "invalid_response")
+    NwcPaymentOutcome.NotSent -> obj("type" to "not_sent")
+}
+private fun requestJSON(r: NwcRequest): JSONObject = when (r) {
+    NwcRequest.GetInfo -> obj("method" to "get_info")
+    is NwcRequest.PayInvoice -> obj("method" to "pay_invoice", "invoice" to r.invoice)
+    is NwcRequest.PayKeysend -> obj("method" to "pay_keysend", "amount_msat" to r.amountMsat.toLong(),
+        "pubkey" to r.pubkey, "tlv_records" to JSONArray(r.tlvRecords.map { obj("type" to it.tlvType.toLong(), "value" to it.value) }))
+}
+private fun effectJSON(e: NwcSessionEffect): JSONObject = when (e) {
+    is NwcSessionEffect.Open -> obj("type" to "open", "relay" to e.relay)
+    is NwcSessionEffect.Send -> obj("type" to "send", "text" to e.text)
+    is NwcSessionEffect.MakeRequest -> obj("type" to "make_request", "number" to e.number.toLong(),
+        "request" to requestJSON(e.request), "info" to obj("methods" to JSONArray(e.info.methods), "cipher" to word(e.info.cipher)))
+    is NwcSessionEffect.WakeAt -> obj("type" to "wake_at", "at_ms" to e.atMs.toLong())
+    NwcSessionEffect.Close -> obj("type" to "close")
+    is NwcSessionEffect.TestFinished -> obj("type" to "test_finished", "result" to when (val r = e.result) {
+        is NwcTestResult.Success -> obj("type" to "success", "alias" to r.alias, "methods" to JSONArray(r.methods), "cipher" to word(r.cipher))
+        is NwcTestResult.Failure -> obj("type" to "failure", "failure" to failureJSON(r.failure))
+    })
+    is NwcSessionEffect.PaymentsFinished -> obj("type" to "payments_finished", "result" to when (val r = e.result) {
+        is NwcPaymentsResult.Success -> obj("type" to "success", "outcomes" to JSONArray(r.outcomes.map(::paymentJSON)))
+        is NwcPaymentsResult.Failure -> obj("type" to "failure", "failure" to failureJSON(r.failure))
+    })
+}
+private fun sessionCase(c: JSONObject, label: String, differences: MutableList<String>) {
+    val session = if (c.text("kind") == "test") NwcSession.test(c.text("uri")) else
+        NwcSession.pay(c.text("uri"), c.getJSONArray("payments").objects().map(::request))
+    session.use {
+        for ((index, step) in c.getJSONArray("steps").objects().withIndex()) {
+            val actual = JSONArray(it.step(sessionInput(step.getJSONObject("input"))).map(::effectJSON))
+            if (json(actual) != json(step.get("effects"))) {
+                differences += "$label step $index: $actual differs from ${step.get("effects")}"
+            }
+        }
+    }
+}
+
 fun main(args: Array<String>) {
     check(args.size == 1) { "Supply nwc/cases/nwc-cases.json" }
     val sections = JSONObject(File(args[0]).readText())
     check(
         sections.keySet() == setOf(
-            "uris", "wallet_infos", "requests", "responses", "wallet_summaries", "error_texts", "wallet_texts",
+            "uris", "wallet_infos", "requests", "responses", "wallet_summaries", "error_texts", "wallet_texts", "relay_messages", "sessions",
         ),
     ) { "The sections differ" }
     val differences = mutableListOf<String>()
     var count = 0
-    for (section in sections.keySet().sorted()) {
+    println("Kotlin binding: ${sections.getJSONArray("sessions").length()} session cases.")
+    for (section in sections.keySet().sorted().filter { it != "relay_messages" }) {
         val cases = sections.getJSONArray(section).objects()
         check(cases.isNotEmpty()) { "The section is empty: $section" }
         for (c in cases) {
             count++
             for (key in listOf("name", "owner", "source")) check(c.text(key).isNotEmpty())
             val label = "${c.text("owner")}: ${c.text("name")}"
+            if (section == "sessions") {
+                sessionCase(c, label, differences)
+                continue
+            }
             val given = c.get("expected")
             val expected = if (given is JSONObject) JSONObject(given.toString()) else given
             val actual: Any? = try {
