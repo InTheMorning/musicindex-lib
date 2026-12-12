@@ -1,21 +1,16 @@
 # Task 003: The Nostr Relay Messages And The NWC Session
 
-Owner: musicindex ADR 0121 R-IO-1 and R-IO-2, and musicindex ADR 0123 R-NWC-2. Rainbrook ADR 0007 §Connection
+Owner: musicindex ADR 0121 R-IO-1 and R-IO-2, and musicindex ADR 0123 R-NWC-2 items 5 and 6 and R-NWC-3. Rainbrook ADR 0007 §Connection
 test and ADR 0012 §The payment name the sequence. The source is the task L2 of the orchestrator session of
 2026-12-12, for the Android plan `docs/plans/parity-step-6-payments-plan.md` at rainbrook-android `3c7dbaf`.
 
 Source of the move into the crate: musicindex ADR 0117, revised on 2026-12-11 (musicindex `fd482ba`). Logic for
 the two phone apps starts in musicindex-lib, and the parse of a relay event is an example of client logic.
 
-Status: written. No code starts before the change of ADR 0123 is in a musicindex commit.
+Record: musicindex ADR 0123 at musicindex `bad5620`. R-NWC-2 items 5 and 6 add the relay messages and the
+session. R-NWC-3 gives the app only the socket, the wake timer, the URI store and the screen labels.
 
-## Before Code
-
-1. ADR 0123 R-NWC-3 says that each app keeps the relay messages and the timer of each request. The lead sentence
-   of R-NWC-2 says that the crate keeps no state. These rules are older than the revision of ADR 0117.
-2. The orchestrator asked the `website` session to change ADR 0123. The relay messages and the session go into the
-   crate as a step function. The app keeps the socket, the wake timer, the URI store and the screen labels. The
-   orchestrator sends the hash of that commit, and then the code starts.
+Status: the code starts on 2026-12-12.
 
 ## Orchestrator Choices, 2026-12-12
 
@@ -217,3 +212,16 @@ Mechanical:
    check).
 
 Visual: none. Slice 3 of the Android plan has the visual check of **Test Connection**.
+
+## Rules For The Delegate
+
+- Read `/home/citizen/.agents/skills/asd-ste100/SKILL.md`. Write each doc comment and each new line of `AGENTS.md`
+  in Simplified Technical English.
+- Do not commit. Leave the change in the working tree. The main session reads the diff, runs the gate and commits.
+- Put each scratch file in `target/` of this repository, not in `/tmp`. Delete the temporary fixture generator and
+  each scratch file at the end.
+- Do not change a file outside the list in "Files", except `Cargo.lock` if a build changes it. Do not change
+  another repository. Do not touch the folder `.claude/`.
+- Run: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test -p
+  musicindex-nwc`, `ffi/tests/swift/run.sh` and `ffi/tests/kotlin/run.sh`. Report the result of each command.
+- If a rule of this file is not clear, stop and report. Do not make an architecture choice.
