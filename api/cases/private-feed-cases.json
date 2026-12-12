@@ -1,0 +1,472 @@
+{
+  "cases": [
+    {
+      "name": "add request",
+      "owner": "Rainbrook ADR 0045",
+      "source": "PrivateFeedFetch.swift:22-99",
+      "kind": "fetch",
+      "adding": true,
+      "url": "https://example.org/private.xml",
+      "feed_source": {
+        "url": "https://example.org/private.xml",
+        "etag": "old",
+        "lastModified": "old-date",
+        "lastFetch": 800000000.0,
+        "lastResult": "added"
+      },
+      "now_ms": 1800000000000,
+      "expect": {
+        "step": "request",
+        "headers": []
+      }
+    },
+    {
+      "name": "refresh validators",
+      "owner": "Rainbrook ADR 0045",
+      "source": "PrivateFeedFetch.swift:22-99",
+      "kind": "fetch",
+      "adding": false,
+      "url": "https://example.org/private.xml",
+      "feed_source": {
+        "url": "https://example.org/private.xml",
+        "etag": "old",
+        "lastModified": "old-date",
+        "lastFetch": 800000000.0,
+        "lastResult": "added"
+      },
+      "now_ms": 1800000000000,
+      "expect": {
+        "step": "request",
+        "headers": [
+          [
+            "If-None-Match",
+            "old"
+          ],
+          [
+            "If-Modified-Since",
+            "old-date"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "refresh too early",
+      "owner": "Rainbrook ADR 0045",
+      "source": "PrivateFeedFetch.swift:22-99",
+      "kind": "fetch",
+      "adding": false,
+      "url": "https://example.org/private.xml",
+      "feed_source": {
+        "url": "https://example.org/private.xml",
+        "etag": "old",
+        "lastModified": "old-date",
+        "lastFetch": 800000000.0,
+        "lastResult": "added"
+      },
+      "now_ms": 1778307200000,
+      "expect": {
+        "step": "done",
+        "skipped": true,
+        "error": null,
+        "result": "added"
+      }
+    },
+    {
+      "name": "refused http://example.org/feed",
+      "owner": "Rainbrook ADR 0045",
+      "source": "PrivateFeedFetch.swift:22-99",
+      "kind": "fetch",
+      "adding": true,
+      "url": "http://example.org/feed",
+      "feed_source": {
+        "url": "https://example.org/private.xml",
+        "etag": "old",
+        "lastModified": "old-date",
+        "lastFetch": 800000000.0,
+        "lastResult": "added"
+      },
+      "now_ms": 1800000000000,
+      "expect": {
+        "step": "done",
+        "error": "Unreadable",
+        "result": "failed",
+        "skipped": false
+      }
+    },
+    {
+      "name": "refused https:///",
+      "owner": "Rainbrook ADR 0045",
+      "source": "PrivateFeedFetch.swift:22-99",
+      "kind": "fetch",
+      "adding": true,
+      "url": "https:///",
+      "feed_source": {
+        "url": "https://example.org/private.xml",
+        "etag": "old",
+        "lastModified": "old-date",
+        "lastFetch": 800000000.0,
+        "lastResult": "added"
+      },
+      "now_ms": 1800000000000,
+      "expect": {
+        "step": "done",
+        "error": "Unreadable",
+        "result": "failed",
+        "skipped": false
+      }
+    },
+    {
+      "name": "refused https:///feed",
+      "owner": "Rainbrook ADR 0045",
+      "source": "PrivateFeedFetch.swift:22-99",
+      "kind": "fetch",
+      "adding": true,
+      "url": "https:///feed",
+      "feed_source": {
+        "url": "https://example.org/private.xml",
+        "etag": "old",
+        "lastModified": "old-date",
+        "lastFetch": 800000000.0,
+        "lastResult": "added"
+      },
+      "now_ms": 1800000000000,
+      "expect": {
+        "step": "done",
+        "error": "Unreadable",
+        "result": "failed",
+        "skipped": false
+      }
+    },
+    {
+      "name": "refused nonsense",
+      "owner": "Rainbrook ADR 0045",
+      "source": "PrivateFeedFetch.swift:22-99",
+      "kind": "fetch",
+      "adding": true,
+      "url": "nonsense",
+      "feed_source": {
+        "url": "https://example.org/private.xml",
+        "etag": "old",
+        "lastModified": "old-date",
+        "lastFetch": 800000000.0,
+        "lastResult": "added"
+      },
+      "now_ms": 1800000000000,
+      "expect": {
+        "step": "done",
+        "error": "Unreadable",
+        "result": "failed",
+        "skipped": false
+      }
+    },
+    {
+      "name": "200 add",
+      "owner": "Rainbrook ADR 0045",
+      "source": "PrivateFeedFetch.swift:22-99",
+      "kind": "fetch",
+      "adding": true,
+      "url": "https://example.org/private.xml",
+      "feed_source": {
+        "url": "https://example.org/private.xml",
+        "etag": "old",
+        "lastModified": "old-date",
+        "lastFetch": 800000000.0,
+        "lastResult": "added"
+      },
+      "now_ms": 1800000000000,
+      "response": {
+        "status": 200,
+        "etag": "new",
+        "last_modified": "new-date",
+        "body": "<rss xmlns:podcast=\"https://podcastindex.org/namespace/1.0\"><channel><title>Example show</title><podcast:medium>podcast</podcast:medium><item><guid>one</guid><title>Episode one</title><enclosure url=\"https://example.org/one.mp3\" type=\"audio/mpeg\" /></item></channel></rss>"
+      },
+      "expect": {
+        "step": "done",
+        "result": "added",
+        "error": null,
+        "skipped": false,
+        "has_feed": true
+      }
+    },
+    {
+      "name": "200 refresh",
+      "owner": "Rainbrook ADR 0045",
+      "source": "PrivateFeedFetch.swift:22-99",
+      "kind": "fetch",
+      "adding": false,
+      "url": "https://example.org/private.xml",
+      "feed_source": {
+        "url": "https://example.org/private.xml",
+        "etag": "old",
+        "lastModified": "old-date",
+        "lastFetch": 800000000.0,
+        "lastResult": "added"
+      },
+      "now_ms": 1800000000000,
+      "response": {
+        "status": 200,
+        "etag": "new",
+        "last_modified": "new-date",
+        "body": "<rss xmlns:podcast=\"https://podcastindex.org/namespace/1.0\"><channel><title>Example show</title><podcast:medium>podcast</podcast:medium><item><guid>one</guid><title>Episode one</title><enclosure url=\"https://example.org/one.mp3\" type=\"audio/mpeg\" /></item></channel></rss>"
+      },
+      "expect": {
+        "step": "done",
+        "result": "changed",
+        "error": null,
+        "skipped": false,
+        "has_feed": true
+      }
+    },
+    {
+      "name": "304 refresh",
+      "owner": "Rainbrook ADR 0045",
+      "source": "PrivateFeedFetch.swift:22-99",
+      "kind": "fetch",
+      "adding": false,
+      "url": "https://example.org/private.xml",
+      "feed_source": {
+        "url": "https://example.org/private.xml",
+        "etag": "old",
+        "lastModified": "old-date",
+        "lastFetch": 800000000.0,
+        "lastResult": "added"
+      },
+      "now_ms": 1800000000000,
+      "response": {
+        "status": 304,
+        "etag": "new",
+        "last_modified": "new-date",
+        "body": "<rss xmlns:podcast=\"https://podcastindex.org/namespace/1.0\"><channel><title>Example show</title><podcast:medium>podcast</podcast:medium><item><guid>one</guid><title>Episode one</title><enclosure url=\"https://example.org/one.mp3\" type=\"audio/mpeg\" /></item></channel></rss>"
+      },
+      "expect": {
+        "step": "done",
+        "result": "notModified",
+        "error": null,
+        "skipped": false,
+        "has_feed": false
+      }
+    },
+    {
+      "name": "304 add",
+      "owner": "Rainbrook ADR 0045",
+      "source": "PrivateFeedFetch.swift:22-99",
+      "kind": "fetch",
+      "adding": true,
+      "url": "https://example.org/private.xml",
+      "feed_source": {
+        "url": "https://example.org/private.xml",
+        "etag": "old",
+        "lastModified": "old-date",
+        "lastFetch": 800000000.0,
+        "lastResult": "added"
+      },
+      "now_ms": 1800000000000,
+      "response": {
+        "status": 304,
+        "etag": "new",
+        "last_modified": "new-date",
+        "body": "<rss xmlns:podcast=\"https://podcastindex.org/namespace/1.0\"><channel><title>Example show</title><podcast:medium>podcast</podcast:medium><item><guid>one</guid><title>Episode one</title><enclosure url=\"https://example.org/one.mp3\" type=\"audio/mpeg\" /></item></channel></rss>"
+      },
+      "expect": {
+        "step": "done",
+        "result": "failed",
+        "error": "Network",
+        "skipped": false,
+        "has_feed": false
+      }
+    },
+    {
+      "name": "404 refresh",
+      "owner": "Rainbrook ADR 0045",
+      "source": "PrivateFeedFetch.swift:22-99",
+      "kind": "fetch",
+      "adding": false,
+      "url": "https://example.org/private.xml",
+      "feed_source": {
+        "url": "https://example.org/private.xml",
+        "etag": "old",
+        "lastModified": "old-date",
+        "lastFetch": 800000000.0,
+        "lastResult": "added"
+      },
+      "now_ms": 1800000000000,
+      "response": {
+        "status": 404,
+        "etag": "new",
+        "last_modified": "new-date",
+        "body": "<rss xmlns:podcast=\"https://podcastindex.org/namespace/1.0\"><channel><title>Example show</title><podcast:medium>podcast</podcast:medium><item><guid>one</guid><title>Episode one</title><enclosure url=\"https://example.org/one.mp3\" type=\"audio/mpeg\" /></item></channel></rss>"
+      },
+      "expect": {
+        "step": "done",
+        "result": "failed",
+        "error": "Network",
+        "skipped": false,
+        "has_feed": false
+      }
+    },
+    {
+      "name": "network failure",
+      "owner": "Rainbrook ADR 0045",
+      "source": "PrivateFeedFetch.swift:22-99",
+      "kind": "fetch",
+      "adding": false,
+      "url": "https://example.org/private.xml",
+      "feed_source": {
+        "url": "https://example.org/private.xml",
+        "etag": "old",
+        "lastModified": "old-date",
+        "lastFetch": 800000000.0,
+        "lastResult": "added"
+      },
+      "now_ms": 1800000000000,
+      "response": {
+        "network": true
+      },
+      "expect": {
+        "step": "done",
+        "result": "failed",
+        "error": "Network",
+        "skipped": false
+      }
+    },
+    {
+      "name": "invalid UTF-8",
+      "owner": "Rainbrook ADR 0045",
+      "source": "PrivateFeedFetch.swift:22-99",
+      "kind": "fetch",
+      "adding": false,
+      "url": "https://example.org/private.xml",
+      "feed_source": {
+        "url": "https://example.org/private.xml",
+        "etag": "old",
+        "lastModified": "old-date",
+        "lastFetch": 800000000.0,
+        "lastResult": "added"
+      },
+      "now_ms": 1800000000000,
+      "response": {
+        "status": 200,
+        "etag": "new",
+        "last_modified": null,
+        "bytes": [
+          255
+        ]
+      },
+      "expect": {
+        "step": "done",
+        "result": "failed",
+        "error": "Unreadable",
+        "skipped": false,
+        "etag": "new"
+      }
+    },
+    {
+      "name": "unreadable",
+      "owner": "Rainbrook ADR 0045",
+      "source": "PrivateFeedFetch.swift:22-99",
+      "kind": "fetch",
+      "adding": false,
+      "url": "https://example.org/private.xml",
+      "feed_source": {
+        "url": "https://example.org/private.xml",
+        "etag": "old",
+        "lastModified": "old-date",
+        "lastFetch": 800000000.0,
+        "lastResult": "added"
+      },
+      "now_ms": 1800000000000,
+      "response": {
+        "status": 200,
+        "etag": "new",
+        "last_modified": null,
+        "body": "no xml"
+      },
+      "expect": {
+        "step": "done",
+        "result": "failed",
+        "error": "Unreadable",
+        "skipped": false,
+        "etag": "new"
+      }
+    },
+    {
+      "name": "no medium",
+      "owner": "Rainbrook ADR 0045",
+      "source": "PrivateFeedFetch.swift:22-99",
+      "kind": "fetch",
+      "adding": false,
+      "url": "https://example.org/private.xml",
+      "feed_source": {
+        "url": "https://example.org/private.xml",
+        "etag": "old",
+        "lastModified": "old-date",
+        "lastFetch": 800000000.0,
+        "lastResult": "added"
+      },
+      "now_ms": 1800000000000,
+      "response": {
+        "status": 200,
+        "etag": "new",
+        "last_modified": null,
+        "body": "<rss><channel><title>Example</title></channel></rss>"
+      },
+      "expect": {
+        "step": "done",
+        "result": "failed",
+        "error": "NoMedium",
+        "skipped": false,
+        "etag": "new"
+      }
+    },
+    {
+      "name": "no enclosure",
+      "owner": "Rainbrook ADR 0045",
+      "source": "PrivateFeedFetch.swift:22-99",
+      "kind": "fetch",
+      "adding": false,
+      "url": "https://example.org/private.xml",
+      "feed_source": {
+        "url": "https://example.org/private.xml",
+        "etag": "old",
+        "lastModified": "old-date",
+        "lastFetch": 800000000.0,
+        "lastResult": "added"
+      },
+      "now_ms": 1800000000000,
+      "response": {
+        "status": 200,
+        "etag": "new",
+        "last_modified": null,
+        "body": "<rss xmlns:podcast=\"https://podcastindex.org/namespace/1.0\"><channel><podcast:medium>podcast</podcast:medium></channel></rss>"
+      },
+      "expect": {
+        "step": "done",
+        "result": "failed",
+        "error": "NoAudioEnclosure",
+        "skipped": false,
+        "etag": "new"
+      }
+    },
+    {
+      "name": "private iPhone round trip",
+      "owner": "Rainbrook ADR 0045",
+      "source": "PrivateFeedLibrary.swift:4-165",
+      "kind": "fixture",
+      "fixture": "iphone-library-private.json"
+    },
+    {
+      "name": "release refresh and removed singles",
+      "owner": "Rainbrook ADR 0045",
+      "source": "PrivateFeedLibrary.swift:105-165; LibraryModel.swift:108-124",
+      "kind": "library",
+      "xml": "<rss xmlns:podcast=\"https://podcastindex.org/namespace/1.0\"><channel><title>Example show</title><podcast:medium>podcast</podcast:medium><item><guid>one</guid><title>Episode one</title><enclosure url=\"https://example.org/one.mp3\" type=\"audio/mpeg\" /></item></channel></rss>",
+      "refresh_xml": "<rss xmlns:podcast=\"https://podcastindex.org/namespace/1.0\"><channel><title>Example show</title><podcast:medium>podcast</podcast:medium><item><guid>one</guid><title>Episode one</title><enclosure url=\"https://example.org/one.mp3\" type=\"audio/mpeg\" /></item><item><guid>new</guid><title>New episode</title><enclosure url=\"https://example.org/new.mp3\" type=\"audio/mpeg\" /></item></channel></rss>"
+    },
+    {
+      "name": "private rows and value",
+      "owner": "Rainbrook ADR 0045",
+      "source": "PrivateFeedLibrary.swift:70-99; PrivateFeedText.swift:22-38",
+      "kind": "value_rows"
+    }
+  ]
+}

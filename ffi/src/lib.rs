@@ -13,6 +13,7 @@ pub mod api;
 pub mod feed;
 pub mod library;
 pub mod nwc;
+pub mod playlists;
 pub mod publisher;
 pub mod relay;
 pub mod search;

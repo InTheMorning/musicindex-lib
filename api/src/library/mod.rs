@@ -2,6 +2,18 @@
 //!
 //! The app reads the files and does each save effect. This module has no I/O.
 
+pub mod playlists;
+pub mod private_feed;
+pub use playlists::{
+    PersonalPlaylist, PersonalPlaylistEntry, PersonalPlaylists, PlaylistsEffect, PlaylistsEvent,
+    PlaylistsModel, PlaylistsSection, PlaylistsSectionsView, PlaylistsView, playlists_sections,
+};
+pub use private_feed::{
+    ALERT_TITLE, PrivateFeedFetch, PrivateFeedFetchError, PrivateFeedFetchResult,
+    PrivateFeedOutcome, PrivateFeedRequest, PrivateFeedResponse, PrivateFeedRow, PrivateFeedSource,
+    PrivateFeedStep, PrivateValuePlay, ROW_MARK, private_feed_release, private_release_row,
+    private_track_row, private_value_payload, private_value_play,
+};
 mod add;
 mod artists;
 mod followed;
@@ -28,8 +40,24 @@ use std::collections::HashSet;
 use stored::{same_key, stored_date, unix_date};
 
 /// An input to the Library step function
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq)]
 pub enum LibraryEvent {
+    /// Adds the release of a private feed after an add fetch (Rainbrook ADR 0045).
+    /// `track_ids` has one identifier for each feed item, in item sequence.
+    AddPrivateFeed {
+        feed: musicindex_feed::PrivateFeed,
+        source: PrivateFeedSource,
+        release_id: String,
+        track_ids: Vec<String>,
+    },
+    /// Applies a refresh outcome to a private release and removes the single tracks
+    /// that the refresh removed. `track_ids` has one identifier for each feed item.
+    ApplyPrivateFeed {
+        feed_guid: String,
+        outcome: PrivateFeedOutcome,
+        downloaded_track_keys: Vec<String>,
+        track_ids: Vec<String>,
+    },
     /// Sets the node capabilities.
     NodeOptions { options: crate::NodeOptions },
     /// Reads the publisher facts, with a one-hour cache.
@@ -114,8 +142,10 @@ pub enum LibraryEffect {
 }
 
 /// The Library rows in stored sequence, with Unix dates
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct LibraryView {
+    /// Each private release in stored sequence, with its source.
+    pub private_feeds: Vec<LibraryPrivateFeed>,
     /// The publisher facts are available.
     pub has_artist_facts: bool,
     /// The start time of the last facts read, in Unix seconds.
@@ -153,6 +183,7 @@ pub struct LibraryView {
 impl Default for LibraryView {
     fn default() -> Self {
         Self {
+            private_feeds: Vec::new(),
             has_artist_facts: false,
             artist_facts_read_at: None,
             artist_facts_state: crate::ListState::Idle,
@@ -389,6 +420,10 @@ impl LibraryModel {
         crate::request::Requests::share_pause(&mut [self.followed.requests_mut(), remote, recent]);
     }
 
+    #[expect(
+        clippy::too_many_lines,
+        reason = "One match keeps the Library event transitions together."
+    )]
     fn apply(&mut self, event: LibraryEvent) -> Vec<LibraryEffect> {
         if let Some(effects) = self.read_event(&event) {
             return effects;
@@ -429,6 +464,20 @@ impl LibraryModel {
         let before = self.contents.clone();
         let follows_before = self.follows.clone();
         match event {
+            LibraryEvent::AddPrivateFeed {
+                feed,
+                source,
+                release_id,
+                track_ids,
+            } => self.add_private_feed(&feed, &source, &release_id, &track_ids),
+            LibraryEvent::ApplyPrivateFeed {
+                feed_guid,
+                outcome,
+                downloaded_track_keys,
+                track_ids,
+            } => {
+                self.apply_private_feed(&feed_guid, outcome, &downloaded_track_keys, &track_ids);
+            }
             LibraryEvent::Add { items } => self.add(items),
             LibraryEvent::AddRelease { release } => {
                 self.contents.add_release(release.map_date(stored_date));
@@ -533,6 +582,17 @@ impl LibraryModel {
     #[must_use]
     pub fn view(&self) -> LibraryView {
         let mut view = LibraryView {
+            private_feeds: self
+                .contents
+                .releases
+                .iter()
+                .filter_map(|r| {
+                    Some(LibraryPrivateFeed {
+                        feed_guid: r.feed_guid.clone(),
+                        source: PrivateFeedSource::read(r.source.as_ref()?)?,
+                    })
+                })
+                .collect(),
             has_artist_facts: self.remote.facts.is_some(),
             artist_facts_read_at: self.remote.facts_at,
             artist_facts_state: self.remote.facts_state(),
@@ -1001,4 +1061,13 @@ mod tests {
         });
         assert_eq!(guids, ["c1", "c2"]);
     }
+}
+
+/// A private release and its latest fetch source
+#[derive(Clone, Debug, PartialEq)]
+pub struct LibraryPrivateFeed {
+    /// The key of the release.
+    pub feed_guid: String,
+    /// The source of the latest fetch.
+    pub source: PrivateFeedSource,
 }

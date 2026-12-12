@@ -1,0 +1,412 @@
+//! Shared cases for playlists and private feeds (api task 028).
+use musicindex_api::library::*;
+use serde_json::{Value, json};
+fn fixture(name: &str) -> Vec<u8> {
+    std::fs::read(format!(
+        "{}/cases/library/{name}",
+        env!("CARGO_MANIFEST_DIR")
+    ))
+    .unwrap()
+}
+fn track() -> LibraryTrack {
+    LibraryContents::read(Some(&fixture("iphone-library-current.json"))).all_tracks()[0].clone()
+}
+fn strings(v: &Value) -> Vec<String> {
+    v.as_array()
+        .unwrap()
+        .iter()
+        .map(|s| s.as_str().unwrap().into())
+        .collect()
+}
+fn entries(v: &Value) -> Vec<PersonalPlaylistEntry<i64>> {
+    strings(v)
+        .into_iter()
+        .map(|id| PersonalPlaylistEntry { id, track: track() })
+        .collect()
+}
+fn filter(name: &str) -> musicindex_api::FilterState {
+    use musicindex_api::FilterState as F;
+    match name {
+        "off" => F::Off,
+        "full" => F::Full,
+        "partial" => F::Partial {
+            missing: vec![],
+            note: "note".into(),
+        },
+        "no_row" => F::NoRow,
+        _ => F::TooManyExclusions {
+            note: "note".into(),
+        },
+    }
+}
+#[test]
+fn playlists_cases() {
+    let file: Value = serde_json::from_str(include_str!("../cases/playlists-cases.json")).unwrap();
+    for c in file["cases"].as_array().unwrap() {
+        let mut model = PlaylistsModel::new();
+        match c["kind"].as_str().unwrap() {
+            "events" => playlist_events(&mut model, c),
+            "load" => {
+                for json in [None, Some(b"{".to_vec()), Some(b"null".to_vec())] {
+                    assert!(model.update(PlaylistsEvent::Load { json }).is_empty());
+                    assert!(model.view().playlists.is_empty());
+                }
+            }
+            "fixture" => {
+                let bytes = fixture(c["fixture"].as_str().unwrap());
+                model.update(PlaylistsEvent::Load {
+                    json: Some(bytes.clone()),
+                });
+                assert!(!model.view().playlists.is_empty());
+                assert_eq!(
+                    serde_json::from_slice::<Value>(&model.contents().write()).unwrap(),
+                    serde_json::from_slice::<Value>(&bytes).unwrap()
+                );
+            }
+            "sections" => {
+                let state = filter(c["state"].as_str().unwrap());
+                let library = LibraryView {
+                    curator_filter: state.clone(),
+                    public_filter: state,
+                    ..LibraryView::default()
+                };
+                assert_eq!(
+                    serde_json::to_value(
+                        playlists_sections(&model.view(), &library, ListSort::Newest).sections
+                    )
+                    .unwrap(),
+                    c["expect"]
+                );
+            }
+            "sort" => {
+                for (id, name, ms) in [
+                    ("a", "Song 10", 2000),
+                    ("b", "Song 2", 1000),
+                    ("c", "Z", 3000),
+                ] {
+                    model.update(PlaylistsEvent::Create {
+                        id: id.into(),
+                        name: name.into(),
+                        entries: vec![],
+                        now_ms: ms,
+                    });
+                }
+                let sort: ListSort = serde_json::from_value(c["sort"].clone()).unwrap();
+                let rows =
+                    playlists_sections(&model.view(), &LibraryView::default(), sort).personal;
+                assert_eq!(
+                    json!(rows.iter().map(|p| &p.id).collect::<Vec<_>>()),
+                    c["expect"],
+                    "{}",
+                    c["name"]
+                );
+            }
+            _ => panic!("unknown case"),
+        }
+    }
+}
+fn playlist_events(model: &mut PlaylistsModel, c: &Value) {
+    let mut snapshot = PersonalPlaylists::default();
+    for step in c["steps"].as_array().unwrap() {
+        let e = &step["event"];
+        let text = |k: &str| e[k].as_str().unwrap().to_owned();
+        let effects = if e["type"] == "snapshot" {
+            snapshot = model.contents().clone();
+            vec![]
+        } else {
+            model.update(match e["type"].as_str().unwrap() {
+                "create" => PlaylistsEvent::Create {
+                    id: text("id"),
+                    name: text("name"),
+                    entries: entries(&e["entries"]),
+                    now_ms: e["now_ms"].as_u64().unwrap(),
+                },
+                "add" => PlaylistsEvent::Add {
+                    playlist_id: text("playlist_id"),
+                    entries: entries(&e["entries"]),
+                },
+                "move" => PlaylistsEvent::Move {
+                    playlist_id: text("playlist_id"),
+                    from: serde_json::from_value(e["from"].clone()).unwrap(),
+                    to: serde_json::from_value(e["to"].clone()).unwrap(),
+                },
+                "remove" => PlaylistsEvent::Remove {
+                    playlist_id: text("playlist_id"),
+                    entry_ids: strings(&e["entry_ids"]),
+                },
+                "delete" => PlaylistsEvent::Delete {
+                    playlist_id: text("playlist_id"),
+                },
+                "restore" => PlaylistsEvent::Restore {
+                    before: snapshot.clone(),
+                },
+                _ => panic!("unknown event"),
+            })
+        };
+        let view = model.view();
+        let expected = &step["expect"];
+        assert_eq!(json!(effects.len()), expected["saves"]);
+        assert_eq!(
+            json!(view.playlists.iter().map(|p| &p.id).collect::<Vec<_>>()),
+            expected["ids"]
+        );
+        if let Some(ids) = expected.get("entries") {
+            assert_eq!(
+                json!(
+                    view.playlists
+                        .iter()
+                        .map(|p| p.entries.iter().map(|e| &e.id).collect::<Vec<_>>())
+                        .collect::<Vec<_>>()
+                ),
+                *ids
+            );
+        }
+        if e["type"] == "create" && e["id"] == "p" {
+            assert_eq!(view.playlists[0].name, "Example");
+            assert_eq!(view.playlists[0].created, 1_800_000_000);
+        }
+    }
+}
+fn source(c: &Value) -> PrivateFeedSource {
+    serde_json::from_value(c["feed_source"].clone()).unwrap()
+}
+fn response(c: &Value) -> PrivateFeedResponse {
+    let r = &c["response"];
+    if r["network"] == true {
+        return PrivateFeedResponse::NetworkFailed;
+    }
+    PrivateFeedResponse::Http {
+        status: r["status"].as_u64().unwrap().try_into().unwrap(),
+        etag: r["etag"].as_str().map(str::to_owned),
+        last_modified: r["last_modified"].as_str().map(str::to_owned),
+        body: r.get("bytes").map_or_else(
+            || r["body"].as_str().unwrap().as_bytes().to_vec(),
+            |v| serde_json::from_value(v.clone()).unwrap(),
+        ),
+    }
+}
+#[test]
+fn private_feed_cases() {
+    let file: Value =
+        serde_json::from_str(include_str!("../cases/private-feed-cases.json")).unwrap();
+    for c in file["cases"].as_array().unwrap() {
+        match c["kind"].as_str().unwrap() {
+            "fetch" => fetch_case(c),
+            "fixture" => {
+                let bytes = fixture(c["fixture"].as_str().unwrap());
+                let contents = LibraryContents::read(Some(&bytes));
+                assert!(!contents.releases.is_empty());
+                assert_eq!(
+                    serde_json::from_slice::<Value>(&contents.write()).unwrap(),
+                    serde_json::from_slice::<Value>(&bytes).unwrap()
+                );
+            }
+            "library" => library_case(c),
+            "value_rows" => value_rows(),
+            _ => panic!("unknown case"),
+        }
+    }
+}
+fn fetch_case(c: &Value) {
+    let step = if c["adding"] == true {
+        PrivateFeedFetch::add(
+            c["url"].as_str().unwrap().into(),
+            c["now_ms"].as_u64().unwrap(),
+        )
+    } else {
+        PrivateFeedFetch::refresh(source(c), c["now_ms"].as_u64().unwrap())
+    };
+    let e = &c["expect"];
+    let outcome = match step {
+        PrivateFeedStep::Request(r) => {
+            if e["step"] == "request" {
+                assert_eq!(json!(r.headers), e["headers"]);
+                return;
+            }
+            PrivateFeedFetch::finish(r, response(c))
+        }
+        PrivateFeedStep::Done(o) => o,
+    };
+    assert_eq!(json!(outcome.error), e["error"], "{}", c["name"]);
+    assert_eq!(json!(outcome.skipped), e["skipped"]);
+    assert_eq!(
+        serde_json::to_value(outcome.source.last_result).unwrap(),
+        e["result"]
+    );
+    if let Some(has) = e.get("has_feed") {
+        assert_eq!(json!(outcome.feed.is_some()), *has);
+    }
+    if let Some(etag) = e.get("etag") {
+        assert_eq!(json!(outcome.source.etag), *etag);
+    }
+}
+fn library_case(c: &Value) {
+    let feed = musicindex_feed::parse_private_feed(
+        c["xml"].as_str().unwrap(),
+        "https://example.org/private.xml",
+    )
+    .unwrap();
+    let source = PrivateFeedSource {
+        url: feed.url.clone(),
+        etag: None,
+        last_modified: None,
+        last_fetch: Some(800_000_000.0),
+        last_result: Some(PrivateFeedFetchResult::Added),
+    };
+    let mut model = LibraryModel::new();
+    assert!(
+        model
+            .update(LibraryEvent::AddPrivateFeed {
+                feed: feed.clone(),
+                source: source.clone(),
+                release_id: "r".into(),
+                track_ids: vec![]
+            })
+            .is_empty()
+    );
+    assert_eq!(
+        model
+            .update(LibraryEvent::AddPrivateFeed {
+                feed: feed.clone(),
+                source: source.clone(),
+                release_id: "r".into(),
+                track_ids: vec!["one".into()]
+            })
+            .len(),
+        1
+    );
+    let mut old = model.view().releases[0].clone();
+    let mut removed = old.tracks[0].clone();
+    removed.track_guid = "removed".into();
+    removed.r#match = Some("removed".into());
+    let mut downloaded = removed.clone();
+    downloaded.track_guid = "downloaded".into();
+    downloaded.r#match = Some("downloaded".into());
+    old.tracks.extend([removed.clone(), downloaded]);
+    let bytes = json!({"releases":[old],"singleTracks":old.tracks});
+    model.update(LibraryEvent::Load {
+        library: Some(serde_json::to_vec(&bytes).unwrap()),
+        follows: None,
+    });
+    let outcome = PrivateFeedOutcome {
+        source,
+        feed: Some(
+            musicindex_feed::parse_private_feed(c["refresh_xml"].as_str().unwrap(), &feed.url)
+                .unwrap(),
+        ),
+        error: None,
+        skipped: false,
+    };
+    assert_eq!(
+        model
+            .update(LibraryEvent::ApplyPrivateFeed {
+                feed_guid: "private:r".into(),
+                outcome: outcome.clone(),
+                downloaded_track_keys: vec!["downloaded".into()],
+                track_ids: vec!["unused".into(), "new".into()]
+            })
+            .len(),
+        1
+    );
+    let v = model.view();
+    assert_eq!(
+        v.releases[0]
+            .tracks
+            .iter()
+            .map(|t| t.track_guid.as_str())
+            .collect::<Vec<_>>(),
+        vec!["private:one", "private:new", "downloaded"]
+    );
+    assert!(v.single_tracks.is_empty());
+    assert_eq!(v.private_feeds.len(), 1);
+    library_outcomes(&mut model, &outcome, &v);
+}
+fn library_outcomes(model: &mut LibraryModel, outcome: &PrivateFeedOutcome, v: &LibraryView) {
+    assert!(
+        model
+            .update(LibraryEvent::ApplyPrivateFeed {
+                feed_guid: "private:r".into(),
+                outcome: outcome.clone(),
+                downloaded_track_keys: vec![],
+                track_ids: vec![]
+            })
+            .is_empty()
+    );
+    assert_eq!(&model.view(), v);
+    let mut skipped = outcome.clone();
+    skipped.skipped = true;
+    skipped.source.etag = Some("ignored".into());
+    assert!(
+        model
+            .update(LibraryEvent::ApplyPrivateFeed {
+                feed_guid: "private:r".into(),
+                outcome: skipped,
+                downloaded_track_keys: vec![],
+                track_ids: vec![]
+            })
+            .is_empty()
+    );
+    let mut failed = outcome.clone();
+    failed.feed = None;
+    failed.error = Some(PrivateFeedFetchError::Network);
+    failed.source.last_result = Some(PrivateFeedFetchResult::Failed);
+    assert_eq!(
+        model
+            .update(LibraryEvent::ApplyPrivateFeed {
+                feed_guid: "private:r".into(),
+                outcome: failed,
+                downloaded_track_keys: vec![],
+                track_ids: vec![]
+            })
+            .len(),
+        1
+    );
+    assert_eq!(
+        model.view().private_feeds[0].source.last_result,
+        Some(PrivateFeedFetchResult::Failed)
+    );
+    assert_eq!(
+        model.view().releases[0]
+            .tracks
+            .iter()
+            .map(|t| &t.track_guid)
+            .collect::<Vec<_>>(),
+        v.releases[0]
+            .tracks
+            .iter()
+            .map(|t| &t.track_guid)
+            .collect::<Vec<_>>()
+    );
+
+    assert!(
+        model
+            .update(LibraryEvent::ApplyPrivateFeed {
+                feed_guid: "missing".into(),
+                outcome: outcome.clone(),
+                downloaded_track_keys: vec![],
+                track_ids: vec![]
+            })
+            .is_empty()
+    );
+}
+
+fn value_rows() {
+    let contents = LibraryContents::read(Some(&fixture("iphone-library-private.json")));
+    let release = contents.releases[0].clone();
+    let mut track = contents.all_tracks()[0].clone();
+    let release=serde_json::from_value::<LibraryRelease>(json!({"feedGuid":release.feed_guid,"title":release.title,"artist":release.artist,"typeWord":release.type_word,"source":release.source,"medium":release.medium,"tracks":[]})).unwrap();
+    assert_eq!(private_release_row(&release).second_line, "Show");
+    assert_eq!(private_track_row(&track).second_line, "Example show");
+    let play = private_value_play(&track, "play").unwrap();
+    assert_eq!(play.destinations.len(), 1);
+    assert_eq!(play.feed_guid, "");
+    assert_eq!(play.item_guid, "example-item");
+    let payload = private_value_payload(&track, "play").unwrap();
+    assert_eq!(payload.feed_guid, None);
+    assert_eq!(payload.item_guid, Some("example-item".into()));
+    track.value_blocks = Some(json!([{"valueType":"other","recipients":[]}]));
+    assert!(private_value_payload(&track, "play").is_none());
+    track.source = None;
+    assert!(private_value_play(&track, "play").is_none());
+    assert!(!private_track_row(&track).is_private);
+}

@@ -128,7 +128,7 @@ func expectedView(_ step: Object) -> Object {
             "sort": step["sort"] ?? "relevance"]
 }
 
-precondition(CommandLine.arguments.count == 14, "Give the thirteen API case files.")
+precondition(CommandLine.arguments.count == 16, "Give the fifteen API case files.")
 var differences: [String] = []
 let data = try Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1]))
 let file = try JSONSerialization.jsonObject(with: data) as! Object
@@ -320,6 +320,8 @@ func namesView(_ view: ArtistNamesView) -> Object {
 }
 for path in CommandLine.arguments.dropFirst(2).dropLast() {
     if path.contains("feed-page") { try runLibraryTracks(URL(fileURLWithPath: path).deletingLastPathComponent().appendingPathComponent("library-track-cases.json").path) }
+    if path.contains("playlists-cases") { try runPlaylists028(path); continue }
+    if path.contains("private-feed-cases") { try runPrivate028(path); continue }
     if path.contains("station-cases") { try runStationCases(path); continue }
     if path.contains("pill-cases") { try runPillCases(path); continue }
     if path.contains("letter-rail") { try runRailCases(path); continue }
@@ -888,3 +890,153 @@ func runStationCases(_ path: String) throws {
     }
     print("Swift binding: \(cases.count) station cases pass.")
 }
+
+// Shared playlist and private feed cases (api task 028).
+func fixture028(_ name: String) throws -> Data { try Data(contentsOf: URL(fileURLWithPath: "api/cases/library/" + name)) }
+func library028(_ name: String = "iphone-library-current.json") throws -> LibraryModel {
+    let model = LibraryModel()
+    _ = try model.update(event: .load(library: fixture028(name), follows: nil))
+    return model
+}
+func runPlaylists028(_ path: String) throws {
+    let file = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: path))) as! Object
+    let track = try library028().view().allTracks[0]
+    for c in file["cases"] as! [Object] {
+        let model = PlaylistsModel()
+        switch text(c,"kind") {
+        case "events":
+            var snapshot = model.snapshot()
+            for step in c["steps"] as! [Object] {
+                let e = step["event"] as! Object, expected = step["expect"] as! Object
+                func entries() -> [PersonalPlaylistEntry] { (e["entries"] as! [String]).map { PersonalPlaylistEntry(id:$0,track:track) } }
+                let effects: [PlaylistsEffect]
+                switch text(e,"type") {
+                case "snapshot": snapshot = model.snapshot(); effects = []
+                case "restore": effects = model.restore(snapshot:snapshot)
+                case "create": effects = try model.update(event:.create(id:text(e,"id"),name:text(e,"name"),entries:entries(),nowMs:number(e,"now_ms")))
+                case "add": effects = try model.update(event:.add(playlistId:text(e,"playlist_id"),entries:entries()))
+                case "move": effects = try model.update(event:.move(playlistId:text(e,"playlist_id"),from:(e["from"] as! [NSNumber]).map(\.uint32Value),to:UInt32(number(e,"to"))))
+                case "remove": effects = try model.update(event:.remove(playlistId:text(e,"playlist_id"),entryIds:e["entry_ids"] as! [String]))
+                default: effects = try model.update(event:.delete(playlistId:text(e,"playlist_id")))
+                }
+                let view = model.view()
+                try check028(effects.count == Int(number(expected,"saves")),text(c,"name"))
+                try check028(view.playlists.map(\.id) == expected["ids"] as! [String])
+                if let ids = expected["entries"] as? [[String]] { try check028(view.playlists.map { $0.entries.map(\.id) } == ids) }
+                if e["id"] as? String == "p" { try check028(view.playlists[0].name == "Example" && view.playlists[0].created == 1800000000) }
+            }
+        case "load":
+            for data: Data? in [nil,Data("{".utf8),Data("null".utf8)] { try check028(try model.update(event:.load(json:data)).isEmpty);try check028(model.view().playlists.isEmpty) }
+        case "fixture":
+            let data = try fixture028(text(c,"fixture"))
+            _ = try model.update(event:.load(json:data))
+            _ = try model.update(event:.create(id:"temporary",name:"Temporary",entries:[],nowMs:0))
+            let effects = try model.update(event:.delete(playlistId:"temporary"))
+            guard case .savePlaylists(let written) = effects.first else { fatalError("missing save") }
+            try check028((try JSONSerialization.jsonObject(with:data) as! NSDictionary).isEqual(try JSONSerialization.jsonObject(with:written)))
+        case "sections":
+            var view = LibraryModel().view()
+            let state: FilterState
+            switch text(c,"state") { case "off": state = .off; case "full": state = .full; case "partial": state = .partial(missing:[],note:"note"); case "no_row": state = .noRow; default: state = .tooManyExclusions(note:"note") }
+            view.curatorFilter = state;view.publicFilter = state
+            let sections = playlistsSections(playlists:model.snapshot(),library:view,sort:.newest).sections.map { s in switch s { case .yours: "Yours"; case .curators: "Curators"; case .publicList: "PublicList" } }
+            try check028(sections == c["expect"] as! [String])
+            try check028(playlistsSectionTitle(section:.yours) == "Your playlists")
+        case "sort":
+            for (id,name,ms): (String,String,UInt64) in [("a","Song 10",2000),("b","Song 2",1000),("c","Z",3000)] { _ = try model.update(event:.create(id:id,name:name,entries:[],nowMs:ms)) }
+            let sort: ListSort = switch text(c,"sort") { case "AToZ": .aToZ;case "ZToA": .zToA;case "Newest": .newest;default: .oldest }
+            try check028(playlistsSections(playlists:model.snapshot(),library:LibraryModel().view(),sort:sort).personal.map(\.id) == c["expect"] as! [String])
+        default: fatalError("unknown playlist case")
+        }
+    }
+    print("Swift binding: playlist cases pass.")
+}
+func source028(_ c: Object) -> PrivateFeedSource {
+    let s = c["feed_source"] as! Object
+    return PrivateFeedSource(url:text(s,"url"),etag:s["etag"] as? String,lastModified:s["lastModified"] as? String,lastFetch:(s["lastFetch"] as? NSNumber)?.doubleValue,lastResult:.added)
+}
+func runPrivate028(_ path: String) throws {
+    let file = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath:path))) as! Object
+    for c in file["cases"] as! [Object] {
+        switch text(c,"kind") {
+        case "fetch":
+            let step = flag(c,"adding") ? privateFeedAdd(url:text(c,"url"),nowMs:number(c,"now_ms")) : privateFeedRefresh(source:source028(c),nowMs:number(c,"now_ms"))
+            let expected = c["expect"] as! Object
+            let outcome: PrivateFeedOutcome
+            switch step {
+            case .done(let o): outcome = o
+            case .request(let r):
+                if text(expected,"step") == "request" { try check028(r.headers.map { [$0.name,$0.value] } == expected["headers"] as! [[String]]);continue }
+                let response = c["response"] as! Object
+                let value: PrivateFeedResponse = flag(response,"network") ? .networkFailed : .http(status:UInt16(number(response,"status")),etag:response["etag"] as? String,lastModified:response["last_modified"] as? String,body:(response["bytes"] as? [NSNumber]).map { Data($0.map(\.uint8Value)) } ?? Data(text(response,"body").utf8))
+                outcome = privateFeedFinish(request:r,response:value)
+            }
+            let error: String? = outcome.error.map { switch $0 { case .unreadable: "Unreadable";case .noMedium: "NoMedium";case .noAudioEnclosure: "NoAudioEnclosure";case .network: "Network" } }
+            try check028(equal(nullable(error),expected["error"]!),text(c,"name"))
+            try check028(outcome.skipped == flag(expected,"skipped"))
+            let result = outcome.source.lastResult.map { switch $0 { case .added: "added";case .changed: "changed";case .notModified: "notModified";case .failed: "failed" } }
+            try check028(result == expected["result"] as? String)
+            if let has = expected["has_feed"] as? Bool { try check028((outcome.feed != nil) == has) }
+            if let etag = expected["etag"] as? String { try check028(outcome.source.etag == etag) }
+        case "fixture":
+            let data = try fixture028(text(c,"fixture")), model = try library028(text(c,"fixture"))
+            var dummy = try library028().view().allTracks[0];dummy.trackGuid = "temporary"
+            _ = try model.update(event:.addTrack(track:dummy))
+            let effects = try model.update(event:.removeTrack(trackGuid:"temporary"))
+            guard case .saveLibrary(let written) = effects.first else { fatalError("missing save") }
+            try check028((try JSONSerialization.jsonObject(with:data) as! NSDictionary).isEqual(try JSONSerialization.jsonObject(with:written)))
+        case "library": try libraryCase028(c)
+        case "value_rows":
+            let view = try library028("iphone-library-private.json").view()
+            var track = view.allTracks[0]
+            try check028(try privateReleaseRow(release:view.releases[0]).secondLine == "Show")
+            try check028(try privateTrackRow(track:track).secondLine == "Example show")
+            let play = try privateValuePlay(track:track,playId:"play")!
+            try check028(play.destinations.count == 1 && play.feedGuid == "" && play.itemGuid == "example-item")
+            let payload = try privateValuePayload(track:track,playId:"play")!
+            try check028(payload.feedGuid == nil && payload.itemGuid == "example-item")
+            track.valueBlocks = #"[{"valueType":"other","recipients":[]}]"#
+            try check028(try privateValuePayload(track:track,playId:"play") == nil)
+            track.source = nil;try check028(try privateValuePlay(track:track,playId:"play") == nil)
+        default: fatalError("unknown private case")
+        }
+    }
+    try check028(privateFeedRowMark() == "Private" && privateFeedAlertTitle() == "Rainbrook cannot add this feed")
+    print("Swift binding: private feed cases pass.")
+}
+func libraryCase028(_ c: Object) throws {
+    let feed = try parsePrivateFeed(text:text(c,"xml"),url:"https://example.org/private.xml")
+    let source = PrivateFeedSource(url:feed.url,etag:nil,lastModified:nil,lastFetch:800000000,lastResult:.added)
+    let model = LibraryModel()
+    try check028(try model.update(event:.addPrivateFeed(feed:feed,source:source,releaseId:"r",trackIds:[])).isEmpty)
+    try check028(try model.update(event:.addPrivateFeed(feed:feed,source:source,releaseId:"r",trackIds:["one"])).count == 1)
+    var old = model.view().releases[0], removed = old.tracks[0]
+    removed.trackGuid = "removed";removed.match = "removed"
+    var downloaded = removed;downloaded.trackGuid = "downloaded";downloaded.match = "downloaded"
+    old.tracks += [removed,downloaded]
+    _ = try model.update(event:.addRelease(release:old))
+    // Load permits the duplicate single track used by the Swift refresh loop.
+    let effects = try model.update(event:.addTrack(track:try library028().view().allTracks[0]))
+    guard case .saveLibrary(let bytes) = effects.first else { fatalError("missing save") }
+    var stored = try JSONSerialization.jsonObject(with:bytes) as! Object
+    let releases = stored["releases"] as! [Object]
+    stored["singleTracks"] = releases[0]["tracks"]
+    _ = try model.update(event:.load(library:JSONSerialization.data(withJSONObject:stored),follows:nil))
+    let refreshedFeed = try parsePrivateFeed(text:text(c,"refresh_xml"),url:feed.url)
+    let outcome = PrivateFeedOutcome(source:source,feed:refreshedFeed,error:nil,skipped:false)
+    try check028(try model.update(event:.applyPrivateFeed(feedGuid:"private:r",outcome:outcome,downloadedTrackKeys:["downloaded"],trackIds:["unused","new"])).count == 1)
+    let view = model.view()
+    try check028(view.releases[0].tracks.map(\.trackGuid) == ["private:one","private:new","downloaded"] && view.singleTracks.isEmpty && view.privateFeeds.count == 1)
+    try check028(try model.update(event:.applyPrivateFeed(feedGuid:"private:r",outcome:outcome,downloadedTrackKeys:[],trackIds:[])).isEmpty)
+    try check028(model.view() == view)
+    var skipped = outcome;skipped.skipped = true;skipped.source.etag = "ignored"
+    try check028(try model.update(event:.applyPrivateFeed(feedGuid:"private:r",outcome:skipped,downloadedTrackKeys:[],trackIds:[])).isEmpty)
+    var failed = outcome;failed.feed = nil;failed.error = .network;failed.source.lastResult = .failed
+    try check028(try model.update(event:.applyPrivateFeed(feedGuid:"private:r",outcome:failed,downloadedTrackKeys:[],trackIds:[])).count == 1)
+    try check028(model.view().privateFeeds[0].source.lastResult == .failed)
+    try check028(model.view().releases[0].tracks.map(\.trackGuid) == view.releases[0].tracks.map(\.trackGuid))
+
+    try check028(try model.update(event:.applyPrivateFeed(feedGuid:"missing",outcome:outcome,downloadedTrackKeys:[],trackIds:[])).isEmpty)
+}
+
+func check028(_ condition: @autoclosure () throws -> Bool, _ message: String = "") throws { let result = try condition(); precondition(result,message) }

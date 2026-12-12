@@ -8,6 +8,7 @@ publish = false
 description = "The musicindex API client in the view model form: the routes, the generated types, the paging, the 429 pause and the list state, with no network call (musicindex ADR 0125 R-API-1)."
 
 [dependencies]
+musicindex-feed = { path = "../feed" }
 musicindex-stream = { path = "../stream" }
 musicindex-relay-client = { path = "../relay-client" }
 musicindex-publisher = { path = "../publisher" }

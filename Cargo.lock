@@ -1723,6 +1723,7 @@ dependencies = [
 name = "musicindex-api"
 version = "0.1.0"
 dependencies = [
+ "musicindex-feed",
  "musicindex-publisher",
  "musicindex-relay-client",
  "musicindex-search",

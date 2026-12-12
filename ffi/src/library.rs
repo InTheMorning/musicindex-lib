@@ -380,6 +380,18 @@ impl From<Follow> for core::Follow {
 /// An input to the Library model
 #[derive(Clone, Debug, uniffi::Enum)]
 pub enum LibraryEvent {
+    AddPrivateFeed {
+        feed: crate::feed::PrivateFeed,
+        source: PrivateFeedSource,
+        release_id: String,
+        track_ids: Vec<String>,
+    },
+    ApplyPrivateFeed {
+        feed_guid: String,
+        outcome: PrivateFeedOutcome,
+        downloaded_track_keys: Vec<String>,
+        track_ids: Vec<String>,
+    },
     /// Sets the node capabilities.
     NodeOptions { options: crate::api::NodeOptions },
     /// Reads the publisher facts with a one-hour cache.
@@ -455,6 +467,28 @@ impl TryFrom<LibraryEvent> for core::LibraryEvent {
     type Error = LibraryBindingError;
     fn try_from(event: LibraryEvent) -> Result<Self, Self::Error> {
         Ok(match event {
+            LibraryEvent::AddPrivateFeed {
+                feed,
+                source,
+                release_id,
+                track_ids,
+            } => Self::AddPrivateFeed {
+                feed: feed.into(),
+                source: source.into(),
+                release_id,
+                track_ids,
+            },
+            LibraryEvent::ApplyPrivateFeed {
+                feed_guid,
+                outcome,
+                downloaded_track_keys,
+                track_ids,
+            } => Self::ApplyPrivateFeed {
+                feed_guid,
+                outcome: outcome.into(),
+                downloaded_track_keys,
+                track_ids,
+            },
             LibraryEvent::NodeOptions { options } => Self::NodeOptions {
                 options: options.into(),
             },
@@ -558,8 +592,9 @@ impl From<core::LibraryEffect> for LibraryEffect {
 }
 
 /// The Library rows in stored sequence, with Unix dates
-#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct LibraryView {
+    pub private_feeds: Vec<LibraryPrivateFeed>,
     /// The publisher facts are available.
     pub has_artist_facts: bool,
     /// The start of the last facts read, in Unix seconds.
@@ -597,6 +632,7 @@ pub struct LibraryView {
 impl From<core::LibraryView> for LibraryView {
     fn from(view: core::LibraryView) -> Self {
         Self {
+            private_feeds: view.private_feeds.into_iter().map(Into::into).collect(),
             has_artist_facts: view.has_artist_facts,
             artist_facts_read_at: view.artist_facts_read_at,
             artist_facts_state: view.artist_facts_state.into(),
@@ -1251,6 +1287,379 @@ pub struct LibraryFollowRow {
 }
 impl From<core::LibraryFollowRow> for LibraryFollowRow {
     fn from(value: core::LibraryFollowRow) -> Self {
+        Self {
+            id: value.id,
+            follow: value.follow.into(),
+            title: value.title,
+            sort_name: value.sort_name,
+            sort_date: value.sort_date,
+            curator: value.curator.map(Into::into),
+            note: value.note,
+            artwork_url: value.artwork_url,
+            is_followed: value.is_followed,
+            route: value.route.into(),
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum PrivateFeedFetchResult {
+    Added,
+    Changed,
+    NotModified,
+    Failed,
+}
+impl From<PrivateFeedFetchResult> for core::PrivateFeedFetchResult {
+    fn from(v: PrivateFeedFetchResult) -> Self {
+        match v {
+            PrivateFeedFetchResult::Added => Self::Added,
+            PrivateFeedFetchResult::Changed => Self::Changed,
+            PrivateFeedFetchResult::NotModified => Self::NotModified,
+            PrivateFeedFetchResult::Failed => Self::Failed,
+        }
+    }
+}
+impl From<core::PrivateFeedFetchResult> for PrivateFeedFetchResult {
+    fn from(v: core::PrivateFeedFetchResult) -> Self {
+        match v {
+            core::PrivateFeedFetchResult::Added => Self::Added,
+            core::PrivateFeedFetchResult::Changed => Self::Changed,
+            core::PrivateFeedFetchResult::NotModified => Self::NotModified,
+            core::PrivateFeedFetchResult::Failed => Self::Failed,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum PrivateFeedFetchError {
+    Unreadable,
+    NoMedium,
+    NoAudioEnclosure,
+    Network,
+}
+impl From<PrivateFeedFetchError> for core::PrivateFeedFetchError {
+    fn from(v: PrivateFeedFetchError) -> Self {
+        match v {
+            PrivateFeedFetchError::Unreadable => Self::Unreadable,
+            PrivateFeedFetchError::NoMedium => Self::NoMedium,
+            PrivateFeedFetchError::NoAudioEnclosure => Self::NoAudioEnclosure,
+            PrivateFeedFetchError::Network => Self::Network,
+        }
+    }
+}
+impl From<core::PrivateFeedFetchError> for PrivateFeedFetchError {
+    fn from(v: core::PrivateFeedFetchError) -> Self {
+        match v {
+            core::PrivateFeedFetchError::Unreadable => Self::Unreadable,
+            core::PrivateFeedFetchError::NoMedium => Self::NoMedium,
+            core::PrivateFeedFetchError::NoAudioEnclosure => Self::NoAudioEnclosure,
+            core::PrivateFeedFetchError::Network => Self::Network,
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct PrivateFeedHeader {
+    pub name: String,
+    pub value: String,
+}
+
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct PrivateFeedSource {
+    pub url: String,
+    pub etag: Option<String>,
+    pub last_modified: Option<String>,
+    pub last_fetch: Option<f64>,
+    pub last_result: Option<PrivateFeedFetchResult>,
+}
+impl From<core::PrivateFeedSource> for PrivateFeedSource {
+    fn from(v: core::PrivateFeedSource) -> Self {
+        Self {
+            url: v.url,
+            etag: v.etag,
+            last_modified: v.last_modified,
+            last_fetch: v.last_fetch,
+            last_result: v.last_result.map(Into::into),
+        }
+    }
+}
+impl From<PrivateFeedSource> for core::PrivateFeedSource {
+    fn from(v: PrivateFeedSource) -> Self {
+        Self {
+            url: v.url,
+            etag: v.etag,
+            last_modified: v.last_modified,
+            last_fetch: v.last_fetch,
+            last_result: v.last_result.map(Into::into),
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct PrivateFeedOutcome {
+    pub source: PrivateFeedSource,
+    pub feed: Option<crate::feed::PrivateFeed>,
+    pub error: Option<PrivateFeedFetchError>,
+    pub skipped: bool,
+}
+impl From<core::PrivateFeedOutcome> for PrivateFeedOutcome {
+    fn from(v: core::PrivateFeedOutcome) -> Self {
+        Self {
+            source: v.source.into(),
+            feed: v.feed.map(Into::into),
+            error: v.error.map(Into::into),
+            skipped: v.skipped,
+        }
+    }
+}
+impl From<PrivateFeedOutcome> for core::PrivateFeedOutcome {
+    fn from(v: PrivateFeedOutcome) -> Self {
+        Self {
+            source: v.source.into(),
+            feed: v.feed.map(Into::into),
+            error: v.error.map(Into::into),
+            skipped: v.skipped,
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct PrivateFeedRequest {
+    pub url: String,
+    pub headers: Vec<PrivateFeedHeader>,
+    pub adding: bool,
+    pub source: PrivateFeedSource,
+}
+impl From<core::PrivateFeedRequest> for PrivateFeedRequest {
+    fn from(v: core::PrivateFeedRequest) -> Self {
+        Self {
+            url: v.url,
+            headers: v
+                .headers
+                .into_iter()
+                .map(|(name, value)| PrivateFeedHeader { name, value })
+                .collect(),
+            adding: v.adding,
+            source: v.source.into(),
+        }
+    }
+}
+impl From<PrivateFeedRequest> for core::PrivateFeedRequest {
+    fn from(v: PrivateFeedRequest) -> Self {
+        Self {
+            url: v.url,
+            headers: v.headers.into_iter().map(|h| (h.name, h.value)).collect(),
+            adding: v.adding,
+            source: v.source.into(),
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct LibraryPrivateFeed {
+    pub feed_guid: String,
+    pub source: PrivateFeedSource,
+}
+impl From<core::LibraryPrivateFeed> for LibraryPrivateFeed {
+    fn from(v: core::LibraryPrivateFeed) -> Self {
+        Self {
+            feed_guid: v.feed_guid,
+            source: v.source.into(),
+        }
+    }
+}
+impl From<LibraryPrivateFeed> for core::LibraryPrivateFeed {
+    fn from(v: LibraryPrivateFeed) -> Self {
+        Self {
+            feed_guid: v.feed_guid,
+            source: v.source.into(),
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct PrivateFeedRow {
+    pub title: String,
+    pub second_line: String,
+    pub is_private: bool,
+    pub mark: Option<String>,
+}
+impl From<core::PrivateFeedRow> for PrivateFeedRow {
+    fn from(v: core::PrivateFeedRow) -> Self {
+        Self {
+            title: v.title,
+            second_line: v.second_line,
+            is_private: v.is_private,
+            mark: v.mark,
+        }
+    }
+}
+impl From<PrivateFeedRow> for core::PrivateFeedRow {
+    fn from(v: PrivateFeedRow) -> Self {
+        Self {
+            title: v.title,
+            second_line: v.second_line,
+            is_private: v.is_private,
+            mark: v.mark,
+        }
+    }
+}
+
+#[derive(Clone, Debug, uniffi::Enum)]
+pub enum PrivateFeedStep {
+    Done { outcome: PrivateFeedOutcome },
+    Request { request: PrivateFeedRequest },
+}
+impl From<core::PrivateFeedStep> for PrivateFeedStep {
+    fn from(v: core::PrivateFeedStep) -> Self {
+        match v {
+            core::PrivateFeedStep::Done(outcome) => Self::Done {
+                outcome: outcome.into(),
+            },
+            core::PrivateFeedStep::Request(request) => Self::Request {
+                request: request.into(),
+            },
+        }
+    }
+}
+#[derive(Clone, Debug, uniffi::Enum)]
+pub enum PrivateFeedResponse {
+    Http {
+        status: u16,
+        etag: Option<String>,
+        last_modified: Option<String>,
+        body: Vec<u8>,
+    },
+    NetworkFailed,
+}
+impl From<PrivateFeedResponse> for core::PrivateFeedResponse {
+    fn from(v: PrivateFeedResponse) -> Self {
+        match v {
+            PrivateFeedResponse::Http {
+                status,
+                etag,
+                last_modified,
+                body,
+            } => Self::Http {
+                status,
+                etag,
+                last_modified,
+                body,
+            },
+            PrivateFeedResponse::NetworkFailed => Self::NetworkFailed,
+        }
+    }
+}
+#[uniffi::export]
+#[must_use]
+pub fn private_feed_add(url: String, now_ms: u64) -> PrivateFeedStep {
+    core::PrivateFeedFetch::add(url, now_ms).into()
+}
+#[uniffi::export]
+#[must_use]
+pub fn private_feed_refresh(source: PrivateFeedSource, now_ms: u64) -> PrivateFeedStep {
+    core::PrivateFeedFetch::refresh(source.into(), now_ms).into()
+}
+#[uniffi::export]
+#[must_use]
+pub fn private_feed_finish(
+    request: PrivateFeedRequest,
+    response: PrivateFeedResponse,
+) -> PrivateFeedOutcome {
+    core::PrivateFeedFetch::finish(request.into(), response.into()).into()
+}
+#[uniffi::export]
+#[must_use]
+pub fn private_feed_error_text(error: PrivateFeedFetchError) -> String {
+    core::PrivateFeedFetchError::from(error).text().into()
+}
+#[uniffi::export]
+#[must_use]
+pub fn private_feed_alert_title() -> String {
+    core::ALERT_TITLE.into()
+}
+#[uniffi::export]
+#[must_use]
+pub fn private_feed_row_mark() -> String {
+    core::ROW_MARK.into()
+}
+/// Gives the crate result with binding types.
+///
+/// # Errors
+/// Returns an error when an opaque JSON field cannot be read.
+#[uniffi::export]
+pub fn private_release_row(release: LibraryRelease) -> Result<PrivateFeedRow, LibraryBindingError> {
+    Ok(core::private_release_row(&release.try_into()?).into())
+}
+/// Gives the crate result with binding types.
+///
+/// # Errors
+/// Returns an error when an opaque JSON field cannot be read.
+#[uniffi::export]
+pub fn private_track_row(track: LibraryTrack) -> Result<PrivateFeedRow, LibraryBindingError> {
+    Ok(core::private_track_row(&track.try_into()?).into())
+}
+/// Gives the crate result with binding types.
+///
+/// # Errors
+/// Returns an error when an opaque JSON field cannot be read.
+#[uniffi::export]
+pub fn private_value_payload(
+    track: LibraryTrack,
+    play_id: &str,
+) -> Result<Option<crate::relay::RelayValuePayload>, LibraryBindingError> {
+    Ok(core::private_value_payload(&track.try_into()?, play_id).map(Into::into))
+}
+/// Gives the crate result with binding types.
+///
+/// # Errors
+/// Returns an error when an opaque JSON field cannot be read.
+#[uniffi::export]
+pub fn private_value_play(
+    track: LibraryTrack,
+    play_id: &str,
+) -> Result<Option<crate::relay::RelayTrackPlay>, LibraryBindingError> {
+    Ok(
+        core::private_value_play(&track.try_into()?, play_id).map(|p| {
+            crate::relay::RelayTrackPlay {
+                title: p.title,
+                feed_guid: p.feed_guid,
+                item_guid: p.item_guid,
+                feed_title: Some(p.feed_title),
+                play_id: p.play_id,
+                destinations: p.destinations.into_iter().map(Into::into).collect(),
+            }
+        }),
+    )
+}
+
+impl From<LibraryFollowRoute> for core::LibraryFollowRoute {
+    fn from(value: LibraryFollowRoute) -> Self {
+        Self {
+            kind: value.kind.into(),
+            key: value.key,
+            name: value.name,
+        }
+    }
+}
+
+impl From<LibraryCuratorData> for core::LibraryCuratorData {
+    fn from(value: LibraryCuratorData) -> Self {
+        Self {
+            roles: value.roles,
+            feed_guid: value.feed_guid,
+            title: value.title,
+            label: value.label,
+            role: value.role,
+            count: value.count,
+            count_text: value.count_text,
+            newest_playlist_at: value.newest_playlist_at,
+        }
+    }
+}
+
+impl From<LibraryFollowRow> for core::LibraryFollowRow {
+    fn from(value: LibraryFollowRow) -> Self {
         Self {
             id: value.id,
             follow: value.follow.into(),

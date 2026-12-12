@@ -63,7 +63,10 @@ pub use feed_page::{
 };
 
 pub mod library;
-pub use library::{LibraryEffect, LibraryEvent, LibraryModel, LibraryView};
+pub use library::{
+    LibraryEffect, LibraryEvent, LibraryModel, LibraryView, PlaylistsEffect, PlaylistsEvent,
+    PlaylistsModel, PlaylistsView,
+};
 
 pub mod pill;
 pub use pill::{

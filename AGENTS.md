@@ -500,6 +500,17 @@ public reads have one 429 pause, as the one Swift client has. The one-hour inter
 The case file is `api/cases/library-public-cases.json` ([api task 013](docs/tasks/api-task-013.md)).
 Rainbrook and Rainbrook for Android use the model.
 
+`PlaylistsModel` in `api/src/library/playlists.rs` holds the personal playlists (Rainbrook ADR 0044 items 38 to 43).
+It reads and writes the iPhone file `playlists.json` as bytes, with the Swift keys. The app gives each identifier and
+the time, and it keeps the state before a removal for **Undo**. `playlists_sections` gives the sections of the
+Playlists list (Rainbrook ADR 0046 items 17 to 19). The module `private_feed` holds the private feed rules of Rainbrook
+ADR 0045. `PrivateFeedFetch` is the fetch decision as a step function with no state: it gives a request with the
+validator headers, or an outcome with no request. The app does the HTTP call and gives the response. The Library events
+`AddPrivateFeed` and `ApplyPrivateFeed` add and refresh a private release. The module also gives the private row text,
+the error text and the value play of a private track. The case files are `api/cases/playlists-cases.json` and
+`api/cases/private-feed-cases.json`, and `ffi/src/playlists.rs` and `ffi/src/library.rs` export the subject
+([api task 028](docs/tasks/api-task-028.md)). No app uses this code at this time.
+
 The response types in `api/src/generated.rs` come from the stophammer OpenAPI document. The copy
 of the document is `api/openapi/openapi.json`, and the first line of `generated.rs` names its
 revision. `api-codegen/` holds the tool crate `musicindex-api-codegen`, which writes the file with

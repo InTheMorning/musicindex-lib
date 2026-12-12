@@ -144,18 +144,22 @@ impl From<CrateError> for PrivateFeedError {
 /// parser cannot read.
 #[uniffi::export]
 pub fn parse_private_feed(text: &str, url: &str) -> Result<PrivateFeed, PrivateFeedError> {
-    let found = feed::parse_private_feed(text, url)?;
-    Ok(PrivateFeed {
-        url: found.url,
-        feed_guid: found.feed_guid,
-        title: found.title,
-        medium: found.medium,
-        author: found.author,
-        description: found.description,
-        image_url: found.image_url,
-        value_blocks: blocks(found.value_blocks),
-        items: found.items.into_iter().map(item).collect(),
-    })
+    Ok(feed::parse_private_feed(text, url)?.into())
+}
+impl From<feed::PrivateFeed> for PrivateFeed {
+    fn from(found: feed::PrivateFeed) -> Self {
+        Self {
+            url: found.url,
+            feed_guid: found.feed_guid,
+            title: found.title,
+            medium: found.medium,
+            author: found.author,
+            description: found.description,
+            image_url: found.image_url,
+            value_blocks: blocks(found.value_blocks),
+            items: found.items.into_iter().map(item).collect(),
+        }
+    }
 }
 
 fn item(item: PrivateItem) -> PrivateFeedItem {
@@ -203,5 +207,73 @@ fn recipient(recipient: Recipient) -> PrivateFeedRecipient {
         custom_value: recipient.custom_value,
         split: recipient.split,
         fee: recipient.fee,
+    }
+}
+
+impl From<PrivateFeed> for feed::PrivateFeed {
+    fn from(v: PrivateFeed) -> Self {
+        Self {
+            url: v.url,
+            feed_guid: v.feed_guid,
+            title: v.title,
+            medium: v.medium,
+            author: v.author,
+            description: v.description,
+            image_url: v.image_url,
+            value_blocks: v.value_blocks.into_iter().map(Into::into).collect(),
+            items: v.items.into_iter().map(Into::into).collect(),
+        }
+    }
+}
+
+impl From<PrivateFeedItem> for PrivateItem {
+    fn from(v: PrivateFeedItem) -> Self {
+        Self {
+            guid: v.guid,
+            title: v.title,
+            author: v.author,
+            description: v.description,
+            pub_date: v.pub_date,
+            duration_secs: v.duration_secs,
+            track_number: v.track_number,
+            season: v.season,
+            enclosure: v.enclosure.into(),
+            image_url: v.image_url,
+            value_blocks: v.value_blocks.into_iter().map(Into::into).collect(),
+        }
+    }
+}
+
+impl From<PrivateFeedEnclosure> for AudioEnclosure {
+    fn from(v: PrivateFeedEnclosure) -> Self {
+        Self {
+            url: v.url,
+            mime_type: v.mime_type,
+            bytes: v.bytes,
+        }
+    }
+}
+
+impl From<PrivateFeedValueBlock> for ValueBlock {
+    fn from(v: PrivateFeedValueBlock) -> Self {
+        Self {
+            value_type: v.value_type,
+            method: v.method,
+            recipients: v.recipients.into_iter().map(Into::into).collect(),
+        }
+    }
+}
+
+impl From<PrivateFeedRecipient> for Recipient {
+    fn from(v: PrivateFeedRecipient) -> Self {
+        Self {
+            name: v.name,
+            route_type: v.route_type,
+            address: v.address,
+            custom_key: v.custom_key,
+            custom_value: v.custom_value,
+            split: v.split,
+            fee: v.fee,
+        }
     }
 }

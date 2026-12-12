@@ -126,7 +126,7 @@ private fun expectedView(step: JSONObject): JSONObject {
 }
 
 fun main(args: Array<String>) {
-    check(args.size == 13) { "Give the thirteen API case files." }
+    check(args.size == 15) { "Give the fifteen API case files." }
     val file = JSONObject(File(args[0]).readText())
     val baseUrl = file.text("base_url")
     val cases = file.getJSONArray("cases").objects()
@@ -312,6 +312,8 @@ private fun namesView(view: ArtistNamesView) = obj(
 )
 private fun runListCases(path: String) {
     if (path.contains("feed-page")) runLibraryTracks(File(File(path).parentFile, "library-track-cases.json").path)
+    if (path.contains("playlists-cases")) { runPlaylists028(path); return }
+    if (path.contains("private-feed-cases")) { runPrivate028(path); return }
     if (path.contains("pill-cases")) { runPillCases(path); return }
     if (path.contains("letter-rail")) { runRailCases(path); return }
     if (path.contains("station-cases")) { runStationCases(path); return }
@@ -820,3 +822,134 @@ private fun runStationCases(path: String) {
     }
     println("Kotlin binding: ${cases.size} station cases pass.")
 }
+
+// Shared playlist and private feed cases (api task 028).
+private fun fixture028(name: String) = File("api/cases/library/$name").readBytes()
+private fun library028(name: String = "iphone-library-current.json") = LibraryModel().also { it.update(LibraryEvent.Load(fixture028(name),null)) }
+private fun runPlaylists028(path: String) {
+    val file=JSONObject(File(path).readText());val track=library028().view().allTracks[0]
+    for(c in file.getJSONArray("cases").objects()) {
+        val model=PlaylistsModel()
+        when(c.getString("kind")) {
+            "events" -> {
+                var snapshot=model.snapshot()
+                for(step in c.getJSONArray("steps").objects()) {
+                    val e=step.getJSONObject("event");val expected=step.getJSONObject("expect")
+                    fun entries()=e.getJSONArray("entries").strings().map { PersonalPlaylistEntry(it,track) }
+                    val effects=when(e.getString("type")) {
+                        "snapshot" -> { snapshot=model.snapshot();emptyList() }
+                        "restore" -> model.restore(snapshot)
+                        "create" -> model.update(PlaylistsEvent.Create(e.getString("id"),e.getString("name"),entries(),e.getLong("now_ms").toULong()))
+                        "add" -> model.update(PlaylistsEvent.Add(e.getString("playlist_id"),entries()))
+                        "move" -> model.update(PlaylistsEvent.Move(e.getString("playlist_id"),(0 until e.getJSONArray("from").length()).map { e.getJSONArray("from").getInt(it).toUInt() },e.getInt("to").toUInt()))
+                        "remove" -> model.update(PlaylistsEvent.Remove(e.getString("playlist_id"),e.getJSONArray("entry_ids").strings()))
+                        else -> model.update(PlaylistsEvent.Delete(e.getString("playlist_id")))
+                    }
+                    val view=model.view()
+                    check(effects.size==expected.getInt("saves")) { c.getString("name") }
+                    check(view.playlists.map { it.id }==expected.getJSONArray("ids").strings())
+                    if(expected.has("entries")) check(view.playlists.map { p->p.entries.map { it.id } }==(0 until expected.getJSONArray("entries").length()).map { expected.getJSONArray("entries").getJSONArray(it).strings() })
+                    if(e.optString("id")=="p") check(view.playlists[0].name=="Example" && view.playlists[0].created==1800000000L)
+                }
+            }
+            "load" -> for(data in listOf(null,"{".toByteArray(),"null".toByteArray())) { check(model.update(PlaylistsEvent.Load(data)).isEmpty());check(model.view().playlists.isEmpty()) }
+            "fixture" -> {
+                val data=fixture028(c.getString("fixture"));model.update(PlaylistsEvent.Load(data))
+                model.update(PlaylistsEvent.Create("temporary","Temporary",emptyList(),0u))
+                val saved=model.update(PlaylistsEvent.Delete("temporary")).single() as PlaylistsEffect.SavePlaylists
+                check(json(JSONObject(String(data)))==json(JSONObject(String(saved.json))))
+            }
+            "sections" -> {
+                val state=when(c.getString("state")) { "off"->FilterState.Off;"full"->FilterState.Full;"partial"->FilterState.Partial(emptyList(),"note");"no_row"->FilterState.NoRow;else->FilterState.TooManyExclusions("note") }
+                val view=LibraryModel().view().copy(curatorFilter=state,publicFilter=state)
+                val sections=playlistsSections(model.snapshot(),view,ListSort.NEWEST).sections.map { when(it) { PlaylistsSection.YOURS->"Yours";PlaylistsSection.CURATORS->"Curators";PlaylistsSection.PUBLIC_LIST->"PublicList" } }
+                check(sections==c.getJSONArray("expect").strings());check(playlistsSectionTitle(PlaylistsSection.YOURS)=="Your playlists")
+            }
+            "sort" -> {
+                for((id,name,ms) in listOf(Triple("a","Song 10",2000uL),Triple("b","Song 2",1000uL),Triple("c","Z",3000uL))) model.update(PlaylistsEvent.Create(id,name,emptyList(),ms))
+                val sort=when(c.getString("sort")) { "AToZ"->ListSort.A_TO_Z;"ZToA"->ListSort.Z_TO_A;"Newest"->ListSort.NEWEST;else->ListSort.OLDEST }
+                check(playlistsSections(model.snapshot(),LibraryModel().view(),sort).personal.map { it.id }==c.getJSONArray("expect").strings())
+            }
+            else -> error("unknown playlist case")
+        }
+    }
+    println("Kotlin binding: playlist cases pass.")
+}
+private fun source028(c: JSONObject): PrivateFeedSource {
+    val s=c.getJSONObject("feed_source")
+    return PrivateFeedSource(s.getString("url"),s.optString("etag"),s.optString("lastModified"),s.getDouble("lastFetch"),PrivateFeedFetchResult.ADDED)
+}
+private fun runPrivate028(path: String) {
+    val file=JSONObject(File(path).readText())
+    for(c in file.getJSONArray("cases").objects()) {
+        when(c.getString("kind")) {
+            "fetch" -> {
+                val step=if(c.getBoolean("adding")) privateFeedAdd(c.getString("url"),c.getLong("now_ms").toULong()) else privateFeedRefresh(source028(c),c.getLong("now_ms").toULong())
+                val expected=c.getJSONObject("expect")
+                val outcome=when(step) {
+                    is PrivateFeedStep.Done -> step.outcome
+                    is PrivateFeedStep.Request -> {
+                        if(expected.getString("step")=="request") {
+                            check(step.request.headers.map { listOf(it.name,it.value) }==(0 until expected.getJSONArray("headers").length()).map { expected.getJSONArray("headers").getJSONArray(it).strings() });continue
+                        }
+                        val r=c.getJSONObject("response")
+                        val response=if(r.optBoolean("network")) PrivateFeedResponse.NetworkFailed else PrivateFeedResponse.Http(r.getInt("status").toUShort(),if(r.isNull("etag")) null else r.getString("etag"),if(r.isNull("last_modified")) null else r.getString("last_modified"),if(r.has("bytes")) ByteArray(r.getJSONArray("bytes").length()) { r.getJSONArray("bytes").getInt(it).toByte() } else r.getString("body").toByteArray())
+                        privateFeedFinish(step.request,response)
+                    }
+                }
+                val error=when(outcome.error) { null->null;PrivateFeedFetchError.UNREADABLE->"Unreadable";PrivateFeedFetchError.NO_MEDIUM->"NoMedium";PrivateFeedFetchError.NO_AUDIO_ENCLOSURE->"NoAudioEnclosure";PrivateFeedFetchError.NETWORK->"Network" }
+                check(error==if(expected.isNull("error")) null else expected.getString("error")) { c.getString("name") }
+                check(outcome.skipped==expected.getBoolean("skipped"))
+                val result=when(outcome.source.lastResult) { PrivateFeedFetchResult.ADDED->"added";PrivateFeedFetchResult.CHANGED->"changed";PrivateFeedFetchResult.NOT_MODIFIED->"notModified";PrivateFeedFetchResult.FAILED->"failed";null->null }
+                check(result==expected.getString("result"))
+                if(expected.has("has_feed")) check((outcome.feed!=null)==expected.getBoolean("has_feed"))
+                if(expected.has("etag")) check(outcome.source.etag==expected.getString("etag"))
+            }
+            "fixture" -> {
+                val data=fixture028(c.getString("fixture"));val model=library028(c.getString("fixture"))
+                val dummy=library028().view().allTracks[0].copy(trackGuid="temporary")
+                model.update(LibraryEvent.AddTrack(dummy))
+                val saved=model.update(LibraryEvent.RemoveTrack("temporary")).single() as LibraryEffect.SaveLibrary
+                check(json(JSONObject(String(data)))==json(JSONObject(String(saved.json))))
+            }
+            "library" -> libraryCase028(c)
+            "value_rows" -> {
+                val view=library028("iphone-library-private.json").view();var track=view.allTracks[0]
+                check(privateReleaseRow(view.releases[0]).secondLine=="Show");check(privateTrackRow(track).secondLine=="Example show")
+                val play=privateValuePlay(track,"play")!!
+                check(play.destinations.size==1 && play.feedGuid=="" && play.itemGuid=="example-item")
+                val payload=privateValuePayload(track,"play")!!;check(payload.feedGuid==null && payload.itemGuid=="example-item")
+                track=track.copy(valueBlocks="""[{"valueType":"other","recipients":[]}]""")
+                check(privateValuePayload(track,"play")==null);track=track.copy(source=null);check(privateValuePlay(track,"play")==null)
+            }
+            else -> error("unknown private case")
+        }
+    }
+    check(privateFeedRowMark()=="Private" && privateFeedAlertTitle()=="Rainbrook cannot add this feed")
+    println("Kotlin binding: private feed cases pass.")
+}
+private fun libraryCase028(c: JSONObject) {
+    val feed=parsePrivateFeed(c.getString("xml"),"https://example.org/private.xml")
+    val source=PrivateFeedSource(feed.url,null,null,800000000.0,PrivateFeedFetchResult.ADDED);val model=LibraryModel()
+    check(model.update(LibraryEvent.AddPrivateFeed(feed,source,"r",emptyList())).isEmpty())
+    check(model.update(LibraryEvent.AddPrivateFeed(feed,source,"r",listOf("one"))).size==1)
+    var old=model.view().releases[0];val removed=old.tracks[0].copy(trackGuid="removed",match="removed");val downloaded=removed.copy(trackGuid="downloaded",match="downloaded")
+    old=old.copy(tracks=old.tracks+listOf(removed,downloaded));model.update(LibraryEvent.AddRelease(old))
+    val saved=model.update(LibraryEvent.AddTrack(library028().view().allTracks[0])).single() as LibraryEffect.SaveLibrary
+    val stored=JSONObject(String(saved.json));stored.put("singleTracks",stored.getJSONArray("releases").getJSONObject(0).getJSONArray("tracks"))
+    model.update(LibraryEvent.Load(stored.toString().toByteArray(),null))
+    val outcome=PrivateFeedOutcome(source,parsePrivateFeed(c.getString("refresh_xml"),feed.url),null,false)
+    check(model.update(LibraryEvent.ApplyPrivateFeed("private:r",outcome,listOf("downloaded"),listOf("unused","new"))).size==1)
+    val view=model.view();check(view.releases[0].tracks.map { it.trackGuid }==listOf("private:one","private:new","downloaded") && view.singleTracks.isEmpty() && view.privateFeeds.size==1)
+    check(model.update(LibraryEvent.ApplyPrivateFeed("private:r",outcome,emptyList(),emptyList())).isEmpty());check(model.view()==view)
+    val skipped=outcome.copy(skipped=true,source=source.copy(etag="ignored"))
+    check(model.update(LibraryEvent.ApplyPrivateFeed("private:r",skipped,emptyList(),emptyList())).isEmpty())
+    val failed=outcome.copy(feed=null,error=PrivateFeedFetchError.NETWORK,source=source.copy(lastResult=PrivateFeedFetchResult.FAILED))
+    check(model.update(LibraryEvent.ApplyPrivateFeed("private:r",failed,emptyList(),emptyList())).size==1)
+    check(model.view().privateFeeds[0].source.lastResult==PrivateFeedFetchResult.FAILED)
+    check(model.view().releases[0].tracks.map { it.trackGuid }==view.releases[0].tracks.map { it.trackGuid })
+
+    check(model.update(LibraryEvent.ApplyPrivateFeed("missing",outcome,emptyList(),emptyList())).isEmpty())
+}
+
+private fun JSONArray.strings() = (0 until length()).map { getString(it) }

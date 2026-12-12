@@ -1,0 +1,379 @@
+{
+  "cases": [
+    {
+      "name": "playlist changes and undo",
+      "owner": "Rainbrook ADR 0044 items 38 to 43",
+      "source": "PersonalPlaylists.swift:4-96",
+      "kind": "events",
+      "steps": [
+        {
+          "event": {
+            "type": "create",
+            "id": "p",
+            "name": "  Example  ",
+            "entries": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "now_ms": 1800000000125
+          },
+          "expect": {
+            "ids": [
+              "p"
+            ],
+            "entries": [
+              [
+                "a",
+                "b",
+                "c",
+                "d"
+              ]
+            ],
+            "saves": 1
+          }
+        },
+        {
+          "event": {
+            "type": "snapshot"
+          },
+          "expect": {
+            "ids": [
+              "p"
+            ],
+            "saves": 0
+          }
+        },
+        {
+          "event": {
+            "type": "add",
+            "playlist_id": "p",
+            "entries": [
+              "e"
+            ]
+          },
+          "expect": {
+            "ids": [
+              "p"
+            ],
+            "entries": [
+              [
+                "a",
+                "b",
+                "c",
+                "d",
+                "e"
+              ]
+            ],
+            "saves": 1
+          }
+        },
+        {
+          "event": {
+            "type": "move",
+            "playlist_id": "p",
+            "from": [
+              0,
+              2
+            ],
+            "to": 4
+          },
+          "expect": {
+            "ids": [
+              "p"
+            ],
+            "entries": [
+              [
+                "b",
+                "d",
+                "a",
+                "c",
+                "e"
+              ]
+            ],
+            "saves": 1
+          }
+        },
+        {
+          "event": {
+            "type": "move",
+            "playlist_id": "p",
+            "from": [
+              900
+            ],
+            "to": 0
+          },
+          "expect": {
+            "ids": [
+              "p"
+            ],
+            "saves": 0
+          }
+        },
+        {
+          "event": {
+            "type": "move",
+            "playlist_id": "missing",
+            "from": [
+              0
+            ],
+            "to": 2
+          },
+          "expect": {
+            "ids": [
+              "p"
+            ],
+            "saves": 0
+          }
+        },
+        {
+          "event": {
+            "type": "remove",
+            "playlist_id": "p",
+            "entry_ids": [
+              "d"
+            ]
+          },
+          "expect": {
+            "ids": [
+              "p"
+            ],
+            "entries": [
+              [
+                "b",
+                "a",
+                "c",
+                "e"
+              ]
+            ],
+            "saves": 1
+          }
+        },
+        {
+          "event": {
+            "type": "restore"
+          },
+          "expect": {
+            "ids": [
+              "p"
+            ],
+            "entries": [
+              [
+                "b",
+                "a",
+                "c",
+                "d",
+                "e"
+              ]
+            ],
+            "saves": 1
+          }
+        },
+        {
+          "event": {
+            "type": "delete",
+            "playlist_id": "p"
+          },
+          "expect": {
+            "ids": [],
+            "saves": 1
+          }
+        },
+        {
+          "event": {
+            "type": "restore"
+          },
+          "expect": {
+            "ids": [
+              "p"
+            ],
+            "entries": [
+              [
+                "a",
+                "b",
+                "c",
+                "d"
+              ]
+            ],
+            "saves": 1
+          }
+        },
+        {
+          "event": {
+            "type": "create",
+            "id": "empty",
+            "name": " \n ",
+            "entries": [],
+            "now_ms": 1
+          },
+          "expect": {
+            "ids": [
+              "p"
+            ],
+            "saves": 0
+          }
+        },
+        {
+          "event": {
+            "type": "add",
+            "playlist_id": "missing",
+            "entries": [
+              "z"
+            ]
+          },
+          "expect": {
+            "ids": [
+              "p"
+            ],
+            "saves": 0
+          }
+        },
+        {
+          "event": {
+            "type": "remove",
+            "playlist_id": "missing",
+            "entry_ids": [
+              "a"
+            ]
+          },
+          "expect": {
+            "ids": [
+              "p"
+            ],
+            "saves": 0
+          }
+        },
+        {
+          "event": {
+            "type": "delete",
+            "playlist_id": "missing"
+          },
+          "expect": {
+            "ids": [
+              "p"
+            ],
+            "saves": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "missing and invalid files",
+      "owner": "Rainbrook ADR 0044 items 38 to 43",
+      "source": "PersonalPlaylists.swift:30-34",
+      "kind": "load"
+    },
+    {
+      "name": "iPhone playlist round trip",
+      "owner": "Rainbrook ADR 0044 items 38 to 43",
+      "source": "PersonalPlaylists.swift:4-34",
+      "kind": "fixture",
+      "fixture": "iphone-playlists-current.json"
+    },
+    {
+      "name": "sections off",
+      "owner": "Rainbrook ADR 0044 items 38 to 43",
+      "source": "PlaylistsSections.swift:5-35",
+      "kind": "sections",
+      "state": "off",
+      "expect": [
+        "Yours"
+      ]
+    },
+    {
+      "name": "sections full",
+      "owner": "Rainbrook ADR 0044 items 38 to 43",
+      "source": "PlaylistsSections.swift:5-35",
+      "kind": "sections",
+      "state": "full",
+      "expect": [
+        "Yours"
+      ]
+    },
+    {
+      "name": "sections partial",
+      "owner": "Rainbrook ADR 0044 items 38 to 43",
+      "source": "PlaylistsSections.swift:5-35",
+      "kind": "sections",
+      "state": "partial",
+      "expect": [
+        "Yours",
+        "Curators",
+        "PublicList"
+      ]
+    },
+    {
+      "name": "sections no_row",
+      "owner": "Rainbrook ADR 0044 items 38 to 43",
+      "source": "PlaylistsSections.swift:5-35",
+      "kind": "sections",
+      "state": "no_row",
+      "expect": [
+        "Yours",
+        "Curators",
+        "PublicList"
+      ]
+    },
+    {
+      "name": "sections too_many_exclusions",
+      "owner": "Rainbrook ADR 0044 items 38 to 43",
+      "source": "PlaylistsSections.swift:5-35",
+      "kind": "sections",
+      "state": "too_many_exclusions",
+      "expect": [
+        "Yours",
+        "Curators",
+        "PublicList"
+      ]
+    },
+    {
+      "name": "sort AToZ",
+      "owner": "Rainbrook ADR 0045",
+      "source": "LibraryPresentation.swift:31-38",
+      "kind": "sort",
+      "sort": "AToZ",
+      "expect": [
+        "b",
+        "a",
+        "c"
+      ]
+    },
+    {
+      "name": "sort ZToA",
+      "owner": "Rainbrook ADR 0045",
+      "source": "LibraryPresentation.swift:31-38",
+      "kind": "sort",
+      "sort": "ZToA",
+      "expect": [
+        "c",
+        "a",
+        "b"
+      ]
+    },
+    {
+      "name": "sort Newest",
+      "owner": "Rainbrook ADR 0045",
+      "source": "LibraryPresentation.swift:31-38",
+      "kind": "sort",
+      "sort": "Newest",
+      "expect": [
+        "c",
+        "a",
+        "b"
+      ]
+    },
+    {
+      "name": "sort Oldest",
+      "owner": "Rainbrook ADR 0045",
+      "source": "LibraryPresentation.swift:31-38",
+      "kind": "sort",
+      "sort": "Oldest",
+      "expect": [
+        "b",
+        "a",
+        "c"
+      ]
+    }
+  ]
+}
