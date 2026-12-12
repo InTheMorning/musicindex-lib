@@ -58,6 +58,12 @@ jobs:
           distribution: temurin
           java-version: 17.0.21+9
       - run: java -version
+      # The tools of run.sh come from GitHub and Maven Central. The cache stops
+      # a download on each run, which can get HTTP 429 from a rate limit.
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: target/ffi-kotlin-tools
+          key: ffi-kotlin-tools-${{ hashFiles('ffi/tests/kotlin/run.sh') }}
       - run: ffi/tests/kotlin/run.sh
   wasm-js:
     # musicindex ADR 0117 R-CORE-5 item 2: the JavaScript binding of

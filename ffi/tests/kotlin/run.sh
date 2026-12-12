@@ -45,10 +45,12 @@ out="target/ffi-kotlin"
 rm -rf "$out"
 mkdir -p "$tools" "$out"
 
-# Downloads $1 to $2 when $2 is missing, then examines its SHA-256 ($3).
+# Downloads $1 to $2 when $2 is missing, then examines its SHA-256 ($3). curl
+# tries again after a transient error, for example HTTP 429 from a rate limit,
+# and obeys the Retry-After header of the server.
 fetch() {
     if [ ! -f "$2" ]; then
-        curl -fsSL -o "$2.part" "$1"
+        curl -fsSL --retry 5 --retry-max-time 300 -o "$2.part" "$1"
         mv "$2.part" "$2"
     fi
     echo "$3  $2" | sha256sum --check --quiet - || fail "$2 has a different SHA-256. Delete the file and run \
