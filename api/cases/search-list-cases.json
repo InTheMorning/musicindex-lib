@@ -216,7 +216,8 @@
                   "quality_score": 0,
                   "rank": 1.0,
                   "title": "Rain Feed",
-                  "two_way_link_count": 0
+                  "two_way_link_count": 0,
+                  "one_way_link_count": 1
                 }
               ],
               "pagination": {
@@ -343,10 +344,10 @@
           "feed_guid": null,
           "feed_title": null,
           "title": "Rain Feed",
-          "type_word": "Feed",
+          "type_word": "Feed · claim",
           "dot": "feed",
           "hollow": true,
-          "link_state": null,
+          "link_state": "claim",
           "subtitle": null,
           "subtitle_is_fallback": false,
           "image_url": null,

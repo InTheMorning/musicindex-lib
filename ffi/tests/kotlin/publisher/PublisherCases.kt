@@ -65,6 +65,7 @@ private fun facts(row: JSONObject) = PublisherFacts(
     releaseArtistSource = row.stringOrNull("release_artist_source"),
     twoWayLinkCount = row.longOrNull("two_way_link_count"),
     twoWayPlaylistLinkCount = row.longOrNull("two_way_playlist_link_count"),
+    oneWayLinkCount = row.longOrNull("one_way_link_count"),
     agreedRoles = row.stringsOrNull("agreed_roles"),
     confirmedReleaseArtists = row.stringsOrNull("confirmed_release_artists"),
     firstNamedCount = row.longOrNull("first_named_count"),

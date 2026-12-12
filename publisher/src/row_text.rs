@@ -212,8 +212,8 @@ pub struct TypeWord {
     pub hollow: bool,
     /// The link state of a row that names a person or a page (musicindex ADR
     /// 0143 R-LINKSTATE-1). `None` on a release, a playlist and a track row, and
-    /// on a publisher row with no link facts or no confirmed link. With a state,
-    /// `word` is the row text of R-LINKSTATE-2 item 2.
+    /// on a publisher row with no link facts, or with no confirmed link and no
+    /// one-way link. With a state, `word` is the row text of R-LINKSTATE-2 item 2.
     pub state: Option<LinkState>,
 }
 
@@ -315,12 +315,13 @@ pub fn release_type_word(
 /// 5).
 ///
 /// The state is [`LinkState::of_publisher`] (musicindex ADR 0143). A row with no
-/// link facts or no confirmed link has the word "Feed" with a ring and no state.
+/// link facts, or with no confirmed link and no one-way link, has the word "Feed"
+/// with a ring and no state.
 fn publisher_type_word(facts: &PublisherRow, playlist_links: bool) -> TypeWord {
     let Some(kind) = publisher_kind(facts, playlist_links) else {
         return TypeWord::hollow(FEED_WORD, RowDot::Feed);
     };
-    let Some(state) = LinkState::of_publisher(&kind) else {
+    let Some(state) = LinkState::of_publisher(&kind, facts.one_way_link_count) else {
         return TypeWord::hollow(FEED_WORD, RowDot::Feed);
     };
     if kind.inferred {

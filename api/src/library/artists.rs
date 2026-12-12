@@ -212,6 +212,7 @@ fn publisher_row(
             release_artist_source: fact.release_artist_source.clone(),
             two_way_link_count: fact.two_way_link_count,
             two_way_playlist_link_count: fact.two_way_playlist_link_count,
+            one_way_link_count: fact.one_way_link_count,
             agreed_roles: fact.agreed_roles.clone(),
             confirmed_release_artists: fact.confirmed_release_artists.clone(),
             first_named_count: fact.first_named_count,

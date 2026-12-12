@@ -70,6 +70,10 @@ pub struct PublisherFacts {
     pub two_way_link_count: Option<i64>,
     /// The count of the confirmed playlist links.
     pub two_way_playlist_link_count: Option<i64>,
+    /// The count of the one-way release links. `None` is a node that does not
+    /// give the field.
+    #[uniffi(default = None)]
+    pub one_way_link_count: Option<i64>,
     /// The roles of the confirmed links.
     pub agreed_roles: Option<Vec<String>>,
     /// The artist names of the confirmed release links. `None` is a row that
@@ -87,6 +91,7 @@ impl From<PublisherFacts> for PublisherRow {
             release_artist_source: facts.release_artist_source,
             two_way_link_count: facts.two_way_link_count,
             two_way_playlist_link_count: facts.two_way_playlist_link_count,
+            one_way_link_count: facts.one_way_link_count,
             agreed_roles: facts.agreed_roles,
             confirmed_release_artists: facts.confirmed_release_artists,
             first_named_count: facts.first_named_count,
@@ -749,7 +754,8 @@ pub struct SearchRowTypeWord {
     pub hollow: bool,
     /// The link state of a publisher row (musicindex ADR 0143). `None` on a
     /// release, a playlist and a track row, and on a publisher row with no link
-    /// facts or no confirmed link. With a state, `word` is the row text of R-LINKSTATE-2 item 2.
+    /// facts, or with no confirmed link and no one-way link. With a state,
+    /// `word` is the row text of R-LINKSTATE-2 item 2.
     #[uniffi(default = None)]
     pub state: Option<LinkState>,
 }

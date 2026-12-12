@@ -70,7 +70,9 @@ The second part of the task (2026-12-12) changes these files:
 
 The second part of the task (2026-12-12) gives the link state of ADR 0143 to each row that names a person or a page.
 
-- A search, list or Library publisher row: a feed with no confirmed link has no state. A feed with two-way links
+- A search, list or Library publisher row: a feed with no confirmed link and one one-way link or more is a claim.
+  A feed with no confirmed link and no one-way link, or from a node with no `one_way_link_count`, has no state.
+  A feed with two-way links
   and no agreed role is a role from the release. A feed with a role is confirmed. The type word is the row text of
   R-LINKSTATE-2 item 2.
 - An artist browse row and a Library artist row: a stated artist is confirmed, an inferred artist is a role from the
@@ -141,7 +143,9 @@ The orchestrator session answered on commit `6fb3067`.
     The playlist subtitle has no state.
 11. Orchestrator choice: a Library row of the kind `Other` or `NoArtist` has no type word and no state.
 
-## Open Items
+## Orchestrator Choice On The One-Way Count, 2026-12-12
 
-- The orchestrator asked stophammer for a count of the one-way links on the publisher row. When the field comes, a
-  count above 0 gives the state "claim" (item 6).
+- Orchestrator choice: stophammer `d44b07b` gives `one_way_link_count` on each row with `two_way_link_count`
+  (stophammer ADR 0126 item 14). A publisher row with no confirmed link and a count above 0 has the state "claim",
+  for example "Feed · claim". A count of 0, or no field from an older node, gives no state. This closes item 6.
+- The copy `api/openapi/openapi.json` and `api/src/generated.rs` are at stophammer `d44b07b`.

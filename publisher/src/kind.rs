@@ -29,6 +29,9 @@ pub struct PublisherRow {
     /// The count of the confirmed playlist links. The node gives it only with
     /// the capability `playlist_links`.
     pub two_way_playlist_link_count: Option<i64>,
+    /// The count of the one-way release links (Stophammer ADR 0126 item 14).
+    /// `None` is a node that does not give the field.
+    pub one_way_link_count: Option<i64>,
     /// The roles of the confirmed links.
     pub agreed_roles: Option<Vec<String>>,
     /// The artist names of the confirmed release links (Stophammer ADR 0061).

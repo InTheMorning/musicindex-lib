@@ -465,6 +465,7 @@ fn browse_row(item: ArtistNameRow, sort: ArtistBrowseSort) -> Option<ArtistBrows
         release_artist_source: item.release_artist_source,
         two_way_link_count: item.two_way_link_count,
         two_way_playlist_link_count: item.two_way_playlist_link_count,
+        one_way_link_count: item.one_way_link_count,
         agreed_roles: item.agreed_roles,
         confirmed_release_artists: item.confirmed_release_artists,
         first_named_count: item.first_named_count,

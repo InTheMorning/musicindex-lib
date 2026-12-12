@@ -139,6 +139,7 @@ struct Row: Decodable {
     let release_artist_source: String?
     let two_way_link_count: Int64?
     let two_way_playlist_link_count: Int64?
+    let one_way_link_count: Int64?
     let agreed_roles: [String]?
     let confirmed_release_artists: [String]?
     let first_named_count: Int64?
@@ -301,6 +302,7 @@ func facts(_ row: Row) -> PublisherFacts {
         releaseArtistSource: row.release_artist_source,
         twoWayLinkCount: row.two_way_link_count,
         twoWayPlaylistLinkCount: row.two_way_playlist_link_count,
+        oneWayLinkCount: row.one_way_link_count,
         agreedRoles: row.agreed_roles,
         confirmedReleaseArtists: row.confirmed_release_artists,
         firstNamedCount: row.first_named_count

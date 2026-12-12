@@ -83,6 +83,7 @@ fn row_of(value: &Value) -> PublisherRow {
         release_artist_source: text(&value["release_artist_source"]),
         two_way_link_count: value["two_way_link_count"].as_i64(),
         two_way_playlist_link_count: value["two_way_playlist_link_count"].as_i64(),
+        one_way_link_count: value["one_way_link_count"].as_i64(),
         agreed_roles: texts(&value["agreed_roles"]),
         confirmed_release_artists: texts(&value["confirmed_release_artists"]),
         first_named_count: value["first_named_count"].as_i64(),

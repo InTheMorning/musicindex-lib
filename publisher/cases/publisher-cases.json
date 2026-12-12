@@ -2062,7 +2062,7 @@
         "word": "Feed"
       },
       "medium": null,
-      "name": "a feed with no confirmed link is Feed with a ring",
+      "name": "a feed with no confirmed link from a node with no one_way_link_count is Feed with a ring",
       "owner": "musicindex ADR 0122 R-CLIENT-4 items 3 and 4 and musicindex ADR 0102 R-WORD-3 and R-WORD-7 and musicindex ADR 0143 R-LINKSTATE-2 item 2",
       "playlist_links": true,
       "release_kind": null,
@@ -2070,6 +2070,50 @@
         "agreed_roles": [],
         "title": "A",
         "two_way_link_count": 0
+      },
+      "source": "musicindex search.html at 026782b publisherKindFromRow and publisherRowKind"
+    },
+    {
+      "entity": "publisher",
+      "episode_count": null,
+      "expected": {
+        "dot": "feed",
+        "hollow": true,
+        "state": "claim",
+        "word": "Feed · claim"
+      },
+      "medium": null,
+      "name": "a feed with no confirmed link and one one-way link is a claim",
+      "owner": "musicindex ADR 0122 R-CLIENT-4 items 3 and 4 and musicindex ADR 0102 R-WORD-3 and R-WORD-7 and musicindex ADR 0143 R-LINKSTATE-2 item 2 and Stophammer ADR 0126 item 14",
+      "playlist_links": true,
+      "release_kind": null,
+      "row": {
+        "agreed_roles": [],
+        "title": "A",
+        "two_way_link_count": 0,
+        "one_way_link_count": 1
+      },
+      "source": "musicindex search.html at 026782b publisherKindFromRow and publisherRowKind"
+    },
+    {
+      "entity": "publisher",
+      "episode_count": null,
+      "expected": {
+        "dot": "feed",
+        "hollow": true,
+        "state": null,
+        "word": "Feed"
+      },
+      "medium": null,
+      "name": "a feed with no confirmed link and no one-way link has no state",
+      "owner": "musicindex ADR 0122 R-CLIENT-4 items 3 and 4 and musicindex ADR 0102 R-WORD-3 and R-WORD-7 and musicindex ADR 0143 R-LINKSTATE-2 item 2 and Stophammer ADR 0126 item 14",
+      "playlist_links": true,
+      "release_kind": null,
+      "row": {
+        "agreed_roles": [],
+        "title": "A",
+        "two_way_link_count": 0,
+        "one_way_link_count": 0
       },
       "source": "musicindex search.html at 026782b publisherKindFromRow and publisherRowKind"
     },

@@ -120,16 +120,20 @@ impl LinkState {
     /// `two_way_link_count` counts no conflict (Stophammer ADR 0068 §1), so a
     /// feed with only conflicts has no confirmed link.
     ///
-    /// - No confirmed link: `None`. The row cannot tell a claim from a feed
-    ///   with no link, because the node gives no count of the one-way links.
-    ///   A count from stophammer is open (api task 032, item 6).
+    /// - No confirmed link and one one-way link or more: `Claim`. The feed
+    ///   names its works, but no work names it back.
+    /// - No confirmed link and no one-way link, or a node that gives no
+    ///   `one_way_link_count`: `None`. The word "claim" is false for a feed
+    ///   with no link (api task 032, item 6).
     /// - A confirmed link with an agreed role: `Confirmed`.
     /// - A confirmed link with no agreed role, also an inferred artist:
     ///   `RoleFromRelease`.
     #[must_use]
-    pub fn of_publisher(kind: &PublisherKind) -> Option<Self> {
+    pub fn of_publisher(kind: &PublisherKind, one_way_link_count: Option<i64>) -> Option<Self> {
         if kind.kind == Kind::Unverified {
-            None
+            one_way_link_count
+                .is_some_and(|count| count > 0)
+                .then_some(Self::Claim)
         } else if kind.roles.is_empty() {
             Some(Self::RoleFromRelease)
         } else {
