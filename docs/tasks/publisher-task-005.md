@@ -58,11 +58,14 @@ Mechanical:
 
 Visual: none in this repository. ADR 0143 visual checks 1 and 2 belong to the apps.
 
-## Choices, Open For The Orchestrator
+## Orchestrator Choices, 2026-12-12
 
-- A two-way link whose two sides give different roles has no state. ADR 0143 gives no state for it. ADR 0132 item 84
-  says that it does not count, and the site lists it in the section "Links that disagree on the role".
-- A two-way link with a role from the artist feed only gets `RoleFromRelease`. ADR 0132 item 83 says that a role from
-  one side is not a role, so the role comes from the release credit.
-- A claim with a feed opens the entity page of that feed. ADR 0143 does not say what a tap on a claim opens.
-- The row text of state 4 follows R-LINKSTATE-2 item 2 literally: "Artist · name".
+The orchestrator session answered on commit `84f7966`.
+
+- Orchestrator choice: a two-way link whose two sides give different roles has no state. It does not count
+  (musicindex ADR 0132 item 84), and `entity_page_works` puts it in no list.
+- Orchestrator choice: a two-way link with a role from one side only gets `RoleFromRelease` (ADR 0132 item 83).
+- Orchestrator choice: a tap on a claim with a feed opens the entity page of that feed. That page shows the claim in
+  its claim section (ADR 0143 R-LINKSTATE-1 item 2), as the site does.
+- Orchestrator choice, open for the operator: the row text of state 4 follows R-LINKSTATE-2 item 2 literally, thus
+  "Artist · name".
