@@ -34,8 +34,8 @@ func write<T: Encodable>(_ value: T, _ name: String) throws {
     try JSONEncoder().encode(value).write(to: output.appendingPathComponent(name))
 }
 func track(_ guid: String, word: String = "Album", kind: String? = nil, count: Int? = nil,
-           feed: String = "fixture-release") -> LibraryTrack {
-    LibraryTrack(feedGuid: feed, trackGuid: guid, title: "Track \(guid)", artist: "Example Artist",
+           feed: String = "fixture-release", key: String? = nil) -> LibraryTrack {
+    LibraryTrack(feedGuid: feed, trackGuid: key ?? guid, title: "Track \(guid)", artist: "Example Artist",
                  releaseTitle: "Example Album", typeWord: word,
                  releaseDate: Date(timeIntervalSinceReferenceDate: 800000000.125), durationSeconds: 123,
                  artworkURL: URL(string: "https://example.org/art.jpg"),
@@ -49,10 +49,10 @@ let second = track("fixture-2", kind: "album", count: 2)
 let block = StoredPrivateFeedValueBlock(PrivateFeedValueBlock(valueType: "lightning", method: "keysend", recipients: [
     PrivateFeedRecipient(name: "Example", routeType: "node", address: "example-node", customKey: "key", customValue: "value", split: "1", fee: false)
 ]))
-// A stored track with a private feed source has a "private:" feed key (Rainbrook ADR 0045).
-// The older Library fixture keeps the feed key "fixture-release", because the tool does not write it again.
-func makePrivateTrack(feed: String) -> LibraryTrack {
-    var privateTrack = track("private-1", word: "Episode", kind: "album", count: 1, feed: feed)
+// A stored track with a private feed source has "private:" feed and track keys (Rainbrook ADR 0045).
+func makePrivateTrack() -> LibraryTrack {
+    var privateTrack = track("private-1", word: "Episode", kind: "album", count: 1,
+                             feed: "private:00000000-0000-0000-0000-000000000004", key: "private:00000000-0000-0000-0000-000000000005")
     privateTrack.librarySource = .privateFeed(PrivateFeedSource(url: "https://example.org/private.xml", etag: "example-etag",
         lastFetch: Date(timeIntervalSinceReferenceDate: 800000001.5), lastResult: .added))
     privateTrack.medium = "podcast"
@@ -63,7 +63,7 @@ func makePrivateTrack(feed: String) -> LibraryTrack {
     privateTrack.storedChannelValueBlocks = [block]
     return privateTrack
 }
-let privateTrack = makePrivateTrack(feed: "fixture-release")
+let privateTrack = makePrivateTrack()
 let current = LibraryContents(releases: [LibraryRelease(
     feedGuid: "fixture-release", title: "Example Album", artist: "Example Artist", typeWord: "Album",
     releaseDate: Date(timeIntervalSinceReferenceDate: 800000000.125),
@@ -89,7 +89,7 @@ try write(StoredFollows(follows: ["artistName", "artistPublisher", "playlist", "
 
 
 var personal = PersonalPlaylists()
-personal.playlists = [PersonalPlaylist(id: UUID(uuidString: "00000000-0000-0000-0000-000000000001")!, name: "Example playlist", created: Date(timeIntervalSinceReferenceDate: 800000002.5), entries: [PersonalPlaylistEntry(id: UUID(uuidString: "00000000-0000-0000-0000-000000000002")!, track: makePrivateTrack(feed: "private:00000000-0000-0000-0000-000000000004"))])]
+personal.playlists = [PersonalPlaylist(id: UUID(uuidString: "00000000-0000-0000-0000-000000000001")!, name: "Example playlist", created: Date(timeIntervalSinceReferenceDate: 800000002.5), entries: [PersonalPlaylistEntry(id: UUID(uuidString: "00000000-0000-0000-0000-000000000002")!, track: privateTrack)])]
 try write(personal, "iphone-playlists-current.json")
 let privateFeed = try parsePrivateFeed(text: #"<rss xmlns:podcast="https://podcastindex.org/namespace/1.0"><channel><title>Example show</title><podcast:medium>podcast</podcast:medium><podcast:value type="lightning" method="keysend"><podcast:valueRecipient type="node" address="02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" split="1" /></podcast:value><item><guid>example-item</guid><title>Example episode</title><enclosure url="https://example.org/episode.mp3" type="audio/mpeg" /></item></channel></rss>"#, url: "https://example.org/private.xml")
 let privateRelease = LibraryRelease(privateFeed: privateFeed, source: PrivateFeedSource(url: privateFeed.url, etag: "example-etag", lastFetch: Date(timeIntervalSinceReferenceDate: 800000003.5), lastResult: .added), makeKey: { UUID(uuidString: "00000000-0000-0000-0000-000000000003")! })

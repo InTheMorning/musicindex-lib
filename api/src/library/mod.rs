@@ -889,7 +889,7 @@ mod tests {
             "fixture-release",
             "fixture-1",
             "fixture-single",
-            "private-1",
+            "private:00000000-0000-0000-0000-000000000005",
             "absent",
         ] {
             assert_eq!(
@@ -905,7 +905,7 @@ mod tests {
         }
         assert!(model.contains_feed("fixture-release"));
         assert!(model.contains_track("fixture-2"));
-        assert!(model.contains_track("private-1"));
+        assert!(model.contains_track("private:00000000-0000-0000-0000-000000000005"));
         let decomposed = "cafe\u{301}";
         model.update(LibraryEvent::Follow {
             follow: Follow {

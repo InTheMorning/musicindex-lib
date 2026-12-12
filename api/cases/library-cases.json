@@ -3008,7 +3008,7 @@
                 "durationSeconds": 123
               },
               {
-                "feedGuid": "fixture-release",
+                "feedGuid": "private:00000000-0000-0000-0000-000000000004",
                 "releaseDate": 1778307200,
                 "medium": "podcast",
                 "podcastGuid": "example-podcast",
@@ -3032,7 +3032,7 @@
                   }
                 ],
                 "artworkURL": "https://example.org/art.jpg",
-                "trackGuid": "private-1",
+                "trackGuid": "private:00000000-0000-0000-0000-000000000005",
                 "releaseKind": "album",
                 "typeWord": "Episode",
                 "audioURL": "https://example.org/private-1.mp3",
@@ -3130,7 +3130,7 @@
                 "durationSeconds": 123
               },
               {
-                "feedGuid": "fixture-release",
+                "feedGuid": "private:00000000-0000-0000-0000-000000000004",
                 "releaseDate": 1778307200,
                 "medium": "podcast",
                 "podcastGuid": "example-podcast",
@@ -3154,7 +3154,7 @@
                   }
                 ],
                 "artworkURL": "https://example.org/art.jpg",
-                "trackGuid": "private-1",
+                "trackGuid": "private:00000000-0000-0000-0000-000000000005",
                 "releaseKind": "album",
                 "typeWord": "Episode",
                 "audioURL": "https://example.org/private-1.mp3",
@@ -3286,7 +3286,7 @@
                   "durationSeconds": 123
                 },
                 {
-                  "feedGuid": "fixture-release",
+                  "feedGuid": "private:00000000-0000-0000-0000-000000000004",
                   "releaseDate": 800000000.125,
                   "medium": "podcast",
                   "podcastGuid": "example-podcast",
@@ -3310,7 +3310,7 @@
                     }
                   ],
                   "artworkURL": "https://example.org/art.jpg",
-                  "trackGuid": "private-1",
+                  "trackGuid": "private:00000000-0000-0000-0000-000000000005",
                   "releaseKind": "album",
                   "typeWord": "Episode",
                   "audioURL": "https://example.org/private-1.mp3",
@@ -3440,7 +3440,7 @@
                 "durationSeconds": 123
               },
               {
-                "feedGuid": "fixture-release",
+                "feedGuid": "private:00000000-0000-0000-0000-000000000004",
                 "releaseDate": 1778307200,
                 "medium": "podcast",
                 "podcastGuid": "example-podcast",
@@ -3464,7 +3464,7 @@
                   }
                 ],
                 "artworkURL": "https://example.org/art.jpg",
-                "trackGuid": "private-1",
+                "trackGuid": "private:00000000-0000-0000-0000-000000000005",
                 "releaseKind": "album",
                 "typeWord": "Episode",
                 "audioURL": "https://example.org/private-1.mp3",
@@ -3562,7 +3562,7 @@
                 "durationSeconds": 123
               },
               {
-                "feedGuid": "fixture-release",
+                "feedGuid": "private:00000000-0000-0000-0000-000000000004",
                 "releaseDate": 1778307200,
                 "medium": "podcast",
                 "podcastGuid": "example-podcast",
@@ -3586,7 +3586,7 @@
                   }
                 ],
                 "artworkURL": "https://example.org/art.jpg",
-                "trackGuid": "private-1",
+                "trackGuid": "private:00000000-0000-0000-0000-000000000005",
                 "releaseKind": "album",
                 "typeWord": "Episode",
                 "audioURL": "https://example.org/private-1.mp3",
@@ -5162,7 +5162,7 @@
                 "durationSeconds": 123
               },
               {
-                "feedGuid": "fixture-release",
+                "feedGuid": "private:00000000-0000-0000-0000-000000000004",
                 "releaseDate": 1778307200,
                 "medium": "podcast",
                 "podcastGuid": "example-podcast",
@@ -5186,7 +5186,7 @@
                   }
                 ],
                 "artworkURL": "https://example.org/art.jpg",
-                "trackGuid": "private-1",
+                "trackGuid": "private:00000000-0000-0000-0000-000000000005",
                 "releaseKind": "album",
                 "typeWord": "Episode",
                 "audioURL": "https://example.org/private-1.mp3",
@@ -5284,7 +5284,7 @@
                 "durationSeconds": 123
               },
               {
-                "feedGuid": "fixture-release",
+                "feedGuid": "private:00000000-0000-0000-0000-000000000004",
                 "releaseDate": 1778307200,
                 "medium": "podcast",
                 "podcastGuid": "example-podcast",
@@ -5308,7 +5308,7 @@
                   }
                 ],
                 "artworkURL": "https://example.org/art.jpg",
-                "trackGuid": "private-1",
+                "trackGuid": "private:00000000-0000-0000-0000-000000000005",
                 "releaseKind": "album",
                 "typeWord": "Episode",
                 "audioURL": "https://example.org/private-1.mp3",
@@ -5510,7 +5510,7 @@
                     "durationSeconds": 123
                   },
                   {
-                    "feedGuid": "fixture-release",
+                    "feedGuid": "private:00000000-0000-0000-0000-000000000004",
                     "releaseDate": 800000000.125,
                     "medium": "podcast",
                     "podcastGuid": "example-podcast",
@@ -5534,7 +5534,7 @@
                       }
                     ],
                     "artworkURL": "https://example.org/art.jpg",
-                    "trackGuid": "private-1",
+                    "trackGuid": "private:00000000-0000-0000-0000-000000000005",
                     "releaseKind": "album",
                     "typeWord": "Episode",
                     "audioURL": "https://example.org/private-1.mp3",
@@ -5730,7 +5730,7 @@
                 "durationSeconds": 123
               },
               {
-                "feedGuid": "fixture-release",
+                "feedGuid": "private:00000000-0000-0000-0000-000000000004",
                 "releaseDate": 1778307200,
                 "medium": "podcast",
                 "podcastGuid": "example-podcast",
@@ -5754,7 +5754,7 @@
                   }
                 ],
                 "artworkURL": "https://example.org/art.jpg",
-                "trackGuid": "private-1",
+                "trackGuid": "private:00000000-0000-0000-0000-000000000005",
                 "releaseKind": "album",
                 "typeWord": "Episode",
                 "audioURL": "https://example.org/private-1.mp3",
@@ -5918,7 +5918,7 @@
                 "durationSeconds": 123
               },
               {
-                "feedGuid": "fixture-release",
+                "feedGuid": "private:00000000-0000-0000-0000-000000000004",
                 "releaseDate": 1778307200,
                 "medium": "podcast",
                 "podcastGuid": "example-podcast",
@@ -5942,7 +5942,7 @@
                   }
                 ],
                 "artworkURL": "https://example.org/art.jpg",
-                "trackGuid": "private-1",
+                "trackGuid": "private:00000000-0000-0000-0000-000000000005",
                 "releaseKind": "album",
                 "typeWord": "Episode",
                 "audioURL": "https://example.org/private-1.mp3",
@@ -6422,7 +6422,7 @@
                 "durationSeconds": 123
               },
               {
-                "feedGuid": "fixture-release",
+                "feedGuid": "private:00000000-0000-0000-0000-000000000004",
                 "releaseDate": 1778307200,
                 "medium": "podcast",
                 "podcastGuid": "example-podcast",
@@ -6446,7 +6446,7 @@
                   }
                 ],
                 "artworkURL": "https://example.org/art.jpg",
-                "trackGuid": "private-1",
+                "trackGuid": "private:00000000-0000-0000-0000-000000000005",
                 "releaseKind": "album",
                 "typeWord": "Episode",
                 "audioURL": "https://example.org/private-1.mp3",
@@ -6544,7 +6544,7 @@
                 "durationSeconds": 123
               },
               {
-                "feedGuid": "fixture-release",
+                "feedGuid": "private:00000000-0000-0000-0000-000000000004",
                 "releaseDate": 1778307200,
                 "medium": "podcast",
                 "podcastGuid": "example-podcast",
@@ -6568,7 +6568,7 @@
                   }
                 ],
                 "artworkURL": "https://example.org/art.jpg",
-                "trackGuid": "private-1",
+                "trackGuid": "private:00000000-0000-0000-0000-000000000005",
                 "releaseKind": "album",
                 "typeWord": "Episode",
                 "audioURL": "https://example.org/private-1.mp3",
