@@ -1,7 +1,8 @@
 # Task 031: The Page Header Of The Phone Apps
 
 - Owner: musicindex ADR 0142 R-PAGEHEADER-5 (the crate owns the logic), with R-PAGEHEADER-1, R-PAGEHEADER-3,
-  R-PAGEHEADER-4 and R-PAGEHEADER-6. ADR 0142 is in `../musicindex/docs/adr/`, commit `e6affd8`.
+  R-PAGEHEADER-4 and R-PAGEHEADER-6. ADR 0142 is in `../musicindex/docs/adr/`, commit `e6affd8`. Commit `2f82252`
+  adds R-PAGEHEADER-5 item 4: the app formats each date.
 - Source: `research_notes/ui-design/page-header-brief.md` in `../musicindex-research`, commit `a49fda4`, Parts 1 to 5.
 - Requester: the orchestrator session, 2026-12-12.
 - Orchestrator choices, open for the operator: ADR 0142 "Open Points" items 1 to 3 (shuffle one time, the artist
@@ -95,17 +96,24 @@ pub fn page_actions(kind: PageKind, can_play: bool, has_funding: bool) -> PageAc
 
 ### The Texts
 
-All texts are English, as each other text of the crate. A date is in UTC. Write the date arithmetic in the crate
-(days from 1970-01-01 to year, month and day). Do not add a date crate.
+The words are English, as each other text of the crate. The crate gives no date text. It gives each date as a Unix
+time, and the app formats it in the language and the time zone of the reader (ADR 0142 R-PAGEHEADER-5 item 4, ADR 0085
+R-DATE-1 item 1).
 
-- `page_date_text(unix_secs: i64) -> String`: "Dec 5, 2025". The months are Jan, Feb, Mar, Apr, May, Jun, Jul, Aug,
-  Sep, Oct, Nov, Dec (ADR 0085 R-DATE-1 item 1).
-- `release_metadata_line(type_word: Option<&str>, release_date: Option<i64>) -> Option<String>`: "Album · 2025". With
-  no date, the type word only. With no type word, the year only. With neither, `None`.
-- `artist_metadata_line(releases: Option<i64>) -> String`: `artist_row_line(KnownRole::Artist.screen_word(), releases)`.
-  Thus "Artist · 14 releases", "Artist · 1 release", or "Artist" with no count above 0.
-- `playlist_metadata_line(updated: Option<i64>) -> String`: "Playlist · updated Dec 2025" (short month and year).
-  With no date, "Playlist". Use the constant `PLAYLIST_WORD`.
+- `PageMetadataLine { words: String, date: Option<PageLineDate> }` and
+  `PageLineDate { label: Option<String>, unix_secs: i64, part: PageDatePart }`. `PageDatePart` is `Year` or
+  `MonthYear` (short month and year). A line has no date when the value is missing.
+- `release_metadata_line(type_word: Option<&str>, release_date: Option<i64>) -> Option<PageMetadataLine>`: the words
+  are the type word ("" with no type word), and the date is the release date with the part `Year` and no label. When
+  the two values are missing, `None`.
+- `artist_metadata_line(releases: Option<i64>) -> PageMetadataLine`: the words are
+  `artist_row_line(KnownRole::Artist.screen_word(), releases)`, and there is no date. Thus "Artist · 14 releases",
+  "Artist · 1 release", or "Artist" with no count above 0.
+- `playlist_metadata_line(updated: Option<i64>) -> PageMetadataLine`: the words are `PLAYLIST_WORD`, and the date has
+  the label "updated" and the part `MonthYear`. With no date, the words only.
+- `page_metadata_text(line: &PageMetadataLine, date_text: Option<&str>) -> String`: the app gives its formatted date,
+  and the function joins "words · label date". Thus "Album · 2025" and "Playlist · updated Dec 2025". With no words,
+  the date only. With no date text or an empty date text, the words only.
 - `page_total_text(durations: &[Option<i64>]) -> Option<String>`:
   - `None` for an empty list.
   - The count counts each entry: "1 track", "12 tracks".
@@ -144,14 +152,14 @@ call is necessary.
 
 ### The Feed Page (`feed_page.rs`)
 
-- `FeedPageHeader` gets `metadata_line: Option<String>` and `description: Option<String>`.
+- `FeedPageHeader` gets `metadata_line: Option<PageMetadataLine>` and `description: Option<String>`.
   - Release: `release_metadata_line(type_word, feed.release_date)`.
   - Public playlist: `Some(playlist_metadata_line(feed.last_build_date.or(feed.newest_item_at)))`.
   - `description`: `plain_description(feed.description)`.
-- `FeedPageView` gets `footer: Option<PageFooter>`, with `PageFooter { date: Option<String>, total: String }`
+- `FeedPageView` gets `footer: Option<PageFooter>`, with `PageFooter { date: Option<i64>, total: String }`
   (R-PAGEHEADER-4 item 2).
   - `None` before the first feed answer, or when the page has no rows.
-  - `date`: `page_date_text(release_date)` on a release with a date, else `None`.
+  - `date`: the `release_date` (Unix seconds) on a release with a date, else `None`. The app formats it.
   - `total`: `page_total_text` of the `duration_secs` of each row.
 - `header.actions`: `page_actions(kind, can_play, has_funding)` as now, with the new type.
 
@@ -160,7 +168,8 @@ call is necessary.
 - Replace the binding enum `PageAction` with `PagePlay`, `PageRightIcon`, `PageMenuItem` and the record
   `PageActions`. `page_actions` gives `PageActions`.
 - Add the fields to the binding `FeedPageHeader` and `FeedPageView`, and the record `PageFooter`.
-- Add the record `ArtistRelease` and these functions: `page_date_text`, `release_metadata_line`,
+- Add the records `ArtistRelease`, `PageMetadataLine` and `PageLineDate`, the enum `PageDatePart`, and these
+  functions: `page_metadata_text`, `release_metadata_line`,
   `artist_metadata_line`, `playlist_metadata_line`, `page_total_text`, `plain_description`, `shuffle_order` and
   `artist_play_items`. Use `#[uniffi::export]`, `#[must_use]`, and the `#[expect(clippy::needless_pass_by_value,
   reason = "...")]` form of `ffi/src/station.rs` where clippy asks for it.
@@ -175,7 +184,8 @@ call is necessary.
   - `page_total_text`: 12 tracks of 240 s ("12 tracks, 48 min"), a total of 5520 s over 24 tracks ("24 tracks,
     1 h 32 min"), 7200 s ("2 h"), one track with no duration in a list of three, a list with no known duration
     ("3 tracks"), one track of 20 s ("1 track, 1 min"), 89 s and 90 s (rounding), and an empty list (null).
-  - `page_date_text`: 2025-12-05 ("Dec 5, 2025"), 1970-01-01, 2024-02-29, and 2000-12-31 23:59:59 UTC.
+  - `page_metadata_text`: a release with a year, a release with no date, a release with no type word, a playlist
+    with a date, a playlist with no date, a missing date text, an empty date text, and an artist line.
   - `release_metadata_line`, `artist_metadata_line` and `playlist_metadata_line`: each form above, and each form with
     no value.
   - `plain_description`: `<p>One &amp; two</p><p>Three</p>`, a text with `<br/>` and `&nbsp;`, a plain text, an
@@ -233,12 +243,15 @@ ChatGPT `gpt-6.1-sol` did the task. ChatGPT `gpt-6-astra` reviewed the diff (log
    so the text of the node has the same result. A correction belongs in `stophammer-parser`, not in a changed copy in
    this crate.
 
-Operator choices, open (recorded for the orchestrator):
+Operator decisions, 2026-12-12 (ADR 0142, commit `2f82252`):
 
-- All texts are English, and a date is in UTC. ADR 0085 R-DATE-1 item 1 asks for the language of the reader.
+- Changed: the crate gives no date text. The footer date and the metadata line date are Unix times. The app
+  formats each date in the language and the time zone of the reader (R-PAGEHEADER-5 item 4). The words stay English.
 - The playlist update month comes from `last_build_date`, then from `newest_item_at`. `updated_at` is the time of
   the index, so it is not used.
 - The total time rounds to the nearest minute. A known total below 30 seconds gives "1 min". Two exact hours give
   "2 h".
 - A curator page has no Play and no Shuffle (`PagePlay::None`). ADR 0142 does not name the curator page.
 - The menu items that play or select tracks are only in the menu when the page can play.
+
+The four choices after the first are accepted with no change.

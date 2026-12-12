@@ -616,7 +616,7 @@ func feedView(_ view: FeedPageView) -> Object {
         "kind":pageKindText(h.kind), "title":h.title, "type_word":nullable(h.typeWord), "image_url":nullable(h.imageUrl),
         "subtitle":h.subtitle.map { s -> Object in ["text":s.text, "is_fallback":s.isFallback, "link":s.link.map(feedTarget) ?? null] } ?? null,
         "funding_links":h.fundingLinks.map { ["url":$0.url, "label":nullable($0.label), "shown_text":$0.shownText] as Object },
-        "actions":actionsJSON(h.actions), "metadata_line":nullable(h.metadataLine), "description":nullable(h.description),
+        "actions":actionsJSON(h.actions), "metadata_line":nullable(h.metadataLine.map(lineJSON)), "description":nullable(h.description),
     ] } ?? null
     let rows: [Object] = view.rows.map { r in [
         "id":Int64(r.id), "title":r.title, "title_is_fallback":r.titleIsFallback, "artist":nullable(r.artist), "artist_is_fallback":r.artistIsFallback,
@@ -1062,6 +1062,18 @@ func headerItem(_ i: Object) -> FeedPageItem {
         artist: i["artist"] as? String, imageUrl: i["image_url"] as? String, audioUrl: text(i, "audio_url"),
         durationSecs: (i["duration_secs"] as? NSNumber)?.int64Value)
 }
+func lineJSON(_ line: PageMetadataLine) -> Object {
+    ["words":line.words, "date":line.date.map { d in
+        ["label":nullable(d.label), "unix_secs":d.unixSecs, "part":d.part == .year ? "year" : "month_year"] as Object
+    } ?? null]
+}
+func lineFrom(_ o: Object) -> PageMetadataLine {
+    let date = (o["date"] as? Object).map { d in
+        PageLineDate(label: d["label"] as? String, unixSecs: (d["unix_secs"] as! NSNumber).int64Value,
+            part: text(d, "part") == "year" ? .year : .monthYear)
+    }
+    return PageMetadataLine(words: text(o, "words"), date: date)
+}
 func runPageHeader(_ path: String) throws {
     let file = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: path))) as! [String: [Object]]
     for (function, cases) in file {
@@ -1070,10 +1082,10 @@ func runPageHeader(_ path: String) throws {
             func integer(_ key: String) -> Int64? { (c[key] as? NSNumber)?.int64Value }
             let actual: Any
             switch function {
-            case "page_date_text": actual = pageDateText(unixSecs: integer("unix_secs")!)
-            case "release_metadata_line": actual = nullable(releaseMetadataLine(typeWord: c["type_word"] as? String, releaseDate: integer("release_date")))
-            case "artist_metadata_line": actual = artistMetadataLine(releases: integer("releases"))
-            case "playlist_metadata_line": actual = playlistMetadataLine(updated: integer("updated"))
+            case "page_metadata_text": actual = pageMetadataText(line: lineFrom(c["line"] as! Object), dateText: c["date_text"] as? String)
+            case "release_metadata_line": actual = nullable(releaseMetadataLine(typeWord: c["type_word"] as? String, releaseDate: integer("release_date")).map(lineJSON))
+            case "artist_metadata_line": actual = lineJSON(artistMetadataLine(releases: integer("releases")))
+            case "playlist_metadata_line": actual = lineJSON(playlistMetadataLine(updated: integer("updated")))
             case "page_total_text": actual = nullable(pageTotalText(durations: (c["durations"] as! [Any]).map { ($0 as? NSNumber)?.int64Value }))
             case "plain_description": actual = nullable(plainDescription(text: c["text"] as? String))
             case "shuffle_order":

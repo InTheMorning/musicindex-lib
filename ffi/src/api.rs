@@ -1933,8 +1933,9 @@ impl From<api::PageActions> for PageActions {
 /// The binding of the footer (musicindex ADR 0142 R-PAGEHEADER-4)
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct PageFooter {
-    /// The release date text.
-    pub date: Option<String>,
+    /// The release date in Unix seconds. The app formats it in the language
+    /// and the time zone of the reader.
+    pub date: Option<i64>,
     /// The count and known total time.
     pub total: String,
 }
@@ -1943,6 +1944,62 @@ impl From<api::PageFooter> for PageFooter {
         Self {
             date: value.date,
             total: value.total,
+        }
+    }
+}
+/// The binding of `musicindex_api::PageDatePart`
+#[derive(Clone, Copy, Debug, Eq, PartialEq, uniffi::Enum)]
+pub enum PageDatePart {
+    /// The year only.
+    Year,
+    /// The short month name and the year.
+    MonthYear,
+}
+/// The binding of a metadata line date (musicindex ADR 0142 R-PAGEHEADER-5 item 4)
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct PageLineDate {
+    /// The word before the date, for example "updated".
+    pub label: Option<String>,
+    /// The time in Unix seconds.
+    pub unix_secs: i64,
+    /// The part of the date that the app shows.
+    pub part: PageDatePart,
+}
+/// The binding of a metadata line (musicindex ADR 0142 R-PAGEHEADER-2)
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct PageMetadataLine {
+    /// The words before the date.
+    pub words: String,
+    /// The date, or `None` when the page has no date value.
+    pub date: Option<PageLineDate>,
+}
+impl From<api::PageMetadataLine> for PageMetadataLine {
+    fn from(value: api::PageMetadataLine) -> Self {
+        Self {
+            words: value.words,
+            date: value.date.map(|date| PageLineDate {
+                label: date.label,
+                unix_secs: date.unix_secs,
+                part: match date.part {
+                    api::PageDatePart::Year => PageDatePart::Year,
+                    api::PageDatePart::MonthYear => PageDatePart::MonthYear,
+                },
+            }),
+        }
+    }
+}
+impl From<PageMetadataLine> for api::PageMetadataLine {
+    fn from(value: PageMetadataLine) -> Self {
+        Self {
+            words: value.words,
+            date: value.date.map(|date| api::PageLineDate {
+                label: date.label,
+                unix_secs: date.unix_secs,
+                part: match date.part {
+                    PageDatePart::Year => api::PageDatePart::Year,
+                    PageDatePart::MonthYear => api::PageDatePart::MonthYear,
+                },
+            }),
         }
     }
 }
@@ -2196,7 +2253,7 @@ pub struct FeedPageHeader {
     /// The release type word or playlist word.
     pub type_word: Option<String>,
     /// The metadata line (musicindex ADR 0142 R-PAGEHEADER-2).
-    pub metadata_line: Option<String>,
+    pub metadata_line: Option<PageMetadataLine>,
     /// The plain description (musicindex ADR 0142 R-PAGEHEADER-6).
     pub description: Option<String>,
     /// The credit line or curator.
@@ -2214,7 +2271,7 @@ impl From<api::FeedPageHeader> for FeedPageHeader {
             kind: value.kind.into(),
             title: value.title,
             type_word: value.type_word,
-            metadata_line: value.metadata_line,
+            metadata_line: value.metadata_line.map(Into::into),
             description: value.description,
             subtitle: value.subtitle.map(Into::into),
             image_url: value.image_url,
@@ -2631,11 +2688,12 @@ impl PillModel {
     }
 }
 
-/// The binding of `page_date_text` (musicindex ADR 0142 R-PAGEHEADER-5)
+/// The binding of `page_metadata_text` (musicindex ADR 0142 R-PAGEHEADER-5 item 4)
 #[uniffi::export]
 #[must_use]
-pub fn page_date_text(unix_secs: i64) -> String {
-    api::page_date_text(unix_secs)
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+pub fn page_metadata_text(line: PageMetadataLine, date_text: Option<String>) -> String {
+    api::page_metadata_text(&line.into(), date_text.as_deref())
 }
 
 /// The binding of `release_metadata_line` (musicindex ADR 0142 R-PAGEHEADER-5)
@@ -2645,22 +2703,22 @@ pub fn page_date_text(unix_secs: i64) -> String {
 pub fn release_metadata_line(
     type_word: Option<String>,
     release_date: Option<i64>,
-) -> Option<String> {
-    api::release_metadata_line(type_word.as_deref(), release_date)
+) -> Option<PageMetadataLine> {
+    api::release_metadata_line(type_word.as_deref(), release_date).map(Into::into)
 }
 
 /// The binding of `artist_metadata_line` (musicindex ADR 0142 R-PAGEHEADER-5)
 #[uniffi::export]
 #[must_use]
-pub fn artist_metadata_line(releases: Option<i64>) -> String {
-    api::artist_metadata_line(releases)
+pub fn artist_metadata_line(releases: Option<i64>) -> PageMetadataLine {
+    api::artist_metadata_line(releases).into()
 }
 
 /// The binding of `playlist_metadata_line` (musicindex ADR 0142 R-PAGEHEADER-5)
 #[uniffi::export]
 #[must_use]
-pub fn playlist_metadata_line(updated: Option<i64>) -> String {
-    api::playlist_metadata_line(updated)
+pub fn playlist_metadata_line(updated: Option<i64>) -> PageMetadataLine {
+    api::playlist_metadata_line(updated).into()
 }
 
 /// The binding of `page_total_text` (musicindex ADR 0142 R-PAGEHEADER-5)

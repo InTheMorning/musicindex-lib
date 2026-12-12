@@ -405,8 +405,9 @@ Rainbrook for Android use the crate.
 The module `page_header` holds the page header logic of the two phone apps (musicindex ADR 0142 R-PAGEHEADER-5).
 `page_actions` gives the action row (Shuffle, Play and the right icon) and the items of the ⋯ menu. The module also
 gives the metadata line, the text below the list, the plain description, a shuffle sequence from a seed that the app
-gives, and the play list of an artist page with the newest release first. `FeedPage` puts these texts in its header
-and its view. The case files are `api/cases/page-actions-cases.json` and `api/cases/page-header-cases.json`
+gives, and the play list of an artist page with the newest release first. The crate gives no date text. A date is a
+Unix time with the part to show, and the app formats it in the language and the time zone of the reader
+(R-PAGEHEADER-5 item 4). `FeedPage` puts these values in its header and its view. The case files are `api/cases/page-actions-cases.json` and `api/cases/page-header-cases.json`
 ([api task 031](docs/tasks/api-task-031.md)).
 
 `PillModel` keeps one pending undo and gives the removal and Up Next pill texts (musicindex ADR 0139 R-NOTICE-2

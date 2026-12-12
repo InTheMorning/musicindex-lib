@@ -577,7 +577,7 @@ private fun feedView(view: FeedPageView): JSONObject = obj(
         "kind" to h.kind.name.lowercase(), "title" to h.title, "type_word" to h.typeWord, "image_url" to h.imageUrl,
         "subtitle" to h.subtitle?.let { s -> obj("text" to s.text, "is_fallback" to s.isFallback, "link" to s.link?.let { feedTarget(it) }) },
         "funding_links" to JSONArray(h.fundingLinks.map { obj("url" to it.url, "label" to it.label, "shown_text" to it.shownText) }),
-        "actions" to actionsJSON(h.actions), "metadata_line" to h.metadataLine, "description" to h.description,
+        "actions" to actionsJSON(h.actions), "metadata_line" to h.metadataLine?.let { lineJSON(it) }, "description" to h.description,
     ) }, "rows" to JSONArray(view.rows.map { r -> obj(
         "id" to r.id.toLong(), "title" to r.title, "title_is_fallback" to r.titleIsFallback, "artist" to r.artist, "artist_is_fallback" to r.artistIsFallback,
         "duration_secs" to r.durationSecs, "image_url" to r.imageUrl, "pending" to r.pending, "queue_index" to r.queueIndex?.toLong(),
@@ -967,6 +967,19 @@ private fun headerItem(i: JSONObject) = FeedPageItem(
     if (i.isNull("image_url")) null else i.text("image_url"), i.text("audio_url"),
     if (i.isNull("duration_secs")) null else i.getLong("duration_secs"),
 )
+private fun lineJSON(line: PageMetadataLine): JSONObject = obj(
+    "words" to line.words,
+    "date" to line.date?.let { d ->
+        obj("label" to d.label, "unix_secs" to d.unixSecs, "part" to if (d.part == PageDatePart.YEAR) "year" else "month_year")
+    },
+)
+private fun lineFrom(o: JSONObject): PageMetadataLine = PageMetadataLine(
+    o.text("words"),
+    if (o.isNull("date")) null else o.getJSONObject("date").let { d ->
+        PageLineDate(if (d.isNull("label")) null else d.text("label"), d.getLong("unix_secs"),
+            if (d.text("part") == "year") PageDatePart.YEAR else PageDatePart.MONTH_YEAR)
+    },
+)
 private fun runPageHeader(path: String) {
     val file = JSONObject(File(path).readText())
     for (function in file.keySet()) {
@@ -974,10 +987,10 @@ private fun runPageHeader(path: String) {
             for (key in listOf("owner", "source")) check(c.text(key).isNotEmpty())
             fun integer(key: String): Long? = if (c.isNull(key)) null else c.getLong(key)
             val actual: Any? = when (function) {
-                "page_date_text" -> pageDateText(c.getLong("unix_secs"))
-                "release_metadata_line" -> releaseMetadataLine(if (c.isNull("type_word")) null else c.text("type_word"), integer("release_date"))
-                "artist_metadata_line" -> artistMetadataLine(integer("releases"))
-                "playlist_metadata_line" -> playlistMetadataLine(integer("updated"))
+                "page_metadata_text" -> pageMetadataText(lineFrom(c.getJSONObject("line")), if (c.isNull("date_text")) null else c.text("date_text"))
+                "release_metadata_line" -> releaseMetadataLine(if (c.isNull("type_word")) null else c.text("type_word"), integer("release_date"))?.let { lineJSON(it) }
+                "artist_metadata_line" -> lineJSON(artistMetadataLine(integer("releases")))
+                "playlist_metadata_line" -> lineJSON(playlistMetadataLine(integer("updated")))
                 "page_total_text" -> pageTotalText(c.getJSONArray("durations").let { a -> (0 until a.length()).map { if (a.isNull(it)) null else a.getLong(it) } })
                 "plain_description" -> plainDescription(if (c.isNull("text")) null else c.text("text"))
                 "shuffle_order" -> {

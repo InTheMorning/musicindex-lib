@@ -147,50 +147,6 @@
       "expected": "2 tracks, 5124095576030431 h"
     }
   ],
-  "page_date_text": [
-    {
-      "name": "2025-12-05",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
-      "source": "api task 031",
-      "unix_secs": 1764892800,
-      "expected": "Dec 5, 2025"
-    },
-    {
-      "name": "1970-01-01",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
-      "source": "api task 031",
-      "unix_secs": 0,
-      "expected": "Jan 1, 1970"
-    },
-    {
-      "name": "2024-02-29",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
-      "source": "api task 031",
-      "unix_secs": 1709164800,
-      "expected": "Feb 29, 2024"
-    },
-    {
-      "name": "2000-12-31T23:59:59",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
-      "source": "api task 031",
-      "unix_secs": 978307199,
-      "expected": "Dec 31, 2000"
-    },
-    {
-      "name": "1969-12-31T23:59:59",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
-      "source": "api task 031",
-      "unix_secs": -1,
-      "expected": "Dec 31, 1969"
-    },
-    {
-      "name": "1900-03-01",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
-      "source": "api task 031",
-      "unix_secs": -2203891200,
-      "expected": "Mar 1, 1900"
-    }
-  ],
   "release_metadata_line": [
     {
       "name": "Album · 2025",
@@ -198,7 +154,14 @@
       "source": "api task 031",
       "type_word": "Album",
       "release_date": 1764892800,
-      "expected": "Album · 2025"
+      "expected": {
+        "words": "Album",
+        "date": {
+          "label": null,
+          "unix_secs": 1764892800,
+          "part": "year"
+        }
+      }
     },
     {
       "name": "EP",
@@ -206,7 +169,10 @@
       "source": "api task 031",
       "type_word": "EP",
       "release_date": null,
-      "expected": "EP"
+      "expected": {
+        "words": "EP",
+        "date": null
+      }
     },
     {
       "name": "Single · 2025",
@@ -214,7 +180,14 @@
       "source": "api task 031",
       "type_word": "Single",
       "release_date": 1764892800,
-      "expected": "Single · 2025"
+      "expected": {
+        "words": "Single",
+        "date": {
+          "label": null,
+          "unix_secs": 1764892800,
+          "part": "year"
+        }
+      }
     },
     {
       "name": "2025",
@@ -222,7 +195,14 @@
       "source": "api task 031",
       "type_word": null,
       "release_date": 1764892800,
-      "expected": "2025"
+      "expected": {
+        "words": "",
+        "date": {
+          "label": null,
+          "unix_secs": 1764892800,
+          "part": "year"
+        }
+      }
     },
     {
       "name": "None",
@@ -239,35 +219,50 @@
       "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
       "source": "api task 031",
       "releases": 14,
-      "expected": "Artist · 14 releases"
+      "expected": {
+        "words": "Artist · 14 releases",
+        "date": null
+      }
     },
     {
       "name": "1",
       "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
       "source": "api task 031",
       "releases": 1,
-      "expected": "Artist · 1 release"
+      "expected": {
+        "words": "Artist · 1 release",
+        "date": null
+      }
     },
     {
       "name": "0",
       "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
       "source": "api task 031",
       "releases": 0,
-      "expected": "Artist"
+      "expected": {
+        "words": "Artist",
+        "date": null
+      }
     },
     {
       "name": "-1",
       "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
       "source": "api task 031",
       "releases": -1,
-      "expected": "Artist"
+      "expected": {
+        "words": "Artist",
+        "date": null
+      }
     },
     {
       "name": "None",
       "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
       "source": "api task 031",
       "releases": null,
-      "expected": "Artist"
+      "expected": {
+        "words": "Artist",
+        "date": null
+      }
     }
   ],
   "playlist_metadata_line": [
@@ -276,14 +271,24 @@
       "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
       "source": "api task 031",
       "updated": 1764892800,
-      "expected": "Playlist · updated Dec 2025"
+      "expected": {
+        "words": "Playlist",
+        "date": {
+          "label": "updated",
+          "unix_secs": 1764892800,
+          "part": "month_year"
+        }
+      }
     },
     {
       "name": "None",
       "owner": "musicindex ADR 0142 R-PAGEHEADER-5",
       "source": "api task 031",
       "updated": null,
-      "expected": "Playlist"
+      "expected": {
+        "words": "Playlist",
+        "date": null
+      }
     }
   ],
   "plain_description": [
@@ -546,6 +551,116 @@
       "source": "api task 031",
       "releases": [],
       "expected": []
+    }
+  ],
+  "page_metadata_text": [
+    {
+      "name": "release-year",
+      "owner": "musicindex ADR 0142 R-PAGEHEADER-5 item 4",
+      "source": "api task 031, operator decision 2026-12-12",
+      "line": {
+        "words": "Album",
+        "date": {
+          "label": null,
+          "unix_secs": 1764892800,
+          "part": "year"
+        }
+      },
+      "date_text": "2025",
+      "expected": "Album · 2025"
+    },
+    {
+      "name": "release-no-date",
+      "owner": "musicindex ADR 0142 R-PAGEHEADER-5 item 4",
+      "source": "api task 031, operator decision 2026-12-12",
+      "line": {
+        "words": "EP",
+        "date": null
+      },
+      "date_text": null,
+      "expected": "EP"
+    },
+    {
+      "name": "release-no-type-word",
+      "owner": "musicindex ADR 0142 R-PAGEHEADER-5 item 4",
+      "source": "api task 031, operator decision 2026-12-12",
+      "line": {
+        "words": "",
+        "date": {
+          "label": null,
+          "unix_secs": 1764892800,
+          "part": "year"
+        }
+      },
+      "date_text": "2025",
+      "expected": "2025"
+    },
+    {
+      "name": "playlist-updated",
+      "owner": "musicindex ADR 0142 R-PAGEHEADER-5 item 4",
+      "source": "api task 031, operator decision 2026-12-12",
+      "line": {
+        "words": "Playlist",
+        "date": {
+          "label": "updated",
+          "unix_secs": 1764892800,
+          "part": "month_year"
+        }
+      },
+      "date_text": "Dec 2025",
+      "expected": "Playlist · updated Dec 2025"
+    },
+    {
+      "name": "playlist-no-date",
+      "owner": "musicindex ADR 0142 R-PAGEHEADER-5 item 4",
+      "source": "api task 031, operator decision 2026-12-12",
+      "line": {
+        "words": "Playlist",
+        "date": null
+      },
+      "date_text": null,
+      "expected": "Playlist"
+    },
+    {
+      "name": "date-text-missing",
+      "owner": "musicindex ADR 0142 R-PAGEHEADER-5 item 4",
+      "source": "api task 031, operator decision 2026-12-12",
+      "line": {
+        "words": "Playlist",
+        "date": {
+          "label": "updated",
+          "unix_secs": 1764892800,
+          "part": "month_year"
+        }
+      },
+      "date_text": null,
+      "expected": "Playlist"
+    },
+    {
+      "name": "date-text-empty",
+      "owner": "musicindex ADR 0142 R-PAGEHEADER-5 item 4",
+      "source": "api task 031, operator decision 2026-12-12",
+      "line": {
+        "words": "Album",
+        "date": {
+          "label": null,
+          "unix_secs": 1764892800,
+          "part": "year"
+        }
+      },
+      "date_text": "",
+      "expected": "Album"
+    },
+    {
+      "name": "artist",
+      "owner": "musicindex ADR 0142 R-PAGEHEADER-5 item 4",
+      "source": "api task 031, operator decision 2026-12-12",
+      "line": {
+        "words": "Artist · 14 releases",
+        "date": null
+      },
+      "date_text": null,
+      "expected": "Artist · 14 releases"
     }
   ]
 }

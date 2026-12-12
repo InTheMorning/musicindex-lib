@@ -105,7 +105,7 @@ fn view(value: &FeedPageView) -> Value {
         "image_url":header.image_url,"subtitle":header.subtitle.as_ref().map(|subtitle| json!({
             "text":subtitle.text,"is_fallback":subtitle.is_fallback,"link":subtitle.link.as_ref().map(target)
         })), "funding_links":header.funding_links.iter().map(|link| json!({"url":link.url,"label":link.label,"shown_text":link.shown_text})).collect::<Vec<_>>(),
-        "actions":actions(&header.actions), "metadata_line":header.metadata_line,"description":header.description
+        "actions":actions(&header.actions), "metadata_line":header.metadata_line.as_ref().map(line_json),"description":header.description
     }));
     if let Some(release) = &value.release {
         assert_eq!(
@@ -497,8 +497,9 @@ fn changed_options_keep_the_open_group_and_control_subsequent_requests() {
 #[test]
 fn page_header_cases() {
     use musicindex_api::{
-        ArtistRelease, artist_metadata_line, artist_play_items, page_date_text, page_total_text,
-        plain_description, playlist_metadata_line, release_metadata_line, shuffle_order,
+        ArtistRelease, artist_metadata_line, artist_play_items, page_metadata_text,
+        page_total_text, plain_description, playlist_metadata_line, release_metadata_line,
+        shuffle_order,
     };
     let file = document("page-header");
     for (function, cases) in file.as_object().expect("functions") {
@@ -507,13 +508,19 @@ fn page_header_cases() {
                 assert!(!c[key].as_str().expect(key).is_empty());
             }
             let actual = match function.as_str() {
-                "page_date_text" => json!(page_date_text(c["unix_secs"].as_i64().unwrap())),
-                "release_metadata_line" => json!(release_metadata_line(
-                    c["type_word"].as_str(),
-                    c["release_date"].as_i64()
+                "page_metadata_text" => json!(page_metadata_text(
+                    &line_from(&c["line"]),
+                    c["date_text"].as_str()
                 )),
-                "artist_metadata_line" => json!(artist_metadata_line(c["releases"].as_i64())),
-                "playlist_metadata_line" => json!(playlist_metadata_line(c["updated"].as_i64())),
+                "release_metadata_line" => json!(
+                    release_metadata_line(c["type_word"].as_str(), c["release_date"].as_i64())
+                        .as_ref()
+                        .map(line_json)
+                ),
+                "artist_metadata_line" => line_json(&artist_metadata_line(c["releases"].as_i64())),
+                "playlist_metadata_line" => {
+                    line_json(&playlist_metadata_line(c["updated"].as_i64()))
+                }
                 "page_total_text" => json!(page_total_text(
                     &c["durations"]
                         .as_array()
@@ -567,5 +574,33 @@ fn page_header_cases() {
             };
             assert_eq!(actual, c["expected"], "{function}: {}", c["name"]);
         }
+    }
+}
+
+fn line_json(line: &musicindex_api::PageMetadataLine) -> Value {
+    json!({
+        "words": line.words,
+        "date": line.date.as_ref().map(|date| json!({
+            "label": date.label,
+            "unix_secs": date.unix_secs,
+            "part": match date.part {
+                musicindex_api::PageDatePart::Year => "year",
+                musicindex_api::PageDatePart::MonthYear => "month_year",
+            },
+        })),
+    })
+}
+fn line_from(value: &Value) -> musicindex_api::PageMetadataLine {
+    musicindex_api::PageMetadataLine {
+        words: value["words"].as_str().expect("words").to_owned(),
+        date: (!value["date"].is_null()).then(|| musicindex_api::PageLineDate {
+            label: value["date"]["label"].as_str().map(str::to_owned),
+            unix_secs: value["date"]["unix_secs"].as_i64().expect("unix_secs"),
+            part: match value["date"]["part"].as_str().expect("part") {
+                "year" => musicindex_api::PageDatePart::Year,
+                "month_year" => musicindex_api::PageDatePart::MonthYear,
+                other => panic!("unknown part {other}"),
+            },
+        }),
     }
 }

@@ -22,7 +22,7 @@ use crate::generated::{
 };
 use crate::library::can_add_release;
 use crate::page_header::{
-    PageActions, PageFooter, page_actions, page_date_text, page_total_text, plain_description,
+    PageActions, PageFooter, PageMetadataLine, page_actions, page_total_text, plain_description,
     playlist_metadata_line, release_metadata_line,
 };
 use crate::request::{PagedRequest, Requests, Response};
@@ -193,7 +193,7 @@ pub struct FeedPageHeader {
     /// The release type word or playlist word.
     pub type_word: Option<String>,
     /// The metadata line (musicindex ADR 0142 R-PAGEHEADER-2).
-    pub metadata_line: Option<String>,
+    pub metadata_line: Option<PageMetadataLine>,
     /// The plain description (musicindex ADR 0142 R-PAGEHEADER-6).
     pub description: Option<String>,
     /// The credit line or curator.
@@ -844,8 +844,7 @@ impl FeedPage {
                     |total| PageFooter {
                         date: (open.kind == FeedPageKind::Release)
                             .then_some(feed.release_date)
-                            .flatten()
-                            .map(page_date_text),
+                            .flatten(),
                         total,
                     },
                 )

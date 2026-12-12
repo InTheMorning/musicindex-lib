@@ -92,7 +92,8 @@ pub mod download;
 pub mod page_header;
 #[doc(inline)]
 pub use page_header::{
-    ArtistRelease, PageActions, PageFooter, PageMenuItem, PagePlay, PageRightIcon,
-    artist_metadata_line, artist_play_items, page_actions, page_date_text, page_total_text,
-    plain_description, playlist_metadata_line, release_metadata_line, shuffle_order,
+    ArtistRelease, PageActions, PageDatePart, PageFooter, PageLineDate, PageMenuItem,
+    PageMetadataLine, PagePlay, PageRightIcon, artist_metadata_line, artist_play_items,
+    page_actions, page_metadata_text, page_total_text, plain_description, playlist_metadata_line,
+    release_metadata_line, shuffle_order,
 };

@@ -1,7 +1,8 @@
 //! Page header actions and text (musicindex ADR 0142 R-PAGEHEADER-5)
 //!
 //! The app supplies dates, durations and shuffle seeds. This module reads no system state.
-//! Dates use UTC. Artist releases keep their track sequence.
+//! A date is a time value: the app formats it (ADR 0142 R-PAGEHEADER-5 item 4).
+//! Artist releases keep their track sequence.
 //!
 //! # Examples
 //!
@@ -121,89 +122,132 @@ pub fn page_actions(kind: PageKind, can_play: bool, has_funding: bool) -> PageAc
     PageActions { play, right, menu }
 }
 
-const MONTHS: [&str; 12] = [
-    "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
-];
-
-// Gregorian eras have 146_097 days. March starts each year for the leap day arithmetic.
-fn date_parts(unix_secs: i64) -> (i64, usize, i64) {
-    let days = unix_secs.div_euclid(86_400) + 719_468;
-    let era = days.div_euclid(146_097);
-    let day_of_era = days.rem_euclid(146_097);
-    let year_of_era =
-        (day_of_era - day_of_era / 1460 + day_of_era / 36_524 - day_of_era / 146_096) / 365;
-    let mut year = year_of_era + era * 400;
-    let day_of_year = day_of_era - (365 * year_of_era + year_of_era / 4 - year_of_era / 100);
-    let march_month = (5 * day_of_year + 2) / 153;
-    let day = day_of_year - (153 * march_month + 2) / 5 + 1;
-    let month = march_month + if march_month < 10 { 3 } else { -9 };
-    year += i64::from(month <= 2);
-    (
-        year,
-        usize::try_from(month - 1).expect("month is 1 through 12"),
-        day,
-    )
+/// The part of a date that a metadata line shows (ADR 0142 R-PAGEHEADER-5 item 4)
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum PageDatePart {
+    /// The year only, for example "2025".
+    Year,
+    /// The short month name and the year, for example "Dec 2025".
+    MonthYear,
 }
 
-/// Gives the UTC date text (ADR 0142 R-PAGEHEADER-4)
+/// The date of a metadata line. The app formats it in the language and the
+/// time zone of the reader (ADR 0142 R-PAGEHEADER-5 item 4).
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct PageLineDate {
+    /// The word before the date, for example "updated".
+    pub label: Option<String>,
+    /// The time in Unix seconds.
+    pub unix_secs: i64,
+    /// The part of the date that the app shows.
+    pub part: PageDatePart,
+}
+
+/// The metadata line of a page header (ADR 0142 R-PAGEHEADER-2)
+///
+/// [`page_metadata_text`] makes the text from the line and the date text of the app.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct PageMetadataLine {
+    /// The words before the date, for example "Album" or "Artist · 14 releases".
+    /// It is empty for a release with no type word.
+    pub words: String,
+    /// The date, or `None` when the page has no date value.
+    pub date: Option<PageLineDate>,
+}
+
+/// Gives the release metadata line: the type word and the year of the release
+/// date (ADR 0142 R-PAGEHEADER-2). With no type word and no date, `None`.
 ///
 /// # Examples
 ///
 /// ```
-/// assert_eq!(musicindex_api::page_date_text(0), "Jan 1, 1970");
+/// use musicindex_api::{PageDatePart, release_metadata_line};
+/// let line = release_metadata_line(Some("Album"), Some(0)).unwrap();
+/// assert_eq!(line.words, "Album");
+/// assert_eq!(line.date.unwrap().part, PageDatePart::Year);
 /// ```
 #[must_use]
-pub fn page_date_text(unix_secs: i64) -> String {
-    let (year, month, day) = date_parts(unix_secs);
-    format!("{} {day}, {year}", MONTHS[month])
+pub fn release_metadata_line(
+    type_word: Option<&str>,
+    release_date: Option<i64>,
+) -> Option<PageMetadataLine> {
+    if type_word.is_none() && release_date.is_none() {
+        return None;
+    }
+    Some(PageMetadataLine {
+        words: type_word.unwrap_or_default().to_owned(),
+        date: release_date.map(|unix_secs| PageLineDate {
+            label: None,
+            unix_secs,
+            part: PageDatePart::Year,
+        }),
+    })
 }
 
-/// Gives the release metadata line (ADR 0142 R-PAGEHEADER-2)
+/// Gives the artist metadata line, for example "Artist · 14 releases"
+/// (ADR 0142 R-PAGEHEADER-2, ADR 0085 R-WORD-9). It has no date.
 ///
 /// # Examples
 ///
 /// ```
-/// assert_eq!(musicindex_api::release_metadata_line(Some("Album"), Some(0)).as_deref(), Some("Album · 1970"));
+/// assert_eq!(musicindex_api::artist_metadata_line(Some(1)).words, "Artist · 1 release");
 /// ```
 #[must_use]
-pub fn release_metadata_line(type_word: Option<&str>, release_date: Option<i64>) -> Option<String> {
-    let year = release_date.map(|date| date_parts(date).0);
-    match (type_word, year) {
-        (Some(word), Some(year)) => Some(format!("{word} · {year}")),
-        (Some(word), None) => Some(word.into()),
-        (None, Some(year)) => Some(year.to_string()),
-        (None, None) => None,
+pub fn artist_metadata_line(releases: Option<i64>) -> PageMetadataLine {
+    PageMetadataLine {
+        words: artist_row_line(KnownRole::Artist.screen_word(), releases),
+        date: None,
     }
 }
 
-/// Gives the artist metadata line (ADR 0142 R-PAGEHEADER-2)
+/// Gives the playlist metadata line: "Playlist" and the month and the year of
+/// the last update (ADR 0142 R-PAGEHEADER-2).
 ///
 /// # Examples
 ///
 /// ```
-/// assert_eq!(musicindex_api::artist_metadata_line(Some(1)), "Artist · 1 release");
+/// assert_eq!(musicindex_api::playlist_metadata_line(None).words, "Playlist");
 /// ```
 #[must_use]
-pub fn artist_metadata_line(releases: Option<i64>) -> String {
-    artist_row_line(KnownRole::Artist.screen_word(), releases)
+pub fn playlist_metadata_line(updated: Option<i64>) -> PageMetadataLine {
+    PageMetadataLine {
+        words: PLAYLIST_WORD.into(),
+        date: updated.map(|unix_secs| PageLineDate {
+            label: Some("updated".into()),
+            unix_secs,
+            part: PageDatePart::MonthYear,
+        }),
+    }
 }
 
-/// Gives the playlist metadata line (ADR 0142 R-PAGEHEADER-2)
+/// Gives the text of a metadata line. `date_text` is the date of the line that
+/// the app formatted, for example "Dec 2025". With no date text, the line
+/// shows its words only (ADR 0142 R-PAGEHEADER-5 item 4).
 ///
 /// # Examples
 ///
 /// ```
-/// assert_eq!(musicindex_api::playlist_metadata_line(None), "Playlist");
+/// let line = musicindex_api::playlist_metadata_line(Some(0));
+/// assert_eq!(
+///     musicindex_api::page_metadata_text(&line, Some("Jan 1970")),
+///     "Playlist · updated Jan 1970"
+/// );
 /// ```
 #[must_use]
-pub fn playlist_metadata_line(updated: Option<i64>) -> String {
-    updated.map_or_else(
-        || PLAYLIST_WORD.into(),
-        |date| {
-            let (year, month, _) = date_parts(date);
-            format!("{PLAYLIST_WORD} · updated {} {year}", MONTHS[month])
-        },
-    )
+pub fn page_metadata_text(line: &PageMetadataLine, date_text: Option<&str>) -> String {
+    let date = line
+        .date
+        .as_ref()
+        .zip(date_text.filter(|text| !text.is_empty()))
+        .map(|(date, text)| match &date.label {
+            Some(label) => format!("{label} {text}"),
+            None => text.to_owned(),
+        });
+    match (line.words.is_empty(), date) {
+        (false, Some(date)) => format!("{} · {date}", line.words),
+        (true, Some(date)) => date,
+        (_, None) => line.words.clone(),
+    }
 }
 
 /// Gives the count and known total time (ADR 0142 R-PAGEHEADER-4)
@@ -352,8 +396,9 @@ pub fn artist_play_items(mut releases: Vec<ArtistRelease>) -> Vec<FeedPageItem> 
 /// The text below the list (ADR 0142 R-PAGEHEADER-4)
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct PageFooter {
-    /// The release date text, when available.
-    pub date: Option<String>,
+    /// The release date in Unix seconds. The app formats it in the language
+    /// and the time zone of the reader (ADR 0142 R-PAGEHEADER-5 item 4).
+    pub date: Option<i64>,
     /// The track count and known total time.
     pub total: String,
 }
