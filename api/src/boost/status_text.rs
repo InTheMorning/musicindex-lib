@@ -46,6 +46,22 @@ impl BoostResult {
 pub(crate) fn noun<'a>(count: i64, singular: &'a str, plural: &'a str) -> &'a str {
     if count == 1 { singular } else { plural }
 }
+/// Gives the count with the en_US group comma and the singular or plural word
+///
+/// # Examples
+/// ```
+/// use musicindex_api::boost::status_text::count_text;
+/// assert_eq!(count_text(1, "sat", "sats"), "1 sat");
+/// assert_eq!(count_text(5000, "sat", "sats"), "5,000 sats");
+/// ```
+#[must_use]
+pub fn count_text(count: i64, singular: &str, plural: &str) -> String {
+    format!(
+        "{} {}",
+        super::number::grouped(count),
+        noun(count, singular, plural)
+    )
+}
 /// The text for an absent wallet
 pub const NO_WALLET_TEXT: &str = "No boost. Connect a wallet.";
 /// Gives the status text for the result counts

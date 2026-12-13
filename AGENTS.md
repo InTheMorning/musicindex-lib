@@ -458,7 +458,7 @@ ADR 0085 R-DATE-1). The app gives its name to `source_name`. The case files are 
 The module `boost` holds the boost rules of the two phone apps (Rainbrook ADR 0047, ADR 0038, ADR 0039 and ADR 0024).
 `BoostRoutes` gives the routes model of the boost sheet (Rainbrook ADR 0048 and musicindex ADR 0082).
 The module gives the routing fee estimate, the manual boost preview and the sheet texts (Rainbrook ADR 0047 and ADR 0048).
-The number texts use the en_US form.
+The number texts use the en_US form. `status_text::count_text` gives a count with its singular or plural word.
 `BoostHistoryEntry` holds one boost, and `BoostHistory` keeps the last 200 boosts.
 The module gives the history texts and reads and writes the history file in the iPhone JSON form
 (Rainbrook ADR 0047 §The history and ADR 0048 items 57 and 58).

@@ -142,6 +142,13 @@ iPhone text with "1 sats" is a defect). The integers have no group comma, as the
 
    Orchestrator choice (2026-12-13): the lib gives this text, so that the
    two apps do not keep a copy.
+10. `status_text::count_text(count, singular, plural)`: the count with the group comma of `grouped`, a space and
+   `noun` of the count. Thus "1 sat", "5,000 sats", "1 second" and "2 payments". The binding is
+   `boost_count_text`. The case `count-text` of `sheet-cases.json` covers it.
+
+   Orchestrator choice (2026-12-13): the two apps use this function for each count text. Android shows "5000
+   sats" with no group comma, and the iPhone `CountText.swift` is a copy of `noun` with no group comma. Both apps
+   delete their copies.
 
 ## Binding
 

@@ -111,6 +111,30 @@
       ]
     },
     {
+      "name": "count-text",
+      "owner": "Rainbrook ADR 0048 (orchestrator choice of 2026-12-13: one count text for the two apps)",
+      "source": "api-task-038",
+      "note": "A count of 1 only gives the singular. A negative count gives the plural.",
+      "steps": [
+        {"event": {"op": "count_text","count": 0,"singular": "sat","plural": "sats"},"expected": "0 sats"},
+        {"event": {"op": "count_text","count": 1,"singular": "sat","plural": "sats"},"expected": "1 sat"},
+        {"event": {"op": "count_text","count": 2,"singular": "sat","plural": "sats"},"expected": "2 sats"},
+        {"event": {"op": "count_text","count": 1000,"singular": "sat","plural": "sats"},"expected": "1,000 sats"},
+        {"event": {"op": "count_text","count": 5000,"singular": "sat","plural": "sats"},"expected": "5,000 sats"},
+        {"event": {"op": "count_text","count": 100000,"singular": "sat","plural": "sats"},"expected": "100,000 sats"},
+        {"event": {"op": "count_text","count": 10000,"singular": "sat","plural": "sats"},"expected": "10,000 sats"},
+        {"event": {"op": "count_text","count": 1,"singular": "second","plural": "seconds"},"expected": "1 second"},
+        {"event": {"op": "count_text","count": 30,"singular": "second","plural": "seconds"},"expected": "30 seconds"},
+        {"event": {"op": "count_text","count": 3600,"singular": "second","plural": "seconds"},"expected": "3,600 seconds"},
+        {"event": {"op": "count_text","count": 1,"singular": "payment","plural": "payments"},"expected": "1 payment"},
+        {"event": {"op": "count_text","count": 2,"singular": "payment","plural": "payments"},"expected": "2 payments"},
+        {"event": {"op": "count_text","count": -1,"singular": "sat","plural": "sats"},"expected": "-1 sats"},
+        {"event": {"op": "count_text","count": -1000,"singular": "sat","plural": "sats"},"expected": "-1,000 sats"},
+        {"event": {"op": "count_text","count": -9223372036854775808,"singular": "sat","plural": "sats"},"expected": "-9,223,372,036,854,775,808 sats"},
+        {"event": {"op": "count_text","count": 9223372036854775807,"singular": "sat","plural": "sats"},"expected": "9,223,372,036,854,775,807 sats"}
+      ]
+    },
+    {
       "name": "on-demand-footer",
       "owner": "Rainbrook ADR 0047 and ADR 0048 items 53, 55, 56 and 58",
       "source": "api-task-038",

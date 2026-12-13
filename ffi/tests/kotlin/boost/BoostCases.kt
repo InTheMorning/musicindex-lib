@@ -341,6 +341,7 @@ private fun sheetStep(e:JSONObject):Any? = when(e.getString("op")) {
     "auto_boost_footer" -> boostAutoBoostFooter()
     "history_footer" -> boostHistoryFooter()
     "amount_range_text" -> boostAmountRangeText()
+    "count_text" -> boostCountText(e.getLong("count"),e.getString("singular"),e.getString("plural"))
     else -> error("Unknown sheet operation")
 }
 

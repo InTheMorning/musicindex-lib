@@ -977,6 +977,11 @@ fn sheet_step(e: &Value) -> Value {
         "auto_boost_footer" => json!(sheet::AUTO_BOOST_FOOTER),
         "history_footer" => json!(sheet::HISTORY_FOOTER),
         "amount_range_text" => json!(sheet::amount_range_text()),
+        "count_text" => json!(musicindex_api::boost::status_text::count_text(
+            int(e, "count"),
+            &text(e, "singular"),
+            &text(e, "plural")
+        )),
         op => panic!("unknown sheet operation {op}"),
     }
 }
