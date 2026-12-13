@@ -12,7 +12,7 @@ and L6 on 2026-12-12, because Android slice 4 needs only L7. The iPhone sources 
 `~/build/xcode/rainbrook/Tests/RainbrookCoreTests/BoostSettingsTests.swift` and `FieldEditTests.swift`. The
 iPhone revision examined is `e9f4d11`.
 
-Status: the task file is written on 2026-12-12. The code starts after the orchestrator accepts L4.
+Status: the code starts on 2026-12-12.
 
 ## Goal
 
@@ -125,6 +125,12 @@ Thus `" 250 "` gives 250, `"+5"` gives 5, `"-0"` gives 0 for the play time, and 
 - `app_name(stored: Option<&str>) -> String`: the result of `stored_app_name`, with the characters of `is_space`
   removed at the start and at the end. An empty result gives `DEFAULT_APP_NAME`. This is the app name that the app
   puts in `BoostSender`.
+
+### Orchestrator choices, 2026-12-12
+
+1. The error texts group the stored value with a comma between each group of three digits, as the iPhone `en_US`
+   format does: `1,000`.
+2. A character is an extended grapheme cluster of `unicode-segmentation`, as for the comment cut of task 034.
 
 ## Binding
 
