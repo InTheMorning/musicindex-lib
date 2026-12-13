@@ -1829,6 +1829,35 @@
           }
         }
       ]
+    },
+    {
+      "name": "one_sat_heart",
+      "owner": "musicindex-lib: the singular for a count of 1 (orchestrator request of 2026-12-13)",
+      "source": "api-task-035 and api-task-029 correction of 2026-12-13",
+      "steps": [
+        {
+          "event": {
+            "op": "heart",
+            "enabled": true,
+            "amount": {
+              "type": "amount",
+              "sats": 1
+            },
+            "has_value": true,
+            "played": 0,
+            "threshold": 60,
+            "reduce_motion": false
+          },
+          "expected": {
+            "heart": {
+              "fill": 0,
+              "amount": 1,
+              "accessibility_value": "Auto-boost sends 1 sat when this song ends, after 60 more seconds."
+            },
+            "line": "1 sat when this song ends, after 1:00 more"
+          }
+        }
+      ]
     }
   ]
 }

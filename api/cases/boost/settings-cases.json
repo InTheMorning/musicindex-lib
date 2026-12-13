@@ -1738,6 +1738,53 @@
           }
         }
       ]
+    },
+    {
+      "name": "one_unit_in_errors",
+      "owner": "musicindex-lib: the singular for a count of 1 (orchestrator request of 2026-12-13)",
+      "source": "api-task-035 and api-task-029 correction of 2026-12-13",
+      "steps": [
+        {
+          "event": {
+            "op": "edit_amount",
+            "text": "0",
+            "stored": 1
+          },
+          "expected": {
+            "invalid": "Enter 1 to 100,000 sats. The amount stays 1 sat."
+          }
+        },
+        {
+          "event": {
+            "op": "edit_daily_limit",
+            "text": "x",
+            "stored": 1
+          },
+          "expected": {
+            "invalid": "Enter 1 to 1,000,000 sats. The limit stays 1 sat."
+          }
+        },
+        {
+          "event": {
+            "op": "edit_minimum_play_seconds",
+            "text": "x",
+            "stored": 1
+          },
+          "expected": {
+            "invalid": "Enter 0 to 600 seconds. The time stays 1 second."
+          }
+        },
+        {
+          "event": {
+            "op": "edit_minimum_play_seconds",
+            "text": "x",
+            "stored": 0
+          },
+          "expected": {
+            "invalid": "Enter 0 to 600 seconds. The time stays 0 seconds."
+          }
+        }
+      ]
     }
   ]
 }

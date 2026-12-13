@@ -14,6 +14,7 @@ use super::{
     limit,
     overrides::AMOUNT_RANGE,
     record::{DEFAULT_APP_NAME, is_space},
+    status_text::noun,
 };
 use std::ops::RangeInclusive;
 use unicode_segmentation::UnicodeSegmentation;
@@ -82,16 +83,18 @@ fn edit_number(
     text: &str,
     stored: i64,
     range: &RangeInclusive<i64>,
-    unit: &str,
+    unit: (&str, &str),
     subject: &str,
 ) -> FieldEdit<i64> {
     parse_number(text, range).map_or_else(
         || {
             FieldEdit::Invalid(format!(
-                "Enter {} to {} {unit}. The {subject} stays {} {unit}.",
+                "Enter {} to {} {}. The {subject} stays {} {}.",
                 grouped(*range.start()),
                 grouped(*range.end()),
-                grouped(stored)
+                unit.1,
+                grouped(stored),
+                noun(stored, unit.0, unit.1)
             ))
         },
         FieldEdit::Valid,
@@ -101,17 +104,23 @@ fn edit_number(
 /// Gives the amount edit result.
 #[must_use]
 pub fn edit_amount(text: &str, stored: i64) -> FieldEdit<i64> {
-    edit_number(text, stored, &AMOUNT_RANGE, "sats", "amount")
+    edit_number(text, stored, &AMOUNT_RANGE, ("sat", "sats"), "amount")
 }
 /// Gives the minimum play time edit result.
 #[must_use]
 pub fn edit_minimum_play_seconds(text: &str, stored: i64) -> FieldEdit<i64> {
-    edit_number(text, stored, &MINIMUM_PLAY_SECONDS_RANGE, "seconds", "time")
+    edit_number(
+        text,
+        stored,
+        &MINIMUM_PLAY_SECONDS_RANGE,
+        ("second", "seconds"),
+        "time",
+    )
 }
 /// Gives the daily limit edit result (Rainbrook ADR 0039).
 #[must_use]
 pub fn edit_daily_limit(text: &str, stored: i64) -> FieldEdit<i64> {
-    edit_number(text, stored, &limit::CUSTOM_RANGE, "sats", "limit")
+    edit_number(text, stored, &limit::CUSTOM_RANGE, ("sat", "sats"), "limit")
 }
 fn edit_text(text: &str, maximum: usize) -> FieldEdit<String> {
     if text.graphemes(true).count() <= maximum {

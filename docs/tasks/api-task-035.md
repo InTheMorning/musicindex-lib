@@ -215,3 +215,9 @@ item 18. Say that the app keeps the store and the store keys. Do not add history
 - Run: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test -p
   musicindex-api`, `ffi/tests/swift/run.sh` and `ffi/tests/kotlin/run.sh`. Report the result of each command.
 - If a rule of this file is not clear, stop and report. Do not make an architecture choice.
+
+## Correction Of 2026-12-13: The Singular For 1
+
+Operator choice (orchestrator request of 2026-12-13): a boost text gives "1 sat" and "1 second" for a count of 1.
+It gives "sats" and "seconds" for each other count. "Only 1 sat of the daily limit remains" uses the singular verb.
+The texts "N payments" stay as the iPhone tests give them. The helper `status_text::noun` gives the word.

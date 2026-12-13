@@ -391,6 +391,101 @@
           }
         }
       ]
+    },
+    {
+      "name": "one_sat_texts",
+      "owner": "musicindex-lib: the singular for a count of 1 (orchestrator request of 2026-12-13)",
+      "source": "api-task-035 and api-task-029 correction of 2026-12-13",
+      "steps": [
+        {
+          "event": {
+            "op": "result",
+            "result": {
+              "paid_msat": 1000,
+              "unknown_msat": 0,
+              "paid_parts": 1,
+              "unknown_parts": 0,
+              "total_parts": 1
+            },
+            "title": "Song",
+            "amount_sats": 1,
+            "recipients": [
+              "A"
+            ]
+          },
+          "expected": {
+            "text": "Boosted 1 sat.",
+            "retry": "Retry: Boosted 1 sat.",
+            "failed": false,
+            "paid_sats": 1,
+            "unknown_sats": 0,
+            "after": "Song, 1 sat to A. Boosted 1 sat."
+          }
+        },
+        {
+          "event": {
+            "op": "result",
+            "result": {
+              "paid_msat": 2000,
+              "unknown_msat": 0,
+              "paid_parts": 1,
+              "unknown_parts": 0,
+              "total_parts": 1
+            },
+            "title": "Song",
+            "amount_sats": 2,
+            "recipients": []
+          },
+          "expected": {
+            "text": "Boosted 2 sats.",
+            "retry": "Retry: Boosted 2 sats.",
+            "failed": false,
+            "paid_sats": 2,
+            "unknown_sats": 0,
+            "after": "Song, 2 sats. Boosted 2 sats."
+          }
+        },
+        {
+          "event": {
+            "op": "skip_text",
+            "reason": {
+              "type": "over_daily_limit",
+              "remaining_sats": 1
+            }
+          },
+          "expected": "No boost. Only 1 sat of the daily limit remains."
+        },
+        {
+          "event": {
+            "op": "skip_text",
+            "reason": {
+              "type": "over_daily_limit",
+              "remaining_sats": 0
+            }
+          },
+          "expected": "No boost. Only 0 sats of the daily limit remain."
+        },
+        {
+          "event": {
+            "op": "skip_text",
+            "reason": {
+              "type": "too_short",
+              "minimum_seconds": 1
+            }
+          },
+          "expected": "No boost. The track played for less than 1 second."
+        },
+        {
+          "event": {
+            "op": "skip_text",
+            "reason": {
+              "type": "too_short",
+              "minimum_seconds": 2
+            }
+          },
+          "expected": "No boost. The track played for less than 2 seconds."
+        }
+      ]
     }
   ]
 }

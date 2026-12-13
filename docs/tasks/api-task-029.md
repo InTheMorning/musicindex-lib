@@ -433,3 +433,9 @@ The main session records the other four differences and does not change the code
 - The limit arithmetic saturates where Swift traps (see above). An overflow needs a spent quantity near `i64::MAX`.
 - The on-demand threshold of `decide_on_demand` changes a value above `i64::MAX` to `i64::MAX`. Swift traps there. The
   minimum play time of the app is a small number of seconds.
+
+## Correction Of 2026-12-13: The Singular For 1
+
+Operator choice (orchestrator request of 2026-12-13): a boost text gives "1 sat" and "1 second" for a count of 1.
+It gives "sats" and "seconds" for each other count. "Only 1 sat of the daily limit remains" uses the singular verb.
+The texts "N payments" stay as the iPhone tests give them. The helper `status_text::noun` gives the word.

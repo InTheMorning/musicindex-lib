@@ -1,7 +1,7 @@
 //! Heart fill, accessibility text, and failed result marks (Rainbrook ADR 0047).
 use super::{
     overrides::AutoBoostAmount,
-    status_text::{BoostResult, boost_status_text, target_word},
+    status_text::{BoostResult, boost_status_text, noun, target_word},
 };
 use serde::{Deserialize, Serialize};
 /// The fill and text of the Boost heart
@@ -57,7 +57,7 @@ pub fn auto_boost_line_before(
     if !has_value? {
         return Some("No auto-boost. This track has no recipient.".into());
     }
-    let text = format!("{sats} sats when this song ends");
+    let text = format!("{sats} {} when this song ends", noun(*sats, "sat", "sats"));
     Some(remaining(played_seconds, threshold_seconds).map_or_else(
         || text.clone(),
         |s| format!("{text}, after {}:{:02} more", s / 60, s % 60),
@@ -89,7 +89,10 @@ pub fn auto_boost_heart(
         } else {
             fraction
         };
-        let text = format!("Auto-boost sends {sats} sats when this song ends");
+        let text = format!(
+            "Auto-boost sends {sats} {} when this song ends",
+            noun(*sats, "sat", "sats")
+        );
         let accessibility_value =
             match remaining(played_seconds, threshold_seconds).filter(|s| *s > 0) {
                 Some(seconds) => format!(
@@ -130,7 +133,8 @@ pub fn auto_boost_line_after(
         format!(" to {}", recipients.join(", "))
     };
     format!(
-        "{title}, {amount_sats} sats{names}. {}",
+        "{title}, {amount_sats} {}{names}. {}",
+        noun(amount_sats, "sat", "sats"),
         boost_status_text(result)
     )
 }

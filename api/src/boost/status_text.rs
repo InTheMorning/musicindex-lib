@@ -42,6 +42,10 @@ impl BoostResult {
             || self.total_parts > self.paid_parts + self.unknown_parts
     }
 }
+/// Gives the singular word for a count of 1, else the plural word
+pub(crate) fn noun<'a>(count: i64, singular: &'a str, plural: &'a str) -> &'a str {
+    if count == 1 { singular } else { plural }
+}
 /// The text for an absent wallet
 pub const NO_WALLET_TEXT: &str = "No boost. Connect a wallet.";
 /// Gives the status text for the result counts
@@ -52,7 +56,8 @@ pub fn boost_status_text(result: &BoostResult) -> String {
     }
     let mut sentences = Vec::new();
     if result.paid_parts > 0 {
-        sentences.push(format!("Boosted {} sats.", result.paid_sats()));
+        let paid = result.paid_sats();
+        sentences.push(format!("Boosted {paid} {}.", noun(paid, "sat", "sats")));
     }
     let failed = result.total_parts - result.paid_parts - result.unknown_parts;
     if failed > 0 {
@@ -79,11 +84,18 @@ pub fn boost_retry_text(result: &BoostResult) -> String {
 pub fn boost_skip_text(reason: &BoostSkipReason) -> Option<String> {
     Some(match reason {
         BoostSkipReason::OverDailyLimit { remaining_sats } => {
-            format!("No boost. Only {remaining_sats} sats of the daily limit remain.")
+            if *remaining_sats == 1 {
+                "No boost. Only 1 sat of the daily limit remains.".into()
+            } else {
+                format!("No boost. Only {remaining_sats} sats of the daily limit remain.")
+            }
         }
         BoostSkipReason::NothingToPay => "No boost. The track has no recipient.".into(),
         BoostSkipReason::TooShort { minimum_seconds } => {
-            format!("No boost. The track played for less than {minimum_seconds} seconds.")
+            format!(
+                "No boost. The track played for less than {minimum_seconds} {}.",
+                noun(*minimum_seconds, "second", "seconds")
+            )
         }
         BoostSkipReason::Never { target } => format!(
             "No boost. Auto-boost is off for this {}.",
