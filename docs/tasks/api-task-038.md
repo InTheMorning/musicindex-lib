@@ -9,7 +9,7 @@ R-IO-3 applies: no input makes a panic.
 Source: the task L8 of the orchestrator session of 2026-12-12, for the Android plan
 `docs/plans/parity-step-6-payments-plan.md` (Android slice 5). The iPhone sources are
 `~/build/xcode/rainbrook/Rainbrook/Core/BoostRoutes.swift`, `Core/BoostRoutingFee.swift` and
-`Core/BoostSheetText.swift`. The iPhone tests are `BoostRoutesTests.swift` (10 tests), `BoostRoutingFeeTests.swift`
+`Core/BoostSheetText.swift`. The iPhone tests are `BoostRoutesTests.swift` (9 tests), `BoostRoutingFeeTests.swift`
 (2 tests) and `BoostSheetTextTests.swift` (6 tests) in `~/build/xcode/rainbrook/Tests/RainbrookCoreTests/`. The
 iPhone revision examined is `e9f4d11`.
 
@@ -157,7 +157,7 @@ Two new files in the form of `status-text-cases.json`. Each case has `name`, `ow
 
 `routes-cases.json`:
 
-1. Each of the 10 iPhone tests of `BoostRoutesTests.swift` as one case, with the iPhone test name as `source`. A step
+1. Each of the 9 iPhone tests of `BoostRoutesTests.swift` as one case, with the iPhone test name as `source`. A step
    gives `shares` and expects the full model: each group, each segment and each row with all its fields.
 2. The rounding examples of "The number text" rule 1, in the percentage, the shares and the sats form.
 3. A share with a NaN percent, an infinite percent and a split of 1e20: the texts of rules 4 and 5, and no panic.
@@ -179,7 +179,7 @@ Mechanical. The test or the runner that proves each criterion is in brackets.
 
 1. Each step gives the exact expected value of each case of `routes-cases.json` and `sheet-cases.json`
    [`api/tests/boost_cases.rs`, and the Swift and Kotlin boost runners].
-2. Each of the 18 iPhone tests has a case with its test name as `source`. [`api/tests/boost_cases.rs` counts the
+2. Each of the 17 iPhone tests has a case with its test name as `source`. [`api/tests/boost_cases.rs` counts the
    cases with `BoostRoutesTests`, `BoostRoutingFeeTests` or `BoostSheetTextTests` in `source`.]
 3. The settings error texts do not change after `grouped` moves [the settings cases].
 4. No input of the cases makes a panic [the same tests, with the inputs of routes item 3 and sheet item 2].
