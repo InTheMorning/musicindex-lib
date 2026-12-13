@@ -341,3 +341,18 @@ the read and the write of the history file in the iPhone JSON form. The owners a
 - Run: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test -p
   musicindex-api`, `ffi/tests/swift/run.sh` and `ffi/tests/kotlin/run.sh`. Report the result of each command.
 - If a rule of this file is not clear, stop and report. Do not make an architecture choice.
+
+## Result Of The Review Of 2026-12-13
+
+The Astra review found two differences. The main session examined each with the Swift 6.4.3 compiler of this
+machine.
+
+1. Swift reads a whole number in float form above 2^53 exactly, for example `9007199254740993.0`. The read goes
+   through `f64` and gives `9007199254740992`. The read of `stored_integer` for the override list has the same
+   limit.
+2. A number out of the range of `f64`, for example `1e400`, stops the JSON parse of `serde_json`. The read then gives
+   an empty history, and not the other entries. Swift also rejects the full file for this number.
+
+Main session choice: the two inputs are out of scope. Both apps write each number as a JSON integer in the range of
+`i64` or `u64`. An exact read needs the feature `arbitrary_precision` of `serde_json` for the full crate. The
+orchestrator can change this choice.

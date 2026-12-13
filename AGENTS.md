@@ -456,6 +456,9 @@ ADR 0085 R-DATE-1). The app gives its name to `source_name`. The case files are 
 `transport-cases.json` and `play-time-cases.json` in `api/cases/player/` ([api task 026](docs/tasks/api-task-026.md)).
 
 The module `boost` holds the boost rules of the two phone apps (Rainbrook ADR 0047, ADR 0038, ADR 0039 and ADR 0024).
+`BoostHistoryEntry` holds one boost, and `BoostHistory` keeps the last 200 boosts.
+The module gives the history texts and reads and writes the history file in the iPhone JSON form
+(Rainbrook ADR 0047 §The history and ADR 0048 items 57 and 58).
 `read_overrides` and `write_overrides` read and write the stored override list in the iPhone JSON format
 (Rainbrook ADR 0047 §Overrides and ADR 0048 item 29).
 `BoostTrigger` takes the ICY texts or the Socket.IO song keys and the selected tracks, and gives the completed

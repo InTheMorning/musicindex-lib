@@ -406,6 +406,7 @@ fn boost_cases() {
         "lightning-address",
         "settings",
         "payer",
+        "history",
     ] {
         let path = format!(
             "{}/cases/boost/{subject}-cases.json",
@@ -422,6 +423,14 @@ fn boost_cases() {
                     .collect();
                 assert_eq!(sources.len(), count);
             }
+        }
+        if subject == "history" {
+            let sources: std::collections::HashSet<_> = cases
+                .iter()
+                .filter_map(|c| c["source"].as_str())
+                .filter(|s| s.starts_with("BoostHistoryTests."))
+                .collect();
+            assert_eq!(sources.len(), 24);
         }
         if subject == "override" {
             let sources: std::collections::HashSet<_> = cases
@@ -460,7 +469,9 @@ fn boost_cases() {
             assert!(c["source"].as_str().is_some_and(|v| !v.is_empty()));
             let mut state = State::default();
             for (i, step) in c["steps"].as_array().unwrap().iter().enumerate() {
-                let actual = if subject == "payer" {
+                let actual = if subject == "history" {
+                    history_step(&step["event"])
+                } else if subject == "payer" {
                     payer_step(&step["event"])
                 } else if subject == "settings" {
                     settings_step(&step["event"])
@@ -681,4 +692,119 @@ fn payer_step(e: &Value) -> Value {
         };
     }
     panic!("payer did not finish")
+}
+
+use musicindex_api::boost::history::{
+    self, BoostEntryKind, BoostEntryResult, BoostHistory, BoostHistoryEntry,
+};
+fn history_entry(v: &Value) -> BoostHistoryEntry {
+    BoostHistoryEntry {
+        id: text(v, "id"),
+        date_seconds: int(v, "date_seconds"),
+        kind: if v["kind"] == "auto" {
+            BoostEntryKind::Auto
+        } else {
+            BoostEntryKind::Manual
+        },
+        title: text(v, "title"),
+        artist: read(&v["artist"]),
+        amount_sats: int(v, "amount_sats"),
+        message: read(&v["message"]),
+        parts: v["parts"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(payer_part)
+            .collect(),
+    }
+}
+fn history_entry_json(e: &BoostHistoryEntry) -> Value {
+    json!({"id":e.id,"date_seconds":e.date_seconds,"kind":if e.kind==BoostEntryKind::Auto {"auto"} else {"manual"},"title":e.title,"artist":e.artist,"amount_sats":e.amount_sats,"message":e.message,"parts":e.parts.iter().map(payer_part_json).collect::<Vec<_>>()})
+}
+fn history_entries(e: &Value) -> BoostHistory {
+    BoostHistory::new(
+        e["entries"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(history_entry)
+            .collect(),
+    )
+}
+fn history_read_json(bytes: &[u8]) -> Value {
+    let h = history::read_history(bytes);
+    json!({"entries":h.history.entries().iter().map(history_entry_json).collect::<Vec<_>>(),"rewrite":h.rewrite})
+}
+fn history_step(e: &Value) -> Value {
+    match e["op"].as_str().unwrap() {
+        "read_history" => {
+            let bytes = e["body_hex"].as_str().map_or_else(
+                || text(e, "body").into_bytes(),
+                |s| {
+                    s.split_whitespace()
+                        .map(|b| u8::from_str_radix(b, 16).unwrap())
+                        .collect()
+                },
+            );
+            history_read_json(&bytes)
+        }
+        "write_history" => {
+            history::write_history(&history_entries(e)).map_or(Value::Null, |bytes| {
+                let mut v = json!({"body":String::from_utf8(bytes.clone()).unwrap()});
+                if e["roundtrip"] == true {
+                    v["read"] = history_read_json(&bytes);
+                }
+                v
+            })
+        }
+        "add" | "update" => {
+            let mut h = history_entries(e);
+            let entry = history_entry(&e["entry"]);
+            if e["op"] == "add" {
+                h.add(entry);
+            } else {
+                let before = h.entries().to_vec();
+                let expected = before
+                    .iter()
+                    .map(|old| {
+                        if old.id == entry.id {
+                            entry.clone()
+                        } else {
+                            old.clone()
+                        }
+                    })
+                    .collect::<Vec<_>>();
+                h.update(entry);
+                assert_eq!(h.entries(), expected);
+            }
+            json!(h.entries().iter().map(|e| &e.id).collect::<Vec<_>>())
+        }
+        "entry" => {
+            let original = history_entry(&e["entry"]);
+            let entry = original.replacing_parts(original.parts.clone());
+            assert_eq!(entry, original);
+            json!({"result":match entry.result() {BoostEntryResult::Confirmed=>"confirmed",BoostEntryResult::PartlyFailed=>"partly_failed",BoostEntryResult::Failed=>"failed",BoostEntryResult::NotKnownYet=>"not_known_yet"},"confirmed_sats":entry.confirmed_sats(),"has_retryable_parts":entry.has_retryable_parts(),"retryable_sats":entry.retryable_sats(),"result_words":history::result_words(&entry),"result_line":history::result_line(&entry)})
+        }
+        "part_texts" => {
+            let p = payer_part(&e["part"]);
+            json!({"mark":history::part_mark(p.result),"label":history::part_label(p.result),"path":history::path_text(&p),"reason":history::reason_text(&p)})
+        }
+        "marks" => {
+            assert_eq!(history::CAPACITY, 200);
+            json!({"confirmed":history::entry_mark(BoostEntryResult::Confirmed),"partly_failed":history::entry_mark(BoostEntryResult::PartlyFailed),"failed":history::entry_mark(BoostEntryResult::Failed),"not_known_yet":history::entry_mark(BoostEntryResult::NotKnownYet)})
+        }
+        op => panic!("unknown history operation {op}"),
+    }
+}
+
+#[test]
+fn history_replacing_parts_keeps_fields() {
+    let original = history_entry(
+        &json!({"id":"11111111-1111-1111-1111-111111111111","date_seconds":1_700_000_000,"kind":"manual","title":"Track","artist":"Artist","amount_sats":100,"message":"Hello","parts":[{"name":"A","kind":"keysend","msat":100_000,"result":"failed","failure":null,"retry":null,"attempts":1,"path":null}]}),
+    );
+    let mut expected = original.clone();
+    expected.parts[0].result = BoostPaymentResult::Confirmed;
+    expected.parts[0].attempts = 2;
+    assert_eq!(original.replacing_parts(expected.parts.clone()), expected);
+    assert_eq!(original.parts[0].result, BoostPaymentResult::Failed);
 }

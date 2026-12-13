@@ -2,8 +2,8 @@
 use crate::player::PlayMoment;
 use crate::relay::{RelayTrackDisplay, RelayValueDestination, RelayValuePayload};
 use musicindex_api::boost::{
-    heart, limit, overrides, pairing, payer, plan, record, settings, song_record, status_text,
-    trigger,
+    heart, history, limit, overrides, pairing, payer, plan, record, settings, song_record,
+    status_text, trigger,
 };
 use std::sync::{Arc, Mutex};
 
@@ -1992,4 +1992,232 @@ impl BoostPayer {
 #[must_use]
 pub fn boost_result_summary(parts: Vec<BoostPartResult>) -> BoostResult {
     payer::summary(&parts.into_iter().map(Into::into).collect::<Vec<_>>()).into()
+}
+
+/// The binding value for `BoostEntryKind`.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum BoostEntryKind {
+    Auto,
+    Manual,
+}
+impl From<BoostEntryKind> for history::BoostEntryKind {
+    fn from(v: BoostEntryKind) -> Self {
+        match v {
+            BoostEntryKind::Auto => Self::Auto,
+            BoostEntryKind::Manual => Self::Manual,
+        }
+    }
+}
+impl From<history::BoostEntryKind> for BoostEntryKind {
+    fn from(v: history::BoostEntryKind) -> Self {
+        match v {
+            history::BoostEntryKind::Auto => Self::Auto,
+            history::BoostEntryKind::Manual => Self::Manual,
+        }
+    }
+}
+
+/// The binding value for `BoostEntryResult`.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum BoostEntryResult {
+    Confirmed,
+    PartlyFailed,
+    Failed,
+    NotKnownYet,
+}
+impl From<BoostEntryResult> for history::BoostEntryResult {
+    fn from(v: BoostEntryResult) -> Self {
+        match v {
+            BoostEntryResult::Confirmed => Self::Confirmed,
+            BoostEntryResult::PartlyFailed => Self::PartlyFailed,
+            BoostEntryResult::Failed => Self::Failed,
+            BoostEntryResult::NotKnownYet => Self::NotKnownYet,
+        }
+    }
+}
+impl From<history::BoostEntryResult> for BoostEntryResult {
+    fn from(v: history::BoostEntryResult) -> Self {
+        match v {
+            history::BoostEntryResult::Confirmed => Self::Confirmed,
+            history::BoostEntryResult::PartlyFailed => Self::PartlyFailed,
+            history::BoostEntryResult::Failed => Self::Failed,
+            history::BoostEntryResult::NotKnownYet => Self::NotKnownYet,
+        }
+    }
+}
+
+/// One history entry supplied by the app.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct BoostHistoryEntry {
+    pub id: String,
+    pub date_seconds: i64,
+    pub kind: BoostEntryKind,
+    pub title: String,
+    pub artist: Option<String>,
+    pub amount_sats: i64,
+    pub message: Option<String>,
+    pub parts: Vec<BoostPartResult>,
+}
+impl From<BoostHistoryEntry> for history::BoostHistoryEntry {
+    fn from(v: BoostHistoryEntry) -> Self {
+        Self {
+            id: v.id,
+            date_seconds: v.date_seconds,
+            kind: v.kind.into(),
+            title: v.title,
+            artist: v.artist,
+            amount_sats: v.amount_sats,
+            message: v.message,
+            parts: v.parts.into_iter().map(Into::into).collect(),
+        }
+    }
+}
+impl From<history::BoostHistoryEntry> for BoostHistoryEntry {
+    fn from(v: history::BoostHistoryEntry) -> Self {
+        Self {
+            id: v.id,
+            date_seconds: v.date_seconds,
+            kind: v.kind.into(),
+            title: v.title,
+            artist: v.artist,
+            amount_sats: v.amount_sats,
+            message: v.message,
+            parts: v.parts.into_iter().map(Into::into).collect(),
+        }
+    }
+}
+
+/// The stored history and the need to write it again.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct BoostStoredHistory {
+    pub entries: Vec<BoostHistoryEntry>,
+    pub rewrite: bool,
+}
+/// Gives the maximum number of history entries.
+#[uniffi::export]
+#[must_use]
+pub fn boost_history_capacity() -> u32 {
+    u32::try_from(history::CAPACITY).unwrap_or(u32::MAX)
+}
+/// Inserts an entry through the crate.
+#[uniffi::export]
+#[must_use]
+pub fn boost_history_add(
+    entries: Vec<BoostHistoryEntry>,
+    entry: BoostHistoryEntry,
+) -> Vec<BoostHistoryEntry> {
+    let mut h = history::BoostHistory::new(entries.into_iter().map(Into::into).collect());
+    h.add(entry.into());
+    h.entries().iter().cloned().map(Into::into).collect()
+}
+/// Replaces an entry through the crate.
+#[uniffi::export]
+#[must_use]
+pub fn boost_history_update(
+    entries: Vec<BoostHistoryEntry>,
+    entry: BoostHistoryEntry,
+) -> Vec<BoostHistoryEntry> {
+    let mut h = history::BoostHistory::new(entries.into_iter().map(Into::into).collect());
+    h.update(entry.into());
+    h.entries().iter().cloned().map(Into::into).collect()
+}
+/// Reads the stored history through the crate.
+#[uniffi::export]
+#[must_use]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
+pub fn boost_read_history(bytes: Vec<u8>) -> BoostStoredHistory {
+    let h = history::read_history(&bytes);
+    BoostStoredHistory {
+        entries: h
+            .history
+            .entries()
+            .iter()
+            .cloned()
+            .map(Into::into)
+            .collect(),
+        rewrite: h.rewrite,
+    }
+}
+/// Writes the stored history through the crate.
+#[uniffi::export]
+#[must_use]
+pub fn boost_write_history(entries: Vec<BoostHistoryEntry>) -> Option<Vec<u8>> {
+    history::write_history(&history::BoostHistory::new(
+        entries.into_iter().map(Into::into).collect(),
+    ))
+}
+/// Gives the entry value through the crate.
+#[uniffi::export]
+#[must_use]
+pub fn boost_entry_result(entry: BoostHistoryEntry) -> BoostEntryResult {
+    let e: history::BoostHistoryEntry = entry.into();
+    e.result().into()
+}
+/// Gives the entry value through the crate.
+#[uniffi::export]
+#[must_use]
+pub fn boost_entry_confirmed_sats(entry: BoostHistoryEntry) -> i64 {
+    let e: history::BoostHistoryEntry = entry.into();
+    e.confirmed_sats()
+}
+/// Gives the entry value through the crate.
+#[uniffi::export]
+#[must_use]
+pub fn boost_entry_has_retryable_parts(entry: BoostHistoryEntry) -> bool {
+    let e: history::BoostHistoryEntry = entry.into();
+    e.has_retryable_parts()
+}
+/// Gives the entry value through the crate.
+#[uniffi::export]
+#[must_use]
+pub fn boost_entry_retryable_sats(entry: BoostHistoryEntry) -> i64 {
+    let e: history::BoostHistoryEntry = entry.into();
+    e.retryable_sats()
+}
+/// Gives the entry value through the crate.
+#[uniffi::export]
+#[must_use]
+pub fn boost_history_result_words(entry: BoostHistoryEntry) -> String {
+    let e: history::BoostHistoryEntry = entry.into();
+    history::result_words(&e)
+}
+/// Gives the entry value through the crate.
+#[uniffi::export]
+#[must_use]
+pub fn boost_history_result_line(entry: BoostHistoryEntry) -> String {
+    let e: history::BoostHistoryEntry = entry.into();
+    history::result_line(&e)
+}
+/// Gives the result text through the crate.
+#[uniffi::export]
+#[must_use]
+pub fn boost_history_entry_mark(result: BoostEntryResult) -> String {
+    history::entry_mark(result.into()).into()
+}
+/// Gives the result text through the crate.
+#[uniffi::export]
+#[must_use]
+pub fn boost_history_part_mark(result: BoostPaymentResult) -> String {
+    history::part_mark(result.into()).into()
+}
+/// Gives the result text through the crate.
+#[uniffi::export]
+#[must_use]
+pub fn boost_history_part_label(result: BoostPaymentResult) -> String {
+    history::part_label(result.into()).into()
+}
+/// Gives the part text through the crate.
+#[uniffi::export]
+#[must_use]
+pub fn boost_history_path_text(part: BoostPartResult) -> Option<String> {
+    history::path_text(&part.into()).map(Into::into)
+}
+/// Gives the part text through the crate.
+#[uniffi::export]
+#[must_use]
+pub fn boost_history_reason_text(part: BoostPartResult) -> Option<String> {
+    history::reason_text(&part.into())
 }

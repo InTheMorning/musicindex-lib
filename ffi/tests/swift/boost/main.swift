@@ -341,15 +341,55 @@ func payerStep(_ e: Object) -> Object {
     fatalError("Payer did not finish")
 }
 
+func historyEntry(_ v:Object) -> BoostHistoryEntry {
+    BoostHistoryEntry(id:text(v,"id"),dateSeconds:int(v,"date_seconds"),kind:text(v,"kind")=="auto" ? .auto : .manual,title:text(v,"title"),artist:v["artist"] as? String,amountSats:int(v,"amount_sats"),message:v["message"] as? String,parts:(v["parts"] as! [Object]).map(payerPart))
+}
+func historyEntryJSON(_ v:BoostHistoryEntry) -> Object {
+    ["id":v.id,"date_seconds":v.dateSeconds,"kind":v.kind == .auto ? "auto" : "manual","title":v.title,"artist":nullable(v.artist),"amount_sats":v.amountSats,"message":nullable(v.message),"parts":v.parts.map(payerPartJSON)]
+}
+func historyReadJSON(_ bytes:Data) -> Object {
+    let v=boostReadHistory(bytes:bytes)
+    return ["entries":v.entries.map(historyEntryJSON),"rewrite":v.rewrite]
+}
+func historyStep(_ e:Object) -> Any {
+    switch text(e,"op") {
+    case "read_history":
+        let bytes=(e["body_hex"] as? String).map { Data($0.split(separator:" ").map { UInt8($0,radix:16)! }) } ?? Data(text(e,"body").utf8)
+        return historyReadJSON(bytes)
+    case "write_history":
+        guard let bytes=boostWriteHistory(entries:(e["entries"] as! [Object]).map(historyEntry)) else {return null}
+        var v:Object=["body":String(data:bytes,encoding:.utf8)!]
+        if e["roundtrip"] as? Bool == true { v["read"]=historyReadJSON(bytes) }
+        return v
+    case "add","update":
+        let entries=(e["entries"] as! [Object]).map(historyEntry),entry=historyEntry(e["entry"] as! Object)
+        let result=text(e,"op")=="add" ? boostHistoryAdd(entries:entries,entry:entry) : boostHistoryUpdate(entries:entries,entry:entry)
+        if text(e,"op")=="update" { precondition(result==Array(entries.prefix(200)).map { $0.id==entry.id ? entry : $0 }) }
+        return result.map { $0.id }
+    case "entry":
+        let v=historyEntry(e["entry"] as! Object),r=boostEntryResult(entry:v)
+        let result:String
+        switch r {case .confirmed:result="confirmed";case .partlyFailed:result="partly_failed";case .failed:result="failed";case .notKnownYet:result="not_known_yet"}
+        return ["result":result,"confirmed_sats":boostEntryConfirmedSats(entry:v),"has_retryable_parts":boostEntryHasRetryableParts(entry:v),"retryable_sats":boostEntryRetryableSats(entry:v),"result_words":boostHistoryResultWords(entry:v),"result_line":boostHistoryResultLine(entry:v)] as Object
+    case "part_texts":
+        let v=payerPart(e["part"] as! Object)
+        return ["mark":boostHistoryPartMark(result:v.result),"label":boostHistoryPartLabel(result:v.result),"path":nullable(boostHistoryPathText(part:v)),"reason":nullable(boostHistoryReasonText(part:v))] as Object
+    case "marks":
+        precondition(boostHistoryCapacity()==200)
+        return ["confirmed":boostHistoryEntryMark(result:.confirmed),"partly_failed":boostHistoryEntryMark(result:.partlyFailed),"failed":boostHistoryEntryMark(result:.failed),"not_known_yet":boostHistoryEntryMark(result:.notKnownYet)]
+    default:fatalError("Unknown history operation")
+    }
+}
+
 let root=CommandLine.arguments[1]
-for subject in ["trigger","heart","split","plan","override","limit","song-record","pairing","status-text","record","lightning-address","settings","payer"] {
+for subject in ["trigger","heart","split","plan","override","limit","song-record","pairing","status-text","record","lightning-address","settings","payer","history"] {
     let file=URL(fileURLWithPath:root).appendingPathComponent(subject+"-cases.json")
     let cases=(try! JSONSerialization.jsonObject(with:Data(contentsOf:file)) as! Object)["cases"] as! [Object]
     for c in cases {
         let state=State()
         for (index,step) in (c["steps"] as! [Object]).enumerated() {
             let event=step["event"] as! Object
-            let actual=subject == "payer" ? payerStep(event) : subject == "settings" ? settingsStep(event) : state.apply(event),expected=step["expected"]!
+            let actual=subject == "history" ? historyStep(event) : subject == "payer" ? payerStep(event) : subject == "settings" ? settingsStep(event) : state.apply(event),expected=step["expected"]!
             precondition(equal(actual,expected),"\(subject) \(text(c,"name")) step \(index): actual \(actual), expected \(expected)")
         }
     }

@@ -12,6 +12,7 @@
 //! ```
 pub mod bolt11;
 pub mod heart;
+pub mod history;
 pub mod lightning_address;
 pub mod limit;
 pub mod overrides;
@@ -22,6 +23,7 @@ pub mod record;
 pub mod settings;
 pub mod song_record;
 pub mod status_text;
+mod stored;
 pub mod trigger;
 
 pub use heart::{

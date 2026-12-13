@@ -283,14 +283,27 @@ private fun payerStep(e:JSONObject):JSONObject {
     error("Payer did not finish")
 }
 
+private fun historyEntry(v:JSONObject) = BoostHistoryEntry(v.getString("id"),v.getLong("date_seconds"),if(v.getString("kind")=="auto") BoostEntryKind.AUTO else BoostEntryKind.MANUAL,v.getString("title"),v.stringOrNull("artist"),v.getLong("amount_sats"),v.stringOrNull("message"),v.getJSONArray("parts").objects().map(::payerPart))
+private fun historyEntryJson(v:BoostHistoryEntry) = obj("id" to v.id,"date_seconds" to v.dateSeconds,"kind" to if(v.kind==BoostEntryKind.AUTO) "auto" else "manual","title" to v.title,"artist" to v.artist,"amount_sats" to v.amountSats,"message" to v.message,"parts" to v.parts.map(::payerPartJson))
+private fun historyReadJson(bytes:ByteArray):JSONObject { val v=boostReadHistory(bytes);return obj("entries" to v.entries.map(::historyEntryJson),"rewrite" to v.rewrite) }
+private fun historyStep(e:JSONObject):Any? = when(e.getString("op")) {
+    "read_history" -> historyReadJson(e.stringOrNull("body_hex")?.split(" ")?.map { it.toInt(16).toByte() }?.toByteArray() ?: e.getString("body").toByteArray())
+    "write_history" -> boostWriteHistory(e.getJSONArray("entries").objects().map(::historyEntry))?.let { bytes -> obj("body" to bytes.toString(Charsets.UTF_8)).apply { if(e.optBoolean("roundtrip")) put("read",historyReadJson(bytes)) } }
+    "add","update" -> { val entries=e.getJSONArray("entries").objects().map(::historyEntry);val entry=historyEntry(e.getJSONObject("entry"));val result=if(e.getString("op")=="add") boostHistoryAdd(entries,entry) else boostHistoryUpdate(entries,entry);if(e.getString("op")=="update") check(result==entries.take(200).map { if(it.id==entry.id) entry else it });result.map { it.id } }
+    "entry" -> { val v=historyEntry(e.getJSONObject("entry"));val result=when(boostEntryResult(v)) {BoostEntryResult.CONFIRMED -> "confirmed";BoostEntryResult.PARTLY_FAILED -> "partly_failed";BoostEntryResult.FAILED -> "failed";BoostEntryResult.NOT_KNOWN_YET -> "not_known_yet"};obj("result" to result,"confirmed_sats" to boostEntryConfirmedSats(v),"has_retryable_parts" to boostEntryHasRetryableParts(v),"retryable_sats" to boostEntryRetryableSats(v),"result_words" to boostHistoryResultWords(v),"result_line" to boostHistoryResultLine(v)) }
+    "part_texts" -> { val v=payerPart(e.getJSONObject("part"));obj("mark" to boostHistoryPartMark(v.result),"label" to boostHistoryPartLabel(v.result),"path" to boostHistoryPathText(v),"reason" to boostHistoryReasonText(v)) }
+    "marks" -> { check(boostHistoryCapacity()==200u);obj("confirmed" to boostHistoryEntryMark(BoostEntryResult.CONFIRMED),"partly_failed" to boostHistoryEntryMark(BoostEntryResult.PARTLY_FAILED),"failed" to boostHistoryEntryMark(BoostEntryResult.FAILED),"not_known_yet" to boostHistoryEntryMark(BoostEntryResult.NOT_KNOWN_YET)) }
+    else -> error("Unknown history operation")
+}
+
 fun main(args:Array<String>) {
-    for(subject in listOf("trigger","heart","split","plan","override","limit","song-record","pairing","status-text","record","lightning-address","settings","payer")) {
+    for(subject in listOf("trigger","heart","split","plan","override","limit","song-record","pairing","status-text","record","lightning-address","settings","payer","history")) {
         val cases=JSONObject(File(args[0],"$subject-cases.json").readText()).getJSONArray("cases").objects()
         for(c in cases) {
             val state=State()
             for((i,step) in c.getJSONArray("steps").objects().withIndex()) {
                 val event=step.getJSONObject("event")
-                val actual=if(subject=="payer") payerStep(event) else if(subject=="settings") settingsStep(event) else state.apply(event);val expected=step.get("expected")
+                val actual=if(subject=="history") historyStep(event) else if(subject=="payer") payerStep(event) else if(subject=="settings") settingsStep(event) else state.apply(event);val expected=step.get("expected")
                 check(equal(actual,expected)) { "$subject ${c.getString("name")} step $i: actual $actual, expected $expected" }
             }
         }
