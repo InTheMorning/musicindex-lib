@@ -438,4 +438,6 @@ The main session records the other four differences and does not change the code
 
 Operator choice (orchestrator request of 2026-12-13): a boost text gives "1 sat" and "1 second" for a count of 1.
 It gives "sats" and "seconds" for each other count. "Only 1 sat of the daily limit remains" uses the singular verb.
-The texts "N payments" stay as the iPhone tests give them. The helper `status_text::noun` gives the word.
+"The result of 1 payment is not known" also uses the singular. The iPhone test expects "1 payments". That
+expectation is a defect, and the lib case is the reference (orchestrator choice of 2026-12-13). The helper
+`status_text::noun` gives the word.

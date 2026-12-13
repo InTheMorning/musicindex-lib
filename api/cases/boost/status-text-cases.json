@@ -89,15 +89,16 @@
             ]
           },
           "expected": {
-            "text": "Boosted 50 sats. 1 of 3 payments failed. The result of 1 payments is not known.",
-            "retry": "Retry: Boosted 50 sats. 1 of 3 payments failed. The result of 1 payments is not known.",
+            "text": "Boosted 50 sats. 1 of 3 payments failed. The result of 1 payment is not known.",
+            "retry": "Retry: Boosted 50 sats. 1 of 3 payments failed. The result of 1 payment is not known.",
             "failed": true,
             "paid_sats": 50,
             "unknown_sats": 30,
-            "after": "Song, 100 sats to A, B. Boosted 50 sats. 1 of 3 payments failed. The result of 1 payments is not known."
+            "after": "Song, 100 sats to A, B. Boosted 50 sats. 1 of 3 payments failed. The result of 1 payment is not known."
           }
         }
-      ]
+      ],
+      "note": "The iPhone test expects \"The result of 1 payments\". That expectation is a defect (orchestrator choice of 2026-12-13). This case gives the singular and is the reference."
     },
     {
       "name": "testUnknownResultAndNoFailedPart",
@@ -122,15 +123,16 @@
             ]
           },
           "expected": {
-            "text": "Boosted 50 sats. The result of 1 payments is not known.",
-            "retry": "Retry: Boosted 50 sats. The result of 1 payments is not known.",
+            "text": "Boosted 50 sats. The result of 1 payment is not known.",
+            "retry": "Retry: Boosted 50 sats. The result of 1 payment is not known.",
             "failed": false,
             "paid_sats": 50,
             "unknown_sats": 50,
-            "after": "Song, 100 sats to A, B. Boosted 50 sats. The result of 1 payments is not known."
+            "after": "Song, 100 sats to A, B. Boosted 50 sats. The result of 1 payment is not known."
           }
         }
-      ]
+      ],
+      "note": "The iPhone test expects \"The result of 1 payments\". That expectation is a defect (orchestrator choice of 2026-12-13). This case gives the singular and is the reference."
     },
     {
       "name": "testOnlyUnknownResultsDoNotSayBoosted",
@@ -382,15 +384,16 @@
             "recipients": []
           },
           "expected": {
-            "text": "Boosted 0 sats. The result of 1 payments is not known.",
-            "retry": "Retry: Boosted 0 sats. The result of 1 payments is not known.",
+            "text": "Boosted 0 sats. The result of 1 payment is not known.",
+            "retry": "Retry: Boosted 0 sats. The result of 1 payment is not known.",
             "failed": false,
             "paid_sats": 0,
             "unknown_sats": 1,
-            "after": "Song, 100 sats. Boosted 0 sats. The result of 1 payments is not known."
+            "after": "Song, 100 sats. Boosted 0 sats. The result of 1 payment is not known."
           }
         }
-      ]
+      ],
+      "note": "The iPhone test expects \"The result of 1 payments\". That expectation is a defect (orchestrator choice of 2026-12-13). This case gives the singular and is the reference."
     },
     {
       "name": "one_sat_texts",

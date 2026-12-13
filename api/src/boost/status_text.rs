@@ -62,14 +62,16 @@ pub fn boost_status_text(result: &BoostResult) -> String {
     let failed = result.total_parts - result.paid_parts - result.unknown_parts;
     if failed > 0 {
         sentences.push(format!(
-            "{failed} of {} payments failed.",
-            result.total_parts
+            "{failed} of {} {} failed.",
+            result.total_parts,
+            noun(result.total_parts, "payment", "payments")
         ));
     }
     if result.unknown_parts > 0 {
         sentences.push(format!(
-            "The result of {} payments is not known.",
-            result.unknown_parts
+            "The result of {} {} is not known.",
+            result.unknown_parts,
+            noun(result.unknown_parts, "payment", "payments")
         ));
     }
     sentences.join(" ")
