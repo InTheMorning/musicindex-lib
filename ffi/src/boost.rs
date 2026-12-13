@@ -2429,6 +2429,10 @@ pub fn boost_amount_range_text() -> String {
 /// Calls the crate rule `count_text`: "1 sat", "5,000 sats" or "2 payments"
 #[uniffi::export]
 #[must_use]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
 pub fn boost_count_text(count: i64, singular: String, plural: String) -> String {
     status_text::count_text(count, &singular, &plural)
 }

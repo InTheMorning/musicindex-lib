@@ -46,7 +46,7 @@ impl BoostResult {
 pub(crate) fn noun<'a>(count: i64, singular: &'a str, plural: &'a str) -> &'a str {
     if count == 1 { singular } else { plural }
 }
-/// Gives the count with the en_US group comma and the singular or plural word
+/// Gives the count with the `en_US` group comma and the singular or plural word
 ///
 /// # Examples
 /// ```
