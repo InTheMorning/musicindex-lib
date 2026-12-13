@@ -12,7 +12,7 @@ Source: the task L5 of the orchestrator session of 2026-12-12, for the Android p
 (lines 1 to 175). The iPhone test is `~/build/xcode/rainbrook/Tests/RainbrookCoreTests/BoostPayerTests.swift` (30
 tests). The iPhone revision examined is `e9f4d11`.
 
-Status: the task file is written on 2026-12-12. The code starts after the orchestrator reads it.
+Status: the code starts on 2026-12-12.
 
 ## Goal
 
@@ -158,6 +158,14 @@ the wallet calls.
 
 `summary(parts: &[BoostPartResult]) -> BoostResult`: the paid millisats and the count of the `Confirmed` parts, the
 unknown millisats and the count of the `Unknown` parts, and the count of all the parts.
+
+### Orchestrator choices, 2026-12-12
+
+1. L5 owns the part result types: `BoostPaymentResult`, `BoostFailure`, `BoostRetryPayment`, `BoostPaymentPath`
+   and `BoostPartResult`. L6 keeps the history entry, the capacity, the file form and the texts. The plan row of L6
+   is in rainbrook-android, so this repository does not change it.
+2. The API crate keeps its own `WalletPayment` and `WalletOutcome`. The binding maps them to and from the NWC
+   types. The API crate has no dependency on `musicindex-nwc`.
 
 ## Binding
 
