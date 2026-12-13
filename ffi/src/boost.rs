@@ -2,8 +2,8 @@
 use crate::player::PlayMoment;
 use crate::relay::{RelayTrackDisplay, RelayValueDestination, RelayValuePayload};
 use musicindex_api::boost::{
-    heart, history, limit, overrides, pairing, payer, plan, record, settings, song_record,
-    status_text, trigger,
+    heart, history, limit, overrides, pairing, payer, plan, record, routes, settings, sheet,
+    song_record, status_text, trigger,
 };
 use std::sync::{Arc, Mutex};
 
@@ -2220,4 +2220,208 @@ pub fn boost_history_path_text(part: BoostPartResult) -> Option<String> {
 #[must_use]
 pub fn boost_history_reason_text(part: BoostPartResult) -> Option<String> {
     history::reason_text(&part.into())
+}
+
+/// The binding value for `BoostRouteRow`
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct BoostRouteRow {
+    pub share: BoostShare,
+    pub name: String,
+    pub full_address: String,
+    pub short_address: String,
+    pub type_text: String,
+    pub shares_text: String,
+    pub fee: bool,
+    pub fraction: f64,
+    pub percentage_text: String,
+    pub sats_text: String,
+    pub fee_text: Option<String>,
+}
+impl From<routes::RouteRow> for BoostRouteRow {
+    fn from(v: routes::RouteRow) -> Self {
+        Self {
+            share: v.share.into(),
+            name: v.name,
+            full_address: v.full_address,
+            short_address: v.short_address,
+            type_text: v.type_text,
+            shares_text: v.shares_text,
+            fee: v.fee,
+            fraction: v.fraction,
+            percentage_text: v.percentage_text,
+            sats_text: v.sats_text,
+            fee_text: v.fee_text,
+        }
+    }
+}
+
+/// The binding value for `BoostRouteSegment`
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct BoostRouteSegment {
+    pub name: String,
+    pub rows: Vec<BoostRouteRow>,
+    pub is_other: bool,
+    pub fraction: f64,
+    pub fee: bool,
+}
+impl From<routes::RouteSegment> for BoostRouteSegment {
+    fn from(v: routes::RouteSegment) -> Self {
+        Self {
+            name: v.name,
+            rows: v.rows.into_iter().map(Into::into).collect(),
+            is_other: v.is_other,
+            fraction: v.fraction,
+            fee: v.fee,
+        }
+    }
+}
+
+/// The binding value for `BoostRouteGroup`
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct BoostRouteGroup {
+    pub title: String,
+    pub rows: Vec<BoostRouteRow>,
+    pub empty_text: String,
+}
+impl From<routes::RouteGroup> for BoostRouteGroup {
+    fn from(v: routes::RouteGroup) -> Self {
+        Self {
+            title: v.title,
+            rows: v.rows.into_iter().map(Into::into).collect(),
+            empty_text: v.empty_text,
+        }
+    }
+}
+
+/// The binding value for `BoostRoutes`
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct BoostRoutes {
+    pub segments: Vec<BoostRouteSegment>,
+    pub accessibility_name: String,
+    pub names_line: String,
+    pub groups: Vec<BoostRouteGroup>,
+}
+impl From<routes::BoostRoutes> for BoostRoutes {
+    fn from(v: routes::BoostRoutes) -> Self {
+        Self {
+            segments: v.segments.into_iter().map(Into::into).collect(),
+            accessibility_name: v.accessibility_name,
+            names_line: v.names_line,
+            groups: v.groups.into_iter().map(Into::into).collect(),
+        }
+    }
+}
+
+/// The binding value for `ManualBoostPreview`
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct ManualBoostPreview {
+    pub shares: Vec<BoostShare>,
+    pub routing_fee_sats: i64,
+}
+impl From<sheet::ManualBoostPreview> for ManualBoostPreview {
+    fn from(v: sheet::ManualBoostPreview) -> Self {
+        Self {
+            shares: v.shares.into_iter().map(Into::into).collect(),
+            routing_fee_sats: v.routing_fee_sats,
+        }
+    }
+}
+impl From<ManualBoostPreview> for sheet::ManualBoostPreview {
+    fn from(v: ManualBoostPreview) -> Self {
+        Self {
+            shares: v.shares.into_iter().map(Into::into).collect(),
+            routing_fee_sats: v.routing_fee_sats,
+        }
+    }
+}
+
+/// Calls the crate rule `boost_routes`
+#[uniffi::export]
+#[must_use]
+pub fn boost_routes(shares: Vec<BoostShare>) -> BoostRoutes {
+    routes::BoostRoutes::new(&shares.into_iter().map(Into::into).collect::<Vec<_>>()).into()
+}
+
+/// Calls the crate rule `boost_routing_fee_sats`
+#[uniffi::export]
+#[must_use]
+pub fn boost_routing_fee_sats(parts: Vec<BoostPart>) -> i64 {
+    sheet::routing_fee_sats(&parts.into_iter().map(Into::into).collect::<Vec<_>>())
+}
+
+/// Calls the crate rule `boost_manual_preview`
+#[uniffi::export]
+#[must_use]
+pub fn boost_manual_preview(
+    amount_sats: i64,
+    destinations: Vec<RelayValueDestination>,
+) -> ManualBoostPreview {
+    sheet::ManualBoostPreview::new(
+        amount_sats,
+        &destinations.into_iter().map(Into::into).collect::<Vec<_>>(),
+    )
+    .into()
+}
+
+/// Calls the crate rule `boost_send_button`
+#[uniffi::export]
+#[must_use]
+pub fn boost_send_button(amount_sats: i64) -> String {
+    sheet::send_button(amount_sats)
+}
+
+/// Calls the crate rule `boost_routing_fee_estimate`
+#[uniffi::export]
+#[must_use]
+pub fn boost_routing_fee_estimate(preview: ManualBoostPreview) -> String {
+    sheet::routing_fee_estimate(&preview.into())
+}
+
+/// Calls the crate rule `boost_payments_footer`
+#[uniffi::export]
+#[must_use]
+pub fn boost_payments_footer(target: ManualBoostTarget, amount_sats: i64) -> String {
+    sheet::payments_footer(&target.into(), amount_sats)
+}
+
+/// Calls the crate rule `boost_auto_boost_settings_value`
+#[uniffi::export]
+#[must_use]
+pub fn boost_auto_boost_settings_value(enabled: bool, amount_sats: i64) -> String {
+    sheet::auto_boost_settings_value(enabled, amount_sats)
+}
+
+/// Calls the crate rule `boost_override_title`
+#[uniffi::export]
+#[must_use]
+pub fn boost_override_title(target: BoostOverrideTarget) -> String {
+    sheet::override_title(&target.into()).into()
+}
+
+/// Calls the crate rule `boost_override_value`
+#[uniffi::export]
+#[must_use]
+pub fn boost_override_value(choice: Option<BoostOverrideChoice>) -> String {
+    sheet::override_value(choice.map(Into::into).as_ref())
+}
+
+/// Calls the crate rule `boost_auto_boost_footer`
+#[uniffi::export]
+#[must_use]
+pub fn boost_auto_boost_footer() -> String {
+    sheet::AUTO_BOOST_FOOTER.into()
+}
+
+/// Calls the crate rule `boost_history_footer`
+#[uniffi::export]
+#[must_use]
+pub fn boost_history_footer() -> String {
+    sheet::HISTORY_FOOTER.into()
+}
+
+/// Calls the crate rule `boost_amount_range_text`
+#[uniffi::export]
+#[must_use]
+pub fn boost_amount_range_text() -> String {
+    sheet::amount_range_text()
 }

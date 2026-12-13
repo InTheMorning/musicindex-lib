@@ -296,14 +296,62 @@ private fun historyStep(e:JSONObject):Any? = when(e.getString("op")) {
     else -> error("Unknown history operation")
 }
 
+private fun specialNumber(v:Any):Double = if(v is String) when(v) { "NaN" -> Double.NaN;"∞" -> Double.POSITIVE_INFINITY;else -> Double.NEGATIVE_INFINITY } else (v as Number).toDouble()
+private fun floatJson(v:Double):Any = when { v.isNaN() -> "NaN";v==Double.POSITIVE_INFINITY -> "∞";v==Double.NEGATIVE_INFINITY -> "-∞";else -> v }
+private fun routeDestination(v:JSONObject):RelayValueDestination {
+    val address=v.getString("address")
+    val kind=if(v.getString("type")=="node") RelayDestinationKind.Node(address) else address.split("@",limit=2).let { RelayDestinationKind.LightningAddress(it[0],it[1]) }
+    return RelayValueDestination(kind,v.stringOrNull("name"),specialNumber(v.get("split")),v.getBoolean("fee"),v.stringOrNull("customKey"),v.stringOrNull("customValue"))
+}
+private fun routeShare(v:JSONObject) = BoostShare(routeDestination(v.getJSONObject("destination")),specialNumber(v.get("percent")),v.getLong("msat"))
+private fun shareJson(s:BoostShare) = obj("destination" to destinationJson(s.destination),"percent" to floatJson(s.percent),"msat" to s.msat)
+private fun routeRowJson(r:BoostRouteRow) = obj("share" to shareJson(r.share),"name" to r.name,"full_address" to r.fullAddress,"short_address" to r.shortAddress,"type_text" to r.typeText,"shares_text" to r.sharesText,"fee" to r.fee,"fraction" to floatJson(r.fraction),"percentage_text" to r.percentageText,"sats_text" to r.satsText,"fee_text" to r.feeText)
+private fun routesStep(e:JSONObject):Any {
+    val r=boostRoutes(e.getJSONArray("shares").objects().map(::routeShare))
+    return obj("groups" to r.groups.map { obj("title" to it.title,"empty_text" to it.emptyText,"rows" to it.rows.map(::routeRowJson)) },"segments" to r.segments.map { obj("name" to it.name,"rows" to it.rows.map(::routeRowJson),"is_other" to it.isOther,"fraction" to floatJson(it.fraction),"fee" to it.fee) },"names_line" to r.namesLine,"accessibility_name" to r.accessibilityName)
+}
+// The table stores each expected row in one location. Each list compares each row field.
+private fun routesExpected(e:JSONObject,expected:JSONObject):JSONObject {
+    val shares=e.getJSONArray("shares")
+    val rows=expected.getJSONArray("rows").objects().map { r -> JSONObject(r.toString()).apply { put("share",shares.getJSONObject(r.getInt("share"))) } }
+    return JSONObject(expected.toString()).apply {
+        remove("rows")
+        for(list in listOf("groups","segments")) {
+            for(item in getJSONArray(list).objects()) {
+                val ids=item.getJSONArray("rows")
+                item.put("rows",JSONArray((0 until ids.length()).map { rows[ids.getInt(it)] }))
+            }
+        }
+    }
+}
+private fun sheetStep(e:JSONObject):Any? = when(e.getString("op")) {
+    "routing_fee" -> { val d=routeDestination(e.getJSONObject("destination"));val a=e.getJSONArray("msats");boostRoutingFeeSats((0 until a.length()).map { BoostPart(d,a.getLong(it)) }) }
+    "preview","estimate" -> {
+        val p=boostManualPreview(e.getLong("amount_sats"),e.getJSONArray("destinations").objects().map(::routeDestination))
+        if(e.getString("op")=="estimate") boostRoutingFeeEstimate(p) else obj("shares" to p.shares.map(::shareJson),"routing_fee_sats" to p.routingFeeSats)
+    }
+    "send_button" -> boostSendButton(e.getLong("amount_sats"))
+    "payments_footer" -> {
+        val t=track(e.optJSONObject("track"))?.let { ManualBoostTarget.Station(it) } ?: ManualBoostTarget.OnDemand(e.getString("title"),"",payload(e.getJSONObject("payload"))!!)
+        boostPaymentsFooter(t,e.getLong("amount_sats"))
+    }
+    "auto_boost_settings_value" -> boostAutoBoostSettingsValue(e.getBoolean("enabled"),e.getLong("amount_sats"))
+    "override_title" -> boostOverrideTitle(target(e.getJSONObject("target")))
+    "override_value" -> boostOverrideValue(e.optJSONObject("choice")?.let(::choice))
+    "auto_boost_footer" -> boostAutoBoostFooter()
+    "history_footer" -> boostHistoryFooter()
+    "amount_range_text" -> boostAmountRangeText()
+    else -> error("Unknown sheet operation")
+}
+
 fun main(args:Array<String>) {
-    for(subject in listOf("trigger","heart","split","plan","override","limit","song-record","pairing","status-text","record","lightning-address","settings","payer","history")) {
+    for(subject in listOf("trigger","heart","split","plan","override","limit","song-record","pairing","status-text","record","lightning-address","settings","payer","history","routes","sheet")) {
         val cases=JSONObject(File(args[0],"$subject-cases.json").readText()).getJSONArray("cases").objects()
         for(c in cases) {
             val state=State()
             for((i,step) in c.getJSONArray("steps").objects().withIndex()) {
                 val event=step.getJSONObject("event")
-                val actual=if(subject=="history") historyStep(event) else if(subject=="payer") payerStep(event) else if(subject=="settings") settingsStep(event) else state.apply(event);val expected=step.get("expected")
+                val actual=if(subject=="routes") routesStep(event) else if(subject=="sheet") sheetStep(event) else if(subject=="history") historyStep(event) else if(subject=="payer") payerStep(event) else if(subject=="settings") settingsStep(event) else state.apply(event);val expected=if(subject=="routes") routesExpected(event,step.getJSONObject("expected")) else step.get("expected")
                 check(equal(actual,expected)) { "$subject ${c.getString("name")} step $i: actual $actual, expected $expected" }
             }
         }

@@ -13,7 +13,7 @@ Source: the task L8 of the orchestrator session of 2026-12-12, for the Android p
 (2 tests) and `BoostSheetTextTests.swift` (6 tests) in `~/build/xcode/rainbrook/Tests/RainbrookCoreTests/`. The
 iPhone revision examined is `e9f4d11`.
 
-Status: the code starts on 2026-12-13.
+Status: done on 2026-12-13.
 
 ## Goal
 
@@ -106,6 +106,11 @@ pub groups: Vec<RouteGroup> }`, made by `BoostRoutes::new(shares: &[BoostShare])
 9. The accessibility name joins "name percentage" for each row of rule 6, with " fee" after a fee row, with " · ".
 10. The names line has the three largest named rows, in the sequence of rule 6, with the name before the first "@".
    If rows remain, it adds "N more P", with the sum of their percent in the percentage form. It joins with " · ".
+11. A NaN split or percent is after each number, also after the negative infinity. Thus the sort has a total
+    sequence and cannot panic (R-IO-3). The iPhone comparison is not a strict weak sequence for NaN.
+
+    Main session choice (2026-12-13), after the Astra review of 2026-12-13. The review gave one P3 finding, and
+    the unit test in `routes.rs` covers its correction.
 
 ### The routing fee and the preview
 

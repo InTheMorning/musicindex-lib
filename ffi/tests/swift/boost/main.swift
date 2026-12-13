@@ -381,15 +381,70 @@ func historyStep(_ e:Object) -> Any {
     }
 }
 
+func specialNumber(_ v: Any) -> Double {
+    if let s=v as? String { return s == "NaN" ? .nan : s == "∞" ? .infinity : -.infinity }
+    return (v as! NSNumber).doubleValue
+}
+func floatJSON(_ v: Double) -> Any { v.isNaN ? "NaN" : v == .infinity ? "∞" : v == -.infinity ? "-∞" : v as Any }
+func routeDestination(_ v: Object) -> RelayValueDestination {
+    let address=text(v,"address"),parts=address.split(separator:"@",maxSplits:1,omittingEmptySubsequences:false)
+    let kind:RelayDestinationKind=text(v,"type")=="node" ? .node(pubkey:address) : .lightningAddress(name:String(parts[0]),host:String(parts[1]))
+    return RelayValueDestination(kind:kind,name:v["name"] as? String,split:specialNumber(v["split"]!),fee:bool(v,"fee"),customKey:v["customKey"] as? String,customValue:v["customValue"] as? String)
+}
+func routeShare(_ v: Object) -> BoostShare { BoostShare(destination:routeDestination(v["destination"] as! Object),percent:specialNumber(v["percent"]!),msat:int(v,"msat")) }
+func shareJSON(_ s: BoostShare) -> Object { ["destination":destinationJSON(s.destination),"percent":floatJSON(s.percent),"msat":s.msat] }
+func routeRowJSON(_ r: BoostRouteRow) -> Object {
+    ["share":shareJSON(r.share),"name":r.name,"full_address":r.fullAddress,"short_address":r.shortAddress,"type_text":r.typeText,"shares_text":r.sharesText,"fee":r.fee,"fraction":floatJSON(r.fraction),"percentage_text":r.percentageText,"sats_text":r.satsText,"fee_text":nullable(r.feeText)]
+}
+func routesStep(_ e: Object) -> Any {
+    let r=boostRoutes(shares:(e["shares"] as! [Object]).map(routeShare))
+    return ["groups":r.groups.map { ["title":$0.title,"empty_text":$0.emptyText,"rows":$0.rows.map(routeRowJSON)] as Object },
+            "segments":r.segments.map { ["name":$0.name,"rows":$0.rows.map(routeRowJSON),"is_other":$0.isOther,"fraction":floatJSON($0.fraction),"fee":$0.fee] as Object },"names_line":r.namesLine,"accessibility_name":r.accessibilityName] as Object
+}
+// The table stores each expected row in one location. Each list compares each row field.
+func routesExpected(_ e: Object, _ expected: Object) -> Object {
+    let shares=e["shares"] as! [Object]
+    let rows=(expected["rows"] as! [Object]).map { r -> Object in var row=r;row["share"]=shares[(r["share"] as! NSNumber).intValue];return row }
+    var result=expected
+    result.removeValue(forKey:"rows")
+    for list in ["groups","segments"] {
+        result[list]=(result[list] as! [Object]).map { item -> Object in var item=item;item["rows"]=(item["rows"] as! [NSNumber]).map { rows[$0.intValue] };return item }
+    }
+    return result
+}
+func sheetStep(_ e: Object) -> Any {
+    switch text(e,"op") {
+    case "routing_fee":
+        let d=routeDestination(e["destination"] as! Object)
+        return boostRoutingFeeSats(parts:(e["msats"] as! [NSNumber]).map { BoostPart(destination:d,msat:$0.int64Value) })
+    case "preview","estimate":
+        let p=boostManualPreview(amountSats:int(e,"amount_sats"),destinations:(e["destinations"] as! [Object]).map(routeDestination))
+        if text(e,"op")=="estimate" { return boostRoutingFeeEstimate(preview:p) }
+        return ["shares":p.shares.map(shareJSON),"routing_fee_sats":p.routingFeeSats] as Object
+    case "send_button":return boostSendButton(amountSats:int(e,"amount_sats"))
+    case "payments_footer":
+        let t:ManualBoostTarget
+        if let track=track(e["track"]) { t = .station(track:track) } else { t = .onDemand(title:text(e,"title"),artist:"",payload:payload(e["payload"])!) }
+        return boostPaymentsFooter(target:t,amountSats:int(e,"amount_sats"))
+    case "auto_boost_settings_value":return boostAutoBoostSettingsValue(enabled:bool(e,"enabled"),amountSats:int(e,"amount_sats"))
+    case "override_title":return boostOverrideTitle(target:target(e["target"] as! Object))
+    case "override_value":return boostOverrideValue(choice:(e["choice"] as? Object).map(choice))
+    case "auto_boost_footer":return boostAutoBoostFooter()
+    case "history_footer":return boostHistoryFooter()
+    case "amount_range_text":return boostAmountRangeText()
+    default:fatalError("Unknown sheet operation")
+    }
+}
+
 let root=CommandLine.arguments[1]
-for subject in ["trigger","heart","split","plan","override","limit","song-record","pairing","status-text","record","lightning-address","settings","payer","history"] {
+for subject in ["trigger","heart","split","plan","override","limit","song-record","pairing","status-text","record","lightning-address","settings","payer","history","routes","sheet"] {
     let file=URL(fileURLWithPath:root).appendingPathComponent(subject+"-cases.json")
     let cases=(try! JSONSerialization.jsonObject(with:Data(contentsOf:file)) as! Object)["cases"] as! [Object]
     for c in cases {
         let state=State()
         for (index,step) in (c["steps"] as! [Object]).enumerated() {
             let event=step["event"] as! Object
-            let actual=subject == "history" ? historyStep(event) : subject == "payer" ? payerStep(event) : subject == "settings" ? settingsStep(event) : state.apply(event),expected=step["expected"]!
+            let actual=subject == "routes" ? routesStep(event) : subject == "sheet" ? sheetStep(event) : subject == "history" ? historyStep(event) : subject == "payer" ? payerStep(event) : subject == "settings" ? settingsStep(event) : state.apply(event),expected=subject == "routes" ? routesExpected(event,step["expected"] as! Object) : step["expected"]!
             precondition(equal(actual,expected),"\(subject) \(text(c,"name")) step \(index): actual \(actual), expected \(expected)")
         }
     }

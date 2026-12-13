@@ -12,6 +12,7 @@
 //! ```
 use super::{
     limit,
+    number::grouped,
     overrides::AMOUNT_RANGE,
     record::{DEFAULT_APP_NAME, is_space},
     status_text::noun,
@@ -62,21 +63,6 @@ pub fn parse_amount(text: &str) -> Option<i64> {
 #[must_use]
 pub fn parse_minimum_play_seconds(text: &str) -> Option<i64> {
     parse_number(text, &MINIMUM_PLAY_SECONDS_RANGE)
-}
-
-fn grouped(value: i64) -> String {
-    let digits = value.unsigned_abs().to_string();
-    let mut text = String::new();
-    if value < 0 {
-        text.push('-');
-    }
-    for (i, digit) in digits.chars().enumerate() {
-        if i > 0 && (digits.len() - i).is_multiple_of(3) {
-            text.push(',');
-        }
-        text.push(digit);
-    }
-    text
 }
 
 fn edit_number(

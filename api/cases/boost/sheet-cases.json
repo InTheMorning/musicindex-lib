@@ -1,0 +1,122 @@
+{
+  "cases": [
+    {
+      "name": "testEstimateRoundsEachPartThenTotalToSats",
+      "owner": "Rainbrook ADR 0047 and ADR 0048 items 53, 55, 56 and 58",
+      "source": "BoostRoutingFeeTests.testEstimateRoundsEachPartThenTotalToSats",
+      "steps": [
+        {"event": {"op": "routing_fee","msats": [100000,100000,100000,100000,100000,100000,100000],"destination": {"type": "node","address": "035ad2c95400000000000000000000000000000000000000000000000085054b79","name": null,"split": 1,"fee": false,"customKey": null,"customValue": null}},"expected": 7},
+        {"event": {"op": "routing_fee","msats": [2000000000],"destination": {"type": "node","address": "035ad2c95400000000000000000000000000000000000000000000000085054b79","name": null,"split": 1,"fee": false,"customKey": null,"customValue": null}},"expected": 3},
+        {"event": {"op": "routing_fee","msats": [],"destination": {"type": "node","address": "035ad2c95400000000000000000000000000000000000000000000000085054b79","name": null,"split": 1,"fee": false,"customKey": null,"customValue": null}},"expected": 0},
+        {"event": {"op": "routing_fee","msats": [500],"destination": {"type": "node","address": "035ad2c95400000000000000000000000000000000000000000000000085054b79","name": null,"split": 1,"fee": false,"customKey": null,"customValue": null}},"expected": 1}
+      ]
+    },
+    {
+      "name": "testManualPreviewEstimatesOnlyPaidShares",
+      "owner": "Rainbrook ADR 0047 and ADR 0048 items 53, 55, 56 and 58",
+      "source": "BoostRoutingFeeTests.testManualPreviewEstimatesOnlyPaidShares",
+      "steps": [
+        {"event": {"op": "preview","amount_sats": 100,"destinations": [{"type": "node","address": "020000000000000000000000000000000000000000000000000000000000000000","name": null,"split": 1,"fee": false,"customKey": null,"customValue": null},{"type": "node","address": "021111111111111111111111111111111111111111111111111111111111111111","name": null,"split": 1,"fee": false,"customKey": null,"customValue": null}]},"expected": {"shares": [{"destination": {"type": "node","address": "020000000000000000000000000000000000000000000000000000000000000000","name": null,"split": 1,"fee": false,"customKey": null,"customValue": null},"percent": 50,"msat": 50000},{"destination": {"type": "node","address": "021111111111111111111111111111111111111111111111111111111111111111","name": null,"split": 1,"fee": false,"customKey": null,"customValue": null},"percent": 50,"msat": 50000}],"routing_fee_sats": 2}},
+        {"event": {"op": "preview","amount_sats": 100,"destinations": [{"type": "node","address": "020000000000000000000000000000000000000000000000000000000000000000","name": null,"split": 99.999,"fee": false,"customKey": null,"customValue": null},{"type": "lnaddress","address": "zero@pay.io","name": null,"split": 0.001,"fee": false,"customKey": null,"customValue": null}]},"expected": {"shares": [{"destination": {"type": "node","address": "020000000000000000000000000000000000000000000000000000000000000000","name": null,"split": 99.999,"fee": false,"customKey": null,"customValue": null},"percent": 99.999,"msat": 99999},{"destination": {"type": "lnaddress","address": "zero@pay.io","name": null,"split": 0.001,"fee": false,"customKey": null,"customValue": null},"percent": 0.001,"msat": 0}],"routing_fee_sats": 1}}
+      ]
+    },
+    {
+      "name": "testSendButtonUsesTheFieldAmount",
+      "owner": "Rainbrook ADR 0047 and ADR 0048 items 53, 55, 56 and 58",
+      "source": "BoostSheetTextTests.testSendButtonUsesTheFieldAmount",
+      "steps": [
+        {"event": {"op": "send_button","amount_sats": 42},"expected": "Send 42 sats"},
+        {"event": {"op": "send_button","amount_sats": 100000},"expected": "Send 100000 sats"}
+      ]
+    },
+    {
+      "name": "testEstimateCountsOnlyPaidShares",
+      "owner": "Rainbrook ADR 0047 and ADR 0048 items 53, 55, 56 and 58",
+      "source": "BoostSheetTextTests.testEstimateCountsOnlyPaidShares",
+      "steps": [
+        {"event": {"op": "estimate","amount_sats": 1,"destinations": [{"type": "lnaddress","address": "alice@wallet.host","name": null,"split": 100,"fee": false,"customKey": null,"customValue": null},{"type": "lnaddress","address": "alice@wallet.host","name": null,"split": 0,"fee": false,"customKey": null,"customValue": null}]},"expected": "Routing fees are extra: about 1 sat for 1 payment."},
+        {"event": {"op": "estimate","amount_sats": 10,"destinations": [{"type": "lnaddress","address": "alice@wallet.host","name": null,"split": 1,"fee": false,"customKey": null,"customValue": null},{"type": "lnaddress","address": "alice@wallet.host","name": null,"split": 1,"fee": false,"customKey": null,"customValue": null}]},"expected": "Routing fees are extra: about 2 sats for 2 payments."},
+        {"event": {"op": "estimate","amount_sats": 1,"destinations": [{"type": "lnaddress","address": "alice@wallet.host","name": null,"split": 1,"fee": false,"customKey": null,"customValue": null},{"type": "lnaddress","address": "alice@wallet.host","name": null,"split": 1,"fee": false,"customKey": null,"customValue": null}]},"expected": "Routing fees are extra: about 0 sats for 0 payments."},
+        {"event": {"op": "estimate","amount_sats": 0,"destinations": []},"expected": "Routing fees are extra: about 0 sats for 0 payments."}
+      ],
+      "note": "The iPhone expectation \"1 sats\" is a defect. The lib case is the reference (orchestrator choice of 2026-12-13)."
+    },
+    {
+      "name": "testPaymentsFooterUsesAlbumOrTitle",
+      "owner": "Rainbrook ADR 0047 and ADR 0048 items 53, 55, 56 and 58",
+      "source": "BoostSheetTextTests.testPaymentsFooterUsesAlbumOrTitle",
+      "steps": [
+        {"event": {"op": "payments_footer","amount_sats": 42,"track": {"artist": "Artist","title": "Track","album": null}},"expected": "The split of Track for 42 sats."},
+        {"event": {"op": "payments_footer","amount_sats": 42,"track": {"artist": "Artist","title": "Track","album": ""}},"expected": "The split of Track for 42 sats."},
+        {"event": {"op": "payments_footer","amount_sats": 42,"track": {"artist": "Artist","title": "Track","album": "Release"}},"expected": "The split of Release for 42 sats."}
+      ]
+    },
+    {
+      "name": "testAutoBoostSettingsValue",
+      "owner": "Rainbrook ADR 0047 and ADR 0048 items 53, 55, 56 and 58",
+      "source": "BoostSheetTextTests.testAutoBoostSettingsValue",
+      "steps": [
+        {"event": {"op": "auto_boost_settings_value","enabled": true,"amount_sats": 42},"expected": "On, 42 sats"},
+        {"event": {"op": "auto_boost_settings_value","enabled": false,"amount_sats": 42},"expected": "Off"}
+      ]
+    },
+    {
+      "name": "testOverrideTitlesAndValues",
+      "owner": "Rainbrook ADR 0047 and ADR 0048 items 53, 55, 56 and 58",
+      "source": "BoostSheetTextTests.testOverrideTitlesAndValues",
+      "steps": [
+        {"event": {"op": "override_title","target": {"type": "release","feed_guid": "release"}},"expected": "For this release"},
+        {"event": {"op": "override_title","target": {"type": "station","id": "station"}},"expected": "For this station"},
+        {"event": {"op": "override_value","choice": {"type": "amount","sats": 42}},"expected": "42 sats"},
+        {"event": {"op": "override_value","choice": {"type": "never"}},"expected": "Never"},
+        {"event": {"op": "override_value","choice": null},"expected": "Default"}
+      ]
+    },
+    {
+      "name": "testFootersMatchTheDecisionRecord",
+      "owner": "Rainbrook ADR 0047 and ADR 0048 items 53, 55, 56 and 58",
+      "source": "BoostSheetTextTests.testFootersMatchTheDecisionRecord",
+      "steps": [
+        {"event": {"op": "auto_boost_footer"},"expected": "The amount, the daily limit and the minimum play time are in Auto-boost settings."},
+        {"event": {"op": "history_footer"},"expected": "The app keeps the last 200 boosts. A tap on a boost shows each payment."}
+      ]
+    },
+    {
+      "name": "large-parts",
+      "owner": "Rainbrook ADR 0047 and ADR 0048 items 53, 55, 56 and 58",
+      "source": "api-task-038",
+      "steps": [
+        {"event": {"op": "routing_fee","msats": [9223372036854775807],"destination": {"type": "node","address": "035ad2c95400000000000000000000000000000000000000000000000085054b79","name": null,"split": 1,"fee": false,"customKey": null,"customValue": null}},"expected": 9223372038},
+        {"event": {"op": "routing_fee","msats": [9223372036854775807,9223372036854775807],"destination": {"type": "node","address": "035ad2c95400000000000000000000000000000000000000000000000085054b79","name": null,"split": 1,"fee": false,"customKey": null,"customValue": null}},"expected": 18446744076},
+        {"event": {"op": "routing_fee","msats": [0,-1,-9223372036854775808],"destination": {"type": "node","address": "035ad2c95400000000000000000000000000000000000000000000000085054b79","name": null,"split": 1,"fee": false,"customKey": null,"customValue": null}},"expected": 0}
+      ]
+    },
+    {
+      "name": "one-sat",
+      "owner": "Rainbrook ADR 0047 and ADR 0048 items 53, 55, 56 and 58",
+      "source": "api-task-038",
+      "steps": [
+        {"event": {"op": "send_button","amount_sats": 1},"expected": "Send 1 sat"},
+        {"event": {"op": "payments_footer","amount_sats": 1,"track": {"artist": "Artist","title": "Track"}},"expected": "The split of Track for 1 sat."},
+        {"event": {"op": "auto_boost_settings_value","enabled": true,"amount_sats": 1},"expected": "On, 1 sat"},
+        {"event": {"op": "override_value","choice": {"type": "amount","sats": 1}},"expected": "1 sat"}
+      ]
+    },
+    {
+      "name": "amount-range",
+      "owner": "Rainbrook ADR 0047 and ADR 0048 items 53, 55, 56 and 58",
+      "source": "api-task-038",
+      "steps": [
+        {"event": {"op": "amount_range_text"},"expected": "Enter 1 to 100,000 sats."}
+      ]
+    },
+    {
+      "name": "on-demand-footer",
+      "owner": "Rainbrook ADR 0047 and ADR 0048 items 53, 55, 56 and 58",
+      "source": "api-task-038",
+      "steps": [
+        {"event": {"op": "payments_footer","amount_sats": 42,"title": "Episode","payload": {"title": "Song","eventGuid": "event","blockGuid": "block","value": {"destinations": [{"type": "lnaddress","address": "alice@wallet.host","name": null,"split": 1,"fee": false,"customKey": null,"customValue": null}]}}},"expected": "The split of Episode for 42 sats."}
+      ]
+    }
+  ]
+}

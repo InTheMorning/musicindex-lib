@@ -15,12 +15,15 @@ pub mod heart;
 pub mod history;
 pub mod lightning_address;
 pub mod limit;
+mod number;
 pub mod overrides;
 pub mod pairing;
 pub mod payer;
 pub mod plan;
 pub mod record;
+pub mod routes;
 pub mod settings;
+pub mod sheet;
 pub mod song_record;
 pub mod status_text;
 mod stored;
@@ -41,3 +44,6 @@ pub use record::{
 pub use song_record::DailySongRecord;
 pub use status_text::BoostResult;
 pub use trigger::{BoostCompleted, BoostRunning, BoostTrigger};
+
+pub use routes::{BoostRoutes, RouteGroup, RouteRow, RouteSegment};
+pub use sheet::{ManualBoostPreview, routing_fee_sats};

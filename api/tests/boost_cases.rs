@@ -407,6 +407,8 @@ fn boost_cases() {
         "settings",
         "payer",
         "history",
+        "routes",
+        "sheet",
     ] {
         let path = format!(
             "{}/cases/boost/{subject}-cases.json",
@@ -414,6 +416,20 @@ fn boost_cases() {
         );
         let file: Value = serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
         let cases = file["cases"].as_array().unwrap();
+        for (prefix, count) in if subject == "routes" {
+            vec![("BoostRoutesTests.", 9)]
+        } else if subject == "sheet" {
+            vec![("BoostRoutingFeeTests.", 2), ("BoostSheetTextTests.", 6)]
+        } else {
+            vec![]
+        } {
+            let sources: std::collections::HashSet<_> = cases
+                .iter()
+                .filter_map(|c| c["source"].as_str())
+                .filter(|s| s.starts_with(prefix))
+                .collect();
+            assert_eq!(sources.len(), count);
+        }
         if subject == "lightning-address" {
             for (prefix, count) in [("LightningAddressTests.", 40), ("Bolt11Tests.", 13)] {
                 let sources: std::collections::HashSet<_> = cases
@@ -469,7 +485,11 @@ fn boost_cases() {
             assert!(c["source"].as_str().is_some_and(|v| !v.is_empty()));
             let mut state = State::default();
             for (i, step) in c["steps"].as_array().unwrap().iter().enumerate() {
-                let actual = if subject == "history" {
+                let actual = if subject == "routes" {
+                    routes_step(&step["event"])
+                } else if subject == "sheet" {
+                    sheet_step(&step["event"])
+                } else if subject == "history" {
                     history_step(&step["event"])
                 } else if subject == "payer" {
                     payer_step(&step["event"])
@@ -478,8 +498,13 @@ fn boost_cases() {
                 } else {
                     state.apply(&step["event"])
                 };
+                let expected = if subject == "routes" {
+                    routes_expected(&step["event"], &step["expected"])
+                } else {
+                    step["expected"].clone()
+                };
                 assert!(
-                    equal(&actual, &step["expected"]),
+                    equal(&actual, &expected),
                     "{subject} {} step {i}: actual {actual}, expected {}",
                     c["name"],
                     step["expected"]
@@ -807,4 +832,151 @@ fn history_replacing_parts_keeps_fields() {
     expected.parts[0].attempts = 2;
     assert_eq!(original.replacing_parts(expected.parts.clone()), expected);
     assert_eq!(original.parts[0].result, BoostPaymentResult::Failed);
+}
+
+fn special_number(v: &Value) -> f64 {
+    match v.as_str() {
+        Some("NaN") => f64::NAN,
+        Some("∞") => f64::INFINITY,
+        Some("-∞") => f64::NEG_INFINITY,
+        _ => v.as_f64().unwrap(),
+    }
+}
+fn float_json(v: f64) -> Value {
+    if v.is_nan() {
+        json!("NaN")
+    } else if v == f64::INFINITY {
+        json!("∞")
+    } else if v == f64::NEG_INFINITY {
+        json!("-∞")
+    } else {
+        json!(v)
+    }
+}
+fn route_destination(v: &Value) -> LiveValueDestination {
+    let address = text(v, "address");
+    let kind = if v["type"] == "node" {
+        DestinationKind::Node { pubkey: address }
+    } else {
+        let (name, host) = address.split_once('@').unwrap();
+        DestinationKind::LightningAddress {
+            name: name.into(),
+            host: host.into(),
+        }
+    };
+    LiveValueDestination {
+        kind,
+        name: v["name"].as_str().map(Into::into),
+        split: special_number(&v["split"]),
+        fee: boolean(v, "fee"),
+        custom_key: v["customKey"].as_str().map(Into::into),
+        custom_value: v["customValue"].as_str().map(Into::into),
+    }
+}
+fn route_share(v: &Value) -> plan::BoostShare {
+    plan::BoostShare {
+        destination: route_destination(&v["destination"]),
+        percent: special_number(&v["percent"]),
+        msat: int(v, "msat"),
+    }
+}
+fn share_json(s: &plan::BoostShare) -> Value {
+    json!({"destination":destination_json(&s.destination),"percent":float_json(s.percent),"msat":s.msat})
+}
+fn row_json(r: &musicindex_api::boost::RouteRow) -> Value {
+    json!({"share":share_json(&r.share),"name":r.name,"full_address":r.full_address,"short_address":r.short_address,"type_text":r.type_text,"shares_text":r.shares_text,"fee":r.fee,"fraction":float_json(r.fraction),"percentage_text":r.percentage_text,"sats_text":r.sats_text,"fee_text":r.fee_text})
+}
+fn routes_step(e: &Value) -> Value {
+    let shares: Vec<_> = e["shares"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(route_share)
+        .collect();
+    let r = musicindex_api::boost::BoostRoutes::new(&shares);
+    json!({"groups":r.groups.iter().map(|g| json!({"title":g.title,"empty_text":g.empty_text,"rows":g.rows.iter().map(row_json).collect::<Vec<_>>()})).collect::<Vec<_>>(),
+    "segments":r.segments.iter().map(|s| json!({"name":s.name,"rows":s.rows.iter().map(row_json).collect::<Vec<_>>(),"is_other":s.is_other,"fraction":float_json(s.fraction),"fee":s.fee})).collect::<Vec<_>>(),"names_line":r.names_line,"accessibility_name":r.accessibility_name})
+}
+// The table stores each expected row in one location. Each list compares each row field.
+fn routes_expected(e: &Value, expected: &Value) -> Value {
+    let rows: Vec<_> = expected["rows"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|r| {
+            let mut row = r.clone();
+            row["share"] =
+                e["shares"][usize::try_from(r["share"].as_u64().unwrap()).unwrap()].clone();
+            row
+        })
+        .collect();
+    let mut result = expected.clone();
+    result.as_object_mut().unwrap().remove("rows");
+    for list in ["groups", "segments"] {
+        for item in result[list].as_array_mut().unwrap() {
+            item["rows"] = item["rows"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|i| rows[usize::try_from(i.as_u64().unwrap()).unwrap()].clone())
+                .collect();
+        }
+    }
+    result
+}
+fn sheet_step(e: &Value) -> Value {
+    use musicindex_api::boost::sheet::{self, ManualBoostPreview};
+    match e["op"].as_str().unwrap() {
+        "routing_fee" => {
+            let parts: Vec<_> = e["msats"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|v| plan::BoostPart {
+                    destination: route_destination(&e["destination"]),
+                    msat: v.as_i64().unwrap(),
+                })
+                .collect();
+            json!(sheet::routing_fee_sats(&parts))
+        }
+        "preview" | "estimate" => {
+            let ds: Vec<_> = e["destinations"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(route_destination)
+                .collect();
+            let p = ManualBoostPreview::new(int(e, "amount_sats"), &ds);
+            if e["op"] == "estimate" {
+                json!(sheet::routing_fee_estimate(&p))
+            } else {
+                json!({"shares":p.shares.iter().map(share_json).collect::<Vec<_>>(),"routing_fee_sats":p.routing_fee_sats})
+            }
+        }
+        "send_button" => json!(sheet::send_button(int(e, "amount_sats"))),
+        "payments_footer" => {
+            let target = if e["track"].is_object() {
+                ManualBoostTarget::Station(track(&e["track"]).unwrap())
+            } else {
+                ManualBoostTarget::OnDemand {
+                    title: text(e, "title"),
+                    artist: String::new(),
+                    payload: payload(&e["payload"]).unwrap(),
+                }
+            };
+            json!(sheet::payments_footer(&target, int(e, "amount_sats")))
+        }
+        "auto_boost_settings_value" => json!(sheet::auto_boost_settings_value(
+            boolean(e, "enabled"),
+            int(e, "amount_sats")
+        )),
+        "override_title" => json!(sheet::override_title(&read(&e["target"]))),
+        "override_value" => json!(sheet::override_value(
+            read::<Option<BoostOverrideChoice>>(&e["choice"]).as_ref()
+        )),
+        "auto_boost_footer" => json!(sheet::AUTO_BOOST_FOOTER),
+        "history_footer" => json!(sheet::HISTORY_FOOTER),
+        "amount_range_text" => json!(sheet::amount_range_text()),
+        op => panic!("unknown sheet operation {op}"),
+    }
 }
