@@ -135,13 +135,15 @@ After a `*Finished` effect, the session ignores each input.
 
 - `ConnectionFailed` before the first request, or an error of `RequestMade` in the test: `Close`, then the failure
   `RelayConnection`.
-- `ConnectionFailed` while the session waits for `RequestMade` of a payment: the app sent nothing for that
-  payment, so it and each payment after it get `NotSent`. Then `Close` and `PaymentsFinished`. The review of
-  2026-12-12 found this path. The iPhone has no such state, because it signs and sends in one step.
-- `ConnectionFailed` while a payment waits, or an error that is not `Unsupported` in `RequestMade` of a payment:
-  that payment gets `Timeout`, each payment after it gets `NotSent`, then `Close` and `PaymentsFinished`. This is
-  ADR 0012 §The limits: the result of the request in flight is not known, so it counts against the daily limit.
-  The iPhone does the same (`NWCClient.swift` lines 317 to 327).
+- `ConnectionFailed` while the session waits for `RequestMade` of a payment, or an error that is not
+  `Unsupported` in `RequestMade` of a payment: the app sent nothing for that payment. Thus that payment and each
+  payment after it get `NotSent`, and they do not count against the daily limit. Then `Close` and
+  `PaymentsFinished`. The iPhone has no such state, because it signs and sends in one step. Orchestrator choice
+  of 2026-12-12, after the review of the same day.
+- `ConnectionFailed` while a payment waits for its response: that payment gets `Timeout`, each payment after it
+  gets `NotSent`, then `Close` and `PaymentsFinished`. This is ADR 0012 §The limits: the result of the request in
+  flight is not known, so it counts against the daily limit. The iPhone does the same (`NWCClient.swift` lines
+  317 to 327).
 - `Wake` at the limit: the test failure `Timeout`; in the info read of `pay`, the failure `Timeout`; for a
   payment, the outcome `Timeout` and the next payment.
 

@@ -5154,7 +5154,7 @@
     {
       "name": "pay request error",
       "owner": "musicindex ADR 0123 R-NWC-2 items 5 and 6",
-      "source": "NWCClient.swift: getInfo, readWalletInfo, sendPayments and readPaymentOutcome",
+      "source": "NWCClient.swift: getInfo, readWalletInfo, sendPayments and readPaymentOutcome; a request that is not sent gives not_sent (orchestrator choice of 2026-12-12)",
       "kind": "pay",
       "uri": "nostr+walletconnect://f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9?relay=wss://relay.example.com&secret=0000000000000000000000000000000000000000000000000000000000000005",
       "steps": [
@@ -5242,7 +5242,7 @@
                 "type": "success",
                 "outcomes": [
                   {
-                    "type": "timeout"
+                    "type": "not_sent"
                   },
                   {
                     "type": "not_sent"

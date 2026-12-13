@@ -204,8 +204,7 @@ impl Session {
                 if self.payments.is_some()
                     && matches!(self.state, State::Making | State::Waiting { .. })
                 {
-                    let sent = matches!(self.state, State::Waiting { .. });
-                    self.payment_connection_failed(sent, &mut effects);
+                    self.payment_connection_failed(&mut effects);
                 } else {
                     self.fail(TestFailure::RelayConnection, &mut effects);
                 }
@@ -388,8 +387,8 @@ impl Session {
             Err(MessageError::Unsupported) if self.payments.is_some() => {
                 self.payment_done(PaymentOutcome::Unsupported, effects);
             }
-            // The iPhone counts this error as a timeout (`NWCClient.swift` lines 317 to 327).
-            Err(_) if self.payments.is_some() => self.payment_connection_failed(true, effects),
+            // The request is not sent, so it does not count against the daily limit.
+            Err(_) if self.payments.is_some() => self.payment_connection_failed(effects),
             Err(_) => self.fail(TestFailure::RelayConnection, effects),
         }
     }
@@ -413,15 +412,11 @@ impl Session {
         }
     }
 
-    /// Ends the payments after a failure. `current_unknown` gives `Timeout` to the current
-    /// payment, because its result is not known (ADR 0012 §The limits). Else the current payment
-    /// is not sent: in `Making`, the app has sent nothing for it.
-    fn payment_connection_failed(
-        &mut self,
-        current_unknown: bool,
-        effects: &mut Vec<SessionEffect>,
-    ) {
-        if current_unknown {
+    /// Ends the payments after a failure. A sent request gets `Timeout`, because its result is
+    /// not known (ADR 0012 §The limits). In `Making`, the app has sent nothing for the current
+    /// payment, so it gets `NotSent`.
+    fn payment_connection_failed(&mut self, effects: &mut Vec<SessionEffect>) {
+        if matches!(self.state, State::Waiting { .. }) {
             self.outcomes.push(PaymentOutcome::Timeout);
         }
         if let Some(payments) = &self.payments {
