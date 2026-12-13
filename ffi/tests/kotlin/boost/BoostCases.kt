@@ -100,6 +100,18 @@ private class State {
             }
             "skip_text" -> boostSkipText(reason(e.getJSONObject("reason")))
             "no_wallet" -> boostNoWalletText()
+            "default_app_name" -> boostDefaultAppName()
+            "record" -> {
+                val pv=e.getJSONObject("payload");val partValue=e.getJSONObject("part");val d=partValue.getJSONObject("destination")
+                val p=payload(pv)!!.copy(podcastName=pv.stringOrNull("podcastName"))
+                val destination=p.destinations[0].copy(name=d.stringOrNull("name"),customKey=d.stringOrNull("customKey"),customValue=d.stringOrNull("customValue"))
+                val part=BoostPart(destination,partValue.getLong("msat"))
+                val sv=e.getJSONObject("sender");val cv=e.getJSONObject("context")
+                val sender=BoostSender(sv.stringOrNull("message"),sv.stringOrNull("sender_name"),sv.getString("app_name"))
+                val context=BoostContext(if(cv.getString("action")=="auto") BoostAction.AUTO else BoostAction.BOOST,cv.getString("uuid"),cv.stringOrNull("station_name"))
+                val records=boostTlvRecords(part,p,e.getLong("total_sats"),sender,context)
+                obj("json" to boostRecordJson(part,p,e.getLong("total_sats"),sender,context),"tlv_records" to records.map { obj("tlv_type" to it.tlvType.toString(),"value" to it.value) })
+            }
             "split" -> {
                 val ds=payload(e.getJSONObject("payload"))!!.destinations
                 val shares=boostShares(e.getLong("amount_sats"),ds).map { obj("destination" to destinationJson(it.destination),"percent" to it.percent,"msat" to it.msat,"sats" to wholeSats(it.msat.coerceAtLeast(0).toULong()).toLong()) }
@@ -140,7 +152,7 @@ private class State {
     }
 }
 fun main(args:Array<String>) {
-    for(subject in listOf("trigger","heart","split","plan","override","limit","song-record","pairing","status-text")) {
+    for(subject in listOf("trigger","heart","split","plan","override","limit","song-record","pairing","status-text","record")) {
         val cases=JSONObject(File(args[0],"$subject-cases.json").readText()).getJSONArray("cases").objects()
         for(c in cases) {
             val state=State()

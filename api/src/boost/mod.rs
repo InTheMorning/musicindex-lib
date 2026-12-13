@@ -15,6 +15,7 @@ pub mod limit;
 pub mod overrides;
 pub mod pairing;
 pub mod plan;
+pub mod record;
 pub mod song_record;
 pub mod status_text;
 pub mod trigger;
@@ -27,6 +28,10 @@ pub use limit::{DailyLimit, SpendingLimit};
 pub use overrides::{AutoBoostAmount, BoostOverride, BoostOverrideChoice, BoostOverrideTarget};
 pub use pairing::BoostPairing;
 pub use plan::{BoostDecision, BoostPart, BoostShare, BoostSkipReason, ManualBoostTarget};
+pub use record::{
+    BoostAction, BoostContext, BoostSender, BoostTlvRecord, DEFAULT_APP_NAME, RECORD_TYPE,
+    boost_record_json, boost_tlv_records,
+};
 pub use song_record::DailySongRecord;
 pub use status_text::BoostResult;
 pub use trigger::{BoostCompleted, BoostRunning, BoostTrigger};

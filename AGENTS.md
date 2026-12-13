@@ -461,8 +461,9 @@ candidate. It also gives the running candidate for the heart, with the identifie
 each value payload with its audio time. `decide`, `decide_on_demand` and `decide_manual` give the payment parts or
 the skip reason, and the split uses `split_amount` of `musicindex-value`. The module also gives the heart, the
 auto-boost line, the heart mark, the status texts, the override amount, the daily limit and the daily song record
-with its JSON file. The app gives each time, each play identifier and each stored value, and it keeps the stores,
-the wallet and the payment. `ffi/src/boost.rs` exports the module. The case files are in `api/cases/boost/`
+with its JSON file. `boost_record_json` and `boost_tlv_records` give the keysend records of each part (Rainbrook
+ADR 0023). The app gives each time, each play identifier and each stored value, and it keeps the stores, the wallet
+and the payment. `ffi/src/boost.rs` exports the module. The case files are in `api/cases/boost/`
 ([api task 029](docs/tasks/api-task-029.md)). No app uses this code at this time.
 
 The module `download` holds the download rules of the two phone apps (Rainbrook ADR 0044 items 25 to 33, musicindex

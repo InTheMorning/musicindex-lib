@@ -12,6 +12,7 @@ use musicindex_api::{
         },
         pairing::BoostPairing,
         plan::{self, BoostDecision, ManualBoostTarget},
+        record::{self, BoostContext, BoostSender},
         song_record::{self, DailySongRecord},
         status_text::{self, BoostResult},
         trigger::BoostTrigger,
@@ -154,6 +155,23 @@ impl State {
             }
             "skip_text" => json!(status_text::boost_skip_text(&read(&e["reason"]))),
             "no_wallet" => json!(status_text::NO_WALLET_TEXT),
+            "default_app_name" => json!(record::DEFAULT_APP_NAME),
+            "record" => {
+                let mut payload = payload(&e["payload"]).unwrap();
+                payload.podcast_name = read(&e["payload"]["podcastName"]);
+                let d = &e["part"]["destination"];
+                let mut destination = payload.destinations[0].clone();
+                destination.name = read(&d["name"]);
+                destination.custom_key = read(&d["customKey"]);
+                destination.custom_value = read(&d["customValue"]);
+                let part = plan::BoostPart {
+                    destination,
+                    msat: int(&e["part"], "msat"),
+                };
+                let sender: BoostSender = read(&e["sender"]);
+                let context: BoostContext = read(&e["context"]);
+                json!({"json": record::boost_record_json(&part, &payload, int(e, "total_sats"), &sender, &context), "tlv_records": record::boost_tlv_records(&part, &payload, int(e, "total_sats"), &sender, &context).into_iter().map(|r| json!({"tlv_type": r.tlv_type.to_string(), "value": r.value})).collect::<Vec<_>>()})
+            }
             "split" => {
                 let ds = payload(&e["payload"]).unwrap().destinations;
                 for d in &ds {
@@ -294,6 +312,7 @@ fn boost_cases() {
         "song-record",
         "pairing",
         "status-text",
+        "record",
     ] {
         let path = format!(
             "{}/cases/boost/{subject}-cases.json",

@@ -1,0 +1,1681 @@
+{
+  "cases": [
+    {
+      "name": "manual_with_all_keys",
+      "owner": "Rainbrook ADR 0023 \u00a7The boost record",
+      "source": "Rainbrook/Core/BoostRecord.swift",
+      "steps": [
+        {
+          "event": {
+            "op": "record",
+            "part": {
+              "destination": {
+                "type": "node",
+                "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "name": "Artist",
+                "split": 100,
+                "fee": false,
+                "customKey": null,
+                "customValue": null
+              },
+              "msat": 60000
+            },
+            "payload": {
+              "title": "Song",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "podcastName": "Podcast",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "total_sats": 100,
+            "sender": {
+              "message": "Hello",
+              "sender_name": "Listener",
+              "app_name": "Rainbrook"
+            },
+            "context": {
+              "action": "boost",
+              "uuid": "ABCDEF-1234",
+              "station_name": null
+            }
+          },
+          "expected": {
+            "json": "{\"action\":\"boost\",\"app_name\":\"Rainbrook\",\"block_guid\":\"block-1\",\"episode\":\"Song\",\"episode_guid\":\"item-1\",\"event_guid\":\"event-1\",\"guid\":\"feed-1\",\"message\":\"Hello\",\"name\":\"Artist\",\"podcast\":\"Podcast\",\"sender_name\":\"Listener\",\"uuid\":\"abcdef-1234\",\"value_msat\":60000,\"value_msat_total\":100000}",
+            "tlv_records": [
+              {
+                "tlv_type": "7629169",
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a22536f6e67222c22657069736f64655f67756964223a226974656d2d31222c226576656e745f67756964223a226576656e742d31222c2267756964223a22666565642d31222c226d657373616765223a2248656c6c6f222c226e616d65223a22417274697374222c22706f6463617374223a22506f6463617374222c2273656e6465725f6e616d65223a224c697374656e6572222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a36303030302c2276616c75655f6d7361745f746f74616c223a3130303030307d"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "auto_without_optional_keys",
+      "owner": "Rainbrook ADR 0023 \u00a7The boost record",
+      "source": "Rainbrook/Core/BoostRecord.swift",
+      "steps": [
+        {
+          "event": {
+            "op": "record",
+            "part": {
+              "destination": {
+                "type": "node",
+                "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "name": null,
+                "split": 100,
+                "fee": false,
+                "customKey": null,
+                "customValue": null
+              },
+              "msat": 60000
+            },
+            "payload": {
+              "title": "Song",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": null,
+              "itemGuid": null,
+              "podcastName": null,
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "total_sats": 100,
+            "sender": {
+              "message": null,
+              "sender_name": null,
+              "app_name": "Rainbrook"
+            },
+            "context": {
+              "action": "auto",
+              "uuid": "ABCDEF-1234",
+              "station_name": null
+            }
+          },
+          "expected": {
+            "json": "{\"action\":\"auto\",\"app_name\":\"Rainbrook\",\"block_guid\":\"block-1\",\"episode\":\"Song\",\"event_guid\":\"event-1\",\"uuid\":\"abcdef-1234\",\"value_msat\":60000,\"value_msat_total\":100000}",
+            "tlv_records": [
+              {
+                "tlv_type": "7629169",
+                "value": "7b22616374696f6e223a226175746f222c226170705f6e616d65223a225261696e62726f6f6b222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a22536f6e67222c226576656e745f67756964223a226576656e742d31222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a36303030302c2276616c75655f6d7361745f746f74616c223a3130303030307d"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "station_name_fallback",
+      "owner": "Rainbrook ADR 0023 \u00a7The boost record",
+      "source": "Rainbrook/Core/BoostRecord.swift",
+      "steps": [
+        {
+          "event": {
+            "op": "record",
+            "part": {
+              "destination": {
+                "type": "node",
+                "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "name": null,
+                "split": 100,
+                "fee": false,
+                "customKey": null,
+                "customValue": null
+              },
+              "msat": 60000
+            },
+            "payload": {
+              "title": "Song",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": null,
+              "itemGuid": null,
+              "podcastName": null,
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "total_sats": 100,
+            "sender": {
+              "message": null,
+              "sender_name": null,
+              "app_name": "Rainbrook"
+            },
+            "context": {
+              "action": "boost",
+              "uuid": "ABCDEF-1234",
+              "station_name": "Station"
+            }
+          },
+          "expected": {
+            "json": "{\"action\":\"boost\",\"app_name\":\"Rainbrook\",\"block_guid\":\"block-1\",\"episode\":\"Song\",\"event_guid\":\"event-1\",\"podcast\":\"Station\",\"uuid\":\"abcdef-1234\",\"value_msat\":60000,\"value_msat_total\":100000}",
+            "tlv_records": [
+              {
+                "tlv_type": "7629169",
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a22536f6e67222c226576656e745f67756964223a226576656e742d31222c22706f6463617374223a2253746174696f6e222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a36303030302c2276616c75655f6d7361745f746f74616c223a3130303030307d"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty_podcast_blocks_fallback",
+      "owner": "Rainbrook ADR 0023 \u00a7The boost record",
+      "source": "Rainbrook/Core/BoostRecord.swift",
+      "steps": [
+        {
+          "event": {
+            "op": "record",
+            "part": {
+              "destination": {
+                "type": "node",
+                "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "name": null,
+                "split": 100,
+                "fee": false,
+                "customKey": null,
+                "customValue": null
+              },
+              "msat": 60000
+            },
+            "payload": {
+              "title": "Song",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": null,
+              "itemGuid": null,
+              "podcastName": "",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "total_sats": 100,
+            "sender": {
+              "message": null,
+              "sender_name": null,
+              "app_name": "Rainbrook"
+            },
+            "context": {
+              "action": "boost",
+              "uuid": "ABCDEF-1234",
+              "station_name": "Station"
+            }
+          },
+          "expected": {
+            "json": "{\"action\":\"boost\",\"app_name\":\"Rainbrook\",\"block_guid\":\"block-1\",\"episode\":\"Song\",\"event_guid\":\"event-1\",\"uuid\":\"abcdef-1234\",\"value_msat\":60000,\"value_msat_total\":100000}",
+            "tlv_records": [
+              {
+                "tlv_type": "7629169",
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a22536f6e67222c226576656e745f67756964223a226576656e742d31222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a36303030302c2276616c75655f6d7361745f746f74616c223a3130303030307d"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty_destination_name",
+      "owner": "Rainbrook ADR 0023 \u00a7The boost record",
+      "source": "Rainbrook/Core/BoostRecord.swift",
+      "steps": [
+        {
+          "event": {
+            "op": "record",
+            "part": {
+              "destination": {
+                "type": "node",
+                "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "name": "",
+                "split": 100,
+                "fee": false,
+                "customKey": null,
+                "customValue": null
+              },
+              "msat": 60000
+            },
+            "payload": {
+              "title": "Song",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": null,
+              "itemGuid": null,
+              "podcastName": null,
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "total_sats": 100,
+            "sender": {
+              "message": null,
+              "sender_name": null,
+              "app_name": "Rainbrook"
+            },
+            "context": {
+              "action": "boost",
+              "uuid": "ABCDEF-1234",
+              "station_name": null
+            }
+          },
+          "expected": {
+            "json": "{\"action\":\"boost\",\"app_name\":\"Rainbrook\",\"block_guid\":\"block-1\",\"episode\":\"Song\",\"event_guid\":\"event-1\",\"name\":\"\",\"uuid\":\"abcdef-1234\",\"value_msat\":60000,\"value_msat_total\":100000}",
+            "tlv_records": [
+              {
+                "tlv_type": "7629169",
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a22536f6e67222c226576656e745f67756964223a226576656e742d31222c226e616d65223a22222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a36303030302c2276616c75655f6d7361745f746f74616c223a3130303030307d"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "blank_sender_texts",
+      "owner": "Rainbrook ADR 0023 \u00a7The boost record",
+      "source": "Rainbrook/Core/BoostRecord.swift",
+      "steps": [
+        {
+          "event": {
+            "op": "record",
+            "part": {
+              "destination": {
+                "type": "node",
+                "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "name": null,
+                "split": 100,
+                "fee": false,
+                "customKey": null,
+                "customValue": null
+              },
+              "msat": 60000
+            },
+            "payload": {
+              "title": "Song",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": null,
+              "itemGuid": null,
+              "podcastName": null,
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "total_sats": 100,
+            "sender": {
+              "message": " \t\n\u0085\u00a0\u2003\u2028\u2029\u3000",
+              "sender_name": "\t\u2003",
+              "app_name": " \u00a0"
+            },
+            "context": {
+              "action": "boost",
+              "uuid": "ABCDEF-1234",
+              "station_name": null
+            }
+          },
+          "expected": {
+            "json": "{\"action\":\"boost\",\"app_name\":\"Rainbrook\",\"block_guid\":\"block-1\",\"episode\":\"Song\",\"event_guid\":\"event-1\",\"uuid\":\"abcdef-1234\",\"value_msat\":60000,\"value_msat_total\":100000}",
+            "tlv_records": [
+              {
+                "tlv_type": "7629169",
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a22536f6e67222c226576656e745f67756964223a226576656e742d31222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a36303030302c2276616c75655f6d7361745f746f74616c223a3130303030307d"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "sender_text_keeps_spaces",
+      "owner": "Rainbrook ADR 0023 \u00a7The boost record",
+      "source": "Rainbrook/Core/BoostRecord.swift",
+      "steps": [
+        {
+          "event": {
+            "op": "record",
+            "part": {
+              "destination": {
+                "type": "node",
+                "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "name": null,
+                "split": 100,
+                "fee": false,
+                "customKey": null,
+                "customValue": null
+              },
+              "msat": 60000
+            },
+            "payload": {
+              "title": "Song",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": null,
+              "itemGuid": null,
+              "podcastName": null,
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "total_sats": 100,
+            "sender": {
+              "message": "  Hello \n",
+              "sender_name": " Listener ",
+              "app_name": " App "
+            },
+            "context": {
+              "action": "boost",
+              "uuid": "ABCDEF-1234",
+              "station_name": null
+            }
+          },
+          "expected": {
+            "json": "{\"action\":\"boost\",\"app_name\":\" App \",\"block_guid\":\"block-1\",\"episode\":\"Song\",\"event_guid\":\"event-1\",\"message\":\"  Hello \\n\",\"sender_name\":\" Listener \",\"uuid\":\"abcdef-1234\",\"value_msat\":60000,\"value_msat_total\":100000}",
+            "tlv_records": [
+              {
+                "tlv_type": "7629169",
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a222041707020222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a22536f6e67222c226576656e745f67756964223a226576656e742d31222c226d657373616765223a22202048656c6c6f205c6e222c2273656e6465725f6e616d65223a22204c697374656e657220222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a36303030302c2276616c75655f6d7361745f746f74616c223a3130303030307d"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty_sender_texts",
+      "owner": "Rainbrook ADR 0023 \u00a7The boost record",
+      "source": "Rainbrook/Core/BoostRecord.swift",
+      "steps": [
+        {
+          "event": {
+            "op": "record",
+            "part": {
+              "destination": {
+                "type": "node",
+                "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "name": null,
+                "split": 100,
+                "fee": false,
+                "customKey": null,
+                "customValue": null
+              },
+              "msat": 60000
+            },
+            "payload": {
+              "title": "Song",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": null,
+              "itemGuid": null,
+              "podcastName": null,
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "total_sats": 100,
+            "sender": {
+              "message": "",
+              "sender_name": "",
+              "app_name": ""
+            },
+            "context": {
+              "action": "boost",
+              "uuid": "ABCDEF-1234",
+              "station_name": null
+            }
+          },
+          "expected": {
+            "json": "{\"action\":\"boost\",\"app_name\":\"Rainbrook\",\"block_guid\":\"block-1\",\"episode\":\"Song\",\"event_guid\":\"event-1\",\"uuid\":\"abcdef-1234\",\"value_msat\":60000,\"value_msat_total\":100000}",
+            "tlv_records": [
+              {
+                "tlv_type": "7629169",
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a22536f6e67222c226576656e745f67756964223a226576656e742d31222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a36303030302c2276616c75655f6d7361745f746f74616c223a3130303030307d"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "uppercase_uuid",
+      "owner": "Rainbrook ADR 0023 \u00a7The boost record",
+      "source": "Rainbrook/Core/BoostRecord.swift",
+      "steps": [
+        {
+          "event": {
+            "op": "record",
+            "part": {
+              "destination": {
+                "type": "node",
+                "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "name": null,
+                "split": 100,
+                "fee": false,
+                "customKey": null,
+                "customValue": null
+              },
+              "msat": 60000
+            },
+            "payload": {
+              "title": "Song",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": null,
+              "itemGuid": null,
+              "podcastName": null,
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "total_sats": 100,
+            "sender": {
+              "message": null,
+              "sender_name": null,
+              "app_name": "Rainbrook"
+            },
+            "context": {
+              "action": "boost",
+              "uuid": "ABCDEF-ABCD-ABCD-ABCD-ABCDEF123456-\u00c9",
+              "station_name": null
+            }
+          },
+          "expected": {
+            "json": "{\"action\":\"boost\",\"app_name\":\"Rainbrook\",\"block_guid\":\"block-1\",\"episode\":\"Song\",\"event_guid\":\"event-1\",\"uuid\":\"abcdef-abcd-abcd-abcd-abcdef123456-\u00c9\",\"value_msat\":60000,\"value_msat_total\":100000}",
+            "tlv_records": [
+              {
+                "tlv_type": "7629169",
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a22536f6e67222c226576656e745f67756964223a226576656e742d31222c2275756964223a226162636465662d616263642d616263642d616263642d6162636465663132333435362dc389222c2276616c75655f6d736174223a36303030302c2276616c75655f6d7361745f746f74616c223a3130303030307d"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "custom_record",
+      "owner": "Rainbrook ADR 0023 \u00a7The boost record",
+      "source": "Rainbrook/Core/BoostRecord.swift",
+      "steps": [
+        {
+          "event": {
+            "op": "record",
+            "part": {
+              "destination": {
+                "type": "node",
+                "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "name": null,
+                "split": 100,
+                "fee": false,
+                "customKey": "696969",
+                "customValue": "abc"
+              },
+              "msat": 60000
+            },
+            "payload": {
+              "title": "Song",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": null,
+              "itemGuid": null,
+              "podcastName": null,
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "total_sats": 100,
+            "sender": {
+              "message": null,
+              "sender_name": null,
+              "app_name": "Rainbrook"
+            },
+            "context": {
+              "action": "boost",
+              "uuid": "ABCDEF-1234",
+              "station_name": null
+            }
+          },
+          "expected": {
+            "json": "{\"action\":\"boost\",\"app_name\":\"Rainbrook\",\"block_guid\":\"block-1\",\"episode\":\"Song\",\"event_guid\":\"event-1\",\"uuid\":\"abcdef-1234\",\"value_msat\":60000,\"value_msat_total\":100000}",
+            "tlv_records": [
+              {
+                "tlv_type": "7629169",
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a22536f6e67222c226576656e745f67756964223a226576656e742d31222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a36303030302c2276616c75655f6d7361745f746f74616c223a3130303030307d"
+              },
+              {
+                "tlv_type": "696969",
+                "value": "616263"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "invalid_custom_key_'podcast'",
+      "owner": "Rainbrook ADR 0023 \u00a7The boost record",
+      "source": "Rainbrook/Core/BoostRecord.swift",
+      "steps": [
+        {
+          "event": {
+            "op": "record",
+            "part": {
+              "destination": {
+                "type": "node",
+                "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "name": null,
+                "split": 100,
+                "fee": false,
+                "customKey": "podcast",
+                "customValue": "abc"
+              },
+              "msat": 60000
+            },
+            "payload": {
+              "title": "Song",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": null,
+              "itemGuid": null,
+              "podcastName": null,
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "total_sats": 100,
+            "sender": {
+              "message": null,
+              "sender_name": null,
+              "app_name": "Rainbrook"
+            },
+            "context": {
+              "action": "boost",
+              "uuid": "ABCDEF-1234",
+              "station_name": null
+            }
+          },
+          "expected": {
+            "json": "{\"action\":\"boost\",\"app_name\":\"Rainbrook\",\"block_guid\":\"block-1\",\"episode\":\"Song\",\"event_guid\":\"event-1\",\"uuid\":\"abcdef-1234\",\"value_msat\":60000,\"value_msat_total\":100000}",
+            "tlv_records": [
+              {
+                "tlv_type": "7629169",
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a22536f6e67222c226576656e745f67756964223a226576656e742d31222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a36303030302c2276616c75655f6d7361745f746f74616c223a3130303030307d"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "invalid_custom_key_'-1'",
+      "owner": "Rainbrook ADR 0023 \u00a7The boost record",
+      "source": "Rainbrook/Core/BoostRecord.swift",
+      "steps": [
+        {
+          "event": {
+            "op": "record",
+            "part": {
+              "destination": {
+                "type": "node",
+                "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "name": null,
+                "split": 100,
+                "fee": false,
+                "customKey": "-1",
+                "customValue": "abc"
+              },
+              "msat": 60000
+            },
+            "payload": {
+              "title": "Song",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": null,
+              "itemGuid": null,
+              "podcastName": null,
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "total_sats": 100,
+            "sender": {
+              "message": null,
+              "sender_name": null,
+              "app_name": "Rainbrook"
+            },
+            "context": {
+              "action": "boost",
+              "uuid": "ABCDEF-1234",
+              "station_name": null
+            }
+          },
+          "expected": {
+            "json": "{\"action\":\"boost\",\"app_name\":\"Rainbrook\",\"block_guid\":\"block-1\",\"episode\":\"Song\",\"event_guid\":\"event-1\",\"uuid\":\"abcdef-1234\",\"value_msat\":60000,\"value_msat_total\":100000}",
+            "tlv_records": [
+              {
+                "tlv_type": "7629169",
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a22536f6e67222c226576656e745f67756964223a226576656e742d31222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a36303030302c2276616c75655f6d7361745f746f74616c223a3130303030307d"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "invalid_custom_key_''",
+      "owner": "Rainbrook ADR 0023 \u00a7The boost record",
+      "source": "Rainbrook/Core/BoostRecord.swift",
+      "steps": [
+        {
+          "event": {
+            "op": "record",
+            "part": {
+              "destination": {
+                "type": "node",
+                "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "name": null,
+                "split": 100,
+                "fee": false,
+                "customKey": "",
+                "customValue": "abc"
+              },
+              "msat": 60000
+            },
+            "payload": {
+              "title": "Song",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": null,
+              "itemGuid": null,
+              "podcastName": null,
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "total_sats": 100,
+            "sender": {
+              "message": null,
+              "sender_name": null,
+              "app_name": "Rainbrook"
+            },
+            "context": {
+              "action": "boost",
+              "uuid": "ABCDEF-1234",
+              "station_name": null
+            }
+          },
+          "expected": {
+            "json": "{\"action\":\"boost\",\"app_name\":\"Rainbrook\",\"block_guid\":\"block-1\",\"episode\":\"Song\",\"event_guid\":\"event-1\",\"uuid\":\"abcdef-1234\",\"value_msat\":60000,\"value_msat_total\":100000}",
+            "tlv_records": [
+              {
+                "tlv_type": "7629169",
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a22536f6e67222c226576656e745f67756964223a226576656e742d31222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a36303030302c2276616c75655f6d7361745f746f74616c223a3130303030307d"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "invalid_custom_key_'18446744073709551616'",
+      "owner": "Rainbrook ADR 0023 \u00a7The boost record",
+      "source": "Rainbrook/Core/BoostRecord.swift",
+      "steps": [
+        {
+          "event": {
+            "op": "record",
+            "part": {
+              "destination": {
+                "type": "node",
+                "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "name": null,
+                "split": 100,
+                "fee": false,
+                "customKey": "18446744073709551616",
+                "customValue": "abc"
+              },
+              "msat": 60000
+            },
+            "payload": {
+              "title": "Song",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": null,
+              "itemGuid": null,
+              "podcastName": null,
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "total_sats": 100,
+            "sender": {
+              "message": null,
+              "sender_name": null,
+              "app_name": "Rainbrook"
+            },
+            "context": {
+              "action": "boost",
+              "uuid": "ABCDEF-1234",
+              "station_name": null
+            }
+          },
+          "expected": {
+            "json": "{\"action\":\"boost\",\"app_name\":\"Rainbrook\",\"block_guid\":\"block-1\",\"episode\":\"Song\",\"event_guid\":\"event-1\",\"uuid\":\"abcdef-1234\",\"value_msat\":60000,\"value_msat_total\":100000}",
+            "tlv_records": [
+              {
+                "tlv_type": "7629169",
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a22536f6e67222c226576656e745f67756964223a226576656e742d31222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a36303030302c2276616c75655f6d7361745f746f74616c223a3130303030307d"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "invalid_custom_key_' 1'",
+      "owner": "Rainbrook ADR 0023 \u00a7The boost record",
+      "source": "Rainbrook/Core/BoostRecord.swift",
+      "steps": [
+        {
+          "event": {
+            "op": "record",
+            "part": {
+              "destination": {
+                "type": "node",
+                "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "name": null,
+                "split": 100,
+                "fee": false,
+                "customKey": " 1",
+                "customValue": "abc"
+              },
+              "msat": 60000
+            },
+            "payload": {
+              "title": "Song",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": null,
+              "itemGuid": null,
+              "podcastName": null,
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "total_sats": 100,
+            "sender": {
+              "message": null,
+              "sender_name": null,
+              "app_name": "Rainbrook"
+            },
+            "context": {
+              "action": "boost",
+              "uuid": "ABCDEF-1234",
+              "station_name": null
+            }
+          },
+          "expected": {
+            "json": "{\"action\":\"boost\",\"app_name\":\"Rainbrook\",\"block_guid\":\"block-1\",\"episode\":\"Song\",\"event_guid\":\"event-1\",\"uuid\":\"abcdef-1234\",\"value_msat\":60000,\"value_msat_total\":100000}",
+            "tlv_records": [
+              {
+                "tlv_type": "7629169",
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a22536f6e67222c226576656e745f67756964223a226576656e742d31222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a36303030302c2276616c75655f6d7361745f746f74616c223a3130303030307d"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "invalid_custom_key_'1 '",
+      "owner": "Rainbrook ADR 0023 \u00a7The boost record",
+      "source": "Rainbrook/Core/BoostRecord.swift",
+      "steps": [
+        {
+          "event": {
+            "op": "record",
+            "part": {
+              "destination": {
+                "type": "node",
+                "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "name": null,
+                "split": 100,
+                "fee": false,
+                "customKey": "1 ",
+                "customValue": "abc"
+              },
+              "msat": 60000
+            },
+            "payload": {
+              "title": "Song",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": null,
+              "itemGuid": null,
+              "podcastName": null,
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "total_sats": 100,
+            "sender": {
+              "message": null,
+              "sender_name": null,
+              "app_name": "Rainbrook"
+            },
+            "context": {
+              "action": "boost",
+              "uuid": "ABCDEF-1234",
+              "station_name": null
+            }
+          },
+          "expected": {
+            "json": "{\"action\":\"boost\",\"app_name\":\"Rainbrook\",\"block_guid\":\"block-1\",\"episode\":\"Song\",\"event_guid\":\"event-1\",\"uuid\":\"abcdef-1234\",\"value_msat\":60000,\"value_msat_total\":100000}",
+            "tlv_records": [
+              {
+                "tlv_type": "7629169",
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a22536f6e67222c226576656e745f67756964223a226576656e742d31222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a36303030302c2276616c75655f6d7361745f746f74616c223a3130303030307d"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "custom_key_without_value",
+      "owner": "Rainbrook ADR 0023 \u00a7The boost record",
+      "source": "Rainbrook/Core/BoostRecord.swift",
+      "steps": [
+        {
+          "event": {
+            "op": "record",
+            "part": {
+              "destination": {
+                "type": "node",
+                "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "name": null,
+                "split": 100,
+                "fee": false,
+                "customKey": "696969",
+                "customValue": null
+              },
+              "msat": 60000
+            },
+            "payload": {
+              "title": "Song",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": null,
+              "itemGuid": null,
+              "podcastName": null,
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "total_sats": 100,
+            "sender": {
+              "message": null,
+              "sender_name": null,
+              "app_name": "Rainbrook"
+            },
+            "context": {
+              "action": "boost",
+              "uuid": "ABCDEF-1234",
+              "station_name": null
+            }
+          },
+          "expected": {
+            "json": "{\"action\":\"boost\",\"app_name\":\"Rainbrook\",\"block_guid\":\"block-1\",\"episode\":\"Song\",\"event_guid\":\"event-1\",\"uuid\":\"abcdef-1234\",\"value_msat\":60000,\"value_msat_total\":100000}",
+            "tlv_records": [
+              {
+                "tlv_type": "7629169",
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a22536f6e67222c226576656e745f67756964223a226576656e742d31222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a36303030302c2276616c75655f6d7361745f746f74616c223a3130303030307d"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty_custom_value",
+      "owner": "Rainbrook ADR 0023 \u00a7The boost record",
+      "source": "Rainbrook/Core/BoostRecord.swift",
+      "steps": [
+        {
+          "event": {
+            "op": "record",
+            "part": {
+              "destination": {
+                "type": "node",
+                "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "name": null,
+                "split": 100,
+                "fee": false,
+                "customKey": "696969",
+                "customValue": ""
+              },
+              "msat": 60000
+            },
+            "payload": {
+              "title": "Song",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": null,
+              "itemGuid": null,
+              "podcastName": null,
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "total_sats": 100,
+            "sender": {
+              "message": null,
+              "sender_name": null,
+              "app_name": "Rainbrook"
+            },
+            "context": {
+              "action": "boost",
+              "uuid": "ABCDEF-1234",
+              "station_name": null
+            }
+          },
+          "expected": {
+            "json": "{\"action\":\"boost\",\"app_name\":\"Rainbrook\",\"block_guid\":\"block-1\",\"episode\":\"Song\",\"event_guid\":\"event-1\",\"uuid\":\"abcdef-1234\",\"value_msat\":60000,\"value_msat_total\":100000}",
+            "tlv_records": [
+              {
+                "tlv_type": "7629169",
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a22536f6e67222c226576656e745f67756964223a226576656e742d31222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a36303030302c2276616c75655f6d7361745f746f74616c223a3130303030307d"
+              },
+              {
+                "tlv_type": "696969",
+                "value": ""
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "unicode_text",
+      "owner": "Rainbrook ADR 0023 \u00a7The boost record",
+      "source": "Rainbrook/Core/BoostRecord.swift",
+      "steps": [
+        {
+          "event": {
+            "op": "record",
+            "part": {
+              "destination": {
+                "type": "node",
+                "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "name": null,
+                "split": 100,
+                "fee": false,
+                "customKey": "18446744073709551615",
+                "customValue": "Caf\u00e9 \u2615"
+              },
+              "msat": 60000
+            },
+            "payload": {
+              "title": "Caf\u00e9 \u2615",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": null,
+              "itemGuid": null,
+              "podcastName": null,
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "total_sats": 100,
+            "sender": {
+              "message": "Caf\u00e9 \u2615",
+              "sender_name": null,
+              "app_name": "Rainbrook"
+            },
+            "context": {
+              "action": "boost",
+              "uuid": "ABCDEF-1234",
+              "station_name": null
+            }
+          },
+          "expected": {
+            "json": "{\"action\":\"boost\",\"app_name\":\"Rainbrook\",\"block_guid\":\"block-1\",\"episode\":\"Caf\u00e9 \u2615\",\"event_guid\":\"event-1\",\"message\":\"Caf\u00e9 \u2615\",\"uuid\":\"abcdef-1234\",\"value_msat\":60000,\"value_msat_total\":100000}",
+            "tlv_records": [
+              {
+                "tlv_type": "7629169",
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a22436166c3a920e29895222c226576656e745f67756964223a226576656e742d31222c226d657373616765223a22436166c3a920e29895222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a36303030302c2276616c75655f6d7361745f746f74616c223a3130303030307d"
+              },
+              {
+                "tlv_type": "18446744073709551615",
+                "value": "436166c3a920e29895"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "json_escapes",
+      "owner": "Rainbrook ADR 0023 \u00a7The boost record",
+      "source": "Rainbrook/Core/BoostRecord.swift",
+      "steps": [
+        {
+          "event": {
+            "op": "record",
+            "part": {
+              "destination": {
+                "type": "node",
+                "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "name": null,
+                "split": 100,
+                "fee": false,
+                "customKey": null,
+                "customValue": null
+              },
+              "msat": 60000
+            },
+            "payload": {
+              "title": "A/B \"Song\"\n\\",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": null,
+              "itemGuid": null,
+              "podcastName": null,
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "total_sats": 100,
+            "sender": {
+              "message": null,
+              "sender_name": null,
+              "app_name": "Rainbrook"
+            },
+            "context": {
+              "action": "boost",
+              "uuid": "ABCDEF-1234",
+              "station_name": null
+            }
+          },
+          "expected": {
+            "json": "{\"action\":\"boost\",\"app_name\":\"Rainbrook\",\"block_guid\":\"block-1\",\"episode\":\"A/B \\\"Song\\\"\\n\\\\\",\"event_guid\":\"event-1\",\"uuid\":\"abcdef-1234\",\"value_msat\":60000,\"value_msat_total\":100000}",
+            "tlv_records": [
+              {
+                "tlv_type": "7629169",
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a22412f42205c22536f6e675c225c6e5c5c222c226576656e745f67756964223a226576656e742d31222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a36303030302c2276616c75655f6d7361745f746f74616c223a3130303030307d"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty_guids",
+      "owner": "Rainbrook ADR 0023 \u00a7The boost record",
+      "source": "Rainbrook/Core/BoostRecord.swift",
+      "steps": [
+        {
+          "event": {
+            "op": "record",
+            "part": {
+              "destination": {
+                "type": "node",
+                "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "name": null,
+                "split": 100,
+                "fee": false,
+                "customKey": null,
+                "customValue": null
+              },
+              "msat": 60000
+            },
+            "payload": {
+              "title": "Song",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "",
+              "itemGuid": "",
+              "podcastName": null,
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "total_sats": 100,
+            "sender": {
+              "message": null,
+              "sender_name": null,
+              "app_name": "Rainbrook"
+            },
+            "context": {
+              "action": "boost",
+              "uuid": "ABCDEF-1234",
+              "station_name": null
+            }
+          },
+          "expected": {
+            "json": "{\"action\":\"boost\",\"app_name\":\"Rainbrook\",\"block_guid\":\"block-1\",\"episode\":\"Song\",\"episode_guid\":\"\",\"event_guid\":\"event-1\",\"guid\":\"\",\"uuid\":\"abcdef-1234\",\"value_msat\":60000,\"value_msat_total\":100000}",
+            "tlv_records": [
+              {
+                "tlv_type": "7629169",
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a22536f6e67222c22657069736f64655f67756964223a22222c226576656e745f67756964223a226576656e742d31222c2267756964223a22222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a36303030302c2276616c75655f6d7361745f746f74616c223a3130303030307d"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "two_parts_share_context",
+      "owner": "Rainbrook ADR 0023 \u00a7The boost record",
+      "source": "Rainbrook/Core/BoostRecord.swift",
+      "steps": [
+        {
+          "event": {
+            "op": "record",
+            "part": {
+              "destination": {
+                "type": "node",
+                "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "name": "First",
+                "split": 100,
+                "fee": false,
+                "customKey": null,
+                "customValue": null
+              },
+              "msat": 60000
+            },
+            "payload": {
+              "title": "Song",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": null,
+              "itemGuid": null,
+              "podcastName": null,
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "total_sats": 100,
+            "sender": {
+              "message": null,
+              "sender_name": null,
+              "app_name": "Rainbrook"
+            },
+            "context": {
+              "action": "boost",
+              "uuid": "ABCDEF-1234",
+              "station_name": null
+            }
+          },
+          "expected": {
+            "json": "{\"action\":\"boost\",\"app_name\":\"Rainbrook\",\"block_guid\":\"block-1\",\"episode\":\"Song\",\"event_guid\":\"event-1\",\"name\":\"First\",\"uuid\":\"abcdef-1234\",\"value_msat\":60000,\"value_msat_total\":100000}",
+            "tlv_records": [
+              {
+                "tlv_type": "7629169",
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a22536f6e67222c226576656e745f67756964223a226576656e742d31222c226e616d65223a224669727374222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a36303030302c2276616c75655f6d7361745f746f74616c223a3130303030307d"
+              }
+            ]
+          }
+        },
+        {
+          "event": {
+            "op": "record",
+            "part": {
+              "destination": {
+                "type": "node",
+                "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "name": "Second",
+                "split": 100,
+                "fee": false,
+                "customKey": null,
+                "customValue": null
+              },
+              "msat": 40000
+            },
+            "payload": {
+              "title": "Song",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": null,
+              "itemGuid": null,
+              "podcastName": null,
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "total_sats": 100,
+            "sender": {
+              "message": null,
+              "sender_name": null,
+              "app_name": "Rainbrook"
+            },
+            "context": {
+              "action": "boost",
+              "uuid": "ABCDEF-1234",
+              "station_name": null
+            }
+          },
+          "expected": {
+            "json": "{\"action\":\"boost\",\"app_name\":\"Rainbrook\",\"block_guid\":\"block-1\",\"episode\":\"Song\",\"event_guid\":\"event-1\",\"name\":\"Second\",\"uuid\":\"abcdef-1234\",\"value_msat\":40000,\"value_msat_total\":100000}",
+            "tlv_records": [
+              {
+                "tlv_type": "7629169",
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a22536f6e67222c226576656e745f67756964223a226576656e742d31222c226e616d65223a225365636f6e64222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a34303030302c2276616c75655f6d7361745f746f74616c223a3130303030307d"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "zero_width_space_sender_texts",
+      "owner": "Rainbrook ADR 0023 \u00a7The boost record",
+      "source": "BoostRecord.swift BoostSender.text: CharacterSet.whitespacesAndNewlines holds U+200B",
+      "steps": [
+        {
+          "event": {
+            "op": "record",
+            "part": {
+              "destination": {
+                "type": "node",
+                "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "name": null,
+                "split": 100,
+                "fee": false,
+                "customKey": null,
+                "customValue": null
+              },
+              "msat": 60000
+            },
+            "payload": {
+              "title": "Song",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": null,
+              "itemGuid": null,
+              "podcastName": null,
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "total_sats": 100,
+            "sender": {
+              "message": "\u200b",
+              "sender_name": "\u200b \u200b",
+              "app_name": "\u200b"
+            },
+            "context": {
+              "action": "boost",
+              "uuid": "ABCDEF-1234",
+              "station_name": null
+            }
+          },
+          "expected": {
+            "json": "{\"action\":\"boost\",\"app_name\":\"Rainbrook\",\"block_guid\":\"block-1\",\"episode\":\"Song\",\"event_guid\":\"event-1\",\"uuid\":\"abcdef-1234\",\"value_msat\":60000,\"value_msat_total\":100000}",
+            "tlv_records": [
+              {
+                "tlv_type": "7629169",
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a22536f6e67222c226576656e745f67756964223a226576656e742d31222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a36303030302c2276616c75655f6d7361745f746f74616c223a3130303030307d"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "custom_key_-0",
+      "owner": "Rainbrook ADR 0023 \u00a7The boost record",
+      "source": "BoostRecord.swift tlvRecords: UInt64(\"-0\") is 0",
+      "steps": [
+        {
+          "event": {
+            "op": "record",
+            "part": {
+              "destination": {
+                "type": "node",
+                "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "name": null,
+                "split": 100,
+                "fee": false,
+                "customKey": "-0",
+                "customValue": "abc"
+              },
+              "msat": 60000
+            },
+            "payload": {
+              "title": "Song",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": null,
+              "itemGuid": null,
+              "podcastName": null,
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "total_sats": 100,
+            "sender": {
+              "message": null,
+              "sender_name": null,
+              "app_name": "Rainbrook"
+            },
+            "context": {
+              "action": "boost",
+              "uuid": "ABCDEF-1234",
+              "station_name": null
+            }
+          },
+          "expected": {
+            "json": "{\"action\":\"boost\",\"app_name\":\"Rainbrook\",\"block_guid\":\"block-1\",\"episode\":\"Song\",\"event_guid\":\"event-1\",\"uuid\":\"abcdef-1234\",\"value_msat\":60000,\"value_msat_total\":100000}",
+            "tlv_records": [
+              {
+                "tlv_type": "7629169",
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a22536f6e67222c226576656e745f67756964223a226576656e742d31222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a36303030302c2276616c75655f6d7361745f746f74616c223a3130303030307d"
+              },
+              {
+                "tlv_type": "0",
+                "value": "616263"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "custom_key_-00",
+      "owner": "Rainbrook ADR 0023 \u00a7The boost record",
+      "source": "BoostRecord.swift tlvRecords: UInt64(\"-00\") is 0",
+      "steps": [
+        {
+          "event": {
+            "op": "record",
+            "part": {
+              "destination": {
+                "type": "node",
+                "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "name": null,
+                "split": 100,
+                "fee": false,
+                "customKey": "-00",
+                "customValue": "abc"
+              },
+              "msat": 60000
+            },
+            "payload": {
+              "title": "Song",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": null,
+              "itemGuid": null,
+              "podcastName": null,
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "total_sats": 100,
+            "sender": {
+              "message": null,
+              "sender_name": null,
+              "app_name": "Rainbrook"
+            },
+            "context": {
+              "action": "boost",
+              "uuid": "ABCDEF-1234",
+              "station_name": null
+            }
+          },
+          "expected": {
+            "json": "{\"action\":\"boost\",\"app_name\":\"Rainbrook\",\"block_guid\":\"block-1\",\"episode\":\"Song\",\"event_guid\":\"event-1\",\"uuid\":\"abcdef-1234\",\"value_msat\":60000,\"value_msat_total\":100000}",
+            "tlv_records": [
+              {
+                "tlv_type": "7629169",
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a22536f6e67222c226576656e745f67756964223a226576656e742d31222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a36303030302c2276616c75655f6d7361745f746f74616c223a3130303030307d"
+              },
+              {
+                "tlv_type": "0",
+                "value": "616263"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "custom_key_+5",
+      "owner": "Rainbrook ADR 0023 \u00a7The boost record",
+      "source": "BoostRecord.swift tlvRecords: UInt64(\"+5\") is 5",
+      "steps": [
+        {
+          "event": {
+            "op": "record",
+            "part": {
+              "destination": {
+                "type": "node",
+                "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "name": null,
+                "split": 100,
+                "fee": false,
+                "customKey": "+5",
+                "customValue": "abc"
+              },
+              "msat": 60000
+            },
+            "payload": {
+              "title": "Song",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": null,
+              "itemGuid": null,
+              "podcastName": null,
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "total_sats": 100,
+            "sender": {
+              "message": null,
+              "sender_name": null,
+              "app_name": "Rainbrook"
+            },
+            "context": {
+              "action": "boost",
+              "uuid": "ABCDEF-1234",
+              "station_name": null
+            }
+          },
+          "expected": {
+            "json": "{\"action\":\"boost\",\"app_name\":\"Rainbrook\",\"block_guid\":\"block-1\",\"episode\":\"Song\",\"event_guid\":\"event-1\",\"uuid\":\"abcdef-1234\",\"value_msat\":60000,\"value_msat_total\":100000}",
+            "tlv_records": [
+              {
+                "tlv_type": "7629169",
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a22536f6e67222c226576656e745f67756964223a226576656e742d31222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a36303030302c2276616c75655f6d7361745f746f74616c223a3130303030307d"
+              },
+              {
+                "tlv_type": "5",
+                "value": "616263"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "default_app_name",
+      "owner": "Rainbrook ADR 0023 \u00a7The boost record",
+      "source": "Rainbrook/Core/BoostRecord.swift",
+      "steps": [
+        {
+          "event": {
+            "op": "default_app_name"
+          },
+          "expected": "Rainbrook"
+        }
+      ]
+    }
+  ]
+}

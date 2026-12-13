@@ -2,7 +2,7 @@
 use crate::player::PlayMoment;
 use crate::relay::{RelayTrackDisplay, RelayValueDestination, RelayValuePayload};
 use musicindex_api::boost::{
-    heart, limit, overrides, pairing, plan, song_record, status_text, trigger,
+    heart, limit, overrides, pairing, plan, record, song_record, status_text, trigger,
 };
 use std::sync::{Arc, Mutex};
 
@@ -1094,4 +1094,99 @@ pub fn day_key(year: i32, month: i32, day: i32) -> String {
 #[must_use]
 pub fn daily_song_identity(payload: RelayValuePayload) -> Option<String> {
     song_record::song_identity(&payload.into())
+}
+
+/// The boost action (`boost` or `auto`).
+#[derive(Clone, Copy, Debug, PartialEq, uniffi::Enum)]
+pub enum BoostAction {
+    Boost,
+    Auto,
+}
+impl From<BoostAction> for record::BoostAction {
+    fn from(value: BoostAction) -> Self {
+        match value {
+            BoostAction::Boost => Self::Boost,
+            BoostAction::Auto => Self::Auto,
+        }
+    }
+}
+/// The sender texts supplied by the app.
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct BoostSender {
+    pub message: Option<String>,
+    pub sender_name: Option<String>,
+    pub app_name: String,
+}
+impl From<BoostSender> for record::BoostSender {
+    fn from(value: BoostSender) -> Self {
+        Self {
+            message: value.message,
+            sender_name: value.sender_name,
+            app_name: value.app_name,
+        }
+    }
+}
+/// The values shared by each part and retry of one boost.
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct BoostContext {
+    pub action: BoostAction,
+    pub uuid: String,
+    pub station_name: Option<String>,
+}
+impl From<BoostContext> for record::BoostContext {
+    fn from(value: BoostContext) -> Self {
+        Self {
+            action: value.action.into(),
+            uuid: value.uuid,
+            station_name: value.station_name,
+        }
+    }
+}
+/// Gives the JSON text of one keysend boost part.
+#[must_use]
+#[uniffi::export]
+pub fn boost_record_json(
+    part: BoostPart,
+    payload: RelayValuePayload,
+    total_sats: i64,
+    sender: BoostSender,
+    context: BoostContext,
+) -> String {
+    record::boost_record_json(
+        &part.into(),
+        &payload.into(),
+        total_sats,
+        &sender.into(),
+        &context.into(),
+    )
+}
+/// Gives the boost record, then the custom record when one applies.
+#[must_use]
+#[uniffi::export]
+pub fn boost_tlv_records(
+    part: BoostPart,
+    payload: RelayValuePayload,
+    total_sats: i64,
+    sender: BoostSender,
+    context: BoostContext,
+) -> Vec<crate::nwc::NwcTlvRecord> {
+    record::boost_tlv_records(
+        &part.into(),
+        &payload.into(),
+        total_sats,
+        &sender.into(),
+        &context.into(),
+    )
+    .into_iter()
+    .map(|v| crate::nwc::NwcTlvRecord {
+        tlv_type: v.tlv_type,
+        value: v.value,
+    })
+    .collect()
+}
+/// Gives the app name when the app supplies empty text.
+#[must_use]
+#[uniffi::export]
+pub fn boost_default_app_name() -> String {
+    record::DEFAULT_APP_NAME.into()
 }

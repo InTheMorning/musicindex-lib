@@ -133,6 +133,21 @@ final class State {
             return ["text":boostStatusText(result:r),"retry":boostRetryText(result:r),"failed":boostResultFailed(result:r),"paid_sats":wholeSats(msat:UInt64(max(0,r.paidMsat))),"unknown_sats":wholeSats(msat:UInt64(max(0,r.unknownMsat))),"after":autoBoostLineAfter(title:text(e,"title"),amountSats:int(e,"amount_sats"),recipients:e["recipients"] as! [String],result:r)] as Object
         case "skip_text":return nullable(boostSkipText(reason:reason(e["reason"] as! Object)))
         case "no_wallet":return boostNoWalletText()
+        case "default_app_name":return boostDefaultAppName()
+        case "record":
+            let pv=e["payload"] as! Object,partValue=e["part"] as! Object,d=partValue["destination"] as! Object
+            var p=payload(pv)!
+            p.podcastName=pv["podcastName"] as? String
+            var destination=p.destinations[0]
+            destination.name=d["name"] as? String
+            destination.customKey=d["customKey"] as? String
+            destination.customValue=d["customValue"] as? String
+            let part=BoostPart(destination:destination,msat:int(partValue,"msat"))
+            let sv=e["sender"] as! Object,cv=e["context"] as! Object
+            let sender=BoostSender(message:sv["message"] as? String,senderName:sv["sender_name"] as? String,appName:text(sv,"app_name"))
+            let context=BoostContext(action:text(cv,"action")=="auto" ? .auto : .boost,uuid:text(cv,"uuid"),stationName:cv["station_name"] as? String)
+            let records=boostTlvRecords(part:part,payload:p,totalSats:int(e,"total_sats"),sender:sender,context:context)
+            return ["json":boostRecordJson(part:part,payload:p,totalSats:int(e,"total_sats"),sender:sender,context:context),"tlv_records":records.map { ["tlv_type":String($0.tlvType),"value":$0.value] as Object }] as Object
         case "split":
             let ds=payload(e["payload"])!.destinations
             for d in ds { precondition(Double(String(d.split))==d.split) }
@@ -177,7 +192,7 @@ final class State {
     }
 }
 let root=CommandLine.arguments[1]
-for subject in ["trigger","heart","split","plan","override","limit","song-record","pairing","status-text"] {
+for subject in ["trigger","heart","split","plan","override","limit","song-record","pairing","status-text","record"] {
     let file=URL(fileURLWithPath:root).appendingPathComponent(subject+"-cases.json")
     let cases=(try! JSONSerialization.jsonObject(with:Data(contentsOf:file)) as! Object)["cases"] as! [Object]
     for c in cases {

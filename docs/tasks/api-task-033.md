@@ -52,8 +52,9 @@ applies this rule to the texts that the app gives from its settings:
 - A message or a sender name that is `None`, empty or only white space becomes `None`. Other text stays as the app
   gives it, with no trim.
 - An app name that is empty or only white space becomes `DEFAULT_APP_NAME`, which is `"Rainbrook"`.
-- White space is the Unicode `White_Space` property, as `str::trim` uses. The iPhone uses
-  `CharacterSet.whitespacesAndNewlines`, which is the same set.
+- White space is the set `CharacterSet.whitespacesAndNewlines` of the iPhone. That set is the Unicode
+  `White_Space` property and U+200B (ZERO WIDTH SPACE). Thus `str::trim` alone is not sufficient. Correction after
+  the review of 2026-12-12: the first text of this file said that the two sets are the same.
 
 The task L7 (the boost settings) uses `DEFAULT_APP_NAME` from this module. L7 does not make a second copy.
 
@@ -101,8 +102,10 @@ The task L7 (the boost settings) uses `DEFAULT_APP_NAME` from this module. L7 do
 
 1. `BoostTlvRecord { tlv_type: 7629169, value }`, where `value` is the lowercase hexadecimal text of the UTF-8
    bytes of `boost_record_json`.
-2. Then a custom record when `part.destination.custom_key` parses as `u64` with `str::parse::<u64>` and
-   `part.destination.custom_value` is `Some`. Its value is the lowercase hexadecimal text of the UTF-8 bytes of the
+2. Then a custom record when `part.destination.custom_key` parses as the iPhone `UInt64(String)` reads it, and
+   `part.destination.custom_value` is `Some`. That parse is `str::parse::<u64>`, which permits a `+` sign. It also
+   permits a `-` sign before a value of only zeros, for example `"-0"`, which gives the type 0. Correction after the
+   review of 2026-12-12. Its value is the lowercase hexadecimal text of the UTF-8 bytes of the
    custom value. An empty custom value gives a record with an empty value, as on the iPhone.
 
 `BoostTlvRecord` is a crate type with `tlv_type: u64` and `value: String`. The crate `musicindex-api` does not take
