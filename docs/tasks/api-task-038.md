@@ -131,6 +131,12 @@ iPhone text with "1 sats" is a defect). The integers have no group comma, as the
 6. `override_value(choice)`: "42 sats", "Never", or "Default" for no choice.
 7. `AUTO_BOOST_FOOTER`: "The amount, the daily limit and the minimum play time are in Auto-boost settings."
 8. `HISTORY_FOOTER`: "The app keeps the last 200 boosts. A tap on a boost shows each payment."
+9. `amount_range_text()`: "Enter 1 to 100,000 sats.". The sheet shows it when the amount text gives no amount. The
+   function makes the text from `AMOUNT_RANGE`, with the group comma of `grouped`. The iPhone has the same text
+   in `Rainbrook/BoostSheet.swift` line 127.
+
+   Orchestrator choice (2026-12-13): the lib gives this text, so that the
+   two apps do not keep a copy.
 
 ## Binding
 
@@ -142,8 +148,8 @@ In `ffi/src/boost.rs`:
 - `boost_routing_fee_sats(parts) -> i64`.
 - The record `ManualBoostPreview` and `boost_manual_preview(amount_sats, destinations) -> ManualBoostPreview`.
 - One function for each text: `boost_send_button`, `boost_routing_fee_estimate`, `boost_payments_footer`,
-  `boost_auto_boost_settings_value`, `boost_override_title`, `boost_override_value`, `boost_auto_boost_footer` and
-  `boost_history_footer`.
+  `boost_auto_boost_settings_value`, `boost_override_title`, `boost_override_value`, `boost_auto_boost_footer`,
+  `boost_history_footer` and `boost_amount_range_text`.
 
 ## Case file plan
 
@@ -165,6 +171,7 @@ Two new files in the form of `status-text-cases.json`. Each case has `name`, `ow
 2. A part of `i64::MAX` msat and two such parts: no panic, and the fee of rule 1.
 3. The singular of each text with a count: `send_button(1)`, `payments_footer` for 1 sat,
    `auto_boost_settings_value(true, 1)` and `override_value` of 1 sat.
+4. `amount_range_text()` gives "Enter 1 to 100,000 sats.".
 
 ## Acceptance criteria
 
