@@ -8,7 +8,7 @@ Source: the task L3 of the orchestrator session of 2026-12-12, for the Android p
 `docs/plans/parity-step-6-payments-plan.md` at rainbrook-android `3c7dbaf`. The iPhone source is
 `~/build/xcode/rainbrook/Rainbrook/Core/BoostRecord.swift`.
 
-Status: the task file is complete. The code starts when the orchestrator accepts the open choices.
+Status: the code starts on 2026-12-12.
 
 ## Goal
 
@@ -111,16 +111,14 @@ the crate `musicindex-nwc` as a dependency, because that adds `nostr` to the API
 
 `RECORD_TYPE` is a public constant with the value 7629169.
 
-### Open choices for the orchestrator
+### Orchestrator choices, 2026-12-12
 
-1. The escape of `/`. The iPhone `JSONSerialization` writes `/` as `\/`. `serde_json` writes `/` with no escape.
-   The JSON value is the same, and each recipient reads JSON. Recommendation: the crate writes `/` with no escape.
-   The record bytes of the iPhone then change when the iPhone takes the crate function. Alternative: the crate
-   replaces each `/` with `\/` in the JSON text, so the bytes are the same as the iPhone now.
-2. The UUID form. Recommendation: the crate takes the UUID as text and only writes it in lowercase, as above. The
-   iPhone type `UUID` cannot hold a text that is not a UUID, and the Kotlin `UUID.randomUUID().toString()` is
-   always a UUID. Alternative: the crate examines the form and gives an error for a text that is not a UUID. This
-   adds an error path to each payment for an input that the apps do not make.
+1. The escape of `/`: no escape. The crate writes `/` as `serde_json` writes it. The JSON value is the same as on
+   the iPhone, and each recipient reads JSON. The record bytes of the iPhone change when the iPhone takes the crate
+   function. The orchestrator accepts that change. No test expects the old bytes of the iPhone. The case file is
+   the reference.
+2. The UUID: the crate takes the UUID as text and writes it in lowercase ASCII. The crate does not examine the form
+   of the UUID, and the crate has no error path for it.
 
 ## Binding
 
@@ -167,7 +165,7 @@ The cases (each one cites `BoostRecord.swift` or ADR 0023 as the source):
 10. An empty custom value: a second record with an empty value.
 11. Text that is not ASCII in the title and the message (for example `"Café ☕"`): the JSON has the UTF-8 text with
     no `\u` escape, and the hexadecimal value has its UTF-8 bytes.
-12. A text with `/` and `"` in the title: the JSON escapes `"` as `\"`. The `/` follows open choice 1.
+12. A text with `/` and `"` in the title: the JSON escapes `"` as `\"`. The JSON writes `/` with no escape (orchestrator choice 1).
 13. Two parts of one boost: the same UUID and the same `value_msat_total`, each with its own `value_msat` and
     `name`.
 14. `boost_default_app_name` gives `"Rainbrook"`.
