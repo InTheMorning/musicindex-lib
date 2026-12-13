@@ -2110,6 +2110,23 @@ pub fn boost_history_add(
     h.add(entry.into());
     h.entries().iter().cloned().map(Into::into).collect()
 }
+/// Joins the entries of this session and the entries of the file through the crate.
+#[uniffi::export]
+#[must_use]
+pub fn boost_history_merge(
+    session: Vec<BoostHistoryEntry>,
+    loaded: Vec<BoostHistoryEntry>,
+) -> Vec<BoostHistoryEntry> {
+    history::BoostHistory::merge(
+        session.into_iter().map(Into::into).collect(),
+        loaded.into_iter().map(Into::into).collect(),
+    )
+    .entries()
+    .iter()
+    .cloned()
+    .map(Into::into)
+    .collect()
+}
 /// Replaces an entry through the crate.
 #[uniffi::export]
 #[must_use]
@@ -2122,6 +2139,10 @@ pub fn boost_history_update(
     h.entries().iter().cloned().map(Into::into).collect()
 }
 /// Reads the stored history through the crate.
+///
+/// An app that cannot read the history file must not write over it. Bytes that are not a JSON array give no entry
+/// and `rewrite` false. Before the app writes, it moves such a file to `<name>.unreadable-<seconds>`. If the move
+/// fails, the app does not write the file.
 #[uniffi::export]
 #[must_use]
 #[expect(
@@ -2169,6 +2190,19 @@ pub fn boost_entry_confirmed_sats(entry: BoostHistoryEntry) -> i64 {
 pub fn boost_entry_has_retryable_parts(entry: BoostHistoryEntry) -> bool {
     let e: history::BoostHistoryEntry = entry.into();
     e.has_retryable_parts()
+}
+/// Gives the number of retryable parts through the crate.
+#[uniffi::export]
+#[must_use]
+pub fn boost_entry_retryable_count(entry: BoostHistoryEntry) -> i64 {
+    let e: history::BoostHistoryEntry = entry.into();
+    e.retryable_count()
+}
+/// Gives true for a failed part with retry data, through the crate.
+#[uniffi::export]
+#[must_use]
+pub fn boost_part_is_retryable(part: BoostPartResult) -> bool {
+    payer::BoostPartResult::from(part).is_retryable()
 }
 /// Gives the entry value through the crate.
 #[uniffi::export]

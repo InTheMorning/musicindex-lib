@@ -13451,6 +13451,245 @@
           }
         }
       ]
+    },
+    {
+      "name": "retryable-parts-and-count",
+      "owner": "Rainbrook ADR 0047 §The history and §The retry",
+      "source": "orchestrator request of 2026-12-13 (Rainbrook BoostModel.swift retry count)",
+      "note": "Only a failed part with retry data is retryable. An unknown part with retry data is not.",
+      "steps": [
+        {
+          "event": {
+            "op": "retryable",
+            "entry": {
+              "id": "00000001-ABCD-0000-0000-000000000001",
+              "date_seconds": 1700000000,
+              "kind": "auto",
+              "title": "Track",
+              "artist": "Artist",
+              "amount_sats": 100,
+              "message": null,
+              "parts": [
+                {
+                  "name": null,
+                  "kind": "keysend",
+                  "msat": 70000,
+                  "result": "failed",
+                  "failure": {
+                    "type": "not_sent"
+                  },
+                  "retry": {
+                    "type": "keysend",
+                    "pubkey": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "amount_msat": 70000,
+                    "tlv_records": [
+                      {
+                        "tlv_type": "7629169",
+                        "value": "7b7d"
+                      }
+                    ]
+                  },
+                  "attempts": 1,
+                  "path": "keysend"
+                },
+                {
+                  "name": null,
+                  "kind": "keysend",
+                  "msat": 20000,
+                  "result": "failed",
+                  "failure": {
+                    "type": "unsupported"
+                  },
+                  "retry": null,
+                  "attempts": 1,
+                  "path": "keysend"
+                },
+                {
+                  "name": null,
+                  "kind": "keysend",
+                  "msat": 10000,
+                  "result": "confirmed",
+                  "failure": null,
+                  "retry": null,
+                  "attempts": 1,
+                  "path": "keysend"
+                },
+                {
+                  "name": null,
+                  "kind": "keysend",
+                  "msat": 70000,
+                  "result": "unknown",
+                  "failure": null,
+                  "retry": {
+                    "type": "keysend",
+                    "pubkey": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "amount_msat": 70000,
+                    "tlv_records": [
+                      {
+                        "tlv_type": "7629169",
+                        "value": "7b7d"
+                      }
+                    ]
+                  },
+                  "attempts": 1,
+                  "path": "keysend"
+                }
+              ]
+            }
+          },
+          "expected": {
+            "parts": [
+              true,
+              false,
+              false,
+              false
+            ],
+            "count": 1
+          }
+        },
+        {
+          "event": {
+            "op": "retryable",
+            "entry": {
+              "id": "00000009-ABCD-0000-0000-000000000001",
+              "date_seconds": 1700000000,
+              "kind": "auto",
+              "title": "Track",
+              "artist": "Artist",
+              "amount_sats": 1,
+              "message": null,
+              "parts": []
+            }
+          },
+          "expected": {
+            "parts": [],
+            "count": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "merge-puts-session-entries-first",
+      "owner": "Rainbrook ADR 0047 §The history and §The retry",
+      "source": "orchestrator request of 2026-12-13 (Rainbrook BoostModel.swift history load)",
+      "note": "A file entry with the id of a session entry is dropped. The session entry stays.",
+      "steps": [
+        {
+          "event": {
+            "op": "merge",
+            "session": [
+              {
+                "id": "00000001-ABCD-0000-0000-000000000001",
+                "date_seconds": 1700000000,
+                "kind": "auto",
+                "title": "Track",
+                "artist": "Artist",
+                "amount_sats": 5,
+                "message": null,
+                "parts": []
+              }
+            ],
+            "loaded": [
+              {
+                "id": "00000002-ABCD-0000-0000-000000000001",
+                "date_seconds": 1700000000,
+                "kind": "auto",
+                "title": "Track",
+                "artist": "Artist",
+                "amount_sats": 1,
+                "message": null,
+                "parts": []
+              },
+              {
+                "id": "00000001-ABCD-0000-0000-000000000001",
+                "date_seconds": 1700000000,
+                "kind": "auto",
+                "title": "Track",
+                "artist": "Artist",
+                "amount_sats": 7,
+                "message": null,
+                "parts": []
+              },
+              {
+                "id": "00000003-ABCD-0000-0000-000000000001",
+                "date_seconds": 1700000000,
+                "kind": "auto",
+                "title": "Track",
+                "artist": "Artist",
+                "amount_sats": 1,
+                "message": null,
+                "parts": []
+              }
+            ]
+          },
+          "expected": [
+            "00000001-ABCD-0000-0000-000000000001",
+            "00000002-ABCD-0000-0000-000000000001",
+            "00000003-ABCD-0000-0000-000000000001"
+          ]
+        },
+        {
+          "event": {
+            "op": "merge",
+            "session": [],
+            "loaded": [
+              {
+                "id": "00000002-ABCD-0000-0000-000000000001",
+                "date_seconds": 1700000000,
+                "kind": "auto",
+                "title": "Track",
+                "artist": "Artist",
+                "amount_sats": 1,
+                "message": null,
+                "parts": []
+              },
+              {
+                "id": "00000003-ABCD-0000-0000-000000000001",
+                "date_seconds": 1700000000,
+                "kind": "auto",
+                "title": "Track",
+                "artist": "Artist",
+                "amount_sats": 1,
+                "message": null,
+                "parts": []
+              }
+            ]
+          },
+          "expected": [
+            "00000002-ABCD-0000-0000-000000000001",
+            "00000003-ABCD-0000-0000-000000000001"
+          ]
+        },
+        {
+          "event": {
+            "op": "merge",
+            "session": [
+              {
+                "id": "00000004-ABCD-0000-0000-000000000001",
+                "date_seconds": 1700000000,
+                "kind": "auto",
+                "title": "Track",
+                "artist": "Artist",
+                "amount_sats": 1,
+                "message": null,
+                "parts": []
+              }
+            ],
+            "loaded": []
+          },
+          "expected": [
+            "00000004-ABCD-0000-0000-000000000001"
+          ]
+        },
+        {
+          "event": {
+            "op": "merge",
+            "session": [],
+            "loaded": []
+          },
+          "expected": []
+        }
+      ]
     }
   ]
 }

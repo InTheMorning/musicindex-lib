@@ -356,3 +356,19 @@ machine.
 Main session choice: the two inputs are out of scope. Both apps write each number as a JSON integer in the range of
 `i64` or `u64`. An exact read needs the feature `arbitrary_precision` of `serde_json` for the full crate. The
 orchestrator can change this choice.
+
+## Additions Of 2026-12-13
+
+Orchestrator choice (2026-12-13): Rainbrook found two rules that the two apps keep in their own code. The lib gives
+them.
+
+1. `BoostHistoryEntry::retryable_count()` gives the number of parts with the result "failed" and retry data. The
+   bindings are `boost_part_is_retryable(part)` and `boost_entry_retryable_count(entry)`. The case
+   `retryable-parts-and-count` covers them. An unknown part with retry data is not retryable.
+2. `BoostHistory::merge(session, loaded)` puts the entries of this session first, in their sequence. The file
+   entries follow, without an entry that has the id of a session entry. The history keeps the first 200 entries.
+   The binding is `boost_history_merge(session, loaded)`. The case `merge-puts-session-entries-first` and the unit
+   test `merge_keeps_200_entries` cover it.
+3. The doc comment of `boost_read_history` states the rule for a file that the app cannot read. The app does not
+   write over it. It moves the file to `<name>.unreadable-<seconds>` first. Bytes that are not a JSON array give
+   no entry and `rewrite` false.

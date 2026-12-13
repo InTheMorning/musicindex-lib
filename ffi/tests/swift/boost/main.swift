@@ -366,6 +366,11 @@ func historyStep(_ e:Object) -> Any {
         let result=text(e,"op")=="add" ? boostHistoryAdd(entries:entries,entry:entry) : boostHistoryUpdate(entries:entries,entry:entry)
         if text(e,"op")=="update" { precondition(result==Array(entries.prefix(200)).map { $0.id==entry.id ? entry : $0 }) }
         return result.map { $0.id }
+    case "merge":
+        return boostHistoryMerge(session:(e["session"] as! [Object]).map(historyEntry),loaded:(e["loaded"] as! [Object]).map(historyEntry)).map { $0.id }
+    case "retryable":
+        let v=historyEntry(e["entry"] as! Object)
+        return ["parts":v.parts.map { boostPartIsRetryable(part:$0) },"count":boostEntryRetryableCount(entry:v)] as Object
     case "entry":
         let v=historyEntry(e["entry"] as! Object),r=boostEntryResult(entry:v)
         let result:String

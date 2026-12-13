@@ -810,6 +810,22 @@ fn history_step(e: &Value) -> Value {
             assert_eq!(entry, original);
             json!({"result":match entry.result() {BoostEntryResult::Confirmed=>"confirmed",BoostEntryResult::PartlyFailed=>"partly_failed",BoostEntryResult::Failed=>"failed",BoostEntryResult::NotKnownYet=>"not_known_yet"},"confirmed_sats":entry.confirmed_sats(),"has_retryable_parts":entry.has_retryable_parts(),"retryable_sats":entry.retryable_sats(),"result_words":history::result_words(&entry),"result_line":history::result_line(&entry)})
         }
+        "merge" => {
+            let list = |key: &str| {
+                e[key]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .map(history_entry)
+                    .collect()
+            };
+            let h = BoostHistory::merge(list("session"), list("loaded"));
+            json!(h.entries().iter().map(|x| x.id.clone()).collect::<Vec<_>>())
+        }
+        "retryable" => {
+            let entry = history_entry(&e["entry"]);
+            json!({"parts":entry.parts.iter().map(BoostPartResult::is_retryable).collect::<Vec<_>>(),"count":entry.retryable_count()})
+        }
         "part_texts" => {
             let p = payer_part(&e["part"]);
             json!({"mark":history::part_mark(p.result),"label":history::part_label(p.result),"path":history::path_text(&p),"reason":history::reason_text(&p)})

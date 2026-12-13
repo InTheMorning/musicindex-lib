@@ -460,7 +460,8 @@ The module `boost` holds the boost rules of the two phone apps (Rainbrook ADR 00
 The module gives the routing fee estimate, the manual boost preview and the sheet texts (Rainbrook ADR 0047 and ADR 0048).
 The number texts use the en_US form. `status_text::count_text` gives a count with its singular or plural word.
 `BoostHistoryEntry` holds one boost, and `BoostHistory` keeps the last 200 boosts.
-The module gives the history texts and reads and writes the history file in the iPhone JSON form
+The module gives the history texts, joins the session entries with the file entries, and reads and writes the
+history file in the iPhone JSON form
 (Rainbrook ADR 0047 §The history and ADR 0048 items 57 and 58).
 `read_overrides` and `write_overrides` read and write the stored override list in the iPhone JSON format
 (Rainbrook ADR 0047 §Overrides and ADR 0048 item 29).

@@ -75,6 +75,11 @@ impl BoostHistoryEntry {
     pub fn has_retryable_parts(&self) -> bool {
         self.parts.iter().any(BoostPartResult::is_retryable)
     }
+    /// Gives the number of retryable parts.
+    #[must_use]
+    pub fn retryable_count(&self) -> i64 {
+        i64::try_from(self.parts.iter().filter(|p| p.is_retryable()).count()).unwrap_or(i64::MAX)
+    }
     /// Gives the sum of the full sats of retryable parts.
     #[must_use]
     pub fn retryable_sats(&self) -> i64 {
@@ -105,6 +110,17 @@ impl BoostHistory {
     pub fn new(mut entries: Vec<BoostHistoryEntry>) -> Self {
         entries.truncate(CAPACITY);
         Self { entries }
+    }
+    /// Joins the entries of this session and the entries of the file.
+    ///
+    /// A boost can end before the app reads the file. The session entries are first, in their sequence. The file
+    /// entries follow, without an entry that has the id of a session entry. The history keeps the first 200 entries.
+    #[must_use]
+    pub fn merge(session: Vec<BoostHistoryEntry>, loaded: Vec<BoostHistoryEntry>) -> Self {
+        let known: std::collections::HashSet<_> = session.iter().map(|e| e.id.clone()).collect();
+        let mut entries = session;
+        entries.extend(loaded.into_iter().filter(|e| !known.contains(&e.id)));
+        Self::new(entries)
     }
     /// Inserts the entry first and keeps the first 200 entries.
     pub fn add(&mut self, entry: BoostHistoryEntry) {
@@ -687,5 +703,35 @@ mod tests {
             None,
         );
         assert_eq!(entry(failed).retryable_sats(), i64::MAX);
+    }
+
+    #[test]
+    fn merge_keeps_200_entries() {
+        let with_id = |n: usize| BoostHistoryEntry {
+            id: format!("{n:08X}-ABCD-0000-0000-000000000001"),
+            parts: Vec::new(),
+            ..entry(BoostPartResult::new(
+                None,
+                BoostPartKind::Keysend,
+                1000,
+                BoostPaymentResult::Confirmed,
+                None,
+                None,
+                1,
+                None,
+            ))
+        };
+        let session = vec![with_id(1), with_id(2)];
+        let loaded: Vec<_> = std::iter::once(with_id(2))
+            .chain((100..299).map(with_id))
+            .collect();
+        let merged = BoostHistory::merge(session, loaded);
+        let ids: Vec<_> = merged.entries().iter().map(|e| e.id.clone()).collect();
+        let expected: Vec<_> = [1, 2]
+            .into_iter()
+            .chain(100..298)
+            .map(|n| with_id(n).id)
+            .collect();
+        assert_eq!(ids, expected);
     }
 }
