@@ -1096,6 +1096,15 @@ pub fn daily_song_identity(payload: RelayValuePayload) -> Option<String> {
     song_record::song_identity(&payload.into())
 }
 
+impl From<record::BoostTlvRecord> for crate::nwc::NwcTlvRecord {
+    fn from(v: record::BoostTlvRecord) -> Self {
+        Self {
+            tlv_type: v.tlv_type,
+            value: v.value,
+        }
+    }
+}
+
 /// The boost action (`boost` or `auto`).
 #[derive(Clone, Copy, Debug, PartialEq, uniffi::Enum)]
 pub enum BoostAction {
@@ -1178,10 +1187,7 @@ pub fn boost_tlv_records(
         &context.into(),
     )
     .into_iter()
-    .map(|v| crate::nwc::NwcTlvRecord {
-        tlv_type: v.tlv_type,
-        value: v.value,
-    })
+    .map(Into::into)
     .collect()
 }
 /// Gives the app name when the app supplies empty text.
@@ -1189,4 +1195,190 @@ pub fn boost_tlv_records(
 #[uniffi::export]
 pub fn boost_default_app_name() -> String {
     record::DEFAULT_APP_NAME.into()
+}
+
+/// An error from a lightning address step (Rainbrook ADR 0023).
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Error)]
+pub enum LightningAddressError {
+    InvalidResponse,
+    NotPayRequest,
+    InsecureCallback,
+    AmountOutOfRange,
+    InvoiceAmountMismatch,
+    NotKeysend,
+    ServiceError { reason: String },
+}
+impl std::fmt::Display for LightningAddressError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{self:?}")
+    }
+}
+impl std::error::Error for LightningAddressError {}
+impl From<musicindex_api::boost::lightning_address::LightningAddressError>
+    for LightningAddressError
+{
+    fn from(value: musicindex_api::boost::lightning_address::LightningAddressError) -> Self {
+        use musicindex_api::boost::lightning_address::LightningAddressError as E;
+        match value {
+            E::InvalidResponse => Self::InvalidResponse,
+            E::NotPayRequest => Self::NotPayRequest,
+            E::InsecureCallback => Self::InsecureCallback,
+            E::AmountOutOfRange => Self::AmountOutOfRange,
+            E::InvoiceAmountMismatch => Self::InvoiceAmountMismatch,
+            E::NotKeysend => Self::NotKeysend,
+            E::ServiceError { reason } => Self::ServiceError { reason },
+        }
+    }
+}
+
+/// The callback and limits of an LNURL pay request.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct LightningAddressPayRequest {
+    pub callback: String,
+    pub min_sendable: i64,
+    pub max_sendable: i64,
+    pub comment_allowed: u32,
+    pub accepts_payer_name: bool,
+}
+impl From<musicindex_api::boost::lightning_address::PayRequest> for LightningAddressPayRequest {
+    fn from(value: musicindex_api::boost::lightning_address::PayRequest) -> Self {
+        Self {
+            callback: value.callback,
+            min_sendable: value.min_sendable,
+            max_sendable: value.max_sendable,
+            comment_allowed: value.comment_allowed,
+            accepts_payer_name: value.accepts_payer_name,
+        }
+    }
+}
+impl From<LightningAddressPayRequest> for musicindex_api::boost::lightning_address::PayRequest {
+    fn from(value: LightningAddressPayRequest) -> Self {
+        Self {
+            callback: value.callback,
+            min_sendable: value.min_sendable,
+            max_sendable: value.max_sendable,
+            comment_allowed: value.comment_allowed,
+            accepts_payer_name: value.accepts_payer_name,
+        }
+    }
+}
+
+/// The key and custom records of a keysend answer.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct LightningAddressKeysendTarget {
+    pub pubkey: String,
+    pub records: Vec<crate::nwc::NwcTlvRecord>,
+}
+
+/// Gives the keysend URL of an address.
+#[must_use]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "the binding takes owned values"
+)]
+#[uniffi::export]
+pub fn lightning_address_keysend_url(name: String, host: String) -> String {
+    musicindex_api::boost::lightning_address::keysend_url(&name, &host)
+}
+
+/// Gives the LNURL pay request URL of an address.
+#[must_use]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "the binding takes owned values"
+)]
+#[uniffi::export]
+pub fn lightning_address_pay_request_url(name: String, host: String) -> String {
+    musicindex_api::boost::lightning_address::pay_request_url(&name, &host)
+}
+
+/// Reads a keysend answer.
+/// # Errors
+/// Gives the error of the crate.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "the binding takes owned values"
+)]
+#[uniffi::export]
+pub fn lightning_address_decode_keysend(
+    body: Vec<u8>,
+) -> Result<LightningAddressKeysendTarget, LightningAddressError> {
+    musicindex_api::boost::lightning_address::decode_keysend(&body)
+        .map(|v| LightningAddressKeysendTarget {
+            pubkey: v.pubkey,
+            records: v.records.into_iter().map(Into::into).collect(),
+        })
+        .map_err(Into::into)
+}
+
+/// Reads an LNURL pay request.
+/// # Errors
+/// Gives the error of the crate.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "the binding takes owned values"
+)]
+#[uniffi::export]
+pub fn lightning_address_decode_pay_request(
+    body: Vec<u8>,
+) -> Result<LightningAddressPayRequest, LightningAddressError> {
+    musicindex_api::boost::lightning_address::decode_pay_request(&body)
+        .map(Into::into)
+        .map_err(Into::into)
+}
+
+/// Adds the amount, comment, and payer name to the callback text.
+/// # Errors
+/// Gives the error of the crate.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "the binding takes owned values"
+)]
+#[uniffi::export]
+pub fn lightning_address_callback_url(
+    request: LightningAddressPayRequest,
+    amount_msat: i64,
+    comment: String,
+    payer_name: Option<String>,
+) -> Result<String, LightningAddressError> {
+    musicindex_api::boost::lightning_address::callback_url(
+        &request.into(),
+        amount_msat,
+        &comment,
+        payer_name.as_deref(),
+    )
+    .map_err(Into::into)
+}
+
+/// Reads an invoice and checks its amount.
+/// # Errors
+/// Gives the error of the crate.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "the binding takes owned values"
+)]
+#[uniffi::export]
+pub fn lightning_address_decode_invoice(
+    body: Vec<u8>,
+    amount_msat: i64,
+) -> Result<String, LightningAddressError> {
+    musicindex_api::boost::lightning_address::decode_invoice(&body, amount_msat).map_err(Into::into)
+}
+
+/// Gives the sender message, or a comment with the app name.
+#[must_use]
+#[uniffi::export]
+pub fn lightning_address_comment(sender: BoostSender) -> String {
+    musicindex_api::boost::lightning_address::comment(&sender.into())
+}
+
+/// Gives the BOLT11 amount without signature or checksum checks.
+#[must_use]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "the binding takes owned values"
+)]
+#[uniffi::export]
+pub fn bolt11_amount_msat(invoice: String) -> Option<i64> {
+    musicindex_api::boost::bolt11::amount_msat(&invoice)
 }

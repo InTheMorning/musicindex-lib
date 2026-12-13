@@ -18,6 +18,7 @@ private fun equal(a:Any?,b:Any?):Boolean {
     val aa=if(a is JSONArray) (0 until a.length()).map { a.get(it) } else a
     val bb=if(b is JSONArray) (0 until b.length()).map { b.get(it) } else b
     if(aa is List<*> && bb is List<*>) return aa.size==bb.size && aa.zip(bb).all { equal(it.first,it.second) }
+    if((a is Int || a is Long) && (b is Int || b is Long)) return a.toLong()==b.toLong()
     if(a is Number && b is Number) return a.toString()==b.toString() || kotlin.math.abs(a.toDouble()-b.toDouble())<=1e-9
     return a==b
 }
@@ -65,6 +66,32 @@ private fun pairingCapacity():Int {
     }
     error("The capacity test exceeded its bound")
 }
+private fun lightningStep(e:JSONObject):Any? {
+    val op=e.getString("op")
+    val bytes=e.optJSONArray("body_bytes")?.let { a -> ByteArray(a.length()) { a.getInt(it).toByte() } } ?: e.optString("body", "").toByteArray()
+    return try {
+        when(op) {
+            "keysend_url" -> lightningAddressKeysendUrl(e.getString("name"),e.getString("host"))
+            "pay_request_url" -> lightningAddressPayRequestUrl(e.getString("name"),e.getString("host"))
+            "bolt11_amount" -> bolt11AmountMsat(e.getString("invoice"))
+            "comment" -> { val v=e.getJSONObject("sender");lightningAddressComment(BoostSender(v.stringOrNull("message"),v.stringOrNull("sender_name"),v.getString("app_name"))) }
+            "decode_keysend" -> { val v=lightningAddressDecodeKeysend(bytes);obj("pubkey" to v.pubkey,"records" to v.records.map { obj("tlv_type" to it.tlvType.toString(),"value" to it.value) }) }
+            "decode_pay_request" -> { val v=lightningAddressDecodePayRequest(bytes);obj("callback" to v.callback,"min_sendable" to v.minSendable,"max_sendable" to v.maxSendable,"comment_allowed" to v.commentAllowed.toLong(),"accepts_payer_name" to v.acceptsPayerName) }
+            "callback_url" -> lightningAddressCallbackUrl(lightningAddressDecodePayRequest(bytes),e.getLong("amount_msat"),e.getString("comment"),e.stringOrNull("payer_name"))
+            else -> lightningAddressDecodeInvoice(bytes,e.getLong("amount_msat"))
+        }
+    } catch(error:LightningAddressException) {
+        when(error) {
+            is LightningAddressException.InvalidResponse -> obj("error" to "invalid_response")
+            is LightningAddressException.NotPayRequest -> obj("error" to "not_pay_request")
+            is LightningAddressException.InsecureCallback -> obj("error" to "insecure_callback")
+            is LightningAddressException.AmountOutOfRange -> obj("error" to "amount_out_of_range")
+            is LightningAddressException.InvoiceAmountMismatch -> obj("error" to "invoice_amount_mismatch")
+            is LightningAddressException.NotKeysend -> obj("error" to "not_keysend")
+            is LightningAddressException.ServiceException -> obj("error" to "service_error","reason" to error.reason)
+        }
+    }
+}
 private class State {
     val trigger=BoostTrigger();val pairing=BoostPairing();val mark=AutoBoostHeartMark();var record=DailySongRecord()
     fun apply(e:JSONObject):Any? {
@@ -100,6 +127,7 @@ private class State {
             }
             "skip_text" -> boostSkipText(reason(e.getJSONObject("reason")))
             "no_wallet" -> boostNoWalletText()
+            "keysend_url","pay_request_url","decode_keysend","decode_pay_request","callback_url","decode_invoice","comment","bolt11_amount" -> lightningStep(e)
             "default_app_name" -> boostDefaultAppName()
             "record" -> {
                 val pv=e.getJSONObject("payload");val partValue=e.getJSONObject("part");val d=partValue.getJSONObject("destination")
@@ -152,7 +180,7 @@ private class State {
     }
 }
 fun main(args:Array<String>) {
-    for(subject in listOf("trigger","heart","split","plan","override","limit","song-record","pairing","status-text","record")) {
+    for(subject in listOf("trigger","heart","split","plan","override","limit","song-record","pairing","status-text","record","lightning-address")) {
         val cases=JSONObject(File(args[0],"$subject-cases.json").readText()).getJSONArray("cases").objects()
         for(c in cases) {
             val state=State()

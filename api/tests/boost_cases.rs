@@ -5,7 +5,9 @@
 )]
 use musicindex_api::{
     boost::{
+        bolt11,
         heart::{self, AutoBoostHeartMark},
+        lightning_address,
         limit::{self, SpendingLimit},
         overrides::{
             self, AutoBoostAmount, BoostOverride, BoostOverrideChoice, BoostOverrideTarget,
@@ -155,6 +157,28 @@ impl State {
             }
             "skip_text" => json!(status_text::boost_skip_text(&read(&e["reason"]))),
             "no_wallet" => json!(status_text::NO_WALLET_TEXT),
+            "keysend_url" => json!(lightning_address::keysend_url(
+                &text(e, "name"),
+                &text(e, "host")
+            )),
+            "pay_request_url" => json!(lightning_address::pay_request_url(
+                &text(e, "name"),
+                &text(e, "host")
+            )),
+            "bolt11_amount" => json!(bolt11::amount_msat(&text(e, "invoice"))),
+            "comment" => json!(lightning_address::comment(&read(&e["sender"]))),
+            "decode_keysend" | "decode_pay_request" | "callback_url" | "decode_invoice" => {
+                let body = e
+                    .get("body_bytes")
+                    .map_or_else(|| text(e, "body").into_bytes(), read::<Vec<u8>>);
+                let result = match text(e, "op").as_str() {
+                    "decode_keysend" => lightning_address::decode_keysend(&body).map(|v| json!({"pubkey":v.pubkey,"records":v.records.into_iter().map(|r| json!({"tlv_type":r.tlv_type.to_string(),"value":r.value})).collect::<Vec<_>>()})),
+                    "decode_pay_request" => lightning_address::decode_pay_request(&body).map(|v| json!(v)),
+                    "decode_invoice" => lightning_address::decode_invoice(&body, int(e, "amount_msat")).map(|v| json!(v)),
+                    _ => lightning_address::decode_pay_request(&body).and_then(|request| lightning_address::callback_url(&request, int(e, "amount_msat"), &text(e, "comment"), e["payer_name"].as_str())).map(|v| json!(v)),
+                };
+                result.unwrap_or_else(|error| json!(error))
+            }
             "default_app_name" => json!(record::DEFAULT_APP_NAME),
             "record" => {
                 let mut payload = payload(&e["payload"]).unwrap();
@@ -289,7 +313,11 @@ impl State {
 fn equal(actual: &Value, expected: &Value) -> bool {
     match (actual, expected) {
         (Value::Number(a), Value::Number(b)) => {
-            a == b || (a.as_f64().unwrap() - b.as_f64().unwrap()).abs() <= 1e-9
+            if a.is_f64() || b.is_f64() {
+                (a.as_f64().unwrap() - b.as_f64().unwrap()).abs() <= 1e-9
+            } else {
+                a == b
+            }
         }
         (Value::Array(a), Value::Array(b)) => {
             a.len() == b.len() && a.iter().zip(b).all(|(a, b)| equal(a, b))
@@ -313,6 +341,7 @@ fn boost_cases() {
         "pairing",
         "status-text",
         "record",
+        "lightning-address",
     ] {
         let path = format!(
             "{}/cases/boost/{subject}-cases.json",
@@ -320,6 +349,16 @@ fn boost_cases() {
         );
         let file: Value = serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
         let cases = file["cases"].as_array().unwrap();
+        if subject == "lightning-address" {
+            for (prefix, count) in [("LightningAddressTests.", 40), ("Bolt11Tests.", 13)] {
+                let sources: std::collections::HashSet<_> = cases
+                    .iter()
+                    .filter_map(|c| c["source"].as_str())
+                    .filter(|s| s.starts_with(prefix))
+                    .collect();
+                assert_eq!(sources.len(), count);
+            }
+        }
         for c in cases {
             assert!(c["owner"].as_str().is_some_and(|v| !v.is_empty()));
             assert!(c["source"].as_str().is_some_and(|v| !v.is_empty()));

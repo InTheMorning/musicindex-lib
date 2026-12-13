@@ -462,9 +462,11 @@ each value payload with its audio time. `decide`, `decide_on_demand` and `decide
 the skip reason, and the split uses `split_amount` of `musicindex-value`. The module also gives the heart, the
 auto-boost line, the heart mark, the status texts, the override amount, the daily limit and the daily song record
 with its JSON file. `boost_record_json` and `boost_tlv_records` give the keysend records of each part (Rainbrook
-ADR 0023). The app gives each time, each play identifier and each stored value, and it keeps the stores, the wallet
-and the payment. `ffi/src/boost.rs` exports the module. The case files are in `api/cases/boost/`
-([api task 029](docs/tasks/api-task-029.md)). No app uses this code at this time.
+ADR 0023). `lightning_address` gives the URLs of a lightning address, the read of each answer, the callback URL and
+the comment, and `bolt11::amount_msat` gives the amount of an invoice (Rainbrook ADR 0023). The app makes each
+request and gives each answer body. The app gives each time, each play identifier and each stored value, and it
+keeps the stores, the wallet and the payment. `ffi/src/boost.rs` exports the module. The case files are in
+`api/cases/boost/` ([api task 029](docs/tasks/api-task-029.md)). No app uses this code at this time.
 
 The module `download` holds the download rules of the two phone apps (Rainbrook ADR 0044 items 25 to 33, musicindex
 ADR 0126 R-LIBRARY-2 and R-LIBRARY-3). `DownloadQueue` gives the sequence of the jobs and the limit of running jobs.

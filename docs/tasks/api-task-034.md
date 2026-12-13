@@ -71,7 +71,9 @@ Each read starts with the same steps, as `decodeObject` of the iPhone:
 
 An integer field (`minSendable`, `maxSendable` and `commentAllowed`) is a JSON number with no fraction in the `i64`
 range. `1000`, `1000.0` and `1e3` are each 1000. A boolean, a text, `1000.5` and a number out of the `i64` range are
-not integers. This is `integer` of the iPhone.
+not integers. This is `integer` of the iPhone. A number with a fraction part or an exponent is read as an `f64` and
+then changed to an integer. Thus `9007199254740993.0` gives 9007199254740992. `JSONSerialization` of the iPhone
+gives the same result.
 
 ### The keysend answer
 
@@ -126,8 +128,10 @@ not integers. This is `integer` of the iPhone.
   3. `payerdata` when `accepts_payer_name` is `true` and the payer name is `Some` and not empty. The value is the
      JSON text `{"name":"<name>"}` from `serde_json`, with `/` not escaped.
 - The existing query and the fragment of the callback stay as the server gives them. The new items go after the
-  existing query, with `&`, and before the fragment. A callback with no query gets `?`. A callback that ends with
-  `?` gets no second `?`.
+  existing query, with `&`, and before the fragment. A callback with no query gets `?`. A callback with an empty
+  query after its first `?` gets no `&`. Correction after the review of 2026-12-12: the plan said "ends with `?`".
+  That rule gave `cb?token=x?amount=1000`, with no `&`. The callback `cb?token=x?` now gives
+  `cb?token=x?&amount=1000`.
 - A query value is percent-encoded. The set keeps the ASCII letters and digits and `-._~!$'()*,;:@/?`. Foundation
   keeps the same set and also `+`. Each other
   byte becomes `%XX` in uppercase. Thus `&`, `=`, `#`, `+`, a space and each character that is not ASCII are encoded.
@@ -222,10 +226,13 @@ The cases:
 6. `payerdata` with a name that holds `/` and `"`.
 7. The integer rule: `1e3` and `1000.0` are accepted; `1000.5`, `true`, `"1000"`, a negative value and
    `9223372036854775808` give `InvalidResponse`. A `commentAllowed` of `-1` gives `InvalidResponse`.
+   Correction after the review of 2026-12-12: each runner compares two integers as exact integers, not as `f64`.
+   A BOLT11 amount of 9007199254740993 msat proves this.
 8. The service error: `status` `"ERROR"` with no `reason` gives an empty reason. `status` `"ERROR"` with a wrong
    `tag` gives `ServiceError`, not `NotPayRequest`.
 9. The keysend answer: a key in uppercase becomes lowercase; a key of 66 characters with a character that is not
-   ASCII gives `InvalidResponse`; `customData` items with the keys `"+5"`, `"-0"`, `" 1"` and
+   ASCII gives `InvalidResponse`, and a key of 65 `a` characters and `é` (67 bytes) also gives `InvalidResponse`;
+   `customData` items with the keys `"+5"`, `"-0"`, `" 1"` and
    `"18446744073709551616"`, an item with a number as `customValue`, and an item that is not an object are skipped.
    The other records keep their sequence.
 10. A body that is not UTF-8, and a JSON array, each give `InvalidResponse`.

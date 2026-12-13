@@ -16,7 +16,10 @@ func equal(_ a: Any, _ b: Any) -> Bool {
     if let a=a as? [Any],let b=b as? [Any] { return a.count==b.count && zip(a,b).allSatisfy { equal($0.0,$0.1) } }
     if let a=a as? NSNumber,let b=b as? NSNumber {
         let ab=CFGetTypeID(a)==CFBooleanGetTypeID(),bb=CFGetTypeID(b)==CFBooleanGetTypeID()
-        return ab==bb && (a==b || (!ab && abs(a.doubleValue-b.doubleValue)<=1e-9))
+        if ab || bb { return ab==bb && a==b }
+        let real={(n:NSNumber) in ["d","f"].contains(String(cString:n.objCType))}
+        if !real(a) && !real(b) { return a.int64Value==b.int64Value }
+        return abs(a.doubleValue-b.doubleValue)<=1e-9
     }
     return (a as? String).map { $0 == b as? String } ?? false
 }
@@ -93,6 +96,40 @@ func pairingCapacity() -> Int {
     }
     fatalError("The capacity test exceeded its bound")
 }
+func lightningStep(_ e: Object) -> Any {
+    let op=text(e,"op")
+    let bytes=(e["body_bytes"] as? [UInt8]).map { Data($0) } ?? Data((e["body"] as? String ?? "").utf8)
+    do {
+        switch op {
+        case "keysend_url":return lightningAddressKeysendUrl(name:text(e,"name"),host:text(e,"host"))
+        case "pay_request_url":return lightningAddressPayRequestUrl(name:text(e,"name"),host:text(e,"host"))
+        case "bolt11_amount":return nullable(bolt11AmountMsat(invoice:text(e,"invoice")))
+        case "comment":
+            let v=e["sender"] as! Object
+            return lightningAddressComment(sender:BoostSender(message:v["message"] as? String,senderName:v["sender_name"] as? String,appName:text(v,"app_name")))
+        case "decode_keysend":
+            let v=try lightningAddressDecodeKeysend(body:bytes)
+            return ["pubkey":v.pubkey,"records":v.records.map { ["tlv_type":String($0.tlvType),"value":$0.value] as Object }] as Object
+        case "decode_pay_request":
+            let v=try lightningAddressDecodePayRequest(body:bytes)
+            return ["callback":v.callback,"min_sendable":v.minSendable,"max_sendable":v.maxSendable,"comment_allowed":v.commentAllowed,"accepts_payer_name":v.acceptsPayerName] as Object
+        case "callback_url":
+            let v=try lightningAddressDecodePayRequest(body:bytes)
+            return try lightningAddressCallbackUrl(request:v,amountMsat:int(e,"amount_msat"),comment:text(e,"comment"),payerName:e["payer_name"] as? String)
+        default:return try lightningAddressDecodeInvoice(body:bytes,amountMsat:int(e,"amount_msat"))
+        }
+    } catch let error as LightningAddressError {
+        switch error {
+        case .InvalidResponse:return ["error":"invalid_response"] as Object
+        case .NotPayRequest:return ["error":"not_pay_request"] as Object
+        case .InsecureCallback:return ["error":"insecure_callback"] as Object
+        case .AmountOutOfRange:return ["error":"amount_out_of_range"] as Object
+        case .InvoiceAmountMismatch:return ["error":"invoice_amount_mismatch"] as Object
+        case .NotKeysend:return ["error":"not_keysend"] as Object
+        case .ServiceError(let reason):return ["error":"service_error","reason":reason] as Object
+        }
+    } catch { fatalError("Unexpected lightning address error: \(error)") }
+}
 final class State {
     let trigger=BoostTrigger(),pairing=BoostPairing(),mark=AutoBoostHeartMark()
     var record=DailySongRecord()
@@ -133,6 +170,7 @@ final class State {
             return ["text":boostStatusText(result:r),"retry":boostRetryText(result:r),"failed":boostResultFailed(result:r),"paid_sats":wholeSats(msat:UInt64(max(0,r.paidMsat))),"unknown_sats":wholeSats(msat:UInt64(max(0,r.unknownMsat))),"after":autoBoostLineAfter(title:text(e,"title"),amountSats:int(e,"amount_sats"),recipients:e["recipients"] as! [String],result:r)] as Object
         case "skip_text":return nullable(boostSkipText(reason:reason(e["reason"] as! Object)))
         case "no_wallet":return boostNoWalletText()
+        case "keysend_url","pay_request_url","decode_keysend","decode_pay_request","callback_url","decode_invoice","comment","bolt11_amount":return lightningStep(e)
         case "default_app_name":return boostDefaultAppName()
         case "record":
             let pv=e["payload"] as! Object,partValue=e["part"] as! Object,d=partValue["destination"] as! Object
@@ -192,7 +230,7 @@ final class State {
     }
 }
 let root=CommandLine.arguments[1]
-for subject in ["trigger","heart","split","plan","override","limit","song-record","pairing","status-text","record"] {
+for subject in ["trigger","heart","split","plan","override","limit","song-record","pairing","status-text","record","lightning-address"] {
     let file=URL(fileURLWithPath:root).appendingPathComponent(subject+"-cases.json")
     let cases=(try! JSONSerialization.jsonObject(with:Data(contentsOf:file)) as! Object)["cases"] as! [Object]
     for c in cases {

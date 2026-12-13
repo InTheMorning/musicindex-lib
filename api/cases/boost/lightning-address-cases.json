@@ -1,0 +1,2308 @@
+{
+  "cases": [
+    {
+      "name": "LightningAddressTests.testWellKnownURL",
+      "owner": "Rainbrook ADR 0023",
+      "source": "LightningAddressTests.testWellKnownURL",
+      "steps": [
+        {
+          "event": {
+            "op": "pay_request_url",
+            "name": "artist",
+            "host": "merchant.io"
+          },
+          "expected": "https://merchant.io/.well-known/lnurlp/artist"
+        }
+      ]
+    },
+    {
+      "name": "LightningAddressTests.testCommentIsTheMessage",
+      "owner": "Rainbrook ADR 0023",
+      "source": "LightningAddressTests.testCommentIsTheMessage",
+      "steps": [
+        {
+          "event": {
+            "op": "comment",
+            "sender": {
+              "message": "Great set!",
+              "sender_name": "Maik",
+              "app_name": "MyApp"
+            }
+          },
+          "expected": "Great set!"
+        }
+      ]
+    },
+    {
+      "name": "LightningAddressTests.testCommentWithoutMessageNamesTheApp",
+      "owner": "Rainbrook ADR 0023",
+      "source": "LightningAddressTests.testCommentWithoutMessageNamesTheApp",
+      "steps": [
+        {
+          "event": {
+            "op": "comment",
+            "sender": {
+              "message": null,
+              "sender_name": "Maik",
+              "app_name": "MyApp"
+            }
+          },
+          "expected": "Boost from MyApp"
+        }
+      ]
+    },
+    {
+      "name": "LightningAddressTests.testDecodesPayRequest",
+      "owner": "Rainbrook ADR 0023",
+      "source": "LightningAddressTests.testDecodesPayRequest",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://merchant.io/lnurlp/cb?id=7\",\"minSendable\":1000,\"maxSendable\":100000000,\"commentAllowed\":10,\"metadata\":\"[]\"}"
+          },
+          "expected": {
+            "callback": "https://merchant.io/lnurlp/cb?id=7",
+            "min_sendable": 1000,
+            "max_sendable": 100000000,
+            "comment_allowed": 10,
+            "accepts_payer_name": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "LightningAddressTests.testMissingCommentAllowedIsZero",
+      "owner": "Rainbrook ADR 0023",
+      "source": "LightningAddressTests.testMissingCommentAllowedIsZero",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://merchant.io/cb\",\"minSendable\":1000,\"maxSendable\":1000}"
+          },
+          "expected": {
+            "callback": "https://merchant.io/cb",
+            "min_sendable": 1000,
+            "max_sendable": 1000,
+            "comment_allowed": 0,
+            "accepts_payer_name": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "LightningAddressTests.testPayRequestErrorStatusThrowsServiceError",
+      "owner": "Rainbrook ADR 0023",
+      "source": "LightningAddressTests.testPayRequestErrorStatusThrowsServiceError",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "{ \"status\": \"ERROR\", \"reason\": \"unknown user\" }"
+          },
+          "expected": {
+            "error": "service_error",
+            "reason": "unknown user"
+          }
+        }
+      ]
+    },
+    {
+      "name": "LightningAddressTests.testWrongTagThrowsNotPayRequest",
+      "owner": "Rainbrook ADR 0023",
+      "source": "LightningAddressTests.testWrongTagThrowsNotPayRequest",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "{\"tag\":\"withdrawRequest\",\"callback\":\"https://merchant.io/cb\",\"minSendable\":1000,\"maxSendable\":1000}"
+          },
+          "expected": {
+            "error": "not_pay_request"
+          }
+        },
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "{\"callback\":\"https://merchant.io/cb\",\"minSendable\":1000,\"maxSendable\":1000}"
+          },
+          "expected": {
+            "error": "not_pay_request"
+          }
+        }
+      ]
+    },
+    {
+      "name": "LightningAddressTests.testHTTPCallbackThrowsInsecureCallback",
+      "owner": "Rainbrook ADR 0023",
+      "source": "LightningAddressTests.testHTTPCallbackThrowsInsecureCallback",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"http://merchant.io/cb\",\"minSendable\":1000,\"maxSendable\":1000}"
+          },
+          "expected": {
+            "error": "insecure_callback"
+          }
+        }
+      ]
+    },
+    {
+      "name": "LightningAddressTests.testCallbackWithoutHostThrowsInsecureCallback",
+      "owner": "Rainbrook ADR 0023",
+      "source": "LightningAddressTests.testCallbackWithoutHostThrowsInsecureCallback",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https:cb\",\"minSendable\":1000,\"maxSendable\":1000}"
+          },
+          "expected": {
+            "error": "insecure_callback"
+          }
+        }
+      ]
+    },
+    {
+      "name": "LightningAddressTests.testMinMoreThanMaxThrowsInvalidResponse",
+      "owner": "Rainbrook ADR 0023",
+      "source": "LightningAddressTests.testMinMoreThanMaxThrowsInvalidResponse",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://merchant.io/cb\",\"minSendable\":2000,\"maxSendable\":1000}"
+          },
+          "expected": {
+            "error": "invalid_response"
+          }
+        }
+      ]
+    },
+    {
+      "name": "LightningAddressTests.testZeroMinSendableThrowsInvalidResponse",
+      "owner": "Rainbrook ADR 0023",
+      "source": "LightningAddressTests.testZeroMinSendableThrowsInvalidResponse",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://merchant.io/cb\",\"minSendable\":0,\"maxSendable\":1000}"
+          },
+          "expected": {
+            "error": "invalid_response"
+          }
+        }
+      ]
+    },
+    {
+      "name": "LightningAddressTests.testBooleanSendableThrowsInvalidResponse",
+      "owner": "Rainbrook ADR 0023",
+      "source": "LightningAddressTests.testBooleanSendableThrowsInvalidResponse",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://merchant.io/cb\",\"minSendable\":true,\"maxSendable\":1000}"
+          },
+          "expected": {
+            "error": "invalid_response"
+          }
+        }
+      ]
+    },
+    {
+      "name": "LightningAddressTests.testFractionalSendableThrowsInvalidResponse",
+      "owner": "Rainbrook ADR 0023",
+      "source": "LightningAddressTests.testFractionalSendableThrowsInvalidResponse",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://merchant.io/cb\",\"minSendable\":1000,\"maxSendable\":1500.5}"
+          },
+          "expected": {
+            "error": "invalid_response"
+          }
+        }
+      ]
+    },
+    {
+      "name": "LightningAddressTests.testStringSendableThrowsInvalidResponse",
+      "owner": "Rainbrook ADR 0023",
+      "source": "LightningAddressTests.testStringSendableThrowsInvalidResponse",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://merchant.io/cb\",\"minSendable\":\"1000\",\"maxSendable\":1000}"
+          },
+          "expected": {
+            "error": "invalid_response"
+          }
+        }
+      ]
+    },
+    {
+      "name": "LightningAddressTests.testBooleanCommentAllowedThrowsInvalidResponse",
+      "owner": "Rainbrook ADR 0023",
+      "source": "LightningAddressTests.testBooleanCommentAllowedThrowsInvalidResponse",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://merchant.io/cb\",\"minSendable\":1000,\"maxSendable\":1000,\"commentAllowed\":true}"
+          },
+          "expected": {
+            "error": "invalid_response"
+          }
+        }
+      ]
+    },
+    {
+      "name": "LightningAddressTests.testMissingCallbackThrowsInvalidResponse",
+      "owner": "Rainbrook ADR 0023",
+      "source": "LightningAddressTests.testMissingCallbackThrowsInvalidResponse",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "{\"tag\":\"payRequest\",\"minSendable\":1000,\"maxSendable\":1000}"
+          },
+          "expected": {
+            "error": "invalid_response"
+          }
+        }
+      ]
+    },
+    {
+      "name": "LightningAddressTests.testNonObjectThrowsInvalidResponse",
+      "owner": "Rainbrook ADR 0023",
+      "source": "LightningAddressTests.testNonObjectThrowsInvalidResponse",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "[]"
+          },
+          "expected": {
+            "error": "invalid_response"
+          }
+        },
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "not json"
+          },
+          "expected": {
+            "error": "invalid_response"
+          }
+        }
+      ]
+    },
+    {
+      "name": "LightningAddressTests.testCallbackURLKeepsQueryAndAddsAmount",
+      "owner": "Rainbrook ADR 0023",
+      "source": "LightningAddressTests.testCallbackURLKeepsQueryAndAddsAmount",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://merchant.io/cb?id=7\",\"minSendable\":1000,\"maxSendable\":5000}"
+          },
+          "expected": {
+            "callback": "https://merchant.io/cb?id=7",
+            "min_sendable": 1000,
+            "max_sendable": 5000,
+            "comment_allowed": 0,
+            "accepts_payer_name": false
+          }
+        },
+        {
+          "event": {
+            "op": "callback_url",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://merchant.io/cb?id=7\",\"minSendable\":1000,\"maxSendable\":5000}",
+            "amount_msat": 2000,
+            "comment": "Boost from Rainbrook",
+            "payer_name": null
+          },
+          "expected": "https://merchant.io/cb?id=7&amount=2000"
+        }
+      ]
+    },
+    {
+      "name": "callback with a query that ends in a question mark",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 review 2026-12-12",
+      "steps": [
+        {
+          "event": {
+            "op": "callback_url",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://merchant.io/cb?token=x?\",\"minSendable\":1000,\"maxSendable\":5000}",
+            "amount_msat": 1000,
+            "comment": "Boost from Rainbrook",
+            "payer_name": null
+          },
+          "expected": "https://merchant.io/cb?token=x?&amount=1000"
+        }
+      ]
+    },
+    {
+      "name": "LightningAddressTests.testCallbackURLAddsCommentCutToCommentAllowed",
+      "owner": "Rainbrook ADR 0023",
+      "source": "LightningAddressTests.testCallbackURLAddsCommentCutToCommentAllowed",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://merchant.io/cb\",\"minSendable\":1000,\"maxSendable\":5000,\"commentAllowed\":10}"
+          },
+          "expected": {
+            "callback": "https://merchant.io/cb",
+            "min_sendable": 1000,
+            "max_sendable": 5000,
+            "comment_allowed": 10,
+            "accepts_payer_name": false
+          }
+        },
+        {
+          "event": {
+            "op": "callback_url",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://merchant.io/cb\",\"minSendable\":1000,\"maxSendable\":5000,\"commentAllowed\":10}",
+            "amount_msat": 1000,
+            "comment": "Boost from Rainbrook",
+            "payer_name": null
+          },
+          "expected": "https://merchant.io/cb?amount=1000&comment=Boost%20from"
+        }
+      ]
+    },
+    {
+      "name": "LightningAddressTests.testCallbackURLAddsFullCommentWhenItFits",
+      "owner": "Rainbrook ADR 0023",
+      "source": "LightningAddressTests.testCallbackURLAddsFullCommentWhenItFits",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://merchant.io/cb\",\"minSendable\":1000,\"maxSendable\":5000,\"commentAllowed\":255}"
+          },
+          "expected": {
+            "callback": "https://merchant.io/cb",
+            "min_sendable": 1000,
+            "max_sendable": 5000,
+            "comment_allowed": 255,
+            "accepts_payer_name": false
+          }
+        },
+        {
+          "event": {
+            "op": "callback_url",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://merchant.io/cb\",\"minSendable\":1000,\"maxSendable\":5000,\"commentAllowed\":255}",
+            "amount_msat": 5000,
+            "comment": "Boost from Rainbrook",
+            "payer_name": null
+          },
+          "expected": "https://merchant.io/cb?amount=5000&comment=Boost%20from%20Rainbrook"
+        }
+      ]
+    },
+    {
+      "name": "LightningAddressTests.testCallbackURLCutsA300CharacterCommentTo100",
+      "owner": "Rainbrook ADR 0023",
+      "source": "LightningAddressTests.testCallbackURLCutsA300CharacterCommentTo100",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://merchant.io/cb\",\"minSendable\":1000,\"maxSendable\":5000,\"commentAllowed\":100}"
+          },
+          "expected": {
+            "callback": "https://merchant.io/cb",
+            "min_sendable": 1000,
+            "max_sendable": 5000,
+            "comment_allowed": 100,
+            "accepts_payer_name": false
+          }
+        },
+        {
+          "event": {
+            "op": "callback_url",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://merchant.io/cb\",\"minSendable\":1000,\"maxSendable\":5000,\"commentAllowed\":100}",
+            "amount_msat": 1000,
+            "comment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "payer_name": null
+          },
+          "expected": "https://merchant.io/cb?amount=1000&comment=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ]
+    },
+    {
+      "name": "LightningAddressTests.testCallbackURLWithCommentAllowedZeroHasNoComment",
+      "owner": "Rainbrook ADR 0023",
+      "source": "LightningAddressTests.testCallbackURLWithCommentAllowedZeroHasNoComment",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://merchant.io/cb\",\"minSendable\":1000,\"maxSendable\":5000,\"commentAllowed\":0}"
+          },
+          "expected": {
+            "callback": "https://merchant.io/cb",
+            "min_sendable": 1000,
+            "max_sendable": 5000,
+            "comment_allowed": 0,
+            "accepts_payer_name": false
+          }
+        },
+        {
+          "event": {
+            "op": "callback_url",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://merchant.io/cb\",\"minSendable\":1000,\"maxSendable\":5000,\"commentAllowed\":0}",
+            "amount_msat": 1000,
+            "comment": "Great set!",
+            "payer_name": null
+          },
+          "expected": "https://merchant.io/cb?amount=1000"
+        }
+      ]
+    },
+    {
+      "name": "LightningAddressTests.testCallbackURLAmountOutOfRangeThrows",
+      "owner": "Rainbrook ADR 0023",
+      "source": "LightningAddressTests.testCallbackURLAmountOutOfRangeThrows",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://merchant.io/cb\",\"minSendable\":1000,\"maxSendable\":5000}"
+          },
+          "expected": {
+            "callback": "https://merchant.io/cb",
+            "min_sendable": 1000,
+            "max_sendable": 5000,
+            "comment_allowed": 0,
+            "accepts_payer_name": false
+          }
+        },
+        {
+          "event": {
+            "op": "callback_url",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://merchant.io/cb\",\"minSendable\":1000,\"maxSendable\":5000}",
+            "amount_msat": 999,
+            "comment": "x",
+            "payer_name": null
+          },
+          "expected": {
+            "error": "amount_out_of_range"
+          }
+        },
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://merchant.io/cb\",\"minSendable\":1000,\"maxSendable\":5000}"
+          },
+          "expected": {
+            "callback": "https://merchant.io/cb",
+            "min_sendable": 1000,
+            "max_sendable": 5000,
+            "comment_allowed": 0,
+            "accepts_payer_name": false
+          }
+        },
+        {
+          "event": {
+            "op": "callback_url",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://merchant.io/cb\",\"minSendable\":1000,\"maxSendable\":5000}",
+            "amount_msat": 5001,
+            "comment": "x",
+            "payer_name": null
+          },
+          "expected": {
+            "error": "amount_out_of_range"
+          }
+        }
+      ]
+    },
+    {
+      "name": "LightningAddressTests.testDecodeInvoiceGivesInvoiceWithEqualAmount",
+      "owner": "Rainbrook ADR 0023",
+      "source": "LightningAddressTests.testDecodeInvoiceGivesInvoiceWithEqualAmount",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_invoice",
+            "body": "{\"pr\":\"lnbc2500u1pvjluezpp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypq\",\"routes\":[]}",
+            "amount_msat": 250000000
+          },
+          "expected": "lnbc2500u1pvjluezpp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypq"
+        }
+      ]
+    },
+    {
+      "name": "LightningAddressTests.testDecodeInvoiceAmountMismatchThrows",
+      "owner": "Rainbrook ADR 0023",
+      "source": "LightningAddressTests.testDecodeInvoiceAmountMismatchThrows",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_invoice",
+            "body": "{\"pr\":\"lnbc2500u1pvjluezpp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypq\"}",
+            "amount_msat": 100000
+          },
+          "expected": {
+            "error": "invoice_amount_mismatch"
+          }
+        }
+      ]
+    },
+    {
+      "name": "LightningAddressTests.testDecodeInvoiceWithoutAmountThrowsMismatch",
+      "owner": "Rainbrook ADR 0023",
+      "source": "LightningAddressTests.testDecodeInvoiceWithoutAmountThrowsMismatch",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_invoice",
+            "body": "{\"pr\":\"lnbc1pvjluezpp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypq\"}",
+            "amount_msat": 100000
+          },
+          "expected": {
+            "error": "invoice_amount_mismatch"
+          }
+        }
+      ]
+    },
+    {
+      "name": "LightningAddressTests.testDecodeInvoiceErrorStatusThrowsServiceError",
+      "owner": "Rainbrook ADR 0023",
+      "source": "LightningAddressTests.testDecodeInvoiceErrorStatusThrowsServiceError",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_invoice",
+            "body": "{\"status\":\"ERROR\",\"reason\":\"amount too low\"}",
+            "amount_msat": 1000
+          },
+          "expected": {
+            "error": "service_error",
+            "reason": "amount too low"
+          }
+        }
+      ]
+    },
+    {
+      "name": "LightningAddressTests.testDecodeInvoiceWithoutStringPrThrowsInvalidResponse",
+      "owner": "Rainbrook ADR 0023",
+      "source": "LightningAddressTests.testDecodeInvoiceWithoutStringPrThrowsInvalidResponse",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_invoice",
+            "body": "{\"routes\":[]}",
+            "amount_msat": 1000
+          },
+          "expected": {
+            "error": "invalid_response"
+          }
+        },
+        {
+          "event": {
+            "op": "decode_invoice",
+            "body": "{\"pr\":42}",
+            "amount_msat": 1000
+          },
+          "expected": {
+            "error": "invalid_response"
+          }
+        }
+      ]
+    },
+    {
+      "name": "LightningAddressTests.testKeysendURL",
+      "owner": "Rainbrook ADR 0023",
+      "source": "LightningAddressTests.testKeysendURL",
+      "steps": [
+        {
+          "event": {
+            "op": "keysend_url",
+            "name": "caringquiescence333577",
+            "host": "getalby.com"
+          },
+          "expected": "https://getalby.com/.well-known/keysend/caringquiescence333577"
+        }
+      ]
+    },
+    {
+      "name": "LightningAddressTests.testDecodeKeysendOfTheAlbyAnswer",
+      "owner": "Rainbrook ADR 0023",
+      "source": "LightningAddressTests.testDecodeKeysendOfTheAlbyAnswer",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_keysend",
+            "body": "{\"status\":\"OK\",\"tag\":\"keysend\",\"pubkey\":\"02babb6a65ccd4c11caac12edbaa77659826c12a9b7fba6bdc00da6dd8b5b5cc01\",\"customData\":[{\"customKey\":\"696969\",\"customValue\":\"1\"}]}"
+          },
+          "expected": {
+            "pubkey": "02babb6a65ccd4c11caac12edbaa77659826c12a9b7fba6bdc00da6dd8b5b5cc01",
+            "records": [
+              {
+                "tlv_type": "696969",
+                "value": "31"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "LightningAddressTests.testDecodeKeysendGivesALowercasePubkey",
+      "owner": "Rainbrook ADR 0023",
+      "source": "LightningAddressTests.testDecodeKeysendGivesALowercasePubkey",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_keysend",
+            "body": "{\"tag\":\"keysend\",\"pubkey\":\"02BABB6A65CCD4C11CAAC12EDBAA77659826C12A9B7FBA6BDC00DA6DD8B5B5CC01\"}"
+          },
+          "expected": {
+            "pubkey": "02babb6a65ccd4c11caac12edbaa77659826c12a9b7fba6bdc00da6dd8b5b5cc01",
+            "records": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "LightningAddressTests.testDecodeKeysendWithAWrongTagThrows",
+      "owner": "Rainbrook ADR 0023",
+      "source": "LightningAddressTests.testDecodeKeysendWithAWrongTagThrows",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_keysend",
+            "body": "{\"tag\":\"payRequest\",\"pubkey\":\"02babb6a65ccd4c11caac12edbaa77659826c12a9b7fba6bdc00da6dd8b5b5cc01\"}"
+          },
+          "expected": {
+            "error": "not_keysend"
+          }
+        }
+      ]
+    },
+    {
+      "name": "LightningAddressTests.testDecodeKeysendWithAShortPubkeyThrows",
+      "owner": "Rainbrook ADR 0023",
+      "source": "LightningAddressTests.testDecodeKeysendWithAShortPubkeyThrows",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_keysend",
+            "body": "{\"tag\":\"keysend\",\"pubkey\":\"02babb6a65ccd4c11caac12edbaa77659826c12a9b7fba6bdc00da6dd8b5b5cc\"}"
+          },
+          "expected": {
+            "error": "invalid_response"
+          }
+        }
+      ]
+    },
+    {
+      "name": "LightningAddressTests.testDecodeKeysendWithANonHexPubkeyThrows",
+      "owner": "Rainbrook ADR 0023",
+      "source": "LightningAddressTests.testDecodeKeysendWithANonHexPubkeyThrows",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_keysend",
+            "body": "{\"tag\":\"keysend\",\"pubkey\":\"02babb6a65ccd4c11caac12edbaa77659826c12a9b7fba6bdc00da6dd8b5b5czz\"}"
+          },
+          "expected": {
+            "error": "invalid_response"
+          }
+        }
+      ]
+    },
+    {
+      "name": "LightningAddressTests.testDecodeKeysendWithStatusErrorThrows",
+      "owner": "Rainbrook ADR 0023",
+      "source": "LightningAddressTests.testDecodeKeysendWithStatusErrorThrows",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_keysend",
+            "body": "{\"status\":\"ERROR\",\"reason\":\"no user\"}"
+          },
+          "expected": {
+            "error": "service_error",
+            "reason": "no user"
+          }
+        }
+      ]
+    },
+    {
+      "name": "LightningAddressTests.testDecodeKeysendOfAnHTMLBodyThrows",
+      "owner": "Rainbrook ADR 0023",
+      "source": "LightningAddressTests.testDecodeKeysendOfAnHTMLBodyThrows",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_keysend",
+            "body": "<!DOCTYPE html><html><body>Not found</body></html>"
+          },
+          "expected": {
+            "error": "invalid_response"
+          }
+        }
+      ]
+    },
+    {
+      "name": "LightningAddressTests.testDecodeKeysendSkipsACustomKeyThatIsNotADecimalNumber",
+      "owner": "Rainbrook ADR 0023",
+      "source": "LightningAddressTests.testDecodeKeysendSkipsACustomKeyThatIsNotADecimalNumber",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_keysend",
+            "body": "{\"tag\":\"keysend\",\"pubkey\":\"02babb6a65ccd4c11caac12edbaa77659826c12a9b7fba6bdc00da6dd8b5b5cc01\",\"customData\":[{\"customKey\":\"abc\",\"customValue\":\"x\"},{\"customKey\":\"-5\",\"customValue\":\"y\"},{\"customKey\":\"696969\",\"customValue\":\"abc\"}]}"
+          },
+          "expected": {
+            "pubkey": "02babb6a65ccd4c11caac12edbaa77659826c12a9b7fba6bdc00da6dd8b5b5cc01",
+            "records": [
+              {
+                "tlv_type": "696969",
+                "value": "616263"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "LightningAddressTests.testDecodePayRequestReadsPayerDataName",
+      "owner": "Rainbrook ADR 0023",
+      "source": "LightningAddressTests.testDecodePayRequestReadsPayerDataName",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://getalby.com/cb\",\"minSendable\":1000,\"maxSendable\":5000,\"payerData\":{\"name\":{\"mandatory\":false},\"email\":{\"mandatory\":false},\"pubkey\":{\"mandatory\":false}}}"
+          },
+          "expected": {
+            "callback": "https://getalby.com/cb",
+            "min_sendable": 1000,
+            "max_sendable": 5000,
+            "comment_allowed": 0,
+            "accepts_payer_name": true
+          }
+        },
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://getalby.com/cb\",\"minSendable\":1000,\"maxSendable\":5000,\"payerData\":{\"email\":{\"mandatory\":false}}}"
+          },
+          "expected": {
+            "callback": "https://getalby.com/cb",
+            "min_sendable": 1000,
+            "max_sendable": 5000,
+            "comment_allowed": 0,
+            "accepts_payer_name": false
+          }
+        },
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://getalby.com/cb\",\"minSendable\":1000,\"maxSendable\":5000}"
+          },
+          "expected": {
+            "callback": "https://getalby.com/cb",
+            "min_sendable": 1000,
+            "max_sendable": 5000,
+            "comment_allowed": 0,
+            "accepts_payer_name": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "LightningAddressTests.testCallbackURLWithPayerNameAndAcceptsPayerNameHasPayerData",
+      "owner": "Rainbrook ADR 0023",
+      "source": "LightningAddressTests.testCallbackURLWithPayerNameAndAcceptsPayerNameHasPayerData",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://getalby.com/cb\",\"minSendable\":1000,\"maxSendable\":5000,\"payerData\":{\"name\":{}},\"commentAllowed\":0}"
+          },
+          "expected": {
+            "callback": "https://getalby.com/cb",
+            "min_sendable": 1000,
+            "max_sendable": 5000,
+            "comment_allowed": 0,
+            "accepts_payer_name": true
+          }
+        },
+        {
+          "event": {
+            "op": "callback_url",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://getalby.com/cb\",\"minSendable\":1000,\"maxSendable\":5000,\"payerData\":{\"name\":{}},\"commentAllowed\":0}",
+            "amount_msat": 1000,
+            "comment": "x",
+            "payer_name": "Maik"
+          },
+          "expected": "https://getalby.com/cb?amount=1000&payerdata=%7B%22name%22:%22Maik%22%7D"
+        }
+      ]
+    },
+    {
+      "name": "LightningAddressTests.testCallbackURLWithoutAcceptsPayerNameOrWithoutANameHasNoPayerData",
+      "owner": "Rainbrook ADR 0023",
+      "source": "LightningAddressTests.testCallbackURLWithoutAcceptsPayerNameOrWithoutANameHasNoPayerData",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://getalby.com/cb\",\"minSendable\":1000,\"maxSendable\":5000,\"payerData\":{\"name\":{}},\"commentAllowed\":0}"
+          },
+          "expected": {
+            "callback": "https://getalby.com/cb",
+            "min_sendable": 1000,
+            "max_sendable": 5000,
+            "comment_allowed": 0,
+            "accepts_payer_name": true
+          }
+        },
+        {
+          "event": {
+            "op": "callback_url",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://getalby.com/cb\",\"minSendable\":1000,\"maxSendable\":5000,\"payerData\":{\"name\":{}},\"commentAllowed\":0}",
+            "amount_msat": 1000,
+            "comment": "x",
+            "payer_name": null
+          },
+          "expected": "https://getalby.com/cb?amount=1000"
+        },
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://getalby.com/cb\",\"minSendable\":1000,\"maxSendable\":5000,\"commentAllowed\":0,\"payerData\":{\"name\":{}}}"
+          },
+          "expected": {
+            "callback": "https://getalby.com/cb",
+            "min_sendable": 1000,
+            "max_sendable": 5000,
+            "comment_allowed": 0,
+            "accepts_payer_name": true
+          }
+        },
+        {
+          "event": {
+            "op": "callback_url",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://getalby.com/cb\",\"minSendable\":1000,\"maxSendable\":5000,\"commentAllowed\":0,\"payerData\":{\"name\":{}}}",
+            "amount_msat": 1000,
+            "comment": "x",
+            "payer_name": ""
+          },
+          "expected": "https://getalby.com/cb?amount=1000"
+        },
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://getalby.com/cb\",\"minSendable\":1000,\"maxSendable\":5000,\"commentAllowed\":0}"
+          },
+          "expected": {
+            "callback": "https://getalby.com/cb",
+            "min_sendable": 1000,
+            "max_sendable": 5000,
+            "comment_allowed": 0,
+            "accepts_payer_name": false
+          }
+        },
+        {
+          "event": {
+            "op": "callback_url",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://getalby.com/cb\",\"minSendable\":1000,\"maxSendable\":5000,\"commentAllowed\":0}",
+            "amount_msat": 1000,
+            "comment": "x",
+            "payer_name": "Maik"
+          },
+          "expected": "https://getalby.com/cb?amount=1000"
+        }
+      ]
+    },
+    {
+      "name": "Bolt11Tests.testMicroMultiplier",
+      "owner": "Rainbrook ADR 0023",
+      "source": "Bolt11Tests.testMicroMultiplier",
+      "steps": [
+        {
+          "event": {
+            "op": "bolt11_amount",
+            "invoice": "lnbc2500u1pvjluezpp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypqdq5xysxxatsyp3k7enxv4js"
+          },
+          "expected": 250000000
+        }
+      ]
+    },
+    {
+      "name": "Bolt11Tests.testMilliMultiplier",
+      "owner": "Rainbrook ADR 0023",
+      "source": "Bolt11Tests.testMilliMultiplier",
+      "steps": [
+        {
+          "event": {
+            "op": "bolt11_amount",
+            "invoice": "lnbc20m1pvjluezpp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypqdq5xysxxatsyp3k7enxv4js"
+          },
+          "expected": 2000000000
+        }
+      ]
+    },
+    {
+      "name": "Bolt11Tests.testNanoMultiplierOnTestnet",
+      "owner": "Rainbrook ADR 0023",
+      "source": "Bolt11Tests.testNanoMultiplierOnTestnet",
+      "steps": [
+        {
+          "event": {
+            "op": "bolt11_amount",
+            "invoice": "lntb10n1pvjluezpp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypqdq5xysxxatsyp3k7enxv4js"
+          },
+          "expected": 1000
+        }
+      ]
+    },
+    {
+      "name": "Bolt11Tests.testPicoMultiplierThatIsAMultipleOfTen",
+      "owner": "Rainbrook ADR 0023",
+      "source": "Bolt11Tests.testPicoMultiplierThatIsAMultipleOfTen",
+      "steps": [
+        {
+          "event": {
+            "op": "bolt11_amount",
+            "invoice": "lnbc10p1pvjluezpp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypqdq5xysxxatsyp3k7enxv4js"
+          },
+          "expected": 1
+        }
+      ]
+    },
+    {
+      "name": "pico amount above 2^53",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 review 2026-12-12",
+      "steps": [
+        {
+          "event": {
+            "op": "bolt11_amount",
+            "invoice": "lnbc90071992547409930p1x"
+          },
+          "expected": 9007199254740993
+        }
+      ]
+    },
+    {
+      "name": "Bolt11Tests.testPicoMultiplierThatIsNotAMultipleOfTenGivesNil",
+      "owner": "Rainbrook ADR 0023",
+      "source": "Bolt11Tests.testPicoMultiplierThatIsNotAMultipleOfTenGivesNil",
+      "steps": [
+        {
+          "event": {
+            "op": "bolt11_amount",
+            "invoice": "lnbc15p1pvjluezpp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypqdq5xysxxatsyp3k7enxv4js"
+          },
+          "expected": null
+        }
+      ]
+    },
+    {
+      "name": "Bolt11Tests.testNoMultiplierIsBitcoin",
+      "owner": "Rainbrook ADR 0023",
+      "source": "Bolt11Tests.testNoMultiplierIsBitcoin",
+      "steps": [
+        {
+          "event": {
+            "op": "bolt11_amount",
+            "invoice": "lnbc21pvjluezpp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypqdq5xysxxatsyp3k7enxv4js"
+          },
+          "expected": 200000000000
+        }
+      ]
+    },
+    {
+      "name": "Bolt11Tests.testNoAmountGivesNil",
+      "owner": "Rainbrook ADR 0023",
+      "source": "Bolt11Tests.testNoAmountGivesNil",
+      "steps": [
+        {
+          "event": {
+            "op": "bolt11_amount",
+            "invoice": "lnbc1pvjluezpp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypqdq5xysxxatsyp3k7enxv4js"
+          },
+          "expected": null
+        }
+      ]
+    },
+    {
+      "name": "Bolt11Tests.testInvalidPrefixGivesNil",
+      "owner": "Rainbrook ADR 0023",
+      "source": "Bolt11Tests.testInvalidPrefixGivesNil",
+      "steps": [
+        {
+          "event": {
+            "op": "bolt11_amount",
+            "invoice": "lnxy2500u1pvjluezpp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypqdq5xysxxatsyp3k7enxv4js"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "bolt11_amount",
+            "invoice": "bc2500u1pvjluezpp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypqdq5xysxxatsyp3k7enxv4js"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "bolt11_amount",
+            "invoice": "lnbc2500u"
+          },
+          "expected": null
+        }
+      ]
+    },
+    {
+      "name": "Bolt11Tests.testUppercaseInvoice",
+      "owner": "Rainbrook ADR 0023",
+      "source": "Bolt11Tests.testUppercaseInvoice",
+      "steps": [
+        {
+          "event": {
+            "op": "bolt11_amount",
+            "invoice": "LNBC2500U1PVJLUEZPP5QQQSYQCYQ5RQWZQFQQQSYQCYQ5RQWZQFQQQSYQCYQ5RQWZQFQYPQDQ5XYSXXATSYP3K7ENXV4JS"
+          },
+          "expected": 250000000
+        }
+      ]
+    },
+    {
+      "name": "Bolt11Tests.testLongerNetworkNamesComeFirst",
+      "owner": "Rainbrook ADR 0023",
+      "source": "Bolt11Tests.testLongerNetworkNamesComeFirst",
+      "steps": [
+        {
+          "event": {
+            "op": "bolt11_amount",
+            "invoice": "lnbcrt5u1pvjluezpp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypqdq5xysxxatsyp3k7enxv4js"
+          },
+          "expected": 500000
+        },
+        {
+          "event": {
+            "op": "bolt11_amount",
+            "invoice": "lntbs5u1pvjluezpp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypqdq5xysxxatsyp3k7enxv4js"
+          },
+          "expected": 500000
+        },
+        {
+          "event": {
+            "op": "bolt11_amount",
+            "invoice": "lnsb5u1pvjluezpp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypqdq5xysxxatsyp3k7enxv4js"
+          },
+          "expected": 500000
+        }
+      ]
+    },
+    {
+      "name": "Bolt11Tests.testLeadingZeroGivesNil",
+      "owner": "Rainbrook ADR 0023",
+      "source": "Bolt11Tests.testLeadingZeroGivesNil",
+      "steps": [
+        {
+          "event": {
+            "op": "bolt11_amount",
+            "invoice": "lnbc0250u1pvjluezpp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypqdq5xysxxatsyp3k7enxv4js"
+          },
+          "expected": null
+        }
+      ]
+    },
+    {
+      "name": "Bolt11Tests.testOtherCharacterInAmountGivesNil",
+      "owner": "Rainbrook ADR 0023",
+      "source": "Bolt11Tests.testOtherCharacterInAmountGivesNil",
+      "steps": [
+        {
+          "event": {
+            "op": "bolt11_amount",
+            "invoice": "lnbc25x0u1pvjluezpp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypqdq5xysxxatsyp3k7enxv4js"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "bolt11_amount",
+            "invoice": "lnbcu1pvjluezpp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypqdq5xysxxatsyp3k7enxv4js"
+          },
+          "expected": null
+        }
+      ]
+    },
+    {
+      "name": "Bolt11Tests.testOverflowGivesNil",
+      "owner": "Rainbrook ADR 0023",
+      "source": "Bolt11Tests.testOverflowGivesNil",
+      "steps": [
+        {
+          "event": {
+            "op": "bolt11_amount",
+            "invoice": "lnbc1000000000001pvjluezpp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypqdq5xysxxatsyp3k7enxv4js"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "bolt11_amount",
+            "invoice": "lnbc99999999999999999999p1pvjluezpp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypqdq5xysxxatsyp3k7enxv4js"
+          },
+          "expected": null
+        }
+      ]
+    },
+    {
+      "name": "keysend_url a /?#é merchant.io",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 keysend_url a /?#é merchant.io",
+      "steps": [
+        {
+          "event": {
+            "op": "keysend_url",
+            "name": "a /?#é",
+            "host": "merchant.io"
+          },
+          "expected": "https://merchant.io/.well-known/keysend/a%20/%3F%23%C3%A9"
+        }
+      ]
+    },
+    {
+      "name": "keysend_url artist é.io",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 keysend_url artist é.io",
+      "steps": [
+        {
+          "event": {
+            "op": "keysend_url",
+            "name": "artist",
+            "host": "é.io"
+          },
+          "expected": "https://%C3%A9.io/.well-known/keysend/artist"
+        }
+      ]
+    },
+    {
+      "name": "keysend_url artist  ",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 keysend_url artist  ",
+      "steps": [
+        {
+          "event": {
+            "op": "keysend_url",
+            "name": "artist",
+            "host": " "
+          },
+          "expected": "https://invalid.invalid"
+        }
+      ]
+    },
+    {
+      "name": "keysend_url -._~!$&'()*+,=@/; merchant.io",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 keysend_url -._~!$&'()*+,=@/; merchant.io",
+      "steps": [
+        {
+          "event": {
+            "op": "keysend_url",
+            "name": "-._~!$&'()*+,=@/;",
+            "host": "merchant.io"
+          },
+          "expected": "https://merchant.io/.well-known/keysend/-._~!$&'()*+,=@/%3B"
+        }
+      ]
+    },
+    {
+      "name": "pay_request_url a /?#é merchant.io",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 pay_request_url a /?#é merchant.io",
+      "steps": [
+        {
+          "event": {
+            "op": "pay_request_url",
+            "name": "a /?#é",
+            "host": "merchant.io"
+          },
+          "expected": "https://merchant.io/.well-known/lnurlp/a%20/%3F%23%C3%A9"
+        }
+      ]
+    },
+    {
+      "name": "pay_request_url artist é.io",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 pay_request_url artist é.io",
+      "steps": [
+        {
+          "event": {
+            "op": "pay_request_url",
+            "name": "artist",
+            "host": "é.io"
+          },
+          "expected": "https://%C3%A9.io/.well-known/lnurlp/artist"
+        }
+      ]
+    },
+    {
+      "name": "pay_request_url artist  ",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 pay_request_url artist  ",
+      "steps": [
+        {
+          "event": {
+            "op": "pay_request_url",
+            "name": "artist",
+            "host": " "
+          },
+          "expected": "https://invalid.invalid"
+        }
+      ]
+    },
+    {
+      "name": "pay_request_url -._~!$&'()*+,=@/; merchant.io",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 pay_request_url -._~!$&'()*+,=@/; merchant.io",
+      "steps": [
+        {
+          "event": {
+            "op": "pay_request_url",
+            "name": "-._~!$&'()*+,=@/;",
+            "host": "merchant.io"
+          },
+          "expected": "https://merchant.io/.well-known/lnurlp/-._~!$&'()*+,=@/%3B"
+        }
+      ]
+    },
+    {
+      "name": "query text",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 query text",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://MERCHANT.io/cb?x=a%20b+c#frag\",\"minSendable\":1000,\"maxSendable\":5000,\"commentAllowed\":0}"
+          },
+          "expected": {
+            "callback": "https://MERCHANT.io/cb?x=a%20b+c#frag",
+            "min_sendable": 1000,
+            "max_sendable": 5000,
+            "comment_allowed": 0,
+            "accepts_payer_name": false
+          }
+        },
+        {
+          "event": {
+            "op": "callback_url",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://MERCHANT.io/cb?x=a%20b+c#frag\",\"minSendable\":1000,\"maxSendable\":5000,\"commentAllowed\":0}",
+            "amount_msat": 1000,
+            "comment": "x",
+            "payer_name": null
+          },
+          "expected": "https://MERCHANT.io/cb?x=a%20b+c&amount=1000#frag"
+        }
+      ]
+    },
+    {
+      "name": "empty query",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 empty query",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://merchant.io/cb?\",\"minSendable\":1000,\"maxSendable\":5000,\"commentAllowed\":0}"
+          },
+          "expected": {
+            "callback": "https://merchant.io/cb?",
+            "min_sendable": 1000,
+            "max_sendable": 5000,
+            "comment_allowed": 0,
+            "accepts_payer_name": false
+          }
+        },
+        {
+          "event": {
+            "op": "callback_url",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://merchant.io/cb?\",\"minSendable\":1000,\"maxSendable\":5000,\"commentAllowed\":0}",
+            "amount_msat": 1000,
+            "comment": "x",
+            "payer_name": null
+          },
+          "expected": "https://merchant.io/cb?amount=1000"
+        }
+      ]
+    },
+    {
+      "name": "fragment",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 fragment",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://merchant.io/cb#frag\",\"minSendable\":1000,\"maxSendable\":5000,\"commentAllowed\":0}"
+          },
+          "expected": {
+            "callback": "https://merchant.io/cb#frag",
+            "min_sendable": 1000,
+            "max_sendable": 5000,
+            "comment_allowed": 0,
+            "accepts_payer_name": false
+          }
+        },
+        {
+          "event": {
+            "op": "callback_url",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://merchant.io/cb#frag\",\"minSendable\":1000,\"maxSendable\":5000,\"commentAllowed\":0}",
+            "amount_msat": 1000,
+            "comment": "x",
+            "payer_name": null
+          },
+          "expected": "https://merchant.io/cb?amount=1000#frag"
+        }
+      ]
+    },
+    {
+      "name": "query encoding & = + # ; / ? : @ ! $ ' ( ) * , [ ] { } \" | \\ ^ ` < > ~ é",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 query encoding & = + # ; / ? : @ ! $ ' ( ) * , [ ] { } \" | \\ ^ ` < > ~ é",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://merchant.io/cb\",\"minSendable\":1000,\"maxSendable\":5000,\"commentAllowed\":255}"
+          },
+          "expected": {
+            "callback": "https://merchant.io/cb",
+            "min_sendable": 1000,
+            "max_sendable": 5000,
+            "comment_allowed": 255,
+            "accepts_payer_name": false
+          }
+        },
+        {
+          "event": {
+            "op": "callback_url",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://merchant.io/cb\",\"minSendable\":1000,\"maxSendable\":5000,\"commentAllowed\":255}",
+            "amount_msat": 1000,
+            "comment": "& = + # ; / ? : @ ! $ ' ( ) * , [ ] { } \" | \\ ^ ` < > ~ é",
+            "payer_name": null
+          },
+          "expected": "https://merchant.io/cb?amount=1000&comment=%26%20%3D%20%2B%20%23%20;%20/%20?%20:%20@%20!%20$%20'%20(%20)%20*%20,%20%5B%20%5D%20%7B%20%7D%20%22%20%7C%20%5C%20%5E%20%60%20%3C%20%3E%20~%20%C3%A9"
+        }
+      ]
+    },
+    {
+      "name": "query encoding C++",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 query encoding C++",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://merchant.io/cb\",\"minSendable\":1000,\"maxSendable\":5000,\"commentAllowed\":255}"
+          },
+          "expected": {
+            "callback": "https://merchant.io/cb",
+            "min_sendable": 1000,
+            "max_sendable": 5000,
+            "comment_allowed": 255,
+            "accepts_payer_name": false
+          }
+        },
+        {
+          "event": {
+            "op": "callback_url",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://merchant.io/cb\",\"minSendable\":1000,\"maxSendable\":5000,\"commentAllowed\":255}",
+            "amount_msat": 1000,
+            "comment": "C++",
+            "payer_name": null
+          },
+          "expected": "https://merchant.io/cb?amount=1000&comment=C%2B%2B"
+        }
+      ]
+    },
+    {
+      "name": "query encoding a b",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 query encoding a b",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://merchant.io/cb\",\"minSendable\":1000,\"maxSendable\":5000,\"commentAllowed\":255}"
+          },
+          "expected": {
+            "callback": "https://merchant.io/cb",
+            "min_sendable": 1000,
+            "max_sendable": 5000,
+            "comment_allowed": 255,
+            "accepts_payer_name": false
+          }
+        },
+        {
+          "event": {
+            "op": "callback_url",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://merchant.io/cb\",\"minSendable\":1000,\"maxSendable\":5000,\"commentAllowed\":255}",
+            "amount_msat": 1000,
+            "comment": "a b",
+            "payer_name": null
+          },
+          "expected": "https://merchant.io/cb?amount=1000&comment=a%20b"
+        }
+      ]
+    },
+    {
+      "name": "query encoding ",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 query encoding ",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://merchant.io/cb\",\"minSendable\":1000,\"maxSendable\":5000,\"commentAllowed\":255}"
+          },
+          "expected": {
+            "callback": "https://merchant.io/cb",
+            "min_sendable": 1000,
+            "max_sendable": 5000,
+            "comment_allowed": 255,
+            "accepts_payer_name": false
+          }
+        },
+        {
+          "event": {
+            "op": "callback_url",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://merchant.io/cb\",\"minSendable\":1000,\"maxSendable\":5000,\"commentAllowed\":255}",
+            "amount_msat": 1000,
+            "comment": "",
+            "payer_name": null
+          },
+          "expected": "https://merchant.io/cb?amount=1000&comment="
+        }
+      ]
+    },
+    {
+      "name": "grapheme cut",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 grapheme cut",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://merchant.io/cb\",\"minSendable\":1000,\"maxSendable\":5000,\"commentAllowed\":3}"
+          },
+          "expected": {
+            "callback": "https://merchant.io/cb",
+            "min_sendable": 1000,
+            "max_sendable": 5000,
+            "comment_allowed": 3,
+            "accepts_payer_name": false
+          }
+        },
+        {
+          "event": {
+            "op": "callback_url",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://merchant.io/cb\",\"minSendable\":1000,\"maxSendable\":5000,\"commentAllowed\":3}",
+            "amount_msat": 1000,
+            "comment": "a🇨🇦👨‍👩‍👧‍👦z",
+            "payer_name": null
+          },
+          "expected": "https://merchant.io/cb?amount=1000&comment=a%F0%9F%87%A8%F0%9F%87%A6%F0%9F%91%A8%E2%80%8D%F0%9F%91%A9%E2%80%8D%F0%9F%91%A7%E2%80%8D%F0%9F%91%A6"
+        }
+      ]
+    },
+    {
+      "name": "payer JSON",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 payer JSON",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://merchant.io/cb\",\"minSendable\":1000,\"maxSendable\":5000,\"commentAllowed\":0,\"payerData\":{\"name\":{}}}"
+          },
+          "expected": {
+            "callback": "https://merchant.io/cb",
+            "min_sendable": 1000,
+            "max_sendable": 5000,
+            "comment_allowed": 0,
+            "accepts_payer_name": true
+          }
+        },
+        {
+          "event": {
+            "op": "callback_url",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://merchant.io/cb\",\"minSendable\":1000,\"maxSendable\":5000,\"commentAllowed\":0,\"payerData\":{\"name\":{}}}",
+            "amount_msat": 1000,
+            "comment": "x",
+            "payer_name": "A/B\"C"
+          },
+          "expected": "https://merchant.io/cb?amount=1000&payerdata=%7B%22name%22:%22A/B%5C%22C%22%7D"
+        }
+      ]
+    },
+    {
+      "name": "integer 1e3",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 integer 1e3",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://merchant.io/cb\",\"minSendable\":1e3,\"maxSendable\":5000}"
+          },
+          "expected": {
+            "callback": "https://merchant.io/cb",
+            "min_sendable": 1000,
+            "max_sendable": 5000,
+            "comment_allowed": 0,
+            "accepts_payer_name": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "integer 1000.0",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 integer 1000.0",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://merchant.io/cb\",\"minSendable\":1000.0,\"maxSendable\":5000}"
+          },
+          "expected": {
+            "callback": "https://merchant.io/cb",
+            "min_sendable": 1000,
+            "max_sendable": 5000,
+            "comment_allowed": 0,
+            "accepts_payer_name": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "integer 1000.5",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 integer 1000.5",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://merchant.io/cb\",\"minSendable\":1000.5,\"maxSendable\":5000}"
+          },
+          "expected": {
+            "error": "invalid_response"
+          }
+        }
+      ]
+    },
+    {
+      "name": "integer true",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 integer true",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://merchant.io/cb\",\"minSendable\":true,\"maxSendable\":5000}"
+          },
+          "expected": {
+            "error": "invalid_response"
+          }
+        }
+      ]
+    },
+    {
+      "name": "integer \"1000\"",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 integer \"1000\"",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://merchant.io/cb\",\"minSendable\":\"1000\",\"maxSendable\":5000}"
+          },
+          "expected": {
+            "error": "invalid_response"
+          }
+        }
+      ]
+    },
+    {
+      "name": "integer -1",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 integer -1",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://merchant.io/cb\",\"minSendable\":-1,\"maxSendable\":5000}"
+          },
+          "expected": {
+            "error": "invalid_response"
+          }
+        }
+      ]
+    },
+    {
+      "name": "integer 9223372036854775808",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 integer 9223372036854775808",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://merchant.io/cb\",\"minSendable\":9223372036854775808,\"maxSendable\":5000}"
+          },
+          "expected": {
+            "error": "invalid_response"
+          }
+        }
+      ]
+    },
+    {
+      "name": "commentAllowed -1",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 commentAllowed -1",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://merchant.io/cb\",\"minSendable\":1000,\"maxSendable\":5000,\"commentAllowed\":-1}"
+          },
+          "expected": {
+            "error": "invalid_response"
+          }
+        }
+      ]
+    },
+    {
+      "name": "commentAllowed 4294967296",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 commentAllowed 4294967296",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://merchant.io/cb\",\"minSendable\":1000,\"maxSendable\":5000,\"commentAllowed\":4294967296}"
+          },
+          "expected": {
+            "error": "invalid_response"
+          }
+        }
+      ]
+    },
+    {
+      "name": "commentAllowed 1.5",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 commentAllowed 1.5",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://merchant.io/cb\",\"minSendable\":1000,\"maxSendable\":5000,\"commentAllowed\":1.5}"
+          },
+          "expected": {
+            "error": "invalid_response"
+          }
+        }
+      ]
+    },
+    {
+      "name": "commentAllowed None",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 commentAllowed None",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://merchant.io/cb\",\"minSendable\":1000,\"maxSendable\":5000,\"commentAllowed\":null}"
+          },
+          "expected": {
+            "error": "invalid_response"
+          }
+        }
+      ]
+    },
+    {
+      "name": "commentAllowed 1",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 commentAllowed 1",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://merchant.io/cb\",\"minSendable\":1000,\"maxSendable\":5000,\"commentAllowed\":\"1\"}"
+          },
+          "expected": {
+            "error": "invalid_response"
+          }
+        }
+      ]
+    },
+    {
+      "name": "commentAllowed True",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 commentAllowed True",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "{\"tag\":\"payRequest\",\"callback\":\"https://merchant.io/cb\",\"minSendable\":1000,\"maxSendable\":5000,\"commentAllowed\":true}"
+          },
+          "expected": {
+            "error": "invalid_response"
+          }
+        }
+      ]
+    },
+    {
+      "name": "service priority decode_keysend{\"status\":\"ERROR\"}",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 service priority decode_keysend{\"status\":\"ERROR\"}",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_keysend",
+            "body": "{\"status\":\"ERROR\"}",
+            "amount_msat": 1000
+          },
+          "expected": {
+            "error": "service_error",
+            "reason": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "service priority decode_keysend{\"status\":\"ERROR\",\"tag\":\"wrong\",\"reason\":17}",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 service priority decode_keysend{\"status\":\"ERROR\",\"tag\":\"wrong\",\"reason\":17}",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_keysend",
+            "body": "{\"status\":\"ERROR\",\"tag\":\"wrong\",\"reason\":17}",
+            "amount_msat": 1000
+          },
+          "expected": {
+            "error": "service_error",
+            "reason": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "invalid body decode_keysend[]",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 invalid body decode_keysend[]",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_keysend",
+            "body": "[]",
+            "amount_msat": 1000
+          },
+          "expected": {
+            "error": "invalid_response"
+          }
+        }
+      ]
+    },
+    {
+      "name": "invalid body decode_keysend42",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 invalid body decode_keysend42",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_keysend",
+            "body": "42",
+            "amount_msat": 1000
+          },
+          "expected": {
+            "error": "invalid_response"
+          }
+        }
+      ]
+    },
+    {
+      "name": "invalid body decode_keysend<!DOCTYPE html>",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 invalid body decode_keysend<!DOCTYPE html>",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_keysend",
+            "body": "<!DOCTYPE html>",
+            "amount_msat": 1000
+          },
+          "expected": {
+            "error": "invalid_response"
+          }
+        }
+      ]
+    },
+    {
+      "name": "non UTF-8 decode_keysend",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 non UTF-8 decode_keysend",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_keysend",
+            "body_bytes": [
+              255,
+              254
+            ],
+            "amount_msat": 1000
+          },
+          "expected": {
+            "error": "invalid_response"
+          }
+        }
+      ]
+    },
+    {
+      "name": "service priority decode_pay_request{\"status\":\"ERROR\"}",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 service priority decode_pay_request{\"status\":\"ERROR\"}",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "{\"status\":\"ERROR\"}",
+            "amount_msat": 1000
+          },
+          "expected": {
+            "error": "service_error",
+            "reason": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "service priority decode_pay_request{\"status\":\"ERROR\",\"tag\":\"wrong\",\"reason\":17}",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 service priority decode_pay_request{\"status\":\"ERROR\",\"tag\":\"wrong\",\"reason\":17}",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "{\"status\":\"ERROR\",\"tag\":\"wrong\",\"reason\":17}",
+            "amount_msat": 1000
+          },
+          "expected": {
+            "error": "service_error",
+            "reason": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "invalid body decode_pay_request[]",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 invalid body decode_pay_request[]",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "[]",
+            "amount_msat": 1000
+          },
+          "expected": {
+            "error": "invalid_response"
+          }
+        }
+      ]
+    },
+    {
+      "name": "invalid body decode_pay_request42",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 invalid body decode_pay_request42",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "42",
+            "amount_msat": 1000
+          },
+          "expected": {
+            "error": "invalid_response"
+          }
+        }
+      ]
+    },
+    {
+      "name": "invalid body decode_pay_request<!DOCTYPE html>",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 invalid body decode_pay_request<!DOCTYPE html>",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body": "<!DOCTYPE html>",
+            "amount_msat": 1000
+          },
+          "expected": {
+            "error": "invalid_response"
+          }
+        }
+      ]
+    },
+    {
+      "name": "non UTF-8 decode_pay_request",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 non UTF-8 decode_pay_request",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_pay_request",
+            "body_bytes": [
+              255,
+              254
+            ],
+            "amount_msat": 1000
+          },
+          "expected": {
+            "error": "invalid_response"
+          }
+        }
+      ]
+    },
+    {
+      "name": "service priority decode_invoice{\"status\":\"ERROR\"}",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 service priority decode_invoice{\"status\":\"ERROR\"}",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_invoice",
+            "body": "{\"status\":\"ERROR\"}",
+            "amount_msat": 1000
+          },
+          "expected": {
+            "error": "service_error",
+            "reason": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "service priority decode_invoice{\"status\":\"ERROR\",\"tag\":\"wrong\",\"reason\":17}",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 service priority decode_invoice{\"status\":\"ERROR\",\"tag\":\"wrong\",\"reason\":17}",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_invoice",
+            "body": "{\"status\":\"ERROR\",\"tag\":\"wrong\",\"reason\":17}",
+            "amount_msat": 1000
+          },
+          "expected": {
+            "error": "service_error",
+            "reason": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "invalid body decode_invoice[]",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 invalid body decode_invoice[]",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_invoice",
+            "body": "[]",
+            "amount_msat": 1000
+          },
+          "expected": {
+            "error": "invalid_response"
+          }
+        }
+      ]
+    },
+    {
+      "name": "invalid body decode_invoice42",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 invalid body decode_invoice42",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_invoice",
+            "body": "42",
+            "amount_msat": 1000
+          },
+          "expected": {
+            "error": "invalid_response"
+          }
+        }
+      ]
+    },
+    {
+      "name": "invalid body decode_invoice<!DOCTYPE html>",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 invalid body decode_invoice<!DOCTYPE html>",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_invoice",
+            "body": "<!DOCTYPE html>",
+            "amount_msat": 1000
+          },
+          "expected": {
+            "error": "invalid_response"
+          }
+        }
+      ]
+    },
+    {
+      "name": "non UTF-8 decode_invoice",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 non UTF-8 decode_invoice",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_invoice",
+            "body_bytes": [
+              255,
+              254
+            ],
+            "amount_msat": 1000
+          },
+          "expected": {
+            "error": "invalid_response"
+          }
+        }
+      ]
+    },
+    {
+      "name": "non ASCII pubkey",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 non ASCII pubkey",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_keysend",
+            "body": "{\"tag\":\"keysend\",\"pubkey\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaé\"}"
+          },
+          "expected": {
+            "error": "invalid_response"
+          }
+        }
+      ]
+    },
+    {
+      "name": "non ASCII pubkey of 67 bytes",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 review 2026-12-12",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_keysend",
+            "body": "{\"tag\":\"keysend\",\"pubkey\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaé\"}"
+          },
+          "expected": {
+            "error": "invalid_response"
+          }
+        }
+      ]
+    },
+    {
+      "name": "customData skips and order",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 customData skips and order",
+      "steps": [
+        {
+          "event": {
+            "op": "decode_keysend",
+            "body": "{\"tag\":\"keysend\",\"pubkey\":\"02babb6a65ccd4c11caac12edbaa77659826c12a9b7fba6bdc00da6dd8b5b5cc01\",\"customData\":[{\"customKey\":\"+5\",\"customValue\":\"x\"},{\"customKey\":\"-0\",\"customValue\":\"x\"},{\"customKey\":\" 1\",\"customValue\":\"x\"},{\"customKey\":\"18446744073709551616\",\"customValue\":\"x\"},{\"customKey\":\"\",\"customValue\":\"x\"},{\"customKey\":\"4\",\"customValue\":4},42,{\"customKey\":\"18446744073709551615\",\"customValue\":\"é\"},{\"customKey\":\"00\",\"customValue\":\"last\"}]}"
+          },
+          "expected": {
+            "pubkey": "02babb6a65ccd4c11caac12edbaa77659826c12a9b7fba6bdc00da6dd8b5b5cc01",
+            "records": [
+              {
+                "tlv_type": "18446744073709551615",
+                "value": "c3a9"
+              },
+              {
+                "tlv_type": "0",
+                "value": "6c617374"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "sender whitespace  ​\n",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 sender whitespace  ​\n",
+      "steps": [
+        {
+          "event": {
+            "op": "comment",
+            "sender": {
+              "message": " ​\n",
+              "sender_name": null,
+              "app_name": " ​"
+            }
+          },
+          "expected": "Boost from Rainbrook"
+        }
+      ]
+    },
+    {
+      "name": "sender whitespace  message ",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 sender whitespace  message ",
+      "steps": [
+        {
+          "event": {
+            "op": "comment",
+            "sender": {
+              "message": " message ",
+              "sender_name": null,
+              "app_name": "MyApp"
+            }
+          },
+          "expected": " message "
+        }
+      ]
+    },
+    {
+      "name": "sender whitespace None",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 sender whitespace None",
+      "steps": [
+        {
+          "event": {
+            "op": "comment",
+            "sender": {
+              "message": null,
+              "sender_name": null,
+              "app_name": " App "
+            }
+          },
+          "expected": "Boost from  App "
+        }
+      ]
+    },
+    {
+      "name": "BOLT11 boundary ln1",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 BOLT11 boundary ln1",
+      "steps": [
+        {
+          "event": {
+            "op": "bolt11_amount",
+            "invoice": "ln1"
+          },
+          "expected": null
+        }
+      ]
+    },
+    {
+      "name": "BOLT11 boundary lnbc0u1x",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 BOLT11 boundary lnbc0u1x",
+      "steps": [
+        {
+          "event": {
+            "op": "bolt11_amount",
+            "invoice": "lnbc0u1x"
+          },
+          "expected": null
+        }
+      ]
+    },
+    {
+      "name": "BOLT11 boundary lnbcé1x",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 BOLT11 boundary lnbcé1x",
+      "steps": [
+        {
+          "event": {
+            "op": "bolt11_amount",
+            "invoice": "lnbcé1x"
+          },
+          "expected": null
+        }
+      ]
+    },
+    {
+      "name": "BOLT11 boundary lnbc9223372036854775807n1x",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 BOLT11 boundary lnbc9223372036854775807n1x",
+      "steps": [
+        {
+          "event": {
+            "op": "bolt11_amount",
+            "invoice": "lnbc9223372036854775807n1x"
+          },
+          "expected": null
+        }
+      ]
+    },
+    {
+      "name": "BOLT11 boundary lnbc9223372036854775808p1x",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 BOLT11 boundary lnbc9223372036854775808p1x",
+      "steps": [
+        {
+          "event": {
+            "op": "bolt11_amount",
+            "invoice": "lnbc9223372036854775808p1x"
+          },
+          "expected": null
+        }
+      ]
+    },
+    {
+      "name": "BOLT11 boundary lnbc+5u1x",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 BOLT11 boundary lnbc+5u1x",
+      "steps": [
+        {
+          "event": {
+            "op": "bolt11_amount",
+            "invoice": "lnbc+5u1x"
+          },
+          "expected": null
+        }
+      ]
+    },
+    {
+      "name": "BOLT11 boundary lnbc-5u1x",
+      "owner": "Rainbrook ADR 0023",
+      "source": "api-task-034 BOLT11 boundary lnbc-5u1x",
+      "steps": [
+        {
+          "event": {
+            "op": "bolt11_amount",
+            "invoice": "lnbc-5u1x"
+          },
+          "expected": null
+        }
+      ]
+    }
+  ]
+}

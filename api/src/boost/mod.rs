@@ -10,7 +10,9 @@
 //! assert!(trigger.receive_text("First", None, 0.0).is_none());
 //! assert!(trigger.running().is_none());
 //! ```
+pub mod bolt11;
 pub mod heart;
+pub mod lightning_address;
 pub mod limit;
 pub mod overrides;
 pub mod pairing;

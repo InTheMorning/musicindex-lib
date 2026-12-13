@@ -47,7 +47,7 @@ fn is_space(c: char) -> bool {
 }
 
 /// Gives `None` for an empty text and for a text with only white space.
-fn nonblank(text: &str) -> Option<&str> {
+pub(crate) fn nonblank(text: &str) -> Option<&str> {
     (!text.chars().all(is_space)).then_some(text)
 }
 
@@ -105,7 +105,7 @@ pub fn boost_record_json(
     object.to_string()
 }
 
-fn hex(text: &str) -> String {
+pub(crate) fn hex(text: &str) -> String {
     const DIGITS: &[u8; 16] = b"0123456789abcdef";
     text.bytes()
         .flat_map(|byte| {
