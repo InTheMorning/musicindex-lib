@@ -9,7 +9,7 @@ iPhone source is `~/build/xcode/rainbrook/Rainbrook/Core/BoostOverride.swift` (t
 property `all`). The iPhone test is `~/build/xcode/rainbrook/Tests/RainbrookCoreTests/BoostOverrideTests.swift` (3
 tests). The iPhone revision examined is `e9f4d11`.
 
-Status: the task file is written on 2026-12-12. The code starts when the orchestrator sends it.
+Status: the code starts on 2026-12-13.
 
 ## Goal
 
@@ -28,10 +28,11 @@ The app keeps the bytes and the key. The crate does not open a file or a store.
 
 The read and the write use the targets of `BoostOverrideTarget` at this time: a release and a station.
 
-Open point: ADR 0047 §Overrides item 2 and ADR 0048 item 29 name four targets (a release, an episode, a show and a
-station). The iPhone code at `e9f4d11` stores two. The orchestrator asks the Rainbrook session about this point. If
-the answer is four targets, this file changes before the code starts. The iPhone has no stored form for an episode
-or a show, so that change also needs a JSON form for each new target.
+Orchestrator choice (2026-12-13, from the Rainbrook session): ADR 0047 §Overrides item 2 and ADR 0048 item 29 name
+four targets (a release, an episode, a show and a station). The episode and the show come with the episode song
+route, which has no code at this time. Android slice 4 part 2 does not need them. This task uses the release and the
+station. When the episode route gets code, the episode and the show go into `BoostOverrideTarget` first. Then the
+stored form gets a JSON form for each.
 
 ## Files
 
