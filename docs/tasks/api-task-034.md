@@ -10,7 +10,7 @@ Source: the task L4 of the orchestrator session of 2026-12-12, for the Android p
 `~/build/xcode/rainbrook/Rainbrook/Core/LightningAddress.swift` and `Core/Bolt11.swift`. The iPhone tests are
 `~/build/xcode/rainbrook/Tests/RainbrookCoreTests/LightningAddressTests.swift` and `Bolt11Tests.swift`.
 
-Status: the task file is complete. The code starts when the orchestrator accepts the open choices.
+Status: the code starts on 2026-12-12.
 
 ## Goal
 
@@ -131,7 +131,7 @@ not integers. This is `integer` of the iPhone.
 - A query value is percent-encoded. The set keeps the ASCII letters and digits and `-._~!$'()*,;:@/?`. Foundation
   keeps the same set and also `+`. Each other
   byte becomes `%XX` in uppercase. Thus `&`, `=`, `#`, `+`, a space and each character that is not ASCII are encoded.
-  Foundation gives the same text, with one difference: see open choice 1.
+  Foundation gives the same text, with one difference: Foundation keeps `+` (orchestrator choice 1).
 
 The crate builds the text itself and does not use the serializer of `url::Url`, because that serializer changes the
 text. For example, it changes the case of the host.
@@ -164,16 +164,15 @@ the signature or the checksum.
 5. Millisats: no multiplier gives times 100000000000, `m` times 100000000, `u` times 100000 and `n` times 100. `p`
    gives the value divided by 10, and only when the value is a multiple of 10. An overflow gives `None`.
 
-### Open choices for the orchestrator
+### Orchestrator choices, 2026-12-12
 
-1. The `+` in a query value. Foundation keeps `+` with no escape in `URLQueryItem` values. A server that reads the
-   query as a form reads `+` as a space, so the comment `C++` arrives as `C  `. Recommendation: the crate encodes
-   `+` as `%2B`. Each server reads `%2B` as `+`. The iPhone text then differs from the crate text for a comment with
-   `+` until the iPhone takes the crate function. Alternative: the crate keeps `+` with no escape, as the iPhone
-   does now.
-2. The place of the steps. Recommendation: the module `api/src/boost/lightning_address.rs`, next to the boost
-   record, because only a boost uses these steps now. Alternative: a new crate for the payment steps. A new crate
-   gives a clear owner if a later app pays an invoice outside a boost, but it adds a crate for 2 files now.
+1. The `+` in a query value: the crate encodes `+` as `%2B`. A comment `C++` arrives as `C++`. The iPhone text
+   changes for a comment with `+` when the iPhone takes the crate function. The orchestrator calls that change a
+   correction. The case file has a case with `C++` and a case with a space: a space gives `%20`, and `+` gives
+   `%2B`.
+2. The place: the modules `api/src/boost/lightning_address.rs` and `api/src/boost/bolt11.rs` in the API crate. The
+   API crate makes no request, so each app can use it. A move to a different crate is possible later, if a user
+   that is not a boost occurs.
 
 ## Binding
 
@@ -216,7 +215,8 @@ The cases:
 3. The callback: an existing query with `%20` and `+`, which stays the same; a fragment, which comes after the new
    items; a callback that ends with `?`; a host in uppercase, which stays the same.
 4. The query encoding: a comment with `& = + # ; / ? : @ ! $ ' ( ) * , [ ] { } " | \ ^ ` < > ~ é` and a space. The
-   expected text follows open choice 1.
+   expected text has `%2B` for `+` (orchestrator choice 1). Also a comment `C++`, which gives `C%2B%2B`, and a
+   comment `a b`, which gives `a%20b`.
 5. The comment cut: a comment with a flag emoji and a family emoji with joiners, cut in a cluster count that keeps
    each emoji whole.
 6. `payerdata` with a name that holds `/` and `"`.
