@@ -12,7 +12,7 @@ It needs the history form of the crate, so that it does not write a temporary `C
 `~/build/xcode/rainbrook/Tests/RainbrookCoreTests/BoostHistoryTests.swift`. The iPhone revision examined is
 `e9f4d11`.
 
-Status: the code starts when the orchestrator sends the task.
+Status: the code starts on 2026-12-13.
 
 ## Goal
 
@@ -129,14 +129,21 @@ The text values are:
 
 ### The read
 
-`pub fn read_history(bytes: &[u8]) -> BoostHistory`.
+`pub fn read_history(bytes: &[u8]) -> StoredHistory`, with
+`pub struct StoredHistory { pub history: BoostHistory, pub rewrite: bool }`.
 
-The iPhone decodes the full file as one value. If one entry does not decode, the full file does not decode, and the
-iPhone gives an empty history. The read does the same:
+The iPhone decodes the full file as one value. If one entry does not decode, the iPhone gives an empty history. The
+read does not do this. It uses the model of `read_overrides`.
 
-1. If the bytes are not one JSON array, the result is an empty history.
-2. If one element of the array does not decode, the result is an empty history.
-3. Else the result is `BoostHistory::new` of the entries, in their sequence. Thus it keeps the first 200 entries.
+Orchestrator choice (2026-12-13): the history is the record of the payments of the user. One bad entry must not
+delete it. The read drops only the entry that does not decode, and keeps the other entries.
+
+1. If the bytes are not one JSON array, the result is an empty history, and `rewrite` is false.
+2. The read decodes each element alone. An element that does not decode is dropped. The other elements stay, in
+   their sequence.
+3. The result is `BoostHistory::new` of the entries. Thus it keeps the first 200 entries.
+4. `rewrite` is true when the result has fewer entries than the array has elements. The app then writes the
+   history again.
 
 An element decodes when each of these rules is true. Each rule is the rule of the Swift `JSONDecoder` for the
 `Codable` form of the iPhone types. The main session examined rules 4, 7, 8 and 9 with the Swift 6.4.3 compiler of
@@ -178,12 +185,13 @@ The read accepts the internet date and time form of RFC 3339:
 
 Each other text does not decode.
 
-Main session choice (2026-12-13): the main session examined the Swift decoder on Linux. It accepts a fraction, `z`
-and the two offset forms. It also accepts `2026-02-30` and `24:00:00` and moves them to the next valid date.
+Orchestrator choice (2026-12-13): the read accepts the forms of items 1 to 3, and does not accept an invalid
+calendar date.
 
-The iPhone uses the Foundation of Apple, which this machine does not have. The read accepts the forms of items 1 to 3,
-because a file with a fraction must not become an empty history. The read does not accept an invalid calendar date,
-because no app writes it. This choice is open to the orchestrator.
+The main session examined the Swift decoder on Linux. It accepts a fraction, `z` and the two offset
+forms. It also accepts `2026-02-30` and `24:00:00` and moves them to the next valid date. The iPhone uses the
+Foundation of Apple, which this machine does not have. No app writes an invalid calendar date. An entry with a date
+that the read does not accept is dropped, as each other entry that does not decode.
 
 ### The write
 
@@ -218,8 +226,8 @@ In `api/src/boost/history.rs`:
 | `reason_text(part)` | `"Wallet error {code}: {message}"`, `"The wallet does not support this payment."`, `"The wallet answer was not valid."`, `"The payment was not sent."` and `"The lightning address request failed."`. `None` with no failure. |
 
 `{payment}` is `noun(total, "payment", "payments")`. Thus an entry with 1 part gives "1 of 1 payment failed". The
-iPhone gives "1 of 1 payments failed". The orchestrator choice of 2026-12-13 for "1 payment" applies: the iPhone
-text is a defect, and the crate case is the reference. The case has a note.
+iPhone gives the same text from Rainbrook `36aee80`. The iPhone test at `e9f4d11` expects "1 of 1 payments failed".
+The case of that test uses the singular and needs no note.
 
 "All {total} payments confirmed" has a count of 2 or more, except for an entry with no parts. That entry gives
 "All 0 payments confirmed", as on the iPhone.
@@ -233,7 +241,8 @@ In `ffi/src/boost.rs`:
 - `boost_history_capacity() -> u32`.
 - `boost_history_add(entries, entry) -> Vec<BoostHistoryEntry>` and
   `boost_history_update(entries, entry) -> Vec<BoostHistoryEntry>`.
-- `boost_read_history(bytes: Vec<u8>) -> Vec<BoostHistoryEntry>` and
+- a `uniffi::Record` `BoostStoredHistory { entries: Vec<BoostHistoryEntry>, rewrite: bool }`.
+- `boost_read_history(bytes: Vec<u8>) -> BoostStoredHistory` and
   `boost_write_history(entries: Vec<BoostHistoryEntry>) -> Option<Vec<u8>>`. The write applies `BoostHistory::new`
   first.
 - `boost_entry_result`, `boost_entry_confirmed_sats`, `boost_entry_has_retryable_parts` and
@@ -248,7 +257,8 @@ The history goes through functions, as the override list. The binding does not m
 
 `api/cases/boost/history-cases.json`, in the form of `override-cases.json`, with these operations:
 
-- `read_history` with `body` or `body_hex`. The expected value is the list of entries in the case form.
+- `read_history` with `body` or `body_hex`. The expected value is `{ "entries": [...], "rewrite": b }`, with each
+  entry in the case form.
 - `write_history` with `entries`. The expected value is `{ "body": "..." }` with the exact bytes as text, or
   `null`. With `"roundtrip": true`, the runner reads the written bytes, and the expected value also has `"read"`.
 - `add` and `update` with `entries` and `entry`. The expected value is the list of ids.
@@ -282,7 +292,11 @@ The cases:
    - a TLV `type` of `18446744073709551615` and of `-1`.
    - a failure on a confirmed part, and a retry on a part with the failure `invalidResponse`.
    - a keysend part with the path `invoice`.
-6. One bad entry between two good entries: an empty history.
+6. The drop of an entry and the flag `rewrite`:
+   - One bad entry between two good entries: the two good entries, and `rewrite` is true.
+   - An entry with a date that the read does not accept: the same.
+   - A read of 201 good entries: 200 entries, and `rewrite` is true.
+   - A read of good entries only: `rewrite` is false.
 7. Bytes that are not an array: `not json`, `{}`, `null`, an empty text and invalid UTF-8. Each gives an empty
    history. An array nested 200 levels deep gives an empty history and no panic.
 8. The dates: `Z`, `z`, `+01:00`, `+0100`, a fraction, the earlier second of a negative fraction date
