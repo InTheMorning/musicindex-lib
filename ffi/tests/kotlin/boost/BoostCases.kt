@@ -151,6 +151,19 @@ private class State {
                 val t=e.optJSONObject("target")?.let { if(it.getString("type")=="station") ManualBoostTarget.Station(track(it.getJSONObject("track"))!!) else ManualBoostTarget.OnDemand(it.getString("title"),it.getString("artist"),payload(it.getJSONObject("payload"))!!) }
                 decisionJson(boostDecideManual(e.getLong("amount_sats"),t,pairing))
             }
+            "read_overrides" -> {
+                val bytes = e.stringOrNull("body_hex")?.split(" ")?.map { it.toInt(16).toByte() }?.toByteArray() ?: e.getString("body").toByteArray(Charsets.UTF_8)
+                val stored = boostReadOverrides(bytes)
+                obj("overrides" to stored.overrides.map(::overrideJson),"rewrite" to stored.rewrite)
+            }
+            "write_overrides" -> boostWriteOverrides(e.getJSONArray("overrides").objects().map(::override))?.let { bytes ->
+                obj("body" to bytes.toString(Charsets.UTF_8)).apply {
+                    if(e.optBoolean("roundtrip")) {
+                        val stored = boostReadOverrides(bytes)
+                        put("read",obj("overrides" to stored.overrides.map(::overrideJson),"rewrite" to stored.rewrite))
+                    }
+                }
+            }
             "override_amount" -> amountJson(boostOverrideAmount(e.getJSONArray("overrides").objects().map(::override),e.getBoolean("permitted"),e.optJSONObject("release")?.let(::target),e.optJSONObject("station")?.let(::target),e.getLong("default")))
             "set_override" -> boostSetOverride(e.getJSONArray("overrides").objects().map(::override),e.optJSONObject("choice")?.let(::choice),target(e.getJSONObject("target")),e.getString("name"))?.map(::overrideJson)
             "valid_overrides" -> boostValidOverrides(e.getJSONArray("overrides").objects().map(::override)).map(::overrideJson)

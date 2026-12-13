@@ -222,6 +222,35 @@ impl From<overrides::BoostOverride> for BoostOverride {
     }
 }
 
+/// The stored overrides and the need to write the list again.
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct BoostStoredOverrides {
+    /// The accepted overrides in their stored sequence.
+    pub overrides: Vec<BoostOverride>,
+    /// The flag is set if the read removed an element.
+    pub rewrite: bool,
+}
+
+/// Reads the stored override list through the crate.
+#[uniffi::export]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
+pub fn boost_read_overrides(bytes: Vec<u8>) -> BoostStoredOverrides {
+    let stored = overrides::read_overrides(&bytes);
+    BoostStoredOverrides {
+        overrides: stored.overrides.into_iter().map(Into::into).collect(),
+        rewrite: stored.rewrite,
+    }
+}
+
+/// Writes the stored override list through the crate.
+#[uniffi::export]
+pub fn boost_write_overrides(overrides: Vec<BoostOverride>) -> Option<Vec<u8>> {
+    overrides::write_overrides(&overrides.into_iter().map(Into::into).collect::<Vec<_>>())
+}
+
 /// The binding value for `SpendingLimit`
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct SpendingLimit {

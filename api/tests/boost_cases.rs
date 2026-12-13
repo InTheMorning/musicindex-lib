@@ -253,6 +253,27 @@ impl State {
                     &self.pairing,
                 ))
             }
+            "read_overrides" => {
+                let bytes = e["body_hex"].as_str().map_or_else(
+                    || text(e, "body").into_bytes(),
+                    |hex| {
+                        hex.split_whitespace()
+                            .map(|byte| u8::from_str_radix(byte, 16).unwrap())
+                            .collect()
+                    },
+                );
+                json!(overrides::read_overrides(&bytes))
+            }
+            "write_overrides" => {
+                let values: Vec<BoostOverride> = read(&e["overrides"]);
+                overrides::write_overrides(&values).map_or(Value::Null, |bytes| {
+                    let mut result = json!({"body": String::from_utf8(bytes.clone()).unwrap()});
+                    if e["roundtrip"] == true {
+                        result["read"] = json!(overrides::read_overrides(&bytes));
+                    }
+                    result
+                })
+            }
             "override_amount" => {
                 let values: Vec<BoostOverride> = read(&e["overrides"]);
                 let release: Option<BoostOverrideTarget> = read(&e["release"]);
@@ -401,6 +422,22 @@ fn boost_cases() {
                     .collect();
                 assert_eq!(sources.len(), count);
             }
+        }
+        if subject == "override" {
+            let sources: std::collections::HashSet<_> = cases
+                .iter()
+                .filter(|case| {
+                    case["steps"].as_array().unwrap().iter().any(|step| {
+                        matches!(
+                            step["event"]["op"].as_str(),
+                            Some("read_overrides" | "write_overrides")
+                        )
+                    })
+                })
+                .filter_map(|case| case["source"].as_str())
+                .filter(|source| source.contains("BoostOverrideTests"))
+                .collect();
+            assert_eq!(sources.len(), 3);
         }
         if subject == "payer" {
             let sources: std::collections::HashSet<_> = cases

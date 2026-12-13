@@ -93,8 +93,9 @@ synthesized `Codable` form:
    the groups of 8, 4, 4, 4 and 12 hexadecimal digits with a hyphen between them, in upper or lower case. It gives
    `BoostOverrideTarget::Station { id }` with the id in upper case, as Swift `uuidString`.
 6. `choice` is an object with exactly one key of `amount` and `never`. Other keys have no effect.
-7. `amount` is an object with the key `_0`, a JSON integer in the range of `i64`. A number with a fraction, a string
-   or a number out of the range does not decode. It gives `BoostOverrideChoice::Amount { sats }`.
+7. `amount` is an object with the key `_0`, a JSON number with a whole value in the range of `i64`. The forms `100`,
+   `100.0` and `1e2` give 100. A number with a fraction, a string or a number out of the range does not decode. It
+   gives `BoostOverrideChoice::Amount { sats }`.
 8. `never` is an object. Its keys have no effect. `null` and other values do not decode. It gives
    `BoostOverrideChoice::Never`.
 
@@ -196,3 +197,17 @@ form, with the owners ADR 0047 §Overrides and ADR 0048 item 29. Name no plan st
 - Run: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test -p
   musicindex-api`, `ffi/tests/swift/run.sh` and `ffi/tests/kotlin/run.sh`. Report the result of each command.
 - If a rule of this file is not clear, stop and report. Do not make an architecture choice.
+
+## Correction After The Review Of 2026-12-13
+
+The Astra review found four differences from the Swift read. The main session examined each with the Swift 6.4.3
+compiler of this machine. Each difference is real.
+
+1. Swift reads `100.0`, `1e2` and `1.5e1` as an `Int64`. These forms are JSON of RFC 8259, and a JSON writer can
+   give them. The main session changed the read and rule 7. The case "amount_number_forms" has the Swift results.
+2. Swift `UUID(uuidString:)` accepts a NUL character after the 36 characters.
+3. Swift `JSONSerialization` accepts a UTF-8 byte order mark, UTF-16 and UTF-32.
+4. Swift `JSONSerialization` accepts a comma after the last element of an array.
+
+Operator choice: the read follows Swift for each text that is JSON of RFC 8259 in UTF-8. Items 2, 3 and 4 are not
+in that set, and no app writes them. The read does not accept them.

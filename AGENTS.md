@@ -456,6 +456,8 @@ ADR 0085 R-DATE-1). The app gives its name to `source_name`. The case files are 
 `transport-cases.json` and `play-time-cases.json` in `api/cases/player/` ([api task 026](docs/tasks/api-task-026.md)).
 
 The module `boost` holds the boost rules of the two phone apps (Rainbrook ADR 0047, ADR 0038, ADR 0039 and ADR 0024).
+`read_overrides` and `write_overrides` read and write the stored override list in the iPhone JSON format
+(Rainbrook ADR 0047 §Overrides and ADR 0048 item 29).
 `BoostTrigger` takes the ICY texts or the Socket.IO song keys and the selected tracks, and gives the completed
 candidate. It also gives the running candidate for the heart, with the identifier `candidate-N`. `BoostPairing` pairs
 each value payload with its audio time. `decide`, `decide_on_demand` and `decide_manual` give the payment parts or

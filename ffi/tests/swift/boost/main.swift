@@ -236,6 +236,18 @@ final class State {
                 else { target = .onDemand(title:text(v,"title"),artist:text(v,"artist"),payload:payload(v["payload"])!) }
             } else { target=nil }
             return decisionJSON(boostDecideManual(amountSats:int(e,"amount_sats"),target:target,pairing:pairing))
+        case "read_overrides":
+            let bytes = (e["body_hex"] as? String).map { Data($0.split(separator:" ").map { UInt8($0,radix:16)! }) } ?? Data(text(e,"body").utf8)
+            let stored = boostReadOverrides(bytes:bytes)
+            return ["overrides":stored.overrides.map(overrideJSON),"rewrite":stored.rewrite]
+        case "write_overrides":
+            guard let bytes = boostWriteOverrides(overrides:(e["overrides"] as! [Object]).map(override)) else { return null }
+            var result: Object = ["body":String(decoding:bytes,as:UTF8.self)]
+            if e["roundtrip"] as? Bool == true {
+                let stored = boostReadOverrides(bytes:bytes)
+                result["read"] = ["overrides":stored.overrides.map(overrideJSON),"rewrite":stored.rewrite]
+            }
+            return result
         case "override_amount":return amountJSON(boostOverrideAmount(overrides:(e["overrides"] as! [Object]).map(override),permitted:bool(e,"permitted"),release:(e["release"] as? Object).map(target),station:(e["station"] as? Object).map(target),defaultAmount:int(e,"default")))
         case "set_override":return boostSetOverride(overrides:(e["overrides"] as! [Object]).map(override),choice:(e["choice"] as? Object).map(choice),target:target(e["target"] as! Object),name:text(e,"name")).map { $0.map(overrideJSON) } ?? null
         case "valid_overrides":return boostValidOverrides(overrides:(e["overrides"] as! [Object]).map(override)).map(overrideJSON)

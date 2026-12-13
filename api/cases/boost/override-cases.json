@@ -299,6 +299,44 @@
         },
         {
           "event": {
+            "op": "write_overrides",
+            "overrides": [
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "choice": {
+                  "type": "amount",
+                  "sats": 100
+                },
+                "name": "Release"
+              }
+            ],
+            "roundtrip": true
+          },
+          "expected": {
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":100}}}]",
+            "read": {
+              "overrides": [
+                {
+                  "target": {
+                    "type": "release",
+                    "feed_guid": "feed"
+                  },
+                  "choice": {
+                    "type": "amount",
+                    "sats": 100
+                  },
+                  "name": "Release"
+                }
+              ],
+              "rewrite": false
+            }
+          }
+        },
+        {
+          "event": {
             "op": "set_override",
             "overrides": [
               {
@@ -350,6 +388,66 @@
         },
         {
           "event": {
+            "op": "write_overrides",
+            "overrides": [
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "choice": {
+                  "type": "amount",
+                  "sats": 100
+                },
+                "name": "Release"
+              },
+              {
+                "target": {
+                  "type": "station",
+                  "id": "00000000-0000-0000-0000-000000000001"
+                },
+                "choice": {
+                  "type": "amount",
+                  "sats": 300
+                },
+                "name": "Station"
+              }
+            ],
+            "roundtrip": true
+          },
+          "expected": {
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":100}}},{\"target\":{\"station\":{\"id\":\"00000000-0000-0000-0000-000000000001\"}},\"name\":\"Station\",\"choice\":{\"amount\":{\"_0\":300}}}]",
+            "read": {
+              "overrides": [
+                {
+                  "target": {
+                    "type": "release",
+                    "feed_guid": "feed"
+                  },
+                  "choice": {
+                    "type": "amount",
+                    "sats": 100
+                  },
+                  "name": "Release"
+                },
+                {
+                  "target": {
+                    "type": "station",
+                    "id": "00000000-0000-0000-0000-000000000001"
+                  },
+                  "choice": {
+                    "type": "amount",
+                    "sats": 300
+                  },
+                  "name": "Station"
+                }
+              ],
+              "rewrite": false
+            }
+          }
+        },
+        {
+          "event": {
             "op": "set_override",
             "overrides": [
               {
@@ -389,6 +487,66 @@
         },
         {
           "event": {
+            "op": "write_overrides",
+            "overrides": [
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "choice": {
+                  "type": "amount",
+                  "sats": 100
+                },
+                "name": "Release"
+              },
+              {
+                "target": {
+                  "type": "station",
+                  "id": "00000000-0000-0000-0000-000000000001"
+                },
+                "choice": {
+                  "type": "amount",
+                  "sats": 300
+                },
+                "name": "Station"
+              }
+            ],
+            "roundtrip": true
+          },
+          "expected": {
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":100}}},{\"target\":{\"station\":{\"id\":\"00000000-0000-0000-0000-000000000001\"}},\"name\":\"Station\",\"choice\":{\"amount\":{\"_0\":300}}}]",
+            "read": {
+              "overrides": [
+                {
+                  "target": {
+                    "type": "release",
+                    "feed_guid": "feed"
+                  },
+                  "choice": {
+                    "type": "amount",
+                    "sats": 100
+                  },
+                  "name": "Release"
+                },
+                {
+                  "target": {
+                    "type": "station",
+                    "id": "00000000-0000-0000-0000-000000000001"
+                  },
+                  "choice": {
+                    "type": "amount",
+                    "sats": 300
+                  },
+                  "name": "Station"
+                }
+              ],
+              "rewrite": false
+            }
+          }
+        },
+        {
+          "event": {
             "op": "set_override",
             "overrides": [
               {
@@ -425,6 +583,66 @@
             "name": "Invalid"
           },
           "expected": null
+        },
+        {
+          "event": {
+            "op": "write_overrides",
+            "overrides": [
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "choice": {
+                  "type": "amount",
+                  "sats": 100
+                },
+                "name": "Release"
+              },
+              {
+                "target": {
+                  "type": "station",
+                  "id": "00000000-0000-0000-0000-000000000001"
+                },
+                "choice": {
+                  "type": "amount",
+                  "sats": 300
+                },
+                "name": "Station"
+              }
+            ],
+            "roundtrip": true
+          },
+          "expected": {
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":100}}},{\"target\":{\"station\":{\"id\":\"00000000-0000-0000-0000-000000000001\"}},\"name\":\"Station\",\"choice\":{\"amount\":{\"_0\":300}}}]",
+            "read": {
+              "overrides": [
+                {
+                  "target": {
+                    "type": "release",
+                    "feed_guid": "feed"
+                  },
+                  "choice": {
+                    "type": "amount",
+                    "sats": 100
+                  },
+                  "name": "Release"
+                },
+                {
+                  "target": {
+                    "type": "station",
+                    "id": "00000000-0000-0000-0000-000000000001"
+                  },
+                  "choice": {
+                    "type": "amount",
+                    "sats": 300
+                  },
+                  "name": "Station"
+                }
+              ],
+              "rewrite": false
+            }
+          }
         },
         {
           "event": {
@@ -490,6 +708,66 @@
         },
         {
           "event": {
+            "op": "write_overrides",
+            "overrides": [
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "choice": {
+                  "type": "amount",
+                  "sats": 250
+                },
+                "name": "Changed"
+              },
+              {
+                "target": {
+                  "type": "station",
+                  "id": "00000000-0000-0000-0000-000000000001"
+                },
+                "choice": {
+                  "type": "amount",
+                  "sats": 300
+                },
+                "name": "Station"
+              }
+            ],
+            "roundtrip": true
+          },
+          "expected": {
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Changed\",\"choice\":{\"amount\":{\"_0\":250}}},{\"target\":{\"station\":{\"id\":\"00000000-0000-0000-0000-000000000001\"}},\"name\":\"Station\",\"choice\":{\"amount\":{\"_0\":300}}}]",
+            "read": {
+              "overrides": [
+                {
+                  "target": {
+                    "type": "release",
+                    "feed_guid": "feed"
+                  },
+                  "choice": {
+                    "type": "amount",
+                    "sats": 250
+                  },
+                  "name": "Changed"
+                },
+                {
+                  "target": {
+                    "type": "station",
+                    "id": "00000000-0000-0000-0000-000000000001"
+                  },
+                  "choice": {
+                    "type": "amount",
+                    "sats": 300
+                  },
+                  "name": "Station"
+                }
+              ],
+              "rewrite": false
+            }
+          }
+        },
+        {
+          "event": {
             "op": "set_override",
             "overrides": [
               {
@@ -535,6 +813,44 @@
               "name": "Station"
             }
           ]
+        },
+        {
+          "event": {
+            "op": "write_overrides",
+            "overrides": [
+              {
+                "target": {
+                  "type": "station",
+                  "id": "00000000-0000-0000-0000-000000000001"
+                },
+                "choice": {
+                  "type": "amount",
+                  "sats": 300
+                },
+                "name": "Station"
+              }
+            ],
+            "roundtrip": true
+          },
+          "expected": {
+            "body": "[{\"target\":{\"station\":{\"id\":\"00000000-0000-0000-0000-000000000001\"}},\"name\":\"Station\",\"choice\":{\"amount\":{\"_0\":300}}}]",
+            "read": {
+              "overrides": [
+                {
+                  "target": {
+                    "type": "station",
+                    "id": "00000000-0000-0000-0000-000000000001"
+                  },
+                  "choice": {
+                    "type": "amount",
+                    "sats": 300
+                  },
+                  "name": "Station"
+                }
+              ],
+              "rewrite": false
+            }
+          }
         }
       ]
     },
@@ -584,6 +900,38 @@
               "name": "Release"
             }
           ]
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":100}}},{\"target\":{\"station\":{\"id\":\"00000000-0000-0000-0000-000000000001\"}},\"name\":\"Station\",\"choice\":{\"amount\":{\"_0\":100001}}}]"
+          },
+          "expected": {
+            "overrides": [
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "name": "Release",
+                "choice": {
+                  "type": "amount",
+                  "sats": 100
+                }
+              }
+            ],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "not json"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": false
+          }
         }
       ]
     },
@@ -600,6 +948,1850 @@
           "expected": {
             "type": "release",
             "feed_guid": "feed"
+          }
+        }
+      ]
+    },
+    {
+      "name": "testStoredArtistOverrideIsDeletedWithoutLosingOtherOverrides",
+      "owner": "Rainbrook ADR 0047 §Overrides; ADR 0048 item 29",
+      "source": "BoostOverrideTests.testStoredArtistOverrideIsDeletedWithoutLosingOtherOverrides",
+      "steps": [
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":100}}},{\"target\":{\"artistName\":{\"key\":\"Miles Davis\"}},\"name\":\"Artist\",\"choice\":{\"never\":{}}},{\"target\":{\"station\":{\"id\":\"00000000-0000-0000-0000-000000000001\"}},\"name\":\"Station\",\"choice\":{\"amount\":{\"_0\":300}}}]"
+          },
+          "expected": {
+            "overrides": [
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "name": "Release",
+                "choice": {
+                  "type": "amount",
+                  "sats": 100
+                }
+              },
+              {
+                "target": {
+                  "type": "station",
+                  "id": "00000000-0000-0000-0000-000000000001"
+                },
+                "name": "Station",
+                "choice": {
+                  "type": "amount",
+                  "sats": 300
+                }
+              }
+            ],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "write_overrides",
+            "overrides": [
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "name": "Release",
+                "choice": {
+                  "type": "amount",
+                  "sats": 100
+                }
+              },
+              {
+                "target": {
+                  "type": "station",
+                  "id": "00000000-0000-0000-0000-000000000001"
+                },
+                "name": "Station",
+                "choice": {
+                  "type": "amount",
+                  "sats": 300
+                }
+              }
+            ],
+            "roundtrip": true
+          },
+          "expected": {
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":100}}},{\"target\":{\"station\":{\"id\":\"00000000-0000-0000-0000-000000000001\"}},\"name\":\"Station\",\"choice\":{\"amount\":{\"_0\":300}}}]",
+            "read": {
+              "overrides": [
+                {
+                  "target": {
+                    "type": "release",
+                    "feed_guid": "feed"
+                  },
+                  "name": "Release",
+                  "choice": {
+                    "type": "amount",
+                    "sats": 100
+                  }
+                },
+                {
+                  "target": {
+                    "type": "station",
+                    "id": "00000000-0000-0000-0000-000000000001"
+                  },
+                  "name": "Station",
+                  "choice": {
+                    "type": "amount",
+                    "sats": 300
+                  }
+                }
+              ],
+              "rewrite": false
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":100}}},{\"target\":{\"station\":{\"id\":\"00000000-0000-0000-0000-000000000001\"}},\"name\":\"Station\",\"choice\":{\"amount\":{\"_0\":300}}}]"
+          },
+          "expected": {
+            "overrides": [
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "name": "Release",
+                "choice": {
+                  "type": "amount",
+                  "sats": 100
+                }
+              },
+              {
+                "target": {
+                  "type": "station",
+                  "id": "00000000-0000-0000-0000-000000000001"
+                },
+                "name": "Station",
+                "choice": {
+                  "type": "amount",
+                  "sats": 300
+                }
+              }
+            ],
+            "rewrite": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "stored_exact_bytes",
+      "owner": "Rainbrook ADR 0047 §Overrides; ADR 0048 item 29",
+      "source": "Rainbrook ADR 0047 §Overrides; ADR 0048 item 29",
+      "steps": [
+        {
+          "event": {
+            "op": "write_overrides",
+            "overrides": [
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "name": "Release",
+                "choice": {
+                  "type": "amount",
+                  "sats": 100
+                }
+              },
+              {
+                "target": {
+                  "type": "station",
+                  "id": "00000000-0000-0000-0000-000000000001"
+                },
+                "name": "Station",
+                "choice": {
+                  "type": "never"
+                }
+              }
+            ],
+            "roundtrip": true
+          },
+          "expected": {
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":100}}},{\"target\":{\"station\":{\"id\":\"00000000-0000-0000-0000-000000000001\"}},\"name\":\"Station\",\"choice\":{\"never\":{}}}]",
+            "read": {
+              "overrides": [
+                {
+                  "target": {
+                    "type": "release",
+                    "feed_guid": "feed"
+                  },
+                  "name": "Release",
+                  "choice": {
+                    "type": "amount",
+                    "sats": 100
+                  }
+                },
+                {
+                  "target": {
+                    "type": "station",
+                    "id": "00000000-0000-0000-0000-000000000001"
+                  },
+                  "name": "Station",
+                  "choice": {
+                    "type": "never"
+                  }
+                }
+              ],
+              "rewrite": false
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":100}}},{\"target\":{\"station\":{\"id\":\"00000000-0000-0000-0000-000000000001\"}},\"name\":\"Station\",\"choice\":{\"never\":{}}}]"
+          },
+          "expected": {
+            "overrides": [
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "name": "Release",
+                "choice": {
+                  "type": "amount",
+                  "sats": 100
+                }
+              },
+              {
+                "target": {
+                  "type": "station",
+                  "id": "00000000-0000-0000-0000-000000000001"
+                },
+                "name": "Station",
+                "choice": {
+                  "type": "never"
+                }
+              }
+            ],
+            "rewrite": false
+          }
+        },
+        {
+          "event": {
+            "op": "write_overrides",
+            "overrides": [],
+            "roundtrip": true
+          },
+          "expected": {
+            "body": "[]",
+            "read": {
+              "overrides": [],
+              "rewrite": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "station_uuid_case",
+      "owner": "Rainbrook ADR 0047 §Overrides; ADR 0048 item 29",
+      "source": "Rainbrook ADR 0047 §Overrides; ADR 0048 item 29",
+      "steps": [
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"station\":{\"id\":\"abcdef01-abcd-abcd-abcd-abcdef012345\"}},\"name\":\"Station\",\"choice\":{\"never\":{}}}]"
+          },
+          "expected": {
+            "overrides": [
+              {
+                "target": {
+                  "type": "station",
+                  "id": "ABCDEF01-ABCD-ABCD-ABCD-ABCDEF012345"
+                },
+                "name": "Station",
+                "choice": {
+                  "type": "never"
+                }
+              }
+            ],
+            "rewrite": false
+          }
+        },
+        {
+          "event": {
+            "op": "write_overrides",
+            "overrides": [
+              {
+                "target": {
+                  "type": "station",
+                  "id": "abcdef01-abcd-abcd-abcd-abcdef012345"
+                },
+                "name": "Station",
+                "choice": {
+                  "type": "never"
+                }
+              }
+            ],
+            "roundtrip": true
+          },
+          "expected": {
+            "body": "[{\"target\":{\"station\":{\"id\":\"ABCDEF01-ABCD-ABCD-ABCD-ABCDEF012345\"}},\"name\":\"Station\",\"choice\":{\"never\":{}}}]",
+            "read": {
+              "overrides": [
+                {
+                  "target": {
+                    "type": "station",
+                    "id": "ABCDEF01-ABCD-ABCD-ABCD-ABCDEF012345"
+                  },
+                  "name": "Station",
+                  "choice": {
+                    "type": "never"
+                  }
+                }
+              ],
+              "rewrite": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "invalid_station_uuid",
+      "owner": "Rainbrook ADR 0047 §Overrides; ADR 0048 item 29",
+      "source": "Rainbrook ADR 0047 §Overrides; ADR 0048 item 29",
+      "steps": [
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"station\":{\"id\":\"NOT-A-UUID\"}},\"name\":\"Station\",\"choice\":{\"never\":{}}}]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "write_overrides",
+            "overrides": [
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "name": "Release",
+                "choice": {
+                  "type": "amount",
+                  "sats": 100
+                }
+              },
+              {
+                "target": {
+                  "type": "station",
+                  "id": "not-a-uuid"
+                },
+                "name": "Station",
+                "choice": {
+                  "type": "never"
+                }
+              }
+            ]
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"station\":{\"id\":\"ABCDEF01ABCDABCDABCDABCDEF012345\"}},\"name\":\"Station\",\"choice\":{\"never\":{}}}]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "write_overrides",
+            "overrides": [
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "name": "Release",
+                "choice": {
+                  "type": "amount",
+                  "sats": 100
+                }
+              },
+              {
+                "target": {
+                  "type": "station",
+                  "id": "abcdef01abcdabcdabcdabcdef012345"
+                },
+                "name": "Station",
+                "choice": {
+                  "type": "never"
+                }
+              }
+            ]
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"station\":{\"id\":\"{ABCDEF01-ABCD-ABCD-ABCD-ABCDEF012345}\"}},\"name\":\"Station\",\"choice\":{\"never\":{}}}]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "write_overrides",
+            "overrides": [
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "name": "Release",
+                "choice": {
+                  "type": "amount",
+                  "sats": 100
+                }
+              },
+              {
+                "target": {
+                  "type": "station",
+                  "id": "{abcdef01-abcd-abcd-abcd-abcdef012345}"
+                },
+                "name": "Station",
+                "choice": {
+                  "type": "never"
+                }
+              }
+            ]
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"station\":{\"id\":\"ABCDEF01-ABCD-ABCD-ABCD-ABCDEF01234G\"}},\"name\":\"Station\",\"choice\":{\"never\":{}}}]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "write_overrides",
+            "overrides": [
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "name": "Release",
+                "choice": {
+                  "type": "amount",
+                  "sats": 100
+                }
+              },
+              {
+                "target": {
+                  "type": "station",
+                  "id": "abcdef01-abcd-abcd-abcd-abcdef01234g"
+                },
+                "name": "Station",
+                "choice": {
+                  "type": "never"
+                }
+              }
+            ]
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"station\":{\"id\":\"ABCDEF01_ABCD-ABCD-ABCD-ABCDEF012345\"}},\"name\":\"Station\",\"choice\":{\"never\":{}}}]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "write_overrides",
+            "overrides": [
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "name": "Release",
+                "choice": {
+                  "type": "amount",
+                  "sats": 100
+                }
+              },
+              {
+                "target": {
+                  "type": "station",
+                  "id": "abcdef01_abcd-abcd-abcd-abcdef012345"
+                },
+                "name": "Station",
+                "choice": {
+                  "type": "never"
+                }
+              }
+            ]
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"station\":{\"id\":\"ÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉ\"}},\"name\":\"Station\",\"choice\":{\"never\":{}}}]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "write_overrides",
+            "overrides": [
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "name": "Release",
+                "choice": {
+                  "type": "amount",
+                  "sats": 100
+                }
+              },
+              {
+                "target": {
+                  "type": "station",
+                  "id": "éééééééééééééééééé"
+                },
+                "name": "Station",
+                "choice": {
+                  "type": "never"
+                }
+              }
+            ]
+          },
+          "expected": null
+        }
+      ]
+    },
+    {
+      "name": "invalid_array_bytes",
+      "owner": "Rainbrook ADR 0047 §Overrides; ADR 0048 item 29",
+      "source": "Rainbrook ADR 0047 §Overrides; ADR 0048 item 29",
+      "steps": [
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "not json"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": false
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "{}"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": false
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "5"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": false
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "null"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": false
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": ""
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": false
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": false
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body_hex": "ff fe"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "nonobject_elements",
+      "owner": "Rainbrook ADR 0047 §Overrides; ADR 0048 item 29",
+      "source": "Rainbrook ADR 0047 §Overrides; ADR 0048 item 29",
+      "steps": [
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[5]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[\"text\"]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[null]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[[]]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "invalid_element_fields",
+      "owner": "Rainbrook ADR 0047 §Overrides; ADR 0048 item 29",
+      "source": "Rainbrook ADR 0047 §Overrides; ADR 0048 item 29",
+      "steps": [
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":100}}}]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":null,\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":100}}}]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":5,\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":100}}}]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":[],\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":100}}}]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":true,\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":100}}}]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":\"text\",\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":100}}}]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"choice\":{\"amount\":{\"_0\":100}}}]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":null,\"choice\":{\"amount\":{\"_0\":100}}}]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":5,\"choice\":{\"amount\":{\"_0\":100}}}]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":[],\"choice\":{\"amount\":{\"_0\":100}}}]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":true,\"choice\":{\"amount\":{\"_0\":100}}}]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":{},\"choice\":{\"amount\":{\"_0\":100}}}]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\"}]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\",\"choice\":null}]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\",\"choice\":5}]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\",\"choice\":[]}]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\",\"choice\":true}]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\",\"choice\":\"text\"}]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{},\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":100}}}]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"release\":{},\"station\":{}},\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":100}}}]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"artistName\":{}},\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":100}}}]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"release\":{}},\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":100}}}]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":null}},\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":100}}}]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":4}},\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":100}}}]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"release\":[]},\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":100}}}]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"station\":{}},\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":100}}}]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"station\":{\"id\":5}},\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":100}}}]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"station\":null},\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":100}}}]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\",\"choice\":{}}]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\",\"choice\":{\"amount\":{},\"never\":{}}}]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\",\"choice\":{\"unknown\":{}}}]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\",\"choice\":{\"amount\":{}}}]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\",\"choice\":{\"amount\":[]}}]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":1.5}}}]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":\"100\"}}}]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":9223372036854775808}}}]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":-9223372036854775809}}}]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":100.0}}}]"
+          },
+          "expected": {
+            "overrides": [
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "name": "Release",
+                "choice": {
+                  "type": "amount",
+                  "sats": 100
+                }
+              }
+            ],
+            "rewrite": false
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":true}}}]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\",\"choice\":{\"never\":null}}]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\",\"choice\":{\"never\":[]}}]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "accepted_element_fields",
+      "owner": "Rainbrook ADR 0047 §Overrides; ADR 0048 item 29",
+      "source": "Rainbrook ADR 0047 §Overrides; ADR 0048 item 29",
+      "steps": [
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\": {\"release\": {\"feedGuid\": \"feed\", \"extra\": true}, \"unknown\": {}}, \"name\": \"Release\", \"choice\": {\"amount\": {\"_0\": 100, \"extra\": 1}, \"unknown\": null}, \"extra\": \"ignored\"}]"
+          },
+          "expected": {
+            "overrides": [
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "name": "Release",
+                "choice": {
+                  "type": "amount",
+                  "sats": 100
+                }
+              }
+            ],
+            "rewrite": false
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"\"}},\"name\":\"\",\"choice\":{\"never\":{}}}]"
+          },
+          "expected": {
+            "overrides": [
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": ""
+                },
+                "name": "",
+                "choice": {
+                  "type": "never"
+                }
+              }
+            ],
+            "rewrite": false
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\": {\"station\": {\"id\": \"00000000-0000-0000-0000-000000000001\"}}, \"name\": \"Station\", \"choice\": {\"never\": {\"x\": 1}}}]"
+          },
+          "expected": {
+            "overrides": [
+              {
+                "target": {
+                  "type": "station",
+                  "id": "00000000-0000-0000-0000-000000000001"
+                },
+                "name": "Station",
+                "choice": {
+                  "type": "never"
+                }
+              }
+            ],
+            "rewrite": false
+          }
+        },
+        {
+          "event": {
+            "op": "write_overrides",
+            "overrides": [
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": ""
+                },
+                "name": "",
+                "choice": {
+                  "type": "never"
+                }
+              }
+            ],
+            "roundtrip": true
+          },
+          "expected": {
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"\"}},\"name\":\"\",\"choice\":{\"never\":{}}}]",
+            "read": {
+              "overrides": [
+                {
+                  "target": {
+                    "type": "release",
+                    "feed_guid": ""
+                  },
+                  "name": "",
+                  "choice": {
+                    "type": "never"
+                  }
+                }
+              ],
+              "rewrite": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "amount_boundaries",
+      "owner": "Rainbrook ADR 0047 §Overrides; ADR 0048 item 29",
+      "source": "Rainbrook ADR 0047 §Overrides; ADR 0048 item 29",
+      "steps": [
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":0}}},{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":1}}},{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":100000}}},{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":100001}}},{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":-9223372036854775808}}},{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":9223372036854775807}}}]"
+          },
+          "expected": {
+            "overrides": [
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "name": "Release",
+                "choice": {
+                  "type": "amount",
+                  "sats": 1
+                }
+              },
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "name": "Release",
+                "choice": {
+                  "type": "amount",
+                  "sats": 100000
+                }
+              }
+            ],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "write_overrides",
+            "overrides": [
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "name": "Release",
+                "choice": {
+                  "type": "amount",
+                  "sats": 0
+                }
+              },
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "name": "Release",
+                "choice": {
+                  "type": "amount",
+                  "sats": 1
+                }
+              },
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "name": "Release",
+                "choice": {
+                  "type": "amount",
+                  "sats": 100000
+                }
+              },
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "name": "Release",
+                "choice": {
+                  "type": "amount",
+                  "sats": 100001
+                }
+              },
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "name": "Release",
+                "choice": {
+                  "type": "amount",
+                  "sats": -9223372036854775808
+                }
+              },
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "name": "Release",
+                "choice": {
+                  "type": "amount",
+                  "sats": 9223372036854775807
+                }
+              }
+            ],
+            "roundtrip": true
+          },
+          "expected": {
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":0}}},{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":1}}},{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":100000}}},{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":100001}}},{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":-9223372036854775808}}},{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":9223372036854775807}}}]",
+            "read": {
+              "overrides": [
+                {
+                  "target": {
+                    "type": "release",
+                    "feed_guid": "feed"
+                  },
+                  "name": "Release",
+                  "choice": {
+                    "type": "amount",
+                    "sats": 1
+                  }
+                },
+                {
+                  "target": {
+                    "type": "release",
+                    "feed_guid": "feed"
+                  },
+                  "name": "Release",
+                  "choice": {
+                    "type": "amount",
+                    "sats": 100000
+                  }
+                }
+              ],
+              "rewrite": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "duplicate_targets",
+      "owner": "Rainbrook ADR 0047 §Overrides; ADR 0048 item 29",
+      "source": "Rainbrook ADR 0047 §Overrides; ADR 0048 item 29",
+      "steps": [
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":100}}},{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Second\",\"choice\":{\"amount\":{\"_0\":200}}}]"
+          },
+          "expected": {
+            "overrides": [
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "name": "Release",
+                "choice": {
+                  "type": "amount",
+                  "sats": 100
+                }
+              },
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "name": "Second",
+                "choice": {
+                  "type": "amount",
+                  "sats": 200
+                }
+              }
+            ],
+            "rewrite": false
+          }
+        },
+        {
+          "event": {
+            "op": "write_overrides",
+            "overrides": [
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "name": "Release",
+                "choice": {
+                  "type": "amount",
+                  "sats": 100
+                }
+              },
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "name": "Second",
+                "choice": {
+                  "type": "amount",
+                  "sats": 200
+                }
+              }
+            ],
+            "roundtrip": true
+          },
+          "expected": {
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":100}}},{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Second\",\"choice\":{\"amount\":{\"_0\":200}}}]",
+            "read": {
+              "overrides": [
+                {
+                  "target": {
+                    "type": "release",
+                    "feed_guid": "feed"
+                  },
+                  "name": "Release",
+                  "choice": {
+                    "type": "amount",
+                    "sats": 100
+                  }
+                },
+                {
+                  "target": {
+                    "type": "release",
+                    "feed_guid": "feed"
+                  },
+                  "name": "Second",
+                  "choice": {
+                    "type": "amount",
+                    "sats": 200
+                  }
+                }
+              ],
+              "rewrite": false
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "override_amount",
+            "overrides": [
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "name": "Release",
+                "choice": {
+                  "type": "amount",
+                  "sats": 100
+                }
+              },
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "name": "Second",
+                "choice": {
+                  "type": "amount",
+                  "sats": 200
+                }
+              }
+            ],
+            "permitted": true,
+            "release": {
+              "type": "release",
+              "feed_guid": "feed"
+            },
+            "station": null,
+            "default": 50
+          },
+          "expected": {
+            "type": "amount",
+            "sats": 100
+          }
+        },
+        {
+          "event": {
+            "op": "set_override",
+            "overrides": [
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "name": "Release",
+                "choice": {
+                  "type": "amount",
+                  "sats": 100
+                }
+              },
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "name": "Second",
+                "choice": {
+                  "type": "amount",
+                  "sats": 200
+                }
+              }
+            ],
+            "choice": {
+              "type": "never"
+            },
+            "target": {
+              "type": "release",
+              "feed_guid": "feed"
+            },
+            "name": "First"
+          },
+          "expected": [
+            {
+              "target": {
+                "type": "release",
+                "feed_guid": "feed"
+              },
+              "name": "First",
+              "choice": {
+                "type": "never"
+              }
+            },
+            {
+              "target": {
+                "type": "release",
+                "feed_guid": "feed"
+              },
+              "name": "Second",
+              "choice": {
+                "type": "amount",
+                "sats": 200
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "deep_json",
+      "owner": "Rainbrook ADR 0047 §Overrides; ADR 0048 item 29",
+      "source": "Rainbrook ADR 0047 §Overrides; ADR 0048 item 29",
+      "steps": [
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[0]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "stored_text",
+      "owner": "Rainbrook ADR 0047 §Overrides; ADR 0048 item 29",
+      "source": "Rainbrook ADR 0047 §Overrides; ADR 0048 item 29",
+      "steps": [
+        {
+          "event": {
+            "op": "write_overrides",
+            "overrides": [
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed/é"
+                },
+                "name": "A \"name\"\n音楽",
+                "choice": {
+                  "type": "amount",
+                  "sats": 100
+                }
+              }
+            ],
+            "roundtrip": true
+          },
+          "expected": {
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"feed/é\"}},\"name\":\"A \\\"name\\\"\\n音楽\",\"choice\":{\"amount\":{\"_0\":100}}}]",
+            "read": {
+              "overrides": [
+                {
+                  "target": {
+                    "type": "release",
+                    "feed_guid": "feed/é"
+                  },
+                  "name": "A \"name\"\n音楽",
+                  "choice": {
+                    "type": "amount",
+                    "sats": 100
+                  }
+                }
+              ],
+              "rewrite": false
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"feed/é\"}},\"name\":\"A \\\"name\\\"\\n音楽\",\"choice\":{\"amount\":{\"_0\":100}}}]"
+          },
+          "expected": {
+            "overrides": [
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed/é"
+                },
+                "name": "A \"name\"\n音楽",
+                "choice": {
+                  "type": "amount",
+                  "sats": 100
+                }
+              }
+            ],
+            "rewrite": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "mixed_invalid_elements",
+      "owner": "Rainbrook ADR 0047 §Overrides; ADR 0048 item 29",
+      "source": "Rainbrook ADR 0047 §Overrides; ADR 0048 item 29",
+      "steps": [
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\": {\"release\": {\"feedGuid\": \"feed\"}}, \"name\": \"Release\", \"choice\": {\"amount\": {\"_0\": 100}}}, null, {\"name\": \"Release\", \"choice\": {\"amount\": {\"_0\": 100}}}, {\"target\": {\"station\": {\"id\": \"00000000-0000-0000-0000-000000000001\"}}, \"name\": \"Station\", \"choice\": {\"amount\": {\"_0\": 300}}}, 7]"
+          },
+          "expected": {
+            "overrides": [
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "name": "Release",
+                "choice": {
+                  "type": "amount",
+                  "sats": 100
+                }
+              },
+              {
+                "target": {
+                  "type": "station",
+                  "id": "00000000-0000-0000-0000-000000000001"
+                },
+                "name": "Station",
+                "choice": {
+                  "type": "amount",
+                  "sats": 300
+                }
+              }
+            ],
+            "rewrite": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "amount_number_forms",
+      "owner": "Rainbrook ADR 0047 §Overrides; ADR 0048 item 29",
+      "source": "api-task-037 correction after the review of 2026-12-13; Swift 6.4.3 JSONDecoder results",
+      "steps": [
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":100.0}}}]"
+          },
+          "expected": {
+            "overrides": [
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "name": "Release",
+                "choice": {
+                  "type": "amount",
+                  "sats": 100
+                }
+              }
+            ],
+            "rewrite": false
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":1e2}}}]"
+          },
+          "expected": {
+            "overrides": [
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "name": "Release",
+                "choice": {
+                  "type": "amount",
+                  "sats": 100
+                }
+              }
+            ],
+            "rewrite": false
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":1E2}}}]"
+          },
+          "expected": {
+            "overrides": [
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "name": "Release",
+                "choice": {
+                  "type": "amount",
+                  "sats": 100
+                }
+              }
+            ],
+            "rewrite": false
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":1.5e1}}}]"
+          },
+          "expected": {
+            "overrides": [
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "name": "Release",
+                "choice": {
+                  "type": "amount",
+                  "sats": 15
+                }
+              }
+            ],
+            "rewrite": false
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":100.000000000000001}}}]"
+          },
+          "expected": {
+            "overrides": [
+              {
+                "target": {
+                  "type": "release",
+                  "feed_guid": "feed"
+                },
+                "name": "Release",
+                "choice": {
+                  "type": "amount",
+                  "sats": 100
+                }
+              }
+            ],
+            "rewrite": false
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":100.5}}}]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":-0.0}}}]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":9223372036854775807.0}}}]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":9.3e18}}}]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
+          }
+        },
+        {
+          "event": {
+            "op": "read_overrides",
+            "body": "[{\"target\":{\"release\":{\"feedGuid\":\"feed\"}},\"name\":\"Release\",\"choice\":{\"amount\":{\"_0\":9223372036854775808}}}]"
+          },
+          "expected": {
+            "overrides": [],
+            "rewrite": true
           }
         }
       ]
