@@ -21,7 +21,9 @@ func equal(_ a: Any, _ b: Any) -> Bool {
         if !real(a) && !real(b) { return a.int64Value==b.int64Value }
         return abs(a.doubleValue-b.doubleValue)<=1e-9
     }
-    return (a as? String).map { $0 == b as? String } ?? false
+    // Swift `==` accepts canonical Unicode equivalents, so the runner compares the UTF-8 bytes.
+    guard let a=a as? String,let b=b as? String else { return false }
+    return Array(a.utf8)==Array(b.utf8)
 }
 func track(_ v: Any?) -> RelayTrackDisplay? {
     guard let v=v as? Object else { return nil }
@@ -130,6 +132,37 @@ func lightningStep(_ e: Object) -> Any {
         }
     } catch { fatalError("Unexpected lightning address error: \(error)") }
 }
+
+func numberEditJSON(_ edit: BoostNumberEdit) -> Object {
+    switch edit { case .valid(let value): return ["valid":value]; case .invalid(let text): return ["invalid":text] }
+}
+func textEditJSON(_ edit: BoostTextEdit) -> Object {
+    switch edit { case .valid(let value): return ["valid":value]; case .invalid(let text): return ["invalid":text] }
+}
+func settingsStep(_ e: Object) -> Any {
+    switch text(e,"op") {
+    case "constants":
+        let c=boostSettingsConstants()
+        precondition(c.defaultAppName == boostDefaultAppName())
+        return ["default_amount_sats":c.defaultAmountSats,"max_message_length":c.maxMessageLength,"max_name_length":c.maxNameLength,"default_app_name":c.defaultAppName,"minimum_play_seconds_minimum":c.minimumPlaySecondsMinimum,"minimum_play_seconds_maximum":c.minimumPlaySecondsMaximum,"default_minimum_play_seconds":c.defaultMinimumPlaySeconds,"default_enabled":c.defaultEnabled,"default_stations_and_live_items":c.defaultStationsAndLiveItems,"default_once_per_song_each_day":c.defaultOncePerSongEachDay,"default_episodes_without_songs":c.defaultEpisodesWithoutSongs] as Object
+    case "parse_amount": return nullable(boostParseAmount(text:text(e,"text")))
+    case "parse_minimum_play_seconds": return nullable(boostParseMinimumPlaySeconds(text:text(e,"text")))
+    case "edit_amount": return numberEditJSON(boostEditAmount(text:text(e,"text"),stored:int(e,"stored")))
+    case "edit_minimum_play_seconds": return numberEditJSON(boostEditMinimumPlaySeconds(text:text(e,"text"),stored:int(e,"stored")))
+    case "edit_daily_limit": return numberEditJSON(boostEditDailyLimit(text:text(e,"text"),stored:int(e,"stored")))
+    case "edit_message": return textEditJSON(boostEditMessage(text:text(e,"text")))
+    case "edit_sender_name": return textEditJSON(boostEditSenderName(text:text(e,"text")))
+    case "edit_app_name": return textEditJSON(boostEditAppName(text:text(e,"text")))
+    case "stored_amount_sats": return boostStoredAmountSats(stored:(e["stored"] as? NSNumber)?.int64Value)
+    case "stored_minimum_play_seconds": return boostStoredMinimumPlaySeconds(stored:(e["stored"] as? NSNumber)?.int64Value)
+    case "cut_message": return boostCutMessage(text:text(e,"text"))
+    case "cut_name": return boostCutName(text:text(e,"text"))
+    case "stored_app_name": return boostStoredAppName(stored:e["stored"] as? String)
+    case "app_name": return boostAppName(stored:e["stored"] as? String)
+    default: fatalError("Unknown settings operation")
+    }
+}
+
 final class State {
     let trigger=BoostTrigger(),pairing=BoostPairing(),mark=AutoBoostHeartMark()
     var record=DailySongRecord()
@@ -230,13 +263,14 @@ final class State {
     }
 }
 let root=CommandLine.arguments[1]
-for subject in ["trigger","heart","split","plan","override","limit","song-record","pairing","status-text","record","lightning-address"] {
+for subject in ["trigger","heart","split","plan","override","limit","song-record","pairing","status-text","record","lightning-address","settings"] {
     let file=URL(fileURLWithPath:root).appendingPathComponent(subject+"-cases.json")
     let cases=(try! JSONSerialization.jsonObject(with:Data(contentsOf:file)) as! Object)["cases"] as! [Object]
     for c in cases {
         let state=State()
         for (index,step) in (c["steps"] as! [Object]).enumerated() {
-            let actual=state.apply(step["event"] as! Object),expected=step["expected"]!
+            let event=step["event"] as! Object
+            let actual=subject == "settings" ? settingsStep(event) : state.apply(event),expected=step["expected"]!
             precondition(equal(actual,expected),"\(subject) \(text(c,"name")) step \(index): actual \(actual), expected \(expected)")
         }
     }

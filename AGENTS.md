@@ -468,6 +468,10 @@ request and gives each answer body. The app gives each time, each play identifie
 keeps the stores, the wallet and the payment. `ffi/src/boost.rs` exports the module. The case files are in
 `api/cases/boost/` ([api task 029](docs/tasks/api-task-029.md)). No app uses this code at this time.
 
+The module `boost::settings` gives the defaults, the number reads, the stored values, the text cuts and the app name
+of the boost settings (Rainbrook ADR 0047). It gives the edit result of each settings field (Rainbrook ADR 0048 item
+18). The app keeps the store and the store keys.
+
 The module `download` holds the download rules of the two phone apps (Rainbrook ADR 0044 items 25 to 33, musicindex
 ADR 0126 R-LIBRARY-2 and R-LIBRARY-3). `DownloadQueue` gives the sequence of the jobs and the limit of running jobs.
 It also gives the three tries and the stop of a host after status 429. It reads and writes the iPhone queue file with

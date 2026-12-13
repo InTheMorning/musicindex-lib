@@ -15,6 +15,7 @@ use musicindex_api::{
         pairing::BoostPairing,
         plan::{self, BoostDecision, ManualBoostTarget},
         record::{self, BoostContext, BoostSender},
+        settings,
         song_record::{self, DailySongRecord},
         status_text::{self, BoostResult},
         trigger::BoostTrigger,
@@ -328,6 +329,46 @@ fn equal(actual: &Value, expected: &Value) -> bool {
         _ => actual == expected,
     }
 }
+
+fn edit_json<T: serde::Serialize>(edit: settings::FieldEdit<T>) -> Value {
+    match edit {
+        settings::FieldEdit::Valid(v) => json!({"valid":v}),
+        settings::FieldEdit::Invalid(t) => json!({"invalid":t}),
+    }
+}
+fn settings_step(e: &Value) -> Value {
+    match e["op"].as_str().unwrap() {
+        "constants" => {
+            json!({"default_amount_sats":settings::DEFAULT_AMOUNT_SATS,"max_message_length":settings::MAX_MESSAGE_LENGTH,"max_name_length":settings::MAX_NAME_LENGTH,"default_app_name":record::DEFAULT_APP_NAME,"minimum_play_seconds_minimum":*settings::MINIMUM_PLAY_SECONDS_RANGE.start(),"minimum_play_seconds_maximum":*settings::MINIMUM_PLAY_SECONDS_RANGE.end(),"default_minimum_play_seconds":settings::DEFAULT_MINIMUM_PLAY_SECONDS,"default_enabled":settings::DEFAULT_ENABLED,"default_stations_and_live_items":settings::DEFAULT_STATIONS_AND_LIVE_ITEMS,"default_once_per_song_each_day":settings::DEFAULT_ONCE_PER_SONG_EACH_DAY,"default_episodes_without_songs":settings::DEFAULT_EPISODES_WITHOUT_SONGS})
+        }
+        "parse_amount" => json!(settings::parse_amount(&text(e, "text"))),
+        "parse_minimum_play_seconds" => {
+            json!(settings::parse_minimum_play_seconds(&text(e, "text")))
+        }
+        "edit_amount" => edit_json(settings::edit_amount(&text(e, "text"), int(e, "stored"))),
+        "edit_minimum_play_seconds" => edit_json(settings::edit_minimum_play_seconds(
+            &text(e, "text"),
+            int(e, "stored"),
+        )),
+        "edit_daily_limit" => edit_json(settings::edit_daily_limit(
+            &text(e, "text"),
+            int(e, "stored"),
+        )),
+        "edit_message" => edit_json(settings::edit_message(&text(e, "text"))),
+        "edit_sender_name" => edit_json(settings::edit_sender_name(&text(e, "text"))),
+        "edit_app_name" => edit_json(settings::edit_app_name(&text(e, "text"))),
+        "stored_amount_sats" => json!(settings::stored_amount_sats(read(&e["stored"]))),
+        "stored_minimum_play_seconds" => {
+            json!(settings::stored_minimum_play_seconds(read(&e["stored"])))
+        }
+        "cut_message" => json!(settings::cut_message(&text(e, "text"))),
+        "cut_name" => json!(settings::cut_name(&text(e, "text"))),
+        "stored_app_name" => json!(settings::stored_app_name(e["stored"].as_str())),
+        "app_name" => json!(settings::app_name(e["stored"].as_str())),
+        op => panic!("unknown settings operation {op}"),
+    }
+}
+
 #[test]
 fn boost_cases() {
     for subject in [
@@ -342,6 +383,7 @@ fn boost_cases() {
         "status-text",
         "record",
         "lightning-address",
+        "settings",
     ] {
         let path = format!(
             "{}/cases/boost/{subject}-cases.json",
@@ -359,12 +401,24 @@ fn boost_cases() {
                 assert_eq!(sources.len(), count);
             }
         }
+        if subject == "settings" {
+            let sources: std::collections::HashSet<_> = cases
+                .iter()
+                .filter_map(|c| c["source"].as_str())
+                .filter(|s| s.starts_with("FieldEditTests."))
+                .collect();
+            assert_eq!(sources.len(), 6);
+        }
         for c in cases {
             assert!(c["owner"].as_str().is_some_and(|v| !v.is_empty()));
             assert!(c["source"].as_str().is_some_and(|v| !v.is_empty()));
             let mut state = State::default();
             for (i, step) in c["steps"].as_array().unwrap().iter().enumerate() {
-                let actual = state.apply(&step["event"]);
+                let actual = if subject == "settings" {
+                    settings_step(&step["event"])
+                } else {
+                    state.apply(&step["event"])
+                };
                 assert!(
                     equal(&actual, &step["expected"]),
                     "{subject} {} step {i}: actual {actual}, expected {}",

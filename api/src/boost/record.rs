@@ -42,7 +42,7 @@ pub struct BoostTlvRecord {
 
 /// Gives `true` for a character of `CharacterSet.whitespacesAndNewlines` of
 /// Foundation. That set is the Unicode `White_Space` set and U+200B.
-fn is_space(c: char) -> bool {
+pub(crate) fn is_space(c: char) -> bool {
     c.is_whitespace() || c == '\u{200B}'
 }
 

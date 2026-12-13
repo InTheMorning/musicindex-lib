@@ -2,7 +2,7 @@
 use crate::player::PlayMoment;
 use crate::relay::{RelayTrackDisplay, RelayValueDestination, RelayValuePayload};
 use musicindex_api::boost::{
-    heart, limit, overrides, pairing, plan, record, song_record, status_text, trigger,
+    heart, limit, overrides, pairing, plan, record, settings, song_record, status_text, trigger,
 };
 use std::sync::{Arc, Mutex};
 
@@ -1381,4 +1381,219 @@ pub fn lightning_address_comment(sender: BoostSender) -> String {
 #[uniffi::export]
 pub fn bolt11_amount_msat(invoice: String) -> Option<i64> {
     musicindex_api::boost::bolt11::amount_msat(&invoice)
+}
+
+/// The boost settings defaults and text lengths.
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "the binding gives the four switch defaults of api task 035"
+)]
+#[derive(Clone, Debug, uniffi::Record)]
+pub struct BoostSettingsConstants {
+    pub default_amount_sats: i64,
+    pub max_message_length: u32,
+    pub max_name_length: u32,
+    pub default_app_name: String,
+    pub minimum_play_seconds_minimum: i64,
+    pub minimum_play_seconds_maximum: i64,
+    pub default_minimum_play_seconds: i64,
+    pub default_enabled: bool,
+    pub default_stations_and_live_items: bool,
+    pub default_once_per_song_each_day: bool,
+    pub default_episodes_without_songs: bool,
+}
+
+/// Gives the boost settings constants.
+#[must_use]
+#[uniffi::export]
+pub fn boost_settings_constants() -> BoostSettingsConstants {
+    BoostSettingsConstants {
+        default_amount_sats: settings::DEFAULT_AMOUNT_SATS,
+        max_message_length: u32::try_from(settings::MAX_MESSAGE_LENGTH).unwrap_or(u32::MAX),
+        max_name_length: u32::try_from(settings::MAX_NAME_LENGTH).unwrap_or(u32::MAX),
+        default_app_name: record::DEFAULT_APP_NAME.into(),
+        minimum_play_seconds_minimum: *settings::MINIMUM_PLAY_SECONDS_RANGE.start(),
+        minimum_play_seconds_maximum: *settings::MINIMUM_PLAY_SECONDS_RANGE.end(),
+        default_minimum_play_seconds: settings::DEFAULT_MINIMUM_PLAY_SECONDS,
+        default_enabled: settings::DEFAULT_ENABLED,
+        default_stations_and_live_items: settings::DEFAULT_STATIONS_AND_LIVE_ITEMS,
+        default_once_per_song_each_day: settings::DEFAULT_ONCE_PER_SONG_EACH_DAY,
+        default_episodes_without_songs: settings::DEFAULT_EPISODES_WITHOUT_SONGS,
+    }
+}
+
+/// A valid field value or an error text.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum BoostNumberEdit {
+    Valid { value: i64 },
+    Invalid { text: String },
+}
+impl From<settings::FieldEdit<i64>> for BoostNumberEdit {
+    fn from(value: settings::FieldEdit<i64>) -> Self {
+        match value {
+            settings::FieldEdit::Valid(value) => Self::Valid { value },
+            settings::FieldEdit::Invalid(text) => Self::Invalid { text },
+        }
+    }
+}
+
+/// A valid field value or an error text.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum BoostTextEdit {
+    Valid { value: String },
+    Invalid { text: String },
+}
+impl From<settings::FieldEdit<String>> for BoostTextEdit {
+    fn from(value: settings::FieldEdit<String>) -> Self {
+        match value {
+            settings::FieldEdit::Valid(value) => Self::Valid { value },
+            settings::FieldEdit::Invalid(text) => Self::Invalid { text },
+        }
+    }
+}
+
+/// Calls the crate rule `parse_amount`.
+#[must_use]
+#[uniffi::export]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
+pub fn boost_parse_amount(text: String) -> Option<i64> {
+    settings::parse_amount(&text)
+}
+
+/// Calls the crate rule `parse_minimum_play_seconds`.
+#[must_use]
+#[uniffi::export]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
+pub fn boost_parse_minimum_play_seconds(text: String) -> Option<i64> {
+    settings::parse_minimum_play_seconds(&text)
+}
+
+/// Calls the crate rule `edit_amount`.
+#[must_use]
+#[uniffi::export]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
+pub fn boost_edit_amount(text: String, stored: i64) -> BoostNumberEdit {
+    settings::edit_amount(&text, stored).into()
+}
+
+/// Calls the crate rule `edit_minimum_play_seconds`.
+#[must_use]
+#[uniffi::export]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
+pub fn boost_edit_minimum_play_seconds(text: String, stored: i64) -> BoostNumberEdit {
+    settings::edit_minimum_play_seconds(&text, stored).into()
+}
+
+/// Calls the crate rule `edit_daily_limit`.
+#[must_use]
+#[uniffi::export]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
+pub fn boost_edit_daily_limit(text: String, stored: i64) -> BoostNumberEdit {
+    settings::edit_daily_limit(&text, stored).into()
+}
+
+/// Calls the crate rule `edit_message`.
+#[must_use]
+#[uniffi::export]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
+pub fn boost_edit_message(text: String) -> BoostTextEdit {
+    settings::edit_message(&text).into()
+}
+
+/// Calls the crate rule `edit_sender_name`.
+#[must_use]
+#[uniffi::export]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
+pub fn boost_edit_sender_name(text: String) -> BoostTextEdit {
+    settings::edit_sender_name(&text).into()
+}
+
+/// Calls the crate rule `edit_app_name`.
+#[must_use]
+#[uniffi::export]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
+pub fn boost_edit_app_name(text: String) -> BoostTextEdit {
+    settings::edit_app_name(&text).into()
+}
+
+/// Calls the crate rule `stored_amount_sats`.
+#[must_use]
+#[uniffi::export]
+pub fn boost_stored_amount_sats(stored: Option<i64>) -> i64 {
+    settings::stored_amount_sats(stored)
+}
+
+/// Calls the crate rule `stored_minimum_play_seconds`.
+#[must_use]
+#[uniffi::export]
+pub fn boost_stored_minimum_play_seconds(stored: Option<i64>) -> i64 {
+    settings::stored_minimum_play_seconds(stored)
+}
+
+/// Calls the crate rule `cut_message`.
+#[must_use]
+#[uniffi::export]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
+pub fn boost_cut_message(text: String) -> String {
+    settings::cut_message(&text)
+}
+
+/// Calls the crate rule `cut_name`.
+#[must_use]
+#[uniffi::export]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
+pub fn boost_cut_name(text: String) -> String {
+    settings::cut_name(&text)
+}
+
+/// Calls the crate rule `stored_app_name`.
+#[must_use]
+#[uniffi::export]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
+pub fn boost_stored_app_name(stored: Option<String>) -> String {
+    settings::stored_app_name(stored.as_deref())
+}
+
+/// Calls the crate rule `app_name`.
+#[must_use]
+#[uniffi::export]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
+pub fn boost_app_name(stored: Option<String>) -> String {
+    settings::app_name(stored.as_deref())
 }

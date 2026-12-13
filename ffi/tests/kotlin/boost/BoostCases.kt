@@ -179,13 +179,46 @@ private class State {
         }
     }
 }
+
+private fun numberEditJson(edit:BoostNumberEdit):JSONObject = when(edit) {
+    is BoostNumberEdit.Valid -> obj("valid" to edit.value)
+    is BoostNumberEdit.Invalid -> obj("invalid" to edit.text)
+}
+private fun textEditJson(edit:BoostTextEdit):JSONObject = when(edit) {
+    is BoostTextEdit.Valid -> obj("valid" to edit.value)
+    is BoostTextEdit.Invalid -> obj("invalid" to edit.text)
+}
+private fun settingsStep(e:JSONObject):Any? = when(e.getString("op")) {
+    "constants" -> {
+        val c=boostSettingsConstants()
+        check(c.defaultAppName==boostDefaultAppName())
+        obj("default_amount_sats" to c.defaultAmountSats,"max_message_length" to c.maxMessageLength.toLong(),"max_name_length" to c.maxNameLength.toLong(),"default_app_name" to c.defaultAppName,"minimum_play_seconds_minimum" to c.minimumPlaySecondsMinimum,"minimum_play_seconds_maximum" to c.minimumPlaySecondsMaximum,"default_minimum_play_seconds" to c.defaultMinimumPlaySeconds,"default_enabled" to c.defaultEnabled,"default_stations_and_live_items" to c.defaultStationsAndLiveItems,"default_once_per_song_each_day" to c.defaultOncePerSongEachDay,"default_episodes_without_songs" to c.defaultEpisodesWithoutSongs)
+    }
+    "parse_amount" -> boostParseAmount(e.getString("text"))
+    "parse_minimum_play_seconds" -> boostParseMinimumPlaySeconds(e.getString("text"))
+    "edit_amount" -> numberEditJson(boostEditAmount(e.getString("text"),e.getLong("stored")))
+    "edit_minimum_play_seconds" -> numberEditJson(boostEditMinimumPlaySeconds(e.getString("text"),e.getLong("stored")))
+    "edit_daily_limit" -> numberEditJson(boostEditDailyLimit(e.getString("text"),e.getLong("stored")))
+    "edit_message" -> textEditJson(boostEditMessage(e.getString("text")))
+    "edit_sender_name" -> textEditJson(boostEditSenderName(e.getString("text")))
+    "edit_app_name" -> textEditJson(boostEditAppName(e.getString("text")))
+    "stored_amount_sats" -> boostStoredAmountSats(e.longOrNull("stored"))
+    "stored_minimum_play_seconds" -> boostStoredMinimumPlaySeconds(e.longOrNull("stored"))
+    "cut_message" -> boostCutMessage(e.getString("text"))
+    "cut_name" -> boostCutName(e.getString("text"))
+    "stored_app_name" -> boostStoredAppName(e.stringOrNull("stored"))
+    "app_name" -> boostAppName(e.stringOrNull("stored"))
+    else -> error("Unknown settings operation")
+}
+
 fun main(args:Array<String>) {
-    for(subject in listOf("trigger","heart","split","plan","override","limit","song-record","pairing","status-text","record","lightning-address")) {
+    for(subject in listOf("trigger","heart","split","plan","override","limit","song-record","pairing","status-text","record","lightning-address","settings")) {
         val cases=JSONObject(File(args[0],"$subject-cases.json").readText()).getJSONArray("cases").objects()
         for(c in cases) {
             val state=State()
             for((i,step) in c.getJSONArray("steps").objects().withIndex()) {
-                val actual=state.apply(step.getJSONObject("event"));val expected=step.get("expected")
+                val event=step.getJSONObject("event")
+                val actual=if(subject=="settings") settingsStep(event) else state.apply(event);val expected=step.get("expected")
                 check(equal(actual,expected)) { "$subject ${c.getString("name")} step $i: actual $actual, expected $expected" }
             }
         }

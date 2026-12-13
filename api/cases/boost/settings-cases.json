@@ -1,0 +1,1743 @@
+{
+  "cases": [
+    {
+      "name": "testBoostAmountUsesTheStoredAmountInErrors",
+      "owner": "Rainbrook ADR 0047 and ADR 0048 item 18. Daily limit: ADR 0039.",
+      "source": "FieldEditTests.testBoostAmountUsesTheStoredAmountInErrors",
+      "steps": [
+        {
+          "event": {
+            "op": "edit_amount",
+            "text": "250",
+            "stored": 100
+          },
+          "expected": {
+            "valid": 250
+          }
+        },
+        {
+          "event": {
+            "op": "edit_amount",
+            "text": "0",
+            "stored": 100
+          },
+          "expected": {
+            "invalid": "Enter 1 to 100,000 sats. The amount stays 100 sats."
+          }
+        },
+        {
+          "event": {
+            "op": "edit_amount",
+            "text": "100001",
+            "stored": 100
+          },
+          "expected": {
+            "invalid": "Enter 1 to 100,000 sats. The amount stays 100 sats."
+          }
+        },
+        {
+          "event": {
+            "op": "edit_amount",
+            "text": "abc",
+            "stored": 100
+          },
+          "expected": {
+            "invalid": "Enter 1 to 100,000 sats. The amount stays 100 sats."
+          }
+        },
+        {
+          "event": {
+            "op": "edit_amount",
+            "text": "",
+            "stored": 100
+          },
+          "expected": {
+            "invalid": "Enter 1 to 100,000 sats. The amount stays 100 sats."
+          }
+        },
+        {
+          "event": {
+            "op": "edit_amount",
+            "text": "1.5",
+            "stored": 100
+          },
+          "expected": {
+            "invalid": "Enter 1 to 100,000 sats. The amount stays 100 sats."
+          }
+        },
+        {
+          "event": {
+            "op": "edit_amount",
+            "text": "bad",
+            "stored": 1000
+          },
+          "expected": {
+            "invalid": "Enter 1 to 100,000 sats. The amount stays 1,000 sats."
+          }
+        }
+      ]
+    },
+    {
+      "name": "testMinimumPlayTime",
+      "owner": "Rainbrook ADR 0047 and ADR 0048 item 18. Daily limit: ADR 0039.",
+      "source": "FieldEditTests.testMinimumPlayTime",
+      "steps": [
+        {
+          "event": {
+            "op": "edit_minimum_play_seconds",
+            "text": "0",
+            "stored": 60
+          },
+          "expected": {
+            "valid": 0
+          }
+        },
+        {
+          "event": {
+            "op": "edit_minimum_play_seconds",
+            "text": "60",
+            "stored": 60
+          },
+          "expected": {
+            "valid": 60
+          }
+        },
+        {
+          "event": {
+            "op": "edit_minimum_play_seconds",
+            "text": "600",
+            "stored": 60
+          },
+          "expected": {
+            "valid": 600
+          }
+        },
+        {
+          "event": {
+            "op": "edit_minimum_play_seconds",
+            "text": "-1",
+            "stored": 60
+          },
+          "expected": {
+            "invalid": "Enter 0 to 600 seconds. The time stays 60 seconds."
+          }
+        },
+        {
+          "event": {
+            "op": "edit_minimum_play_seconds",
+            "text": "601",
+            "stored": 60
+          },
+          "expected": {
+            "invalid": "Enter 0 to 600 seconds. The time stays 60 seconds."
+          }
+        },
+        {
+          "event": {
+            "op": "edit_minimum_play_seconds",
+            "text": "abc",
+            "stored": 60
+          },
+          "expected": {
+            "invalid": "Enter 0 to 600 seconds. The time stays 60 seconds."
+          }
+        }
+      ]
+    },
+    {
+      "name": "testCustomDailyLimit",
+      "owner": "Rainbrook ADR 0047 and ADR 0048 item 18. Daily limit: ADR 0039.",
+      "source": "FieldEditTests.testCustomDailyLimit",
+      "steps": [
+        {
+          "event": {
+            "op": "edit_daily_limit",
+            "text": "1",
+            "stored": 1000
+          },
+          "expected": {
+            "valid": 1
+          }
+        },
+        {
+          "event": {
+            "op": "edit_daily_limit",
+            "text": "250",
+            "stored": 1000
+          },
+          "expected": {
+            "valid": 250
+          }
+        },
+        {
+          "event": {
+            "op": "edit_daily_limit",
+            "text": "1000000",
+            "stored": 1000
+          },
+          "expected": {
+            "valid": 1000000
+          }
+        },
+        {
+          "event": {
+            "op": "edit_daily_limit",
+            "text": "0",
+            "stored": 1000
+          },
+          "expected": {
+            "invalid": "Enter 1 to 1,000,000 sats. The limit stays 1,000 sats."
+          }
+        },
+        {
+          "event": {
+            "op": "edit_daily_limit",
+            "text": "1000001",
+            "stored": 1000
+          },
+          "expected": {
+            "invalid": "Enter 1 to 1,000,000 sats. The limit stays 1,000 sats."
+          }
+        },
+        {
+          "event": {
+            "op": "edit_daily_limit",
+            "text": "abc",
+            "stored": 1000
+          },
+          "expected": {
+            "invalid": "Enter 1 to 1,000,000 sats. The limit stays 1,000 sats."
+          }
+        },
+        {
+          "event": {
+            "op": "edit_daily_limit",
+            "text": "1.5",
+            "stored": 1000
+          },
+          "expected": {
+            "invalid": "Enter 1 to 1,000,000 sats. The limit stays 1,000 sats."
+          }
+        }
+      ]
+    },
+    {
+      "name": "testMessageLength",
+      "owner": "Rainbrook ADR 0047 and ADR 0048 item 18. Daily limit: ADR 0039.",
+      "source": "FieldEditTests.testMessageLength",
+      "steps": [
+        {
+          "event": {
+            "op": "edit_message",
+            "text": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+          },
+          "expected": {
+            "valid": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+          }
+        },
+        {
+          "event": {
+            "op": "edit_message",
+            "text": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééa"
+          },
+          "expected": {
+            "invalid": "Use a maximum of 200 characters."
+          }
+        },
+        {
+          "event": {
+            "op": "edit_message",
+            "text": ""
+          },
+          "expected": {
+            "valid": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "testNamesKeepTheTypedText",
+      "owner": "Rainbrook ADR 0047 and ADR 0048 item 18. Daily limit: ADR 0039.",
+      "source": "FieldEditTests.testNamesKeepTheTypedText",
+      "steps": [
+        {
+          "event": {
+            "op": "edit_sender_name",
+            "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "expected": {
+            "valid": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        },
+        {
+          "event": {
+            "op": "edit_sender_name",
+            "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "expected": {
+            "invalid": "Use a maximum of 64 characters."
+          }
+        },
+        {
+          "event": {
+            "op": "edit_sender_name",
+            "text": ""
+          },
+          "expected": {
+            "valid": ""
+          }
+        },
+        {
+          "event": {
+            "op": "edit_sender_name",
+            "text": "  My app  "
+          },
+          "expected": {
+            "valid": "  My app  "
+          }
+        },
+        {
+          "event": {
+            "op": "edit_app_name",
+            "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "expected": {
+            "valid": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        },
+        {
+          "event": {
+            "op": "edit_app_name",
+            "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "expected": {
+            "invalid": "Use a maximum of 64 characters."
+          }
+        },
+        {
+          "event": {
+            "op": "edit_app_name",
+            "text": ""
+          },
+          "expected": {
+            "valid": ""
+          }
+        },
+        {
+          "event": {
+            "op": "edit_app_name",
+            "text": "  My app  "
+          },
+          "expected": {
+            "valid": "  My app  "
+          }
+        }
+      ]
+    },
+    {
+      "name": "testStoredAppNameKeepsTextAndSenderUsesTheDefaultForEmptyText",
+      "owner": "Rainbrook ADR 0047 and ADR 0048 item 18. Daily limit: ADR 0039.",
+      "source": "FieldEditTests.testStoredAppNameKeepsTextAndSenderUsesTheDefaultForEmptyText",
+      "steps": [
+        {
+          "event": {
+            "op": "stored_app_name",
+            "stored": "  My app  "
+          },
+          "expected": "  My app  "
+        },
+        {
+          "event": {
+            "op": "app_name",
+            "stored": "  My app  "
+          },
+          "expected": "My app"
+        },
+        {
+          "event": {
+            "op": "stored_app_name",
+            "stored": ""
+          },
+          "expected": ""
+        },
+        {
+          "event": {
+            "op": "app_name",
+            "stored": ""
+          },
+          "expected": "Rainbrook"
+        }
+      ]
+    },
+    {
+      "name": "testDefaultsAreOffAndOneHundredSats",
+      "owner": "Rainbrook ADR 0047 and ADR 0048 item 18. Daily limit: ADR 0039.",
+      "source": "BoostSettingsTests.testDefaultsAreOffAndOneHundredSats",
+      "steps": [
+        {
+          "event": {
+            "op": "constants"
+          },
+          "expected": {
+            "default_amount_sats": 100,
+            "max_message_length": 200,
+            "max_name_length": 64,
+            "default_app_name": "Rainbrook",
+            "minimum_play_seconds_minimum": 0,
+            "minimum_play_seconds_maximum": 600,
+            "default_minimum_play_seconds": 60,
+            "default_enabled": false,
+            "default_stations_and_live_items": true,
+            "default_once_per_song_each_day": true,
+            "default_episodes_without_songs": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "testAutoBoostScopeDefaultsAndStoredValues",
+      "owner": "Rainbrook ADR 0047 and ADR 0048 item 18. Daily limit: ADR 0039.",
+      "source": "BoostSettingsTests.testAutoBoostScopeDefaultsAndStoredValues",
+      "steps": [
+        {
+          "event": {
+            "op": "constants"
+          },
+          "expected": {
+            "default_amount_sats": 100,
+            "max_message_length": 200,
+            "max_name_length": 64,
+            "default_app_name": "Rainbrook",
+            "minimum_play_seconds_minimum": 0,
+            "minimum_play_seconds_maximum": 600,
+            "default_minimum_play_seconds": 60,
+            "default_enabled": false,
+            "default_stations_and_live_items": true,
+            "default_once_per_song_each_day": true,
+            "default_episodes_without_songs": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "testStoredAmountOfZeroGivesOneHundredSats",
+      "owner": "Rainbrook ADR 0047 and ADR 0048 item 18. Daily limit: ADR 0039.",
+      "source": "BoostSettingsTests.testStoredAmountOfZeroGivesOneHundredSats",
+      "steps": [
+        {
+          "event": {
+            "op": "stored_amount_sats",
+            "stored": 0
+          },
+          "expected": 100
+        }
+      ]
+    },
+    {
+      "name": "testStoredAmountOverTheMaximumGivesOneHundredSats",
+      "owner": "Rainbrook ADR 0047 and ADR 0048 item 18. Daily limit: ADR 0039.",
+      "source": "BoostSettingsTests.testStoredAmountOverTheMaximumGivesOneHundredSats",
+      "steps": [
+        {
+          "event": {
+            "op": "stored_amount_sats",
+            "stored": 100001
+          },
+          "expected": 100
+        }
+      ]
+    },
+    {
+      "name": "testStoredAmountOfOneStays",
+      "owner": "Rainbrook ADR 0047 and ADR 0048 item 18. Daily limit: ADR 0039.",
+      "source": "BoostSettingsTests.testStoredAmountOfOneStays",
+      "steps": [
+        {
+          "event": {
+            "op": "stored_amount_sats",
+            "stored": 1
+          },
+          "expected": 1
+        }
+      ]
+    },
+    {
+      "name": "testStoredAmountOfOneHundredThousandStays",
+      "owner": "Rainbrook ADR 0047 and ADR 0048 item 18. Daily limit: ADR 0039.",
+      "source": "BoostSettingsTests.testStoredAmountOfOneHundredThousandStays",
+      "steps": [
+        {
+          "event": {
+            "op": "stored_amount_sats",
+            "stored": 100000
+          },
+          "expected": 100000
+        }
+      ]
+    },
+    {
+      "name": "testMessageSetterCutsTwoHundredFiftyCharactersToTwoHundred",
+      "owner": "Rainbrook ADR 0047 and ADR 0048 item 18. Daily limit: ADR 0039.",
+      "source": "BoostSettingsTests.testMessageSetterCutsTwoHundredFiftyCharactersToTwoHundred",
+      "steps": [
+        {
+          "event": {
+            "op": "cut_message",
+            "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "expected": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ]
+    },
+    {
+      "name": "testSenderNameSetterCutsSeventyCharactersToSixtyFour",
+      "owner": "Rainbrook ADR 0047 and ADR 0048 item 18. Daily limit: ADR 0039.",
+      "source": "BoostSettingsTests.testSenderNameSetterCutsSeventyCharactersToSixtyFour",
+      "steps": [
+        {
+          "event": {
+            "op": "cut_name",
+            "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "expected": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ]
+    },
+    {
+      "name": "testAppNameSetterCutsSeventyCharactersToSixtyFour",
+      "owner": "Rainbrook ADR 0047 and ADR 0048 item 18. Daily limit: ADR 0039.",
+      "source": "BoostSettingsTests.testAppNameSetterCutsSeventyCharactersToSixtyFour",
+      "steps": [
+        {
+          "event": {
+            "op": "cut_name",
+            "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "expected": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ]
+    },
+    {
+      "name": "testAppNameDefaultIsRainbrook",
+      "owner": "Rainbrook ADR 0047 and ADR 0048 item 18. Daily limit: ADR 0039.",
+      "source": "BoostSettingsTests.testAppNameDefaultIsRainbrook",
+      "steps": [
+        {
+          "event": {
+            "op": "app_name",
+            "stored": null
+          },
+          "expected": "Rainbrook"
+        }
+      ]
+    },
+    {
+      "name": "testEmptyAppNameGivesRainbrook",
+      "owner": "Rainbrook ADR 0047 and ADR 0048 item 18. Daily limit: ADR 0039.",
+      "source": "BoostSettingsTests.testEmptyAppNameGivesRainbrook",
+      "steps": [
+        {
+          "event": {
+            "op": "app_name",
+            "stored": ""
+          },
+          "expected": "Rainbrook"
+        }
+      ]
+    },
+    {
+      "name": "testWhiteSpaceAppNameGivesRainbrook",
+      "owner": "Rainbrook ADR 0047 and ADR 0048 item 18. Daily limit: ADR 0039.",
+      "source": "BoostSettingsTests.testWhiteSpaceAppNameGivesRainbrook",
+      "steps": [
+        {
+          "event": {
+            "op": "app_name",
+            "stored": "   "
+          },
+          "expected": "Rainbrook"
+        }
+      ]
+    },
+    {
+      "name": "testAppNameIsStoredWithoutOuterWhiteSpace",
+      "owner": "Rainbrook ADR 0047 and ADR 0048 item 18. Daily limit: ADR 0039.",
+      "source": "BoostSettingsTests.testAppNameIsStoredWithoutOuterWhiteSpace",
+      "steps": [
+        {
+          "event": {
+            "op": "app_name",
+            "stored": "  MyRadio  "
+          },
+          "expected": "MyRadio"
+        }
+      ]
+    },
+    {
+      "name": "testParseAmountGivesTheWholeNumber",
+      "owner": "Rainbrook ADR 0047 and ADR 0048 item 18. Daily limit: ADR 0039.",
+      "source": "BoostSettingsTests.testParseAmountGivesTheWholeNumber",
+      "steps": [
+        {
+          "event": {
+            "op": "parse_amount",
+            "text": "1"
+          },
+          "expected": 1
+        },
+        {
+          "event": {
+            "op": "parse_amount",
+            "text": " 250 "
+          },
+          "expected": 250
+        },
+        {
+          "event": {
+            "op": "parse_amount",
+            "text": "100000"
+          },
+          "expected": 100000
+        }
+      ]
+    },
+    {
+      "name": "testParseAmountGivesNilForAnInvalidText",
+      "owner": "Rainbrook ADR 0047 and ADR 0048 item 18. Daily limit: ADR 0039.",
+      "source": "BoostSettingsTests.testParseAmountGivesNilForAnInvalidText",
+      "steps": [
+        {
+          "event": {
+            "op": "parse_amount",
+            "text": "0"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "parse_amount",
+            "text": "100001"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "parse_amount",
+            "text": "-5"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "parse_amount",
+            "text": "12.5"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "parse_amount",
+            "text": "1e3"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "parse_amount",
+            "text": "abc"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "parse_amount",
+            "text": ""
+          },
+          "expected": null
+        }
+      ]
+    },
+    {
+      "name": "testParseMinimumPlaySecondsGivesTheWholeNumber",
+      "owner": "Rainbrook ADR 0047 and ADR 0048 item 18. Daily limit: ADR 0039.",
+      "source": "BoostSettingsTests.testParseMinimumPlaySecondsGivesTheWholeNumber",
+      "steps": [
+        {
+          "event": {
+            "op": "parse_minimum_play_seconds",
+            "text": "0"
+          },
+          "expected": 0
+        },
+        {
+          "event": {
+            "op": "parse_minimum_play_seconds",
+            "text": "600"
+          },
+          "expected": 600
+        },
+        {
+          "event": {
+            "op": "parse_minimum_play_seconds",
+            "text": " 60 "
+          },
+          "expected": 60
+        }
+      ]
+    },
+    {
+      "name": "testParseMinimumPlaySecondsGivesNilForAnInvalidText",
+      "owner": "Rainbrook ADR 0047 and ADR 0048 item 18. Daily limit: ADR 0039.",
+      "source": "BoostSettingsTests.testParseMinimumPlaySecondsGivesNilForAnInvalidText",
+      "steps": [
+        {
+          "event": {
+            "op": "parse_minimum_play_seconds",
+            "text": "601"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "parse_minimum_play_seconds",
+            "text": "-1"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "parse_minimum_play_seconds",
+            "text": "1.5"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "parse_minimum_play_seconds",
+            "text": "abc"
+          },
+          "expected": null
+        }
+      ]
+    },
+    {
+      "name": "testMinimumPlaySecondsDefaultIsSixty",
+      "owner": "Rainbrook ADR 0047 and ADR 0048 item 18. Daily limit: ADR 0039.",
+      "source": "BoostSettingsTests.testMinimumPlaySecondsDefaultIsSixty",
+      "steps": [
+        {
+          "event": {
+            "op": "stored_minimum_play_seconds",
+            "stored": null
+          },
+          "expected": 60
+        }
+      ]
+    },
+    {
+      "name": "testStoredMinimumPlaySecondsOverTheMaximumGivesSixty",
+      "owner": "Rainbrook ADR 0047 and ADR 0048 item 18. Daily limit: ADR 0039.",
+      "source": "BoostSettingsTests.testStoredMinimumPlaySecondsOverTheMaximumGivesSixty",
+      "steps": [
+        {
+          "event": {
+            "op": "stored_minimum_play_seconds",
+            "stored": 601
+          },
+          "expected": 60
+        }
+      ]
+    },
+    {
+      "name": "number_read",
+      "owner": "Rainbrook ADR 0047 and ADR 0048 item 18. Daily limit: ADR 0039.",
+      "source": "api-task-035.number_read",
+      "steps": [
+        {
+          "event": {
+            "op": "parse_amount",
+            "text": " 250 "
+          },
+          "expected": 250
+        },
+        {
+          "event": {
+            "op": "parse_amount",
+            "text": "+5"
+          },
+          "expected": 5
+        },
+        {
+          "event": {
+            "op": "parse_amount",
+            "text": "-0"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "parse_amount",
+            "text": "007"
+          },
+          "expected": 7
+        },
+        {
+          "event": {
+            "op": "parse_amount",
+            "text": "​42​"
+          },
+          "expected": 42
+        },
+        {
+          "event": {
+            "op": "parse_amount",
+            "text": "1,000"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "parse_amount",
+            "text": "1_000"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "parse_amount",
+            "text": "0x10"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "parse_amount",
+            "text": "٣"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "parse_amount",
+            "text": "9223372036854775808"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "parse_amount",
+            "text": ""
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "parse_amount",
+            "text": "-9223372036854775809"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "parse_amount",
+            "text": "\t\n  42​"
+          },
+          "expected": 42
+        },
+        {
+          "event": {
+            "op": "parse_amount",
+            "text": "4 2"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "parse_amount",
+            "text": "+"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "parse_minimum_play_seconds",
+            "text": " 250 "
+          },
+          "expected": 250
+        },
+        {
+          "event": {
+            "op": "parse_minimum_play_seconds",
+            "text": "+5"
+          },
+          "expected": 5
+        },
+        {
+          "event": {
+            "op": "parse_minimum_play_seconds",
+            "text": "-0"
+          },
+          "expected": 0
+        },
+        {
+          "event": {
+            "op": "parse_minimum_play_seconds",
+            "text": "007"
+          },
+          "expected": 7
+        },
+        {
+          "event": {
+            "op": "parse_minimum_play_seconds",
+            "text": "​42​"
+          },
+          "expected": 42
+        },
+        {
+          "event": {
+            "op": "parse_minimum_play_seconds",
+            "text": "1,000"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "parse_minimum_play_seconds",
+            "text": "1_000"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "parse_minimum_play_seconds",
+            "text": "0x10"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "parse_minimum_play_seconds",
+            "text": "٣"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "parse_minimum_play_seconds",
+            "text": "9223372036854775808"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "parse_minimum_play_seconds",
+            "text": ""
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "parse_minimum_play_seconds",
+            "text": "-9223372036854775809"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "parse_minimum_play_seconds",
+            "text": "\t\n  42​"
+          },
+          "expected": 42
+        },
+        {
+          "event": {
+            "op": "parse_minimum_play_seconds",
+            "text": "4 2"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "parse_minimum_play_seconds",
+            "text": "+"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "edit_daily_limit",
+            "text": " 250 ",
+            "stored": 1000
+          },
+          "expected": {
+            "valid": 250
+          }
+        },
+        {
+          "event": {
+            "op": "edit_daily_limit",
+            "text": "+5",
+            "stored": 1000
+          },
+          "expected": {
+            "valid": 5
+          }
+        },
+        {
+          "event": {
+            "op": "edit_daily_limit",
+            "text": "-0",
+            "stored": 1000
+          },
+          "expected": {
+            "invalid": "Enter 1 to 1,000,000 sats. The limit stays 1,000 sats."
+          }
+        },
+        {
+          "event": {
+            "op": "edit_daily_limit",
+            "text": "007",
+            "stored": 1000
+          },
+          "expected": {
+            "valid": 7
+          }
+        },
+        {
+          "event": {
+            "op": "edit_daily_limit",
+            "text": "​42​",
+            "stored": 1000
+          },
+          "expected": {
+            "valid": 42
+          }
+        },
+        {
+          "event": {
+            "op": "edit_daily_limit",
+            "text": "1,000",
+            "stored": 1000
+          },
+          "expected": {
+            "invalid": "Enter 1 to 1,000,000 sats. The limit stays 1,000 sats."
+          }
+        },
+        {
+          "event": {
+            "op": "edit_daily_limit",
+            "text": "1_000",
+            "stored": 1000
+          },
+          "expected": {
+            "invalid": "Enter 1 to 1,000,000 sats. The limit stays 1,000 sats."
+          }
+        },
+        {
+          "event": {
+            "op": "edit_daily_limit",
+            "text": "0x10",
+            "stored": 1000
+          },
+          "expected": {
+            "invalid": "Enter 1 to 1,000,000 sats. The limit stays 1,000 sats."
+          }
+        },
+        {
+          "event": {
+            "op": "edit_daily_limit",
+            "text": "٣",
+            "stored": 1000
+          },
+          "expected": {
+            "invalid": "Enter 1 to 1,000,000 sats. The limit stays 1,000 sats."
+          }
+        },
+        {
+          "event": {
+            "op": "edit_daily_limit",
+            "text": "9223372036854775808",
+            "stored": 1000
+          },
+          "expected": {
+            "invalid": "Enter 1 to 1,000,000 sats. The limit stays 1,000 sats."
+          }
+        },
+        {
+          "event": {
+            "op": "edit_daily_limit",
+            "text": "",
+            "stored": 1000
+          },
+          "expected": {
+            "invalid": "Enter 1 to 1,000,000 sats. The limit stays 1,000 sats."
+          }
+        },
+        {
+          "event": {
+            "op": "edit_daily_limit",
+            "text": "-9223372036854775809",
+            "stored": 1000
+          },
+          "expected": {
+            "invalid": "Enter 1 to 1,000,000 sats. The limit stays 1,000 sats."
+          }
+        },
+        {
+          "event": {
+            "op": "edit_daily_limit",
+            "text": "\t\n  42​",
+            "stored": 1000
+          },
+          "expected": {
+            "valid": 42
+          }
+        },
+        {
+          "event": {
+            "op": "edit_daily_limit",
+            "text": "4 2",
+            "stored": 1000
+          },
+          "expected": {
+            "invalid": "Enter 1 to 1,000,000 sats. The limit stays 1,000 sats."
+          }
+        },
+        {
+          "event": {
+            "op": "edit_daily_limit",
+            "text": "+",
+            "stored": 1000
+          },
+          "expected": {
+            "invalid": "Enter 1 to 1,000,000 sats. The limit stays 1,000 sats."
+          }
+        }
+      ]
+    },
+    {
+      "name": "grouped_errors",
+      "owner": "Rainbrook ADR 0047 and ADR 0048 item 18. Daily limit: ADR 0039.",
+      "source": "api-task-035.grouped_errors",
+      "steps": [
+        {
+          "event": {
+            "op": "edit_amount",
+            "text": "bad",
+            "stored": 100
+          },
+          "expected": {
+            "invalid": "Enter 1 to 100,000 sats. The amount stays 100 sats."
+          }
+        },
+        {
+          "event": {
+            "op": "edit_amount",
+            "text": "bad",
+            "stored": 1000
+          },
+          "expected": {
+            "invalid": "Enter 1 to 100,000 sats. The amount stays 1,000 sats."
+          }
+        },
+        {
+          "event": {
+            "op": "edit_amount",
+            "text": "bad",
+            "stored": 100000
+          },
+          "expected": {
+            "invalid": "Enter 1 to 100,000 sats. The amount stays 100,000 sats."
+          }
+        },
+        {
+          "event": {
+            "op": "edit_amount",
+            "text": "bad",
+            "stored": 1000000
+          },
+          "expected": {
+            "invalid": "Enter 1 to 100,000 sats. The amount stays 1,000,000 sats."
+          }
+        },
+        {
+          "event": {
+            "op": "edit_amount",
+            "text": "bad",
+            "stored": -1000
+          },
+          "expected": {
+            "invalid": "Enter 1 to 100,000 sats. The amount stays -1,000 sats."
+          }
+        },
+        {
+          "event": {
+            "op": "edit_amount",
+            "text": "bad",
+            "stored": -9223372036854775808
+          },
+          "expected": {
+            "invalid": "Enter 1 to 100,000 sats. The amount stays -9,223,372,036,854,775,808 sats."
+          }
+        },
+        {
+          "event": {
+            "op": "edit_amount",
+            "text": "bad",
+            "stored": 9223372036854775807
+          },
+          "expected": {
+            "invalid": "Enter 1 to 100,000 sats. The amount stays 9,223,372,036,854,775,807 sats."
+          }
+        },
+        {
+          "event": {
+            "op": "edit_minimum_play_seconds",
+            "text": "bad",
+            "stored": 100
+          },
+          "expected": {
+            "invalid": "Enter 0 to 600 seconds. The time stays 100 seconds."
+          }
+        },
+        {
+          "event": {
+            "op": "edit_minimum_play_seconds",
+            "text": "bad",
+            "stored": 1000
+          },
+          "expected": {
+            "invalid": "Enter 0 to 600 seconds. The time stays 1,000 seconds."
+          }
+        },
+        {
+          "event": {
+            "op": "edit_minimum_play_seconds",
+            "text": "bad",
+            "stored": 100000
+          },
+          "expected": {
+            "invalid": "Enter 0 to 600 seconds. The time stays 100,000 seconds."
+          }
+        },
+        {
+          "event": {
+            "op": "edit_minimum_play_seconds",
+            "text": "bad",
+            "stored": 1000000
+          },
+          "expected": {
+            "invalid": "Enter 0 to 600 seconds. The time stays 1,000,000 seconds."
+          }
+        },
+        {
+          "event": {
+            "op": "edit_minimum_play_seconds",
+            "text": "bad",
+            "stored": -1000
+          },
+          "expected": {
+            "invalid": "Enter 0 to 600 seconds. The time stays -1,000 seconds."
+          }
+        },
+        {
+          "event": {
+            "op": "edit_minimum_play_seconds",
+            "text": "bad",
+            "stored": -9223372036854775808
+          },
+          "expected": {
+            "invalid": "Enter 0 to 600 seconds. The time stays -9,223,372,036,854,775,808 seconds."
+          }
+        },
+        {
+          "event": {
+            "op": "edit_minimum_play_seconds",
+            "text": "bad",
+            "stored": 9223372036854775807
+          },
+          "expected": {
+            "invalid": "Enter 0 to 600 seconds. The time stays 9,223,372,036,854,775,807 seconds."
+          }
+        },
+        {
+          "event": {
+            "op": "edit_daily_limit",
+            "text": "bad",
+            "stored": 100
+          },
+          "expected": {
+            "invalid": "Enter 1 to 1,000,000 sats. The limit stays 100 sats."
+          }
+        },
+        {
+          "event": {
+            "op": "edit_daily_limit",
+            "text": "bad",
+            "stored": 1000
+          },
+          "expected": {
+            "invalid": "Enter 1 to 1,000,000 sats. The limit stays 1,000 sats."
+          }
+        },
+        {
+          "event": {
+            "op": "edit_daily_limit",
+            "text": "bad",
+            "stored": 100000
+          },
+          "expected": {
+            "invalid": "Enter 1 to 1,000,000 sats. The limit stays 100,000 sats."
+          }
+        },
+        {
+          "event": {
+            "op": "edit_daily_limit",
+            "text": "bad",
+            "stored": 1000000
+          },
+          "expected": {
+            "invalid": "Enter 1 to 1,000,000 sats. The limit stays 1,000,000 sats."
+          }
+        },
+        {
+          "event": {
+            "op": "edit_daily_limit",
+            "text": "bad",
+            "stored": -1000
+          },
+          "expected": {
+            "invalid": "Enter 1 to 1,000,000 sats. The limit stays -1,000 sats."
+          }
+        },
+        {
+          "event": {
+            "op": "edit_daily_limit",
+            "text": "bad",
+            "stored": -9223372036854775808
+          },
+          "expected": {
+            "invalid": "Enter 1 to 1,000,000 sats. The limit stays -9,223,372,036,854,775,808 sats."
+          }
+        },
+        {
+          "event": {
+            "op": "edit_daily_limit",
+            "text": "bad",
+            "stored": 9223372036854775807
+          },
+          "expected": {
+            "invalid": "Enter 1 to 1,000,000 sats. The limit stays 9,223,372,036,854,775,807 sats."
+          }
+        }
+      ]
+    },
+    {
+      "name": "grapheme_lengths",
+      "owner": "Rainbrook ADR 0047 and ADR 0048 item 18. Daily limit: ADR 0039.",
+      "source": "api-task-035.grapheme_lengths",
+      "steps": [
+        {
+          "event": {
+            "op": "edit_message",
+            "text": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+          },
+          "expected": {
+            "valid": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+          }
+        },
+        {
+          "event": {
+            "op": "edit_message",
+            "text": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+          },
+          "expected": {
+            "invalid": "Use a maximum of 200 characters."
+          }
+        },
+        {
+          "event": {
+            "op": "edit_sender_name",
+            "text": "🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦"
+          },
+          "expected": {
+            "valid": "🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦"
+          }
+        },
+        {
+          "event": {
+            "op": "edit_app_name",
+            "text": "🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦"
+          },
+          "expected": {
+            "valid": "🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦"
+          }
+        },
+        {
+          "event": {
+            "op": "edit_sender_name",
+            "text": "🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦"
+          },
+          "expected": {
+            "invalid": "Use a maximum of 64 characters."
+          }
+        },
+        {
+          "event": {
+            "op": "edit_app_name",
+            "text": "🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦"
+          },
+          "expected": {
+            "invalid": "Use a maximum of 64 characters."
+          }
+        },
+        {
+          "event": {
+            "op": "edit_message",
+            "text": "👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦"
+          },
+          "expected": {
+            "valid": "👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦"
+          }
+        },
+        {
+          "event": {
+            "op": "cut_message",
+            "text": "👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦"
+          },
+          "expected": "👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦"
+        },
+        {
+          "event": {
+            "op": "edit_sender_name",
+            "text": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+          },
+          "expected": {
+            "valid": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+          }
+        },
+        {
+          "event": {
+            "op": "cut_name",
+            "text": "🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦"
+          },
+          "expected": "🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦"
+        },
+        {
+          "event": {
+            "op": "cut_name",
+            "text": "👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦"
+          },
+          "expected": "👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦"
+        },
+        {
+          "event": {
+            "op": "cut_message",
+            "text": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+          },
+          "expected": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+        },
+        {
+          "event": {
+            "op": "cut_message",
+            "text": ""
+          },
+          "expected": ""
+        },
+        {
+          "event": {
+            "op": "cut_name",
+            "text": "short"
+          },
+          "expected": "short"
+        }
+      ]
+    },
+    {
+      "name": "app_names",
+      "owner": "Rainbrook ADR 0047 and ADR 0048 item 18. Daily limit: ADR 0039.",
+      "source": "api-task-035.app_names",
+      "steps": [
+        {
+          "event": {
+            "op": "stored_app_name",
+            "stored": null
+          },
+          "expected": "Rainbrook"
+        },
+        {
+          "event": {
+            "op": "app_name",
+            "stored": null
+          },
+          "expected": "Rainbrook"
+        },
+        {
+          "event": {
+            "op": "stored_app_name",
+            "stored": ""
+          },
+          "expected": ""
+        },
+        {
+          "event": {
+            "op": "app_name",
+            "stored": ""
+          },
+          "expected": "Rainbrook"
+        },
+        {
+          "event": {
+            "op": "stored_app_name",
+            "stored": "  "
+          },
+          "expected": "  "
+        },
+        {
+          "event": {
+            "op": "app_name",
+            "stored": "  "
+          },
+          "expected": "Rainbrook"
+        },
+        {
+          "event": {
+            "op": "stored_app_name",
+            "stored": "​"
+          },
+          "expected": "​"
+        },
+        {
+          "event": {
+            "op": "app_name",
+            "stored": "​"
+          },
+          "expected": "Rainbrook"
+        },
+        {
+          "event": {
+            "op": "stored_app_name",
+            "stored": "  My app  "
+          },
+          "expected": "  My app  "
+        },
+        {
+          "event": {
+            "op": "app_name",
+            "stored": "  My app  "
+          },
+          "expected": "My app"
+        }
+      ]
+    },
+    {
+      "name": "stored_values",
+      "owner": "Rainbrook ADR 0047 and ADR 0048 item 18. Daily limit: ADR 0039.",
+      "source": "api-task-035.stored_values",
+      "steps": [
+        {
+          "event": {
+            "op": "stored_amount_sats",
+            "stored": null
+          },
+          "expected": 100
+        },
+        {
+          "event": {
+            "op": "stored_amount_sats",
+            "stored": 0
+          },
+          "expected": 100
+        },
+        {
+          "event": {
+            "op": "stored_amount_sats",
+            "stored": 1
+          },
+          "expected": 1
+        },
+        {
+          "event": {
+            "op": "stored_amount_sats",
+            "stored": 100000
+          },
+          "expected": 100000
+        },
+        {
+          "event": {
+            "op": "stored_amount_sats",
+            "stored": 100001
+          },
+          "expected": 100
+        },
+        {
+          "event": {
+            "op": "stored_amount_sats",
+            "stored": -1
+          },
+          "expected": 100
+        },
+        {
+          "event": {
+            "op": "stored_minimum_play_seconds",
+            "stored": null
+          },
+          "expected": 60
+        },
+        {
+          "event": {
+            "op": "stored_minimum_play_seconds",
+            "stored": -1
+          },
+          "expected": 60
+        },
+        {
+          "event": {
+            "op": "stored_minimum_play_seconds",
+            "stored": 0
+          },
+          "expected": 0
+        },
+        {
+          "event": {
+            "op": "stored_minimum_play_seconds",
+            "stored": 600
+          },
+          "expected": 600
+        },
+        {
+          "event": {
+            "op": "stored_minimum_play_seconds",
+            "stored": 601
+          },
+          "expected": 60
+        }
+      ]
+    },
+    {
+      "name": "testStoredValuesAreSaved",
+      "owner": "Rainbrook ADR 0047 and ADR 0048 item 18. Daily limit: ADR 0039.",
+      "source": "BoostSettingsTests.testStoredValuesAreSaved",
+      "steps": [
+        {
+          "event": {
+            "op": "constants"
+          },
+          "expected": {
+            "default_amount_sats": 100,
+            "max_message_length": 200,
+            "max_name_length": 64,
+            "default_app_name": "Rainbrook",
+            "minimum_play_seconds_minimum": 0,
+            "minimum_play_seconds_maximum": 600,
+            "default_minimum_play_seconds": 60,
+            "default_enabled": false,
+            "default_stations_and_live_items": true,
+            "default_once_per_song_each_day": true,
+            "default_episodes_without_songs": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "testLiveBlockDefaultsAndStoredValues",
+      "owner": "Rainbrook ADR 0047 and ADR 0048 item 18. Daily limit: ADR 0039.",
+      "source": "BoostSettingsTests.testLiveBlockDefaultsAndStoredValues",
+      "steps": [
+        {
+          "event": {
+            "op": "constants"
+          },
+          "expected": {
+            "default_amount_sats": 100,
+            "max_message_length": 200,
+            "max_name_length": 64,
+            "default_app_name": "Rainbrook",
+            "minimum_play_seconds_minimum": 0,
+            "minimum_play_seconds_maximum": 600,
+            "default_minimum_play_seconds": 60,
+            "default_enabled": false,
+            "default_stations_and_live_items": true,
+            "default_once_per_song_each_day": true,
+            "default_episodes_without_songs": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "testMinimumPlaySecondsStoredValueIsSaved",
+      "owner": "Rainbrook ADR 0047 and ADR 0048 item 18. Daily limit: ADR 0039.",
+      "source": "BoostSettingsTests.testMinimumPlaySecondsStoredValueIsSaved",
+      "steps": [
+        {
+          "event": {
+            "op": "constants"
+          },
+          "expected": {
+            "default_amount_sats": 100,
+            "max_message_length": 200,
+            "max_name_length": 64,
+            "default_app_name": "Rainbrook",
+            "minimum_play_seconds_minimum": 0,
+            "minimum_play_seconds_maximum": 600,
+            "default_minimum_play_seconds": 60,
+            "default_enabled": false,
+            "default_stations_and_live_items": true,
+            "default_once_per_song_each_day": true,
+            "default_episodes_without_songs": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "testMessageDefaultIsEmpty",
+      "owner": "Rainbrook ADR 0047 and ADR 0048 item 18. Daily limit: ADR 0039.",
+      "source": "BoostSettingsTests.testMessageDefaultIsEmpty",
+      "steps": [
+        {
+          "event": {
+            "op": "constants"
+          },
+          "expected": {
+            "default_amount_sats": 100,
+            "max_message_length": 200,
+            "max_name_length": 64,
+            "default_app_name": "Rainbrook",
+            "minimum_play_seconds_minimum": 0,
+            "minimum_play_seconds_maximum": 600,
+            "default_minimum_play_seconds": 60,
+            "default_enabled": false,
+            "default_stations_and_live_items": true,
+            "default_once_per_song_each_day": true,
+            "default_episodes_without_songs": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "testSenderNameDefaultIsEmpty",
+      "owner": "Rainbrook ADR 0047 and ADR 0048 item 18. Daily limit: ADR 0039.",
+      "source": "BoostSettingsTests.testSenderNameDefaultIsEmpty",
+      "steps": [
+        {
+          "event": {
+            "op": "constants"
+          },
+          "expected": {
+            "default_amount_sats": 100,
+            "max_message_length": 200,
+            "max_name_length": 64,
+            "default_app_name": "Rainbrook",
+            "minimum_play_seconds_minimum": 0,
+            "minimum_play_seconds_maximum": 600,
+            "default_minimum_play_seconds": 60,
+            "default_enabled": false,
+            "default_stations_and_live_items": true,
+            "default_once_per_song_each_day": true,
+            "default_episodes_without_songs": false
+          }
+        }
+      ]
+    }
+  ]
+}

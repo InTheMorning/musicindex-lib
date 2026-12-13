@@ -18,6 +18,7 @@ pub mod overrides;
 pub mod pairing;
 pub mod plan;
 pub mod record;
+pub mod settings;
 pub mod song_record;
 pub mod status_text;
 pub mod trigger;
