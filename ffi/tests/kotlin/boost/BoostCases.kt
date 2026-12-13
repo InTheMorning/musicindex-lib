@@ -211,14 +211,73 @@ private fun settingsStep(e:JSONObject):Any? = when(e.getString("op")) {
     else -> error("Unknown settings operation")
 }
 
+private fun payerRecords(v:JSONArray) = v.objects().map { NwcTlvRecord(it.getString("tlv_type").toULong(),it.getString("value")) }
+private fun payerRecordsJson(v:List<NwcTlvRecord>) = v.map { obj("tlv_type" to it.tlvType.toString(),"value" to it.value) }
+private fun payerFailure(v:JSONObject?):BoostFailure? = v?.let { when(it.getString("type")) {
+    "wallet_error" -> BoostFailure.WalletError(it.getString("code"),it.getString("message"));"unsupported" -> BoostFailure.Unsupported;"invalid_response" -> BoostFailure.InvalidResponse;"not_sent" -> BoostFailure.NotSent;else -> BoostFailure.LightningAddress
+} }
+private fun payerFailureJson(v:BoostFailure):JSONObject = when(v) {
+    is BoostFailure.WalletError -> obj("type" to "wallet_error","code" to v.code,"message" to v.message)
+    is BoostFailure.Unsupported -> obj("type" to "unsupported");is BoostFailure.InvalidResponse -> obj("type" to "invalid_response");is BoostFailure.NotSent -> obj("type" to "not_sent");is BoostFailure.LightningAddress -> obj("type" to "lightning_address")
+}
+private fun payerRetry(v:JSONObject?):BoostRetryPayment? = v?.let {
+    if(it.getString("type")=="keysend") BoostRetryPayment.Keysend(it.getString("pubkey"),it.getLong("amount_msat"),payerRecords(it.getJSONArray("tlv_records")))
+    else BoostRetryPayment.LightningAddress(it.getString("name"),it.getString("host"),it.getLong("amount_msat"),it.getString("comment"),it.optJSONArray("tlv_records")?.let(::payerRecords),it.stringOrNull("payer_name"))
+}
+private fun payerRetryJson(v:BoostRetryPayment):JSONObject = when(v) {
+    is BoostRetryPayment.Keysend -> obj("type" to "keysend","pubkey" to v.pubkey,"amount_msat" to v.amountMsat,"tlv_records" to payerRecordsJson(v.tlvRecords))
+    is BoostRetryPayment.LightningAddress -> obj("type" to "lightning_address","name" to v.name,"host" to v.host,"amount_msat" to v.amountMsat,"comment" to v.comment,"tlv_records" to v.tlvRecords?.let(::payerRecordsJson),"payer_name" to v.payerName)
+}
+private fun payerPart(v:JSONObject) = BoostPartResult(v.stringOrNull("name"),if(v.getString("kind")=="keysend") BoostPartKind.KEYSEND else BoostPartKind.LIGHTNING_ADDRESS,v.getLong("msat"),when(v.getString("result")) { "confirmed" -> BoostPaymentResult.CONFIRMED;"unknown" -> BoostPaymentResult.UNKNOWN;else -> BoostPaymentResult.FAILED },payerFailure(v.optJSONObject("failure")),payerRetry(v.optJSONObject("retry")),v.getLong("attempts"),v.stringOrNull("path")?.let { if(it=="keysend") BoostPaymentPath.KEYSEND else BoostPaymentPath.INVOICE })
+private fun payerPartJson(v:BoostPartResult) = obj("name" to v.name,"kind" to if(v.kind==BoostPartKind.KEYSEND) "keysend" else "lightning_address","msat" to v.msat,"result" to when(v.result) { BoostPaymentResult.CONFIRMED -> "confirmed";BoostPaymentResult.UNKNOWN -> "unknown";BoostPaymentResult.FAILED -> "failed" },"failure" to v.failure?.let(::payerFailureJson),"retry" to v.retry?.let(::payerRetryJson),"attempts" to v.attempts,"path" to v.path?.let { if(it==BoostPaymentPath.KEYSEND) "keysend" else "invoice" })
+private fun payerOutcome(v:JSONObject):NwcPaymentOutcome = when(v.getString("type")) {
+    "paid" -> NwcPaymentOutcome.Paid;"timeout" -> NwcPaymentOutcome.Timeout;"unsupported" -> NwcPaymentOutcome.Unsupported;"invalid_response" -> NwcPaymentOutcome.InvalidResponse;"not_sent" -> NwcPaymentOutcome.NotSent;else -> NwcPaymentOutcome.WalletError(v.getString("code"),v.getString("message"))
+}
+private fun payerStep(e:JSONObject):JSONObject {
+    val payer=if(e.getString("op")=="pay") {
+        val parts=e.getJSONArray("parts").objects().map { p ->
+            val d=p.getJSONObject("destination")
+            val destination=payload(obj("title" to "T","eventGuid" to "e","blockGuid" to "b","value" to obj("destinations" to listOf(d))))!!.destinations[0].copy(name=d.stringOrNull("name"),customKey=d.stringOrNull("customKey"),customValue=d.stringOrNull("customValue"))
+            BoostPart(destination,p.getLong("msat"))
+        }
+        val s=e.getJSONObject("sender");val c=e.getJSONObject("context")
+        BoostPayer.pay(parts,payload(e.getJSONObject("payload"))!!,e.getLong("total_sats"),BoostSender(s.stringOrNull("message"),s.stringOrNull("sender_name"),s.getString("app_name")),BoostContext(if(c.getString("action")=="boost") BoostAction.BOOST else BoostAction.AUTO,c.getString("uuid"),c.stringOrNull("station_name")))
+    } else BoostPayer.retry(e.getJSONArray("parts").objects().map(::payerPart))
+    var effect=payer.start();val requests=mutableListOf<String>();val calls=mutableListOf<List<JSONObject>>()
+    repeat(100) {
+        effect=when(val current=effect) {
+            is BoostPayerEffect.Fetch -> {
+                requests.add(current.url)
+                val r=e.getJSONObject("responses").optJSONObject(current.url)
+                payer.step(if(e.optString("interrupt_at")=="fetch") BoostPayerInput.WalletFailed else if(r!=null) BoostPayerInput.Fetched(r.getInt("status").toUShort(),r.getString("body").toByteArray()) else BoostPayerInput.FetchFailed)
+            }
+            is BoostPayerEffect.Pay -> {
+                calls.add(current.payments.map { p -> when(p) {
+                    is NwcRequest.PayKeysend -> obj("type" to "keysend","pubkey" to p.pubkey,"amount_msat" to p.amountMsat.toLong(),"tlv_records" to payerRecordsJson(p.tlvRecords))
+                    is NwcRequest.PayInvoice -> obj("type" to "invoice","invoice" to p.invoice)
+                    else -> error("Unexpected wallet request")
+                } })
+                val w=e.getJSONArray("wallet").opt(calls.size-1)
+                payer.step(if(e.optString("interrupt_at")=="pay") BoostPayerInput.FetchFailed else if(w=="fails") BoostPayerInput.WalletFailed else BoostPayerInput.WalletAnswered((w as JSONArray).objects().map(::payerOutcome)))
+            }
+            is BoostPayerEffect.Finished -> {
+                if(e.optBoolean("after_finished")) check(payer.step(BoostPayerInput.WalletFailed)==current)
+                val s=boostResultSummary(current.parts)
+                return obj("requests" to requests,"calls" to calls,"parts" to current.parts.map(::payerPartJson),"summary" to obj("paid_msat" to s.paidMsat,"unknown_msat" to s.unknownMsat,"paid_parts" to s.paidParts,"unknown_parts" to s.unknownParts,"total_parts" to s.totalParts))
+            }
+        }
+    }
+    error("Payer did not finish")
+}
+
 fun main(args:Array<String>) {
-    for(subject in listOf("trigger","heart","split","plan","override","limit","song-record","pairing","status-text","record","lightning-address","settings")) {
+    for(subject in listOf("trigger","heart","split","plan","override","limit","song-record","pairing","status-text","record","lightning-address","settings","payer")) {
         val cases=JSONObject(File(args[0],"$subject-cases.json").readText()).getJSONArray("cases").objects()
         for(c in cases) {
             val state=State()
             for((i,step) in c.getJSONArray("steps").objects().withIndex()) {
                 val event=step.getJSONObject("event")
-                val actual=if(subject=="settings") settingsStep(event) else state.apply(event);val expected=step.get("expected")
+                val actual=if(subject=="payer") payerStep(event) else if(subject=="settings") settingsStep(event) else state.apply(event);val expected=step.get("expected")
                 check(equal(actual,expected)) { "$subject ${c.getString("name")} step $i: actual $actual, expected $expected" }
             }
         }

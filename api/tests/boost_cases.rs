@@ -384,6 +384,7 @@ fn boost_cases() {
         "record",
         "lightning-address",
         "settings",
+        "payer",
     ] {
         let path = format!(
             "{}/cases/boost/{subject}-cases.json",
@@ -401,6 +402,14 @@ fn boost_cases() {
                 assert_eq!(sources.len(), count);
             }
         }
+        if subject == "payer" {
+            let sources: std::collections::HashSet<_> = cases
+                .iter()
+                .filter_map(|c| c["source"].as_str())
+                .filter(|s| s.starts_with("BoostPayerTests."))
+                .collect();
+            assert_eq!(sources.len(), 30);
+        }
         if subject == "settings" {
             let sources: std::collections::HashSet<_> = cases
                 .iter()
@@ -414,7 +423,9 @@ fn boost_cases() {
             assert!(c["source"].as_str().is_some_and(|v| !v.is_empty()));
             let mut state = State::default();
             for (i, step) in c["steps"].as_array().unwrap().iter().enumerate() {
-                let actual = if subject == "settings" {
+                let actual = if subject == "payer" {
+                    payer_step(&step["event"])
+                } else if subject == "settings" {
                     settings_step(&step["event"])
                 } else {
                     state.apply(&step["event"])
@@ -429,4 +440,208 @@ fn boost_cases() {
         }
         println!("Rust boost: {} cases of {subject} passed", cases.len());
     }
+}
+
+use musicindex_api::boost::payer::{
+    self, BoostFailure, BoostPartKind, BoostPartResult, BoostPaymentPath, BoostPaymentResult,
+    BoostRetryPayment, PayerEffect, PayerInput, WalletOutcome, WalletPayment,
+};
+fn payer_records(v: &Value) -> Vec<record::BoostTlvRecord> {
+    v.as_array()
+        .unwrap()
+        .iter()
+        .map(|r| record::BoostTlvRecord {
+            tlv_type: text(r, "tlv_type").parse().unwrap(),
+            value: text(r, "value"),
+        })
+        .collect()
+}
+fn payer_records_json(v: &[record::BoostTlvRecord]) -> Value {
+    json!(
+        v.iter()
+            .map(|r| json!({"tlv_type":r.tlv_type.to_string(),"value":r.value}))
+            .collect::<Vec<_>>()
+    )
+}
+fn payer_failure(v: &Value) -> Option<BoostFailure> {
+    Some(match v["type"].as_str()? {
+        "wallet_error" => BoostFailure::WalletError {
+            code: text(v, "code"),
+            message: text(v, "message"),
+        },
+        "unsupported" => BoostFailure::Unsupported,
+        "invalid_response" => BoostFailure::InvalidResponse,
+        "not_sent" => BoostFailure::NotSent,
+        "lightning_address" => BoostFailure::LightningAddress,
+        t => panic!("unknown failure {t}"),
+    })
+}
+fn payer_failure_json(v: &BoostFailure) -> Value {
+    match v {
+        BoostFailure::WalletError { code, message } => {
+            json!({"type":"wallet_error","code":code,"message":message})
+        }
+        BoostFailure::Unsupported => json!({"type":"unsupported"}),
+        BoostFailure::InvalidResponse => json!({"type":"invalid_response"}),
+        BoostFailure::NotSent => json!({"type":"not_sent"}),
+        BoostFailure::LightningAddress => json!({"type":"lightning_address"}),
+    }
+}
+fn payer_retry(v: &Value) -> Option<BoostRetryPayment> {
+    Some(match v["type"].as_str()? {
+        "keysend" => BoostRetryPayment::Keysend {
+            pubkey: text(v, "pubkey"),
+            amount_msat: int(v, "amount_msat"),
+            tlv_records: payer_records(&v["tlv_records"]),
+        },
+        "lightning_address" => BoostRetryPayment::LightningAddress {
+            name: text(v, "name"),
+            host: text(v, "host"),
+            amount_msat: int(v, "amount_msat"),
+            comment: text(v, "comment"),
+            tlv_records: (!v["tlv_records"].is_null()).then(|| payer_records(&v["tlv_records"])),
+            payer_name: read(&v["payer_name"]),
+        },
+        t => panic!("unknown retry {t}"),
+    })
+}
+fn payer_retry_json(v: &BoostRetryPayment) -> Value {
+    match v {
+        BoostRetryPayment::Keysend {
+            pubkey,
+            amount_msat,
+            tlv_records,
+        } => {
+            json!({"type":"keysend","pubkey":pubkey,"amount_msat":amount_msat,"tlv_records":payer_records_json(tlv_records)})
+        }
+        BoostRetryPayment::LightningAddress {
+            name,
+            host,
+            amount_msat,
+            comment,
+            tlv_records,
+            payer_name,
+        } => {
+            json!({"type":"lightning_address","name":name,"host":host,"amount_msat":amount_msat,"comment":comment,"tlv_records":tlv_records.as_deref().map(payer_records_json),"payer_name":payer_name})
+        }
+    }
+}
+fn payer_part(v: &Value) -> BoostPartResult {
+    BoostPartResult::new(
+        read(&v["name"]),
+        if v["kind"] == "keysend" {
+            BoostPartKind::Keysend
+        } else {
+            BoostPartKind::LightningAddress
+        },
+        int(v, "msat"),
+        match v["result"].as_str().unwrap() {
+            "confirmed" => BoostPaymentResult::Confirmed,
+            "unknown" => BoostPaymentResult::Unknown,
+            _ => BoostPaymentResult::Failed,
+        },
+        payer_failure(&v["failure"]),
+        payer_retry(&v["retry"]),
+        int(v, "attempts"),
+        v["path"].as_str().map(|p| {
+            if p == "keysend" {
+                BoostPaymentPath::Keysend
+            } else {
+                BoostPaymentPath::Invoice
+            }
+        }),
+    )
+}
+fn payer_part_json(v: &BoostPartResult) -> Value {
+    json!({"name":v.name,"kind":if v.kind==BoostPartKind::Keysend {"keysend"} else {"lightning_address"},"msat":v.msat,"result":match v.result { BoostPaymentResult::Confirmed => "confirmed", BoostPaymentResult::Failed => "failed", BoostPaymentResult::Unknown => "unknown" },"failure":v.failure.as_ref().map(payer_failure_json),"retry":v.retry.as_ref().map(payer_retry_json),"attempts":v.attempts,"path":v.path.map(|p| if p==BoostPaymentPath::Keysend {"keysend"} else {"invoice"})})
+}
+fn payer_outcome(v: &Value) -> WalletOutcome {
+    match v["type"].as_str().unwrap() {
+        "paid" => WalletOutcome::Paid,
+        "timeout" => WalletOutcome::Timeout,
+        "unsupported" => WalletOutcome::Unsupported,
+        "invalid_response" => WalletOutcome::InvalidResponse,
+        "not_sent" => WalletOutcome::NotSent,
+        "wallet_error" => WalletOutcome::WalletError {
+            code: text(v, "code"),
+            message: text(v, "message"),
+        },
+        t => panic!("unknown outcome {t}"),
+    }
+}
+fn payer_step(e: &Value) -> Value {
+    let (mut payer, mut effect) = if e["op"] == "pay" {
+        let parts = e["parts"].as_array().unwrap().iter().map(|p| {
+            let d=&p["destination"];
+            let mut destination = payload(&json!({"title":"T","eventGuid":"e","blockGuid":"b","value":{"destinations":[d]}})).unwrap().destinations.remove(0);
+            destination.name=read(&d["name"]); destination.custom_key=read(&d["customKey"]); destination.custom_value=read(&d["customValue"]);
+            plan::BoostPart { destination, msat:int(p,"msat") }
+        }).collect::<Vec<_>>();
+        payer::BoostPayer::pay(
+            &parts,
+            &payload(&e["payload"]).unwrap(),
+            int(e, "total_sats"),
+            &read(&e["sender"]),
+            &read(&e["context"]),
+        )
+    } else {
+        payer::BoostPayer::retry(
+            e["parts"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(payer_part)
+                .collect(),
+        )
+    };
+    let mut requests = Vec::new();
+    let mut calls = Vec::new();
+    for _ in 0..100 {
+        effect = match effect {
+            PayerEffect::Fetch { url } => {
+                requests.push(url.clone());
+                if e["interrupt_at"] == "fetch" {
+                    payer.step(PayerInput::WalletFailed)
+                } else if let Some(r) = e["responses"].get(&url) {
+                    payer.step(PayerInput::Fetched {
+                        status: u16::try_from(int(r, "status")).unwrap(),
+                        body: text(r, "body").into_bytes(),
+                    })
+                } else {
+                    payer.step(PayerInput::FetchFailed)
+                }
+            }
+            PayerEffect::Pay { payments } => {
+                // The case calls use the NWC amount, which has a minimum of zero.
+                calls.push(payments.into_iter().map(|p| match p {
+                    WalletPayment::Keysend { pubkey, amount_msat, tlv_records } => json!({"type":"keysend","pubkey":pubkey,"amount_msat":amount_msat.max(0),"tlv_records":payer_records_json(&tlv_records)}),
+                    WalletPayment::Invoice { invoice } => json!({"type":"invoice","invoice":invoice}),
+                }).collect::<Vec<_>>());
+                if e["interrupt_at"] == "pay" {
+                    payer.step(PayerInput::FetchFailed)
+                } else {
+                    let w = &e["wallet"][calls.len() - 1];
+                    payer.step(if w == "fails" {
+                        PayerInput::WalletFailed
+                    } else {
+                        PayerInput::WalletAnswered {
+                            outcomes: w.as_array().unwrap().iter().map(payer_outcome).collect(),
+                        }
+                    })
+                }
+            }
+            PayerEffect::Finished { parts } => {
+                if e["after_finished"] == true {
+                    assert_eq!(
+                        payer.step(PayerInput::WalletFailed),
+                        PayerEffect::Finished {
+                            parts: parts.clone()
+                        }
+                    );
+                }
+                return json!({"requests":requests,"calls":calls,"parts":parts.iter().map(payer_part_json).collect::<Vec<_>>(),"summary":payer::summary(&parts)});
+            }
+        };
+    }
+    panic!("payer did not finish")
 }

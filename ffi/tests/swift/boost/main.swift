@@ -262,15 +262,82 @@ final class State {
         }
     }
 }
+func payerRecords(_ v: Any) -> [NwcTlvRecord] { (v as! [Object]).map { NwcTlvRecord(tlvType:UInt64(text($0,"tlv_type"))!,value:text($0,"value")) } }
+func payerRecordsJSON(_ v: [NwcTlvRecord]) -> [Object] { v.map { ["tlv_type":String($0.tlvType),"value":$0.value] } }
+func payerFailure(_ v: Any?) -> BoostFailure? {
+    guard let v=v as? Object else { return nil }
+    switch text(v,"type") { case "wallet_error":return .walletError(code:text(v,"code"),message:text(v,"message"));case "unsupported":return .unsupported;case "invalid_response":return .invalidResponse;case "not_sent":return .notSent;default:return .lightningAddress }
+}
+func payerFailureJSON(_ v: BoostFailure) -> Object {
+    switch v { case .walletError(let code,let message):return ["type":"wallet_error","code":code,"message":message];case .unsupported:return ["type":"unsupported"];case .invalidResponse:return ["type":"invalid_response"];case .notSent:return ["type":"not_sent"];case .lightningAddress:return ["type":"lightning_address"] }
+}
+func payerRetry(_ v: Any?) -> BoostRetryPayment? {
+    guard let v=v as? Object else { return nil }
+    if text(v,"type")=="keysend" { return .keysend(pubkey:text(v,"pubkey"),amountMsat:int(v,"amount_msat"),tlvRecords:payerRecords(v["tlv_records"]!)) }
+    return .lightningAddress(name:text(v,"name"),host:text(v,"host"),amountMsat:int(v,"amount_msat"),comment:text(v,"comment"),tlvRecords:(v["tlv_records"] as? [Object]).map(payerRecords),payerName:v["payer_name"] as? String)
+}
+func payerRetryJSON(_ v: BoostRetryPayment) -> Object {
+    switch v {
+    case .keysend(let pubkey,let msat,let records):return ["type":"keysend","pubkey":pubkey,"amount_msat":msat,"tlv_records":payerRecordsJSON(records)]
+    case .lightningAddress(let name,let host,let msat,let comment,let records,let payerName):return ["type":"lightning_address","name":name,"host":host,"amount_msat":msat,"comment":comment,"tlv_records":nullable(records.map(payerRecordsJSON)),"payer_name":nullable(payerName)]
+    }
+}
+func payerPart(_ v: Object) -> BoostPartResult {
+    BoostPartResult(name:v["name"] as? String,kind:text(v,"kind")=="keysend" ? .keysend : .lightningAddress,msat:int(v,"msat"),result:text(v,"result")=="confirmed" ? .confirmed : text(v,"result")=="unknown" ? .unknown : .failed,failure:payerFailure(v["failure"]),retry:payerRetry(v["retry"]),attempts:int(v,"attempts"),path:(v["path"] as? String).map { $0=="keysend" ? .keysend : .invoice })
+}
+func payerPartJSON(_ v: BoostPartResult) -> Object {
+    ["name":nullable(v.name),"kind":v.kind == .keysend ? "keysend" : "lightning_address","msat":v.msat,"result":v.result == .confirmed ? "confirmed" : v.result == .unknown ? "unknown" : "failed","failure":nullable(v.failure.map(payerFailureJSON)),"retry":nullable(v.retry.map(payerRetryJSON)),"attempts":v.attempts,"path":nullable(v.path.map { $0 == .keysend ? "keysend" : "invoice" })]
+}
+func payerOutcome(_ v: Object) -> NwcPaymentOutcome {
+    switch text(v,"type") { case "paid":return .paid;case "timeout":return .timeout;case "unsupported":return .unsupported;case "invalid_response":return .invalidResponse;case "not_sent":return .notSent;default:return .walletError(code:text(v,"code"),message:text(v,"message")) }
+}
+func payerStep(_ e: Object) -> Object {
+    let payer:BoostPayer
+    if text(e,"op")=="pay" {
+        let parts=(e["parts"] as! [Object]).map { p -> BoostPart in
+            let d=p["destination"] as! Object
+            var destination=payload(["title":"T","eventGuid":"e","blockGuid":"b","value":["destinations":[d]]])!.destinations[0]
+            destination.name=d["name"] as? String;destination.customKey=d["customKey"] as? String;destination.customValue=d["customValue"] as? String
+            return BoostPart(destination:destination,msat:int(p,"msat"))
+        }
+        let s=e["sender"] as! Object,c=e["context"] as! Object
+        payer=BoostPayer.pay(parts:parts,payload:payload(e["payload"])!,totalSats:int(e,"total_sats"),sender:BoostSender(message:s["message"] as? String,senderName:s["sender_name"] as? String,appName:text(s,"app_name")),context:BoostContext(action:text(c,"action")=="boost" ? .boost : .auto,uuid:text(c,"uuid"),stationName:c["station_name"] as? String))
+    } else { payer=BoostPayer.retry(parts:(e["parts"] as! [Object]).map(payerPart)) }
+    var effect=payer.start(),requests:[String]=[],calls:[[Object]]=[]
+    for _ in 0..<100 {
+        switch effect {
+        case .fetch(let url):
+            requests.append(url)
+            if e["interrupt_at"] as? String == "fetch" { effect=payer.step(input:.walletFailed) }
+            else if let r=(e["responses"] as! Object)[url] as? Object { effect=payer.step(input:.fetched(status:UInt16(int(r,"status")),body:Data(text(r,"body").utf8))) }
+            else { effect=payer.step(input:.fetchFailed) }
+        case .pay(let payments):
+            calls.append(payments.map { p -> Object in
+                switch p { case .payKeysend(let msat,let pubkey,let records):return ["type":"keysend","pubkey":pubkey,"amount_msat":msat,"tlv_records":payerRecordsJSON(records)];case .payInvoice(let invoice):return ["type":"invoice","invoice":invoice];default:fatalError("Unexpected wallet request") }
+            })
+            if e["interrupt_at"] as? String == "pay" { effect=payer.step(input:.fetchFailed) }
+            else {
+                let w=(e["wallet"] as! [Any])[calls.count-1]
+                effect=payer.step(input:(w as? String)=="fails" ? .walletFailed : .walletAnswered(outcomes:(w as! [Object]).map(payerOutcome)))
+            }
+        case .finished(let parts):
+            if e["after_finished"] as? Bool == true { precondition(payer.step(input:.walletFailed)==effect) }
+            let s=boostResultSummary(parts:parts)
+            return ["requests":requests,"calls":calls,"parts":parts.map(payerPartJSON),"summary":["paid_msat":s.paidMsat,"unknown_msat":s.unknownMsat,"paid_parts":s.paidParts,"unknown_parts":s.unknownParts,"total_parts":s.totalParts]]
+        }
+    }
+    fatalError("Payer did not finish")
+}
+
 let root=CommandLine.arguments[1]
-for subject in ["trigger","heart","split","plan","override","limit","song-record","pairing","status-text","record","lightning-address","settings"] {
+for subject in ["trigger","heart","split","plan","override","limit","song-record","pairing","status-text","record","lightning-address","settings","payer"] {
     let file=URL(fileURLWithPath:root).appendingPathComponent(subject+"-cases.json")
     let cases=(try! JSONSerialization.jsonObject(with:Data(contentsOf:file)) as! Object)["cases"] as! [Object]
     for c in cases {
         let state=State()
         for (index,step) in (c["steps"] as! [Object]).enumerated() {
             let event=step["event"] as! Object
-            let actual=subject == "settings" ? settingsStep(event) : state.apply(event),expected=step["expected"]!
+            let actual=subject == "payer" ? payerStep(event) : subject == "settings" ? settingsStep(event) : state.apply(event),expected=step["expected"]!
             precondition(equal(actual,expected),"\(subject) \(text(c,"name")) step \(index): actual \(actual), expected \(expected)")
         }
     }

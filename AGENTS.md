@@ -468,6 +468,10 @@ request and gives each answer body. The app gives each time, each play identifie
 keeps the stores, the wallet and the payment. `ffi/src/boost.rs` exports the module. The case files are in
 `api/cases/boost/` ([api task 029](docs/tasks/api-task-029.md)). No app uses this code at this time.
 
+The module `boost::payer` gives the payment and retry steps of a boost as a step function (Rainbrook ADR 0047 and
+ADR 0023). It gives the part results and the result counts. The app does each request and each wallet call, and it
+records the spending ([api task 036](docs/tasks/api-task-036.md)).
+
 The module `boost::settings` gives the defaults, the number reads, the stored values, the text cuts and the app name
 of the boost settings (Rainbrook ADR 0047). It gives the edit result of each settings field (Rainbrook ADR 0048 item
 18). The app keeps the store and the store keys.

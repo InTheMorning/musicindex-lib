@@ -238,3 +238,15 @@ history.
 - Run: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test -p
   musicindex-api`, `ffi/tests/swift/run.sh` and `ffi/tests/kotlin/run.sh`. Report the result of each command.
 - If a rule of this file is not clear, stop and report. Do not make an architecture choice.
+
+## Correction After The Review Of 2026-12-12
+
+The Astra review found one defect. `pay` copied the sender name into the payer name of the retry data and the
+invoice request without a check. A blank sender name went into `payerdata`. The iPhone `BoostSender` stores a blank
+sender name as nil, so the iPhone sends no payer data in this condition.
+
+Operator choice: the main session applies `record::nonblank` to the sender name in `pay`. The case "blank sender
+name sends no payer data" in `api/cases/boost/payer-cases.json` proves the correction. It fails without the
+correction. The case file has 50 cases.
+
+The AGENTS.md text does not name L6. AGENTS.md describes only the current state.

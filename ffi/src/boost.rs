@@ -2,7 +2,8 @@
 use crate::player::PlayMoment;
 use crate::relay::{RelayTrackDisplay, RelayValueDestination, RelayValuePayload};
 use musicindex_api::boost::{
-    heart, limit, overrides, pairing, plan, record, settings, song_record, status_text, trigger,
+    heart, limit, overrides, pairing, payer, plan, record, settings, song_record, status_text,
+    trigger,
 };
 use std::sync::{Arc, Mutex};
 
@@ -1596,4 +1597,370 @@ pub fn boost_stored_app_name(stored: Option<String>) -> String {
 )]
 pub fn boost_app_name(stored: Option<String>) -> String {
     settings::app_name(stored.as_deref())
+}
+
+/// The binding value for `BoostPaymentResult`.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum BoostPaymentResult {
+    Confirmed,
+    Failed,
+    Unknown,
+}
+impl From<BoostPaymentResult> for payer::BoostPaymentResult {
+    fn from(v: BoostPaymentResult) -> Self {
+        match v {
+            BoostPaymentResult::Confirmed => Self::Confirmed,
+            BoostPaymentResult::Failed => Self::Failed,
+            BoostPaymentResult::Unknown => Self::Unknown,
+        }
+    }
+}
+impl From<payer::BoostPaymentResult> for BoostPaymentResult {
+    fn from(v: payer::BoostPaymentResult) -> Self {
+        match v {
+            payer::BoostPaymentResult::Confirmed => Self::Confirmed,
+            payer::BoostPaymentResult::Failed => Self::Failed,
+            payer::BoostPaymentResult::Unknown => Self::Unknown,
+        }
+    }
+}
+
+/// The binding value for `BoostFailure`.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum BoostFailure {
+    WalletError { code: String, message: String },
+    Unsupported,
+    InvalidResponse,
+    NotSent,
+    LightningAddress,
+}
+impl From<BoostFailure> for payer::BoostFailure {
+    fn from(v: BoostFailure) -> Self {
+        match v {
+            BoostFailure::WalletError { code, message } => Self::WalletError { code, message },
+            BoostFailure::Unsupported => Self::Unsupported,
+            BoostFailure::InvalidResponse => Self::InvalidResponse,
+            BoostFailure::NotSent => Self::NotSent,
+            BoostFailure::LightningAddress => Self::LightningAddress,
+        }
+    }
+}
+impl From<payer::BoostFailure> for BoostFailure {
+    fn from(v: payer::BoostFailure) -> Self {
+        match v {
+            payer::BoostFailure::WalletError { code, message } => {
+                Self::WalletError { code, message }
+            }
+            payer::BoostFailure::Unsupported => Self::Unsupported,
+            payer::BoostFailure::InvalidResponse => Self::InvalidResponse,
+            payer::BoostFailure::NotSent => Self::NotSent,
+            payer::BoostFailure::LightningAddress => Self::LightningAddress,
+        }
+    }
+}
+
+/// The binding value for `BoostRetryPayment`.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum BoostRetryPayment {
+    Keysend {
+        pubkey: String,
+        amount_msat: i64,
+        tlv_records: Vec<crate::nwc::NwcTlvRecord>,
+    },
+    LightningAddress {
+        name: String,
+        host: String,
+        amount_msat: i64,
+        comment: String,
+        tlv_records: Option<Vec<crate::nwc::NwcTlvRecord>>,
+        payer_name: Option<String>,
+    },
+}
+impl From<BoostRetryPayment> for payer::BoostRetryPayment {
+    fn from(v: BoostRetryPayment) -> Self {
+        match v {
+            BoostRetryPayment::Keysend {
+                pubkey,
+                amount_msat,
+                tlv_records,
+            } => Self::Keysend {
+                pubkey,
+                amount_msat,
+                tlv_records: tlv_records.into_iter().map(Into::into).collect(),
+            },
+            BoostRetryPayment::LightningAddress {
+                name,
+                host,
+                amount_msat,
+                comment,
+                tlv_records,
+                payer_name,
+            } => Self::LightningAddress {
+                name,
+                host,
+                amount_msat,
+                comment,
+                tlv_records: tlv_records.map(|v| v.into_iter().map(Into::into).collect()),
+                payer_name,
+            },
+        }
+    }
+}
+impl From<payer::BoostRetryPayment> for BoostRetryPayment {
+    fn from(v: payer::BoostRetryPayment) -> Self {
+        match v {
+            payer::BoostRetryPayment::Keysend {
+                pubkey,
+                amount_msat,
+                tlv_records,
+            } => Self::Keysend {
+                pubkey,
+                amount_msat,
+                tlv_records: tlv_records.into_iter().map(Into::into).collect(),
+            },
+            payer::BoostRetryPayment::LightningAddress {
+                name,
+                host,
+                amount_msat,
+                comment,
+                tlv_records,
+                payer_name,
+            } => Self::LightningAddress {
+                name,
+                host,
+                amount_msat,
+                comment,
+                tlv_records: tlv_records.map(|v| v.into_iter().map(Into::into).collect()),
+                payer_name,
+            },
+        }
+    }
+}
+
+/// The binding value for `BoostPaymentPath`.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum BoostPaymentPath {
+    Keysend,
+    Invoice,
+}
+impl From<BoostPaymentPath> for payer::BoostPaymentPath {
+    fn from(v: BoostPaymentPath) -> Self {
+        match v {
+            BoostPaymentPath::Keysend => Self::Keysend,
+            BoostPaymentPath::Invoice => Self::Invoice,
+        }
+    }
+}
+impl From<payer::BoostPaymentPath> for BoostPaymentPath {
+    fn from(v: payer::BoostPaymentPath) -> Self {
+        match v {
+            payer::BoostPaymentPath::Keysend => Self::Keysend,
+            payer::BoostPaymentPath::Invoice => Self::Invoice,
+        }
+    }
+}
+
+/// The binding value for `BoostPartKind`.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum BoostPartKind {
+    Keysend,
+    LightningAddress,
+}
+impl From<BoostPartKind> for payer::BoostPartKind {
+    fn from(v: BoostPartKind) -> Self {
+        match v {
+            BoostPartKind::Keysend => Self::Keysend,
+            BoostPartKind::LightningAddress => Self::LightningAddress,
+        }
+    }
+}
+impl From<payer::BoostPartKind> for BoostPartKind {
+    fn from(v: payer::BoostPartKind) -> Self {
+        match v {
+            payer::BoostPartKind::Keysend => Self::Keysend,
+            payer::BoostPartKind::LightningAddress => Self::LightningAddress,
+        }
+    }
+}
+
+/// The binding value for `BoostPayerInput`.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum BoostPayerInput {
+    Fetched {
+        status: u16,
+        body: Vec<u8>,
+    },
+    FetchFailed,
+    WalletAnswered {
+        outcomes: Vec<crate::nwc::NwcPaymentOutcome>,
+    },
+    WalletFailed,
+}
+impl From<BoostPayerInput> for payer::PayerInput {
+    fn from(v: BoostPayerInput) -> Self {
+        match v {
+            BoostPayerInput::Fetched { status, body } => Self::Fetched { status, body },
+            BoostPayerInput::FetchFailed => Self::FetchFailed,
+            BoostPayerInput::WalletAnswered { outcomes } => Self::WalletAnswered {
+                outcomes: outcomes.into_iter().map(Into::into).collect(),
+            },
+            BoostPayerInput::WalletFailed => Self::WalletFailed,
+        }
+    }
+}
+
+impl From<crate::nwc::NwcTlvRecord> for record::BoostTlvRecord {
+    fn from(v: crate::nwc::NwcTlvRecord) -> Self {
+        Self {
+            tlv_type: v.tlv_type,
+            value: v.value,
+        }
+    }
+}
+impl From<crate::nwc::NwcPaymentOutcome> for payer::WalletOutcome {
+    fn from(v: crate::nwc::NwcPaymentOutcome) -> Self {
+        use crate::nwc::NwcPaymentOutcome as O;
+        match v {
+            O::Paid => Self::Paid,
+            O::Unsupported => Self::Unsupported,
+            O::Timeout => Self::Timeout,
+            O::InvalidResponse => Self::InvalidResponse,
+            O::NotSent => Self::NotSent,
+            O::WalletError { code, message } => Self::WalletError { code, message },
+        }
+    }
+}
+/// The result of one boost part.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct BoostPartResult {
+    pub name: Option<String>,
+    pub kind: BoostPartKind,
+    pub msat: i64,
+    pub result: BoostPaymentResult,
+    pub failure: Option<BoostFailure>,
+    pub retry: Option<BoostRetryPayment>,
+    pub attempts: i64,
+    pub path: Option<BoostPaymentPath>,
+}
+impl From<BoostPartResult> for payer::BoostPartResult {
+    fn from(v: BoostPartResult) -> Self {
+        Self::new(
+            v.name,
+            v.kind.into(),
+            v.msat,
+            v.result.into(),
+            v.failure.map(Into::into),
+            v.retry.map(Into::into),
+            v.attempts,
+            v.path.map(Into::into),
+        )
+    }
+}
+impl From<payer::BoostPartResult> for BoostPartResult {
+    fn from(v: payer::BoostPartResult) -> Self {
+        Self {
+            name: v.name,
+            kind: v.kind.into(),
+            msat: v.msat,
+            result: v.result.into(),
+            failure: v.failure.map(Into::into),
+            retry: v.retry.map(Into::into),
+            attempts: v.attempts,
+            path: v.path.map(Into::into),
+        }
+    }
+}
+/// One operation for the app.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum BoostPayerEffect {
+    Fetch {
+        url: String,
+    },
+    Pay {
+        payments: Vec<crate::nwc::NwcRequest>,
+    },
+    Finished {
+        parts: Vec<BoostPartResult>,
+    },
+}
+impl From<payer::PayerEffect> for BoostPayerEffect {
+    fn from(v: payer::PayerEffect) -> Self {
+        match v {
+            payer::PayerEffect::Fetch { url } => Self::Fetch { url },
+            payer::PayerEffect::Finished { parts } => Self::Finished {
+                parts: parts.into_iter().map(Into::into).collect(),
+            },
+            payer::PayerEffect::Pay { payments } => Self::Pay {
+                payments: payments
+                    .into_iter()
+                    .map(|p| match p {
+                        payer::WalletPayment::Keysend {
+                            pubkey,
+                            amount_msat,
+                            tlv_records,
+                        } => crate::nwc::NwcRequest::PayKeysend {
+                            pubkey,
+                            amount_msat: u64::try_from(amount_msat).unwrap_or(0),
+                            tlv_records: tlv_records.into_iter().map(Into::into).collect(),
+                        },
+                        payer::WalletPayment::Invoice { invoice } => {
+                            crate::nwc::NwcRequest::PayInvoice { invoice }
+                        }
+                    })
+                    .collect(),
+            },
+        }
+    }
+}
+/// The payer state and its first operation.
+#[derive(uniffi::Object)]
+pub struct BoostPayer {
+    inner: Mutex<(payer::BoostPayer, payer::PayerEffect)>,
+}
+#[uniffi::export]
+impl BoostPayer {
+    /// Makes a payer for a new boost.
+    #[uniffi::constructor]
+    #[must_use]
+    pub fn pay(
+        parts: Vec<BoostPart>,
+        payload: RelayValuePayload,
+        total_sats: i64,
+        sender: BoostSender,
+        context: BoostContext,
+    ) -> Self {
+        Self {
+            inner: Mutex::new(payer::BoostPayer::pay(
+                &parts.into_iter().map(Into::into).collect::<Vec<_>>(),
+                &payload.into(),
+                total_sats,
+                &sender.into(),
+                &context.into(),
+            )),
+        }
+    }
+    /// Makes a payer for the retryable parts.
+    #[uniffi::constructor]
+    #[must_use]
+    pub fn retry(parts: Vec<BoostPartResult>) -> Self {
+        Self {
+            inner: Mutex::new(payer::BoostPayer::retry(
+                parts.into_iter().map(Into::into).collect(),
+            )),
+        }
+    }
+    /// Gives the first operation.
+    pub fn start(&self) -> BoostPayerEffect {
+        crate::lock(&self.inner).1.clone().into()
+    }
+    /// Applies the result of the open operation.
+    pub fn step(&self, input: BoostPayerInput) -> BoostPayerEffect {
+        crate::lock(&self.inner).0.step(input.into()).into()
+    }
+}
+/// Gives the counts from the part results.
+#[uniffi::export]
+#[must_use]
+pub fn boost_result_summary(parts: Vec<BoostPartResult>) -> BoostResult {
+    payer::summary(&parts.into_iter().map(Into::into).collect::<Vec<_>>()).into()
 }

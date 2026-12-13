@@ -16,6 +16,7 @@ pub mod lightning_address;
 pub mod limit;
 pub mod overrides;
 pub mod pairing;
+pub mod payer;
 pub mod plan;
 pub mod record;
 pub mod settings;
