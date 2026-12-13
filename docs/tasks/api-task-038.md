@@ -13,7 +13,7 @@ Source: the task L8 of the orchestrator session of 2026-12-12, for the Android p
 (2 tests) and `BoostSheetTextTests.swift` (6 tests) in `~/build/xcode/rainbrook/Tests/RainbrookCoreTests/`. The
 iPhone revision examined is `e9f4d11`.
 
-Status: the task file is written on 2026-12-13. The code starts after L6 (orchestrator choice of 2026-12-13).
+Status: the code starts on 2026-12-13.
 
 ## Goal
 
