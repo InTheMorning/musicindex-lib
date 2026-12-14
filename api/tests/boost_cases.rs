@@ -832,6 +832,12 @@ fn history_step(e: &Value) -> Value {
             let entry = history_entry(&e["entry"]);
             json!({"parts":entry.parts.iter().map(BoostPartResult::is_retryable).collect::<Vec<_>>(),"count":entry.retryable_count()})
         }
+        "retry_spent" => {
+            let parts = |key: &str| -> Vec<BoostPartResult> {
+                e[key].as_array().unwrap().iter().map(payer_part).collect()
+            };
+            json!(history::retry_spent_sats(&parts("old"), &parts("new")))
+        }
         "part_texts" => {
             let p = payer_part(&e["part"]);
             json!({"mark":history::part_mark(p.result),"label":history::part_label(p.result),"path":history::path_text(&p),"reason":history::reason_text(&p)})

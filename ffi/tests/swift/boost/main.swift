@@ -369,6 +369,8 @@ func historyStep(_ e:Object) -> Any {
         return result.map { $0.id }
     case "merge":
         return boostHistoryMerge(session:(e["session"] as! [Object]).map(historyEntry),loaded:(e["loaded"] as! [Object]).map(historyEntry)).map { $0.id }
+    case "retry_spent":
+        return boostRetrySpentSats(old:(e["old"] as! [Object]).map(payerPart),new:(e["new"] as! [Object]).map(payerPart))
     case "retryable":
         let v=historyEntry(e["entry"] as! Object)
         return ["parts":v.parts.map { boostPartIsRetryable(part:$0) },"count":boostEntryRetryableCount(entry:v)] as Object

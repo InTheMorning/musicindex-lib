@@ -2205,6 +2205,14 @@ pub fn boost_entry_retryable_count(entry: BoostHistoryEntry) -> i64 {
     let e: history::BoostHistoryEntry = entry.into();
     e.retryable_count()
 }
+/// Gives the sats that the daily limit records for a retry, through the crate.
+#[uniffi::export]
+#[must_use]
+pub fn boost_retry_spent_sats(old: Vec<BoostPartResult>, new: Vec<BoostPartResult>) -> i64 {
+    let old: Vec<payer::BoostPartResult> = old.into_iter().map(Into::into).collect();
+    let new: Vec<payer::BoostPartResult> = new.into_iter().map(Into::into).collect();
+    history::retry_spent_sats(&old, &new)
+}
 /// Gives true for a failed part with retry data, through the crate.
 #[uniffi::export]
 #[must_use]

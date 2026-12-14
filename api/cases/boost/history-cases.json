@@ -13690,6 +13690,506 @@
           "expected": []
         }
       ]
+    },
+    {
+      "name": "retry-spent-sats",
+      "owner": "Rainbrook ADR 0047 §The limits",
+      "source": "BoostModel.swift retry, (new.msat + 999) / 1000 for each changed part",
+      "note": "A pair counts when the old part failed and the new part is confirmed or unknown.",
+      "steps": [
+        {
+          "note": "no part",
+          "event": {
+            "op": "retry_spent",
+            "old": [],
+            "new": []
+          },
+          "expected": 0
+        },
+        {
+          "note": "1 msat",
+          "event": {
+            "op": "retry_spent",
+            "old": [
+              {
+                "name": null,
+                "kind": "keysend",
+                "msat": 1,
+                "result": "failed",
+                "failure": {
+                  "type": "not_sent"
+                },
+                "retry": null,
+                "attempts": 1,
+                "path": "keysend"
+              }
+            ],
+            "new": [
+              {
+                "name": null,
+                "kind": "keysend",
+                "msat": 1,
+                "result": "confirmed",
+                "failure": null,
+                "retry": null,
+                "attempts": 1,
+                "path": "keysend"
+              }
+            ]
+          },
+          "expected": 1
+        },
+        {
+          "note": "999 msat, unknown counts",
+          "event": {
+            "op": "retry_spent",
+            "old": [
+              {
+                "name": null,
+                "kind": "keysend",
+                "msat": 999,
+                "result": "failed",
+                "failure": {
+                  "type": "not_sent"
+                },
+                "retry": null,
+                "attempts": 1,
+                "path": "keysend"
+              }
+            ],
+            "new": [
+              {
+                "name": null,
+                "kind": "keysend",
+                "msat": 999,
+                "result": "unknown",
+                "failure": null,
+                "retry": null,
+                "attempts": 1,
+                "path": "keysend"
+              }
+            ]
+          },
+          "expected": 1
+        },
+        {
+          "note": "1000 msat",
+          "event": {
+            "op": "retry_spent",
+            "old": [
+              {
+                "name": null,
+                "kind": "keysend",
+                "msat": 1000,
+                "result": "failed",
+                "failure": {
+                  "type": "not_sent"
+                },
+                "retry": null,
+                "attempts": 1,
+                "path": "keysend"
+              }
+            ],
+            "new": [
+              {
+                "name": null,
+                "kind": "keysend",
+                "msat": 1000,
+                "result": "confirmed",
+                "failure": null,
+                "retry": null,
+                "attempts": 1,
+                "path": "keysend"
+              }
+            ]
+          },
+          "expected": 1
+        },
+        {
+          "note": "1001 msat",
+          "event": {
+            "op": "retry_spent",
+            "old": [
+              {
+                "name": null,
+                "kind": "keysend",
+                "msat": 1001,
+                "result": "failed",
+                "failure": {
+                  "type": "not_sent"
+                },
+                "retry": null,
+                "attempts": 1,
+                "path": "keysend"
+              }
+            ],
+            "new": [
+              {
+                "name": null,
+                "kind": "keysend",
+                "msat": 1001,
+                "result": "confirmed",
+                "failure": null,
+                "retry": null,
+                "attempts": 1,
+                "path": "keysend"
+              }
+            ]
+          },
+          "expected": 2
+        },
+        {
+          "note": "each part rounds separately: 2 + 2, not 3",
+          "event": {
+            "op": "retry_spent",
+            "old": [
+              {
+                "name": null,
+                "kind": "keysend",
+                "msat": 1001,
+                "result": "failed",
+                "failure": {
+                  "type": "not_sent"
+                },
+                "retry": null,
+                "attempts": 1,
+                "path": "keysend"
+              },
+              {
+                "name": null,
+                "kind": "keysend",
+                "msat": 1001,
+                "result": "failed",
+                "failure": {
+                  "type": "not_sent"
+                },
+                "retry": null,
+                "attempts": 1,
+                "path": "keysend"
+              }
+            ],
+            "new": [
+              {
+                "name": null,
+                "kind": "keysend",
+                "msat": 1001,
+                "result": "confirmed",
+                "failure": null,
+                "retry": null,
+                "attempts": 1,
+                "path": "keysend"
+              },
+              {
+                "name": null,
+                "kind": "keysend",
+                "msat": 1001,
+                "result": "unknown",
+                "failure": null,
+                "retry": null,
+                "attempts": 1,
+                "path": "keysend"
+              }
+            ]
+          },
+          "expected": 4
+        },
+        {
+          "note": "failed again",
+          "event": {
+            "op": "retry_spent",
+            "old": [
+              {
+                "name": null,
+                "kind": "keysend",
+                "msat": 5000,
+                "result": "failed",
+                "failure": {
+                  "type": "not_sent"
+                },
+                "retry": null,
+                "attempts": 1,
+                "path": "keysend"
+              }
+            ],
+            "new": [
+              {
+                "name": null,
+                "kind": "keysend",
+                "msat": 5000,
+                "result": "failed",
+                "failure": {
+                  "type": "not_sent"
+                },
+                "retry": null,
+                "attempts": 1,
+                "path": "keysend"
+              }
+            ]
+          },
+          "expected": 0
+        },
+        {
+          "note": "a confirmed or unknown old part counted before",
+          "event": {
+            "op": "retry_spent",
+            "old": [
+              {
+                "name": null,
+                "kind": "keysend",
+                "msat": 5000,
+                "result": "confirmed",
+                "failure": null,
+                "retry": null,
+                "attempts": 1,
+                "path": "keysend"
+              },
+              {
+                "name": null,
+                "kind": "keysend",
+                "msat": 5000,
+                "result": "unknown",
+                "failure": null,
+                "retry": null,
+                "attempts": 1,
+                "path": "keysend"
+              }
+            ],
+            "new": [
+              {
+                "name": null,
+                "kind": "keysend",
+                "msat": 5000,
+                "result": "confirmed",
+                "failure": null,
+                "retry": null,
+                "attempts": 1,
+                "path": "keysend"
+              },
+              {
+                "name": null,
+                "kind": "keysend",
+                "msat": 5000,
+                "result": "confirmed",
+                "failure": null,
+                "retry": null,
+                "attempts": 1,
+                "path": "keysend"
+              }
+            ]
+          },
+          "expected": 0
+        },
+        {
+          "note": "only the changed part counts",
+          "event": {
+            "op": "retry_spent",
+            "old": [
+              {
+                "name": null,
+                "kind": "keysend",
+                "msat": 2000,
+                "result": "failed",
+                "failure": {
+                  "type": "not_sent"
+                },
+                "retry": null,
+                "attempts": 1,
+                "path": "keysend"
+              },
+              {
+                "name": null,
+                "kind": "keysend",
+                "msat": 3000,
+                "result": "confirmed",
+                "failure": null,
+                "retry": null,
+                "attempts": 1,
+                "path": "keysend"
+              },
+              {
+                "name": null,
+                "kind": "keysend",
+                "msat": 4000,
+                "result": "failed",
+                "failure": {
+                  "type": "not_sent"
+                },
+                "retry": null,
+                "attempts": 1,
+                "path": "keysend"
+              }
+            ],
+            "new": [
+              {
+                "name": null,
+                "kind": "keysend",
+                "msat": 2000,
+                "result": "confirmed",
+                "failure": null,
+                "retry": null,
+                "attempts": 1,
+                "path": "keysend"
+              },
+              {
+                "name": null,
+                "kind": "keysend",
+                "msat": 3000,
+                "result": "confirmed",
+                "failure": null,
+                "retry": null,
+                "attempts": 1,
+                "path": "keysend"
+              },
+              {
+                "name": null,
+                "kind": "keysend",
+                "msat": 4000,
+                "result": "failed",
+                "failure": {
+                  "type": "not_sent"
+                },
+                "retry": null,
+                "attempts": 1,
+                "path": "keysend"
+              }
+            ]
+          },
+          "expected": 2
+        },
+        {
+          "note": "a new list that is shorter",
+          "event": {
+            "op": "retry_spent",
+            "old": [
+              {
+                "name": null,
+                "kind": "keysend",
+                "msat": 1000,
+                "result": "failed",
+                "failure": {
+                  "type": "not_sent"
+                },
+                "retry": null,
+                "attempts": 1,
+                "path": "keysend"
+              },
+              {
+                "name": null,
+                "kind": "keysend",
+                "msat": 7000,
+                "result": "failed",
+                "failure": {
+                  "type": "not_sent"
+                },
+                "retry": null,
+                "attempts": 1,
+                "path": "keysend"
+              }
+            ],
+            "new": [
+              {
+                "name": null,
+                "kind": "keysend",
+                "msat": 1000,
+                "result": "confirmed",
+                "failure": null,
+                "retry": null,
+                "attempts": 1,
+                "path": "keysend"
+              }
+            ]
+          },
+          "expected": 1
+        },
+        {
+          "note": "a negative amount",
+          "event": {
+            "op": "retry_spent",
+            "old": [
+              {
+                "name": null,
+                "kind": "keysend",
+                "msat": -5000,
+                "result": "failed",
+                "failure": {
+                  "type": "not_sent"
+                },
+                "retry": null,
+                "attempts": 1,
+                "path": "keysend"
+              }
+            ],
+            "new": [
+              {
+                "name": null,
+                "kind": "keysend",
+                "msat": -5000,
+                "result": "confirmed",
+                "failure": null,
+                "retry": null,
+                "attempts": 1,
+                "path": "keysend"
+              }
+            ]
+          },
+          "expected": 0
+        },
+        {
+          "note": "the largest amount twice",
+          "event": {
+            "op": "retry_spent",
+            "old": [
+              {
+                "name": null,
+                "kind": "keysend",
+                "msat": 9223372036854775807,
+                "result": "failed",
+                "failure": {
+                  "type": "not_sent"
+                },
+                "retry": null,
+                "attempts": 1,
+                "path": "keysend"
+              },
+              {
+                "name": null,
+                "kind": "keysend",
+                "msat": 9223372036854775807,
+                "result": "failed",
+                "failure": {
+                  "type": "not_sent"
+                },
+                "retry": null,
+                "attempts": 1,
+                "path": "keysend"
+              }
+            ],
+            "new": [
+              {
+                "name": null,
+                "kind": "keysend",
+                "msat": 9223372036854775807,
+                "result": "confirmed",
+                "failure": null,
+                "retry": null,
+                "attempts": 1,
+                "path": "keysend"
+              },
+              {
+                "name": null,
+                "kind": "keysend",
+                "msat": 9223372036854775807,
+                "result": "unknown",
+                "failure": null,
+                "retry": null,
+                "attempts": 1,
+                "path": "keysend"
+              }
+            ]
+          },
+          "expected": 18446744073709552
+        }
+      ]
     }
   ]
 }

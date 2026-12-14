@@ -162,6 +162,15 @@ iPhone text with "1 sats" is a defect). The integers have no group comma, as the
 
    Orchestrator choice (2026-12-13): the two apps record this amount in the daily limit. The iPhone copy is in
    `BoostModel.pay`, line 594.
+13. `history::retry_spent_sats(old, new)`: the sats of a retry. A pair of an old part and its new part counts when
+   the old part failed and the new part is confirmed or unknown. Each part that counts rounds to the next full sat
+   separately. A negative amount counts as zero. The parts after the shorter list do not count.
+
+   Rainbrook ADR 0047 §The limits owns this rule. The binding is `boost_retry_spent_sats`. The case `retry-spent-sats` of
+   `history-cases.json` covers it.
+
+   Orchestrator choice (2026-12-13): the two apps record this amount for a retry, and no app copies the rounding.
+   The iPhone copy is in `BoostModel.swift`, line 721.
 
 ## Binding
 

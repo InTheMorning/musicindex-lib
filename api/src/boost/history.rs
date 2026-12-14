@@ -600,6 +600,31 @@ pub fn entry_mark(result: BoostEntryResult) -> &'static str {
         BoostEntryResult::NotKnownYet => "?",
     }
 }
+/// Gives the sats that the daily limit records for a retry (Rainbrook ADR 0047 §The limits).
+///
+/// Each pair of an old part and its new part counts when the old part failed and the
+/// new part is confirmed or unknown. The millisats of each new part that counts are
+/// rounded to the next full sat separately. A negative amount counts as zero. When the
+/// two lists have different lengths, the parts after the shorter list do not count.
+///
+/// # Examples
+/// ```
+/// use musicindex_api::boost::history::retry_spent_sats;
+/// assert_eq!(retry_spent_sats(&[], &[]), 0);
+/// ```
+#[must_use]
+pub fn retry_spent_sats(old: &[BoostPartResult], new: &[BoostPartResult]) -> i64 {
+    old.iter()
+        .zip(new)
+        .filter(|(o, n)| {
+            o.result == BoostPaymentResult::Failed && n.result != BoostPaymentResult::Failed
+        })
+        .fold(0_i64, |sum, (_, n)| {
+            let msat = u64::try_from(n.msat).unwrap_or(0);
+            // A u64 divided by 1000 always fits i64.
+            sum.saturating_add(i64::try_from(msat.div_ceil(1000)).unwrap_or(i64::MAX))
+        })
+}
 /// Gives the mark of the part result.
 #[must_use]
 pub fn part_mark(result: BoostPaymentResult) -> &'static str {

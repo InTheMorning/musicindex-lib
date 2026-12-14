@@ -463,6 +463,7 @@ The module gives the routing fee estimate, the manual boost preview and the shee
 The number texts use the en_US form. `status_text::count_text` gives a count with its singular or plural word.
 `sheet::sats_label` gives the sats of a millisat amount with its word.
 `BoostResult::spent_sats` gives the sats that the daily limit records.
+`history::retry_spent_sats` gives the sats that the daily limit records for a retry.
 `BoostHistoryEntry` holds one boost, and `BoostHistory` keeps the last 200 boosts.
 The module gives the history texts, joins the session entries with the file entries, and reads and writes the
 history file in the iPhone JSON form
