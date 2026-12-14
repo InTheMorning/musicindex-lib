@@ -44,3 +44,24 @@ pub(super) fn stored_unsigned(value: &serde_json::Value) -> Option<u64> {
         Some(number as u64)
     })
 }
+
+pub(super) fn text<'a>(
+    v: &'a serde_json::Map<String, serde_json::Value>,
+    key: &str,
+) -> Option<&'a str> {
+    v.get(key)?.as_str()
+}
+#[expect(
+    clippy::option_option,
+    reason = "the outer option distinguishes invalid data from an absent value"
+)]
+pub(super) fn optional<'a, T>(
+    v: &'a serde_json::Map<String, serde_json::Value>,
+    key: &str,
+    read: impl FnOnce(&'a serde_json::Value) -> Option<T>,
+) -> Option<Option<T>> {
+    match v.get(key) {
+        None | Some(serde_json::Value::Null) => Some(None),
+        Some(value) => read(value).map(Some),
+    }
+}

@@ -456,6 +456,8 @@ ADR 0085 R-DATE-1). The app gives its name to `source_name`. The case files are 
 `transport-cases.json` and `play-time-cases.json` in `api/cases/player/` ([api task 026](docs/tasks/api-task-026.md)).
 
 The module `boost` holds the boost rules of the two phone apps (Rainbrook ADR 0047, ADR 0038, ADR 0039 and ADR 0024).
+The module gives the URL and the decode of an on-demand track value read
+(Rainbrook ADR 0047 §The value of an on-demand item).
 `BoostRoutes` gives the routes model of the boost sheet (Rainbrook ADR 0048 and musicindex ADR 0082).
 The module gives the routing fee estimate, the manual boost preview and the sheet texts (Rainbrook ADR 0047 and ADR 0048).
 The number texts use the en_US form. `status_text::count_text` gives a count with its singular or plural word.

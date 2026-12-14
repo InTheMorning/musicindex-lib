@@ -1,0 +1,1539 @@
+{
+  "cases": [
+    {
+      "name": "testFixtureTrackGivesEachFieldOfThePlay",
+      "owner": "Rainbrook ADR 0047 §The value of an on-demand item",
+      "source": "TrackValuePlayTests.testFixtureTrackGivesEachFieldOfThePlay",
+      "steps": [
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\n  \"data\": {\n    \"track_guid\": \"4d0573e4-89a3-4dcc-b0c8-7265355ace37\",\n    \"feed_guid\": \"820f8fda-3e71-5aa8-b7bd-38cfac698db4\",\n    \"title\": \"my love, my love, my love\",\n    \"publisher_text\": \"Wavlake\",\n    \"track_artist\": \"shy kids\",\n    \"track_artist_sort\": null,\n    \"pub_date\": 1731689252,\n    \"duration_secs\": 235,\n    \"image_url\": \"https://d12wklypp119aj.cloudfront.net/image/6f17de56-e896-4587-97e7-0e8868942268.jpg\",\n    \"track_image_url\": null,\n    \"feed_image_url\": \"https://d12wklypp119aj.cloudfront.net/image/6f17de56-e896-4587-97e7-0e8868942268.jpg\",\n    \"language\": null,\n    \"enclosure_url\": \"https://op3.dev/e,pg=820f8fda-3e71-5aa8-b7bd-38cfac698db4/https://d12wklypp119aj.cloudfront.net/track/4d0573e4-89a3-4dcc-b0c8-7265355ace37.mp3\",\n    \"enclosure_type\": \"audio/mpeg\",\n    \"enclosure_bytes\": 5537560,\n    \"track_number\": 1,\n    \"explicit\": false,\n    \"description\": null,\n    \"created_at\": 1776628855,\n    \"updated_at\": 1795947928,\n    \"feed_title\": \"my love, my love, my love\",\n    \"release_artist\": \"shy kids\",\n    \"release_artist_source\": \"itunes_author\",\n    \"payment_routes\": [\n      {\n        \"recipient_name\": \"shy kids via Wavlake\",\n        \"route_type\": \"node\",\n        \"address\": \"02682b7c86f474d082fa9d274c3751291225448468691784c6f112187de975a8c2\",\n        \"custom_key\": \"16180339\",\n        \"custom_value\": \"4d0573e4-89a3-4dcc-b0c8-7265355ace37\",\n        \"split\": 100,\n        \"fee\": false\n      }\n    ]\n  },\n  \"pagination\": {\n    \"cursor\": null,\n    \"has_more\": false\n  },\n  \"meta\": {\n    \"api_version\": \"v1\",\n    \"node_pubkey\": \"fae4b4c8de468abcb430b05efa1d8cfd8b85a3e90d62ca5a5c2c7ed4a56167bd\"\n  }\n}\n",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": {
+            "play": {
+              "title": "my love, my love, my love",
+              "feed_guid": "820f8fda-3e71-5aa8-b7bd-38cfac698db4",
+              "item_guid": "4d0573e4-89a3-4dcc-b0c8-7265355ace37",
+              "feed_title": "my love, my love, my love",
+              "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF",
+              "destinations": [
+                {
+                  "type": "node",
+                  "address": "02682b7c86f474d082fa9d274c3751291225448468691784c6f112187de975a8c2",
+                  "name": "shy kids via Wavlake",
+                  "split": 100,
+                  "fee": false,
+                  "customKey": "16180339",
+                  "customValue": "4d0573e4-89a3-4dcc-b0c8-7265355ace37"
+                }
+              ]
+            },
+            "payload": {
+              "title": "my love, my love, my love",
+              "event_guid": "01234567-89AB-CDEF-0123-456789ABCDEF",
+              "block_guid": "play:01234567-89AB-CDEF-0123-456789ABCDEF",
+              "feed_guid": "820f8fda-3e71-5aa8-b7bd-38cfac698db4",
+              "item_guid": "4d0573e4-89a3-4dcc-b0c8-7265355ace37",
+              "destinations": [
+                {
+                  "type": "node",
+                  "address": "02682b7c86f474d082fa9d274c3751291225448468691784c6f112187de975a8c2",
+                  "name": "shy kids via Wavlake",
+                  "split": 100,
+                  "fee": false,
+                  "customKey": "16180339",
+                  "customValue": "4d0573e4-89a3-4dcc-b0c8-7265355ace37"
+                }
+              ],
+              "podcast_name": "my love, my love, my love",
+              "image": null,
+              "is_dead_block": false,
+              "is_payable": true
+            },
+            "has_value": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "testRouteFieldsGoToTheDestinationAndAnInvalidRouteIsRemoved",
+      "owner": "Rainbrook ADR 0047 §The value of an on-demand item",
+      "source": "TrackValuePlayTests.testRouteFieldsGoToTheDestinationAndAnInvalidRouteIsRemoved",
+      "steps": [
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": [{\"route_type\": \"node\", \"address\": \"bad\", \"split\": 100}, {\"recipient_name\": \"First\", \"route_type\": \"lnaddress\", \"address\": \"A@Merchant.io\", \"split\": 25, \"fee\": true, \"custom_key\": \"1\", \"custom_value\": \"v\"}, {\"recipient_name\": \"Second\", \"route_type\": \"lnaddress\", \"address\": \"b@merchant.io\", \"split\": 75}]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": {
+            "play": {
+              "title": "Title",
+              "feed_guid": "f",
+              "item_guid": "t",
+              "feed_title": null,
+              "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF",
+              "destinations": [
+                {
+                  "type": "lnaddress",
+                  "address": "a@merchant.io",
+                  "name": "First",
+                  "split": 25,
+                  "fee": true,
+                  "customKey": "1",
+                  "customValue": "v"
+                },
+                {
+                  "type": "lnaddress",
+                  "address": "b@merchant.io",
+                  "name": "Second",
+                  "split": 75,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                }
+              ]
+            },
+            "payload": {
+              "title": "Title",
+              "event_guid": "01234567-89AB-CDEF-0123-456789ABCDEF",
+              "block_guid": "play:01234567-89AB-CDEF-0123-456789ABCDEF",
+              "feed_guid": "f",
+              "item_guid": "t",
+              "destinations": [
+                {
+                  "type": "lnaddress",
+                  "address": "a@merchant.io",
+                  "name": "First",
+                  "split": 25,
+                  "fee": true,
+                  "customKey": "1",
+                  "customValue": "v"
+                },
+                {
+                  "type": "lnaddress",
+                  "address": "b@merchant.io",
+                  "name": "Second",
+                  "split": 75,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                }
+              ],
+              "podcast_name": null,
+              "image": null,
+              "is_dead_block": false,
+              "is_payable": true
+            },
+            "has_value": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "testTrackWithNoRoutesGivesNoDestination",
+      "owner": "Rainbrook ADR 0047 §The value of an on-demand item",
+      "source": "TrackValuePlayTests.testTrackWithNoRoutesGivesNoDestination",
+      "steps": [
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\"}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": {
+            "play": {
+              "title": "Title",
+              "feed_guid": "f",
+              "item_guid": "t",
+              "feed_title": null,
+              "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF",
+              "destinations": []
+            },
+            "payload": null,
+            "has_value": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "testTrackValueRouteAndLiveFixture",
+      "owner": "Rainbrook ADR 0047 §The value of an on-demand item",
+      "source": "MusicIndexAPITests.testTrackValueRouteAndLiveFixture",
+      "steps": [
+        {
+          "event": {
+            "op": "url",
+            "base": "https://api.musicindex.org",
+            "feed_guid": "feed",
+            "track_guid": "track"
+          },
+          "expected": "https://api.musicindex.org/v1/feeds/feed/tracks/track?include=payment_routes"
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\n  \"data\": {\n    \"track_guid\": \"4d0573e4-89a3-4dcc-b0c8-7265355ace37\",\n    \"feed_guid\": \"820f8fda-3e71-5aa8-b7bd-38cfac698db4\",\n    \"title\": \"my love, my love, my love\",\n    \"publisher_text\": \"Wavlake\",\n    \"track_artist\": \"shy kids\",\n    \"track_artist_sort\": null,\n    \"pub_date\": 1731689252,\n    \"duration_secs\": 235,\n    \"image_url\": \"https://d12wklypp119aj.cloudfront.net/image/6f17de56-e896-4587-97e7-0e8868942268.jpg\",\n    \"track_image_url\": null,\n    \"feed_image_url\": \"https://d12wklypp119aj.cloudfront.net/image/6f17de56-e896-4587-97e7-0e8868942268.jpg\",\n    \"language\": null,\n    \"enclosure_url\": \"https://op3.dev/e,pg=820f8fda-3e71-5aa8-b7bd-38cfac698db4/https://d12wklypp119aj.cloudfront.net/track/4d0573e4-89a3-4dcc-b0c8-7265355ace37.mp3\",\n    \"enclosure_type\": \"audio/mpeg\",\n    \"enclosure_bytes\": 5537560,\n    \"track_number\": 1,\n    \"explicit\": false,\n    \"description\": null,\n    \"created_at\": 1776628855,\n    \"updated_at\": 1795947928,\n    \"feed_title\": \"my love, my love, my love\",\n    \"release_artist\": \"shy kids\",\n    \"release_artist_source\": \"itunes_author\",\n    \"payment_routes\": [\n      {\n        \"recipient_name\": \"shy kids via Wavlake\",\n        \"route_type\": \"node\",\n        \"address\": \"02682b7c86f474d082fa9d274c3751291225448468691784c6f112187de975a8c2\",\n        \"custom_key\": \"16180339\",\n        \"custom_value\": \"4d0573e4-89a3-4dcc-b0c8-7265355ace37\",\n        \"split\": 100,\n        \"fee\": false\n      }\n    ]\n  },\n  \"pagination\": {\n    \"cursor\": null,\n    \"has_more\": false\n  },\n  \"meta\": {\n    \"api_version\": \"v1\",\n    \"node_pubkey\": \"fae4b4c8de468abcb430b05efa1d8cfd8b85a3e90d62ca5a5c2c7ed4a56167bd\"\n  }\n}\n",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": {
+            "play": {
+              "title": "my love, my love, my love",
+              "feed_guid": "820f8fda-3e71-5aa8-b7bd-38cfac698db4",
+              "item_guid": "4d0573e4-89a3-4dcc-b0c8-7265355ace37",
+              "feed_title": "my love, my love, my love",
+              "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF",
+              "destinations": [
+                {
+                  "type": "node",
+                  "address": "02682b7c86f474d082fa9d274c3751291225448468691784c6f112187de975a8c2",
+                  "name": "shy kids via Wavlake",
+                  "split": 100,
+                  "fee": false,
+                  "customKey": "16180339",
+                  "customValue": "4d0573e4-89a3-4dcc-b0c8-7265355ace37"
+                }
+              ]
+            },
+            "payload": {
+              "title": "my love, my love, my love",
+              "event_guid": "01234567-89AB-CDEF-0123-456789ABCDEF",
+              "block_guid": "play:01234567-89AB-CDEF-0123-456789ABCDEF",
+              "feed_guid": "820f8fda-3e71-5aa8-b7bd-38cfac698db4",
+              "item_guid": "4d0573e4-89a3-4dcc-b0c8-7265355ace37",
+              "destinations": [
+                {
+                  "type": "node",
+                  "address": "02682b7c86f474d082fa9d274c3751291225448468691784c6f112187de975a8c2",
+                  "name": "shy kids via Wavlake",
+                  "split": 100,
+                  "fee": false,
+                  "customKey": "16180339",
+                  "customValue": "4d0573e4-89a3-4dcc-b0c8-7265355ace37"
+                }
+              ],
+              "podcast_name": "my love, my love, my love",
+              "image": null,
+              "is_dead_block": false,
+              "is_payable": true
+            },
+            "has_value": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "testPrivateKeysNeverReachHTTP",
+      "owner": "Rainbrook ADR 0047 §The value of an on-demand item",
+      "source": "MusicIndexAPITests.testPrivateKeysNeverReachHTTP",
+      "steps": [
+        {
+          "event": {
+            "op": "url",
+            "base": "https://api.musicindex.org",
+            "feed_guid": "private:f",
+            "track_guid": "track"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "url",
+            "base": "https://api.musicindex.org",
+            "feed_guid": "feed",
+            "track_guid": "private:t"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "url",
+            "base": "https://api.musicindex.org",
+            "feed_guid": "xprivate:f",
+            "track_guid": "xprivate:t"
+          },
+          "expected": "https://api.musicindex.org/v1/feeds/xprivate%3Af/tracks/xprivate%3At?include=payment_routes"
+        }
+      ]
+    },
+    {
+      "name": "path bytes",
+      "owner": "Rainbrook ADR 0047 §The value of an on-demand item",
+      "source": "Task 040 URL",
+      "steps": [
+        {
+          "event": {
+            "op": "url",
+            "base": "https://api.musicindex.org/old?x=1#fragment",
+            "feed_guid": " /?é",
+            "track_guid": "é?/ "
+          },
+          "expected": "https://api.musicindex.org/v1/feeds/%20%2F%3F%C3%A9/tracks/%C3%A9%3F%2F%20?include=payment_routes"
+        }
+      ]
+    },
+    {
+      "name": "invalid track fields",
+      "owner": "Rainbrook ADR 0047 §The value of an on-demand item",
+      "source": "Task 040 decode rules 1 to 4",
+      "steps": [
+        {
+          "event": {
+            "op": "read",
+            "bytes": "",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "not JSON",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "[]",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "null",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\":null}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\":[]}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\":true}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"feed_guid\": \"f\", \"title\": \"Title\"}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": null, \"feed_guid\": \"f\", \"title\": \"Title\"}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": 42, \"feed_guid\": \"f\", \"title\": \"Title\"}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": false, \"feed_guid\": \"f\", \"title\": \"Title\"}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": [], \"feed_guid\": \"f\", \"title\": \"Title\"}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": {}, \"feed_guid\": \"f\", \"title\": \"Title\"}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"title\": \"Title\"}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": null, \"title\": \"Title\"}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": 42, \"title\": \"Title\"}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": false, \"title\": \"Title\"}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": [], \"title\": \"Title\"}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": {}, \"title\": \"Title\"}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\"}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": null}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": 42}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": false}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": []}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": {}}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"feed_title\": 42}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"feed_title\": false}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"feed_title\": {}}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"feed_title\": []}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": 42}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": false}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": {}}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": \"bad\"}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        }
+      ]
+    },
+    {
+      "name": "invalid route fields",
+      "owner": "Rainbrook ADR 0047 §The value of an on-demand item",
+      "source": "Task 040 decode rules 5 to 8",
+      "steps": [
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": [{\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100}, null]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": [{\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100}, false]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": [{\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100}, []]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": [{\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100}, 42]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": [{\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100}, \"route\"]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": [{\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100}, {\"address\": \"a@merchant.io\", \"split\": 100}]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": [{\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100}, {\"route_type\": null, \"address\": \"a@merchant.io\", \"split\": 100}]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": [{\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100}, {\"route_type\": 42, \"address\": \"a@merchant.io\", \"split\": 100}]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": [{\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100}, {\"route_type\": false, \"address\": \"a@merchant.io\", \"split\": 100}]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": [{\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100}, {\"route_type\": [], \"address\": \"a@merchant.io\", \"split\": 100}]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": [{\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100}, {\"route_type\": {}, \"address\": \"a@merchant.io\", \"split\": 100}]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": [{\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100}, {\"route_type\": \"lnaddress\", \"split\": 100}]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": [{\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100}, {\"route_type\": \"lnaddress\", \"address\": null, \"split\": 100}]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": [{\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100}, {\"route_type\": \"lnaddress\", \"address\": 42, \"split\": 100}]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": [{\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100}, {\"route_type\": \"lnaddress\", \"address\": false, \"split\": 100}]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": [{\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100}, {\"route_type\": \"lnaddress\", \"address\": [], \"split\": 100}]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": [{\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100}, {\"route_type\": \"lnaddress\", \"address\": {}, \"split\": 100}]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": [{\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100}, {\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100, \"recipient_name\": 42}]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": [{\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100}, {\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100, \"recipient_name\": false}]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": [{\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100}, {\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100, \"recipient_name\": []}]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": [{\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100}, {\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100, \"recipient_name\": {}}]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": [{\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100}, {\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100, \"custom_key\": 42}]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": [{\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100}, {\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100, \"custom_key\": false}]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": [{\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100}, {\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100, \"custom_key\": []}]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": [{\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100}, {\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100, \"custom_key\": {}}]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": [{\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100}, {\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100, \"custom_value\": 42}]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": [{\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100}, {\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100, \"custom_value\": false}]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": [{\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100}, {\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100, \"custom_value\": []}]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": [{\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100}, {\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100, \"custom_value\": {}}]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": [{\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100}, {\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100, \"fee\": 42}]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": [{\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100}, {\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100, \"fee\": \"true\"}]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": [{\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100}, {\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100, \"fee\": []}]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": [{\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100}, {\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100, \"fee\": {}}]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": null
+        }
+      ]
+    },
+    {
+      "name": "split and fee values",
+      "owner": "Rainbrook ADR 0047 §The value of an on-demand item",
+      "source": "Task 040 decode rules 7 and 8",
+      "steps": [
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": [{\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\"}]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": {
+            "play": {
+              "title": "Title",
+              "feed_guid": "f",
+              "item_guid": "t",
+              "feed_title": null,
+              "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF",
+              "destinations": []
+            },
+            "payload": null,
+            "has_value": false
+          }
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": [{\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": null}]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": {
+            "play": {
+              "title": "Title",
+              "feed_guid": "f",
+              "item_guid": "t",
+              "feed_title": null,
+              "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF",
+              "destinations": []
+            },
+            "payload": null,
+            "has_value": false
+          }
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": [{\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": \"100\"}]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": {
+            "play": {
+              "title": "Title",
+              "feed_guid": "f",
+              "item_guid": "t",
+              "feed_title": null,
+              "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF",
+              "destinations": []
+            },
+            "payload": null,
+            "has_value": false
+          }
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": [{\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": true}]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": {
+            "play": {
+              "title": "Title",
+              "feed_guid": "f",
+              "item_guid": "t",
+              "feed_title": null,
+              "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF",
+              "destinations": []
+            },
+            "payload": null,
+            "has_value": false
+          }
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": [{\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": []}]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": {
+            "play": {
+              "title": "Title",
+              "feed_guid": "f",
+              "item_guid": "t",
+              "feed_title": null,
+              "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF",
+              "destinations": []
+            },
+            "payload": null,
+            "has_value": false
+          }
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": [{\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": {}}]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": {
+            "play": {
+              "title": "Title",
+              "feed_guid": "f",
+              "item_guid": "t",
+              "feed_title": null,
+              "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF",
+              "destinations": []
+            },
+            "payload": null,
+            "has_value": false
+          }
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": [{\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 0}]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": {
+            "play": {
+              "title": "Title",
+              "feed_guid": "f",
+              "item_guid": "t",
+              "feed_title": null,
+              "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF",
+              "destinations": []
+            },
+            "payload": null,
+            "has_value": false
+          }
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": [{\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": -1}]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": {
+            "play": {
+              "title": "Title",
+              "feed_guid": "f",
+              "item_guid": "t",
+              "feed_title": null,
+              "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF",
+              "destinations": []
+            },
+            "payload": null,
+            "has_value": false
+          }
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": [{\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100}]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": {
+            "play": {
+              "title": "Title",
+              "feed_guid": "f",
+              "item_guid": "t",
+              "feed_title": null,
+              "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF",
+              "destinations": [
+                {
+                  "type": "lnaddress",
+                  "address": "a@merchant.io",
+                  "name": null,
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                }
+              ]
+            },
+            "payload": {
+              "title": "Title",
+              "event_guid": "01234567-89AB-CDEF-0123-456789ABCDEF",
+              "block_guid": "play:01234567-89AB-CDEF-0123-456789ABCDEF",
+              "feed_guid": "f",
+              "item_guid": "t",
+              "destinations": [
+                {
+                  "type": "lnaddress",
+                  "address": "a@merchant.io",
+                  "name": null,
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                }
+              ],
+              "podcast_name": null,
+              "image": null,
+              "is_dead_block": false,
+              "is_payable": true
+            },
+            "has_value": true
+          }
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": [{\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100, \"fee\": null}]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": {
+            "play": {
+              "title": "Title",
+              "feed_guid": "f",
+              "item_guid": "t",
+              "feed_title": null,
+              "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF",
+              "destinations": [
+                {
+                  "type": "lnaddress",
+                  "address": "a@merchant.io",
+                  "name": null,
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                }
+              ]
+            },
+            "payload": {
+              "title": "Title",
+              "event_guid": "01234567-89AB-CDEF-0123-456789ABCDEF",
+              "block_guid": "play:01234567-89AB-CDEF-0123-456789ABCDEF",
+              "feed_guid": "f",
+              "item_guid": "t",
+              "destinations": [
+                {
+                  "type": "lnaddress",
+                  "address": "a@merchant.io",
+                  "name": null,
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                }
+              ],
+              "podcast_name": null,
+              "image": null,
+              "is_dead_block": false,
+              "is_payable": true
+            },
+            "has_value": true
+          }
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": [{\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100, \"fee\": false}]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": {
+            "play": {
+              "title": "Title",
+              "feed_guid": "f",
+              "item_guid": "t",
+              "feed_title": null,
+              "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF",
+              "destinations": [
+                {
+                  "type": "lnaddress",
+                  "address": "a@merchant.io",
+                  "name": null,
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                }
+              ]
+            },
+            "payload": {
+              "title": "Title",
+              "event_guid": "01234567-89AB-CDEF-0123-456789ABCDEF",
+              "block_guid": "play:01234567-89AB-CDEF-0123-456789ABCDEF",
+              "feed_guid": "f",
+              "item_guid": "t",
+              "destinations": [
+                {
+                  "type": "lnaddress",
+                  "address": "a@merchant.io",
+                  "name": null,
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                }
+              ],
+              "podcast_name": null,
+              "image": null,
+              "is_dead_block": false,
+              "is_payable": true
+            },
+            "has_value": true
+          }
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": [{\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100, \"fee\": true}]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": {
+            "play": {
+              "title": "Title",
+              "feed_guid": "f",
+              "item_guid": "t",
+              "feed_title": null,
+              "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF",
+              "destinations": [
+                {
+                  "type": "lnaddress",
+                  "address": "a@merchant.io",
+                  "name": null,
+                  "split": 100,
+                  "fee": true,
+                  "customKey": null,
+                  "customValue": null
+                }
+              ]
+            },
+            "payload": {
+              "title": "Title",
+              "event_guid": "01234567-89AB-CDEF-0123-456789ABCDEF",
+              "block_guid": "play:01234567-89AB-CDEF-0123-456789ABCDEF",
+              "feed_guid": "f",
+              "item_guid": "t",
+              "destinations": [
+                {
+                  "type": "lnaddress",
+                  "address": "a@merchant.io",
+                  "name": null,
+                  "split": 100,
+                  "fee": true,
+                  "customKey": null,
+                  "customValue": null
+                }
+              ],
+              "podcast_name": null,
+              "image": null,
+              "is_dead_block": false,
+              "is_payable": true
+            },
+            "has_value": true
+          }
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\":{\"track_guid\":\"t\",\"feed_guid\":\"f\",\"title\":\"Title\",\"payment_routes\":[{\"route_type\":\"lnaddress\",\"address\":\"a@merchant.io\",\"split\":1e2}]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": {
+            "play": {
+              "title": "Title",
+              "feed_guid": "f",
+              "item_guid": "t",
+              "feed_title": null,
+              "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF",
+              "destinations": [
+                {
+                  "type": "lnaddress",
+                  "address": "a@merchant.io",
+                  "name": null,
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                }
+              ]
+            },
+            "payload": {
+              "title": "Title",
+              "event_guid": "01234567-89AB-CDEF-0123-456789ABCDEF",
+              "block_guid": "play:01234567-89AB-CDEF-0123-456789ABCDEF",
+              "feed_guid": "f",
+              "item_guid": "t",
+              "destinations": [
+                {
+                  "type": "lnaddress",
+                  "address": "a@merchant.io",
+                  "name": null,
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                }
+              ],
+              "podcast_name": null,
+              "image": null,
+              "is_dead_block": false,
+              "is_payable": true
+            },
+            "has_value": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "payload and unused fields",
+      "owner": "Rainbrook ADR 0047 §The value of an on-demand item",
+      "source": "Task 040 payload and field scope",
+      "steps": [
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": null}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": {
+            "play": {
+              "title": "Title",
+              "feed_guid": "f",
+              "item_guid": "t",
+              "feed_title": null,
+              "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF",
+              "destinations": []
+            },
+            "payload": null,
+            "has_value": false
+          }
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": []}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": {
+            "play": {
+              "title": "Title",
+              "feed_guid": "f",
+              "item_guid": "t",
+              "feed_title": null,
+              "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF",
+              "destinations": []
+            },
+            "payload": null,
+            "has_value": false
+          }
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"feed_title\": \"\", \"payment_routes\": [{\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100}]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": {
+            "play": {
+              "title": "Title",
+              "feed_guid": "f",
+              "item_guid": "t",
+              "feed_title": "",
+              "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF",
+              "destinations": [
+                {
+                  "type": "lnaddress",
+                  "address": "a@merchant.io",
+                  "name": null,
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                }
+              ]
+            },
+            "payload": {
+              "title": "Title",
+              "event_guid": "01234567-89AB-CDEF-0123-456789ABCDEF",
+              "block_guid": "play:01234567-89AB-CDEF-0123-456789ABCDEF",
+              "feed_guid": "f",
+              "item_guid": "t",
+              "destinations": [
+                {
+                  "type": "lnaddress",
+                  "address": "a@merchant.io",
+                  "name": null,
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                }
+              ],
+              "podcast_name": null,
+              "image": null,
+              "is_dead_block": false,
+              "is_payable": true
+            },
+            "has_value": true
+          }
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"feed_title\": null, \"payment_routes\": [{\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100, \"recipient_name\": null, \"custom_key\": null, \"custom_value\": null}]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": {
+            "play": {
+              "title": "Title",
+              "feed_guid": "f",
+              "item_guid": "t",
+              "feed_title": null,
+              "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF",
+              "destinations": [
+                {
+                  "type": "lnaddress",
+                  "address": "a@merchant.io",
+                  "name": null,
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                }
+              ]
+            },
+            "payload": {
+              "title": "Title",
+              "event_guid": "01234567-89AB-CDEF-0123-456789ABCDEF",
+              "block_guid": "play:01234567-89AB-CDEF-0123-456789ABCDEF",
+              "feed_guid": "f",
+              "item_guid": "t",
+              "destinations": [
+                {
+                  "type": "lnaddress",
+                  "address": "a@merchant.io",
+                  "name": null,
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                }
+              ],
+              "podcast_name": null,
+              "image": null,
+              "is_dead_block": false,
+              "is_payable": true
+            },
+            "has_value": true
+          }
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"No V4V track playing\", \"payment_routes\": [{\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100}]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": {
+            "play": {
+              "title": "No V4V track playing",
+              "feed_guid": "f",
+              "item_guid": "t",
+              "feed_title": null,
+              "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF",
+              "destinations": [
+                {
+                  "type": "lnaddress",
+                  "address": "a@merchant.io",
+                  "name": null,
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                }
+              ]
+            },
+            "payload": {
+              "title": "No V4V track playing",
+              "event_guid": "01234567-89AB-CDEF-0123-456789ABCDEF",
+              "block_guid": "play:01234567-89AB-CDEF-0123-456789ABCDEF",
+              "feed_guid": "f",
+              "item_guid": "t",
+              "destinations": [
+                {
+                  "type": "lnaddress",
+                  "address": "a@merchant.io",
+                  "name": null,
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                }
+              ],
+              "podcast_name": null,
+              "image": null,
+              "is_dead_block": true,
+              "is_payable": false
+            },
+            "has_value": true
+          }
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"pub_date\": [], \"duration_secs\": {}, \"image_url\": false, \"unknown\": true, \"payment_routes\": [{\"route_type\": \"lnaddress\", \"address\": \"a@merchant.io\", \"split\": 100}]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": {
+            "play": {
+              "title": "Title",
+              "feed_guid": "f",
+              "item_guid": "t",
+              "feed_title": null,
+              "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF",
+              "destinations": [
+                {
+                  "type": "lnaddress",
+                  "address": "a@merchant.io",
+                  "name": null,
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                }
+              ]
+            },
+            "payload": {
+              "title": "Title",
+              "event_guid": "01234567-89AB-CDEF-0123-456789ABCDEF",
+              "block_guid": "play:01234567-89AB-CDEF-0123-456789ABCDEF",
+              "feed_guid": "f",
+              "item_guid": "t",
+              "destinations": [
+                {
+                  "type": "lnaddress",
+                  "address": "a@merchant.io",
+                  "name": null,
+                  "split": 100,
+                  "fee": false,
+                  "customKey": null,
+                  "customValue": null
+                }
+              ],
+              "podcast_name": null,
+              "image": null,
+              "is_dead_block": false,
+              "is_payable": true
+            },
+            "has_value": true
+          }
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": [{\"route_type\": \"lnaddress\", \"address\": \"bad\", \"split\": 100}]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": {
+            "play": {
+              "title": "Title",
+              "feed_guid": "f",
+              "item_guid": "t",
+              "feed_title": null,
+              "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF",
+              "destinations": []
+            },
+            "payload": null,
+            "has_value": false
+          }
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": [{\"route_type\": \"other\", \"address\": \"a@merchant.io\", \"split\": 100}]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": {
+            "play": {
+              "title": "Title",
+              "feed_guid": "f",
+              "item_guid": "t",
+              "feed_title": null,
+              "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF",
+              "destinations": []
+            },
+            "payload": null,
+            "has_value": false
+          }
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"track_guid\": \"t\", \"feed_guid\": \"f\", \"title\": \"Title\", \"payment_routes\": [{\"route_type\": \"lnaddress\", \"address\": \"a@example.com\", \"split\": 100}]}}",
+            "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF"
+          },
+          "expected": {
+            "play": {
+              "title": "Title",
+              "feed_guid": "f",
+              "item_guid": "t",
+              "feed_title": null,
+              "play_id": "01234567-89AB-CDEF-0123-456789ABCDEF",
+              "destinations": []
+            },
+            "payload": null,
+            "has_value": false
+          }
+        }
+      ]
+    }
+  ]
+}

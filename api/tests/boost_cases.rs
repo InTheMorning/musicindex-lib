@@ -409,6 +409,7 @@ fn boost_cases() {
         "history",
         "routes",
         "sheet",
+        "track-value",
     ] {
         let path = format!(
             "{}/cases/boost/{subject}-cases.json",
@@ -418,6 +419,8 @@ fn boost_cases() {
         let cases = file["cases"].as_array().unwrap();
         for (prefix, count) in if subject == "routes" {
             vec![("BoostRoutesTests.", 9)]
+        } else if subject == "track-value" {
+            vec![("TrackValuePlayTests.", 3), ("MusicIndexAPITests.", 2)]
         } else if subject == "sheet" {
             vec![("BoostRoutingFeeTests.", 2), ("BoostSheetTextTests.", 6)]
         } else {
@@ -485,7 +488,9 @@ fn boost_cases() {
             assert!(c["source"].as_str().is_some_and(|v| !v.is_empty()));
             let mut state = State::default();
             for (i, step) in c["steps"].as_array().unwrap().iter().enumerate() {
-                let actual = if subject == "routes" {
+                let actual = if subject == "track-value" {
+                    track_value_step(&step["event"])
+                } else if subject == "routes" {
                     routes_step(&step["event"])
                 } else if subject == "sheet" {
                     sheet_step(&step["event"])
@@ -1000,4 +1005,20 @@ fn sheet_step(e: &Value) -> Value {
         )),
         op => panic!("unknown sheet operation {op}"),
     }
+}
+
+fn track_value_step(e: &Value) -> Value {
+    use musicindex_api::boost::track_value::{read_track_value, track_value_url};
+    if text(e, "op") == "url" {
+        return json!(track_value_url(
+            &text(e, "base"),
+            &text(e, "feed_guid"),
+            &text(e, "track_guid")
+        ));
+    }
+    read_track_value(text(e, "bytes").as_bytes(), &text(e, "play_id")).map_or(Value::Null, |v| {
+        json!({"play":{"title":v.title,"feed_guid":v.feed_guid,"item_guid":v.item_guid,
+            "feed_title":v.feed_title,"play_id":v.play_id,"destinations":v.destinations.iter().map(destination_json).collect::<Vec<_>>()},
+            "payload":v.payload.as_ref().map(payload_json),"has_value":v.has_value()})
+    })
 }

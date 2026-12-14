@@ -347,14 +347,21 @@ private fun sheetStep(e:JSONObject):Any? = when(e.getString("op")) {
     else -> error("Unknown sheet operation")
 }
 
+private fun trackValueStep(e:JSONObject):Any? {
+    if(e.getString("op")=="url") return boostTrackValueUrl(e.getString("base"),e.getString("feed_guid"),e.getString("track_guid"))
+    val v=boostReadTrackValue(e.getString("bytes").toByteArray(Charsets.UTF_8),e.getString("play_id")) ?: return null
+    val p=v.play
+    return obj("play" to obj("title" to p.title,"feed_guid" to p.feedGuid,"item_guid" to p.itemGuid,"feed_title" to p.feedTitle,"play_id" to p.playId,"destinations" to JSONArray(p.destinations.map(::destinationJson))),
+        "payload" to v.payload?.let(::payloadJson),"has_value" to v.hasValue)
+}
 fun main(args:Array<String>) {
-    for(subject in listOf("trigger","heart","split","plan","override","limit","song-record","pairing","status-text","record","lightning-address","settings","payer","history","routes","sheet")) {
+    for(subject in listOf("trigger","heart","split","plan","override","limit","song-record","pairing","status-text","record","lightning-address","settings","payer","history","routes","sheet","track-value")) {
         val cases=JSONObject(File(args[0],"$subject-cases.json").readText()).getJSONArray("cases").objects()
         for(c in cases) {
             val state=State()
             for((i,step) in c.getJSONArray("steps").objects().withIndex()) {
                 val event=step.getJSONObject("event")
-                val actual=if(subject=="routes") routesStep(event) else if(subject=="sheet") sheetStep(event) else if(subject=="history") historyStep(event) else if(subject=="payer") payerStep(event) else if(subject=="settings") settingsStep(event) else state.apply(event);val expected=if(subject=="routes") routesExpected(event,step.getJSONObject("expected")) else step.get("expected")
+                val actual=if(subject=="track-value") trackValueStep(event) else if(subject=="routes") routesStep(event) else if(subject=="sheet") sheetStep(event) else if(subject=="history") historyStep(event) else if(subject=="payer") payerStep(event) else if(subject=="settings") settingsStep(event) else state.apply(event);val expected=if(subject=="routes") routesExpected(event,step.getJSONObject("expected")) else step.get("expected")
                 check(equal(actual,expected)) { "$subject ${c.getString("name")} step $i: actual $actual, expected $expected" }
             }
         }

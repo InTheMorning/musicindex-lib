@@ -27,6 +27,7 @@ pub mod sheet;
 pub mod song_record;
 pub mod status_text;
 mod stored;
+pub mod track_value;
 pub mod trigger;
 
 pub use heart::{

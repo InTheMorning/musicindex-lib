@@ -443,14 +443,21 @@ func sheetStep(_ e: Object) -> Any {
 }
 
 let root=CommandLine.arguments[1]
-for subject in ["trigger","heart","split","plan","override","limit","song-record","pairing","status-text","record","lightning-address","settings","payer","history","routes","sheet"] {
+func trackValueStep(_ e: Object) -> Any {
+    if text(e,"op")=="url" { return nullable(boostTrackValueUrl(base:text(e,"base"),feedGuid:text(e,"feed_guid"),trackGuid:text(e,"track_guid"))) }
+    guard let v=boostReadTrackValue(bytes:Data(text(e,"bytes").utf8),playId:text(e,"play_id")) else { return null }
+    let p=v.play
+    return ["play":["title":p.title,"feed_guid":p.feedGuid,"item_guid":p.itemGuid,"feed_title":nullable(p.feedTitle),"play_id":p.playId,"destinations":p.destinations.map(destinationJSON)] as Object,
+            "payload":nullable(v.payload.map(payloadJSON)),"has_value":v.hasValue] as Object
+}
+for subject in ["trigger","heart","split","plan","override","limit","song-record","pairing","status-text","record","lightning-address","settings","payer","history","routes","sheet","track-value"] {
     let file=URL(fileURLWithPath:root).appendingPathComponent(subject+"-cases.json")
     let cases=(try! JSONSerialization.jsonObject(with:Data(contentsOf:file)) as! Object)["cases"] as! [Object]
     for c in cases {
         let state=State()
         for (index,step) in (c["steps"] as! [Object]).enumerated() {
             let event=step["event"] as! Object
-            let actual=subject == "routes" ? routesStep(event) : subject == "sheet" ? sheetStep(event) : subject == "history" ? historyStep(event) : subject == "payer" ? payerStep(event) : subject == "settings" ? settingsStep(event) : state.apply(event),expected=subject == "routes" ? routesExpected(event,step["expected"] as! Object) : step["expected"]!
+            let actual=subject == "track-value" ? trackValueStep(event) : subject == "routes" ? routesStep(event) : subject == "sheet" ? sheetStep(event) : subject == "history" ? historyStep(event) : subject == "payer" ? payerStep(event) : subject == "settings" ? settingsStep(event) : state.apply(event),expected=subject == "routes" ? routesExpected(event,step["expected"] as! Object) : step["expected"]!
             precondition(equal(actual,expected),"\(subject) \(text(c,"name")) step \(index): actual \(actual), expected \(expected)")
         }
     }

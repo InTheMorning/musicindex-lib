@@ -2470,3 +2470,52 @@ pub fn boost_amount_range_text() -> String {
 pub fn boost_count_text(count: i64, singular: String, plural: String) -> String {
     status_text::count_text(count, &singular, &plural)
 }
+
+/// The track play and its value payload.
+#[derive(Clone, Debug, uniffi::Record)]
+pub struct BoostTrackValue {
+    pub play: crate::relay::RelayTrackPlay,
+    pub payload: Option<RelayValuePayload>,
+    pub has_value: bool,
+}
+
+/// Gives the track value URL through the crate.
+#[uniffi::export]
+#[must_use]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
+pub fn boost_track_value_url(
+    base: String,
+    feed_guid: String,
+    track_guid: String,
+) -> Option<String> {
+    musicindex_api::boost::track_value::track_value_url(&base, &feed_guid, &track_guid)
+}
+
+/// Reads the track value through the crate.
+///
+/// The app gives `has_value` to the heart and `payload` to the boost decision of the play.
+/// Before the read ends, the heart gets no value (`None`).
+#[uniffi::export]
+#[must_use]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
+pub fn boost_read_track_value(bytes: Vec<u8>, play_id: String) -> Option<BoostTrackValue> {
+    let value = musicindex_api::boost::track_value::read_track_value(&bytes, &play_id)?;
+    Some(BoostTrackValue {
+        has_value: value.has_value(),
+        play: crate::relay::RelayTrackPlay {
+            title: value.title,
+            feed_guid: value.feed_guid,
+            item_guid: value.item_guid,
+            feed_title: value.feed_title,
+            play_id: value.play_id,
+            destinations: value.destinations.into_iter().map(Into::into).collect(),
+        },
+        payload: value.payload.map(Into::into),
+    })
+}

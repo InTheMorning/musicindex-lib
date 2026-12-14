@@ -6,7 +6,7 @@ use super::{
     },
     record::BoostTlvRecord,
     status_text::{noun, sats},
-    stored::{stored_integer, stored_unsigned, uuid_text},
+    stored::{optional, stored_integer, stored_unsigned, text, uuid_text},
 };
 use serde::Serialize;
 use serde_json::{Map, Value};
@@ -146,23 +146,6 @@ pub struct StoredHistory {
     pub rewrite: bool,
 }
 
-fn text<'a>(v: &'a Map<String, Value>, key: &str) -> Option<&'a str> {
-    v.get(key)?.as_str()
-}
-#[expect(
-    clippy::option_option,
-    reason = "the outer option distinguishes invalid data from an absent value"
-)]
-fn optional<T>(
-    v: &Map<String, Value>,
-    key: &str,
-    read: impl FnOnce(&Value) -> Option<T>,
-) -> Option<Option<T>> {
-    match v.get(key) {
-        None | Some(Value::Null) => Some(None),
-        Some(value) => read(value).map(Some),
-    }
-}
 fn case<'a>(
     value: &'a Value,
     names: &[&'static str],

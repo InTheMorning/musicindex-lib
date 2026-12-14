@@ -15,7 +15,7 @@ Source: the task L10 of the orchestrator session of 2026-12-13, for the Android 
 `testTrackValueRouteAndLiveFixture`, and the `trackValue` part of `testPrivateKeysNeverReachHTTP`. The fixture is
 `Tests/RainbrookCoreTests/Vectors/musicindex/track-payment-routes.json`. The iPhone revision examined is `8488adc`.
 
-Status: the task file is ready on 2026-12-13. The code has not started.
+Status: done on 2026-12-13.
 
 ## Goal
 
@@ -163,3 +163,18 @@ decode of the value read of an on-demand track (Rainbrook ADR 0047 §The value o
   `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`,
   `ffi/tests/swift/run.sh` and `ffi/tests/kotlin/run.sh`. Report the result of each command.
 - If a rule of this file is not clear, stop and report. Do not make an architecture choice.
+
+## Result Of The Review Of 2026-12-13
+
+The Astra review found three differences from Swift. The main session examined each with the Swift 6.4.3 compiler
+of this machine. Swift gives a different result for each of the three inputs.
+
+1. A UTF-8 byte order mark before the JSON text: Swift reads the answer. The crate now removes the mark before the
+   read. The unit test `reads_bytes_after_a_byte_order_mark` covers it.
+2. A route with a duplicate key, for example two `address` keys: Swift keeps the first value, and `serde_json` keeps
+   the last value.
+3. A split out of the range of `f64`, for example `1e400`: Swift gives no split for that route and keeps the other
+   routes. `serde_json` stops the read, and the result is none.
+
+Main session choice: items 2 and 3 are out of scope. Stophammer writes the answer with `serde_json`, which writes no
+duplicate key and no number out of the range of `f64`. The orchestrator can change this choice.
