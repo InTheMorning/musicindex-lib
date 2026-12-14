@@ -437,6 +437,7 @@ func sheetStep(_ e: Object) -> Any {
     case "auto_boost_footer":return boostAutoBoostFooter()
     case "history_footer":return boostHistoryFooter()
     case "amount_range_text":return boostAmountRangeText()
+    case "sats_label":return boostSatsLabel(msat:int(e,"msat"))
     case "count_text":return boostCountText(count:int(e,"count"),singular:text(e,"singular"),plural:text(e,"plural"))
     default:fatalError("Unknown sheet operation")
     }

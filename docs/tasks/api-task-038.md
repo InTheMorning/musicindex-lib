@@ -149,6 +149,13 @@ iPhone text with "1 sats" is a defect). The integers have no group comma, as the
    Orchestrator choice (2026-12-13): the two apps use this function for each count text. Android shows "5000
    sats" with no group comma, and the iPhone `CountText.swift` is a copy of `noun` with no group comma. Both apps
    delete their copies.
+11. `sats_label(msat)`: the sats of the millisats with 0 to 3 decimals (the sats form of "The number text"), a space
+   and "sat" for exactly 1000 msat, else "sats". Thus "1 sat", "42.75 sats" and "5,000 sats". The binding is
+   `boost_sats_label`. The case `sats-label` of `sheet-cases.json` covers it. The route row uses the same number
+   text.
+
+   Orchestrator choice (2026-12-13): the two apps use this function for the sats of a route row and of a history
+   part. The iPhone has two copies: `BoostSheetSections.swift` line 158 and `BoostHistoryView.swift` line 117.
 
 ## Binding
 

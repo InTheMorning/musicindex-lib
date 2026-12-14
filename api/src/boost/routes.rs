@@ -2,7 +2,7 @@
 //!
 //! Groups keep zero payments. Segments use positive percentages and put fees after recipients.
 //! Number texts use the `en_US` form.
-use super::{number::decimal, plan::BoostShare, record::nonblank};
+use super::{number::decimal, plan::BoostShare, record::nonblank, sheet::sats_number};
 use musicindex_relay_client::live_value::DestinationKind;
 use std::cmp::Ordering;
 
@@ -25,10 +25,6 @@ fn percentage(value: f64) -> String {
     format!("{} %", decimal(value, 1, 1))
 }
 impl RouteRow {
-    #[expect(
-        clippy::cast_precision_loss,
-        reason = "the iPhone converts millisats to Double before division"
-    )]
     fn new(share: &BoostShare, total: f64) -> Self {
         let (full_address, short_address, type_text) = match &share.destination.kind {
             DestinationKind::Node { pubkey } => (
@@ -67,7 +63,7 @@ impl RouteRow {
                 .fee
                 .then(|| format!("{percentage_text} of the total")),
             percentage_text,
-            sats_text: decimal(share.msat as f64 / 1000.0, 0, 3),
+            sats_text: sats_number(share.msat),
         }
     }
 }

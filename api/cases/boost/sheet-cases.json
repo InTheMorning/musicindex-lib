@@ -135,6 +135,28 @@
       ]
     },
     {
+      "name": "sats-label",
+      "owner": "Rainbrook ADR 0048 items 55 and 58 (orchestrator choice of 2026-12-13: one sats text for the two apps)",
+      "source": "api-task-038",
+      "note": "Only exactly 1000 msat gives the singular word. The number has 0 to 3 decimals, as the sats text of a route row.",
+      "steps": [
+        {"event": {"op": "sats_label", "msat": 0}, "expected": "0 sats"},
+        {"event": {"op": "sats_label", "msat": 1}, "expected": "0.001 sats"},
+        {"event": {"op": "sats_label", "msat": 999}, "expected": "0.999 sats"},
+        {"event": {"op": "sats_label", "msat": 1000}, "expected": "1 sat"},
+        {"event": {"op": "sats_label", "msat": 1001}, "expected": "1.001 sats"},
+        {"event": {"op": "sats_label", "msat": 2000}, "expected": "2 sats"},
+        {"event": {"op": "sats_label", "msat": 42750}, "expected": "42.75 sats"},
+        {"event": {"op": "sats_label", "msat": 5000000}, "expected": "5,000 sats"},
+        {"event": {"op": "sats_label", "msat": 1234567}, "expected": "1,234.567 sats"},
+        {"event": {"op": "sats_label", "msat": 100000000}, "expected": "100,000 sats"},
+        {"event": {"op": "sats_label", "msat": -1}, "expected": "-0.001 sats"},
+        {"event": {"op": "sats_label", "msat": -1000}, "expected": "-1 sats"},
+        {"event": {"op": "sats_label", "msat": 9223372036854775807}, "expected": "9,223,372,036,854,776 sats"},
+        {"event": {"op": "sats_label", "msat": -9223372036854775808}, "expected": "-9,223,372,036,854,776 sats"}
+      ]
+    },
+    {
       "name": "on-demand-footer",
       "owner": "Rainbrook ADR 0047 and ADR 0048 items 53, 55, 56 and 58",
       "source": "api-task-038",

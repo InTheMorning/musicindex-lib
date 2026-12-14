@@ -2460,6 +2460,13 @@ pub fn boost_amount_range_text() -> String {
     sheet::amount_range_text()
 }
 
+/// Calls the crate rule `sats_label`: "1 sat", "42.75 sats" or "5,000 sats"
+#[uniffi::export]
+#[must_use]
+pub fn boost_sats_label(msat: i64) -> String {
+    sheet::sats_label(msat)
+}
+
 /// Calls the crate rule `count_text`: "1 sat", "5,000 sats" or "2 payments"
 #[uniffi::export]
 #[must_use]

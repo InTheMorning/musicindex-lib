@@ -2,7 +2,7 @@
 //!
 //! The preview uses the shared split amounts. The app draws the sheet and pays the parts.
 use super::{
-    number::grouped,
+    number::{decimal, grouped},
     overrides::{AMOUNT_RANGE, BoostOverrideChoice, BoostOverrideTarget},
     plan::{BoostPart, BoostShare, ManualBoostTarget, boost_shares},
     status_text::noun,
@@ -124,5 +124,31 @@ pub fn amount_range_text() -> String {
         "Enter {} to {} sats.",
         grouped(*AMOUNT_RANGE.start()),
         grouped(*AMOUNT_RANGE.end())
+    )
+}
+/// Gives the sats of a millisat amount with 0 to 3 decimals, in the `en_US` form
+#[expect(
+    clippy::cast_precision_loss,
+    reason = "the iPhone converts millisats to Double before division"
+)]
+pub(crate) fn sats_number(msat: i64) -> String {
+    decimal(msat as f64 / 1000.0, 0, 3)
+}
+/// Gives the sats of a millisat amount with its word: "1 sat", "42.75 sats" or "5,000 sats"
+///
+/// Only 1000 msat gives the singular word.
+///
+/// # Examples
+/// ```
+/// use musicindex_api::boost::sheet::sats_label;
+/// assert_eq!(sats_label(1000), "1 sat");
+/// assert_eq!(sats_label(42_750), "42.75 sats");
+/// ```
+#[must_use]
+pub fn sats_label(msat: i64) -> String {
+    format!(
+        "{} {}",
+        sats_number(msat),
+        if msat == 1000 { "sat" } else { "sats" }
     )
 }
