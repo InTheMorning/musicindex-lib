@@ -201,6 +201,7 @@ final class State {
         case "result":
             let r=result(e["result"] as! Object)
             return ["text":boostStatusText(result:r),"retry":boostRetryText(result:r),"failed":boostResultFailed(result:r),"paid_sats":wholeSats(msat:UInt64(max(0,r.paidMsat))),"unknown_sats":wholeSats(msat:UInt64(max(0,r.unknownMsat))),"after":autoBoostLineAfter(title:text(e,"title"),amountSats:int(e,"amount_sats"),recipients:e["recipients"] as! [String],result:r)] as Object
+        case "spent_sats":return boostSpentSats(result:result(e["result"] as! Object))
         case "skip_text":return nullable(boostSkipText(reason:reason(e["reason"] as! Object)))
         case "no_wallet":return boostNoWalletText()
         case "keysend_url","pay_request_url","decode_keysend","decode_pay_request","callback_url","decode_invoice","comment","bolt11_amount":return lightningStep(e)

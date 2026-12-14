@@ -816,6 +816,13 @@ pub fn boost_result_failed(result: BoostResult) -> bool {
     status_text::BoostResult::from(result).failed()
 }
 
+/// Calls the crate rule `BoostResult::spent_sats`
+#[uniffi::export]
+#[must_use]
+pub fn boost_spent_sats(result: BoostResult) -> i64 {
+    status_text::BoostResult::from(result).spent_sats()
+}
+
 /// Calls the crate rule `boost_status_text`
 #[uniffi::export]
 #[must_use]

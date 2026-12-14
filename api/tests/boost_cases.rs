@@ -156,6 +156,7 @@ impl State {
                 let r: BoostResult = read(&e["result"]);
                 json!({"text":status_text::boost_status_text(&r),"retry":status_text::boost_retry_text(&r),"failed":r.failed(),"paid_sats":r.paid_sats(),"unknown_sats":r.unknown_sats(),"after":heart::auto_boost_line_after(&text(e,"title"),int(e,"amount_sats"),&read::<Vec<String>>(&e["recipients"]),&r)})
             }
+            "spent_sats" => json!(read::<BoostResult>(&e["result"]).spent_sats()),
             "skip_text" => json!(status_text::boost_skip_text(&read(&e["reason"]))),
             "no_wallet" => json!(status_text::NO_WALLET_TEXT),
             "keysend_url" => json!(lightning_address::keysend_url(

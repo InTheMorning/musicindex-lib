@@ -489,6 +489,156 @@
           "expected": "No boost. The track played for less than 2 seconds."
         }
       ]
+    },
+    {
+      "name": "spent-sats",
+      "owner": "Rainbrook ADR 0047 \u00a7The limits",
+      "source": "BoostModel.pay (spentMsat + 999) / 1000",
+      "steps": [
+        {
+          "event": {
+            "op": "spent_sats",
+            "result": {
+              "paid_msat": 0,
+              "unknown_msat": 0,
+              "paid_parts": 0,
+              "unknown_parts": 0,
+              "total_parts": 0
+            }
+          },
+          "expected": 0
+        },
+        {
+          "event": {
+            "op": "spent_sats",
+            "result": {
+              "paid_msat": 1,
+              "unknown_msat": 0,
+              "paid_parts": 1,
+              "unknown_parts": 0,
+              "total_parts": 1
+            }
+          },
+          "expected": 1
+        },
+        {
+          "event": {
+            "op": "spent_sats",
+            "result": {
+              "paid_msat": 999,
+              "unknown_msat": 0,
+              "paid_parts": 1,
+              "unknown_parts": 0,
+              "total_parts": 1
+            }
+          },
+          "expected": 1
+        },
+        {
+          "event": {
+            "op": "spent_sats",
+            "result": {
+              "paid_msat": 1000,
+              "unknown_msat": 0,
+              "paid_parts": 1,
+              "unknown_parts": 0,
+              "total_parts": 1
+            }
+          },
+          "expected": 1
+        },
+        {
+          "event": {
+            "op": "spent_sats",
+            "result": {
+              "paid_msat": 1001,
+              "unknown_msat": 0,
+              "paid_parts": 1,
+              "unknown_parts": 0,
+              "total_parts": 1
+            }
+          },
+          "expected": 2
+        },
+        {
+          "event": {
+            "op": "spent_sats",
+            "result": {
+              "paid_msat": 0,
+              "unknown_msat": 999,
+              "paid_parts": 0,
+              "unknown_parts": 1,
+              "total_parts": 1
+            }
+          },
+          "expected": 1
+        },
+        {
+          "event": {
+            "op": "spent_sats",
+            "result": {
+              "paid_msat": 42750,
+              "unknown_msat": 250,
+              "paid_parts": 1,
+              "unknown_parts": 1,
+              "total_parts": 2
+            }
+          },
+          "expected": 43
+        },
+        {
+          "event": {
+            "op": "spent_sats",
+            "result": {
+              "paid_msat": 1500,
+              "unknown_msat": 1500,
+              "paid_parts": 1,
+              "unknown_parts": 1,
+              "total_parts": 3
+            }
+          },
+          "expected": 3
+        },
+        {
+          "event": {
+            "op": "spent_sats",
+            "result": {
+              "paid_msat": 0,
+              "unknown_msat": 0,
+              "paid_parts": 0,
+              "unknown_parts": 0,
+              "total_parts": 3
+            }
+          },
+          "expected": 0
+        },
+        {
+          "event": {
+            "op": "spent_sats",
+            "result": {
+              "paid_msat": -5000,
+              "unknown_msat": 1000,
+              "paid_parts": 0,
+              "unknown_parts": 1,
+              "total_parts": 1
+            }
+          },
+          "expected": 1
+        },
+        {
+          "event": {
+            "op": "spent_sats",
+            "result": {
+              "paid_msat": 9223372036854775807,
+              "unknown_msat": 9223372036854775807,
+              "paid_parts": 1,
+              "unknown_parts": 1,
+              "total_parts": 2
+            }
+          },
+          "expected": 18446744073709552
+        }
+      ]
     }
   ]
 }

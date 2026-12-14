@@ -35,6 +35,24 @@ impl BoostResult {
     pub fn unknown_sats(&self) -> i64 {
         sats(self.unknown_msat)
     }
+    /// Gives the sats that the daily limit records (Rainbrook ADR 0047 §The limits)
+    ///
+    /// The amount is the confirmed millisats plus the unknown millisats,
+    /// rounded to the next full sat. A negative amount counts as zero.
+    ///
+    /// # Examples
+    /// ```
+    /// use musicindex_api::boost::status_text::BoostResult;
+    /// let result = BoostResult { paid_msat: 1000, unknown_msat: 1, ..BoostResult::default() };
+    /// assert_eq!(result.spent_sats(), 2);
+    /// ```
+    #[must_use]
+    pub fn spent_sats(&self) -> i64 {
+        let paid = u64::try_from(self.paid_msat).unwrap_or(0);
+        let unknown = u64::try_from(self.unknown_msat).unwrap_or(0);
+        // A u64 divided by 1000 always fits i64.
+        i64::try_from(paid.saturating_add(unknown).div_ceil(1000)).unwrap_or(i64::MAX)
+    }
     /// States if no part succeeded or one part failed
     #[must_use]
     pub fn failed(&self) -> bool {

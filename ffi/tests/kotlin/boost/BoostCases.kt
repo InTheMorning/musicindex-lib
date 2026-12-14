@@ -125,6 +125,7 @@ private class State {
                 val r=result(e.getJSONObject("result"))
                 obj("text" to boostStatusText(r),"retry" to boostRetryText(r),"failed" to boostResultFailed(r),"paid_sats" to wholeSats(r.paidMsat.coerceAtLeast(0).toULong()).toLong(),"unknown_sats" to wholeSats(r.unknownMsat.coerceAtLeast(0).toULong()).toLong(),"after" to autoBoostLineAfter(e.getString("title"),e.getLong("amount_sats"),strings(e.getJSONArray("recipients")),r))
             }
+            "spent_sats" -> boostSpentSats(result(e.getJSONObject("result")))
             "skip_text" -> boostSkipText(reason(e.getJSONObject("reason")))
             "no_wallet" -> boostNoWalletText()
             "keysend_url","pay_request_url","decode_keysend","decode_pay_request","callback_url","decode_invoice","comment","bolt11_amount" -> lightningStep(e)

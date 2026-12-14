@@ -156,6 +156,12 @@ iPhone text with "1 sats" is a defect). The integers have no group comma, as the
 
    Orchestrator choice (2026-12-13): the two apps use this function for the sats of a route row and of a history
    part. The iPhone has two copies: `BoostSheetSections.swift` line 158 and `BoostHistoryView.swift` line 117.
+12. `BoostResult::spent_sats`: the confirmed millisats plus the unknown millisats, rounded to the next full sat. A
+   negative amount counts as zero. Rainbrook ADR 0047 §The limits owns this rule. The binding is
+   `boost_spent_sats`. The case `spent-sats` of `status-text-cases.json` covers it.
+
+   Orchestrator choice (2026-12-13): the two apps record this amount in the daily limit. The iPhone copy is in
+   `BoostModel.pay`, line 594.
 
 ## Binding
 

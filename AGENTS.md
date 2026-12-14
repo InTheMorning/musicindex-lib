@@ -462,6 +462,7 @@ The module gives the URL and the decode of an on-demand track value read
 The module gives the routing fee estimate, the manual boost preview and the sheet texts (Rainbrook ADR 0047 and ADR 0048).
 The number texts use the en_US form. `status_text::count_text` gives a count with its singular or plural word.
 `sheet::sats_label` gives the sats of a millisat amount with its word.
+`BoostResult::spent_sats` gives the sats that the daily limit records.
 `BoostHistoryEntry` holds one boost, and `BoostHistory` keeps the last 200 boosts.
 The module gives the history texts, joins the session entries with the file entries, and reads and writes the
 history file in the iPhone JSON form
