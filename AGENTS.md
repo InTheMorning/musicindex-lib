@@ -455,8 +455,8 @@ of each source kind. The module `play_time` gives the time text, the time behind
 ADR 0085 R-DATE-1). The app gives its name to `source_name`. The case files are `screen-cases.json`,
 `transport-cases.json` and `play-time-cases.json` in `api/cases/player/` ([api task 026](docs/tasks/api-task-026.md)).
 
-`PlaybackLimits` gives the pause limit, the chime limit and the total drop limit of Rainbrook ADR 0053, and the stall
-budget of Rainbrook ADR 0021. The app gives each event with its time. The model gives the actions of each deadline
+`PlaybackLimits` gives the pause limit, the chime limit and the total drop limit of Rainbrook ADR 0053, and the chime
+delay and the stall budget of Rainbrook ADR 0021. The app gives each event with its time. The model gives the actions of each deadline
 that the time reached, and the view gives the next deadline for the timer of the app. After the pause limit, the app
 sets `PlaybackState::Released`. The case file is `api/cases/player/limits-cases.json`
 ([api task 041](docs/tasks/api-task-041.md)). No app uses the model at this time.

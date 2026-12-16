@@ -534,7 +534,7 @@
       ]
     },
     {
-      "name": "the chime ends 30 s after the drop starts",
+      "name": "the chime starts 3 s after the drop starts and plays 30 s",
       "steps": [
         {
           "event": {
@@ -544,23 +544,43 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 40,
+            "next_deadline": 13,
             "deadline_action": {
-              "type": "stop_chime"
+              "type": "start_chime"
             },
             "counted_seconds": 0,
-            "chime_allowed": true
+            "chime_allowed": false
           }
         },
         {
           "event": {
             "type": "time",
-            "at": 39
+            "at": 12
           },
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 40,
+            "next_deadline": 13,
+            "deadline_action": {
+              "type": "start_chime"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "time",
+            "at": 13
+          },
+          "result": [
+            {
+              "type": "start_chime"
+            }
+          ],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 43,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -571,7 +591,23 @@
         {
           "event": {
             "type": "time",
-            "at": 40
+            "at": 42
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 43,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "time",
+            "at": 43
           },
           "result": [
             {
@@ -628,12 +664,81 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 90,
+            "next_deadline": 63,
             "deadline_action": {
-              "type": "stop_chime"
+              "type": "start_chime"
             },
             "counted_seconds": 0,
-            "chime_allowed": true
+            "chime_allowed": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "a drop of 2 s has no chime",
+      "steps": [
+        {
+          "event": {
+            "type": "drop_start",
+            "at": 0
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 3,
+            "deadline_action": {
+              "type": "start_chime"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 1,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 3,
+            "deadline_action": {
+              "type": "start_chime"
+            },
+            "counted_seconds": 1,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 2,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 3,
+            "deadline_action": {
+              "type": "start_chime"
+            },
+            "counted_seconds": 2,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "drop_end",
+            "at": 2.5
+          },
+          "result": [],
+          "view": {
+            "phase": "none",
+            "next_deadline": null,
+            "deadline_action": null,
+            "counted_seconds": 0,
+            "chime_allowed": false
           }
         }
       ]
@@ -649,12 +754,12 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 3,
             "deadline_action": {
-              "type": "stop_chime"
+              "type": "start_chime"
             },
             "counted_seconds": 0,
-            "chime_allowed": true
+            "chime_allowed": false
           }
         },
         {
@@ -666,12 +771,12 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 3,
             "deadline_action": {
-              "type": "stop_chime"
+              "type": "start_chime"
             },
             "counted_seconds": 0,
-            "chime_allowed": true
+            "chime_allowed": false
           }
         },
         {
@@ -683,12 +788,12 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 3,
             "deadline_action": {
-              "type": "stop_chime"
+              "type": "start_chime"
             },
             "counted_seconds": 0,
-            "chime_allowed": true
+            "chime_allowed": false
           }
         },
         {
@@ -697,10 +802,14 @@
             "at": 3,
             "path_satisfied": false
           },
-          "result": [],
+          "result": [
+            {
+              "type": "start_chime"
+            }
+          ],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -717,7 +826,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -734,7 +843,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -751,7 +860,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -768,7 +877,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -785,7 +894,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -802,7 +911,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -819,7 +928,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -836,7 +945,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -853,7 +962,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -870,7 +979,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -887,7 +996,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -904,7 +1013,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -921,7 +1030,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -938,7 +1047,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -955,7 +1064,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -972,7 +1081,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -989,7 +1098,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -1006,7 +1115,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -1023,7 +1132,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -1040,7 +1149,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -1057,7 +1166,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -1074,7 +1183,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -1091,7 +1200,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -1108,7 +1217,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -1125,7 +1234,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -1142,7 +1251,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -1154,6 +1263,57 @@
           "event": {
             "type": "second",
             "at": 30,
+            "path_satisfied": false
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 33,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 31,
+            "path_satisfied": false
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 33,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 32,
+            "path_satisfied": false
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 33,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 33,
             "path_satisfied": false
           },
           "result": [
@@ -1256,7 +1416,7 @@
       ]
     },
     {
-      "name": "a late time in a drop gives the chime end and the drop limit",
+      "name": "a late time in the chime time starts the chime",
       "steps": [
         {
           "event": {
@@ -1266,7 +1426,27 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 3,
+            "deadline_action": {
+              "type": "start_chime"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "time",
+            "at": 20
+          },
+          "result": [
+            {
+              "type": "start_chime"
+            }
+          ],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -1277,12 +1457,51 @@
         {
           "event": {
             "type": "time",
-            "at": 400
+            "at": 33
           },
           "result": [
             {
               "type": "stop_chime"
+            }
+          ],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
             },
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "a late time after the chime time gives no chime and the drop limit",
+      "steps": [
+        {
+          "event": {
+            "type": "drop_start",
+            "at": 0
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 3,
+            "deadline_action": {
+              "type": "start_chime"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "time",
+            "at": 400
+          },
+          "result": [
             {
               "type": "stop_at_drop_limit",
               "message": "The network did not come back within 5 minutes. Tap Play to continue."
@@ -1292,6 +1511,44 @@
             "phase": "failed",
             "next_deadline": null,
             "deadline_action": null,
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "a late time after 33 s does not start the chime",
+      "steps": [
+        {
+          "event": {
+            "type": "drop_start",
+            "at": 0
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 3,
+            "deadline_action": {
+              "type": "start_chime"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "time",
+            "at": 34
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
             "counted_seconds": 0,
             "chime_allowed": false
           }
@@ -1309,12 +1566,12 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 3,
             "deadline_action": {
-              "type": "stop_chime"
+              "type": "start_chime"
             },
             "counted_seconds": 0,
-            "chime_allowed": true
+            "chime_allowed": false
           }
         },
         {
@@ -1326,12 +1583,12 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 3,
             "deadline_action": {
-              "type": "stop_chime"
+              "type": "start_chime"
             },
             "counted_seconds": 1,
-            "chime_allowed": true
+            "chime_allowed": false
           }
         },
         {
@@ -1343,12 +1600,12 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 3,
             "deadline_action": {
-              "type": "stop_chime"
+              "type": "start_chime"
             },
             "counted_seconds": 2,
-            "chime_allowed": true
+            "chime_allowed": false
           }
         },
         {
@@ -1357,10 +1614,14 @@
             "at": 3,
             "path_satisfied": true
           },
-          "result": [],
+          "result": [
+            {
+              "type": "start_chime"
+            }
+          ],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -1377,7 +1638,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -1394,7 +1655,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -1411,7 +1672,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -1428,7 +1689,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -1445,7 +1706,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -1462,7 +1723,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -1479,7 +1740,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -1496,7 +1757,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -1513,7 +1774,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -1530,7 +1791,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -1547,7 +1808,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -1564,7 +1825,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -1581,7 +1842,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -1598,7 +1859,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -1615,7 +1876,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -1632,7 +1893,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -1649,7 +1910,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -1666,7 +1927,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -1683,7 +1944,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -1700,7 +1961,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -1717,7 +1978,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -1734,7 +1995,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -1751,7 +2012,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -1768,7 +2029,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -1785,7 +2046,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -1802,7 +2063,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -1816,20 +2077,15 @@
             "at": 30,
             "path_satisfied": true
           },
-          "result": [
-            {
-              "type": "stop_chime"
-            }
-          ],
+          "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 300,
+            "next_deadline": 33,
             "deadline_action": {
-              "type": "stop_at_drop_limit",
-              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+              "type": "stop_chime"
             },
             "counted_seconds": 30,
-            "chime_allowed": false
+            "chime_allowed": true
           }
         },
         {
@@ -1841,13 +2097,12 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 300,
+            "next_deadline": 33,
             "deadline_action": {
-              "type": "stop_at_drop_limit",
-              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+              "type": "stop_chime"
             },
             "counted_seconds": 31,
-            "chime_allowed": false
+            "chime_allowed": true
           }
         },
         {
@@ -1859,13 +2114,12 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 300,
+            "next_deadline": 33,
             "deadline_action": {
-              "type": "stop_at_drop_limit",
-              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+              "type": "stop_chime"
             },
             "counted_seconds": 32,
-            "chime_allowed": false
+            "chime_allowed": true
           }
         },
         {
@@ -1874,7 +2128,11 @@
             "at": 33,
             "path_satisfied": true
           },
-          "result": [],
+          "result": [
+            {
+              "type": "stop_chime"
+            }
+          ],
           "view": {
             "phase": "drop",
             "next_deadline": 300,
@@ -2394,12 +2652,12 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 100,
+            "next_deadline": 73,
             "deadline_action": {
-              "type": "stop_chime"
+              "type": "start_chime"
             },
             "counted_seconds": 0,
-            "chime_allowed": true
+            "chime_allowed": false
           }
         }
       ]
@@ -2415,12 +2673,12 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 3,
             "deadline_action": {
-              "type": "stop_chime"
+              "type": "start_chime"
             },
             "counted_seconds": 0,
-            "chime_allowed": true
+            "chime_allowed": false
           }
         },
         {
@@ -2432,12 +2690,12 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 3,
             "deadline_action": {
-              "type": "stop_chime"
+              "type": "start_chime"
             },
             "counted_seconds": 1,
-            "chime_allowed": true
+            "chime_allowed": false
           }
         },
         {
@@ -2449,12 +2707,12 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 3,
             "deadline_action": {
-              "type": "stop_chime"
+              "type": "start_chime"
             },
             "counted_seconds": 2,
-            "chime_allowed": true
+            "chime_allowed": false
           }
         },
         {
@@ -2463,10 +2721,14 @@
             "at": 3,
             "path_satisfied": true
           },
-          "result": [],
+          "result": [
+            {
+              "type": "start_chime"
+            }
+          ],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -2483,7 +2745,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -2500,7 +2762,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -2517,7 +2779,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -2534,7 +2796,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -2551,7 +2813,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -2568,7 +2830,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -2585,7 +2847,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -2602,7 +2864,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -2619,7 +2881,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -2636,7 +2898,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -2653,7 +2915,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -2670,7 +2932,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -2687,7 +2949,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -2704,7 +2966,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -2721,7 +2983,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -2738,7 +3000,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -2755,7 +3017,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -2772,7 +3034,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -2789,7 +3051,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -2806,7 +3068,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -2823,7 +3085,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -2840,7 +3102,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -2857,7 +3119,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -2874,7 +3136,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -2891,7 +3153,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -2908,7 +3170,7 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },
@@ -2922,20 +3184,15 @@
             "at": 30,
             "path_satisfied": true
           },
-          "result": [
-            {
-              "type": "stop_chime"
-            }
-          ],
+          "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 300,
+            "next_deadline": 33,
             "deadline_action": {
-              "type": "stop_at_drop_limit",
-              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+              "type": "stop_chime"
             },
             "counted_seconds": 30,
-            "chime_allowed": false
+            "chime_allowed": true
           }
         },
         {
@@ -2947,13 +3204,12 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 300,
+            "next_deadline": 33,
             "deadline_action": {
-              "type": "stop_at_drop_limit",
-              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+              "type": "stop_chime"
             },
             "counted_seconds": 31,
-            "chime_allowed": false
+            "chime_allowed": true
           }
         },
         {
@@ -2965,13 +3221,12 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 300,
+            "next_deadline": 33,
             "deadline_action": {
-              "type": "stop_at_drop_limit",
-              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+              "type": "stop_chime"
             },
             "counted_seconds": 32,
-            "chime_allowed": false
+            "chime_allowed": true
           }
         },
         {
@@ -2980,7 +3235,11 @@
             "at": 33,
             "path_satisfied": true
           },
-          "result": [],
+          "result": [
+            {
+              "type": "stop_chime"
+            }
+          ],
           "view": {
             "phase": "drop",
             "next_deadline": 300,
@@ -3507,12 +3766,12 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 3,
             "deadline_action": {
-              "type": "stop_chime"
+              "type": "start_chime"
             },
             "counted_seconds": 0,
-            "chime_allowed": true
+            "chime_allowed": false
           }
         },
         {
@@ -3521,11 +3780,7 @@
             "at": 299,
             "path_satisfied": true
           },
-          "result": [
-            {
-              "type": "stop_chime"
-            }
-          ],
+          "result": [],
           "view": {
             "phase": "drop",
             "next_deadline": 300,
@@ -3570,7 +3825,27 @@
           "result": [],
           "view": {
             "phase": "drop",
-            "next_deadline": 30,
+            "next_deadline": 3,
+            "deadline_action": {
+              "type": "start_chime"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "time",
+            "at": 3
+          },
+          "result": [
+            {
+              "type": "start_chime"
+            }
+          ],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 33,
             "deadline_action": {
               "type": "stop_chime"
             },

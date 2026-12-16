@@ -22,7 +22,9 @@ use serde::{Deserialize, Serialize};
 
 /// The pause limit in seconds on the clock (Rainbrook ADR 0053 §The pause limit item 1)
 pub const PAUSE_LIMIT_SECONDS: f64 = 300.0;
-/// The chime limit of one drop in seconds (Rainbrook ADR 0053 §The offline drop limit item 1)
+/// The time in seconds that a drop lasts before its chime starts (Rainbrook ADR 0021 §The chime)
+pub const CHIME_DELAY_SECONDS: f64 = 3.0;
+/// The time in seconds that the chime of one drop plays (Rainbrook ADR 0053 §The offline drop limit item 1)
 pub const CHIME_LIMIT_SECONDS: f64 = 30.0;
 /// The total drop limit in seconds on the clock (Rainbrook ADR 0053 §The offline drop limit item 2)
 pub const DROP_LIMIT_SECONDS: f64 = 300.0;
@@ -92,6 +94,8 @@ pub enum LimitsEvent {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum LimitsAction {
+    /// The app starts the chime of the drop, if the chime setting is on.
+    StartChime,
     /// The app stops the chime of the drop. It does not start again in the same drop.
     StopChime,
     /// The app releases the item, the relay clients and the audio session, as at Stop.
@@ -141,6 +145,13 @@ pub struct LimitsView {
     pub chime_allowed: bool,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Chime {
+    Waiting { start: f64 },
+    Playing { stop: f64 },
+    Ended,
+}
+
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 enum Phase {
     #[default]
@@ -150,7 +161,7 @@ enum Phase {
     },
     Released,
     Drop {
-        chime_deadline: Option<f64>,
+        chime: Chime,
         deadline: f64,
         counted: u32,
     },
@@ -203,7 +214,9 @@ impl PlaybackLimits {
             LimitsEvent::DropStart { .. } => {
                 if self.phase == Phase::None {
                     self.phase = Phase::Drop {
-                        chime_deadline: Some(at + CHIME_LIMIT_SECONDS),
+                        chime: Chime::Waiting {
+                            start: at + CHIME_DELAY_SECONDS,
+                        },
                         deadline: at + DROP_LIMIT_SECONDS,
                         counted: 0,
                     };
@@ -242,24 +255,19 @@ impl PlaybackLimits {
             ),
             Phase::Released => (LimitsPhase::Released, None),
             Phase::Drop {
-                chime_deadline,
-                deadline,
-                ..
+                chime, deadline, ..
             } => (
                 LimitsPhase::Drop,
-                Some(chime_deadline.map_or_else(
-                    || (deadline, drop_limit_action()),
-                    |chime| (chime, LimitsAction::StopChime),
-                )),
+                Some(match chime {
+                    Chime::Waiting { start } => (start, LimitsAction::StartChime),
+                    Chime::Playing { stop } => (stop, LimitsAction::StopChime),
+                    Chime::Ended => (deadline, drop_limit_action()),
+                }),
             ),
             Phase::Failed => (LimitsPhase::Failed, None),
         };
         let (counted_seconds, chime_allowed) = match self.phase {
-            Phase::Drop {
-                chime_deadline,
-                counted,
-                ..
-            } => (counted, chime_deadline.is_some()),
+            Phase::Drop { chime, counted, .. } => (counted, matches!(chime, Chime::Playing { .. })),
             _ => (0, false),
         };
         let (next_deadline, deadline_action) = next.unzip();
@@ -280,12 +288,23 @@ impl PlaybackLimits {
                 actions.push(LimitsAction::ReleaseAtPauseLimit);
             }
             Phase::Drop {
-                chime_deadline,
-                deadline,
-                ..
+                chime, deadline, ..
             } => {
-                if chime_deadline.is_some_and(|chime| at >= chime) {
-                    *chime_deadline = None;
+                if let Chime::Waiting { start } = *chime {
+                    if at >= start + CHIME_LIMIT_SECONDS {
+                        // The chime time passed during a suspension, so the chime does not start.
+                        *chime = Chime::Ended;
+                    } else if at >= start {
+                        *chime = Chime::Playing {
+                            stop: start + CHIME_LIMIT_SECONDS,
+                        };
+                        actions.push(LimitsAction::StartChime);
+                    }
+                }
+                if let Chime::Playing { stop } = *chime
+                    && at >= stop
+                {
+                    *chime = Chime::Ended;
                     actions.push(LimitsAction::StopChime);
                 }
                 if at >= *deadline {

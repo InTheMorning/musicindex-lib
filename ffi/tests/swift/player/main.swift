@@ -263,6 +263,7 @@ func limitsEvent(_ v: Object) -> LimitsEvent {
 }
 func limitsActionJSON(_ a: LimitsAction) -> Object {
     switch a {
+    case .startChime:return ["type":"start_chime"]
     case .stopChime:return ["type":"stop_chime"]
     case .releaseAtPauseLimit:return ["type":"release_at_pause_limit"]
     case .stopAtDropLimit(let m):return ["type":"stop_at_drop_limit","message":m]

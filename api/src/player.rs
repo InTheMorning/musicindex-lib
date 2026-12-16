@@ -11,9 +11,9 @@ pub use end_action::{
     queue_end_action_setting,
 };
 pub use limits::{
-    CHIME_LIMIT_SECONDS, DROP_LIMIT_MESSAGE, DROP_LIMIT_SECONDS, LimitsAction, LimitsEvent,
-    LimitsPhase, LimitsView, PAUSE_LIMIT_SECONDS, PlaybackLimits, STALL_BUDGET_MESSAGE,
-    STALL_BUDGET_SECONDS,
+    CHIME_DELAY_SECONDS, CHIME_LIMIT_SECONDS, DROP_LIMIT_MESSAGE, DROP_LIMIT_SECONDS, LimitsAction,
+    LimitsEvent, LimitsPhase, LimitsView, PAUSE_LIMIT_SECONDS, PlaybackLimits,
+    STALL_BUDGET_MESSAGE, STALL_BUDGET_SECONDS,
 };
 pub use log::{LogEntry, LogEvent, PlaybackLog};
 pub use on_demand::{

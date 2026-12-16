@@ -44,14 +44,20 @@ apps to the model and removes the Swift `StallBudget`.
 3. The deadline is inclusive: a pause of 300 s gives `release_at_pause_limit`.
 4. `Pause` starts the pause limit and ends a drop. A second `Pause` keeps the deadline. `Seek` during a pause
    starts the limit again. `Play`, `Stop` and `SourceChange` end each limit.
-5. `DropStart` starts the chime limit (30 s), the total limit (300 s) and the stall budget. A second `DropStart` in
-   the same drop does nothing. `Second` counts one second with a satisfied path. At 60 counted seconds, the model
+5. `DropStart` starts the chime delay, the total limit (300 s) and the stall budget. A second `DropStart` in
+   the same drop does nothing.
+6. The chime starts 3 s after `DropStart` (ADR 0021 §The chime) and stops 30 s after it starts, at 33 s (ADR 0053
+   §The offline drop limit item 1). The actions are `start_chime` and `stop_chime`, and `chime_allowed` is true
+   between them. A late time after 33 s gives no chime action. `Second` counts one second with a satisfied path. At 60 counted seconds, the model
    gives `fail_at_stall_budget` with the stall budget message.
-6. After the drop limit or the stall budget, the phase is `failed`. `DropEnd` does not change it (ADR 0053 §The
+7. After the drop limit or the stall budget, the phase is `failed`. `DropEnd` does not change it (ADR 0053 §The
    offline drop limit item 4).
-7. After the pause limit, the phase is `released`, and the app sets `PlaybackState::Released`. The main control of
+8. After the pause limit, the phase is `released`, and the app sets `PlaybackState::Released`. The main control of
    that state is Play, `can_stop` is false and the state has no status text.
-8. The model ignores an event with a time that is not finite.
+9. The model ignores an event with a time that is not finite.
+
+Correction of 2026-12-16 from the orchestrator session: the chime limit counts from the chime start, not from
+`DropStart`. The first version stopped the chime at 30 s.
 
 Operator choice: the stall budget message moves into lib as `STALL_BUDGET_MESSAGE`, with the text of
 `RadioPlayer.swift`.
@@ -64,6 +70,7 @@ Mechanical:
   Kotlin runner run the file.
   - a pause of 299 s and a pause of 300 s
   - Play before the limit, and a seek during a pause
-  - a drop with no path for 300 s, and the chime end at 30 s
+  - a drop with no path for 300 s
+  - the chime: not allowed at 2 s, allowed at 3 s and 32 s, and `stop_chime` at 33 s
   - a drop that ends at 59 counted seconds
 - MB2. `cargo fmt`, `cargo clippy`, the tests and the Swift and Kotlin runners pass.

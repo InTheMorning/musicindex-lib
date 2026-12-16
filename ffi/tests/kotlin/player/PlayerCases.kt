@@ -246,6 +246,7 @@ private fun limitsEvent(v: JSONObject): LimitsEvent {
     }
 }
 private fun limitsActionJson(v: LimitsAction) = when (v) {
+    is LimitsAction.StartChime -> obj("type" to "start_chime")
     is LimitsAction.StopChime -> obj("type" to "stop_chime")
     is LimitsAction.ReleaseAtPauseLimit -> obj("type" to "release_at_pause_limit")
     is LimitsAction.StopAtDropLimit -> obj("type" to "stop_at_drop_limit", "message" to v.message)

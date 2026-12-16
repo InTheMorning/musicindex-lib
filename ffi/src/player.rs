@@ -1452,6 +1452,8 @@ impl From<LimitsEvent> for api::LimitsEvent {
 /// The app uses this `LimitsAction` value
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
 pub enum LimitsAction {
+    /// The app starts the chime of the drop, if the chime setting is on.
+    StartChime,
     /// The app stops the chime of the drop.
     StopChime,
     /// The app releases the player as at Stop, keeps the position and sets `Released`.
@@ -1464,6 +1466,7 @@ pub enum LimitsAction {
 impl From<api::LimitsAction> for LimitsAction {
     fn from(value: api::LimitsAction) -> Self {
         match value {
+            api::LimitsAction::StartChime => Self::StartChime,
             api::LimitsAction::StopChime => Self::StopChime,
             api::LimitsAction::ReleaseAtPauseLimit => Self::ReleaseAtPauseLimit,
             api::LimitsAction::StopAtDropLimit { message } => Self::StopAtDropLimit { message },
