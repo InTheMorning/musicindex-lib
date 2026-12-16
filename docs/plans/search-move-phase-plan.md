@@ -69,7 +69,9 @@ These parts stay in the apps:
 | Website | The toolbar, the result rows and `fetch` |
 
 The crate has no I/O, no GPUI type and no HTTP type. It gives the path parameters, and the app sends them.
-It builds with Rust 1.93, because Studio has that minimum. v4vmm has 1.97.
+It declares `rust-version = "1.93"`, because Studio has that minimum. v4vmm has 1.97. CI builds and tests with
+Rust 1.99.1, the version of `rust-toolchain.toml`. A second CI job runs `scripts/check-rust-version.sh`, which checks
+the crate with Rust 1.93.1.
 
 ## Phases
 
@@ -86,7 +88,7 @@ Move the code with no change of behavior. Keep the source commit in the commit m
 
 - Mechanical: the crate passes each parser test from v4vmm.
 - Mechanical: the crate passes `query-text-cases.json`, which comes from the capture of 2026-11-06.
-- Mechanical: the crate builds with Rust 1.93 in CI.
+- Mechanical: CI builds the crate with Rust 1.99.1, and the CI job `rust-version` checks it with Rust 1.93.1.
 
 ### Phase 1a: A Cause For A Query With Only Exclusions
 

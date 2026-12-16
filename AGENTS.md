@@ -702,5 +702,7 @@ These rules are advisory. The `project-baseline` skill owns them.
 - Add a code folder only when an ADR accepts its subject and the code for it exists.
 - Run the gate of `project-baseline` in each crate that you change.
 - Run `node --test fit/tests/fit_check.test.mjs` when you change `fit/`. It needs Node.js 22 and Chromium.
-- A crate must build with the lowest Rust version of an app that uses it.
+- A crate must build with the lowest Rust version of an app that uses it. Each crate declares
+  `rust-version = "1.93"`, the Studio minimum of the [search move plan](docs/plans/search-move-phase-plan.md).
+  `scripts/check-rust-version.sh` checks each crate with Rust 1.93.1, and the CI job `rust-version` runs it.
 - Write prose in ASD-STE100 Simplified Technical English.

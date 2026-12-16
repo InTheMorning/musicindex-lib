@@ -18,6 +18,19 @@ jobs:
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo build --workspace
       - run: cargo test --workspace
+  rust-version:
+    # Each crate declares rust-version 1.93, the Studio minimum of
+    # docs/plans/search-move-phase-plan.md. This job proves it with 1.93.1.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: dtolnay/rust-toolchain@d124f86f28ff42855784ff3319f48ac182c248f8
+        with:
+          toolchain: 1.93.1
+      - uses: dtolnay/rust-toolchain@d124f86f28ff42855784ff3319f48ac182c248f8
+        with:
+          toolchain: 1.99.1
+      - run: scripts/check-rust-version.sh
   search-module:
     runs-on: ubuntu-latest
     steps:
