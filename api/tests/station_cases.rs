@@ -52,6 +52,7 @@ fn event(v: &Value, deletion: Option<&StationDeletion>) -> StationEvent {
         "open" => StationEvent::Open { now_ms },
         "play" => StationEvent::Play { id, now_ms },
         "clock" => StationEvent::Clock { now_ms },
+        "close" => StationEvent::Close,
         "network_failed" => StationEvent::NetworkFailed {
             request: v["request"].as_u64().expect("request"),
         },

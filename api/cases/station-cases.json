@@ -6692,6 +6692,1199 @@
           }
         }
       ]
+    },
+    {
+      "name": "Close ends a pending Play read and a late response does nothing",
+      "owner": "Rainbrook ADR 0053 §The offline drop limit and energy audit D1",
+      "steps": [
+        {
+          "event": {
+            "type": "add_feed",
+            "id": "a",
+            "feed_guid": "feed/a",
+            "group": "music",
+            "live_item_guid": "kept",
+            "title": "Feed",
+            "image_url": "https://cover.example/a"
+          },
+          "expect": {
+            "result": {
+              "changed": true,
+              "error": null,
+              "effects": [],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "play",
+            "id": "a",
+            "now_ms": 0
+          },
+          "expect": {
+            "result": {
+              "changed": false,
+              "error": null,
+              "effects": [
+                {
+                  "type": "send",
+                  "request": 1,
+                  "url": "https://node.example/v1/feeds/feed%2Fa"
+                }
+              ],
+              "play": null
+            },
+            "view": {
+              "rows": [
+                {
+                  "state": {
+                    "type": "loading"
+                  },
+                  "can_play": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "close"
+          },
+          "expect": {
+            "result": {
+              "changed": false,
+              "error": null,
+              "effects": [],
+              "play": null
+            },
+            "view": {
+              "rows": [
+                {
+                  "state": {
+                    "type": "unread"
+                  },
+                  "can_play": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Album",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "release_kind": "album",
+                "release_artist": "Band",
+                "release_artist_source": "itunes_author",
+                "publisher_feed_guid": "artist",
+                "image_url": "https://img.example/album",
+                "tracks": [
+                  {
+                    "track_guid": "a",
+                    "title": "Entry a",
+                    "duration_secs": 10,
+                    "image_url": "https://img.example/a"
+                  },
+                  {
+                    "track_guid": "b",
+                    "title": "Entry b",
+                    "duration_secs": 10,
+                    "image_url": "https://img.example/b"
+                  }
+                ],
+                "source_links": [
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "funding",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 4,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://four.example",
+                    "label": "Support 4"
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "funding",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 1,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "ftp://bad.example",
+                    "label": "Support 1"
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "funding",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 3,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://three.example",
+                    "label": "Support 3"
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "funding",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 0,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://zero.example",
+                    "label": "Support 0"
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "funding",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 2,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://two.example",
+                    "label": "Support 2"
+                  }
+                ],
+                "live_items": [
+                  {
+                    "live_item_guid": "kept",
+                    "status": "live",
+                    "title": "Show",
+                    "enclosure_url": "https://bastone.heycitizen.xyz/stream",
+                    "alternate_enclosures": [
+                      {
+                        "url": "https://s.example/2",
+                        "position": 2,
+                        "extraction_path": "x"
+                      },
+                      {
+                        "url": "https://s.example/1",
+                        "position": 1,
+                        "extraction_path": "x"
+                      }
+                    ],
+                    "live_values": [
+                      {
+                        "uri": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+                        "protocol": "socket.io"
+                      }
+                    ],
+                    "confirming_relay": true,
+                    "in_now_view": true,
+                    "in_upcoming_view": false,
+                    "link_scheme_added": false
+                  }
+                ]
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              }
+            },
+            "now_ms": 10
+          },
+          "expect": {
+            "result": {
+              "changed": false,
+              "error": null,
+              "effects": [],
+              "play": null
+            },
+            "view": {
+              "rows": [
+                {
+                  "state": {
+                    "type": "unread"
+                  },
+                  "can_play": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "play",
+            "id": "a",
+            "now_ms": 20
+          },
+          "expect": {
+            "result": {
+              "changed": false,
+              "error": null,
+              "effects": [
+                {
+                  "type": "send",
+                  "request": 2,
+                  "url": "https://node.example/v1/feeds/feed%2Fa"
+                }
+              ],
+              "play": null
+            },
+            "view": {
+              "rows": [
+                {
+                  "state": {
+                    "type": "loading"
+                  },
+                  "can_play": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "close"
+          },
+          "expect": {
+            "result": {
+              "changed": false,
+              "error": null,
+              "effects": [],
+              "play": null
+            },
+            "view": {
+              "rows": [
+                {
+                  "state": {
+                    "type": "unread"
+                  },
+                  "can_play": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "network_failed",
+            "request": 2
+          },
+          "expect": {
+            "result": {
+              "changed": false,
+              "error": null,
+              "effects": [],
+              "play": null
+            },
+            "view": {
+              "rows": [
+                {
+                  "state": {
+                    "type": "unread"
+                  },
+                  "can_play": false
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Close ends a retry wait and Open after Close reads again",
+      "owner": "Rainbrook ADR 0053 §The offline drop limit and energy audit D1",
+      "steps": [
+        {
+          "event": {
+            "type": "add_feed",
+            "id": "a",
+            "feed_guid": "feed/a",
+            "group": "music",
+            "live_item_guid": "kept",
+            "title": "Feed",
+            "image_url": "https://cover.example/a"
+          },
+          "expect": {
+            "result": {
+              "changed": true,
+              "error": null,
+              "effects": [],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "now_ms": 0
+          },
+          "expect": {
+            "result": {
+              "changed": false,
+              "error": null,
+              "effects": [
+                {
+                  "type": "send",
+                  "request": 1,
+                  "url": "https://node.example/v1/feeds/feed%2Fa"
+                }
+              ],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 429,
+            "retry_after": "2",
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Album",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "release_kind": "album",
+                "release_artist": "Band",
+                "release_artist_source": "itunes_author",
+                "publisher_feed_guid": "artist",
+                "image_url": "https://img.example/album",
+                "tracks": [
+                  {
+                    "track_guid": "a",
+                    "title": "Entry a",
+                    "duration_secs": 10,
+                    "image_url": "https://img.example/a"
+                  },
+                  {
+                    "track_guid": "b",
+                    "title": "Entry b",
+                    "duration_secs": 10,
+                    "image_url": "https://img.example/b"
+                  }
+                ],
+                "source_links": [
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "funding",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 4,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://four.example",
+                    "label": "Support 4"
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "funding",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 1,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "ftp://bad.example",
+                    "label": "Support 1"
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "funding",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 3,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://three.example",
+                    "label": "Support 3"
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "funding",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 0,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://zero.example",
+                    "label": "Support 0"
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "funding",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 2,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://two.example",
+                    "label": "Support 2"
+                  }
+                ],
+                "live_items": []
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              }
+            },
+            "now_ms": 50
+          },
+          "expect": {
+            "result": {
+              "changed": false,
+              "error": null,
+              "effects": [
+                {
+                  "type": "wake_at",
+                  "at_ms": 2050
+                }
+              ],
+              "play": null
+            },
+            "view": {
+              "rows": [
+                {
+                  "state": {
+                    "type": "loading"
+                  },
+                  "can_play": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "close"
+          },
+          "expect": {
+            "result": {
+              "changed": false,
+              "error": null,
+              "effects": [],
+              "play": null
+            },
+            "view": {
+              "rows": [
+                {
+                  "state": {
+                    "type": "unread"
+                  },
+                  "can_play": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 2050
+          },
+          "expect": {
+            "result": {
+              "changed": false,
+              "error": null,
+              "effects": [],
+              "play": null
+            },
+            "view": {
+              "rows": [
+                {
+                  "state": {
+                    "type": "unread"
+                  },
+                  "can_play": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "now_ms": 3000
+          },
+          "expect": {
+            "result": {
+              "changed": false,
+              "error": null,
+              "effects": [
+                {
+                  "type": "send",
+                  "request": 2,
+                  "url": "https://node.example/v1/feeds/feed%2Fa"
+                }
+              ],
+              "play": null
+            },
+            "view": {
+              "rows": [
+                {
+                  "state": {
+                    "type": "loading"
+                  },
+                  "can_play": false
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Open after Close keeps the 429 pause and gives its wake time",
+      "owner": "Rainbrook ADR 0053 §The offline drop limit and energy audit D1",
+      "steps": [
+        {
+          "event": {
+            "type": "add_feed",
+            "id": "a",
+            "feed_guid": "feed/a",
+            "group": "music",
+            "live_item_guid": "kept",
+            "title": "Feed",
+            "image_url": "https://cover.example/a"
+          },
+          "expect": {
+            "result": {
+              "changed": true,
+              "error": null,
+              "effects": [],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "now_ms": 0
+          },
+          "expect": {
+            "result": {
+              "changed": false,
+              "error": null,
+              "effects": [
+                {
+                  "type": "send",
+                  "request": 1,
+                  "url": "https://node.example/v1/feeds/feed%2Fa"
+                }
+              ],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 429,
+            "retry_after": "2",
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Album",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "release_kind": "album",
+                "release_artist": "Band",
+                "release_artist_source": "itunes_author",
+                "publisher_feed_guid": "artist",
+                "image_url": "https://img.example/album",
+                "tracks": [
+                  {
+                    "track_guid": "a",
+                    "title": "Entry a",
+                    "duration_secs": 10,
+                    "image_url": "https://img.example/a"
+                  },
+                  {
+                    "track_guid": "b",
+                    "title": "Entry b",
+                    "duration_secs": 10,
+                    "image_url": "https://img.example/b"
+                  }
+                ],
+                "source_links": [
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "funding",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 4,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://four.example",
+                    "label": "Support 4"
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "funding",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 1,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "ftp://bad.example",
+                    "label": "Support 1"
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "funding",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 3,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://three.example",
+                    "label": "Support 3"
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "funding",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 0,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://zero.example",
+                    "label": "Support 0"
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "funding",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 2,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://two.example",
+                    "label": "Support 2"
+                  }
+                ],
+                "live_items": []
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              }
+            },
+            "now_ms": 50
+          },
+          "expect": {
+            "result": {
+              "changed": false,
+              "error": null,
+              "effects": [
+                {
+                  "type": "wake_at",
+                  "at_ms": 2050
+                }
+              ],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "close"
+          },
+          "expect": {
+            "result": {
+              "changed": false,
+              "error": null,
+              "effects": [],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "now_ms": 1000
+          },
+          "expect": {
+            "result": {
+              "changed": false,
+              "error": null,
+              "effects": [
+                {
+                  "type": "wake_at",
+                  "at_ms": 2050
+                }
+              ],
+              "play": null
+            },
+            "view": {
+              "rows": [
+                {
+                  "state": {
+                    "type": "loading"
+                  },
+                  "can_play": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 2050
+          },
+          "expect": {
+            "result": {
+              "changed": false,
+              "error": null,
+              "effects": [
+                {
+                  "type": "send",
+                  "request": 2,
+                  "url": "https://node.example/v1/feeds/feed%2Fa"
+                }
+              ],
+              "play": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Play after Close reads the station again and gives play",
+      "owner": "Rainbrook ADR 0053 §The offline drop limit and energy audit D1",
+      "steps": [
+        {
+          "event": {
+            "type": "add_feed",
+            "id": "a",
+            "feed_guid": "feed/a",
+            "group": "music",
+            "live_item_guid": "kept",
+            "title": "Feed",
+            "image_url": "https://cover.example/a"
+          },
+          "expect": {
+            "result": {
+              "changed": true,
+              "error": null,
+              "effects": [],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "open",
+            "now_ms": 0
+          },
+          "expect": {
+            "result": {
+              "changed": false,
+              "error": null,
+              "effects": [
+                {
+                  "type": "send",
+                  "request": 1,
+                  "url": "https://node.example/v1/feeds/feed%2Fa"
+                }
+              ],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "close"
+          },
+          "expect": {
+            "result": {
+              "changed": false,
+              "error": null,
+              "effects": [],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "play",
+            "id": "a",
+            "now_ms": 10
+          },
+          "expect": {
+            "result": {
+              "changed": false,
+              "error": null,
+              "effects": [
+                {
+                  "type": "send",
+                  "request": 2,
+                  "url": "https://node.example/v1/feeds/feed%2Fa"
+                }
+              ],
+              "play": null
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Album",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "release_kind": "album",
+                "release_artist": "Band",
+                "release_artist_source": "itunes_author",
+                "publisher_feed_guid": "artist",
+                "image_url": "https://img.example/album",
+                "tracks": [
+                  {
+                    "track_guid": "a",
+                    "title": "Entry a",
+                    "duration_secs": 10,
+                    "image_url": "https://img.example/a"
+                  },
+                  {
+                    "track_guid": "b",
+                    "title": "Entry b",
+                    "duration_secs": 10,
+                    "image_url": "https://img.example/b"
+                  }
+                ],
+                "source_links": [
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "funding",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 4,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://four.example",
+                    "label": "Support 4"
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "funding",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 1,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "ftp://bad.example",
+                    "label": "Support 1"
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "funding",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 3,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://three.example",
+                    "label": "Support 3"
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "funding",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 0,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://zero.example",
+                    "label": "Support 0"
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "funding",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 2,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://two.example",
+                    "label": "Support 2"
+                  }
+                ],
+                "live_items": [
+                  {
+                    "live_item_guid": "kept",
+                    "status": "live",
+                    "title": "Show",
+                    "enclosure_url": "https://bastone.heycitizen.xyz/stream",
+                    "alternate_enclosures": [
+                      {
+                        "url": "https://s.example/2",
+                        "position": 2,
+                        "extraction_path": "x"
+                      },
+                      {
+                        "url": "https://s.example/1",
+                        "position": 1,
+                        "extraction_path": "x"
+                      }
+                    ],
+                    "live_values": [
+                      {
+                        "uri": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+                        "protocol": "socket.io"
+                      }
+                    ],
+                    "confirming_relay": true,
+                    "in_now_view": true,
+                    "in_upcoming_view": false,
+                    "link_scheme_added": false
+                  }
+                ]
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              }
+            },
+            "now_ms": 20
+          },
+          "expect": {
+            "result": {
+              "changed": false,
+              "error": null,
+              "effects": [],
+              "play": null
+            },
+            "view": {
+              "rows": [
+                {
+                  "state": {
+                    "type": "loading"
+                  },
+                  "can_play": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "body": {
+              "data": {
+                "feed_guid": "f",
+                "title": "Album",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "release_kind": "album",
+                "release_artist": "Band",
+                "release_artist_source": "itunes_author",
+                "publisher_feed_guid": "artist",
+                "image_url": "https://img.example/album",
+                "tracks": [
+                  {
+                    "track_guid": "a",
+                    "title": "Entry a",
+                    "duration_secs": 10,
+                    "image_url": "https://img.example/a"
+                  },
+                  {
+                    "track_guid": "b",
+                    "title": "Entry b",
+                    "duration_secs": 10,
+                    "image_url": "https://img.example/b"
+                  }
+                ],
+                "source_links": [
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "funding",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 4,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://four.example",
+                    "label": "Support 4"
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "funding",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 1,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "ftp://bad.example",
+                    "label": "Support 1"
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "funding",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 3,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://three.example",
+                    "label": "Support 3"
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "funding",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 0,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://zero.example",
+                    "label": "Support 0"
+                  },
+                  {
+                    "entity_id": "f",
+                    "entity_type": "feed",
+                    "extraction_path": "funding",
+                    "link_type": "funding",
+                    "observed_at": 0,
+                    "position": 2,
+                    "source": "rss",
+                    "url_scheme_added": false,
+                    "url": "https://two.example",
+                    "label": "Support 2"
+                  }
+                ],
+                "live_items": [
+                  {
+                    "live_item_guid": "kept",
+                    "status": "live",
+                    "title": "Show",
+                    "enclosure_url": "https://bastone.heycitizen.xyz/stream",
+                    "alternate_enclosures": [
+                      {
+                        "url": "https://s.example/2",
+                        "position": 2,
+                        "extraction_path": "x"
+                      },
+                      {
+                        "url": "https://s.example/1",
+                        "position": 1,
+                        "extraction_path": "x"
+                      }
+                    ],
+                    "live_values": [
+                      {
+                        "uri": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+                        "protocol": "socket.io"
+                      }
+                    ],
+                    "confirming_relay": true,
+                    "in_now_view": true,
+                    "in_upcoming_view": false,
+                    "link_scheme_added": false
+                  }
+                ]
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              }
+            },
+            "now_ms": 30
+          },
+          "expect": {
+            "result": {
+              "changed": false,
+              "error": null,
+              "effects": [],
+              "play": {
+                "id": "a",
+                "streams": [
+                  "https://bastone.heycitizen.xyz/stream",
+                  "https://s.example/1",
+                  "https://s.example/2"
+                ],
+                "live_values": [
+                  {
+                    "uri": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w",
+                    "protocol": "socket.io"
+                  }
+                ],
+                "track_info": null
+              }
+            }
+          }
+        }
+      ]
     }
   ]
 }

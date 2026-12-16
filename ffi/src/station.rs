@@ -348,6 +348,8 @@ pub enum StationEvent {
     Clock {
         now_ms: u64,
     },
+    /// The app leaves the station list or ends the wait for a play. Each pending read ends.
+    Close,
 }
 impl From<api::StationEvent> for StationEvent {
     fn from(value: api::StationEvent) -> Self {
@@ -415,6 +417,7 @@ impl From<api::StationEvent> for StationEvent {
             },
             api::StationEvent::NetworkFailed { request } => StationEvent::NetworkFailed { request },
             api::StationEvent::Clock { now_ms } => StationEvent::Clock { now_ms },
+            api::StationEvent::Close => StationEvent::Close,
         }
     }
 }
@@ -484,6 +487,7 @@ impl From<StationEvent> for api::StationEvent {
             },
             StationEvent::NetworkFailed { request } => api::StationEvent::NetworkFailed { request },
             StationEvent::Clock { now_ms } => api::StationEvent::Clock { now_ms },
+            StationEvent::Close => api::StationEvent::Close,
         }
     }
 }

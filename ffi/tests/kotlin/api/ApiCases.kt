@@ -816,7 +816,7 @@ private fun stationEvent(v: JSONObject, deletion: StationDeletion?): StationEven
         "add_typed" -> StationEvent.AddTyped(id,t("name"),t("stream"),t("alternate_stream"),t("track_info"))
         "update_typed" -> StationEvent.UpdateTyped(id,t("name"),t("stream"),t("alternate_stream"),t("track_info"))
         "delete" -> StationEvent.Delete(id); "select" -> StationEvent.Select(id); "restore" -> StationEvent.Restore(deletion!!)
-        "open" -> StationEvent.Open(now); "play" -> StationEvent.Play(id,now); "clock" -> StationEvent.Clock(now)
+        "open" -> StationEvent.Open(now); "play" -> StationEvent.Play(id,now); "clock" -> StationEvent.Clock(now); "close" -> StationEvent.Close
         "network_failed" -> StationEvent.NetworkFailed(v.getLong("request").toULong())
         "response" -> StationEvent.Response(v.getLong("request").toULong(),v.getInt("status").toUShort(),if(v.isNull("retry_after")) null else t("retry_after"),body(v),now)
         else -> error("station event")

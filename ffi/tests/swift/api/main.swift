@@ -909,6 +909,7 @@ func stationEvent(_ v: Object, _ deletion: StationDeletion?) -> StationEvent {
     case "open": return .open(nowMs:now)
     case "play": return .play(id:id,nowMs:now)
     case "clock": return .clock(nowMs:now)
+    case "close": return .close
     case "network_failed": return .networkFailed(request:number(v,"request"))
     case "response": return .response(request:number(v,"request"),status:UInt16(number(v,"status")),retryAfter:v["retry_after"] as? String,body:body(v),nowMs:now)
     default: fatalError("station event")

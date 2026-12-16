@@ -403,6 +403,10 @@ pub enum StationEvent {
     Clock {
         now_ms: u64,
     },
+    /// The app leaves the station list or ends the wait for a play (Rainbrook ADR 0053, energy audit D1).
+    /// Each pending read, its play flag and its retry wait end. A later response for it does nothing.
+    /// A 429 pause of the node stays until its time.
+    Close,
 }
 /// The result of one station event
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
@@ -687,7 +691,6 @@ impl StationList {
                 }
             }
             StationEvent::Open { now_ms } => {
-                self.clock(now_ms, &mut result.effects);
                 for station in &self.stations {
                     if matches!(station.source, StationSource::Feed { .. }) {
                         self.reads
@@ -695,6 +698,8 @@ impl StationList {
                             .or_insert_with(FeedRead::new);
                     }
                 }
+                // The clock runs after the reads start, so a 429 pause gives a wake time for them.
+                self.clock(now_ms, &mut result.effects);
             }
             StationEvent::Play { id, now_ms } => {
                 if let Some(row) = self.view().rows.into_iter().find(|s| s.id == id) {
@@ -702,11 +707,12 @@ impl StationList {
                         result.play = Some(play(row));
                         return result;
                     }
-                    self.clock(now_ms, &mut result.effects);
                     self.reads.entry(id).or_insert_with(FeedRead::new).play = true;
+                    self.clock(now_ms, &mut result.effects);
                 }
             }
             StationEvent::Clock { now_ms } => self.clock(now_ms, &mut result.effects),
+            StationEvent::Close => self.reads.clear(),
             StationEvent::NetworkFailed { request } => {
                 if let Some(read) = self.reads.values_mut().find(|r| r.page.sending(request)) {
                     read.page.fail(UNAVAILABLE_TEXT);

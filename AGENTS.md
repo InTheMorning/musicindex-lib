@@ -534,7 +534,9 @@ when the segment opens, and each 60 s while it shows. A 404 answer from the podc
 Podcasts. My Stations shows the station list and the followed sections. The module `station` holds `StationList`, with
 the stations from a feed and the typed stations, and a maximum of 20 stations (R-STATION-1 to R-STATION-4). A station
 from a feed stores no stream. The refresh takes the feed answer and selects the live item. The app keeps the store of
-the JSON array, the network and the player. The case files are `api/cases/live-tab-cases.json` and
+the JSON array, the network and the player. The app sends `Close` when it leaves the list or ends the wait for a play.
+`Close` ends each pending read and each retry wait (Rainbrook ADR 0053, [api task 042](docs/tasks/api-task-042.md)).
+The case files are `api/cases/live-tab-cases.json` and
 `api/cases/station-cases.json`, and `ffi/src/station.rs` exports the model
 ([api task 027](docs/tasks/api-task-027.md)).
 
