@@ -358,6 +358,10 @@ fn edit_json<T: serde::Serialize>(edit: settings::FieldEdit<T>) -> Value {
         settings::FieldEdit::Invalid(t) => json!({"invalid":t}),
     }
 }
+#[expect(
+    deprecated,
+    reason = "the cases cover the app name rules until musicindex ADR 0145 R-ABOUT-6 removes them"
+)]
 fn settings_step(e: &Value) -> Value {
     match e["op"].as_str().unwrap() {
         "constants" => {

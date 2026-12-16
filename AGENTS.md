@@ -501,7 +501,9 @@ records the spending ([api task 036](docs/tasks/api-task-036.md)).
 
 The module `boost::settings` gives the defaults, the number reads, the stored values, the text cuts and the app name
 of the boost settings (Rainbrook ADR 0047). It gives the edit result of each settings field (Rainbrook ADR 0048 item
-18). The app keeps the store and the store keys.
+18). The app keeps the store and the store keys. The app name rules `edit_app_name`, `stored_app_name` and `app_name`,
+and their binding functions, are deprecated. musicindex ADR 0145 R-ABOUT-6 removes them after the two apps stop the
+calls ([api task 044](docs/tasks/api-task-044.md)).
 
 The module `download` holds the download rules of the two phone apps (Rainbrook ADR 0044 items 25 to 33, musicindex
 ADR 0126 R-LIBRARY-2 and R-LIBRARY-3). `DownloadQueue` gives the sequence of the jobs and the limit of running jobs.
