@@ -8,6 +8,11 @@ build time from its pinned revision of musicindex-lib.
 Operator choice (orchestrator session, 2026-12-16): the file also gives the notices of the Rust standard library.
 This is a defect correction.
 
+Operator choice (orchestrator session, 2026-12-16): `rust-toolchain.toml` and CI use Rust 1.99.1, the version of
+the two app builds. The version line of the file then names the `rustc` that builds the binary. Each app build checks
+that its toolchain is the same as the version line. This is a defect correction. The crates keep
+`rust-version = "1.93"`, and CI does not build with 1.93.
+
 Operator choice (lib session, ADR 0145 open point 2): the path of the Rust notices file is
 `ffi/notices/THIRD-PARTY-NOTICES.txt`. It is one file for the two apps. It holds the union of the crates of the four
 targets, so each app gets at most three crates of the other platform.

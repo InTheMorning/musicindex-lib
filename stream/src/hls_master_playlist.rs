@@ -139,7 +139,10 @@ mod tests {
 
     #[test]
     fn a_comma_with_a_combining_mark_does_not_end_the_attribute() {
-        assert!(parse("#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1,\u{301}X=2\nv.m3u8").is_empty());
+        assert_eq!(
+            parse("#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1,\u{301}X=2\nv.m3u8").len(),
+            0
+        );
     }
 
     #[test]

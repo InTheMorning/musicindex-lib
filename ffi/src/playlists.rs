@@ -319,7 +319,7 @@ mod tests {
                 .is_err()
         );
         assert_eq!(model.view(), before);
-        assert!(
+        assert_eq!(
             model
                 .update(PlaylistsEvent::Move {
                     playlist_id: "p".into(),
@@ -327,11 +327,12 @@ mod tests {
                     to: u32::MAX
                 })
                 .unwrap()
-                .is_empty()
+                .len(),
+            0
         );
         crate::test_support::poison(&model.model);
         let snapshot = model.snapshot();
         assert_eq!(model.view(), before);
-        assert!(model.restore(snapshot).is_empty());
+        assert_eq!(model.restore(snapshot).len(), 0);
     }
 }

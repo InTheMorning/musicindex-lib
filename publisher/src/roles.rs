@@ -175,7 +175,7 @@ mod tests {
             rel_set("record  label, artist,"),
             ["artist", "record label"]
         );
-        assert!(rel_set("  ").is_empty());
+        assert_eq!(rel_set("  "), [] as [std::string::String; 0]);
     }
 
     #[test]

@@ -737,7 +737,7 @@ mod tests {
             .unwrap();
         crate::test_support::poison(&model.model);
         assert!(model.is_followed(FollowKind::Curator, "c"));
-        assert!(model.update(LibraryEvent::Closed).unwrap().is_empty());
+        assert_eq!(model.update(LibraryEvent::Closed).unwrap().len(), 0);
     }
 
     #[test]

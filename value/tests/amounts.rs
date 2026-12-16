@@ -106,7 +106,7 @@ fn error_word(error: AmountError) -> &'static str {
 fn adr_0114_the_crate_gives_each_part_of_the_case_file() {
     let file = case_file();
     let cases = file["cases"].as_array().expect("the file has cases");
-    assert!(!cases.is_empty());
+    assert_ne!(cases.len(), 0);
     let mut differences = Vec::new();
     for case in cases {
         let name = case["name"].as_str().expect("a case has a name");

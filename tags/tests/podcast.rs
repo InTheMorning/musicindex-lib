@@ -439,8 +439,11 @@ fn episode_flac_gets_the_json_only() -> Result<()> {
     let tags = read_podcast_tags(&path)?;
     assert_eq!(tags.feed_guid.as_deref(), Some("show-feed-guid"));
     assert_eq!(tags.chapters()?, expected_entries());
-    assert!(tags.chapter_frames.is_empty());
-    assert!(tags.toc.is_empty());
+    assert_eq!(
+        tags.chapter_frames,
+        [] as [musicindex_tags::ChapterFrame; 0]
+    );
+    assert_eq!(tags.toc, [] as [std::string::String; 0]);
     Ok(())
 }
 
@@ -514,7 +517,7 @@ fn write_removes_each_old_frame_of_an_mp3_file() -> Result<()> {
 
     let result = write_song_tags(&path, &song(), &[], &NoReferences)?;
 
-    assert!(old_id3_labels(&path).is_empty());
+    assert_eq!(old_id3_labels(&path), [] as [std::string::String; 0]);
     let mut removed = result.removed_old_frames;
     removed.sort();
     assert_eq!(
@@ -603,7 +606,10 @@ fn second_write_gives_the_same_bytes() -> Result<()> {
         let first = std::fs::read(&path)?;
         let second_result = write_episode_tags(&path, &episode(), &edits, &NoReferences)?;
         assert_eq!(std::fs::read(&path)?, first, "{}", path.display());
-        assert!(second_result.removed_old_frames.is_empty());
+        assert_eq!(
+            second_result.removed_old_frames,
+            [] as [std::string::String; 0]
+        );
 
         write_song_tags(&path, &song(), &[], &NoReferences)?;
         let song_bytes = std::fs::read(&path)?;
@@ -652,7 +658,7 @@ fn write_with_no_edit_removes_the_old_frames() -> Result<()> {
 
         let bytes = std::fs::read(&path)?;
         let second = write_id3v24_edits(&path, &[], &NoReferences)?;
-        assert!(second.removed_old_frames.is_empty());
+        assert_eq!(second.removed_old_frames, [] as [std::string::String; 0]);
         assert_eq!(std::fs::read(&path)?, bytes, "{}", path.display());
     }
     Ok(())

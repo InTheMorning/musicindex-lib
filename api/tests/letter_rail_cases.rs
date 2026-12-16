@@ -8,9 +8,9 @@ fn cases() {
         serde_json::from_str(include_str!("../cases/letter-rail-cases.json")).expect("case file");
     for key in ["letters", "at", "marked", "step"] {
         let cases = document[key].as_array().expect("cases");
-        assert!(!cases.is_empty());
+        assert_ne!(cases.len(), 0);
         for case in cases {
-            assert!(!case["owner"].as_str().expect("owner").is_empty());
+            assert_ne!(case["owner"].as_str().expect("owner").len(), 0);
             let positions = || {
                 u32::try_from(case["positions"].as_u64().expect("positions")).expect("positions")
             };

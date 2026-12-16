@@ -300,7 +300,9 @@ Each binding runs the case files of each subject that it exposes (R-CORE-5 item 
 time from its pinned revision and shows it. The test
 `ffi/tests/third_party_notices.rs` makes the file from `cargo tree` and fails when the file is old. Run
 `UPDATE_NOTICES=1 cargo test -p musicindex-ffi --test third_party_notices` to write it again
-([api task 043](docs/tasks/api-task-043.md)).
+([api task 043](docs/tasks/api-task-043.md)). `rust-toolchain.toml`, CI and the two app builds use the same Rust
+version, and the version line of the file names it. Each app build compares its toolchain with that line. A new
+version in `rust-toolchain.toml` needs a new file and the same version in the app builds.
 
 `publisher/` holds the crate `musicindex-publisher` of musicindex ADR 0117 R-CORE-1. It gives
 the kind of a publisher feed, its artist group (musicindex ADR 0057 R-SITE-15), the artist

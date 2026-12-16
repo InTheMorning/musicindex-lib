@@ -1877,7 +1877,7 @@ mod tests {
     #[test]
     fn adr_0087_query_parser_r87_1_16_minus_applies_at_the_term_start_only() {
         assert_eq!(only_term("lo-fi").kind, TermKind::Word("lo-fi".to_owned()));
-        assert!(SearchQuery::parse("-").terms().is_empty());
+        assert_eq!(SearchQuery::parse("-").terms(), []);
         let remix = only_term("-remix");
         assert_eq!(remix.kind, TermKind::Word("remix".to_owned()));
         assert!(remix.excluded);
@@ -2126,7 +2126,7 @@ mod tests {
         let tokens = ["after:", "kind:"];
         for ((term, error), token) in errors.iter().zip(tokens) {
             let message = error.message();
-            assert!(!message.is_empty());
+            assert_ne!(message, "");
             assert!(message.starts_with(token), "{message}");
             assert!(
                 matches!(&term.kind, TermKind::Field(field) if field.name.info().token == token)

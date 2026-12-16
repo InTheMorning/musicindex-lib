@@ -584,7 +584,7 @@ fn decode(bytes: &[u8]) -> String {
 }
 
 fn decode_utf16(bytes: &[u8], unit: fn([u8; 2]) -> u16) -> String {
-    char::decode_utf16(bytes.chunks_exact(2).map(|pair| unit([pair[0], pair[1]])))
+    char::decode_utf16(bytes.as_chunks::<2>().0.iter().map(|pair| unit(*pair)))
         .map(|result| result.unwrap_or(char::REPLACEMENT_CHARACTER))
         .collect()
 }

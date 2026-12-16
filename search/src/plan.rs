@@ -946,7 +946,10 @@ mod tests {
         let publisher = publisher.expect("the publisher takes artist and title");
         assert_eq!(publisher.filters.artist.as_deref(), Some("x"));
         assert_eq!(publisher.filters.title.as_deref(), Some("y"));
-        assert!(publisher.filters.not_release.is_empty());
+        assert_eq!(
+            publisher.filters.not_release,
+            [] as [std::string::String; 0]
+        );
 
         assert_eq!(
             request("haleen kind:single").for_entity(IndexEntity::Publisher),

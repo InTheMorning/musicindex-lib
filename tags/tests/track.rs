@@ -171,7 +171,7 @@ fn tags_transcript_fields_are_excluded() -> Result<()> {
 fn tags_file_without_musicindex_tags_returns_empty_fields() -> Result<()> {
     let tags = read_tags(&fixture("untagged.flac"))?;
 
-    assert!(tags.musicindex.is_empty());
+    assert_eq!(tags.musicindex, [] as [musicindex_tags::track::TagText; 0]);
     assert!(tags.duration.is_some());
 
     Ok(())

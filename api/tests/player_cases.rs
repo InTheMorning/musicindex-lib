@@ -152,10 +152,6 @@ fn log_cases() {
     }
 }
 #[test]
-#[expect(
-    clippy::float_cmp,
-    reason = "These integer steps have exact floating point values"
-)]
 fn nonfinite_positions_do_not_count() {
     let mut model = OnDemandPlays::new();
     model.update(OnDemandEvent::Start {

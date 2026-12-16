@@ -130,7 +130,7 @@ fn vtt_sub_and_plain_text_stay() {
     assert_eq!(sub.cues, vec![cue(1000, Some(2000), "One two", 0)]);
 
     let plain = parse("First row\n\nSecond row\n", Some("text/plain")).expect("plain");
-    assert!(plain.cues.is_empty());
+    assert_eq!(plain.cues, [] as [musicindex_transcript::Cue; 0]);
     assert_eq!(plain.plain_text, "First row\nSecond row");
 
     assert_eq!(parse("\u{feff}\n \n", None), Err(ParseError::Empty));

@@ -2869,7 +2869,7 @@ mod tests {
             tag.write_to_path(&expected_path, id3::Version::Id3v24)
                 .expect("write in place");
             assert_eq!(result.applied, edits.len());
-            assert!(result.removed_frames.is_empty());
+            assert_eq!(result.removed_frames, [] as [std::string::String; 0]);
             assert_eq!(
                 fs::read(&path).expect("read written file"),
                 fs::read(&expected_path).expect("read expected file"),

@@ -79,7 +79,7 @@ fn private_feed_cases_give_the_expected_values() {
     let file: Value = serde_json::from_str(include_str!("../cases/private-feed-cases.json"))
         .expect("the case file is JSON");
     let cases = file["cases"].as_array().expect("cases is a list");
-    assert!(!cases.is_empty());
+    assert_ne!(cases.len(), 0);
     for case in cases {
         let name = case["name"].as_str().expect("a case has a name");
         assert!(case["owner"].is_string(), "{name}: owner");
@@ -100,7 +100,7 @@ fn unreadable_error_keeps_the_parser_message() {
     let Err(PrivateFeedError::Unreadable { message }) = parse_private_feed("<rss>", "u") else {
         panic!("a broken text is unreadable");
     };
-    assert!(!message.is_empty());
+    assert_ne!(message.len(), 0);
 }
 
 /// Each prefix of a case feed is an input that a stopped download can give. No

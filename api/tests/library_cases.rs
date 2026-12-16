@@ -220,7 +220,7 @@ fn iphone_files_keep_each_stored_value() {
             };
             assert_eq!(serde_json::from_slice::<Value>(json).unwrap(), expected);
         } else {
-            assert!(effects.is_empty());
+            assert_eq!(effects, [] as [musicindex_api::LibraryEffect; 0]);
         }
     }
     let bytes = include_bytes!("../cases/library/iphone-follows.json");
@@ -313,7 +313,7 @@ fn library_add_cases() {
                     };
                     assert_eq!(actual, state, "{}", case["name"]);
                 } else {
-                    assert!(effects.is_empty());
+                    assert_eq!(effects, [] as [musicindex_api::ListEffect; 0]);
                 }
                 if script["replace_state_with_idle"] == true {
                     view.state = ListState::Idle;

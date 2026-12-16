@@ -620,7 +620,12 @@ fn terminated_text(encoding: u8, bytes: &[u8]) -> Option<String> {
             std::str::from_utf8(&bytes[..end]).ok().map(str::to_owned)
         }
         1 | 2 => {
-            let end = bytes.chunks_exact(2).position(|unit| unit == [0, 0])? * 2;
+            let end = bytes
+                .as_chunks::<2>()
+                .0
+                .iter()
+                .position(|unit| *unit == [0, 0])?
+                * 2;
             let text = &bytes[..end];
             let (big_endian, text) = match (encoding, text) {
                 (2, text) => (true, text),
@@ -629,12 +634,14 @@ fn terminated_text(encoding: u8, bytes: &[u8]) -> Option<String> {
                 _ => return None,
             };
             let units = text
-                .chunks_exact(2)
+                .as_chunks::<2>()
+                .0
+                .iter()
                 .map(|unit| {
                     if big_endian {
-                        u16::from_be_bytes([unit[0], unit[1]])
+                        u16::from_be_bytes(*unit)
                     } else {
-                        u16::from_le_bytes([unit[0], unit[1]])
+                        u16::from_le_bytes(*unit)
                     }
                 })
                 .collect::<Vec<_>>();

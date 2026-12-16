@@ -152,7 +152,7 @@ fn feed_page_cases() {
     let file = document("feed-page");
     for case in file["cases"].as_array().expect("cases") {
         for key in ["owner", "source"] {
-            assert!(!case[key].as_str().expect(key).is_empty());
+            assert_ne!(case[key].as_str().expect(key), "");
         }
         let mut page = FeedPage::new(file["base_url"].as_str().expect("base_url"));
         for (index, step) in case["steps"].as_array().expect("steps").iter().enumerate() {
@@ -197,7 +197,10 @@ fn one_playlist_track_uses_the_first_remote_key() {
     let rows = page.view().rows;
     assert_eq!(rows.len(), 1);
     assert_eq!(rows[0].id, 2);
-    assert!(page.update(event(&case["steps"][2]["event"])).is_empty());
+    assert_eq!(
+        page.update(event(&case["steps"][2]["event"])),
+        [] as [musicindex_api::ListEffect; 0]
+    );
     let view = page.view();
     assert!(view.can_play);
     assert_eq!(view.rows[0].queue_index, Some(0));
@@ -216,7 +219,10 @@ fn another_track_opens_a_new_page_and_ignores_the_old_answer() {
     let mut page = FeedPage::new(file["base_url"].as_str().expect("base_url"));
     page.update(event(&case["steps"][0]["event"]));
     page.update(event(&case["steps"][1]["event"]));
-    assert!(page.update(event(&case["steps"][0]["event"])).is_empty());
+    assert_eq!(
+        page.update(event(&case["steps"][0]["event"])),
+        [] as [musicindex_api::ListEffect; 0]
+    );
     let mut open = case["steps"][0]["event"].clone();
     open["track_guid"] = json!("c");
     let effects: Vec<_> = page.update(event(&open)).iter().map(effect).collect();
@@ -224,7 +230,10 @@ fn another_track_opens_a_new_page_and_ignores_the_old_answer() {
     expected[0]["request"] = json!(3);
     assert_eq!(json!(effects), expected);
     assert!(page.view().header.is_none());
-    assert!(page.update(event(&case["steps"][2]["event"])).is_empty());
+    assert_eq!(
+        page.update(event(&case["steps"][2]["event"])),
+        [] as [musicindex_api::ListEffect; 0]
+    );
     let mut response = case["steps"][1]["event"].clone();
     response["request"] = json!(3);
     let effects: Vec<_> = page.update(event(&response)).iter().map(effect).collect();
@@ -242,7 +251,7 @@ fn another_track_opens_a_new_page_and_ignores_the_old_answer() {
 fn page_action_cases() {
     for case in document("page-actions")["cases"].as_array().expect("cases") {
         for key in ["owner", "source"] {
-            assert!(!case[key].as_str().expect(key).is_empty());
+            assert_ne!(case[key].as_str().expect(key), "");
         }
         let actual = page_actions(
             kind(case["kind"].as_str().expect("kind")),
@@ -268,7 +277,7 @@ fn library_track_cases() {
         .expect("cases")
     {
         for key in ["owner", "source"] {
-            assert!(!case[key].as_str().expect(key).is_empty());
+            assert_ne!(case[key].as_str().expect(key), "");
         }
         let i = &case["item"];
         let r = &case["release"];
@@ -429,7 +438,7 @@ fn groups_and_single_requests_give_equal_views_for_250_tracks() {
             );
         }
         assert_eq!(requests, if batch { 3 } else { 250 });
-        assert!(effects.is_empty());
+        assert_eq!(effects, [] as [musicindex_api::ListEffect; 0]);
         views.push(page.view());
     }
     assert_eq!(views[0], views[1]);
@@ -441,9 +450,9 @@ fn failed_second_group_keeps_loaded_rows_and_retries_the_group() {
     let (_, _, body) = sent(&effects);
     let expected = body.unwrap().to_owned();
     let request = sent(&effects).0;
-    assert!(
-        page.update(FeedPageEvent::NetworkFailed { request })
-            .is_empty()
+    assert_eq!(
+        page.update(FeedPageEvent::NetworkFailed { request }),
+        [] as [musicindex_api::ListEffect; 0]
     );
     let view = page.view();
     assert_eq!(
@@ -465,10 +474,13 @@ fn failed_second_group_keeps_loaded_rows_and_retries_the_group() {
 fn app_pause_stops_the_next_group_until_resume() {
     let (mut page, effects, tracks) = large_playlist(true);
     let request = sent(&effects).0;
-    assert!(page.update(FeedPageEvent::AppPaused).is_empty());
-    assert!(
-        page.update(answer_tracks(request, &tracks[..100], true))
-            .is_empty()
+    assert_eq!(
+        page.update(FeedPageEvent::AppPaused),
+        [] as [musicindex_api::ListEffect; 0]
+    );
+    assert_eq!(
+        page.update(answer_tracks(request, &tracks[..100], true)),
+        [] as [musicindex_api::ListEffect; 0]
     );
     let effects = page.update(FeedPageEvent::AppResumed { now_ms: 0 });
     let body: Value = serde_json::from_str(sent(&effects).2.unwrap()).unwrap();
@@ -480,11 +492,11 @@ fn app_pause_stops_the_next_group_until_resume() {
 fn changed_options_keep_the_open_group_and_control_subsequent_requests() {
     let (mut page, effects, tracks) = large_playlist(true);
     let request = sent(&effects).0;
-    assert!(
+    assert_eq!(
         page.update(FeedPageEvent::NodeOptions {
             options: musicindex_api::NodeOptions::default()
-        })
-        .is_empty()
+        }),
+        [] as [musicindex_api::ListEffect; 0]
     );
     let effects = page.update(answer_tracks(request, &tracks[..100], true));
     assert!(sent(&effects).2.is_none());
@@ -496,9 +508,9 @@ fn changed_options_keep_the_open_group_and_control_subsequent_requests() {
             ..Default::default()
         },
     });
-    assert!(
-        page.update(answer_tracks(sent(&effects).0, &tracks[100..101], false))
-            .is_empty()
+    assert_eq!(
+        page.update(answer_tracks(sent(&effects).0, &tracks[100..101], false)),
+        [] as [musicindex_api::ListEffect; 0]
     );
     page.update(FeedPageEvent::NodeOptions {
         options: musicindex_api::NodeOptions::default(),
@@ -519,7 +531,7 @@ fn page_header_cases() {
     for (function, cases) in file.as_object().expect("functions") {
         for c in cases.as_array().expect("cases") {
             for key in ["owner", "source"] {
-                assert!(!c[key].as_str().expect(key).is_empty());
+                assert_ne!(c[key].as_str().expect(key), "");
             }
             let actual = match function.as_str() {
                 "page_metadata_text" => json!(page_metadata_text(

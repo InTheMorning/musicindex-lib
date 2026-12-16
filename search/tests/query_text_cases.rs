@@ -205,7 +205,7 @@ fn case_json(case: &Value) -> Value {
 fn adr_0049_r_query_3_the_crate_gives_each_result_of_the_case_file() {
     let file = case_file();
     let cases = file["cases"].as_array().expect("the file has cases");
-    assert!(!cases.is_empty());
+    assert_ne!(cases.len(), 0);
     let mut differences = Vec::new();
     for case in cases {
         let text = case["text"].as_str().expect("a case has a text");
@@ -267,7 +267,7 @@ fn adr_0084_the_crate_gives_each_order_of_the_case_file() {
     let cases = file["order_cases"]
         .as_array()
         .expect("the file has order cases");
-    assert!(!cases.is_empty());
+    assert_ne!(cases.len(), 0);
     for case in cases {
         let run = match case["run"].as_str() {
             Some("live") => IndexRun::Live,
@@ -299,7 +299,7 @@ fn adr_0049_r_query_6_the_crate_gives_each_label_of_the_case_file() {
     let cases = file["label_cases"]
         .as_array()
         .expect("the file has label cases");
-    assert!(!cases.is_empty());
+    assert_ne!(cases.len(), 0);
     for case in cases {
         let count = case["track_count"]
             .as_u64()
@@ -373,7 +373,7 @@ fn adr_0118_r_query_7_the_crate_gives_each_cursor_case() {
     let cases = file["cursor_cases"]
         .as_array()
         .expect("the file has cursor cases");
-    assert!(!cases.is_empty());
+    assert_ne!(cases.len(), 0);
     for case in cases {
         let text = case["text"].as_str().expect("a case has a text");
         let before = case["before"]
@@ -416,7 +416,7 @@ fn adr_0118_r_query_8_the_crate_gives_each_note_case() {
     let cases = file["note_cases"]
         .as_array()
         .expect("the file has note cases");
-    assert!(!cases.is_empty());
+    assert_ne!(cases.len(), 0);
     for case in cases {
         let text = case["text"].as_str().expect("a case has a text");
         let query = SearchQuery::parse(text);
@@ -439,7 +439,7 @@ fn adr_0118_r_query_8_the_crate_gives_each_scope_note_case() {
     let cases = file["scope_note_cases"]
         .as_array()
         .expect("the file has scope note cases");
-    assert!(!cases.is_empty());
+    assert_ne!(cases.len(), 0);
     for case in cases {
         let text = case["text"].as_str().expect("a case has a text");
         let entity = match case["entity"].as_str() {
@@ -484,7 +484,7 @@ fn adr_0118_r_query_11_the_crate_gives_each_quote_case() {
     let cases = file["quote_cases"]
         .as_array()
         .expect("the file has quote cases");
-    assert!(!cases.is_empty());
+    assert_ne!(cases.len(), 0);
     for case in cases {
         let text = case["text"].as_str().expect("a case has a text");
         assert_eq!(
@@ -502,7 +502,7 @@ fn adr_0062_r_query_16_the_crate_gives_each_host_case() {
     let cases = file["host_cases"]
         .as_array()
         .expect("the file has host cases");
-    assert!(!cases.is_empty());
+    assert_ne!(cases.len(), 0);
     for case in cases {
         let value = case["value"].as_str().expect("a case has a value");
         let feed_host = case["feed_host"].as_str();
@@ -695,7 +695,7 @@ fn adr_0117_r_core_1_the_crate_applies_each_field_list_row() {
     let cases = file["apply_cases"]
         .as_array()
         .expect("the file has apply cases");
-    assert!(!cases.is_empty());
+    assert_ne!(cases.len(), 0);
     for case in cases {
         let text = case["text"].as_str().expect("a case has a text");
         let before = case["before"]

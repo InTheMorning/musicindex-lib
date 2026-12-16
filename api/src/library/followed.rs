@@ -315,7 +315,7 @@ mod tests {
             let mut effects = Vec::new();
             followed.start(true, &mut effects);
             followed.drive(std::slice::from_ref(&follow), &mut effects);
-            assert!(effects.is_empty());
+            assert_eq!(effects.len(), 0);
             assert_eq!(followed.feeds(&[follow]), ["earlier-feed"]);
             assert_eq!(followed.read_at, Some(10));
             assert!(matches!(followed.state(), ListState::Failed { .. }));
@@ -349,7 +349,7 @@ mod tests {
         followed.start(true, &mut effects);
         followed.drive(std::slice::from_ref(&follow), &mut effects);
         assert!(effects.is_empty(), "a blocked filter sends no request");
-        assert!(followed.feeds(&[follow]).is_empty());
+        assert_eq!(followed.feeds(&[follow]).len(), 0);
         assert_eq!(
             followed.read_at,
             Some(20),

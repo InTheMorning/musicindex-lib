@@ -1292,7 +1292,7 @@ mod tests {
             watchdog_seconds: 35,
         });
         poison(&client.machine);
-        assert!(!client.handle(RelayEventStreamInput::Start).is_empty());
+        assert_ne!(client.handle(RelayEventStreamInput::Start).len(), 0);
     }
 
     #[test]
@@ -1304,7 +1304,7 @@ mod tests {
         })
         .expect("valid polling URL");
         poison(&client.machine);
-        assert!(!client.handle(RelaySocketIoInput::Start).is_empty());
+        assert_ne!(client.handle(RelaySocketIoInput::Start).len(), 0);
     }
 
     #[test]

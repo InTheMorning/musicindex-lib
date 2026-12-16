@@ -289,7 +289,7 @@ fn event_stream_client_cases() {
                 .collect(),
             watchdog_seconds: u32::try_from(n(config, "watchdog_seconds")).unwrap(),
         });
-        assert!(!c["steps"].as_array().unwrap().is_empty());
+        assert_ne!(c["steps"].as_array().unwrap().len(), 0);
         let mut differences = Vec::new();
         for step in c["steps"].as_array().unwrap() {
             let actual=json!(client.step(sse_input(&step["input"])).iter().map(|cmd| match cmd {
@@ -317,7 +317,7 @@ fn socket_io_client_cases() {
             namespace: s(config, "namespace").into(),
             event_name: s(config, "event_name").into(),
         });
-        assert!(!c["steps"].as_array().unwrap().is_empty());
+        assert_ne!(c["steps"].as_array().unwrap().len(), 0);
         let mut differences = Vec::new();
         for step in c["steps"].as_array().unwrap() {
             let input = &step["input"];
