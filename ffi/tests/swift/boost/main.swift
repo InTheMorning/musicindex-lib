@@ -152,13 +152,10 @@ func settingsStep(_ e: Object) -> Any {
     case "edit_daily_limit": return numberEditJSON(boostEditDailyLimit(text:text(e,"text"),stored:int(e,"stored")))
     case "edit_message": return textEditJSON(boostEditMessage(text:text(e,"text")))
     case "edit_sender_name": return textEditJSON(boostEditSenderName(text:text(e,"text")))
-    case "edit_app_name": return textEditJSON(boostEditAppName(text:text(e,"text")))
     case "stored_amount_sats": return boostStoredAmountSats(stored:(e["stored"] as? NSNumber)?.int64Value)
     case "stored_minimum_play_seconds": return boostStoredMinimumPlaySeconds(stored:(e["stored"] as? NSNumber)?.int64Value)
     case "cut_message": return boostCutMessage(text:text(e,"text"))
     case "cut_name": return boostCutName(text:text(e,"text"))
-    case "stored_app_name": return boostStoredAppName(stored:e["stored"] as? String)
-    case "app_name": return boostAppName(stored:e["stored"] as? String)
     default: fatalError("Unknown settings operation")
     }
 }

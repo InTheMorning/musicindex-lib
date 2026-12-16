@@ -358,10 +358,6 @@ fn edit_json<T: serde::Serialize>(edit: settings::FieldEdit<T>) -> Value {
         settings::FieldEdit::Invalid(t) => json!({"invalid":t}),
     }
 }
-#[expect(
-    deprecated,
-    reason = "the cases cover the app name rules until musicindex ADR 0145 R-ABOUT-6 removes them"
-)]
 fn settings_step(e: &Value) -> Value {
     match e["op"].as_str().unwrap() {
         "constants" => {
@@ -382,15 +378,12 @@ fn settings_step(e: &Value) -> Value {
         )),
         "edit_message" => edit_json(settings::edit_message(&text(e, "text"))),
         "edit_sender_name" => edit_json(settings::edit_sender_name(&text(e, "text"))),
-        "edit_app_name" => edit_json(settings::edit_app_name(&text(e, "text"))),
         "stored_amount_sats" => json!(settings::stored_amount_sats(read(&e["stored"]))),
         "stored_minimum_play_seconds" => {
             json!(settings::stored_minimum_play_seconds(read(&e["stored"])))
         }
         "cut_message" => json!(settings::cut_message(&text(e, "text"))),
         "cut_name" => json!(settings::cut_name(&text(e, "text"))),
-        "stored_app_name" => json!(settings::stored_app_name(e["stored"].as_str())),
-        "app_name" => json!(settings::app_name(e["stored"].as_str())),
         op => panic!("unknown settings operation {op}"),
     }
 }
@@ -486,7 +479,8 @@ fn boost_cases() {
                 .filter_map(|c| c["source"].as_str())
                 .filter(|s| s.starts_with("FieldEditTests."))
                 .collect();
-            assert_eq!(sources.len(), 6);
+            // musicindex ADR 0145 R-ABOUT-6 removed the app name test of FieldEditTests.
+            assert_eq!(sources.len(), 5);
         }
         for c in cases {
             assert!(c["owner"].as_str().is_some_and(|v| !v.is_empty()));

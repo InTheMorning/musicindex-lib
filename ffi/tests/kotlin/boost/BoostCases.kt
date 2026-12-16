@@ -215,13 +215,10 @@ private fun settingsStep(e:JSONObject):Any? = when(e.getString("op")) {
     "edit_daily_limit" -> numberEditJson(boostEditDailyLimit(e.getString("text"),e.getLong("stored")))
     "edit_message" -> textEditJson(boostEditMessage(e.getString("text")))
     "edit_sender_name" -> textEditJson(boostEditSenderName(e.getString("text")))
-    "edit_app_name" -> textEditJson(boostEditAppName(e.getString("text")))
     "stored_amount_sats" -> boostStoredAmountSats(e.longOrNull("stored"))
     "stored_minimum_play_seconds" -> boostStoredMinimumPlaySeconds(e.longOrNull("stored"))
     "cut_message" -> boostCutMessage(e.getString("text"))
     "cut_name" -> boostCutName(e.getString("text"))
-    "stored_app_name" -> boostStoredAppName(e.stringOrNull("stored"))
-    "app_name" -> boostAppName(e.stringOrNull("stored"))
     else -> error("Unknown settings operation")
 }
 

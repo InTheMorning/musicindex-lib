@@ -295,77 +295,6 @@
           "expected": {
             "valid": "  My app  "
           }
-        },
-        {
-          "event": {
-            "op": "edit_app_name",
-            "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-          },
-          "expected": {
-            "valid": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-          }
-        },
-        {
-          "event": {
-            "op": "edit_app_name",
-            "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-          },
-          "expected": {
-            "invalid": "Use a maximum of 64 characters."
-          }
-        },
-        {
-          "event": {
-            "op": "edit_app_name",
-            "text": ""
-          },
-          "expected": {
-            "valid": ""
-          }
-        },
-        {
-          "event": {
-            "op": "edit_app_name",
-            "text": "  My app  "
-          },
-          "expected": {
-            "valid": "  My app  "
-          }
-        }
-      ]
-    },
-    {
-      "name": "testStoredAppNameKeepsTextAndSenderUsesTheDefaultForEmptyText",
-      "owner": "Rainbrook ADR 0047 and ADR 0048 item 18. Daily limit: ADR 0039.",
-      "source": "FieldEditTests.testStoredAppNameKeepsTextAndSenderUsesTheDefaultForEmptyText",
-      "steps": [
-        {
-          "event": {
-            "op": "stored_app_name",
-            "stored": "  My app  "
-          },
-          "expected": "  My app  "
-        },
-        {
-          "event": {
-            "op": "app_name",
-            "stored": "  My app  "
-          },
-          "expected": "My app"
-        },
-        {
-          "event": {
-            "op": "stored_app_name",
-            "stored": ""
-          },
-          "expected": ""
-        },
-        {
-          "event": {
-            "op": "app_name",
-            "stored": ""
-          },
-          "expected": "Rainbrook"
         }
       ]
     },
@@ -514,62 +443,6 @@
             "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
           },
           "expected": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-        }
-      ]
-    },
-    {
-      "name": "testAppNameDefaultIsRainbrook",
-      "owner": "Rainbrook ADR 0047 and ADR 0048 item 18. Daily limit: ADR 0039.",
-      "source": "BoostSettingsTests.testAppNameDefaultIsRainbrook",
-      "steps": [
-        {
-          "event": {
-            "op": "app_name",
-            "stored": null
-          },
-          "expected": "Rainbrook"
-        }
-      ]
-    },
-    {
-      "name": "testEmptyAppNameGivesRainbrook",
-      "owner": "Rainbrook ADR 0047 and ADR 0048 item 18. Daily limit: ADR 0039.",
-      "source": "BoostSettingsTests.testEmptyAppNameGivesRainbrook",
-      "steps": [
-        {
-          "event": {
-            "op": "app_name",
-            "stored": ""
-          },
-          "expected": "Rainbrook"
-        }
-      ]
-    },
-    {
-      "name": "testWhiteSpaceAppNameGivesRainbrook",
-      "owner": "Rainbrook ADR 0047 and ADR 0048 item 18. Daily limit: ADR 0039.",
-      "source": "BoostSettingsTests.testWhiteSpaceAppNameGivesRainbrook",
-      "steps": [
-        {
-          "event": {
-            "op": "app_name",
-            "stored": "   "
-          },
-          "expected": "Rainbrook"
-        }
-      ]
-    },
-    {
-      "name": "testAppNameIsStoredWithoutOuterWhiteSpace",
-      "owner": "Rainbrook ADR 0047 and ADR 0048 item 18. Daily limit: ADR 0039.",
-      "source": "BoostSettingsTests.testAppNameIsStoredWithoutOuterWhiteSpace",
-      "steps": [
-        {
-          "event": {
-            "op": "app_name",
-            "stored": "  MyRadio  "
-          },
-          "expected": "MyRadio"
         }
       ]
     },
@@ -1366,25 +1239,7 @@
         },
         {
           "event": {
-            "op": "edit_app_name",
-            "text": "🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦"
-          },
-          "expected": {
-            "valid": "🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦"
-          }
-        },
-        {
-          "event": {
             "op": "edit_sender_name",
-            "text": "🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦"
-          },
-          "expected": {
-            "invalid": "Use a maximum of 64 characters."
-          }
-        },
-        {
-          "event": {
-            "op": "edit_app_name",
             "text": "🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦🇨🇦"
           },
           "expected": {
@@ -1450,83 +1305,6 @@
             "text": "short"
           },
           "expected": "short"
-        }
-      ]
-    },
-    {
-      "name": "app_names",
-      "owner": "Rainbrook ADR 0047 and ADR 0048 item 18. Daily limit: ADR 0039.",
-      "source": "api-task-035.app_names",
-      "steps": [
-        {
-          "event": {
-            "op": "stored_app_name",
-            "stored": null
-          },
-          "expected": "Rainbrook"
-        },
-        {
-          "event": {
-            "op": "app_name",
-            "stored": null
-          },
-          "expected": "Rainbrook"
-        },
-        {
-          "event": {
-            "op": "stored_app_name",
-            "stored": ""
-          },
-          "expected": ""
-        },
-        {
-          "event": {
-            "op": "app_name",
-            "stored": ""
-          },
-          "expected": "Rainbrook"
-        },
-        {
-          "event": {
-            "op": "stored_app_name",
-            "stored": "  "
-          },
-          "expected": "  "
-        },
-        {
-          "event": {
-            "op": "app_name",
-            "stored": "  "
-          },
-          "expected": "Rainbrook"
-        },
-        {
-          "event": {
-            "op": "stored_app_name",
-            "stored": "​"
-          },
-          "expected": "​"
-        },
-        {
-          "event": {
-            "op": "app_name",
-            "stored": "​"
-          },
-          "expected": "Rainbrook"
-        },
-        {
-          "event": {
-            "op": "stored_app_name",
-            "stored": "  My app  "
-          },
-          "expected": "  My app  "
-        },
-        {
-          "event": {
-            "op": "app_name",
-            "stored": "  My app  "
-          },
-          "expected": "My app"
         }
       ]
     },

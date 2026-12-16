@@ -10,13 +10,7 @@
 //! assert_eq!(edit_amount(" 250 ", 100), FieldEdit::Valid(250));
 //! assert_eq!(cut_name("My app"), "My app");
 //! ```
-use super::{
-    limit,
-    number::grouped,
-    overrides::AMOUNT_RANGE,
-    record::{DEFAULT_APP_NAME, is_space},
-    status_text::noun,
-};
+use super::{limit, number::grouped, overrides::AMOUNT_RANGE, record::is_space, status_text::noun};
 use std::ops::RangeInclusive;
 use unicode_segmentation::UnicodeSegmentation;
 
@@ -125,14 +119,6 @@ pub fn edit_message(text: &str) -> FieldEdit<String> {
 pub fn edit_sender_name(text: &str) -> FieldEdit<String> {
     edit_text(text, MAX_NAME_LENGTH)
 }
-/// Gives the app name edit result without a trim or cut.
-#[must_use]
-#[deprecated(
-    note = "musicindex ADR 0145 R-ABOUT-6 removes the App name setting. The apps stop this call, and then musicindex-lib removes this function. A boost uses DEFAULT_APP_NAME."
-)]
-pub fn edit_app_name(text: &str) -> FieldEdit<String> {
-    edit_text(text, MAX_NAME_LENGTH)
-}
 /// Gives the stored amount or the default for an invalid value.
 #[must_use]
 pub fn stored_amount_sats(stored: Option<i64>) -> i64 {
@@ -156,30 +142,4 @@ pub fn cut_message(text: &str) -> String {
 #[must_use]
 pub fn cut_name(text: &str) -> String {
     text.graphemes(true).take(MAX_NAME_LENGTH).collect()
-}
-/// Gives the stored app name text for the field.
-#[must_use]
-#[deprecated(
-    note = "musicindex ADR 0145 R-ABOUT-6 removes the App name setting. The apps stop this call, and then musicindex-lib removes this function. A boost uses DEFAULT_APP_NAME."
-)]
-pub fn stored_app_name(stored: Option<&str>) -> String {
-    stored.unwrap_or(DEFAULT_APP_NAME).into()
-}
-/// Gives the app name for a boost, with no outer white space.
-#[must_use]
-#[deprecated(
-    note = "musicindex ADR 0145 R-ABOUT-6 removes the App name setting. The apps stop this call, and then musicindex-lib removes this function. A boost uses DEFAULT_APP_NAME."
-)]
-pub fn app_name(stored: Option<&str>) -> String {
-    #[expect(
-        deprecated,
-        reason = "app_name goes with stored_app_name (musicindex ADR 0145 R-ABOUT-6)"
-    )]
-    let value = stored_app_name(stored);
-    let trimmed = value.trim_matches(is_space);
-    if trimmed.is_empty() {
-        DEFAULT_APP_NAME.into()
-    } else {
-        trimmed.into()
-    }
 }

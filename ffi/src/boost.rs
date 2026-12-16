@@ -1566,24 +1566,6 @@ pub fn boost_edit_sender_name(text: String) -> BoostTextEdit {
     settings::edit_sender_name(&text).into()
 }
 
-/// Calls the crate rule `edit_app_name`.
-///
-/// Deprecated: musicindex ADR 0145 R-ABOUT-6 removes the App name setting. Stop this call. After the two apps
-/// stop it, musicindex-lib removes this function. A boost uses `DEFAULT_APP_NAME`.
-#[must_use]
-#[uniffi::export]
-#[expect(
-    clippy::needless_pass_by_value,
-    reason = "UniFFI takes owned input values"
-)]
-pub fn boost_edit_app_name(text: String) -> BoostTextEdit {
-    #[expect(
-        deprecated,
-        reason = "the binding keeps the call until the apps stop it (musicindex ADR 0145 R-ABOUT-6)"
-    )]
-    settings::edit_app_name(&text).into()
-}
-
 /// Calls the crate rule `stored_amount_sats`.
 #[must_use]
 #[uniffi::export]
@@ -1618,42 +1600,6 @@ pub fn boost_cut_message(text: String) -> String {
 )]
 pub fn boost_cut_name(text: String) -> String {
     settings::cut_name(&text)
-}
-
-/// Calls the crate rule `stored_app_name`.
-///
-/// Deprecated: musicindex ADR 0145 R-ABOUT-6 removes the App name setting. Stop this call. After the two apps
-/// stop it, musicindex-lib removes this function. A boost uses `DEFAULT_APP_NAME`.
-#[must_use]
-#[uniffi::export]
-#[expect(
-    clippy::needless_pass_by_value,
-    reason = "UniFFI takes owned input values"
-)]
-pub fn boost_stored_app_name(stored: Option<String>) -> String {
-    #[expect(
-        deprecated,
-        reason = "the binding keeps the call until the apps stop it (musicindex ADR 0145 R-ABOUT-6)"
-    )]
-    settings::stored_app_name(stored.as_deref())
-}
-
-/// Calls the crate rule `app_name`.
-///
-/// Deprecated: musicindex ADR 0145 R-ABOUT-6 removes the App name setting. Stop this call. After the two apps
-/// stop it, musicindex-lib removes this function. A boost uses `DEFAULT_APP_NAME`.
-#[must_use]
-#[uniffi::export]
-#[expect(
-    clippy::needless_pass_by_value,
-    reason = "UniFFI takes owned input values"
-)]
-pub fn boost_app_name(stored: Option<String>) -> String {
-    #[expect(
-        deprecated,
-        reason = "the binding keeps the call until the apps stop it (musicindex ADR 0145 R-ABOUT-6)"
-    )]
-    settings::app_name(stored.as_deref())
 }
 
 /// The binding value for `BoostPaymentResult`.
