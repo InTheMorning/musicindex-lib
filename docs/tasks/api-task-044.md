@@ -35,9 +35,11 @@ first. Each app then stops the calls and pins the new revision. Then musicindex-
 
 ## Open
 
-1. ADR 0145 R-ABOUT-6 item 3 also removes "the field `app_name` of the settings value of `ffi/src/boost.rs`". The only
-   field with that name is `BoostSender.app_name`. This task does not mark it, because the record text does not
-   name the type. The removal step decides it.
+None.
+
+Operator choice (orchestrator session, 2026-12-16): `BoostSender.app_name` stays. It carries the fixed name
+`DEFAULT_APP_NAME` in the boost record. R-ABOUT-6 removes only the setting and its edit and store functions. The
+orchestrator asks the `website` session to make the ADR text exact.
 
 ## Acceptance criteria
 

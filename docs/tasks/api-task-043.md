@@ -5,6 +5,9 @@ require their license text with a binary copy. MPL-2.0 requires a statement of w
 ADR 0145 R-ABOUT-4 (musicindex `d4be518`) owns the sources of the notices. Each app copies the Rust notices file at
 build time from its pinned revision of musicindex-lib.
 
+Operator choice (orchestrator session, 2026-12-16): the file also gives the notices of the Rust standard library.
+This is a defect correction.
+
 Operator choice (lib session, ADR 0145 open point 2): the path of the Rust notices file is
 `ffi/notices/THIRD-PARTY-NOTICES.txt`. It is one file for the two apps. It holds the union of the crates of the four
 targets, so each app gets at most three crates of the other platform.
@@ -53,7 +56,12 @@ generated file that the two apps can show, and a check that keeps the file curre
 8. The check of R-ABOUT-4 item 2 compares the content, not the time of `Cargo.lock`. A change of `Cargo.lock` that
    changes the crates or the licenses of the binary makes the test fail. A change that does not change the binary
    needs no new file.
-9. The test compares the file with the generated text. When they differ, the message gives the fix:
+9. The binary links the Rust standard library statically. The last section of the file is the text of
+   `share/doc/rust/COPYRIGHT-library.html` of the toolchain, with its version line. The `rustc` component installs
+   that file, so each toolchain has it. The test keeps the `pre` text as it is, and removes the tags and indents of
+   the other text. The text changes with the toolchain version, so a new version in `rust-toolchain.toml` makes the
+   test fail until the file is written again.
+10. The test compares the file with the generated text. When they differ, the message gives the fix:
    `UPDATE_NOTICES=1 cargo test -p musicindex-ffi --test third_party_notices`.
 
 ## Findings for the operator
@@ -77,10 +85,7 @@ These crate packages have no license file: the four rust-bitcoin crates (CC0-1.0
 
 ## Open
 
-1. The file does not give the notices of the Rust standard library. The standard library goes into the binary under
-   Apache-2.0 OR MIT, with more licenses for some parts. The toolchain gives its notices in
-   `share/doc/rust/COPYRIGHT-library.html`.
-2. The file covers only the Rust crates. The Swift packages and the Gradle libraries of the two apps need their own
+1. The file covers only the Rust crates. The Swift packages and the Gradle libraries of the two apps need their own
    notices.
 
 ## Acceptance criteria
@@ -88,7 +93,7 @@ These crate packages have no license file: the four rust-bitcoin crates (CC0-1.0
 Mechanical:
 
 1. `cargo test -p musicindex-ffi --test third_party_notices` passes with the file in the commit.
-2. A change to the file makes the test fail with the message of design item 9. I checked this with one added line.
+2. A change to the file makes the test fail with the message of design item 10. I checked this with one added line.
 3. The gate passes: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`, and the Swift and
    Kotlin runners.
 

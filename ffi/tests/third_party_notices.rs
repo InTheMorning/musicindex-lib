@@ -281,6 +281,99 @@ fn notices() -> String {
         }
         let _ = write!(out, "\n{text}\n\n{}\n", "-".repeat(72));
     }
+    out.push_str(&standard_library());
+    out
+}
+
+/// The notices of the Rust standard library, which the binary links statically.
+/// The `rustc` component of the toolchain installs `COPYRIGHT-library.html`, so the text follows the toolchain of
+/// `rust-toolchain.toml`.
+fn standard_library() -> String {
+    let rustc = || {
+        let mut command = Command::new("rustc");
+        command.current_dir(workspace());
+        command
+    };
+    let version = run(rustc().arg("--version"));
+    let sysroot = run(rustc().args(["--print", "sysroot"]));
+    let path = Path::new(sysroot.trim()).join("share/doc/rust/COPYRIGHT-library.html");
+    let html = fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+    format!(
+        "\nRust standard library\n---------------------\n\n\
+         The binary contains the Rust standard library of {}. This is the text of\n\
+         share/doc/rust/COPYRIGHT-library.html of that toolchain.\n\n{}\n",
+        version.trim(),
+        html_text(&html)
+    )
+}
+
+/// Gives the text of the notice HTML: the text of `pre` stays as it is, the other text loses its tags and indents.
+fn html_text(html: &str) -> String {
+    let body = html.split_once("<body>").map_or(html, |(_, b)| b);
+    let mut lines: Vec<String> = Vec::new();
+    let mut rest = body;
+    while !rest.is_empty() {
+        let (outside, pre, after) = match rest.split_once("<pre>") {
+            Some((outside, tail)) => {
+                let (pre, after) = tail.split_once("</pre>").expect("closed pre");
+                (outside, Some(pre), after)
+            }
+            None => (rest, None, ""),
+        };
+        for line in strip_tags(outside).lines() {
+            let line = decode(line.trim());
+            if !line.is_empty() || lines.last().is_some_and(|l| !l.is_empty()) {
+                lines.push(line);
+            }
+        }
+        if let Some(pre) = pre {
+            lines.extend(decode(pre).lines().map(|l| l.trim_end().to_owned()));
+            lines.push(String::new());
+        }
+        rest = after;
+    }
+    lines.join("\n").trim().to_owned()
+}
+
+fn strip_tags(text: &str) -> String {
+    let mut out = String::new();
+    let mut in_tag = false;
+    for c in text.chars() {
+        match c {
+            '<' => in_tag = true,
+            '>' if in_tag => in_tag = false,
+            _ if !in_tag => out.push(c),
+            _ => {}
+        }
+    }
+    out
+}
+
+fn decode(text: &str) -> String {
+    let mut out = String::new();
+    let mut rest = text;
+    while let Some(start) = rest.find('&') {
+        out.push_str(&rest[..start]);
+        let tail = &rest[start..];
+        let entity = tail.find(';').map(|end| &tail[1..end]);
+        let decoded = match entity {
+            Some("amp") => Some('&'),
+            Some("lt") => Some('<'),
+            Some("gt") => Some('>'),
+            Some("quot") => Some('"'),
+            Some("apos") => Some('\''),
+            Some(e) if e.starts_with('#') => e[1..].parse::<u32>().ok().and_then(char::from_u32),
+            _ => None,
+        };
+        if let (Some(c), Some(e)) = (decoded, entity) {
+            out.push(c);
+            rest = &tail[e.len() + 2..];
+        } else {
+            out.push('&');
+            rest = &tail[1..];
+        }
+    }
+    out.push_str(rest);
     out
 }
 
