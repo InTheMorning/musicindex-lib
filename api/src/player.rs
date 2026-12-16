@@ -1,6 +1,7 @@
 //! Playback state without audio, files or clocks (musicindex ADR 0125).
 
 mod end_action;
+mod limits;
 mod log;
 mod on_demand;
 mod queue;
@@ -8,6 +9,11 @@ mod queue;
 pub use end_action::{
     END_ACTION_KEY, QueueEndAction, QueueEndActionSetting, THEN_PLAY_STATION_KEY,
     queue_end_action_setting,
+};
+pub use limits::{
+    CHIME_LIMIT_SECONDS, DROP_LIMIT_MESSAGE, DROP_LIMIT_SECONDS, LimitsAction, LimitsEvent,
+    LimitsPhase, LimitsView, PAUSE_LIMIT_SECONDS, PlaybackLimits, STALL_BUDGET_MESSAGE,
+    STALL_BUDGET_SECONDS,
 };
 pub use log::{LogEntry, LogEvent, PlaybackLog};
 pub use on_demand::{

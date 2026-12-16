@@ -29,6 +29,9 @@ pub enum PlaybackState {
     Playing,
     /// Playback is paused
     Paused,
+    /// The pause limit released the player (Rainbrook ADR 0053 §The pause limit).
+    /// The relay rule treats it as stopped. The main control is Play, and the position stays.
+    Released,
     /// Playback was interrupted
     Interrupted,
     /// Playback failed with a message

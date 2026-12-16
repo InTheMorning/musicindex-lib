@@ -1,0 +1,3670 @@
+{
+  "cases": [
+    {
+      "name": "a pause of 299 s keeps the item",
+      "steps": [
+        {
+          "event": {
+            "type": "pause",
+            "at": 0
+          },
+          "result": [],
+          "view": {
+            "phase": "paused",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "release_at_pause_limit"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "time",
+            "at": 299
+          },
+          "result": [],
+          "view": {
+            "phase": "paused",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "release_at_pause_limit"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "a pause of 300 s releases the item and Play continues",
+      "steps": [
+        {
+          "event": {
+            "type": "pause",
+            "at": 0
+          },
+          "result": [],
+          "view": {
+            "phase": "paused",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "release_at_pause_limit"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "time",
+            "at": 300
+          },
+          "result": [
+            {
+              "type": "release_at_pause_limit"
+            }
+          ],
+          "view": {
+            "phase": "released",
+            "next_deadline": null,
+            "deadline_action": null,
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "time",
+            "at": 900
+          },
+          "result": [],
+          "view": {
+            "phase": "released",
+            "next_deadline": null,
+            "deadline_action": null,
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "drop_start",
+            "at": 901
+          },
+          "result": [],
+          "view": {
+            "phase": "released",
+            "next_deadline": null,
+            "deadline_action": null,
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "play",
+            "at": 910
+          },
+          "result": [],
+          "view": {
+            "phase": "none",
+            "next_deadline": null,
+            "deadline_action": null,
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Play before the limit ends the limit",
+      "steps": [
+        {
+          "event": {
+            "type": "pause",
+            "at": 10
+          },
+          "result": [],
+          "view": {
+            "phase": "paused",
+            "next_deadline": 310,
+            "deadline_action": {
+              "type": "release_at_pause_limit"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "play",
+            "at": 130
+          },
+          "result": [],
+          "view": {
+            "phase": "none",
+            "next_deadline": null,
+            "deadline_action": null,
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "time",
+            "at": 400
+          },
+          "result": [],
+          "view": {
+            "phase": "none",
+            "next_deadline": null,
+            "deadline_action": null,
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "a seek during a pause starts the limit again",
+      "steps": [
+        {
+          "event": {
+            "type": "pause",
+            "at": 0
+          },
+          "result": [],
+          "view": {
+            "phase": "paused",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "release_at_pause_limit"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "seek",
+            "at": 200
+          },
+          "result": [],
+          "view": {
+            "phase": "paused",
+            "next_deadline": 500,
+            "deadline_action": {
+              "type": "release_at_pause_limit"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "time",
+            "at": 300
+          },
+          "result": [],
+          "view": {
+            "phase": "paused",
+            "next_deadline": 500,
+            "deadline_action": {
+              "type": "release_at_pause_limit"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "time",
+            "at": 499
+          },
+          "result": [],
+          "view": {
+            "phase": "paused",
+            "next_deadline": 500,
+            "deadline_action": {
+              "type": "release_at_pause_limit"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "time",
+            "at": 500
+          },
+          "result": [
+            {
+              "type": "release_at_pause_limit"
+            }
+          ],
+          "view": {
+            "phase": "released",
+            "next_deadline": null,
+            "deadline_action": null,
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "a seek after the limit keeps the released state",
+      "steps": [
+        {
+          "event": {
+            "type": "pause",
+            "at": 0
+          },
+          "result": [],
+          "view": {
+            "phase": "paused",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "release_at_pause_limit"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "time",
+            "at": 300
+          },
+          "result": [
+            {
+              "type": "release_at_pause_limit"
+            }
+          ],
+          "view": {
+            "phase": "released",
+            "next_deadline": null,
+            "deadline_action": null,
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "seek",
+            "at": 310
+          },
+          "result": [],
+          "view": {
+            "phase": "released",
+            "next_deadline": null,
+            "deadline_action": null,
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "pause",
+            "at": 320
+          },
+          "result": [],
+          "view": {
+            "phase": "released",
+            "next_deadline": null,
+            "deadline_action": null,
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "a second Pause keeps the deadline",
+      "steps": [
+        {
+          "event": {
+            "type": "pause",
+            "at": 0
+          },
+          "result": [],
+          "view": {
+            "phase": "paused",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "release_at_pause_limit"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "pause",
+            "at": 299
+          },
+          "result": [],
+          "view": {
+            "phase": "paused",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "release_at_pause_limit"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "time",
+            "at": 300
+          },
+          "result": [
+            {
+              "type": "release_at_pause_limit"
+            }
+          ],
+          "view": {
+            "phase": "released",
+            "next_deadline": null,
+            "deadline_action": null,
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "a late time after a suspension releases before Play",
+      "steps": [
+        {
+          "event": {
+            "type": "pause",
+            "at": 0
+          },
+          "result": [],
+          "view": {
+            "phase": "paused",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "release_at_pause_limit"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "play",
+            "at": 3600
+          },
+          "result": [
+            {
+              "type": "release_at_pause_limit"
+            }
+          ],
+          "view": {
+            "phase": "none",
+            "next_deadline": null,
+            "deadline_action": null,
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "a late time after a suspension releases at the wake",
+      "steps": [
+        {
+          "event": {
+            "type": "pause",
+            "at": 0
+          },
+          "result": [],
+          "view": {
+            "phase": "paused",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "release_at_pause_limit"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "time",
+            "at": 3600
+          },
+          "result": [
+            {
+              "type": "release_at_pause_limit"
+            }
+          ],
+          "view": {
+            "phase": "released",
+            "next_deadline": null,
+            "deadline_action": null,
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop and a new source end the pause limit",
+      "steps": [
+        {
+          "event": {
+            "type": "pause",
+            "at": 0
+          },
+          "result": [],
+          "view": {
+            "phase": "paused",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "release_at_pause_limit"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "stop",
+            "at": 10
+          },
+          "result": [],
+          "view": {
+            "phase": "none",
+            "next_deadline": null,
+            "deadline_action": null,
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "pause",
+            "at": 20
+          },
+          "result": [],
+          "view": {
+            "phase": "paused",
+            "next_deadline": 320,
+            "deadline_action": {
+              "type": "release_at_pause_limit"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "source_change",
+            "at": 30
+          },
+          "result": [],
+          "view": {
+            "phase": "none",
+            "next_deadline": null,
+            "deadline_action": null,
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "time",
+            "at": 400
+          },
+          "result": [],
+          "view": {
+            "phase": "none",
+            "next_deadline": null,
+            "deadline_action": null,
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "the chime ends 30 s after the drop starts",
+      "steps": [
+        {
+          "event": {
+            "type": "drop_start",
+            "at": 10
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 40,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "time",
+            "at": 39
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 40,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "time",
+            "at": 40
+          },
+          "result": [
+            {
+              "type": "stop_chime"
+            }
+          ],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 310,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "drop_start",
+            "at": 45
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 310,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "drop_end",
+            "at": 50
+          },
+          "result": [],
+          "view": {
+            "phase": "none",
+            "next_deadline": null,
+            "deadline_action": null,
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "drop_start",
+            "at": 60
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 90,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "a drop with no path stops at 300 s",
+      "steps": [
+        {
+          "event": {
+            "type": "drop_start",
+            "at": 0
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 1,
+            "path_satisfied": false
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 2,
+            "path_satisfied": false
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 3,
+            "path_satisfied": false
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 4,
+            "path_satisfied": false
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 5,
+            "path_satisfied": false
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 6,
+            "path_satisfied": false
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 7,
+            "path_satisfied": false
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 8,
+            "path_satisfied": false
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 9,
+            "path_satisfied": false
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 10,
+            "path_satisfied": false
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 11,
+            "path_satisfied": false
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 12,
+            "path_satisfied": false
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 13,
+            "path_satisfied": false
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 14,
+            "path_satisfied": false
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 15,
+            "path_satisfied": false
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 16,
+            "path_satisfied": false
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 17,
+            "path_satisfied": false
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 18,
+            "path_satisfied": false
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 19,
+            "path_satisfied": false
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 20,
+            "path_satisfied": false
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 21,
+            "path_satisfied": false
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 22,
+            "path_satisfied": false
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 23,
+            "path_satisfied": false
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 24,
+            "path_satisfied": false
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 25,
+            "path_satisfied": false
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 26,
+            "path_satisfied": false
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 27,
+            "path_satisfied": false
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 28,
+            "path_satisfied": false
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 29,
+            "path_satisfied": false
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 30,
+            "path_satisfied": false
+          },
+          "result": [
+            {
+              "type": "stop_chime"
+            }
+          ],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 299,
+            "path_satisfied": false
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 300,
+            "path_satisfied": false
+          },
+          "result": [
+            {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            }
+          ],
+          "view": {
+            "phase": "failed",
+            "next_deadline": null,
+            "deadline_action": null,
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "drop_end",
+            "at": 310
+          },
+          "result": [],
+          "view": {
+            "phase": "failed",
+            "next_deadline": null,
+            "deadline_action": null,
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 311,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "failed",
+            "next_deadline": null,
+            "deadline_action": null,
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "play",
+            "at": 320
+          },
+          "result": [],
+          "view": {
+            "phase": "none",
+            "next_deadline": null,
+            "deadline_action": null,
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "a late time in a drop gives the chime end and the drop limit",
+      "steps": [
+        {
+          "event": {
+            "type": "drop_start",
+            "at": 0
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "time",
+            "at": 400
+          },
+          "result": [
+            {
+              "type": "stop_chime"
+            },
+            {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            }
+          ],
+          "view": {
+            "phase": "failed",
+            "next_deadline": null,
+            "deadline_action": null,
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "a drop that ends at 59 counted seconds does not fail",
+      "steps": [
+        {
+          "event": {
+            "type": "drop_start",
+            "at": 0
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 1,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 1,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 2,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 2,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 3,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 3,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 4,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 4,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 5,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 5,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 6,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 6,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 7,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 7,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 8,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 8,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 9,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 9,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 10,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 10,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 11,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 11,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 12,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 12,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 13,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 13,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 14,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 14,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 15,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 15,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 16,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 16,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 17,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 17,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 18,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 18,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 19,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 19,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 20,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 20,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 21,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 21,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 22,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 22,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 23,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 23,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 24,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 24,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 25,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 25,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 26,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 26,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 27,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 27,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 28,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 28,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 29,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 29,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 30,
+            "path_satisfied": true
+          },
+          "result": [
+            {
+              "type": "stop_chime"
+            }
+          ],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 30,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 31,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 31,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 32,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 32,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 33,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 33,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 34,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 34,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 35,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 35,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 36,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 36,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 37,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 37,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 38,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 38,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 39,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 39,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 40,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 40,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 41,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 41,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 42,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 42,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 43,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 43,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 44,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 44,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 45,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 45,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 46,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 46,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 47,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 47,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 48,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 48,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 49,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 49,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 50,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 50,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 51,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 51,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 52,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 52,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 53,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 53,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 54,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 54,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 55,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 55,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 56,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 56,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 57,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 57,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 58,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 58,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 59,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 59,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 60,
+            "path_satisfied": false
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 59,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "drop_end",
+            "at": 61
+          },
+          "result": [],
+          "view": {
+            "phase": "none",
+            "next_deadline": null,
+            "deadline_action": null,
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "drop_start",
+            "at": 70
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 100,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "the stall budget fails the drop at 60 counted seconds",
+      "steps": [
+        {
+          "event": {
+            "type": "drop_start",
+            "at": 0
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 1,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 1,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 2,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 2,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 3,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 3,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 4,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 4,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 5,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 5,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 6,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 6,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 7,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 7,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 8,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 8,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 9,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 9,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 10,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 10,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 11,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 11,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 12,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 12,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 13,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 13,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 14,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 14,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 15,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 15,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 16,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 16,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 17,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 17,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 18,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 18,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 19,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 19,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 20,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 20,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 21,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 21,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 22,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 22,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 23,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 23,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 24,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 24,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 25,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 25,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 26,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 26,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 27,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 27,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 28,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 28,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 29,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 29,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 30,
+            "path_satisfied": true
+          },
+          "result": [
+            {
+              "type": "stop_chime"
+            }
+          ],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 30,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 31,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 31,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 32,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 32,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 33,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 33,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 34,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 34,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 35,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 35,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 36,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 36,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 37,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 37,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 38,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 38,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 39,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 39,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 40,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 40,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 41,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 41,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 42,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 42,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 43,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 43,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 44,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 44,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 45,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 45,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 46,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 46,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 47,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 47,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 48,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 48,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 49,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 49,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 50,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 50,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 51,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 51,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 52,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 52,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 53,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 53,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 54,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 54,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 55,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 55,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 56,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 56,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 57,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 57,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 58,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 58,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 59,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 59,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 60,
+            "path_satisfied": true
+          },
+          "result": [
+            {
+              "type": "fail_at_stall_budget",
+              "message": "The stream did not respond within 60 seconds. Check your connection, then tap Play."
+            }
+          ],
+          "view": {
+            "phase": "failed",
+            "next_deadline": null,
+            "deadline_action": null,
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "time",
+            "at": 400
+          },
+          "result": [],
+          "view": {
+            "phase": "failed",
+            "next_deadline": null,
+            "deadline_action": null,
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "the stall budget and the drop limit: the first limit applies",
+      "steps": [
+        {
+          "event": {
+            "type": "drop_start",
+            "at": 0
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 299,
+            "path_satisfied": true
+          },
+          "result": [
+            {
+              "type": "stop_chime"
+            }
+          ],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            },
+            "counted_seconds": 1,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 300,
+            "path_satisfied": true
+          },
+          "result": [
+            {
+              "type": "stop_at_drop_limit",
+              "message": "The network did not come back within 5 minutes. Tap Play to continue."
+            }
+          ],
+          "view": {
+            "phase": "failed",
+            "next_deadline": null,
+            "deadline_action": null,
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "a pause during a drop ends the drop and starts the pause limit",
+      "steps": [
+        {
+          "event": {
+            "type": "drop_start",
+            "at": 0
+          },
+          "result": [],
+          "view": {
+            "phase": "drop",
+            "next_deadline": 30,
+            "deadline_action": {
+              "type": "stop_chime"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": true
+          }
+        },
+        {
+          "event": {
+            "type": "pause",
+            "at": 10
+          },
+          "result": [],
+          "view": {
+            "phase": "paused",
+            "next_deadline": 310,
+            "deadline_action": {
+              "type": "release_at_pause_limit"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "drop_end",
+            "at": 20
+          },
+          "result": [],
+          "view": {
+            "phase": "paused",
+            "next_deadline": 310,
+            "deadline_action": {
+              "type": "release_at_pause_limit"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "second",
+            "at": 21,
+            "path_satisfied": true
+          },
+          "result": [],
+          "view": {
+            "phase": "paused",
+            "next_deadline": 310,
+            "deadline_action": {
+              "type": "release_at_pause_limit"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "a drop does not start during a pause",
+      "steps": [
+        {
+          "event": {
+            "type": "pause",
+            "at": 0
+          },
+          "result": [],
+          "view": {
+            "phase": "paused",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "release_at_pause_limit"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        },
+        {
+          "event": {
+            "type": "drop_start",
+            "at": 10
+          },
+          "result": [],
+          "view": {
+            "phase": "paused",
+            "next_deadline": 300,
+            "deadline_action": {
+              "type": "release_at_pause_limit"
+            },
+            "counted_seconds": 0,
+            "chime_allowed": false
+          }
+        }
+      ]
+    }
+  ]
+}

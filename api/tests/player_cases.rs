@@ -372,3 +372,25 @@ fn launch_source_cases() {
         }
     }
 }
+#[test]
+fn limits_cases() {
+    use musicindex_api::player::{LimitsEvent, PlaybackLimits};
+    for case in cases("limits") {
+        let mut model = PlaybackLimits::new();
+        for (i, step) in case["steps"].as_array().unwrap().iter().enumerate() {
+            let event = serde_json::from_value::<LimitsEvent>(step["event"].clone()).unwrap();
+            assert_eq!(
+                normalize(serde_json::to_value(model.update(event)).unwrap()),
+                normalize(step["result"].clone()),
+                "{} step {i} result",
+                case["name"]
+            );
+            assert_eq!(
+                normalize(serde_json::to_value(model.view()).unwrap()),
+                normalize(step["view"].clone()),
+                "{} step {i} view",
+                case["name"]
+            );
+        }
+    }
+}

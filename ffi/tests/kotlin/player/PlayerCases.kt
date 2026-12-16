@@ -117,6 +117,7 @@ private fun launchShownValue(v: LaunchShown) = when (v) {
 fun main(args: Array<String>) {
     val root = args[0]
     screenCases(root)
+    limitsCases(root)
     var count = 0
     for (subject in listOf("queue", "end-action", "on-demand", "log", "launch-source")) {
         val cases = JSONObject(File(root, "$subject-cases.json").readText()).getJSONArray("cases").objects()
@@ -193,7 +194,7 @@ fun main(args: Array<String>) {
 
 private fun screenNumber(v: Any): Double = when(v) { "NaN" -> Double.NaN; "Infinity" -> Double.POSITIVE_INFINITY; "-Infinity" -> Double.NEGATIVE_INFINITY; else -> (v as Number).toDouble() }
 private fun playbackState(v: JSONObject): PlaybackState = when(v.getString("type")) {
-    "stopped" -> PlaybackState.Stopped; "connecting" -> PlaybackState.Connecting; "playing" -> PlaybackState.Playing; "paused" -> PlaybackState.Paused; "interrupted" -> PlaybackState.Interrupted; "failed" -> PlaybackState.Failed(v.getString("message")); else -> error("Unknown playback state")
+    "stopped" -> PlaybackState.Stopped; "connecting" -> PlaybackState.Connecting; "playing" -> PlaybackState.Playing; "paused" -> PlaybackState.Paused; "released" -> PlaybackState.Released; "interrupted" -> PlaybackState.Interrupted; "failed" -> PlaybackState.Failed(v.getString("message")); else -> error("Unknown playback state")
 }
 private fun transportSource(v: String) = TransportSource.valueOf(v.uppercase())
 private fun seekRowJson(v: SeekRow) = obj("elapsed" to v.elapsed,"remaining" to v.remaining,"spoken_value" to v.spokenValue,"fraction" to v.fraction)
@@ -227,4 +228,42 @@ private fun screenCases(root: String) {
     }
     check(waitingForNetworkStatus(),"Waiting for the network","waiting status")
     check(noStationStatus(),"Add a station in Settings","no station status")
+}
+
+private fun limitsEvent(v: JSONObject): LimitsEvent {
+    val at = v.getDouble("at")
+    return when (v.getString("type")) {
+        "pause" -> LimitsEvent.Pause(at)
+        "play" -> LimitsEvent.Play(at)
+        "stop" -> LimitsEvent.Stop(at)
+        "seek" -> LimitsEvent.Seek(at)
+        "source_change" -> LimitsEvent.SourceChange(at)
+        "drop_start" -> LimitsEvent.DropStart(at)
+        "drop_end" -> LimitsEvent.DropEnd(at)
+        "second" -> LimitsEvent.Second(at, v.getBoolean("path_satisfied"))
+        "time" -> LimitsEvent.Time(at)
+        else -> error("Unknown limits event")
+    }
+}
+private fun limitsActionJson(v: LimitsAction) = when (v) {
+    is LimitsAction.StopChime -> obj("type" to "stop_chime")
+    is LimitsAction.ReleaseAtPauseLimit -> obj("type" to "release_at_pause_limit")
+    is LimitsAction.StopAtDropLimit -> obj("type" to "stop_at_drop_limit", "message" to v.message)
+    is LimitsAction.FailAtStallBudget -> obj("type" to "fail_at_stall_budget", "message" to v.message)
+}
+private fun limitsViewJson(v: LimitsView) = obj(
+    "phase" to v.phase.name.lowercase(), "next_deadline" to v.nextDeadline, "deadline_action" to v.deadlineAction?.let(::limitsActionJson),
+    "counted_seconds" to v.countedSeconds.toLong(), "chime_allowed" to v.chimeAllowed,
+)
+private fun limitsCases(root: String) {
+    val cases = JSONObject(File(root, "limits-cases.json").readText()).getJSONArray("cases").objects()
+    for (c in cases) {
+        val limits = PlaybackLimits()
+        for ((index, step) in c.getJSONArray("steps").objects().withIndex()) {
+            val at = "limits ${c.getString("name")} step $index"
+            check(limits.update(limitsEvent(step.getJSONObject("event"))).map(::limitsActionJson), step.get("result"), "$at result")
+            check(limitsViewJson(limits.view()), step.get("view"), "$at view")
+        }
+    }
+    println("Kotlin player: ${cases.size} cases of limits passed")
 }

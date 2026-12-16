@@ -949,6 +949,7 @@ pub enum PlaybackState {
     Connecting,
     Playing,
     Paused,
+    Released,
     Interrupted,
     Failed { message: String },
 }
@@ -959,6 +960,7 @@ impl From<PlaybackState> for api::PlaybackState {
             PlaybackState::Connecting => Self::Connecting,
             PlaybackState::Playing => Self::Playing,
             PlaybackState::Paused => Self::Paused,
+            PlaybackState::Released => Self::Released,
             PlaybackState::Interrupted => Self::Interrupted,
             PlaybackState::Failed { message } => Self::Failed { message },
         }
@@ -971,6 +973,7 @@ impl From<api::PlaybackState> for PlaybackState {
             api::PlaybackState::Connecting => Self::Connecting,
             api::PlaybackState::Playing => Self::Playing,
             api::PlaybackState::Paused => Self::Paused,
+            api::PlaybackState::Released => Self::Released,
             api::PlaybackState::Interrupted => Self::Interrupted,
             api::PlaybackState::Failed { message } => Self::Failed { message },
         }
@@ -1408,4 +1411,140 @@ pub fn restart_threshold_seconds() -> f64 {
 #[must_use]
 pub fn player_seek_row(position: f64, duration_seconds: f64) -> SeekRow {
     api::SeekRow::new(position, duration_seconds).into()
+}
+/// The app uses this `LimitsEvent` value
+#[derive(Clone, Debug, PartialEq, uniffi::Enum)]
+pub enum LimitsEvent {
+    /// The listener paused a source that has Pause. A drop ends.
+    Pause { at: f64 },
+    /// The listener tapped Play. Each limit ends.
+    Play { at: f64 },
+    /// The listener tapped Stop. Each limit ends.
+    Stop { at: f64 },
+    /// The listener moved the position. A pause limit starts again from 0.
+    Seek { at: f64 },
+    /// The app starts a new source. Each limit ends.
+    SourceChange { at: f64 },
+    /// A drop in the played phase started. A drop that runs continues.
+    DropStart { at: f64 },
+    /// The audio played again, so the drop ended.
+    DropEnd { at: f64 },
+    /// One second of a drop ended. A second with a satisfied path counts for the stall budget.
+    Second { at: f64, path_satisfied: bool },
+    /// The timer of the app fired, or the app runs again after a suspension.
+    Time { at: f64 },
+}
+impl From<LimitsEvent> for api::LimitsEvent {
+    fn from(value: LimitsEvent) -> Self {
+        match value {
+            LimitsEvent::Pause { at } => Self::Pause { at },
+            LimitsEvent::Play { at } => Self::Play { at },
+            LimitsEvent::Stop { at } => Self::Stop { at },
+            LimitsEvent::Seek { at } => Self::Seek { at },
+            LimitsEvent::SourceChange { at } => Self::SourceChange { at },
+            LimitsEvent::DropStart { at } => Self::DropStart { at },
+            LimitsEvent::DropEnd { at } => Self::DropEnd { at },
+            LimitsEvent::Second { at, path_satisfied } => Self::Second { at, path_satisfied },
+            LimitsEvent::Time { at } => Self::Time { at },
+        }
+    }
+}
+/// The app uses this `LimitsAction` value
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum LimitsAction {
+    /// The app stops the chime of the drop.
+    StopChime,
+    /// The app releases the player as at Stop, keeps the position and sets `Released`.
+    ReleaseAtPauseLimit,
+    /// The app stops, keeps the position and shows the message as a failed stream.
+    StopAtDropLimit { message: String },
+    /// The app fails the stream with the message.
+    FailAtStallBudget { message: String },
+}
+impl From<api::LimitsAction> for LimitsAction {
+    fn from(value: api::LimitsAction) -> Self {
+        match value {
+            api::LimitsAction::StopChime => Self::StopChime,
+            api::LimitsAction::ReleaseAtPauseLimit => Self::ReleaseAtPauseLimit,
+            api::LimitsAction::StopAtDropLimit { message } => Self::StopAtDropLimit { message },
+            api::LimitsAction::FailAtStallBudget { message } => Self::FailAtStallBudget { message },
+        }
+    }
+}
+/// The app uses this `LimitsPhase` value
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum LimitsPhase {
+    /// No limit runs.
+    None,
+    /// The pause limit runs.
+    Paused,
+    /// The pause limit ended.
+    Released,
+    /// A drop runs.
+    Drop,
+    /// A drop limit or the stall budget ended.
+    Failed,
+}
+impl From<api::LimitsPhase> for LimitsPhase {
+    fn from(value: api::LimitsPhase) -> Self {
+        match value {
+            api::LimitsPhase::None => Self::None,
+            api::LimitsPhase::Paused => Self::Paused,
+            api::LimitsPhase::Released => Self::Released,
+            api::LimitsPhase::Drop => Self::Drop,
+            api::LimitsPhase::Failed => Self::Failed,
+        }
+    }
+}
+/// The app uses this `LimitsView` value
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct LimitsView {
+    /// The app receives the limit that runs.
+    pub phase: LimitsPhase,
+    /// The app runs a timer to this time, if present, and then sends `Time`.
+    pub next_deadline: Option<f64>,
+    /// The app receives the action at the next deadline, if present.
+    pub deadline_action: Option<LimitsAction>,
+    /// The app receives the seconds that the stall budget counted in this drop.
+    pub counted_seconds: u32,
+    /// The app plays the chime of a drop only when this value is true.
+    pub chime_allowed: bool,
+}
+impl From<api::LimitsView> for LimitsView {
+    fn from(value: api::LimitsView) -> Self {
+        Self {
+            phase: value.phase.into(),
+            next_deadline: value.next_deadline,
+            deadline_action: value.deadline_action.map(Into::into),
+            counted_seconds: value.counted_seconds,
+            chime_allowed: value.chime_allowed,
+        }
+    }
+}
+/// The app updates this `PlaybackLimits` object and runs the timer to its next deadline
+#[derive(Debug, Default, uniffi::Object)]
+pub struct PlaybackLimits {
+    model: Mutex<api::PlaybackLimits>,
+}
+#[uniffi::export]
+impl PlaybackLimits {
+    /// Makes a model with no limit that runs
+    #[uniffi::constructor]
+    #[must_use]
+    pub fn new() -> Self {
+        Self::default()
+    }
+    /// Applies the event that the app supplies and gives the actions in deadline order
+    pub fn update(&self, event: LimitsEvent) -> Vec<LimitsAction> {
+        crate::lock(&self.model)
+            .update(event.into())
+            .into_iter()
+            .map(Into::into)
+            .collect()
+    }
+    /// Gives the complete view for the app
+    #[must_use]
+    pub fn view(&self) -> LimitsView {
+        crate::lock(&self.model).view().into()
+    }
 }

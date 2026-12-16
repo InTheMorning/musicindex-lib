@@ -200,7 +200,7 @@ func screenNumber(_ value: Any) -> Double {
     return (value as! NSNumber).doubleValue
 }
 func playbackState(_ v: Object) -> PlaybackState {
-    switch text(v,"type") { case "stopped":return .stopped;case "connecting":return .connecting;case "playing":return .playing;case "paused":return .paused;case "interrupted":return .interrupted;case "failed":return .failed(message:text(v,"message"));default:fatalError("Unknown playback state") }
+    switch text(v,"type") { case "stopped":return .stopped;case "connecting":return .connecting;case "playing":return .playing;case "paused":return .paused;case "released":return .released;case "interrupted":return .interrupted;case "failed":return .failed(message:text(v,"message"));default:fatalError("Unknown playback state") }
 }
 func transportSource(_ s: String) -> TransportSource { switch s { case "icecast_station":return .icecastStation;case "hls_station":return .hlsStation;case "track":return .track;default:fatalError(s) } }
 func mainControlName(_ c: MainControl) -> String { switch c { case .play:return "play";case .pause:return "pause";case .stop:return "stop" } }
@@ -245,3 +245,45 @@ for subject in ["transport","play-time","screen"] {
 }
 check(waitingForNetworkStatus(),"Waiting for the network","waiting status")
 check(noStationStatus(),"Add a station in Settings","no station status")
+
+func limitsEvent(_ v: Object) -> LimitsEvent {
+    let at=double(v,"at")
+    switch text(v,"type") {
+    case "pause":return .pause(at:at)
+    case "play":return .play(at:at)
+    case "stop":return .stop(at:at)
+    case "seek":return .seek(at:at)
+    case "source_change":return .sourceChange(at:at)
+    case "drop_start":return .dropStart(at:at)
+    case "drop_end":return .dropEnd(at:at)
+    case "second":return .second(at:at,pathSatisfied:v["path_satisfied"] as! Bool)
+    case "time":return .time(at:at)
+    default:fatalError("Unknown limits event")
+    }
+}
+func limitsActionJSON(_ a: LimitsAction) -> Object {
+    switch a {
+    case .stopChime:return ["type":"stop_chime"]
+    case .releaseAtPauseLimit:return ["type":"release_at_pause_limit"]
+    case .stopAtDropLimit(let m):return ["type":"stop_at_drop_limit","message":m]
+    case .failAtStallBudget(let m):return ["type":"fail_at_stall_budget","message":m]
+    }
+}
+func limitsPhaseName(_ p: LimitsPhase) -> String {
+    switch p { case .none:return "none";case .paused:return "paused";case .released:return "released";case .drop:return "drop";case .failed:return "failed" }
+}
+func limitsViewJSON(_ v: LimitsView) -> Object {
+    ["phase":limitsPhaseName(v.phase),"next_deadline":nullable(v.nextDeadline),"deadline_action":v.deadlineAction.map(limitsActionJSON) ?? null,
+     "counted_seconds":v.countedSeconds,"chime_allowed":v.chimeAllowed]
+}
+let limitsFile=URL(fileURLWithPath:root).appendingPathComponent("limits-cases.json")
+let limitsCases=(try! JSONSerialization.jsonObject(with:Data(contentsOf:limitsFile)) as! Object)["cases"] as! [Object]
+for c in limitsCases {
+    let limits=PlaybackLimits()
+    for (i, step) in (c["steps"] as! [Object]).enumerated() {
+        let at="limits "+text(c,"name")+" step \(i)"
+        check(limits.update(event:limitsEvent(step["event"] as! Object)).map(limitsActionJSON),step["result"]!,at+" result")
+        check(limitsViewJSON(limits.view()),step["view"]!,at+" view")
+    }
+}
+print("Swift player: \(limitsCases.count) cases of limits passed")
