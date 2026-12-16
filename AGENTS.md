@@ -295,6 +295,13 @@ Each binding runs the case files of each subject that it exposes (R-CORE-5 item 
   downloads them one time into `target/ffi-kotlin-tools`. The CI job `ffi-kotlin` runs it on JDK 17
   ([ffi task 001](docs/tasks/ffi-task-001.md)).
 
+`ffi/notices/THIRD-PARTY-NOTICES.txt` gives the license and the license text of each third-party crate in the
+`musicindex-ffi` binary for the iOS and Android targets (musicindex ADR 0145 R-ABOUT-4). Each app copies it at build
+time from its pinned revision and shows it. The test
+`ffi/tests/third_party_notices.rs` makes the file from `cargo tree` and fails when the file is old. Run
+`UPDATE_NOTICES=1 cargo test -p musicindex-ffi --test third_party_notices` to write it again
+([api task 043](docs/tasks/api-task-043.md)).
+
 `publisher/` holds the crate `musicindex-publisher` of musicindex ADR 0117 R-CORE-1. It gives
 the kind of a publisher feed, its artist group (musicindex ADR 0057 R-SITE-15), the artist
 row of a release (musicindex ADR 0057 R-ARTIST-2) and the curator rows of the Playlists
