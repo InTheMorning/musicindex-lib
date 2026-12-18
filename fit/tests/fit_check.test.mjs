@@ -18,8 +18,8 @@ import { after, before, test } from 'node:test';
 
 import {
   ALLOW_BREAK_ATTRIBUTE, axeFindings, axeRun, baselineEntries, baselineFindings, contrastFindings, controlNames, edgeCuts,
-  findingKey, fitMessage, isGateFinding, stableElements, labelFindings, overflows, overlaps, termListFaults, unnamedControls, unsizedIcons,
-  wordBreaks,
+  findingKey, fitMessage, isGateFinding, labelFindings, mergeGateRuns, overflows, overlaps, stableElements, termListFaults,
+  unnamedControls, unsizedIcons, wordBreaks,
 } from '../web/fit-check.mjs';
 
 const AXE_SOURCE = readFileSync(new URL('../vendor/axe-core/axe.min.js', import.meta.url), 'utf8');
@@ -559,4 +559,43 @@ test('R-UICHECK-4 item 4: stableElements stops at an id, and keeps a selector wi
   await open(page(`<nav id="toolbar"><div><span class="a b"><i class="icon"></i></span></div></nav>`));
   assert.deepEqual(await evaluate(`(${stableElements})([['#toolbar i.icon'], 'p.none', 'a[[bad'])`), ['#toolbar > span.a.b > i.icon', 'p.none', 'a[[bad']);
   assert.deepEqual(findingKey({ fault: 'axe', rule: 'list', text: 'ul[title="x"]', element: 'ul.rows' }), { check: 'axe', rule: 'list', element: 'ul.rows' });
+});
+
+test('R-UICHECK-4 item 7: the merge of two walk cases gives one true list of gone entries', () => {
+  const pageCase = [walk[0], walk[1], walk[6]];
+  const sheetCase = [walk[2], walk[3], walk[3]];
+  const baseline = { findings: [
+    { check: 'axe', rule: 'image-alt', element: 'img', cause: 'Seen by the page case.' },
+    { check: 'low-contrast', rule: 'color-contrast', element: 'p.note', cause: 'Seen by the sheet case.' },
+    { check: 'unnamed-control', rule: 'button', element: 'Toolbar', cause: 'Seen by the sheet case.' },
+    { check: 'axe', rule: 'label', element: 'input', cause: 'Seen by no case.' },
+  ] };
+  const gone = (list) => list.filter((finding) => finding.fault === 'baseline-gone').map((finding) => finding.text);
+  // Each case alone gives gone lines for the entries of the other case.
+  assert.deepEqual(gone(baselineFindings(pageCase, baseline)), ['p.note', 'Toolbar', 'input']);
+  assert.deepEqual(gone(baselineFindings(sheetCase, baseline)), ['img', 'input']);
+  // The merge gives only the entry that no case found, from findings or from the entries files.
+  const expected = [{ fault: 'baseline-gone', text: 'input', detail: 'axe label', check: 'axe', rule: 'label', report: true }];
+  assert.deepEqual(mergeGateRuns([pageCase, sheetCase], baseline), expected);
+  const files = [baselineEntries(pageCase, 'TODO'), baselineEntries(sheetCase, 'TODO')];
+  assert.deepEqual(mergeGateRuns(files, baseline), expected);
+  assert.deepEqual(mergeGateRuns([pageCase, files[1]], baseline), expected);
+});
+
+test('R-UICHECK-4 item 5: the merge gives a new gate key one time, with its key', () => {
+  const baseline = { findings: [{ check: 'axe', rule: 'image-alt', element: 'img', cause: 'Cause' }] };
+  const files = [
+    { findings: [
+      { check: 'axe', rule: 'image-alt', element: 'img', cause: 'TODO' },
+      { check: 'unnamed-control', rule: 'link', element: '', cause: 'TODO' },
+    ] },
+    { findings: [
+      { check: 'unnamed-control', rule: 'link', element: '', cause: 'TODO' },
+      { check: 'edge-cut', rule: '', element: 'x', cause: 'TODO' },
+    ] },
+  ];
+  const found = mergeGateRuns(files, baseline);
+  assert.deepEqual(found, [{ fault: 'unnamed-control', text: 'link', detail: '', fromEntries: true }]);
+  assert.deepEqual(findingKey(found[0]), { check: 'unnamed-control', rule: 'link', element: '' });
+  assert.deepEqual(mergeGateRuns([], { findings: [] }), []);
 });

@@ -61,6 +61,12 @@ ADR 0148 leaves the key form, the list format and the function names to this ses
     of the finding, and `findingKey` uses it for an axe finding and a low-contrast finding. The helper comes from
     `tools/walk-fit.mjs` of the website, commit 4dff85a.
 
+12. Studio runs its walk as separate cases, and each case sees only part of the baseline list. Thus the
+    `baseline-gone` lines of one case are not true for the run. `mergeGateRuns(runs, baseline)` takes the findings
+    or the `baselineEntries` result of each case. It gives the result of `baselineFindings` over the whole run. A
+    gate key from an entries result gives one finding with `fromEntries: true`. The request came from Studio
+    commit 87f1ad6.
+
 ## Open
 
 None.
@@ -78,6 +84,8 @@ Mechanical:
 5. The test shows that a disabled button, a button with `aria-disabled="true"` and a disabled field with a pale text
    give no contrast finding, and that an enabled button gives one.
 6. The test shows that two pages with other data give two other axe selectors and one stable key.
-7. The earlier tests pass.
+7. The test shows that two cases that each see half of the entries give gone lines alone, and that their merge
+   gives only the entry that no case found. The test also shows the merge of entries results.
+8. The earlier tests pass.
 
 Visual: none.

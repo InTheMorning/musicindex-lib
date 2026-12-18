@@ -118,7 +118,8 @@ The gate of ADR 0148 R-UICHECK-4 is a ratchet with a baseline list in each app. 
 finding: its check, its rule and its element, with no width. The axe selector can hold page data, so the walk gives
 the element of the key from the in-page helper `stableElements`. `baselineFindings` compares the findings of a whole
 walk with the list. A gate finding with no entry is a fault, and an entry that no gate finding has is a report line.
-The format of the list is in the module, and each entry has a cause. `baselineEntries` makes a first list. `edgeCuts` and
+The format of the list is in the module, and each entry has a cause. `baselineEntries` makes a first list.
+`mergeGateRuns` does the compare over the findings or the entries of several walk cases. `edgeCuts` and
 `overflows` skip a visually hidden element: a box of at most 1 px by 1 px that clips its content. axe-core gives no
 contrast finding for a disabled control ([fit-check task 003](docs/tasks/fit-check-task-003.md)).
 
