@@ -51,9 +51,11 @@ get these values from one function of the crate and one case file.
    the earlier `station_name` field. A live item title or a show payload title does not go into `podcast` of such a
    record.
 
+Operator choice: the orchestrator session confirmed item 6 on 2026-12-17.
+
 ## Open
 
-- Item 6 of the design is the choice of this task. The orchestrator can confirm it or change it.
+None.
 
 ## Acceptance criteria
 
