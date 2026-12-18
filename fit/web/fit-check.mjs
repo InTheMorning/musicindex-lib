@@ -5,9 +5,9 @@
 // commit. A check in each app compares the bytes of the copy with that commit.
 // The module runs in a browser with no build step and no dependency.
 //
-// edgeCuts, overflows, overlaps, wordBreaks, unsizedIcons and axeRun run in the page. Each returns a list of
-// findings, or the axe result, and does not exit. The walk script of the app exits with a status
-// that is not zero when a list has a fault (R-FIT-5 item 2).
+// edgeCuts, overflows, overlaps, wordBreaks, unsizedIcons, stableElements and axeRun run in the page. Each
+// returns a list of findings, a list of keys or the axe result, and does not exit. The walk script of the
+// app exits with a status that is not zero when a list has a fault (R-FIT-5 item 2).
 //
 // Each of these helpers uses no name from outside its own body. Thus a walk
 // script can send the source of a helper to the page through the DevTools protocol:
@@ -299,6 +299,29 @@ export function unsizedIcons() {
   return found;
 }
 
+// Gives a stable key for the element of each axe selector in `targets` (ADR 0148 R-UICHECK-4 item 4).
+// An axe selector can hold page data, for example span[title="Jun 21, 2025"], so the same fault gets a
+// different selector when the data changes. The key is the tag and the classes, or the id, of the element
+// and of its two nearest ancestors with a class or an id, for example
+// "button.recent-feed-tile > span.recent-feed-copy > span.recent-feed-meta". The key stops at an ancestor
+// with an id. A target is an axe target or its text. When the page has no element for the selector, the key
+// is the selector. The walk puts the key in the field `element` of the finding before the baseline compare.
+export function stableElements(targets) {
+  const part = (n) => (n.id ? `#${n.id}` : `${n.tagName.toLowerCase()}${[...n.classList].map((c) => `.${c}`).join('')}`);
+  return targets.map((target) => {
+    const selector = [target].flat(Infinity).join(' ');
+    let e = null;
+    try { e = document.querySelector(selector); } catch (_) { e = null; }
+    if (!e) return selector;
+    const parts = [part(e)];
+    for (let a = e.parentElement; a && a !== document.body && parts.length < 3; a = a.parentElement) {
+      if (a.id || a.classList.length) parts.unshift(part(a));
+      if (a.id) break;
+    }
+    return parts.join(' > ');
+  });
+}
+
 // Gives the failure message of R-FIT-3 item 4, R-FIT-7 item 6 or ADR 0148 R-UICHECK-1 item 3
 // for one finding at one window width.
 // `page` names the page or the sheet for the findings of ADR 0148. The fit findings do not use it.
@@ -551,17 +574,18 @@ export const GATE_CHECKS = Object.freeze(['axe', 'unnamed-control', 'low-contras
 export const isGateFinding = (finding) => GATE_CHECKS.includes(finding?.fault) && !finding.report;
 
 // Gives the key of a finding: its check, its rule and its element, with no width (item 4).
-// An axe finding has the axe rule and the selector of axe. A low-contrast finding has the rule
-// color-contrast and the selector. An unnamed control has its role as the rule and the name of the
-// nearest named landmark as the element, because the accessibility tree gives no selector. Thus two
-// unnamed controls with one role in one landmark have one key. Each other finding has its text as
-// the element, and the box of an overflow as the rule.
+// An axe finding has the axe rule, and a low-contrast finding has the rule color-contrast. The element of
+// the two is the field `element` that the walk sets from stableElements, else the selector of axe.
+// An unnamed control has its role as the rule and the name of the nearest named landmark as the
+// element, because the accessibility tree gives no selector. Thus two unnamed controls with one role
+// in one landmark have one key. Each other finding has its text as the element, and the box of an
+// overflow as the rule.
 export function findingKey(finding) {
   switch (finding?.fault) {
     case 'axe':
-      return { check: 'axe', rule: String(finding.rule ?? ''), element: String(finding.text ?? '') };
+      return { check: 'axe', rule: String(finding.rule ?? ''), element: String(finding.element ?? finding.text ?? '') };
     case 'low-contrast':
-      return { check: 'low-contrast', rule: AXE_CONTRAST_RULE, element: String(finding.text ?? '') };
+      return { check: 'low-contrast', rule: AXE_CONTRAST_RULE, element: String(finding.element ?? finding.text ?? '') };
     case 'unnamed-control':
       return { check: 'unnamed-control', rule: String(finding.text ?? ''), element: String(finding.detail ?? '') };
     default:

@@ -115,9 +115,10 @@ the walk injects `fit/vendor/axe-core/axe.min.js`, axe-core 4.14.1 with its MPL-
 at this time ([fit-check task 002](docs/tasks/fit-check-task-002.md)).
 
 The gate of ADR 0148 R-UICHECK-4 is a ratchet with a baseline list in each app. `findingKey` gives the key of a
-finding: its check, its rule and its element, with no width. `baselineFindings` compares the findings of a whole walk
-with the list. A gate finding with no entry is a fault, and an entry that no gate finding has is a report line. The
-format of the list is in the module, and each entry has a cause. `baselineEntries` makes a first list. `edgeCuts` and
+finding: its check, its rule and its element, with no width. The axe selector can hold page data, so the walk gives
+the element of the key from the in-page helper `stableElements`. `baselineFindings` compares the findings of a whole
+walk with the list. A gate finding with no entry is a fault, and an entry that no gate finding has is a report line.
+The format of the list is in the module, and each entry has a cause. `baselineEntries` makes a first list. `edgeCuts` and
 `overflows` skip a visually hidden element: a box of at most 1 px by 1 px that clips its content. axe-core gives no
 contrast finding for a disabled control ([fit-check task 003](docs/tasks/fit-check-task-003.md)).
 

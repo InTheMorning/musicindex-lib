@@ -55,6 +55,12 @@ ADR 0148 leaves the key form, the list format and the function names to this ses
 10. axe-core 4.14.1 skips a control with `disabled` or `aria-disabled="true"` in the rule `color-contrast`. The test
     shows it, and the module has no filter of its own.
 
+11. The axe selector can hold page data, for example `span[title="Jun 21, 2025"]`. Then the key of one fault
+    changes each day. The in-page helper `stableElements(targets)` gives the tag and the classes, or the id, of the
+    element and of its two nearest ancestors with a class or an id. The walk puts the result in the field `element`
+    of the finding, and `findingKey` uses it for an axe finding and a low-contrast finding. The helper comes from
+    `tools/walk-fit.mjs` of the website, commit 4dff85a.
+
 ## Open
 
 None.
@@ -71,6 +77,7 @@ Mechanical:
    text at the edge is still an edge cut.
 5. The test shows that a disabled button, a button with `aria-disabled="true"` and a disabled field with a pale text
    give no contrast finding, and that an enabled button gives one.
-6. The earlier tests pass.
+6. The test shows that two pages with other data give two other axe selectors and one stable key.
+7. The earlier tests pass.
 
 Visual: none.

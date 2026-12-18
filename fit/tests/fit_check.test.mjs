@@ -18,7 +18,7 @@ import { after, before, test } from 'node:test';
 
 import {
   ALLOW_BREAK_ATTRIBUTE, axeFindings, axeRun, baselineEntries, baselineFindings, contrastFindings, controlNames, edgeCuts,
-  findingKey, fitMessage, isGateFinding, labelFindings, overflows, overlaps, termListFaults, unnamedControls, unsizedIcons,
+  findingKey, fitMessage, isGateFinding, stableElements, labelFindings, overflows, overlaps, termListFaults, unnamedControls, unsizedIcons,
   wordBreaks,
 } from '../web/fit-check.mjs';
 
@@ -529,4 +529,34 @@ test('R-UICHECK-4: each baseline message names the record and the fix', () => {
     /^musicindex ADR 0148 R-UICHECK-4 item 7: the walk did not find the baseline entry "axe list" for ul\. This is a report line\.\nRemove the entry/);
   assert.match(fitMessage({ fault: 'baseline-format', text: '3', detail: 'no cause' }, 761),
     /^musicindex ADR 0148 R-UICHECK-4: the baseline entry 3 is not correct: no cause\.\nGive each entry a check, a rule, an element and a cause/);
+});
+
+// The axe selector of one of many equal tiles holds the data of the tile, as on the live API.
+test('R-UICHECK-4 item 4: the stable element of an axe selector with page data does not change with the data', async () => {
+  const tile = ([date, title]) => `<button class="recent-feed-tile" data-feed-title="${title}"><span class="recent-feed-copy">
+      <span class="recent-feed-meta" title="${date}" style="color: #bbb; background: #fff">${date}</span></span></button>`;
+  const days = [
+    [['Jun 21, 2025', 'Motive to Kill'], ['Jun 20, 2025', 'First Light']],
+    [['Jun 22, 2025', 'Other Title'], ['Jun 21, 2025', 'Motive to Kill']],
+  ];
+  const selectors = [];
+  const keys = [];
+  for (const tiles of days) {
+    await open(page(`<main><section class="recent">${tiles.map(tile).join('')}</section></main>`));
+    const found = contrastFindings(await axe());
+    assert.equal(found.length, 2);
+    const elements = await evaluate(`(${stableElements})(${JSON.stringify(found.map((finding) => finding.text))})`);
+    selectors.push(...found.map((finding) => finding.text));
+    keys.push(...found.map((finding, i) => JSON.stringify(findingKey({ ...finding, element: elements[i] }))));
+  }
+  assert.ok(selectors.some((selector) => /Jun 2|Motive|First|Other/.test(selector)), `axe gave ${selectors.join(', ')}`);
+  assert.deepEqual(new Set(keys), new Set([JSON.stringify({
+    check: 'low-contrast', rule: 'color-contrast', element: 'button.recent-feed-tile > span.recent-feed-copy > span.recent-feed-meta',
+  })]));
+});
+
+test('R-UICHECK-4 item 4: stableElements stops at an id, and keeps a selector with no element', async () => {
+  await open(page(`<nav id="toolbar"><div><span class="a b"><i class="icon"></i></span></div></nav>`));
+  assert.deepEqual(await evaluate(`(${stableElements})([['#toolbar i.icon'], 'p.none', 'a[[bad'])`), ['#toolbar > span.a.b > i.icon', 'p.none', 'a[[bad']);
+  assert.deepEqual(findingKey({ fault: 'axe', rule: 'list', text: 'ul[title="x"]', element: 'ul.rows' }), { check: 'axe', rule: 'list', element: 'ul.rows' });
 });
