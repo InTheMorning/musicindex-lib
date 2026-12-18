@@ -1,5 +1,6 @@
 // Runs the five fit helpers in headless Chromium (musicindex ADR 0065, How This Decision
-// Is Checked). Each fault page has one fault. The helper for that fault must give one
+// Is Checked), and the UI checks of musicindex ADR 0148 R-UICHECK-1 item 5: one fault of each
+// kind and one page with no fault. Each fault page has one fault. The helper for that fault must give one
 // finding, and the other helpers must give none. The two pages control-overflow and
 // overlap come from the website at 761 px on 2026-11-13. The correct page must give no finding.
 //
@@ -15,7 +16,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 
-import { ALLOW_BREAK_ATTRIBUTE, edgeCuts, fitMessage, overflows, overlaps, unsizedIcons, wordBreaks } from '../web/fit-check.mjs';
+import {
+  ALLOW_BREAK_ATTRIBUTE, axeFindings, axeRun, contrastFindings, controlNames, edgeCuts, fitMessage, labelFindings, overflows,
+  overlaps, termListFaults, unnamedControls, unsizedIcons, wordBreaks,
+} from '../web/fit-check.mjs';
+
+const AXE_SOURCE = readFileSync(new URL('../vendor/axe-core/axe.min.js', import.meta.url), 'utf8');
 
 const WIDTH = 400;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -27,7 +33,7 @@ const style = `<style>
   .segmented { display: flex; gap: 8px; }
   .segment { display: block; white-space: nowrap; padding: 0 8px; }
 </style>`;
-const page = (body) => `<!doctype html><meta charset="utf-8">${style}<body>${body}</body>`;
+const page = (body) => `<!doctype html><html lang="en"><meta charset="utf-8"><title>Fit check</title>${style}<body>${body}</body></html>`;
 
 const pages = {
   correct: page(`
@@ -39,8 +45,8 @@ const pages = {
     <p ${ALLOW_BREAK_ATTRIBUTE} style="overflow-wrap: anywhere">https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa</p>
     <div style="overflow-x: auto"><table style="width: 900px"><tr><td>A wide table in a scroll area</td></tr></table></div>
     <p>A self-titled release</p>
-    <div class="segmented" role="radiogroup">
-      <span class="segment" role="radio">Releases 20+</span><span class="segment" role="radio">Tracks</span>
+    <div class="segmented" role="radiogroup" aria-label="Kind">
+      <span class="segment" role="radio" aria-checked="true">Releases 20+</span><span class="segment" role="radio" aria-checked="false">Tracks</span>
     </div>
     <p><button>Back</button> <button disabled style="opacity: 0.4">Forward</button> <input placeholder="Search"></p>
     <dialog id="layer"><button>Close</button></dialog>`),
@@ -84,7 +90,7 @@ const send = (method, params = {}) => new Promise((resolve, reject) => {
 const event = (method) => new Promise((resolve) => waiters.push({ method, resolve }));
 
 const evaluate = async (expression) => {
-  const r = await send('Runtime.evaluate', { expression, returnByValue: true });
+  const r = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
   if (r.exceptionDetails) throw new Error(`${expression.slice(0, 60)} -> ${JSON.stringify(r.exceptionDetails)}`);
   return r.result.value;
 };
@@ -310,4 +316,108 @@ test('the R-FIT-7 failure message names the record, the svg and the fix', async 
   assert.equal(fitMessage(finding, 761),
     'musicindex ADR 0065 R-FIT-7: at 761 px the svg "icon" in "Value routes" has no width or height.\n'
     + 'Give it a size in CSS or with the width and height attributes.');
+});
+
+// musicindex ADR 0148 R-UICHECK-1 to R-UICHECK-3. The walk script makes each protocol call, and the
+// checks read the results. These tests make the same calls.
+const axTree = () => send('Accessibility.getFullAXTree');
+const axe = async () => {
+  await evaluate(AXE_SOURCE);
+  return evaluate(`(${axeRun})()`);
+};
+const faults = (list) => list.filter((finding) => !finding.report);
+
+test('R-UICHECK-1: the correct page gives no UI check fault', async () => {
+  await open(pages.correct);
+  assert.deepEqual(unnamedControls(await axTree()), []);
+  const results = await axe();
+  assert.deepEqual(contrastFindings(results), []);
+  assert.deepEqual(faults(axeFindings(results)), []);
+});
+
+test('R-UICHECK-1: a button with only an icon and an empty link are controls with no name', async () => {
+  await open(page(`
+    <nav aria-label="Toolbar"><button><svg width="16" height="16"></svg></button></nav>
+    <p><a href="#top"></a> <button>Back</button></p>
+    <div aria-hidden="true"><button></button></div>`));
+  assert.deepEqual(unnamedControls(await axTree()), [
+    { fault: 'unnamed-control', text: 'button', detail: 'Toolbar' },
+    { fault: 'unnamed-control', text: 'link', detail: '' },
+  ]);
+});
+
+test('R-UICHECK-1: a pale text is a contrast fault, and the axe findings do not give it again', async () => {
+  await open(page(`<p style="color: #bbb; background: #fff">Pale text</p><p>Dark text</p>`));
+  const results = await axe();
+  assert.deepEqual(contrastFindings(results), [{ fault: 'low-contrast', text: 'p:nth-child(1)', detail: '1.91:1, and AA needs 4.5:1' }]);
+  assert.deepEqual(axeFindings(results).filter((finding) => finding.rule === 'color-contrast'), []);
+});
+
+test('R-UICHECK-3: an image with no text alternative is an axe fault', async () => {
+  await open(page(`<p><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" width="10" height="10"></p>`));
+  const found = faults(axeFindings(await axe()));
+  assert.deepEqual(found.map((finding) => [finding.rule, finding.impact, finding.text]), [['image-alt', 'critical', 'img']]);
+  assert.match(found[0].helpUrl, /^https:\/\/dequeuniversity\.com\/rules\/axe\/4\.14\/image-alt/);
+});
+
+test('R-UICHECK-3: critical and serious are faults, and each other impact is a report line', () => {
+  const results = { violations: [
+    { id: 'image-alt', impact: 'critical', help: 'Images must have alternative text', helpUrl: 'u1', nodes: [{ target: ['img'], impact: 'critical' }] },
+    { id: 'list', impact: 'serious', help: 'Lists', helpUrl: 'u2', nodes: [{ target: [['my-app', 'ul']], impact: 'serious' }] },
+    { id: 'region', impact: 'moderate', help: 'Landmarks', helpUrl: 'u3', nodes: [{ target: ['p'], impact: 'moderate' }] },
+    { id: 'heading-order', impact: 'minor', help: 'Headings', helpUrl: 'u4', nodes: [{ target: ['h3'] }] },
+  ] };
+  assert.deepEqual(axeFindings(results).map((finding) => [finding.rule, finding.text, finding.report ?? false]), [
+    ['image-alt', 'img', false], ['list', 'my-app ul', false], ['region', 'p', true], ['heading-order', 'h3', true],
+  ]);
+});
+
+const terms = { terms: [
+  { job: 'Open the search of the catalog', label: 'Search', forbidden: ['Find', 'Look up'] },
+  { job: 'Close a sheet', label: 'Close', forbidden: ['Cancel', 'Dismiss'] },
+] };
+
+test('R-UICHECK-2: a correct term list has no fault', () => {
+  assert.deepEqual(termListFaults(terms), []);
+});
+
+test('R-UICHECK-2: two entries that give one label to two jobs are a fault', () => {
+  const list = { terms: [...terms.terms, { job: 'Close the window', label: ' close ', forbidden: [] }] };
+  assert.deepEqual(termListFaults(list), [
+    { fault: 'label-two-jobs', text: 'Close', detail: '"Close a sheet" and "Close the window"' },
+  ]);
+});
+
+test('R-UICHECK-2: an entry with an incorrect form is a fault', () => {
+  assert.deepEqual(termListFaults({ terms: [{ job: 'Play', label: '', forbidden: 'Start' }] }), [
+    { fault: 'term-list-format', text: '1', detail: 'no label, "forbidden" is not a list of words' },
+  ]);
+  assert.deepEqual(termListFaults([]), [{ fault: 'term-list-format', text: 'terms', detail: 'the list has no array "terms"' }]);
+});
+
+test('R-UICHECK-2: a forbidden control name is a fault, and an unlisted name is a report line', async () => {
+  await open(page(`
+    <p><button>Search</button> <button>Find</button> <a href="#more">More releases</a></p>
+    <div role="tablist"><span role="tab" aria-selected="true">Close</span></div>
+    <p><button aria-hidden="true">Dismiss</button> <button>search</button></p>`));
+  const names = controlNames(await axTree());
+  assert.deepEqual(names, ['Search', 'Find', 'More releases', 'Close', 'search']);
+  assert.deepEqual(labelFindings(terms, names), [
+    { fault: 'forbidden-label', text: 'Find', detail: 'Open the search of the catalog', label: 'Search' },
+    { fault: 'unlisted-label', text: 'More releases', detail: '', report: true },
+  ]);
+  assert.deepEqual(labelFindings(terms, ['Search', 'Close']), []);
+});
+
+test('R-UICHECK-1 item 3: each UI check message names the record, the rule, the page, the width and the fix', () => {
+  const messages = [
+    [{ fault: 'unnamed-control', text: 'button', detail: 'Toolbar' }, /^musicindex ADR 0148 R-UICHECK-1: on search\.html at 761 px a button control has no name \(in "Toolbar"\)\.\nGive/],
+    [{ fault: 'low-contrast', text: 'p', detail: '1.92:1, and AA needs 4.5:1' }, /^musicindex ADR 0148 R-UICHECK-1: on search\.html at 761 px the text of p has the contrast 1\.92:1, and AA needs 4\.5:1 \(WCAG AA\)\.\nMake/],
+    [{ fault: 'forbidden-label', text: 'Find', detail: 'Open the search', label: 'Search' }, /^musicindex ADR 0148 R-UICHECK-2: on search\.html at 761 px the control "Find" .*\nUse the label "Search"/],
+    [{ fault: 'unlisted-label', text: 'More', detail: '', report: true }, /^musicindex ADR 0148 R-UICHECK-2 item 5: on search\.html at 761 px .* This is a report line\.\nAdd/],
+    [{ fault: 'axe', text: 'img', detail: 'Images must have alternative text', rule: 'image-alt', impact: 'critical', helpUrl: 'https://x' }, /^musicindex ADR 0148 R-UICHECK-3: on search\.html at 761 px the axe-core rule "image-alt" \(critical\) finds img: Images must have alternative text\.\nCorrect the element\. .*https:\/\/x$/],
+  ];
+  for (const [finding, pattern] of messages) assert.match(fitMessage(finding, 761, 'search.html'), pattern);
+  assert.match(fitMessage({ fault: 'label-two-jobs', text: 'Close', detail: '"a" and "b"' }, 761),
+    /^musicindex ADR 0148 R-UICHECK-2: the term list gives the label "Close" to more than one job: "a" and "b"\.\nGive each job its own label\.$/);
 });

@@ -106,6 +106,14 @@ element with no author width or height. A text that must break inside a word has
 attribute `data-fit-allow-break`. The website and Studio keep a copy of the module from one
 commit (musicindex ADR 0065 R-FIT-5 item 3).
 
+The same module holds the UI checks of musicindex ADR 0148 R-UICHECK-1 to R-UICHECK-3. These functions run in the walk
+script on the result of a protocol call. `unnamedControls` reads `Accessibility.getFullAXTree`. `contrastFindings`
+reads the axe rule `color-contrast`, and `axeFindings` gives each other axe violation: the impacts critical and serious
+are faults, and the other impacts are report lines. `termListFaults` checks the term list, and `labelFindings` checks
+the names that `controlNames` gives. The format of the term list is in the module. `axeRun` runs in the page after
+the walk injects `fit/vendor/axe-core/axe.min.js`, axe-core 4.14.1 with its MPL-2.0 license. No app uses the checks
+at this time ([fit-check task 002](docs/tasks/fit-check-task-002.md)).
+
 `value/` holds the crate `musicindex-value` of musicindex ADR 0075 R-VALUE-4. Its function
 `percentages` gives the percentage of each recipient of a value block with the shares method
 of musicindex ADR 0075 R-VALUE-5. A fee share is in the total, and the fee flag does not change the
@@ -669,7 +677,7 @@ No ADR accepts `moodbar/`, and it has no folder.
 | `api/` and `api-codegen/` | The search list of the musicindex API client of musicindex ADR 0125 for Rainbrook and the Android client app, and the tool that writes its types | `research_notes/client-apps/api-search-list-brief.md` in `../musicindex-research` |
 | `ffi/` | The UniFFI binding crate of musicindex ADR 0117 for Rainbrook and the Android client app | `research_notes/client-apps/shared-client-core.md` in `../musicindex-research` |
 | `wasm/` | The WebAssembly binding crate of musicindex ADR 0117 for a web player | `research_notes/client-apps/shared-client-core.md` in `../musicindex-research` |
-| `fit/` | The browser fit check for the website and Studio, and its test in headless Chromium | No research document |
+| `fit/` | The browser fit check and the UI checks for the website and Studio, the vendored axe-core file, and the test in headless Chromium | `research_notes/agent-ui-checks/README.md` in `../musicindex-research` (UI checks) |
 | `moodbar/` | The analysis crate for Studio and HitIt, the browser drawing code, and the test data | No research document |
 
 ## How An App Uses This Code
@@ -704,6 +712,7 @@ These rules are advisory. The `project-baseline` skill owns them.
 - Add a code folder only when an ADR accepts its subject and the code for it exists.
 - Run the gate of `project-baseline` in each crate that you change.
 - Run `node --test fit/tests/fit_check.test.mjs` when you change `fit/`. It needs Node.js 22 and Chromium.
+  `deno test -A fit/tests/fit_check.test.mjs` also runs it.
 - A crate must build with the lowest Rust version of an app that uses it. Each crate declares
   `rust-version = "1.93"`, the Studio minimum of the [search move plan](docs/plans/search-move-phase-plan.md).
   `scripts/check-rust-version.sh` checks each crate with Rust 1.93.1, and the CI job `rust-version` runs it.
