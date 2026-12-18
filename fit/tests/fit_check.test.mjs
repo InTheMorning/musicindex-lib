@@ -17,8 +17,9 @@ import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 
 import {
-  ALLOW_BREAK_ATTRIBUTE, axeFindings, axeRun, contrastFindings, controlNames, edgeCuts, fitMessage, labelFindings, overflows,
-  overlaps, termListFaults, unnamedControls, unsizedIcons, wordBreaks,
+  ALLOW_BREAK_ATTRIBUTE, axeFindings, axeRun, baselineEntries, baselineFindings, contrastFindings, controlNames, edgeCuts,
+  findingKey, fitMessage, isGateFinding, labelFindings, overflows, overlaps, termListFaults, unnamedControls, unsizedIcons,
+  wordBreaks,
 } from '../web/fit-check.mjs';
 
 const AXE_SOURCE = readFileSync(new URL('../vendor/axe-core/axe.min.js', import.meta.url), 'utf8');
@@ -420,4 +421,112 @@ test('R-UICHECK-1 item 3: each UI check message names the record, the rule, the 
   for (const [finding, pattern] of messages) assert.match(fitMessage(finding, 761, 'search.html'), pattern);
   assert.match(fitMessage({ fault: 'label-two-jobs', text: 'Close', detail: '"a" and "b"' }, 761),
     /^musicindex ADR 0148 R-UICHECK-2: the term list gives the label "Close" to more than one job: "a" and "b"\.\nGive each job its own label\.$/);
+});
+
+// A visually hidden text, as the `.visually-hidden` class of Studio and the website gives it.
+const hiddenStyle = 'position: absolute; top: 0; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; white-space: nowrap; border: 0';
+
+test('a visually hidden text or field at the edge of its group is not an edge cut or an overflow', async () => {
+  await open(page(`<div class="group" style="position: relative">
+      <span style="${hiddenStyle}; left: 0; clip-path: inset(50%)">Hidden heading of the group</span>
+      <span style="${hiddenStyle}; left: 0; clip: rect(0 0 0 0)">Older hidden text</span>
+      <span style="${hiddenStyle}; left: 0"><b>Hidden text in a child</b></span>
+      <input aria-label="Hidden field" style="${hiddenStyle}; left: 0">
+      <p>Visible text</p>
+    </div>`));
+  assert.deepEqual(await run(), none);
+});
+
+// When the hidden text makes the page scroll to the side, the finding "the page" stays.
+test('a visually hidden text past the window edge is not an overflow', async () => {
+  await open(page(`<div style="position: relative"><span style="${hiddenStyle}; left: 500px">Hidden text past the window edge</span></div>`));
+  const found = await run();
+  assert.deepEqual(found.overflow.filter((finding) => finding.text.startsWith('<span')), []);
+});
+
+test('a visible text at the edge of its group is still an edge cut', async () => {
+  await open(page(`<div class="group" style="position: relative">
+      <span style="position: absolute; top: 0; left: 0">Visible text at the edge</span><p>Visible text</p>
+    </div>`));
+  const found = await run();
+  assert.deepEqual(found['edge-cut'].map((finding) => finding.text), ['Visible text at the edge']);
+});
+
+test('R-UICHECK-4 item 5: a disabled control with a pale text is not a contrast finding', async () => {
+  await open(page(`
+    <p><button disabled style="color: #bbb; background: #fff">Disabled</button></p>
+    <p><button aria-disabled="true" style="color: #bbb; background: #fff">Marked disabled</button></p>
+    <p><input disabled aria-label="Disabled field" value="Disabled value" style="color: #bbb; background: #fff"></p>
+    <p><button style="color: #bbb; background: #fff">Enabled</button></p>`));
+  assert.deepEqual(contrastFindings(await axe()).map((finding) => finding.text), ['p:nth-child(4) > button']);
+});
+
+const walk = [
+  { fault: 'axe', text: 'img', detail: 'Images must have alternative text', rule: 'image-alt', impact: 'critical', helpUrl: 'u' },
+  { fault: 'axe', text: 'ul', detail: 'Lists', rule: 'list', impact: 'moderate', helpUrl: 'u', report: true },
+  { fault: 'low-contrast', text: 'p.note', detail: '1.91:1, and AA needs 4.5:1' },
+  { fault: 'unnamed-control', text: 'button', detail: 'Toolbar' },
+  { fault: 'unnamed-control', text: 'button', detail: 'Toolbar' },
+  { fault: 'unlisted-label', text: 'More', detail: '', report: true },
+  { fault: 'edge-cut', text: 'Title', detail: '0 px from the left edge, 20 px from the right edge' },
+];
+
+test('R-UICHECK-4 item 4: the key of a finding is its check, its rule and its element, with no width', () => {
+  assert.deepEqual(walk.map(findingKey), [
+    { check: 'axe', rule: 'image-alt', element: 'img' },
+    { check: 'axe', rule: 'list', element: 'ul' },
+    { check: 'low-contrast', rule: 'color-contrast', element: 'p.note' },
+    { check: 'unnamed-control', rule: 'button', element: 'Toolbar' },
+    { check: 'unnamed-control', rule: 'button', element: 'Toolbar' },
+    { check: 'unlisted-label', rule: '', element: 'More' },
+    { check: 'edge-cut', rule: '', element: 'Title' },
+  ]);
+  assert.deepEqual(walk.map(isGateFinding), [true, false, true, true, true, false, false]);
+});
+
+test('R-UICHECK-4 item 4: the first baseline list has each gate key one time', () => {
+  assert.deepEqual(baselineEntries(walk, 'Cause'), { findings: [
+    { check: 'axe', rule: 'image-alt', element: 'img', cause: 'Cause' },
+    { check: 'low-contrast', rule: 'color-contrast', element: 'p.note', cause: 'Cause' },
+    { check: 'unnamed-control', rule: 'button', element: 'Toolbar', cause: 'Cause' },
+  ] });
+});
+
+test('R-UICHECK-4 items 5 and 7: only a new gate finding is a fault, and a gone entry is a report line', () => {
+  const baseline = { findings: [
+    { check: 'axe', rule: 'image-alt', element: 'img', cause: 'The cover has no alt text. Task 3 adds it.' },
+    { check: 'unnamed-control', rule: 'button', element: 'Toolbar', cause: 'The icon buttons of the toolbar. Task 4.' },
+    { check: 'axe', rule: 'list', element: 'ul', cause: 'A moderate rule needs no entry.' },
+    { check: 'axe', rule: 'label', element: 'input', cause: 'Fixed in this commit.' },
+  ] };
+  const found = baselineFindings(walk, baseline);
+  assert.deepEqual(found, [
+    walk[2],
+    { fault: 'baseline-gone', text: 'ul', detail: 'axe list', check: 'axe', rule: 'list', report: true },
+    { fault: 'baseline-gone', text: 'input', detail: 'axe label', check: 'axe', rule: 'label', report: true },
+  ]);
+  assert.deepEqual(baselineFindings(walk, baselineEntries(walk, 'Cause')), []);
+  assert.deepEqual(baselineFindings([], { findings: [] }), []);
+});
+
+test('R-UICHECK-4 item 7: an entry with no cause, an incorrect form or a second time is a fault', () => {
+  const baseline = { findings: [
+    { check: 'axe', rule: 'image-alt', element: 'img', cause: 'Cause' },
+    { check: 'axe', rule: 'image-alt', element: 'img', cause: 'Cause again' },
+    { check: 'low-contrast', rule: 'color-contrast', element: 'p.note' },
+    { check: 'unnamed-control', element: 'Toolbar', cause: '  ' },
+  ] };
+  assert.deepEqual(baselineFindings(walk, baseline).filter((finding) => finding.fault === 'baseline-format'), [
+    { fault: 'baseline-format', text: '2', detail: 'the same key as entry 1' },
+    { fault: 'baseline-format', text: '3', detail: 'no cause' },
+    { fault: 'baseline-format', text: '4', detail: 'no rule, no cause' },
+  ]);
+  assert.deepEqual(baselineFindings([], {}), [{ fault: 'baseline-format', text: 'findings', detail: 'the list has no array "findings"' }]);
+});
+
+test('R-UICHECK-4: each baseline message names the record and the fix', () => {
+  assert.match(fitMessage({ fault: 'baseline-gone', text: 'ul', detail: 'axe list', report: true }, 761),
+    /^musicindex ADR 0148 R-UICHECK-4 item 7: the walk did not find the baseline entry "axe list" for ul\. This is a report line\.\nRemove the entry/);
+  assert.match(fitMessage({ fault: 'baseline-format', text: '3', detail: 'no cause' }, 761),
+    /^musicindex ADR 0148 R-UICHECK-4: the baseline entry 3 is not correct: no cause\.\nGive each entry a check, a rule, an element and a cause/);
 });

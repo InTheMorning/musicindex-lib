@@ -114,6 +114,13 @@ the names that `controlNames` gives. The format of the term list is in the modul
 the walk injects `fit/vendor/axe-core/axe.min.js`, axe-core 4.14.1 with its MPL-2.0 license. No app uses the checks
 at this time ([fit-check task 002](docs/tasks/fit-check-task-002.md)).
 
+The gate of ADR 0148 R-UICHECK-4 is a ratchet with a baseline list in each app. `findingKey` gives the key of a
+finding: its check, its rule and its element, with no width. `baselineFindings` compares the findings of a whole walk
+with the list. A gate finding with no entry is a fault, and an entry that no gate finding has is a report line. The
+format of the list is in the module, and each entry has a cause. `baselineEntries` makes a first list. `edgeCuts` and
+`overflows` skip a visually hidden element: a box of at most 1 px by 1 px that clips its content. axe-core gives no
+contrast finding for a disabled control ([fit-check task 003](docs/tasks/fit-check-task-003.md)).
+
 `value/` holds the crate `musicindex-value` of musicindex ADR 0075 R-VALUE-4. Its function
 `percentages` gives the percentage of each recipient of a value block with the shares method
 of musicindex ADR 0075 R-VALUE-5. A fee share is in the total, and the fee flag does not change the
