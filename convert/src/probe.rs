@@ -1,10 +1,9 @@
 //! The version probe of `flac` and `ffmpeg` (musicindex ADR 0094 R-CONVERT-4).
 
 use std::io::{self, Read};
-use std::os::fd::OwnedFd;
-use std::os::unix::net::UnixStream;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
+use std::sync::mpsc::{self, Receiver, RecvTimeoutError};
 use std::time::{Duration, Instant};
 
 /// The time limit of one probe.
@@ -148,19 +147,38 @@ impl ConverterObservation {
 }
 
 fn bounded_probe(command: &mut Command) -> io::Result<ProbeOutcome> {
-    // A socket that does not block needs no reader thread. A reader thread
-    // can stay after the child stops, when a child of the child keeps stdout
-    // open. stdout and stderr use one byte limit.
-    let (mut reader, writer) = UnixStream::pair()?;
-    reader.set_nonblocking(true)?;
+    // stdout and stderr go into one pipe with one byte limit. The pipe of the
+    // standard library operates on Unix and on Windows. A reader thread reads
+    // the pipe and sends each byte count to the probe, so the probe keeps its
+    // time limit when no byte comes.
+    let (mut reader, writer) = io::pipe()?;
     let stderr = writer.try_clone()?;
     command
         .stdin(Stdio::null())
-        .stdout(Stdio::from(OwnedFd::from(writer)))
-        .stderr(Stdio::from(OwnedFd::from(stderr)));
+        .stdout(Stdio::from(writer))
+        .stderr(Stdio::from(stderr));
     let mut child = command.spawn()?;
+    let (sender, counts) = mpsc::channel();
+    // The probe does not join the thread. The thread stops at its next read
+    // after the probe returns, or when the last writer closes the pipe. A
+    // child of the child can keep the pipe open after the child stops.
+    std::thread::spawn(move || {
+        let mut buffer = [0u8; 1024];
+        loop {
+            let message = match reader.read(&mut buffer) {
+                Ok(0) => return,
+                Ok(count) => Ok(count),
+                Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
+                Err(error) => Err(error),
+            };
+            let failed = message.is_err();
+            if sender.send(message).is_err() || failed {
+                return;
+            }
+        }
+    });
     let deadline = Instant::now() + CONVERTER_PROBE_TIMEOUT;
-    let result = observe_child(&mut child, &mut reader, deadline);
+    let result = observe_child(&mut child, &counts, deadline);
     // try_wait collects a child that stopped. For each other result, the
     // probe stops and collects the child before it returns, also after a
     // read error or a wait error.
@@ -173,28 +191,32 @@ fn bounded_probe(command: &mut Command) -> io::Result<ProbeOutcome> {
 
 fn observe_child(
     child: &mut Child,
-    reader: &mut UnixStream,
+    counts: &Receiver<io::Result<usize>>,
     deadline: Instant,
 ) -> io::Result<ProbeOutcome> {
     let mut consumed = 0;
-    let mut buffer = [0u8; 1024];
+    let mut open = true;
     let mut exited = None;
     loop {
-        loop {
-            if Instant::now() >= deadline {
-                return Ok(ProbeOutcome::TimedOut);
-            }
-            match reader.read(&mut buffer) {
-                Ok(0) => break,
-                Ok(count) => {
+        let now = Instant::now();
+        if now >= deadline {
+            return Ok(ProbeOutcome::TimedOut);
+        }
+        let wait = PROBE_POLL_INTERVAL.min(deadline - now);
+        if open {
+            // The probe counts the bytes until the pipe has no byte for one
+            // interval, or until the pipe closes.
+            match counts.recv_timeout(wait) {
+                Ok(Ok(count)) => {
                     consumed += count;
                     if consumed >= CONVERTER_PROBE_OUTPUT_CAP {
                         return Ok(ProbeOutcome::OutputLimit);
                     }
+                    continue;
                 }
-                Err(error) if error.kind() == io::ErrorKind::WouldBlock => break,
-                Err(error) if error.kind() == io::ErrorKind::Interrupted => {}
-                Err(error) => return Err(error),
+                Ok(Err(error)) => return Err(error),
+                Err(RecvTimeoutError::Timeout) => {}
+                Err(RecvTimeoutError::Disconnected) => open = false,
             }
         }
         if let Some(status) = exited {
@@ -204,11 +226,13 @@ fn observe_child(
             exited = Some(status.code());
             continue;
         }
-        std::thread::sleep(PROBE_POLL_INTERVAL);
+        if !open {
+            std::thread::sleep(wait);
+        }
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, unix))]
 mod tests {
     use super::*;
     use crate::tests::executable;
@@ -273,6 +297,18 @@ mod tests {
             ProbeOutcome::OutputLimit
         );
         assert!(start.elapsed() < CONVERTER_PROBE_TIMEOUT);
+    }
+
+    /// A child of the program keeps the pipe open after the program stops.
+    /// The probe gives the exit code and does not wait for the pipe.
+    #[test]
+    fn adr_0094_probe_does_not_wait_for_an_open_pipe() {
+        let temp = tempfile::tempdir().unwrap();
+        let path = temp.path().join("flac");
+        executable(&path, "/bin/sleep 3 &\necho flac 1.4.3\nexit 0");
+        let start = Instant::now();
+        assert!(ConverterProbe::flac(Some(&path)).available());
+        assert!(start.elapsed() < Duration::from_secs(2));
     }
 
     /// musicindex ADR 0094 R-CONVERT-4 item 2: a program that does not stop

@@ -14,7 +14,8 @@
 //! (R-MP3-3 item 2). When `ffmpeg` does not pass its probe, a function gives
 //! [`ConvertError::NoMp3Encoder`].
 //!
-//! The crate operates only on Unix, because the probe uses a Unix socket.
+//! The crate compiles on Unix and on Windows. The tests start shell scripts,
+//! so they run only on Unix.
 
 mod probe;
 
@@ -420,7 +421,7 @@ fn remove_failed_output(path: &Path) -> Result<(), ConvertError> {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, unix))]
 mod tests {
     use std::fs;
     use std::io::Write;

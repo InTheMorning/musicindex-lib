@@ -257,7 +257,8 @@ and then `ffmpeg`, and it probes each program with a time limit and an output li
 program passes its probe, it gives `ConvertError::NoConverter`, and the app decides. The
 crate also converts audio to MP3 with `ffmpeg` only, at 256 kbps CBR when the app sets no
 other bit rate (musicindex ADR 0095 R-MP3-3). With no `ffmpeg`, it gives
-`ConvertError::NoMp3Encoder`. The crate operates only on Unix.
+`ConvertError::NoMp3Encoder`. The crate compiles on Unix and on Windows, and its tests run only on Unix. The probe reads
+the output of a program through a pipe and a reader thread, with the same time limit and output limit.
 
 `ffi/` holds the crate `musicindex-ffi` of musicindex ADR 0117 R-CORE-3 item 1. UniFFI
 makes Swift and Kotlin bindings from it for Rainbrook and the Android client app. `wasm/`
