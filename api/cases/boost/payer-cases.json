@@ -77,7 +77,8 @@
             "context": {
               "action": "boost",
               "uuid": "6F1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -224,7 +225,8 @@
             "context": {
               "action": "boost",
               "uuid": "6F1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -348,7 +350,8 @@
             "context": {
               "action": "boost",
               "uuid": "6F1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -456,7 +459,8 @@
             "context": {
               "action": "boost",
               "uuid": "6F1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -615,7 +619,8 @@
             "context": {
               "action": "boost",
               "uuid": "6F1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -782,7 +787,8 @@
             "context": {
               "action": "boost",
               "uuid": "6F1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -958,7 +964,8 @@
             "context": {
               "action": "boost",
               "uuid": "6F1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -1110,7 +1117,8 @@
             "context": {
               "action": "boost",
               "uuid": "6F1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -1250,7 +1258,8 @@
             "context": {
               "action": "boost",
               "uuid": "6F1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -1368,7 +1377,8 @@
             "context": {
               "action": "boost",
               "uuid": "6F1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -1485,7 +1495,8 @@
             "context": {
               "action": "boost",
               "uuid": "6F1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -1574,7 +1585,8 @@
             "context": {
               "action": "boost",
               "uuid": "6F1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -1686,7 +1698,8 @@
             "context": {
               "action": "boost",
               "uuid": "6F1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -1778,7 +1791,8 @@
             "context": {
               "action": "boost",
               "uuid": "6F1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -1867,7 +1881,8 @@
             "context": {
               "action": "boost",
               "uuid": "6F1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -2457,7 +2472,8 @@
             "context": {
               "action": "boost",
               "uuid": "6F1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -2566,7 +2582,8 @@
             "context": {
               "action": "boost",
               "uuid": "6F1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -2666,7 +2683,8 @@
             "context": {
               "action": "boost",
               "uuid": "6F1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -2788,7 +2806,8 @@
             "context": {
               "action": "boost",
               "uuid": "6F1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -2931,7 +2950,8 @@
             "context": {
               "action": "boost",
               "uuid": "6F1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -3053,7 +3073,8 @@
             "context": {
               "action": "boost",
               "uuid": "6F1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -3178,7 +3199,8 @@
             "context": {
               "action": "boost",
               "uuid": "6F1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -3313,7 +3335,8 @@
             "context": {
               "action": "boost",
               "uuid": "6F1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -3434,7 +3457,8 @@
             "context": {
               "action": "boost",
               "uuid": "6F1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -3633,7 +3657,8 @@
             "context": {
               "action": "boost",
               "uuid": "6F1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -3760,7 +3785,8 @@
             "context": {
               "action": "boost",
               "uuid": "6F1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -3852,7 +3878,8 @@
             "context": {
               "action": "boost",
               "uuid": "6F1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -3958,7 +3985,8 @@
             "context": {
               "action": "boost",
               "uuid": "6F1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -4096,7 +4124,8 @@
             "context": {
               "action": "boost",
               "uuid": "6F1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -4206,7 +4235,8 @@
             "context": {
               "action": "boost",
               "uuid": "6F1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -4309,7 +4339,8 @@
             "context": {
               "action": "boost",
               "uuid": "6F1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -4399,7 +4430,8 @@
             "context": {
               "action": "boost",
               "uuid": "6F1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -4490,7 +4522,8 @@
             "context": {
               "action": "boost",
               "uuid": "6F1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -4615,7 +4648,8 @@
             "context": {
               "action": "boost",
               "uuid": "6F1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -4748,7 +4782,8 @@
             "context": {
               "action": "boost",
               "uuid": "6F1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -4984,7 +5019,8 @@
             "context": {
               "action": "boost",
               "uuid": "6F1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -5119,7 +5155,8 @@
             "context": {
               "action": "boost",
               "uuid": "6F1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -5213,7 +5250,8 @@
             "context": {
               "action": "boost",
               "uuid": "6F1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -5310,7 +5348,8 @@
             "context": {
               "action": "boost",
               "uuid": "6F1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -5404,7 +5443,8 @@
             "context": {
               "action": "boost",
               "uuid": "6F1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -5712,7 +5752,8 @@
             "context": {
               "action": "boost",
               "uuid": "6F1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {

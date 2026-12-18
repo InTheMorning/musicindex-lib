@@ -24,6 +24,11 @@ private fun equal(a:Any?,b:Any?):Boolean {
 }
 private fun track(v:JSONObject?) = v?.let { decodeTrackDisplay(obj("track" to it).toString().toByteArray()) }
 private fun payload(v:JSONObject?) = v?.let { decodeLiveValue(it.toString().toByteArray()) }
+private fun boostContext(c:JSONObject,auto:Boolean):BoostContext {
+    val show=if(c.isNull("show")) null else c.getJSONObject("show").let { BoostShow(it.getString("title"),when(it.getString("source")) { "live_item" -> BoostShowSource.LIVE_ITEM;"show_payload" -> BoostShowSource.SHOW_PAYLOAD;else -> BoostShowSource.STATION }) }
+    return BoostContext(if(auto) BoostAction.AUTO else BoostAction.BOOST,c.getString("uuid"),show,c.stringOrNull("song_feed_title"))
+}
+private fun showJson(s:BoostShow?):Any? = s?.let { obj("title" to it.title,"source" to when(it.source) { BoostShowSource.LIVE_ITEM -> "live_item";BoostShowSource.SHOW_PAYLOAD -> "show_payload";BoostShowSource.STATION -> "station" }) }
 private fun trackJson(t:RelayTrackDisplay?):Any? = t?.let { obj("artist" to it.artist,"title" to it.title,"block" to it.value?.blockGuid,"song_line" to it.songLine) }
 private fun destinationJson(d:RelayValueDestination):JSONObject {
     val (kind,address)=when(val k=d.kind) { is RelayDestinationKind.Node -> "node" to k.pubkey;is RelayDestinationKind.LightningAddress -> "lnaddress" to "${k.name}@${k.host}" }
@@ -130,6 +135,12 @@ private class State {
             "no_wallet" -> boostNoWalletText()
             "keysend_url","pay_request_url","decode_keysend","decode_pay_request","callback_url","decode_invoice","comment","bolt11_amount" -> lightningStep(e)
             "default_app_name" -> boostDefaultAppName()
+            "payload_kind" -> {
+                val p=payload(e.getJSONObject("payload"))!!
+                val kind=when(relayPayloadKind(p)) { RelayPayloadKind.SONG -> "song";RelayPayloadKind.SHOW -> "show";RelayPayloadKind.OTHER -> "other" }
+                obj("kind" to kind,"kept" to boostKeptShowTitle(e.stringOrNull("kept"),p))
+            }
+            "show" -> showJson(boostShow(e.stringOrNull("live_item_title"),e.stringOrNull("show_payload_title"),e.stringOrNull("station_name")))
             "record" -> {
                 val pv=e.getJSONObject("payload");val partValue=e.getJSONObject("part");val d=partValue.getJSONObject("destination")
                 val p=payload(pv)!!.copy(podcastName=pv.stringOrNull("podcastName"))
@@ -137,7 +148,7 @@ private class State {
                 val part=BoostPart(destination,partValue.getLong("msat"))
                 val sv=e.getJSONObject("sender");val cv=e.getJSONObject("context")
                 val sender=BoostSender(sv.stringOrNull("message"),sv.stringOrNull("sender_name"),sv.getString("app_name"))
-                val context=BoostContext(if(cv.getString("action")=="auto") BoostAction.AUTO else BoostAction.BOOST,cv.getString("uuid"),cv.stringOrNull("station_name"))
+                val context=boostContext(cv,cv.getString("action")=="auto")
                 val records=boostTlvRecords(part,p,e.getLong("total_sats"),sender,context)
                 obj("json" to boostRecordJson(part,p,e.getLong("total_sats"),sender,context),"tlv_records" to records.map { obj("tlv_type" to it.tlvType.toString(),"value" to it.value) })
             }
@@ -252,7 +263,7 @@ private fun payerStep(e:JSONObject):JSONObject {
             BoostPart(destination,p.getLong("msat"))
         }
         val s=e.getJSONObject("sender");val c=e.getJSONObject("context")
-        BoostPayer.pay(parts,payload(e.getJSONObject("payload"))!!,e.getLong("total_sats"),BoostSender(s.stringOrNull("message"),s.stringOrNull("sender_name"),s.getString("app_name")),BoostContext(if(c.getString("action")=="boost") BoostAction.BOOST else BoostAction.AUTO,c.getString("uuid"),c.stringOrNull("station_name")))
+        BoostPayer.pay(parts,payload(e.getJSONObject("payload"))!!,e.getLong("total_sats"),BoostSender(s.stringOrNull("message"),s.stringOrNull("sender_name"),s.getString("app_name")),boostContext(c,c.getString("action")!="boost"))
     } else BoostPayer.retry(e.getJSONArray("parts").objects().map(::payerPart))
     var effect=payer.start();val requests=mutableListOf<String>();val calls=mutableListOf<List<JSONObject>>()
     repeat(100) {

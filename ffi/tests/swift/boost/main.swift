@@ -33,6 +33,19 @@ func payload(_ v: Any?) -> RelayValuePayload? {
     guard let v=v as? Object else { return nil }
     return try! decodeLiveValue(body:data(v))
 }
+func boostContext(_ c: Object, auto: Bool) -> BoostContext {
+    var show: BoostShow? = nil
+    if let v=c["show"] as? Object {
+        let source: BoostShowSource = text(v,"source")=="live_item" ? .liveItem : text(v,"source")=="show_payload" ? .showPayload : .station
+        show=BoostShow(title:text(v,"title"),source:source)
+    }
+    return BoostContext(action:auto ? .auto : .boost,uuid:text(c,"uuid"),show:show,songFeedTitle:c["song_feed_title"] as? String)
+}
+func showJSON(_ s: BoostShow?) -> Any {
+    guard let s else { return null }
+    let source = s.source == .liveItem ? "live_item" : s.source == .showPayload ? "show_payload" : "station"
+    return ["title":s.title,"source":source] as Object
+}
 func trackJSON(_ t: RelayTrackDisplay?) -> Any {
     guard let t else { return null }
     return ["artist":t.artist,"title":t.title,"block":nullable(t.value?.blockGuid),"song_line":nullable(t.songLine)] as Object
@@ -203,6 +216,17 @@ final class State {
         case "no_wallet":return boostNoWalletText()
         case "keysend_url","pay_request_url","decode_keysend","decode_pay_request","callback_url","decode_invoice","comment","bolt11_amount":return lightningStep(e)
         case "default_app_name":return boostDefaultAppName()
+        case "payload_kind":
+            let p=payload(e["payload"])!
+            let kind: String
+            switch relayPayloadKind(payload:p) {
+            case .song: kind="song"
+            case .show: kind="show"
+            case .other: kind="other"
+            }
+            return ["kind":kind,"kept":nullable(boostKeptShowTitle(kept:e["kept"] as? String,payload:p))] as Object
+        case "show":
+            return showJSON(boostShow(liveItemTitle:e["live_item_title"] as? String,showPayloadTitle:e["show_payload_title"] as? String,playingStationName:e["station_name"] as? String))
         case "record":
             let pv=e["payload"] as! Object,partValue=e["part"] as! Object,d=partValue["destination"] as! Object
             var p=payload(pv)!
@@ -214,7 +238,7 @@ final class State {
             let part=BoostPart(destination:destination,msat:int(partValue,"msat"))
             let sv=e["sender"] as! Object,cv=e["context"] as! Object
             let sender=BoostSender(message:sv["message"] as? String,senderName:sv["sender_name"] as? String,appName:text(sv,"app_name"))
-            let context=BoostContext(action:text(cv,"action")=="auto" ? .auto : .boost,uuid:text(cv,"uuid"),stationName:cv["station_name"] as? String)
+            let context=boostContext(cv,auto:text(cv,"action")=="auto")
             let records=boostTlvRecords(part:part,payload:p,totalSats:int(e,"total_sats"),sender:sender,context:context)
             return ["json":boostRecordJson(part:part,payload:p,totalSats:int(e,"total_sats"),sender:sender,context:context),"tlv_records":records.map { ["tlv_type":String($0.tlvType),"value":$0.value] as Object }] as Object
         case "split":
@@ -311,7 +335,7 @@ func payerStep(_ e: Object) -> Object {
             return BoostPart(destination:destination,msat:int(p,"msat"))
         }
         let s=e["sender"] as! Object,c=e["context"] as! Object
-        payer=BoostPayer.pay(parts:parts,payload:payload(e["payload"])!,totalSats:int(e,"total_sats"),sender:BoostSender(message:s["message"] as? String,senderName:s["sender_name"] as? String,appName:text(s,"app_name")),context:BoostContext(action:text(c,"action")=="boost" ? .boost : .auto,uuid:text(c,"uuid"),stationName:c["station_name"] as? String))
+        payer=BoostPayer.pay(parts:parts,payload:payload(e["payload"])!,totalSats:int(e,"total_sats"),sender:BoostSender(message:s["message"] as? String,senderName:s["sender_name"] as? String,appName:text(s,"app_name")),context:boostContext(c,auto:text(c,"action") != "boost"))
     } else { payer=BoostPayer.retry(parts:(e["parts"] as! [Object]).map(payerPart)) }
     var effect=payer.start(),requests:[String]=[],calls:[[Object]]=[]
     for _ in 0..<100 {

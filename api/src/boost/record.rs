@@ -1,6 +1,6 @@
-//! Keysend boost records (Rainbrook ADR 0023).
+//! Keysend boost records (Rainbrook ADR 0023 and musicindex ADR 0146).
 use super::plan::BoostPart;
-use musicindex_relay_client::live_value::LiveValuePayload;
+use musicindex_relay_client::live_value::{LiveValuePayload, PayloadKind};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 
@@ -25,12 +25,109 @@ pub struct BoostSender {
     pub app_name: String,
 }
 
+/// The source of the show of a boost (musicindex ADR 0146 R-BOOSTSONG-2 item 1).
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum BoostShowSource {
+    /// The live item that plays.
+    LiveItem,
+    /// The last show payload of the stream that plays.
+    ShowPayload,
+    /// The station that plays.
+    Station,
+}
+
+/// The show of a boost and its source (musicindex ADR 0146 R-BOOSTSONG-2).
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+pub struct BoostShow {
+    pub title: String,
+    pub source: BoostShowSource,
+}
+
 /// The values shared by each part and retry of one boost.
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 pub struct BoostContext {
     pub action: BoostAction,
     pub uuid: String,
-    pub station_name: Option<String>,
+    /// The show that plays (musicindex ADR 0146 R-BOOSTSONG-2 item 5).
+    pub show: Option<BoostShow>,
+    /// The index feed title of the song payload, kept by its feed GUID
+    /// (musicindex ADR 0146 R-BOOSTSONG-3 item 2).
+    pub song_feed_title: Option<String>,
+}
+
+/// Gives the show of a boost: the first source with a title
+/// (musicindex ADR 0146 R-BOOSTSONG-2 item 1).
+///
+/// The app gives the `feed_title` of the live item that plays, the title of
+/// the kept show payload and the name of the station that plays. A station
+/// that is only selected in the list does not play.
+#[must_use]
+pub fn boost_show(
+    live_item_title: Option<&str>,
+    show_payload_title: Option<&str>,
+    playing_station_name: Option<&str>,
+) -> Option<BoostShow> {
+    [
+        (live_item_title, BoostShowSource::LiveItem),
+        (show_payload_title, BoostShowSource::ShowPayload),
+        (playing_station_name, BoostShowSource::Station),
+    ]
+    .into_iter()
+    .find_map(|(title, source)| {
+        title.and_then(nonblank).map(|title| BoostShow {
+            title: title.into(),
+            source,
+        })
+    })
+}
+
+/// Gives the show payload title to keep after a payload arrives
+/// (musicindex ADR 0146 R-BOOSTSONG-2 item 4).
+///
+/// A show payload gives its title. Each other payload keeps the earlier
+/// value. The app removes the value when the listener starts a different
+/// stream.
+#[must_use]
+pub fn kept_show_title(kept: Option<&str>, payload: &LiveValuePayload) -> Option<String> {
+    if payload.kind() == PayloadKind::Show {
+        Some(payload.title.clone())
+    } else {
+        kept.map(str::to_owned)
+    }
+}
+
+/// Gives `podcast` and `episode` of a record
+/// (musicindex ADR 0146 R-BOOSTSONG-3 and R-BOOSTSONG-4).
+fn podcast_and_episode(
+    payload: &LiveValuePayload,
+    context: &BoostContext,
+) -> (Option<String>, String) {
+    let filled = |v: Option<&str>| v.filter(|v| !v.is_empty()).map(str::to_owned);
+    if payload.kind() != PayloadKind::Song {
+        let station = context
+            .show
+            .as_ref()
+            .filter(|show| show.source == BoostShowSource::Station)
+            .map(|show| show.title.as_str());
+        let podcast = filled(payload.podcast_name.as_deref().or(station));
+        return (podcast, payload.title.clone());
+    }
+    let podcast = filled(payload.podcast_name.as_deref())
+        .or_else(|| filled(context.song_feed_title.as_deref()));
+    let song = &payload.title;
+    let episode = match &context.show {
+        Some(BoostShow {
+            title,
+            source: BoostShowSource::LiveItem | BoostShowSource::ShowPayload,
+        }) => format!("{song} LIVE on {title}"),
+        Some(BoostShow {
+            title,
+            source: BoostShowSource::Station,
+        }) => format!("{song} on {title}"),
+        None => song.clone(),
+    };
+    (podcast, episode)
 }
 
 /// One TLV record with its value as hexadecimal text.
@@ -70,26 +167,20 @@ pub fn boost_record_json(
     sender: &BoostSender,
     context: &BoostContext,
 ) -> String {
+    let (podcast, episode) = podcast_and_episode(payload, context);
     let mut object = json!({
         "action": context.action,
         "uuid": context.uuid.to_ascii_lowercase(),
         "app_name": nonblank(&sender.app_name).unwrap_or(DEFAULT_APP_NAME),
         "value_msat_total": total_sats.saturating_mul(1000),
         "value_msat": part.msat,
-        "episode": payload.title,
+        "episode": episode,
         "event_guid": payload.event_guid,
         "block_guid": payload.block_guid,
     });
     for (key, value) in [
         ("name", part.destination.name.as_deref()),
-        (
-            "podcast",
-            payload
-                .podcast_name
-                .as_deref()
-                .or(context.station_name.as_deref())
-                .filter(|v| !v.is_empty()),
-        ),
+        ("podcast", podcast.as_deref()),
         ("guid", payload.feed_guid.as_deref()),
         ("episode_guid", payload.item_guid.as_deref()),
         ("message", sender.message.as_deref().and_then(nonblank)),
@@ -163,7 +254,8 @@ mod tests {
         let context = BoostContext {
             action: BoostAction::Boost,
             uuid: String::new(),
-            station_name: None,
+            show: None,
+            song_feed_title: None,
         };
         for total in [i64::MAX, i64::MIN] {
             let records = boost_tlv_records(&part, &payload, total, &sender, &context);

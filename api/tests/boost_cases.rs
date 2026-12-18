@@ -182,6 +182,20 @@ impl State {
                 result.unwrap_or_else(|error| json!(error))
             }
             "default_app_name" => json!(record::DEFAULT_APP_NAME),
+            "payload_kind" => {
+                let p = payload(&e["payload"]).unwrap();
+                let kind = match p.kind() {
+                    live_value::PayloadKind::Song => "song",
+                    live_value::PayloadKind::Show => "show",
+                    live_value::PayloadKind::Other => "other",
+                };
+                json!({"kind": kind, "kept": record::kept_show_title(e["kept"].as_str(), &p)})
+            }
+            "show" => json!(record::boost_show(
+                e["live_item_title"].as_str(),
+                e["show_payload_title"].as_str(),
+                e["station_name"].as_str(),
+            )),
             "record" => {
                 let mut payload = payload(&e["payload"]).unwrap();
                 payload.podcast_name = read(&e["payload"]["podcastName"]);
@@ -196,7 +210,19 @@ impl State {
                 };
                 let sender: BoostSender = read(&e["sender"]);
                 let context: BoostContext = read(&e["context"]);
-                json!({"json": record::boost_record_json(&part, &payload, int(e, "total_sats"), &sender, &context), "tlv_records": record::boost_tlv_records(&part, &payload, int(e, "total_sats"), &sender, &context).into_iter().map(|r| json!({"tlv_type": r.tlv_type.to_string(), "value": r.value})).collect::<Vec<_>>()})
+                let record_json = record::boost_record_json(
+                    &part,
+                    &payload,
+                    int(e, "total_sats"),
+                    &sender,
+                    &context,
+                );
+                // musicindex ADR 0146 §Acceptance Criteria musicindex-lib item 10: no record has a remote key.
+                assert!(
+                    !record_json.contains("\"remote_"),
+                    "ADR 0146 R-BOOSTSONG-3: a boost record has no remote key; remove it from boost_record_json"
+                );
+                json!({"json": record_json, "tlv_records": record::boost_tlv_records(&part, &payload, int(e, "total_sats"), &sender, &context).into_iter().map(|r| json!({"tlv_type": r.tlv_type.to_string(), "value": r.value})).collect::<Vec<_>>()})
             }
             "split" => {
                 let ds = payload(&e["payload"]).unwrap().destinations;

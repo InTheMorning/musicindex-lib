@@ -348,7 +348,7 @@ app. Each client is an object with the method `handle`, and `SocketIoSongKeys` i
 with the methods of the crate type. The functions are `parse_relay_event`, `relay_artwork_url`,
 `relay_event_change`, `decode_live_value`, `decode_metadata_snapshot`, `payable_destination`,
 `on_demand_payload`, `decode_track_display`, `relay_support_link`, `relay_block_type`, `relay_song_key`, `remote_value_track`,
-`display_delay_milliseconds`, `select_live_value`, `parse_live_item_document`, `plan_live_item`,
+`relay_payload_kind`, `display_delay_milliseconds`, `select_live_value`, `parse_live_item_document`, `plan_live_item`,
 `resolve_live_item_document`, `live_item_event` and `decide_live_source`. The date text of a publication day stays in the app, because it
 uses the locale. `musicindex-wasm` does not export the subject
 ([relay client plan](docs/plans/relay-client-plan.md),
@@ -491,7 +491,10 @@ each value payload with its audio time. `decide`, `decide_on_demand` and `decide
 the skip reason, and the split uses `split_amount` of `musicindex-value`. The module also gives the heart, the
 auto-boost line, the heart mark, the status texts, the override amount, the daily limit and the daily song record
 with its JSON file. `boost_record_json` and `boost_tlv_records` give the keysend records of each part (Rainbrook
-ADR 0023). `lightning_address` gives the URLs of a lightning address, the read of each answer, the callback URL and
+ADR 0023). The record of a song payload names the song feed in `podcast`, and the song and the show in `episode`
+(musicindex ADR 0146 R-BOOSTSONG-3). `LiveValuePayload::kind` gives the payload kind, `boost_show` gives the show, and
+`kept_show_title` gives the kept show payload title. `BoostContext` takes the show and the song feed title, and the
+app keeps the kept title and the feed title ([api task 046](docs/tasks/api-task-046.md)). `lightning_address` gives the URLs of a lightning address, the read of each answer, the callback URL and
 the comment, and `bolt11::amount_msat` gives the amount of an invoice (Rainbrook ADR 0023). The app makes each
 request and gives each answer body. The app gives each time, each play identifier and each stored value, and it
 keeps the stores, the wallet and the payment. `ffi/src/boost.rs` exports the module. The case files are in

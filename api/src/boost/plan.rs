@@ -127,6 +127,10 @@ pub enum BoostSkipReason {
 }
 /// A payload and parts to pay, or a skip reason
 #[derive(Clone, Debug, PartialEq)]
+#[expect(
+    clippy::large_enum_variant,
+    reason = "a decision is a short return value, and a box would change the public type"
+)]
 pub enum BoostDecision {
     Pay {
         payload: LiveValuePayload,

@@ -60,6 +60,34 @@ pub struct LiveValuePayload {
     pub is_dead_block: bool,
     /// Indicates that the payload can receive payment (Rainbrook ADR 0026).
     pub is_payable: bool,
+    /// The `type` text of the payload, for example `music` (musicindex ADR 0146 R-BOOSTSONG-1).
+    pub payload_type: Option<String>,
+}
+/// The kind of a payload (musicindex ADR 0146 R-BOOSTSONG-1).
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum PayloadKind {
+    /// A payload of one song.
+    Song,
+    /// A payload of the show that plays the songs.
+    Show,
+    /// Each other payload, for example `type` `chapter`.
+    Other,
+}
+impl LiveValuePayload {
+    /// Gives the kind of the payload (musicindex ADR 0146 R-BOOSTSONG-1).
+    ///
+    /// `type` `podcast` is a show and `type` `music` is a song. A payload with
+    /// no `type` is a song when it has a feed GUID and an item GUID.
+    #[must_use]
+    pub fn kind(&self) -> PayloadKind {
+        let has = |v: &Option<String>| v.as_deref().is_some_and(|s| !s.is_empty());
+        match self.payload_type.as_deref() {
+            Some("podcast") => PayloadKind::Show,
+            Some("music") => PayloadKind::Song,
+            None if has(&self.feed_guid) && has(&self.item_guid) => PayloadKind::Song,
+            _ => PayloadKind::Other,
+        }
+    }
 }
 /// An invalid payload (Rainbrook ADR 0012).
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -257,6 +285,7 @@ fn decode_object(v: &Value) -> Result<Option<LiveValuePayload>, DecodeError> {
         image,
         is_dead_block,
         is_payable,
+        payload_type: text(v, "type").map(str::to_owned),
     }))
 }
 /// Decodes a live value body, with no payload for `{}` (Rainbrook ADR 0012).
@@ -298,6 +327,7 @@ pub fn on_demand_payload(
         is_dead_block: title == PLACEHOLDER_TITLE,
         is_payable: title != PLACEHOLDER_TITLE,
         destinations,
+        payload_type: None,
     })
 }
 

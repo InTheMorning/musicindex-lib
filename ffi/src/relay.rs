@@ -208,6 +208,9 @@ pub struct RelayValuePayload {
     pub is_dead_block: bool,
     /// Indicates that the payload can receive payment.
     pub is_payable: bool,
+    /// The `type` text of the payload, for example `music` (musicindex ADR 0146 R-BOOSTSONG-1).
+    #[uniffi(default = None)]
+    pub payload_type: Option<String>,
 }
 
 impl From<live_value::LiveValuePayload> for RelayValuePayload {
@@ -223,6 +226,7 @@ impl From<live_value::LiveValuePayload> for RelayValuePayload {
             image: value.image,
             is_dead_block: value.is_dead_block,
             is_payable: value.is_payable,
+            payload_type: value.payload_type,
         }
     }
 }
@@ -239,6 +243,7 @@ impl From<RelayValuePayload> for live_value::LiveValuePayload {
             image: value.image,
             is_dead_block: value.is_dead_block,
             is_payable: value.is_payable,
+            payload_type: value.payload_type,
         }
     }
 }
@@ -774,6 +779,34 @@ pub fn decode_live_value(body: Vec<u8>) -> Result<Option<RelayValuePayload>, Rel
     live_value::decode_live_value(&body)
         .map(|p| p.map(Into::into))
         .map_err(|_| RelayError::InvalidPayload)
+}
+
+/// The binding type for `live_value::PayloadKind`
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum RelayPayloadKind {
+    /// A payload of one song.
+    Song,
+    /// A payload of the show that plays the songs.
+    Show,
+    /// Each other payload, for example `type` `chapter`.
+    Other,
+}
+
+impl From<live_value::PayloadKind> for RelayPayloadKind {
+    fn from(value: live_value::PayloadKind) -> Self {
+        match value {
+            live_value::PayloadKind::Song => Self::Song,
+            live_value::PayloadKind::Show => Self::Show,
+            live_value::PayloadKind::Other => Self::Other,
+        }
+    }
+}
+
+/// Gives the kind of a payload (musicindex ADR 0146 R-BOOSTSONG-1).
+#[must_use]
+#[uniffi::export]
+pub fn relay_payload_kind(payload: RelayValuePayload) -> RelayPayloadKind {
+    live_value::LiveValuePayload::from(payload).kind().into()
 }
 
 /// Decodes a metadata snapshot

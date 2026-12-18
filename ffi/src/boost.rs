@@ -438,6 +438,10 @@ impl From<plan::BoostSkipReason> for BoostSkipReason {
 
 /// The binding choice for `BoostDecision`
 #[derive(Clone, Debug, PartialEq, uniffi::Enum)]
+#[expect(
+    clippy::large_enum_variant,
+    reason = "UniFFI copies the value to the app, so a box gives no gain"
+)]
 pub enum BoostDecision {
     Pay {
         payload: RelayValuePayload,
@@ -1172,21 +1176,106 @@ impl From<BoostSender> for record::BoostSender {
         }
     }
 }
+/// The source of the show of a boost (musicindex ADR 0146 R-BOOSTSONG-2 item 1).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum BoostShowSource {
+    /// The live item that plays.
+    LiveItem,
+    /// The last show payload of the stream that plays.
+    ShowPayload,
+    /// The station that plays.
+    Station,
+}
+impl From<BoostShowSource> for record::BoostShowSource {
+    fn from(value: BoostShowSource) -> Self {
+        match value {
+            BoostShowSource::LiveItem => Self::LiveItem,
+            BoostShowSource::ShowPayload => Self::ShowPayload,
+            BoostShowSource::Station => Self::Station,
+        }
+    }
+}
+impl From<record::BoostShowSource> for BoostShowSource {
+    fn from(value: record::BoostShowSource) -> Self {
+        match value {
+            record::BoostShowSource::LiveItem => Self::LiveItem,
+            record::BoostShowSource::ShowPayload => Self::ShowPayload,
+            record::BoostShowSource::Station => Self::Station,
+        }
+    }
+}
+/// The show of a boost and its source (musicindex ADR 0146 R-BOOSTSONG-2).
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct BoostShow {
+    pub title: String,
+    pub source: BoostShowSource,
+}
+impl From<BoostShow> for record::BoostShow {
+    fn from(value: BoostShow) -> Self {
+        Self {
+            title: value.title,
+            source: value.source.into(),
+        }
+    }
+}
+impl From<record::BoostShow> for BoostShow {
+    fn from(value: record::BoostShow) -> Self {
+        Self {
+            title: value.title,
+            source: value.source.into(),
+        }
+    }
+}
 /// The values shared by each part and retry of one boost.
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct BoostContext {
     pub action: BoostAction,
     pub uuid: String,
-    pub station_name: Option<String>,
+    /// The show that plays, from `boost_show` (musicindex ADR 0146 R-BOOSTSONG-2 item 5).
+    pub show: Option<BoostShow>,
+    /// The index feed title of the song payload, kept by its feed GUID (R-BOOSTSONG-3 item 2).
+    pub song_feed_title: Option<String>,
 }
 impl From<BoostContext> for record::BoostContext {
     fn from(value: BoostContext) -> Self {
         Self {
             action: value.action.into(),
             uuid: value.uuid,
-            station_name: value.station_name,
+            show: value.show.map(Into::into),
+            song_feed_title: value.song_feed_title,
         }
     }
+}
+/// Gives the show of a boost: the first source with a title
+/// (musicindex ADR 0146 R-BOOSTSONG-2 item 1). Give the name of a station only when it plays.
+#[must_use]
+#[uniffi::export]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
+pub fn boost_show(
+    live_item_title: Option<String>,
+    show_payload_title: Option<String>,
+    playing_station_name: Option<String>,
+) -> Option<BoostShow> {
+    record::boost_show(
+        live_item_title.as_deref(),
+        show_payload_title.as_deref(),
+        playing_station_name.as_deref(),
+    )
+    .map(Into::into)
+}
+/// Gives the show payload title to keep after a payload arrives
+/// (musicindex ADR 0146 R-BOOSTSONG-2 item 4). Remove the kept value when a different stream starts.
+#[must_use]
+#[uniffi::export]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
+pub fn boost_kept_show_title(kept: Option<String>, payload: RelayValuePayload) -> Option<String> {
+    record::kept_show_title(kept.as_deref(), &payload.into())
 }
 /// Gives the JSON text of one keysend boost part.
 #[must_use]

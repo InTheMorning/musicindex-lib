@@ -39,8 +39,9 @@ pub use overrides::{AutoBoostAmount, BoostOverride, BoostOverrideChoice, BoostOv
 pub use pairing::BoostPairing;
 pub use plan::{BoostDecision, BoostPart, BoostShare, BoostSkipReason, ManualBoostTarget};
 pub use record::{
-    BoostAction, BoostContext, BoostSender, BoostTlvRecord, DEFAULT_APP_NAME, RECORD_TYPE,
-    boost_record_json, boost_tlv_records,
+    BoostAction, BoostContext, BoostSender, BoostShow, BoostShowSource, BoostTlvRecord,
+    DEFAULT_APP_NAME, RECORD_TYPE, boost_record_json, boost_show, boost_tlv_records,
+    kept_show_title,
 };
 pub use song_record::DailySongRecord;
 pub use status_text::BoostResult;

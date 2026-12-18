@@ -46,7 +46,8 @@
             "context": {
               "action": "boost",
               "uuid": "ABCDEF-1234",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -107,7 +108,8 @@
             "context": {
               "action": "auto",
               "uuid": "ABCDEF-1234",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -168,7 +170,11 @@
             "context": {
               "action": "boost",
               "uuid": "ABCDEF-1234",
-              "station_name": "Station"
+              "show": {
+                "title": "Station",
+                "source": "station"
+              },
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -229,7 +235,11 @@
             "context": {
               "action": "boost",
               "uuid": "ABCDEF-1234",
-              "station_name": "Station"
+              "show": {
+                "title": "Station",
+                "source": "station"
+              },
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -290,7 +300,11 @@
             "context": {
               "action": "boost",
               "uuid": "ABCDEF-1234",
-              "station_name": "Radio One"
+              "show": {
+                "title": "Radio One",
+                "source": "station"
+              },
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -351,7 +365,8 @@
             "context": {
               "action": "boost",
               "uuid": "ABCDEF-1234",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -412,7 +427,8 @@
             "context": {
               "action": "boost",
               "uuid": "ABCDEF-1234",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -473,7 +489,8 @@
             "context": {
               "action": "boost",
               "uuid": "ABCDEF-1234",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -534,7 +551,8 @@
             "context": {
               "action": "boost",
               "uuid": "ABCDEF-1234",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -595,7 +613,8 @@
             "context": {
               "action": "boost",
               "uuid": "ABCDEF-1234",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -656,7 +675,8 @@
             "context": {
               "action": "boost",
               "uuid": "ABCDEF-ABCD-ABCD-ABCD-ABCDEF123456-\u00c9",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -717,7 +737,8 @@
             "context": {
               "action": "boost",
               "uuid": "ABCDEF-1234",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -782,7 +803,8 @@
             "context": {
               "action": "boost",
               "uuid": "ABCDEF-1234",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -843,7 +865,8 @@
             "context": {
               "action": "boost",
               "uuid": "ABCDEF-1234",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -904,7 +927,8 @@
             "context": {
               "action": "boost",
               "uuid": "ABCDEF-1234",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -965,7 +989,8 @@
             "context": {
               "action": "boost",
               "uuid": "ABCDEF-1234",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -1026,7 +1051,8 @@
             "context": {
               "action": "boost",
               "uuid": "ABCDEF-1234",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -1087,7 +1113,8 @@
             "context": {
               "action": "boost",
               "uuid": "ABCDEF-1234",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -1148,7 +1175,8 @@
             "context": {
               "action": "boost",
               "uuid": "ABCDEF-1234",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -1209,7 +1237,8 @@
             "context": {
               "action": "boost",
               "uuid": "ABCDEF-1234",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -1274,7 +1303,8 @@
             "context": {
               "action": "boost",
               "uuid": "ABCDEF-1234",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -1339,7 +1369,8 @@
             "context": {
               "action": "boost",
               "uuid": "ABCDEF-1234",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -1400,7 +1431,8 @@
             "context": {
               "action": "boost",
               "uuid": "ABCDEF-1234",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -1461,7 +1493,8 @@
             "context": {
               "action": "boost",
               "uuid": "ABCDEF-1234",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -1515,7 +1548,8 @@
             "context": {
               "action": "boost",
               "uuid": "ABCDEF-1234",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -1576,7 +1610,8 @@
             "context": {
               "action": "boost",
               "uuid": "ABCDEF-1234",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -1637,7 +1672,8 @@
             "context": {
               "action": "boost",
               "uuid": "ABCDEF-1234",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -1702,7 +1738,8 @@
             "context": {
               "action": "boost",
               "uuid": "ABCDEF-1234",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -1767,7 +1804,8 @@
             "context": {
               "action": "boost",
               "uuid": "ABCDEF-1234",
-              "station_name": null
+              "show": null,
+              "song_feed_title": null
             }
           },
           "expected": {
@@ -1796,6 +1834,1025 @@
             "op": "default_app_name"
           },
           "expected": "Rainbrook"
+        }
+      ]
+    },
+    {
+      "name": "song_on_a_live_item_with_podcast_name",
+      "owner": "musicindex ADR 0146 R-BOOSTSONG-2 and R-BOOSTSONG-3",
+      "source": "musicindex ADR 0146 \u00a7Acceptance Criteria musicindex-lib item 1",
+      "steps": [
+        {
+          "event": {
+            "op": "payload_kind",
+            "payload": {
+              "title": "Homegrown Hits",
+              "eventGuid": "event-1",
+              "blockGuid": "block-0",
+              "type": "podcast",
+              "feedGuid": "show-feed",
+              "itemGuid": "show-item",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "kept": null
+          },
+          "expected": {
+            "kind": "show",
+            "kept": "Homegrown Hits"
+          }
+        },
+        {
+          "event": {
+            "op": "payload_kind",
+            "payload": {
+              "title": "Jeff Across The Street",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "type": "music",
+              "feedGuid": "song-feed",
+              "itemGuid": "song-item",
+              "podcastName": "Kurtisdrums",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "kept": "Homegrown Hits"
+          },
+          "expected": {
+            "kind": "song",
+            "kept": "Homegrown Hits"
+          }
+        },
+        {
+          "event": {
+            "op": "show",
+            "live_item_title": "Homegrown Hits",
+            "show_payload_title": "Homegrown Hits Stream",
+            "station_name": null
+          },
+          "expected": {
+            "title": "Homegrown Hits",
+            "source": "live_item"
+          }
+        },
+        {
+          "event": {
+            "op": "record",
+            "part": {
+              "destination": {
+                "type": "node",
+                "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "split": 100,
+                "name": "Artist",
+                "fee": false,
+                "customKey": null,
+                "customValue": null
+              },
+              "msat": 60000
+            },
+            "payload": {
+              "title": "Jeff Across The Street",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "type": "music",
+              "feedGuid": "song-feed",
+              "itemGuid": "song-item",
+              "podcastName": "Kurtisdrums",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "total_sats": 100,
+            "sender": {
+              "message": null,
+              "sender_name": null,
+              "app_name": "Rainbrook"
+            },
+            "context": {
+              "action": "boost",
+              "uuid": "ABCDEF-1234",
+              "show": {
+                "title": "Homegrown Hits",
+                "source": "live_item"
+              },
+              "song_feed_title": null
+            }
+          },
+          "expected": {
+            "json": "{\"action\":\"boost\",\"app_name\":\"Rainbrook\",\"block_guid\":\"block-1\",\"episode\":\"Jeff Across The Street LIVE on Homegrown Hits\",\"episode_guid\":\"song-item\",\"event_guid\":\"event-1\",\"guid\":\"song-feed\",\"name\":\"Artist\",\"podcast\":\"Kurtisdrums\",\"uuid\":\"abcdef-1234\",\"value_msat\":60000,\"value_msat_total\":100000}",
+            "tlv_records": [
+              {
+                "tlv_type": "7629169",
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a224a656666204163726f73732054686520537472656574204c495645206f6e20486f6d6567726f776e2048697473222c22657069736f64655f67756964223a22736f6e672d6974656d222c226576656e745f67756964223a226576656e742d31222c2267756964223a22736f6e672d66656564222c226e616d65223a22417274697374222c22706f6463617374223a224b75727469736472756d73222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a36303030302c2276616c75655f6d7361745f746f74616c223a3130303030307d"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "song_after_a_show_payload_without_a_live_item",
+      "owner": "musicindex ADR 0146 R-BOOSTSONG-2 and R-BOOSTSONG-3",
+      "source": "musicindex ADR 0146 \u00a7Acceptance Criteria musicindex-lib item 2",
+      "steps": [
+        {
+          "event": {
+            "op": "payload_kind",
+            "payload": {
+              "title": "Homegrown Hits",
+              "eventGuid": "event-1",
+              "blockGuid": "block-0",
+              "type": "podcast",
+              "feedGuid": "show-feed",
+              "itemGuid": "show-item",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "kept": null
+          },
+          "expected": {
+            "kind": "show",
+            "kept": "Homegrown Hits"
+          }
+        },
+        {
+          "event": {
+            "op": "show",
+            "live_item_title": null,
+            "show_payload_title": "Homegrown Hits",
+            "station_name": null
+          },
+          "expected": {
+            "title": "Homegrown Hits",
+            "source": "show_payload"
+          }
+        },
+        {
+          "event": {
+            "op": "record",
+            "part": {
+              "destination": {
+                "type": "node",
+                "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "split": 100,
+                "name": "Artist",
+                "fee": false,
+                "customKey": null,
+                "customValue": null
+              },
+              "msat": 60000
+            },
+            "payload": {
+              "title": "Jeff Across The Street",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "type": "music",
+              "feedGuid": "song-feed",
+              "itemGuid": "song-item",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "total_sats": 100,
+            "sender": {
+              "message": null,
+              "sender_name": null,
+              "app_name": "Rainbrook"
+            },
+            "context": {
+              "action": "boost",
+              "uuid": "ABCDEF-1234",
+              "show": {
+                "title": "Homegrown Hits",
+                "source": "show_payload"
+              },
+              "song_feed_title": "Kurtisdrums"
+            }
+          },
+          "expected": {
+            "json": "{\"action\":\"boost\",\"app_name\":\"Rainbrook\",\"block_guid\":\"block-1\",\"episode\":\"Jeff Across The Street LIVE on Homegrown Hits\",\"episode_guid\":\"song-item\",\"event_guid\":\"event-1\",\"guid\":\"song-feed\",\"name\":\"Artist\",\"podcast\":\"Kurtisdrums\",\"uuid\":\"abcdef-1234\",\"value_msat\":60000,\"value_msat_total\":100000}",
+            "tlv_records": [
+              {
+                "tlv_type": "7629169",
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a224a656666204163726f73732054686520537472656574204c495645206f6e20486f6d6567726f776e2048697473222c22657069736f64655f67756964223a22736f6e672d6974656d222c226576656e745f67756964223a226576656e742d31222c2267756964223a22736f6e672d66656564222c226e616d65223a22417274697374222c22706f6463617374223a224b75727469736472756d73222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a36303030302c2276616c75655f6d7361745f746f74616c223a3130303030307d"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "song_on_a_station_that_plays",
+      "owner": "musicindex ADR 0146 R-BOOSTSONG-2 and R-BOOSTSONG-3 item 3",
+      "source": "musicindex ADR 0146 \u00a7Acceptance Criteria musicindex-lib item 3",
+      "steps": [
+        {
+          "event": {
+            "op": "show",
+            "live_item_title": null,
+            "show_payload_title": null,
+            "station_name": "home HLS"
+          },
+          "expected": {
+            "title": "home HLS",
+            "source": "station"
+          }
+        },
+        {
+          "event": {
+            "op": "record",
+            "part": {
+              "destination": {
+                "type": "node",
+                "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "split": 100,
+                "name": "Artist",
+                "fee": false,
+                "customKey": null,
+                "customValue": null
+              },
+              "msat": 60000
+            },
+            "payload": {
+              "title": "Jeff Across The Street",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "type": "music",
+              "feedGuid": "song-feed",
+              "itemGuid": "song-item",
+              "podcastName": "Kurtisdrums",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "total_sats": 100,
+            "sender": {
+              "message": null,
+              "sender_name": null,
+              "app_name": "Rainbrook"
+            },
+            "context": {
+              "action": "boost",
+              "uuid": "ABCDEF-1234",
+              "show": {
+                "title": "home HLS",
+                "source": "station"
+              },
+              "song_feed_title": null
+            }
+          },
+          "expected": {
+            "json": "{\"action\":\"boost\",\"app_name\":\"Rainbrook\",\"block_guid\":\"block-1\",\"episode\":\"Jeff Across The Street on home HLS\",\"episode_guid\":\"song-item\",\"event_guid\":\"event-1\",\"guid\":\"song-feed\",\"name\":\"Artist\",\"podcast\":\"Kurtisdrums\",\"uuid\":\"abcdef-1234\",\"value_msat\":60000,\"value_msat_total\":100000}",
+            "tlv_records": [
+              {
+                "tlv_type": "7629169",
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a224a656666204163726f73732054686520537472656574206f6e20686f6d6520484c53222c22657069736f64655f67756964223a22736f6e672d6974656d222c226576656e745f67756964223a226576656e742d31222c2267756964223a22736f6e672d66656564222c226e616d65223a22417274697374222c22706f6463617374223a224b75727469736472756d73222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a36303030302c2276616c75655f6d7361745f746f74616c223a3130303030307d"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "song_feed_title_from_the_index",
+      "owner": "musicindex ADR 0146 R-BOOSTSONG-3 items 1 and 2",
+      "source": "musicindex ADR 0146 \u00a7Acceptance Criteria musicindex-lib item 4",
+      "steps": [
+        {
+          "event": {
+            "op": "record",
+            "part": {
+              "destination": {
+                "type": "node",
+                "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "split": 100,
+                "name": "Artist",
+                "fee": false,
+                "customKey": null,
+                "customValue": null
+              },
+              "msat": 60000
+            },
+            "payload": {
+              "title": "Jeff Across The Street",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "type": "music",
+              "feedGuid": "song-feed",
+              "itemGuid": "song-item",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "total_sats": 100,
+            "sender": {
+              "message": null,
+              "sender_name": null,
+              "app_name": "Rainbrook"
+            },
+            "context": {
+              "action": "boost",
+              "uuid": "ABCDEF-1234",
+              "show": null,
+              "song_feed_title": "Kurtisdrums"
+            }
+          },
+          "expected": {
+            "json": "{\"action\":\"boost\",\"app_name\":\"Rainbrook\",\"block_guid\":\"block-1\",\"episode\":\"Jeff Across The Street\",\"episode_guid\":\"song-item\",\"event_guid\":\"event-1\",\"guid\":\"song-feed\",\"name\":\"Artist\",\"podcast\":\"Kurtisdrums\",\"uuid\":\"abcdef-1234\",\"value_msat\":60000,\"value_msat_total\":100000}",
+            "tlv_records": [
+              {
+                "tlv_type": "7629169",
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a224a656666204163726f73732054686520537472656574222c22657069736f64655f67756964223a22736f6e672d6974656d222c226576656e745f67756964223a226576656e742d31222c2267756964223a22736f6e672d66656564222c226e616d65223a22417274697374222c22706f6463617374223a224b75727469736472756d73222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a36303030302c2276616c75655f6d7361745f746f74616c223a3130303030307d"
+              }
+            ]
+          }
+        },
+        {
+          "event": {
+            "op": "record",
+            "part": {
+              "destination": {
+                "type": "node",
+                "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "split": 100,
+                "name": "Artist",
+                "fee": false,
+                "customKey": null,
+                "customValue": null
+              },
+              "msat": 60000
+            },
+            "payload": {
+              "title": "Jeff Across The Street",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "type": "music",
+              "feedGuid": "song-feed",
+              "itemGuid": "song-item",
+              "podcastName": "",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "total_sats": 100,
+            "sender": {
+              "message": null,
+              "sender_name": null,
+              "app_name": "Rainbrook"
+            },
+            "context": {
+              "action": "boost",
+              "uuid": "ABCDEF-1234",
+              "show": null,
+              "song_feed_title": "Kurtisdrums"
+            }
+          },
+          "expected": {
+            "json": "{\"action\":\"boost\",\"app_name\":\"Rainbrook\",\"block_guid\":\"block-1\",\"episode\":\"Jeff Across The Street\",\"episode_guid\":\"song-item\",\"event_guid\":\"event-1\",\"guid\":\"song-feed\",\"name\":\"Artist\",\"podcast\":\"Kurtisdrums\",\"uuid\":\"abcdef-1234\",\"value_msat\":60000,\"value_msat_total\":100000}",
+            "tlv_records": [
+              {
+                "tlv_type": "7629169",
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a224a656666204163726f73732054686520537472656574222c22657069736f64655f67756964223a22736f6e672d6974656d222c226576656e745f67756964223a226576656e742d31222c2267756964223a22736f6e672d66656564222c226e616d65223a22417274697374222c22706f6463617374223a224b75727469736472756d73222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a36303030302c2276616c75655f6d7361745f746f74616c223a3130303030307d"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "song_without_a_feed_title_has_no_podcast",
+      "owner": "musicindex ADR 0146 R-BOOSTSONG-3 item 1",
+      "source": "musicindex ADR 0146 \u00a7Acceptance Criteria musicindex-lib item 5",
+      "steps": [
+        {
+          "event": {
+            "op": "record",
+            "part": {
+              "destination": {
+                "type": "node",
+                "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "split": 100,
+                "name": "Artist",
+                "fee": false,
+                "customKey": null,
+                "customValue": null
+              },
+              "msat": 60000
+            },
+            "payload": {
+              "title": "Jeff Across The Street",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "type": "music",
+              "feedGuid": "song-feed",
+              "itemGuid": "song-item",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "total_sats": 100,
+            "sender": {
+              "message": null,
+              "sender_name": null,
+              "app_name": "Rainbrook"
+            },
+            "context": {
+              "action": "boost",
+              "uuid": "ABCDEF-1234",
+              "show": {
+                "title": "home HLS",
+                "source": "station"
+              },
+              "song_feed_title": null
+            }
+          },
+          "expected": {
+            "json": "{\"action\":\"boost\",\"app_name\":\"Rainbrook\",\"block_guid\":\"block-1\",\"episode\":\"Jeff Across The Street on home HLS\",\"episode_guid\":\"song-item\",\"event_guid\":\"event-1\",\"guid\":\"song-feed\",\"name\":\"Artist\",\"uuid\":\"abcdef-1234\",\"value_msat\":60000,\"value_msat_total\":100000}",
+            "tlv_records": [
+              {
+                "tlv_type": "7629169",
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a224a656666204163726f73732054686520537472656574206f6e20686f6d6520484c53222c22657069736f64655f67756964223a22736f6e672d6974656d222c226576656e745f67756964223a226576656e742d31222c2267756964223a22736f6e672d66656564222c226e616d65223a22417274697374222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a36303030302c2276616c75655f6d7361745f746f74616c223a3130303030307d"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "song_without_a_show",
+      "owner": "musicindex ADR 0146 R-BOOSTSONG-3 item 3",
+      "source": "musicindex ADR 0146 \u00a7Acceptance Criteria musicindex-lib item 6",
+      "steps": [
+        {
+          "event": {
+            "op": "show",
+            "live_item_title": null,
+            "show_payload_title": null,
+            "station_name": null
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "show",
+            "live_item_title": " ",
+            "show_payload_title": "",
+            "station_name": null
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "record",
+            "part": {
+              "destination": {
+                "type": "node",
+                "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "split": 100,
+                "name": "Artist",
+                "fee": false,
+                "customKey": null,
+                "customValue": null
+              },
+              "msat": 60000
+            },
+            "payload": {
+              "title": "Jeff Across The Street",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "type": "music",
+              "feedGuid": "song-feed",
+              "itemGuid": "song-item",
+              "podcastName": "Kurtisdrums",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "total_sats": 100,
+            "sender": {
+              "message": null,
+              "sender_name": null,
+              "app_name": "Rainbrook"
+            },
+            "context": {
+              "action": "boost",
+              "uuid": "ABCDEF-1234",
+              "show": null,
+              "song_feed_title": null
+            }
+          },
+          "expected": {
+            "json": "{\"action\":\"boost\",\"app_name\":\"Rainbrook\",\"block_guid\":\"block-1\",\"episode\":\"Jeff Across The Street\",\"episode_guid\":\"song-item\",\"event_guid\":\"event-1\",\"guid\":\"song-feed\",\"name\":\"Artist\",\"podcast\":\"Kurtisdrums\",\"uuid\":\"abcdef-1234\",\"value_msat\":60000,\"value_msat_total\":100000}",
+            "tlv_records": [
+              {
+                "tlv_type": "7629169",
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a224a656666204163726f73732054686520537472656574222c22657069736f64655f67756964223a22736f6e672d6974656d222c226576656e745f67756964223a226576656e742d31222c2267756964223a22736f6e672d66656564222c226e616d65223a22417274697374222c22706f6463617374223a224b75727469736472756d73222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a36303030302c2276616c75655f6d7361745f746f74616c223a3130303030307d"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "show_payload_record_does_not_change",
+      "owner": "musicindex ADR 0146 R-BOOSTSONG-4",
+      "source": "musicindex ADR 0146 \u00a7Acceptance Criteria musicindex-lib item 7",
+      "steps": [
+        {
+          "event": {
+            "op": "payload_kind",
+            "payload": {
+              "title": "Homegrown Hits",
+              "eventGuid": "event-1",
+              "blockGuid": "block-0",
+              "type": "podcast",
+              "feedGuid": "show-feed",
+              "itemGuid": "show-item",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "kept": null
+          },
+          "expected": {
+            "kind": "show",
+            "kept": "Homegrown Hits"
+          }
+        },
+        {
+          "event": {
+            "op": "record",
+            "part": {
+              "destination": {
+                "type": "node",
+                "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "split": 100,
+                "name": "Artist",
+                "fee": false,
+                "customKey": null,
+                "customValue": null
+              },
+              "msat": 60000
+            },
+            "payload": {
+              "title": "Homegrown Hits",
+              "eventGuid": "event-1",
+              "blockGuid": "block-0",
+              "type": "podcast",
+              "feedGuid": "show-feed",
+              "itemGuid": "show-item",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "total_sats": 100,
+            "sender": {
+              "message": null,
+              "sender_name": null,
+              "app_name": "Rainbrook"
+            },
+            "context": {
+              "action": "boost",
+              "uuid": "ABCDEF-1234",
+              "show": {
+                "title": "Homegrown Hits",
+                "source": "live_item"
+              },
+              "song_feed_title": null
+            }
+          },
+          "expected": {
+            "json": "{\"action\":\"boost\",\"app_name\":\"Rainbrook\",\"block_guid\":\"block-0\",\"episode\":\"Homegrown Hits\",\"episode_guid\":\"show-item\",\"event_guid\":\"event-1\",\"guid\":\"show-feed\",\"name\":\"Artist\",\"uuid\":\"abcdef-1234\",\"value_msat\":60000,\"value_msat_total\":100000}",
+            "tlv_records": [
+              {
+                "tlv_type": "7629169",
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c22626c6f636b5f67756964223a22626c6f636b2d30222c22657069736f6465223a22486f6d6567726f776e2048697473222c22657069736f64655f67756964223a2273686f772d6974656d222c226576656e745f67756964223a226576656e742d31222c2267756964223a2273686f772d66656564222c226e616d65223a22417274697374222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a36303030302c2276616c75655f6d7361745f746f74616c223a3130303030307d"
+              }
+            ]
+          }
+        },
+        {
+          "event": {
+            "op": "record",
+            "part": {
+              "destination": {
+                "type": "node",
+                "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "split": 100,
+                "name": "Artist",
+                "fee": false,
+                "customKey": null,
+                "customValue": null
+              },
+              "msat": 60000
+            },
+            "payload": {
+              "title": "Homegrown Hits",
+              "eventGuid": "event-1",
+              "blockGuid": "block-0",
+              "type": "podcast",
+              "feedGuid": "show-feed",
+              "itemGuid": "show-item",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "total_sats": 100,
+            "sender": {
+              "message": null,
+              "sender_name": null,
+              "app_name": "Rainbrook"
+            },
+            "context": {
+              "action": "boost",
+              "uuid": "ABCDEF-1234",
+              "show": {
+                "title": "home HLS",
+                "source": "station"
+              },
+              "song_feed_title": null
+            }
+          },
+          "expected": {
+            "json": "{\"action\":\"boost\",\"app_name\":\"Rainbrook\",\"block_guid\":\"block-0\",\"episode\":\"Homegrown Hits\",\"episode_guid\":\"show-item\",\"event_guid\":\"event-1\",\"guid\":\"show-feed\",\"name\":\"Artist\",\"podcast\":\"home HLS\",\"uuid\":\"abcdef-1234\",\"value_msat\":60000,\"value_msat_total\":100000}",
+            "tlv_records": [
+              {
+                "tlv_type": "7629169",
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c22626c6f636b5f67756964223a22626c6f636b2d30222c22657069736f6465223a22486f6d6567726f776e2048697473222c22657069736f64655f67756964223a2273686f772d6974656d222c226576656e745f67756964223a226576656e742d31222c2267756964223a2273686f772d66656564222c226e616d65223a22417274697374222c22706f6463617374223a22686f6d6520484c53222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a36303030302c2276616c75655f6d7361745f746f74616c223a3130303030307d"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "chapter_payload_does_not_give_the_show",
+      "owner": "musicindex ADR 0146 R-BOOSTSONG-1 item 3 and R-BOOSTSONG-2",
+      "source": "musicindex ADR 0146 \u00a7Acceptance Criteria musicindex-lib item 8",
+      "steps": [
+        {
+          "event": {
+            "op": "payload_kind",
+            "payload": {
+              "title": "HGH 160 \u26a1\ufe0e 11-26-26",
+              "eventGuid": "event-1",
+              "blockGuid": "block-2",
+              "type": "chapter",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "kept": null
+          },
+          "expected": {
+            "kind": "other",
+            "kept": null
+          }
+        },
+        {
+          "event": {
+            "op": "payload_kind",
+            "payload": {
+              "title": "Jeff Across The Street",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "type": "music",
+              "feedGuid": "song-feed",
+              "itemGuid": "song-item",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "kept": null
+          },
+          "expected": {
+            "kind": "song",
+            "kept": null
+          }
+        },
+        {
+          "event": {
+            "op": "payload_kind",
+            "payload": {
+              "title": "HGH 160 \u26a1\ufe0e 11-26-26",
+              "eventGuid": "event-1",
+              "blockGuid": "block-2",
+              "type": "chapter",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "kept": "Homegrown Hits"
+          },
+          "expected": {
+            "kind": "other",
+            "kept": "Homegrown Hits"
+          }
+        },
+        {
+          "event": {
+            "op": "show",
+            "live_item_title": null,
+            "show_payload_title": null,
+            "station_name": null
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "record",
+            "part": {
+              "destination": {
+                "type": "node",
+                "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "split": 100,
+                "name": "Artist",
+                "fee": false,
+                "customKey": null,
+                "customValue": null
+              },
+              "msat": 60000
+            },
+            "payload": {
+              "title": "Jeff Across The Street",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "type": "music",
+              "feedGuid": "song-feed",
+              "itemGuid": "song-item",
+              "podcastName": "Kurtisdrums",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "total_sats": 100,
+            "sender": {
+              "message": null,
+              "sender_name": null,
+              "app_name": "Rainbrook"
+            },
+            "context": {
+              "action": "boost",
+              "uuid": "ABCDEF-1234",
+              "show": null,
+              "song_feed_title": null
+            }
+          },
+          "expected": {
+            "json": "{\"action\":\"boost\",\"app_name\":\"Rainbrook\",\"block_guid\":\"block-1\",\"episode\":\"Jeff Across The Street\",\"episode_guid\":\"song-item\",\"event_guid\":\"event-1\",\"guid\":\"song-feed\",\"name\":\"Artist\",\"podcast\":\"Kurtisdrums\",\"uuid\":\"abcdef-1234\",\"value_msat\":60000,\"value_msat_total\":100000}",
+            "tlv_records": [
+              {
+                "tlv_type": "7629169",
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a224a656666204163726f73732054686520537472656574222c22657069736f64655f67756964223a22736f6e672d6974656d222c226576656e745f67756964223a226576656e742d31222c2267756964223a22736f6e672d66656564222c226e616d65223a22417274697374222c22706f6463617374223a224b75727469736472756d73222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a36303030302c2276616c75655f6d7361745f746f74616c223a3130303030307d"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "payload_without_type_with_guids_is_a_song",
+      "owner": "musicindex ADR 0146 R-BOOSTSONG-1 item 2",
+      "source": "musicindex ADR 0146 \u00a7Acceptance Criteria musicindex-lib item 9",
+      "steps": [
+        {
+          "event": {
+            "op": "payload_kind",
+            "payload": {
+              "title": "Jeff Across The Street",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "song-feed",
+              "itemGuid": "song-item",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "kept": null
+          },
+          "expected": {
+            "kind": "song",
+            "kept": null
+          }
+        },
+        {
+          "event": {
+            "op": "payload_kind",
+            "payload": {
+              "title": "Jeff Across The Street",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "song-feed",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "kept": null
+          },
+          "expected": {
+            "kind": "other",
+            "kept": null
+          }
+        },
+        {
+          "event": {
+            "op": "payload_kind",
+            "payload": {
+              "title": "Jeff Across The Street",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "type": "music",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "kept": null
+          },
+          "expected": {
+            "kind": "song",
+            "kept": null
+          }
+        },
+        {
+          "event": {
+            "op": "record",
+            "part": {
+              "destination": {
+                "type": "node",
+                "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "split": 100,
+                "name": "Artist",
+                "fee": false,
+                "customKey": null,
+                "customValue": null
+              },
+              "msat": 60000
+            },
+            "payload": {
+              "title": "Jeff Across The Street",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "podcastName": "Kurtisdrums",
+              "feedGuid": "song-feed",
+              "itemGuid": "song-item",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "node",
+                    "address": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "split": 100
+                  }
+                ]
+              }
+            },
+            "total_sats": 100,
+            "sender": {
+              "message": null,
+              "sender_name": null,
+              "app_name": "Rainbrook"
+            },
+            "context": {
+              "action": "boost",
+              "uuid": "ABCDEF-1234",
+              "show": {
+                "title": "Homegrown Hits",
+                "source": "live_item"
+              },
+              "song_feed_title": null
+            }
+          },
+          "expected": {
+            "json": "{\"action\":\"boost\",\"app_name\":\"Rainbrook\",\"block_guid\":\"block-1\",\"episode\":\"Jeff Across The Street LIVE on Homegrown Hits\",\"episode_guid\":\"song-item\",\"event_guid\":\"event-1\",\"guid\":\"song-feed\",\"name\":\"Artist\",\"podcast\":\"Kurtisdrums\",\"uuid\":\"abcdef-1234\",\"value_msat\":60000,\"value_msat_total\":100000}",
+            "tlv_records": [
+              {
+                "tlv_type": "7629169",
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a224a656666204163726f73732054686520537472656574204c495645206f6e20486f6d6567726f776e2048697473222c22657069736f64655f67756964223a22736f6e672d6974656d222c226576656e745f67756964223a226576656e742d31222c2267756964223a22736f6e672d66656564222c226e616d65223a22417274697374222c22706f6463617374223a224b75727469736472756d73222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a36303030302c2276616c75655f6d7361745f746f74616c223a3130303030307d"
+              }
+            ]
+          }
         }
       ]
     }
