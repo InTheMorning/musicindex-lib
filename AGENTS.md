@@ -367,7 +367,7 @@ with the methods of the crate type. The functions are `parse_relay_event`, `rela
 `relay_event_change`, `decode_live_value`, `decode_metadata_snapshot`, `payable_destination`,
 `on_demand_payload`, `decode_track_display`, `relay_support_link`, `relay_block_type`, `relay_song_key`, `remote_value_track`,
 `relay_payload_kind`, `display_delay_milliseconds`, `select_live_value`, `parse_live_item_document`, `plan_live_item`,
-`resolve_live_item_document`, `live_item_event` and `decide_live_source`. The date text of a publication day stays in the app, because it
+`resolve_live_item_document`, `live_item_event`, `decide_live_source` and `plan_live_values`. The date text of a publication day stays in the app, because it
 uses the locale. `musicindex-wasm` does not export the subject
 ([relay client plan](docs/plans/relay-client-plan.md),
 [relay task 001](docs/tasks/relay-task-001.md),
@@ -375,6 +375,11 @@ uses the locale. `musicindex-wasm` does not export the subject
 [relay task 003](docs/tasks/relay-task-003.md),
 [relay task 004](docs/tasks/relay-task-004.md),
 [relay task 005](docs/tasks/relay-task-005.md)).
+
+`plan_live_values` and the object `LiveValueRotation` give the order of the live values and the
+change after three failed connections. `parse_relay_event` also reads a thesplitkit share link
+and a Socket.IO server with no event, the form `Server` (musicindex ADR 0150 R-LIVEORDER-1 and
+R-LIVEORDER-2, [relay task 006](docs/tasks/relay-task-006.md)).
 
 `stream/` holds the crate `musicindex-stream` of musicindex ADR 0117 R-CORE-1. It takes the
 player metadata of Rainbrook. It parses the ICY text and the segment frame, and it selects the

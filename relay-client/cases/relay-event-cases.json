@@ -356,7 +356,7 @@
       "name": "plan: Unicode whitespace",
       "owner": "Rainbrook ADR 0008",
       "source": "testKeepsPort",
-      "uri": " https://api.musicindex.org/v1/liveitems/abc ",
+      "uri": "\u2003https://api.musicindex.org/v1/liveitems/abc\u2003",
       "sha256": "a1b2",
       "expected": {
         "origin": "https://api.musicindex.org",
@@ -466,6 +466,206 @@
       "sha256": "a1b2",
       "expected": {
         "error": "Scheme"
+      }
+    },
+    {
+      "name": "https://thesplitkit.com/live/a83ba829-7f87-4e01-8f15-2465a4b88be7",
+      "owner": "musicindex ADR 0150 R-LIVEORDER-2 item 1",
+      "source": "relay task 006",
+      "uri": "https://thesplitkit.com/live/a83ba829-7f87-4e01-8f15-2465a4b88be7",
+      "sha256": "a1b2",
+      "expected": {
+        "origin": "https://curiohoster.com",
+        "event_id": "a83ba829-7f87-4e01-8f15-2465a4b88be7",
+        "form": "event_query",
+        "display_url": "https://curiohoster.com/v1/liveitems/a83ba829-7f87-4e01-8f15-2465a4b88be7/display",
+        "display_events_url": "https://curiohoster.com/v1/liveitems/a83ba829-7f87-4e01-8f15-2465a4b88be7/display/events",
+        "metadata_url": "https://curiohoster.com/v1/liveitems/a83ba829-7f87-4e01-8f15-2465a4b88be7/metadata",
+        "value_events_url": "https://curiohoster.com/v1/liveitems/a83ba829-7f87-4e01-8f15-2465a4b88be7/events",
+        "socket_io_polling_url": "https://curiohoster.com/socket.io/?EIO=4&transport=polling&event_id=a83ba829-7f87-4e01-8f15-2465a4b88be7",
+        "artwork_url": "https://curiohoster.com/v1/liveitems/a83ba829-7f87-4e01-8f15-2465a4b88be7/artwork/a1b2"
+      }
+    },
+    {
+      "name": "https://www.thesplitkit.com/live/a83ba829-7f87-4e01-8f15-2465a4b88be7",
+      "owner": "musicindex ADR 0150 R-LIVEORDER-2 item 1",
+      "source": "relay task 006",
+      "uri": "https://www.thesplitkit.com/live/a83ba829-7f87-4e01-8f15-2465a4b88be7",
+      "sha256": "a1b2",
+      "expected": {
+        "origin": "https://curiohoster.com",
+        "event_id": "a83ba829-7f87-4e01-8f15-2465a4b88be7",
+        "form": "event_query",
+        "display_url": "https://curiohoster.com/v1/liveitems/a83ba829-7f87-4e01-8f15-2465a4b88be7/display",
+        "display_events_url": "https://curiohoster.com/v1/liveitems/a83ba829-7f87-4e01-8f15-2465a4b88be7/display/events",
+        "metadata_url": "https://curiohoster.com/v1/liveitems/a83ba829-7f87-4e01-8f15-2465a4b88be7/metadata",
+        "value_events_url": "https://curiohoster.com/v1/liveitems/a83ba829-7f87-4e01-8f15-2465a4b88be7/events",
+        "socket_io_polling_url": "https://curiohoster.com/socket.io/?EIO=4&transport=polling&event_id=a83ba829-7f87-4e01-8f15-2465a4b88be7",
+        "artwork_url": "https://curiohoster.com/v1/liveitems/a83ba829-7f87-4e01-8f15-2465a4b88be7/artwork/a1b2"
+      }
+    },
+    {
+      "name": "https://WWW.TheSplitKit.COM/live/a83ba829-7f87-4e01-8f15-2465a4b88be7/",
+      "owner": "musicindex ADR 0150 R-LIVEORDER-2 item 1",
+      "source": "relay task 006",
+      "uri": "https://WWW.TheSplitKit.COM/live/a83ba829-7f87-4e01-8f15-2465a4b88be7/",
+      "sha256": "a1b2",
+      "expected": {
+        "origin": "https://curiohoster.com",
+        "event_id": "a83ba829-7f87-4e01-8f15-2465a4b88be7",
+        "form": "event_query",
+        "display_url": "https://curiohoster.com/v1/liveitems/a83ba829-7f87-4e01-8f15-2465a4b88be7/display",
+        "display_events_url": "https://curiohoster.com/v1/liveitems/a83ba829-7f87-4e01-8f15-2465a4b88be7/display/events",
+        "metadata_url": "https://curiohoster.com/v1/liveitems/a83ba829-7f87-4e01-8f15-2465a4b88be7/metadata",
+        "value_events_url": "https://curiohoster.com/v1/liveitems/a83ba829-7f87-4e01-8f15-2465a4b88be7/events",
+        "socket_io_polling_url": "https://curiohoster.com/socket.io/?EIO=4&transport=polling&event_id=a83ba829-7f87-4e01-8f15-2465a4b88be7",
+        "artwork_url": "https://curiohoster.com/v1/liveitems/a83ba829-7f87-4e01-8f15-2465a4b88be7/artwork/a1b2"
+      }
+    },
+    {
+      "name": "https://vts.lightningthrashes.com",
+      "owner": "musicindex ADR 0150 R-LIVEORDER-2 item 2",
+      "source": "relay task 006",
+      "uri": "https://vts.lightningthrashes.com",
+      "sha256": "a1b2",
+      "expected": {
+        "origin": "https://vts.lightningthrashes.com",
+        "event_id": "",
+        "form": "server",
+        "display_url": "",
+        "display_events_url": "",
+        "metadata_url": "",
+        "value_events_url": "",
+        "socket_io_polling_url": "https://vts.lightningthrashes.com/socket.io/?EIO=4&transport=polling",
+        "artwork_url": null
+      }
+    },
+    {
+      "name": "https://vts.lightningthrashes.com/",
+      "owner": "musicindex ADR 0150 R-LIVEORDER-2 item 2",
+      "source": "relay task 006",
+      "uri": "https://vts.lightningthrashes.com/",
+      "sha256": "a1b2",
+      "expected": {
+        "origin": "https://vts.lightningthrashes.com",
+        "event_id": "",
+        "form": "server",
+        "display_url": "",
+        "display_events_url": "",
+        "metadata_url": "",
+        "value_events_url": "",
+        "socket_io_polling_url": "https://vts.lightningthrashes.com/socket.io/?EIO=4&transport=polling",
+        "artwork_url": null
+      }
+    },
+    {
+      "name": "https://example.org/?x=1",
+      "owner": "musicindex ADR 0150 R-LIVEORDER-2 item 3",
+      "source": "relay task 006",
+      "uri": "https://example.org/?x=1",
+      "sha256": "a1b2",
+      "expected": {
+        "error": "Path"
+      }
+    },
+    {
+      "name": "https://example.org/?",
+      "owner": "musicindex ADR 0150 R-LIVEORDER-2 item 3",
+      "source": "relay task 006",
+      "uri": "https://example.org/?",
+      "sha256": "a1b2",
+      "expected": {
+        "error": "Path"
+      }
+    },
+    {
+      "name": "https://thesplitkit.com/live/",
+      "owner": "musicindex ADR 0150 R-LIVEORDER-2 item 3",
+      "source": "relay task 006",
+      "uri": "https://thesplitkit.com/live/",
+      "sha256": "a1b2",
+      "expected": {
+        "error": "Path"
+      }
+    },
+    {
+      "name": "http://thesplitkit.com/live/abc",
+      "owner": "musicindex ADR 0150 R-LIVEORDER-2 item 3",
+      "source": "relay task 006",
+      "uri": "http://thesplitkit.com/live/abc",
+      "sha256": "a1b2",
+      "expected": {
+        "error": "Scheme"
+      }
+    },
+    {
+      "name": "https://thesplitkit.com/other/abc",
+      "owner": "musicindex ADR 0150 R-LIVEORDER-2 item 3",
+      "source": "relay task 006",
+      "uri": "https://thesplitkit.com/other/abc",
+      "sha256": "a1b2",
+      "expected": {
+        "error": "Path"
+      }
+    },
+    {
+      "name": "https://thesplitkit.com:443/live/abc",
+      "owner": "musicindex ADR 0150 R-LIVEORDER-2 item 3",
+      "source": "relay task 006",
+      "uri": "https://thesplitkit.com:443/live/abc",
+      "sha256": "a1b2",
+      "expected": {
+        "error": "Path"
+      }
+    },
+    {
+      "name": "https://user@thesplitkit.com/live/abc",
+      "owner": "musicindex ADR 0150 R-LIVEORDER-2 item 3",
+      "source": "relay task 006",
+      "uri": "https://user@thesplitkit.com/live/abc",
+      "sha256": "a1b2",
+      "expected": {
+        "error": "Path"
+      }
+    },
+    {
+      "name": "https://thesplitkit.com/live/abc?",
+      "owner": "musicindex ADR 0150 R-LIVEORDER-2 item 3",
+      "source": "relay task 006",
+      "uri": "https://thesplitkit.com/live/abc?",
+      "sha256": "a1b2",
+      "expected": {
+        "error": "Path"
+      }
+    },
+    {
+      "name": "https://thesplitkit.com/live/abc%2Fdef",
+      "owner": "musicindex ADR 0150 R-LIVEORDER-2 item 3",
+      "source": "relay task 006",
+      "uri": "https://thesplitkit.com/live/abc%2Fdef",
+      "sha256": "a1b2",
+      "expected": {
+        "error": "EventId"
+      }
+    },
+    {
+      "name": "https://thesplitkit.com/live/abc%20def",
+      "owner": "musicindex ADR 0150 R-LIVEORDER-2 item 3",
+      "source": "relay task 006",
+      "uri": "https://thesplitkit.com/live/abc%20def",
+      "sha256": "a1b2",
+      "expected": {
+        "error": "EventId"
+      }
+    },
+    {
+      "name": "https://thesplitkit.com/live/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "owner": "musicindex ADR 0150 R-LIVEORDER-2 item 3",
+      "source": "relay task 006",
+      "uri": "https://thesplitkit.com/live/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "sha256": "a1b2",
+      "expected": {
+        "error": "EventId"
       }
     }
   ],

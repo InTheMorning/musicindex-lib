@@ -29,7 +29,7 @@ func liveEvent(_ value: LiveItemEvent?) -> Any {
     let e = value.event
     return ["source": nullable(value.source.map(liveSource)), "event": [
         "origin": e.origin, "event_id": e.eventId,
-        "form": e.form == .liveItems ? "live_items" : "event_query",
+        "form": formName(e.form),
         "display_url": e.displayUrl, "display_events_url": e.displayEventsUrl,
         "metadata_url": e.metadataUrl, "value_events_url": e.valueEventsUrl,
         "socket_io_polling_url": e.socketIoPollingUrl]]
@@ -39,7 +39,7 @@ func readLiveEvent(_ value: Any?) -> LiveItemEvent? {
     let e = value["event"] as! Object
     return LiveItemEvent(event: RelayEvent(
         origin: text(e, "origin"), eventId: text(e, "event_id"),
-        form: text(e, "form") == "live_items" ? .liveItems : .eventQuery,
+        form: text(e, "form") == "server" ? .server : (text(e, "form") == "live_items" ? .liveItems : .eventQuery),
         displayUrl: text(e, "display_url"), displayEventsUrl: text(e, "display_events_url"),
         metadataUrl: text(e, "metadata_url"), valueEventsUrl: text(e, "value_events_url"),
         socketIoPollingUrl: text(e, "socket_io_polling_url")),
@@ -215,7 +215,7 @@ func apply(_ section: String, _ c: Object) throws -> Any {
         do {
             let e = try parseRelayEvent(uri: text(c, "uri"))
             return ["origin": e.origin, "event_id": e.eventId,
-                    "form": e.form == .liveItems ? "live_items" : "event_query",
+                    "form": formName(e.form),
                     "display_url": e.displayUrl, "display_events_url": e.displayEventsUrl,
                     "metadata_url": e.metadataUrl, "value_events_url": e.valueEventsUrl,
                     "socket_io_polling_url": e.socketIoPollingUrl,
@@ -268,6 +268,23 @@ func apply(_ section: String, _ c: Object) throws -> Any {
             default: fatalError("Unknown song key input")
             }
         }
+    case "value_plans":
+        let values = (c["values"] as! [Object]).map { LiveValueTag(uri: text($0, "uri"), protocol: text($0, "protocol")) }
+        return planLiveValues(values: values).map { plan -> Object in
+            switch plan {
+            case .document(let url): return ["url": url]
+            case .event(let event): return ["event": liveEvent(event)]
+            }
+        }
+    case "rotations":
+        let count = UInt32(number(c, "value_count"))
+        let rotation = LiveValueRotation(valueCount: count)
+        precondition(rotation.current() == (count > 0 ? 0 : nil))
+        return (c["steps"] as! [Object]).map { step -> Object in
+            let change = rotation.step(input: text(step, "input") == "connected" ? .connected : .connectionFailed)
+            precondition(rotation.current() == change.current)
+            return ["current": nullable(change.current), "changed": change.changed]
+        }
     case "plans":
         let values = (c["values"] as! [Object]).map { LiveValueTag(uri: text($0, "uri"), protocol: text($0, "protocol")) }
         switch planLiveItem(values: values) {
@@ -308,7 +325,7 @@ func apply(_ section: String, _ c: Object) throws -> Any {
 let files = ["track-display-cases.json": ["tracks", "support_links"], "remote-value-display-cases.json": ["remote_tracks", "block_types", "selected_keys", "default_selection"], "display-timing-cases.json": ["delays"], "relay-event-cases.json": ["addresses", "artwork"], "relay-event-change-cases.json": ["changes"],
              "live-value-cases.json": ["live", "metadata", "on_demand"], "song-key-cases.json": ["keys"],
              "event-stream-client-cases.json": ["clients"], "socket-io-client-cases.json": ["clients"],
-             "live-item-cases.json": ["documents", "selections", "plans", "resolves", "events", "decisions"]]
+             "live-item-cases.json": ["documents", "selections", "plans", "resolves", "events", "decisions", "value_plans", "rotations"]]
 precondition(CommandLine.arguments.count == 2, "Supply the relay case directory")
 var differences: [String] = []
 for file in files.keys.sorted() {
@@ -358,4 +375,12 @@ for file in files.keys.sorted() {
 if !differences.isEmpty {
     differences.forEach { print($0) }
     exit(1)
+}
+
+func formName(_ form: RelayEventForm) -> String {
+    switch form {
+    case .liveItems: return "live_items"
+    case .eventQuery: return "event_query"
+    case .server: return "server"
+    }
 }

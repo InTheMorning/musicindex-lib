@@ -14,6 +14,8 @@ pub enum RelayEventForm {
     LiveItems,
     /// The event query.
     EventQuery,
+    /// A Socket.IO server with no event.
+    Server,
 }
 
 impl From<event::Form> for RelayEventForm {
@@ -21,6 +23,7 @@ impl From<event::Form> for RelayEventForm {
         match value {
             event::Form::LiveItems => Self::LiveItems,
             event::Form::EventQuery => Self::EventQuery,
+            event::Form::Server => Self::Server,
         }
     }
 }
@@ -30,6 +33,7 @@ impl From<RelayEventForm> for event::Form {
         match value {
             RelayEventForm::LiveItems => Self::LiveItems,
             RelayEventForm::EventQuery => Self::EventQuery,
+            RelayEventForm::Server => Self::Server,
         }
     }
 }
@@ -1619,4 +1623,107 @@ pub fn live_item_event(document: LiveItemDocument) -> Option<LiveItemEvent> {
 #[expect(clippy::needless_pass_by_value, reason = "UniFFI exposes owned bytes")]
 pub fn decide_live_source(status: Option<u16>, body: Option<Vec<u8>>) -> LiveSource {
     live_item::decide_live_source(status, body.as_deref()).into()
+}
+
+/// The binding type for `live_item::LiveValuePlan`
+#[derive(Clone, Debug, PartialEq, uniffi::Enum)]
+pub enum LiveValuePlan {
+    /// Fetch this document.
+    Document {
+        /// The document URL.
+        url: String,
+    },
+    /// Read this event.
+    Event {
+        /// The event and its source.
+        event: LiveItemEvent,
+    },
+}
+
+/// Plans each usable live value in protocol sequence
+#[uniffi::export]
+#[must_use]
+pub fn plan_live_values(values: Vec<LiveValueTag>) -> Vec<LiveValuePlan> {
+    let values: Vec<_> = values.into_iter().map(Into::into).collect();
+    live_item::plan_live_values(&values)
+        .into_iter()
+        .map(|plan| match plan {
+            live_item::LiveValuePlan::Document { url } => LiveValuePlan::Document { url },
+            live_item::LiveValuePlan::Event(event) => LiveValuePlan::Event {
+                event: event.into(),
+            },
+        })
+        .collect()
+}
+
+/// The binding type for `live_item::LiveValueInput`
+#[derive(Clone, Copy, Debug, PartialEq, uniffi::Enum)]
+pub enum LiveValueInput {
+    /// The connection is live.
+    Connected,
+    /// A connection failure.
+    ConnectionFailed,
+}
+
+impl From<LiveValueInput> for live_item::LiveValueInput {
+    fn from(value: LiveValueInput) -> Self {
+        match value {
+            LiveValueInput::Connected => Self::Connected,
+            LiveValueInput::ConnectionFailed => Self::ConnectionFailed,
+        }
+    }
+}
+
+/// The binding type for `live_item::LiveValueChange`
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct LiveValueChange {
+    /// The current index, or no index for no values.
+    pub current: Option<u32>,
+    /// The index changed.
+    pub changed: bool,
+}
+
+impl From<live_item::LiveValueChange> for LiveValueChange {
+    fn from(value: live_item::LiveValueChange) -> Self {
+        Self {
+            current: value.current,
+            changed: value.changed,
+        }
+    }
+}
+
+/// The binding object for `live_item::LiveValueRotation`
+#[derive(Debug, uniffi::Object)]
+pub struct LiveValueRotation {
+    machine: Mutex<live_item::LiveValueRotation>,
+}
+
+#[uniffi::export]
+impl LiveValueRotation {
+    /// Starts at the first value
+    #[uniffi::constructor]
+    #[must_use]
+    pub fn new(value_count: u32) -> Self {
+        Self {
+            machine: Mutex::new(live_item::LiveValueRotation::new(value_count)),
+        }
+    }
+
+    /// Gives the current index, or no index for no values
+    #[must_use]
+    pub fn current(&self) -> Option<u32> {
+        self.machine
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .current()
+    }
+
+    /// Applies one connection result and gives the current index
+    pub fn step(&self, input: LiveValueInput) -> LiveValueChange {
+        self.machine
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .step(input.into())
+            .into()
+    }
 }

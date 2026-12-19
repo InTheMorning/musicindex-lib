@@ -654,6 +654,32 @@
         }
       ],
       "expected": null
+    },
+    {
+      "name": "A server selects Socket.IO",
+      "owner": "musicindex ADR 0150 R-LIVEORDER-2 item 2",
+      "source": "relay task 006",
+      "values": [
+        {
+          "uri": "https://vts.lightningthrashes.com",
+          "protocol": "socket.io"
+        }
+      ],
+      "expected": {
+        "event": {
+          "source": "socket_io",
+          "event": {
+            "origin": "https://vts.lightningthrashes.com",
+            "event_id": "",
+            "form": "server",
+            "display_url": "",
+            "display_events_url": "",
+            "metadata_url": "",
+            "value_events_url": "",
+            "socket_io_polling_url": "https://vts.lightningthrashes.com/socket.io/?EIO=4&transport=polling"
+          }
+        }
+      }
     }
   ],
   "events": [
@@ -793,6 +819,33 @@
           "socket_io_polling_url": "https://relay.example.org:8443/socket.io/?EIO=4&transport=polling&event_id=abc"
         },
         "source": "socket_io"
+      }
+    },
+    {
+      "name": "A document server selects Socket.IO",
+      "owner": "musicindex ADR 0150 R-LIVEORDER-2 item 2",
+      "source": "relay task 006",
+      "document": {
+        "event_id": "declared-event",
+        "metadata_url": "https://example.org/metadata",
+        "remote_value_url": "https://example.org/value",
+        "events_url": "https://example.org/events",
+        "socket_io_url": "https://vts.lightningthrashes.com",
+        "display_url": "https://example.org/display",
+        "display_events_url": "https://example.org/display/events"
+      },
+      "expected": {
+        "source": "socket_io",
+        "event": {
+          "origin": "https://vts.lightningthrashes.com",
+          "event_id": "",
+          "form": "server",
+          "display_url": "",
+          "display_events_url": "",
+          "metadata_url": "",
+          "value_events_url": "",
+          "socket_io_polling_url": "https://vts.lightningthrashes.com/socket.io/?EIO=4&transport=polling"
+        }
       }
     }
   ],
@@ -1255,6 +1308,434 @@
         255
       ],
       "expected": "socket_io"
+    }
+  ],
+  "value_plans": [
+    {
+      "name": "Two Socket.IO values keep feed sequence",
+      "owner": "musicindex ADR 0150 R-LIVEORDER-1 item 1",
+      "source": "relay task 006",
+      "values": [
+        {
+          "uri": "https://first.example/event?event_id=first",
+          "protocol": "socket.io"
+        },
+        {
+          "uri": "https://second.example/event?event_id=second",
+          "protocol": "socket.io"
+        }
+      ],
+      "expected": [
+        {
+          "event": {
+            "source": null,
+            "event": {
+              "origin": "https://first.example",
+              "event_id": "first",
+              "form": "event_query",
+              "display_url": "https://first.example/v1/liveitems/first/display",
+              "display_events_url": "https://first.example/v1/liveitems/first/display/events",
+              "metadata_url": "https://first.example/v1/liveitems/first/metadata",
+              "value_events_url": "https://first.example/v1/liveitems/first/events",
+              "socket_io_polling_url": "https://first.example/socket.io/?EIO=4&transport=polling&event_id=first"
+            }
+          }
+        },
+        {
+          "event": {
+            "source": null,
+            "event": {
+              "origin": "https://second.example",
+              "event_id": "second",
+              "form": "event_query",
+              "display_url": "https://second.example/v1/liveitems/second/display",
+              "display_events_url": "https://second.example/v1/liveitems/second/display/events",
+              "metadata_url": "https://second.example/v1/liveitems/second/metadata",
+              "value_events_url": "https://second.example/v1/liveitems/second/events",
+              "socket_io_polling_url": "https://second.example/socket.io/?EIO=4&transport=polling&event_id=second"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Documents precede Socket.IO values",
+      "owner": "musicindex ADR 0150 R-LIVEORDER-1 item 1",
+      "source": "relay task 006",
+      "values": [
+        {
+          "uri": "https://first.example/event?event_id=first",
+          "protocol": "socket.io"
+        },
+        {
+          "uri": "https://example.org/discovery",
+          "protocol": "musicindex"
+        },
+        {
+          "uri": "https://other.example/discovery",
+          "protocol": " MusicIndex "
+        },
+        {
+          "uri": "https://second.example/event?event_id=second",
+          "protocol": "socket.io"
+        }
+      ],
+      "expected": [
+        {
+          "url": "https://example.org/discovery"
+        },
+        {
+          "url": "https://other.example/discovery"
+        },
+        {
+          "event": {
+            "source": null,
+            "event": {
+              "origin": "https://first.example",
+              "event_id": "first",
+              "form": "event_query",
+              "display_url": "https://first.example/v1/liveitems/first/display",
+              "display_events_url": "https://first.example/v1/liveitems/first/display/events",
+              "metadata_url": "https://first.example/v1/liveitems/first/metadata",
+              "value_events_url": "https://first.example/v1/liveitems/first/events",
+              "socket_io_polling_url": "https://first.example/socket.io/?EIO=4&transport=polling&event_id=first"
+            }
+          }
+        },
+        {
+          "event": {
+            "source": null,
+            "event": {
+              "origin": "https://second.example",
+              "event_id": "second",
+              "form": "event_query",
+              "display_url": "https://second.example/v1/liveitems/second/display",
+              "display_events_url": "https://second.example/v1/liveitems/second/display/events",
+              "metadata_url": "https://second.example/v1/liveitems/second/metadata",
+              "value_events_url": "https://second.example/v1/liveitems/second/events",
+              "socket_io_polling_url": "https://second.example/socket.io/?EIO=4&transport=polling&event_id=second"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Unusable values give no plan entry",
+      "owner": "musicindex ADR 0150 R-LIVEORDER-1 item 1",
+      "source": "relay task 006",
+      "values": [
+        {
+          "uri": "https://example.org",
+          "protocol": "other"
+        },
+        {
+          "uri": "invalid",
+          "protocol": "musicindex"
+        },
+        {
+          "uri": "https://example.org/other",
+          "protocol": "socket.io"
+        },
+        {
+          "uri": "",
+          "protocol": "socket.io"
+        },
+        {
+          "uri": "https://vts.lightningthrashes.com",
+          "protocol": "socket.io"
+        }
+      ],
+      "expected": [
+        {
+          "event": {
+            "source": "socket_io",
+            "event": {
+              "origin": "https://vts.lightningthrashes.com",
+              "event_id": "",
+              "form": "server",
+              "display_url": "",
+              "display_events_url": "",
+              "metadata_url": "",
+              "value_events_url": "",
+              "socket_io_polling_url": "https://vts.lightningthrashes.com/socket.io/?EIO=4&transport=polling"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "No values give an empty plan",
+      "owner": "musicindex ADR 0150 R-LIVEORDER-1 item 1",
+      "source": "relay task 006",
+      "values": [],
+      "expected": []
+    }
+  ],
+  "rotations": [
+    {
+      "name": "Three failures change each value",
+      "owner": "musicindex ADR 0150 R-LIVEORDER-1 item 3",
+      "source": "relay task 006",
+      "value_count": 2,
+      "steps": [
+        {
+          "input": "connection_failed",
+          "current": 0,
+          "changed": false
+        },
+        {
+          "input": "connection_failed",
+          "current": 0,
+          "changed": false
+        },
+        {
+          "input": "connection_failed",
+          "current": 1,
+          "changed": true
+        },
+        {
+          "input": "connection_failed",
+          "current": 1,
+          "changed": false
+        },
+        {
+          "input": "connection_failed",
+          "current": 1,
+          "changed": false
+        },
+        {
+          "input": "connection_failed",
+          "current": 0,
+          "changed": true
+        }
+      ],
+      "expected": [
+        {
+          "current": 0,
+          "changed": false
+        },
+        {
+          "current": 0,
+          "changed": false
+        },
+        {
+          "current": 1,
+          "changed": true
+        },
+        {
+          "current": 1,
+          "changed": false
+        },
+        {
+          "current": 1,
+          "changed": false
+        },
+        {
+          "current": 0,
+          "changed": true
+        }
+      ]
+    },
+    {
+      "name": "A live connection clears failures",
+      "owner": "musicindex ADR 0150 R-LIVEORDER-1 item 3",
+      "source": "relay task 006",
+      "value_count": 2,
+      "steps": [
+        {
+          "input": "connection_failed",
+          "current": 0,
+          "changed": false
+        },
+        {
+          "input": "connection_failed",
+          "current": 0,
+          "changed": false
+        },
+        {
+          "input": "connected",
+          "current": 0,
+          "changed": false
+        },
+        {
+          "input": "connection_failed",
+          "current": 0,
+          "changed": false
+        },
+        {
+          "input": "connection_failed",
+          "current": 0,
+          "changed": false
+        },
+        {
+          "input": "connection_failed",
+          "current": 1,
+          "changed": true
+        }
+      ],
+      "expected": [
+        {
+          "current": 0,
+          "changed": false
+        },
+        {
+          "current": 0,
+          "changed": false
+        },
+        {
+          "current": 0,
+          "changed": false
+        },
+        {
+          "current": 0,
+          "changed": false
+        },
+        {
+          "current": 0,
+          "changed": false
+        },
+        {
+          "current": 1,
+          "changed": true
+        }
+      ]
+    },
+    {
+      "name": "One value keeps its index",
+      "owner": "musicindex ADR 0150 R-LIVEORDER-1 item 3",
+      "source": "relay task 006",
+      "value_count": 1,
+      "steps": [
+        {
+          "input": "connection_failed",
+          "current": 0,
+          "changed": false
+        },
+        {
+          "input": "connection_failed",
+          "current": 0,
+          "changed": false
+        },
+        {
+          "input": "connection_failed",
+          "current": 0,
+          "changed": false
+        },
+        {
+          "input": "connection_failed",
+          "current": 0,
+          "changed": false
+        },
+        {
+          "input": "connection_failed",
+          "current": 0,
+          "changed": false
+        },
+        {
+          "input": "connection_failed",
+          "current": 0,
+          "changed": false
+        },
+        {
+          "input": "connection_failed",
+          "current": 0,
+          "changed": false
+        },
+        {
+          "input": "connected",
+          "current": 0,
+          "changed": false
+        }
+      ],
+      "expected": [
+        {
+          "current": 0,
+          "changed": false
+        },
+        {
+          "current": 0,
+          "changed": false
+        },
+        {
+          "current": 0,
+          "changed": false
+        },
+        {
+          "current": 0,
+          "changed": false
+        },
+        {
+          "current": 0,
+          "changed": false
+        },
+        {
+          "current": 0,
+          "changed": false
+        },
+        {
+          "current": 0,
+          "changed": false
+        },
+        {
+          "current": 0,
+          "changed": false
+        }
+      ]
+    },
+    {
+      "name": "No values give no index",
+      "owner": "musicindex ADR 0150 R-LIVEORDER-1 item 3",
+      "source": "relay task 006",
+      "value_count": 0,
+      "steps": [
+        {
+          "input": "connection_failed",
+          "current": null,
+          "changed": false
+        },
+        {
+          "input": "connection_failed",
+          "current": null,
+          "changed": false
+        },
+        {
+          "input": "connection_failed",
+          "current": null,
+          "changed": false
+        },
+        {
+          "input": "connection_failed",
+          "current": null,
+          "changed": false
+        },
+        {
+          "input": "connected",
+          "current": null,
+          "changed": false
+        }
+      ],
+      "expected": [
+        {
+          "current": null,
+          "changed": false
+        },
+        {
+          "current": null,
+          "changed": false
+        },
+        {
+          "current": null,
+          "changed": false
+        },
+        {
+          "current": null,
+          "changed": false
+        },
+        {
+          "current": null,
+          "changed": false
+        }
+      ]
     }
   ]
 }

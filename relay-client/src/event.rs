@@ -10,6 +10,8 @@ pub enum Form {
     LiveItems,
     /// The event query (Rainbrook ADR 0032).
     EventQuery,
+    /// A Socket.IO server with no event (musicindex ADR 0150).
+    Server,
 }
 
 /// An address error kind (Rainbrook ADR 0008).
@@ -110,7 +112,7 @@ pub fn parse_relay_event(uri: &str) -> Result<RelayEvent, ParseError> {
         .filter(|p| !p.is_empty())
         .map(|p| p.parse::<u16>().map_err(|_| ParseError::Scheme))
         .transpose()?;
-    let origin = port.map_or_else(
+    let mut origin = port.map_or_else(
         || format!("https://{host}"),
         |p| format!("https://{host}:{p}"),
     );
@@ -120,7 +122,23 @@ pub fn parse_relay_event(uri: &str) -> Result<RelayEvent, ParseError> {
         .map_or((tail, None), |(p, q)| (p, Some(q)));
     let path = decode(raw_path).ok_or(ParseError::Path)?;
     let normalized = path.strip_suffix('/').unwrap_or(&path);
-    let (id, form) = if let Some(id) = normalized
+    if matches!(path.as_str(), "" | "/") && query.is_none() {
+        return Ok(event_routes(origin, String::new(), Form::Server));
+    }
+    let (id, form) = if (host.eq_ignore_ascii_case("thesplitkit.com")
+        || host.eq_ignore_ascii_case("www.thesplitkit.com"))
+        && explicit_port.is_none()
+        && !rest[..authority_end].contains('@')
+        && query.is_none()
+        && normalized.starts_with("/live/")
+    {
+        let id = normalized.strip_prefix("/live/").ok_or(ParseError::Path)?;
+        if id.is_empty() {
+            return Err(ParseError::Path);
+        }
+        origin = "https://curiohoster.com".into();
+        (id.to_owned(), Form::EventQuery)
+    } else if let Some(id) = normalized
         .strip_prefix("/v1/liveitems/")
         .filter(|id| !id.is_empty() && query.is_none())
     {
@@ -150,8 +168,24 @@ pub fn parse_relay_event(uri: &str) -> Result<RelayEvent, ParseError> {
     {
         return Err(ParseError::EventId);
     }
+    Ok(event_routes(origin, id, form))
+}
+
+fn event_routes(origin: String, id: String, form: Form) -> RelayEvent {
+    if form == Form::Server {
+        return RelayEvent {
+            socket_io_polling_url: format!("{origin}/socket.io/?EIO=4&transport=polling"),
+            origin,
+            event_id: String::new(),
+            form: Form::Server,
+            display_url: String::new(),
+            display_events_url: String::new(),
+            metadata_url: String::new(),
+            value_events_url: String::new(),
+        };
+    }
     let base = format!("{origin}/v1/liveitems/{id}");
-    Ok(RelayEvent {
+    RelayEvent {
         display_url: format!("{base}/display"),
         display_events_url: format!("{base}/display/events"),
         metadata_url: format!("{base}/metadata"),
@@ -160,7 +194,7 @@ pub fn parse_relay_event(uri: &str) -> Result<RelayEvent, ParseError> {
         origin,
         event_id: id,
         form,
-    })
+    }
 }
 
 /// Gives an artwork URL (Rainbrook ADR 0008).
@@ -169,6 +203,9 @@ pub fn parse_relay_event(uri: &str) -> Result<RelayEvent, ParseError> {
 /// [`parse_relay_event`]. An app can make a record with any field values.
 #[must_use]
 pub fn artwork_url(event: &RelayEvent, sha256: &str) -> Option<String> {
+    if event.form == Form::Server {
+        return None;
+    }
     let base = format!("{}/v1/liveitems/{}", event.origin, event.event_id);
     let parsed = parse_relay_event(&base).ok()?;
     if parsed.origin != event.origin || parsed.event_id != event.event_id {

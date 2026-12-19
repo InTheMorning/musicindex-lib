@@ -104,7 +104,7 @@ fn relay_event_cases() {
         match event::parse_relay_event(s(c, "uri")) {
             Err(error) => json!({"error":format!("{error:?}")}),
             Ok(e) => {
-                json!({"origin":e.origin,"event_id":e.event_id,"form":if e.form == Form::LiveItems {"live_items"}else{"event_query"},"display_url":e.display_url,"display_events_url":e.display_events_url,"metadata_url":e.metadata_url,"value_events_url":e.value_events_url,"socket_io_polling_url":e.socket_io_polling_url,"artwork_url":event::artwork_url(&e,s(c,"sha256"))})
+                json!({"origin":e.origin,"event_id":e.event_id,"form":form_name(e.form),"display_url":e.display_url,"display_events_url":e.display_events_url,"metadata_url":e.metadata_url,"value_events_url":e.value_events_url,"socket_io_polling_url":e.socket_io_polling_url,"artwork_url":event::artwork_url(&e,s(c,"sha256"))})
             }
         }
     });
@@ -470,7 +470,7 @@ fn live_event(value: Option<live_item::LiveItemEvent>) -> Value {
         let e = v.event;
         json!({"source": v.source.map(live_source), "event": {
             "origin": e.origin, "event_id": e.event_id,
-            "form": if e.form == Form::LiveItems { "live_items" } else { "event_query" },
+            "form": form_name(e.form),
             "display_url": e.display_url, "display_events_url": e.display_events_url,
             "metadata_url": e.metadata_url, "value_events_url": e.value_events_url,
             "socket_io_polling_url": e.socket_io_polling_url,
@@ -486,10 +486,11 @@ fn read_live_event(v: &Value) -> Option<live_item::LiveItemEvent> {
         event: event::RelayEvent {
             origin: s(e, "origin").into(),
             event_id: s(e, "event_id").into(),
-            form: if s(e, "form") == "live_items" {
-                Form::LiveItems
-            } else {
-                Form::EventQuery
+            form: match s(e, "form") {
+                "live_items" => Form::LiveItems,
+                "server" => Form::Server,
+                "event_query" => Form::EventQuery,
+                other => panic!("unknown form {other}"),
             },
             display_url: s(e, "display_url").into(),
             display_events_url: s(e, "display_events_url").into(),
@@ -520,7 +521,7 @@ fn live_body(v: &Value) -> Option<Vec<u8>> {
 #[test]
 fn live_item_cases() {
     run("live-item-cases.json", |section, c| match section {
-        "selections" | "plans" => {
+        "selections" | "plans" | "value_plans" => {
             let values: Vec<_> = c["values"]
                 .as_array()
                 .expect("values")
@@ -530,7 +531,18 @@ fn live_item_cases() {
                     protocol: s(v, "protocol").to_owned(),
                 })
                 .collect();
-            if section == "selections" {
+            if section == "value_plans" {
+                json!(
+                    live_item::plan_live_values(&values)
+                        .into_iter()
+                        .map(|plan| match plan {
+                            live_item::LiveValuePlan::Document { url } => json!({"url": url}),
+                            live_item::LiveValuePlan::Event(event) =>
+                                json!({"event": live_event(Some(event))}),
+                        })
+                        .collect::<Vec<_>>()
+                )
+            } else if section == "selections" {
                 selected(live_item::select_live_value(&values))
             } else {
                 match live_item::plan_live_item(&values) {
@@ -543,6 +555,28 @@ fn live_item_cases() {
                     }
                 }
             }
+        }
+        "rotations" => {
+            let count = u32::try_from(n(c, "value_count")).unwrap();
+            let mut rotation = live_item::LiveValueRotation::new(count);
+            assert_eq!(rotation.current(), (count > 0).then_some(0));
+            json!(
+                c["steps"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|step| {
+                        let input = match s(step, "input") {
+                            "connected" => live_item::LiveValueInput::Connected,
+                            "connection_failed" => live_item::LiveValueInput::ConnectionFailed,
+                            other => panic!("unknown input {other}"),
+                        };
+                        let change = rotation.step(input);
+                        assert_eq!(rotation.current(), change.current);
+                        json!({"current": change.current, "changed": change.changed})
+                    })
+                    .collect::<Vec<_>>()
+            )
         }
         "events" => live_event(live_item::live_item_event(&read_live_document(
             &c["document"],
@@ -563,4 +597,61 @@ fn live_item_cases() {
         )),
         other => panic!("unknown section {other}"),
     });
+}
+
+fn form_name(form: Form) -> &'static str {
+    match form {
+        Form::LiveItems => "live_items",
+        Form::EventQuery => "event_query",
+        Form::Server => "server",
+    }
+}
+
+#[test]
+fn server_socket_io_client_reads_remote_value() {
+    let event = event::parse_relay_event("https://vts.lightningthrashes.com").unwrap();
+    let change = relay_event_change(None, Some(&event), true, false);
+    assert!(change.clears_relay);
+    assert!(change.starts_client);
+    let mut client = SocketIoEventClient::new(SocketIoConfig {
+        polling_url: event.socket_io_polling_url.parse().unwrap(),
+        namespace: "/event".into(),
+        event_name: "remoteValue".into(),
+    });
+    let commands = client.step(SocketIoInput::Start);
+    assert!(
+        matches!(&commands[1], SocketIoCommand::Get { token: 1, url, .. }
+        if url == "https://vts.lightningthrashes.com/socket.io/?EIO=4&transport=polling&t=1")
+    );
+    let commands = client.step(SocketIoInput::HttpResponse {
+        token: 1,
+        status: 200,
+        body: br#"0{"sid":"session","pingInterval":25000,"pingTimeout":20000}"#.to_vec(),
+    });
+    assert!(
+        matches!(&commands[0], SocketIoCommand::Post { token: 2, url, body, .. }
+        if !url.contains("event_id") && body == b"40/event,")
+    );
+    let commands = client.step(SocketIoInput::HttpResponse {
+        token: 2,
+        status: 200,
+        body: b"ok".to_vec(),
+    });
+    assert!(
+        matches!(&commands[0], SocketIoCommand::Get { token: 3, url, .. }
+        if !url.contains("event_id"))
+    );
+    let commands = client.step(SocketIoInput::HttpResponse {
+        token: 3,
+        status: 200,
+        body: b"40/event,{}\x1e42/event,[\"remoteValue\",{\"title\":\"Song\"}]".to_vec(),
+    });
+    assert!(matches!(
+        &commands[0],
+        SocketIoCommand::Update(EventStreamUpdate::Status(EventStreamStatus::Live))
+    ));
+    assert!(
+        matches!(&commands[1], SocketIoCommand::Update(EventStreamUpdate::Event(event))
+        if event.event == "remoteValue" && event.data == r#"{"title":"Song"}"#)
+    );
 }

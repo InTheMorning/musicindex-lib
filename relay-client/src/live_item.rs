@@ -265,10 +265,7 @@ pub fn plan_live_item(values: &[LiveValueTag]) -> LiveItemPlan {
         .iter()
         .find(|tag| protocol_of(tag) == Some(LiveValueProtocol::SocketIo))
         .and_then(|tag| crate::event::parse_relay_event(&tag.uri).ok())
-        .map(|event| LiveItemEvent {
-            event,
-            source: None,
-        });
+        .map(socket_io_event);
     match selected.protocol {
         LiveValueProtocol::MusicIndex if Url::parse(&selected.uri).is_ok() => {
             LiveItemPlan::Document {
@@ -334,6 +331,9 @@ pub fn resolve_live_item_document(
 pub fn live_item_event(document: &LiveItemDocument) -> Option<LiveItemEvent> {
     use crate::event::{Form, RelayEvent, parse_relay_event};
     let base = parse_relay_event(&document.socket_io_url).ok()?;
+    if base.form == Form::Server {
+        return Some(socket_io_event(base));
+    }
     if base.event_id != document.event_id {
         return None;
     }
@@ -380,5 +380,117 @@ pub fn decide_live_source(status: Option<u16>, body: Option<&[u8]>) -> LiveSourc
             LiveSource::SocketIo
         }
         _ => LiveSource::Relay,
+    }
+}
+
+/// One usable live value (musicindex ADR 0150 R-LIVEORDER-1)
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum LiveValuePlan {
+    /// Fetch this document.
+    Document {
+        /// The document URL.
+        url: String,
+    },
+    /// Read this event.
+    Event(LiveItemEvent),
+}
+
+fn socket_io_event(event: crate::event::RelayEvent) -> LiveItemEvent {
+    LiveItemEvent {
+        source: (event.form == crate::event::Form::Server).then_some(LiveSource::SocketIo),
+        event,
+    }
+}
+
+/// Plans each usable live value in protocol sequence (musicindex ADR 0150 R-LIVEORDER-1)
+#[must_use]
+pub fn plan_live_values(values: &[LiveValueTag]) -> Vec<LiveValuePlan> {
+    [LiveValueProtocol::MusicIndex, LiveValueProtocol::SocketIo]
+        .into_iter()
+        .flat_map(|wanted| {
+            values.iter().filter_map(move |tag| {
+                if protocol_of(tag) != Some(wanted) {
+                    return None;
+                }
+                match wanted {
+                    LiveValueProtocol::MusicIndex => {
+                        Url::parse(&tag.uri).ok().map(|_| LiveValuePlan::Document {
+                            url: tag.uri.clone(),
+                        })
+                    }
+                    LiveValueProtocol::SocketIo => crate::event::parse_relay_event(&tag.uri)
+                        .ok()
+                        .map(socket_io_event)
+                        .map(LiveValuePlan::Event),
+                }
+            })
+        })
+        .collect()
+}
+
+/// The failures before a value change (musicindex ADR 0150 R-LIVEORDER-1)
+pub const LIVE_VALUE_FAILURES: u32 = 3;
+
+/// One connection result (musicindex ADR 0150 R-LIVEORDER-1)
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LiveValueInput {
+    /// The connection is live.
+    Connected,
+    /// A connection failure.
+    ConnectionFailed,
+}
+
+/// The current value after one input (musicindex ADR 0150 R-LIVEORDER-1)
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct LiveValueChange {
+    /// The current index, or `None` for no values.
+    pub current: Option<u32>,
+    /// The index changed.
+    pub changed: bool,
+}
+
+/// Connection failures and the current value (musicindex ADR 0150 R-LIVEORDER-1)
+#[derive(Debug)]
+pub struct LiveValueRotation {
+    value_count: u32,
+    index: u32,
+    failures: u32,
+}
+
+impl LiveValueRotation {
+    /// Starts at the first value
+    #[must_use]
+    pub fn new(value_count: u32) -> Self {
+        Self {
+            value_count,
+            index: 0,
+            failures: 0,
+        }
+    }
+
+    /// Gives the current index, or `None` for no values
+    #[must_use]
+    pub fn current(&self) -> Option<u32> {
+        (self.value_count > 0).then_some(self.index)
+    }
+
+    /// Applies one connection result and gives the current index
+    pub fn step(&mut self, input: LiveValueInput) -> LiveValueChange {
+        let before = self.current();
+        match input {
+            LiveValueInput::Connected => self.failures = 0,
+            LiveValueInput::ConnectionFailed if self.value_count > 0 => {
+                self.failures += 1;
+                if self.failures == LIVE_VALUE_FAILURES {
+                    self.index = (self.index + 1) % self.value_count;
+                    self.failures = 0;
+                }
+            }
+            LiveValueInput::ConnectionFailed => {}
+        }
+        LiveValueChange {
+            current: self.current(),
+            changed: before != self.current(),
+        }
     }
 }
