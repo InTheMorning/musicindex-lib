@@ -13,11 +13,16 @@
 
 mod image;
 mod private;
+pub mod sources;
 
 pub use image::{MAX_IMAGE_URL_CHARS, image_url};
 pub use private::{
     AudioEnclosure, PrivateFeed, PrivateFeedError, PrivateItem, Recipient, ValueBlock,
     parse_private_feed,
+};
+pub use sources::{
+    AlternateInput, CandidateKind, EnclosureInput, ItemMedia, MediaCandidate, NO_AUDIO_SECONDS,
+    PlayableTypes, SourceAction, SourceFailure, SourceInput, SourceTrial, media_candidates,
 };
 pub use stophammer_parser;
 

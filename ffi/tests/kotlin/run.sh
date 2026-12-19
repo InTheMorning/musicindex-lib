@@ -11,7 +11,7 @@
 # relay/RelayCases.kt runs the relay case files of relay/main.swift.
 # stream/StreamCases.kt runs the five case files of stream/cases.
 # nwc/NwcCases.kt runs nwc/cases/nwc-cases.json.
-# feed/FeedCases.kt runs feed/cases/private-feed-cases.json.
+# `feed/FeedCases.kt` runs the tests in `feed/cases`.
 # api/ApiCases.kt runs the case files in api/cases.
 #
 # The script downloads the Kotlin compiler, JNA and org.json one time into
@@ -96,7 +96,7 @@ run musicindex.ffi.kotlin.publisher.PublisherCasesKt publisher/cases/publisher-c
 run musicindex.ffi.kotlin.relay.RelayCasesKt relay-client/cases
 run musicindex.ffi.kotlin.stream.StreamCasesKt stream/cases
 run musicindex.ffi.kotlin.nwc.NwcCasesKt nwc/cases/nwc-cases.json
-run musicindex.ffi.kotlin.feed.FeedCasesKt feed/cases/private-feed-cases.json
+run musicindex.ffi.kotlin.feed.FeedCasesKt feed/cases/private-feed-cases.json feed/cases/media-source-cases.json
 run musicindex.ffi.kotlin.api.ApiCasesKt api/cases/search-list-cases.json \
     api/cases/node-options-cases.json api/cases/recent-feeds-cases.json api/cases/artist-names-cases.json \
     api/cases/live-tab-cases.json api/cases/station-cases.json api/cases/feed-page-cases.json \

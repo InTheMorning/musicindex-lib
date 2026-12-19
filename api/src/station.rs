@@ -26,6 +26,7 @@
 use std::collections::HashMap;
 use std::fmt;
 
+use musicindex_feed::{AlternateInput, EnclosureInput, ItemMedia, PlayableTypes, media_candidates};
 use musicindex_relay_client::{event::parse_relay_event, live_item::LiveValueTag};
 use serde::{Deserialize, Serialize};
 use unicode_segmentation::UnicodeSegmentation;
@@ -307,23 +308,39 @@ pub fn feed_station_state(live_item_guid: &str, feed: &FeedResponse) -> FeedStat
         .find(|i| i.live_item_guid == live_item_guid)
         .or_else(|| items.iter().find(|i| i.status == "live"))
         .or_else(|| items.iter().find(|i| i.status == "pending"));
-    let Some((item, stream)) = item.and_then(|i| i.enclosure_url.as_ref().map(|s| (i, s))) else {
-        return FeedStationState {
-            state: StationState::OffAir,
-            streams: vec![],
-            live_values: vec![],
-        };
+    let Some(item) = item else {
+        return FeedStationState::empty(StationState::OffAir);
     };
-    let mut alternate: Vec<_> = item.alternate_enclosures.iter().collect();
-    alternate.sort_by_key(|a| a.position);
+    let mut alternates: Vec<_> = item.alternate_enclosures.iter().collect();
+    alternates.sort_by_key(|a| a.position);
+    let media = ItemMedia {
+        enclosure: item.enclosure_url.as_ref().map(|url| EnclosureInput {
+            url: url.clone(),
+            mime_type: item.enclosure_type.clone(),
+        }),
+        alternates: alternates
+            .into_iter()
+            .map(|alternate| AlternateInput {
+                mime_type: alternate.mime_type.clone(),
+                sources: vec![alternate.url.clone()],
+                rel: alternate.rel.clone(),
+                default: false,
+            })
+            .collect(),
+    };
+    let streams: Vec<_> = media_candidates(&media, &PlayableTypes::Any)
+        .into_iter()
+        .flat_map(|candidate| candidate.sources)
+        .collect();
+    if streams.is_empty() {
+        return FeedStationState::empty(StationState::OffAir);
+    }
     FeedStationState {
         state: StationState::Ready {
             live_item_guid: Some(item.live_item_guid.clone()),
             status: item.status.clone(),
         },
-        streams: std::iter::once(stream.clone())
-            .chain(alternate.into_iter().map(|a| a.url.clone()))
-            .collect(),
+        streams,
         live_values: item
             .live_values
             .iter()

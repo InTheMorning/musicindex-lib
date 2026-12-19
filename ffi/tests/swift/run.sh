@@ -10,7 +10,7 @@
 # exposes. The SSE and Engine.IO case files run only in the Rust test.
 # stream/main.swift runs the five case files of stream/cases.
 # nwc/main.swift runs nwc/cases/nwc-cases.json.
-# feed/main.swift runs feed/cases/private-feed-cases.json.
+# `feed/main.swift` runs the tests in `feed/cases`.
 # api/main.swift runs the case files in api/cases.
 set -euo pipefail
 
@@ -47,7 +47,7 @@ done
 "$out/relay-cases" relay-client/cases
 "$out/stream-cases" stream/cases
 "$out/nwc-cases" nwc/cases/nwc-cases.json
-"$out/feed-cases" feed/cases/private-feed-cases.json
+"$out/feed-cases" feed/cases/private-feed-cases.json feed/cases/media-source-cases.json
 "$out/api-cases" api/cases/search-list-cases.json \
     api/cases/node-options-cases.json api/cases/recent-feeds-cases.json api/cases/artist-names-cases.json \
     api/cases/live-tab-cases.json api/cases/station-cases.json api/cases/feed-page-cases.json \

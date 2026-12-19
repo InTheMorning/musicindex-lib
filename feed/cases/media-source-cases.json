@@ -1,0 +1,288 @@
+{
+  "owner": "musicindex ADR 0150 R-SOURCEORDER-1 and R-SOURCEORDER-2",
+  "source": "feed task 002",
+  "format": "Each trial step gives one input and one expected result.",
+  "candidates": [
+    {
+      "name": "The trial starts with the default candidates in feed sequence.",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-1",
+      "source": "feed task 002",
+      "item": {
+        "enclosure": {"url": "https://media.example/main", "mime_type": "audio/mpeg"},
+        "alternates": [
+          {"mime_type": "audio/ogg", "sources": ["https://media.example/alternate"], "rel": null, "default": false},
+          {"mime_type": "audio/mpeg", "sources": ["https://media.example/mirror"], "rel": null, "default": true},
+          {"mime_type": "audio/flac", "sources": ["https://media.example/other"], "rel": null, "default": true}
+        ]
+      },
+      "playable_types": null,
+      "expected": [
+        {"kind": "default_alternate", "mime_type": "audio/mpeg", "sources": ["https://media.example/mirror"]},
+        {"kind": "default_alternate", "mime_type": "audio/flac", "sources": ["https://media.example/other"]},
+        {"kind": "enclosure", "mime_type": "audio/mpeg", "sources": ["https://media.example/main"]},
+        {"kind": "alternate", "mime_type": "audio/ogg", "sources": ["https://media.example/alternate"]}
+      ]
+    },
+    {
+      "name": "The enclosure is first when there is no default candidate.",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-1",
+      "source": "feed task 002",
+      "item": {
+        "enclosure": {"url": "https://media.example/main", "mime_type": "audio/mpeg"},
+        "alternates": [
+          {"mime_type": "audio/ogg", "sources": ["https://media.example/mirror"], "rel": null, "default": false},
+          {"mime_type": "audio/flac", "sources": ["https://media.example/alternate"], "rel": null, "default": false}
+        ]
+      },
+      "playable_types": null,
+      "expected": [
+        {"kind": "enclosure", "mime_type": "audio/mpeg", "sources": ["https://media.example/main"]},
+        {"kind": "alternate", "mime_type": "audio/ogg", "sources": ["https://media.example/mirror"]},
+        {"kind": "alternate", "mime_type": "audio/flac", "sources": ["https://media.example/alternate"]}
+      ]
+    },
+    {
+      "name": "The list keeps candidates with a default or empty relation.",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-1",
+      "source": "feed task 002",
+      "item": {
+        "enclosure": {"url": "https://media.example/main", "mime_type": "audio/mpeg"},
+        "alternates": [
+          {"mime_type": "audio/ogg", "sources": ["https://media.example/version"], "rel": "instrumental", "default": true},
+          {"mime_type": "audio/ogg", "sources": ["https://media.example/mirror"], "rel": " DeFaUlt ", "default": false},
+          {"mime_type": "audio/flac", "sources": ["https://media.example/alternate"], "rel": "  ", "default": false}
+        ]
+      },
+      "playable_types": null,
+      "expected": [
+        {"kind": "enclosure", "mime_type": "audio/mpeg", "sources": ["https://media.example/main"]},
+        {"kind": "alternate", "mime_type": "audio/ogg", "sources": ["https://media.example/mirror"]},
+        {"kind": "alternate", "mime_type": "audio/flac", "sources": ["https://media.example/alternate"]}
+      ]
+    },
+    {
+      "name": "The list keeps only HTTP and HTTPS sources.",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-1",
+      "source": "feed task 002",
+      "item": {
+        "enclosure": null,
+        "alternates": [
+          {"mime_type": "audio/mpeg", "sources": ["ipfs://abc", "  https://media.example/mirror  ", "HTTP://media.example/plain", "https://"], "rel": null, "default": false},
+          {"mime_type": "audio/mpeg", "sources": ["ipfs://def"], "rel": null, "default": false}
+        ]
+      },
+      "playable_types": null,
+      "expected": [
+        {"kind": "alternate", "mime_type": "audio/mpeg", "sources": ["https://media.example/mirror", "HTTP://media.example/plain"]}
+      ]
+    },
+    {
+      "name": "The MIME type filter compares the type without its parameters.",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-1",
+      "source": "feed task 002",
+      "item": {
+        "enclosure": {"url": "https://media.example/main", "mime_type": "audio/flac"},
+        "alternates": [
+          {"mime_type": " Audio/MPEG; codecs=mp3 ", "sources": ["https://media.example/mirror"], "rel": null, "default": false},
+          {"mime_type": null, "sources": ["https://media.example/alternate"], "rel": null, "default": false},
+          {"mime_type": "  ; codecs=mp3", "sources": ["https://media.example/other"], "rel": null, "default": false}
+        ]
+      },
+      "playable_types": [" audio/mpeg; test=1 ", ""],
+      "expected": [
+        {"kind": "alternate", "mime_type": " Audio/MPEG; codecs=mp3 ", "sources": ["https://media.example/mirror"]}
+      ]
+    },
+    {
+      "name": "Each URL stays in the first candidate that can use it.",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-1",
+      "source": "feed task 002",
+      "item": {
+        "enclosure": {"url": "https://media.example/main", "mime_type": "audio/mpeg"},
+        "alternates": [
+          {"mime_type": "audio/ogg", "sources": [" https://media.example/main ", "https://media.example/mirror", "https://media.example/mirror"], "rel": null, "default": false},
+          {"mime_type": "audio/flac", "sources": ["https://media.example/mirror"], "rel": null, "default": false},
+          {"mime_type": "audio/ogg", "sources": ["https://media.example/alternate"], "rel": null, "default": false}
+        ]
+      },
+      "playable_types": null,
+      "expected": [
+        {"kind": "enclosure", "mime_type": "audio/mpeg", "sources": ["https://media.example/main"]},
+        {"kind": "alternate", "mime_type": "audio/ogg", "sources": ["https://media.example/mirror"]},
+        {"kind": "alternate", "mime_type": "audio/ogg", "sources": ["https://media.example/alternate"]}
+      ]
+    },
+    {
+      "name": "A default candidate can use the enclosure URL.",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-1",
+      "source": "feed task 002",
+      "item": {
+        "enclosure": {"url": "https://media.example/main", "mime_type": "audio/mpeg"},
+        "alternates": [
+          {"mime_type": "audio/mpeg", "sources": ["https://media.example/main"], "rel": null, "default": true},
+          {"mime_type": "audio/ogg", "sources": ["https://media.example/main", "https://media.example/mirror"], "rel": null, "default": false}
+        ]
+      },
+      "playable_types": null,
+      "expected": [
+        {"kind": "default_alternate", "mime_type": "audio/mpeg", "sources": ["https://media.example/main"]},
+        {"kind": "alternate", "mime_type": "audio/ogg", "sources": ["https://media.example/mirror"]}
+      ]
+    },
+    {
+      "name": "The list keeps a source with no MIME type when the app permits all types.",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-1",
+      "source": "feed task 002",
+      "item": {
+        "enclosure": {"url": "https://media.example/main", "mime_type": null},
+        "alternates": []
+      },
+      "playable_types": null,
+      "expected": [
+        {"kind": "enclosure", "mime_type": null, "sources": ["https://media.example/main"]}
+      ]
+    },
+    {
+      "name": "An empty list of MIME types gives no candidates.",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-1",
+      "source": "feed task 002",
+      "item": {
+        "enclosure": {"url": "https://media.example/main", "mime_type": "audio/mpeg"},
+        "alternates": [
+          {"mime_type": "audio/ogg", "sources": ["https://media.example/mirror"], "rel": null, "default": false}
+        ]
+      },
+      "playable_types": [],
+      "expected": []
+    }
+  ],
+  "trials": [
+    {
+      "name": "An HTTP 404 response gives the next source.",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-2",
+      "source": "feed task 002",
+      "candidates": [
+        {"kind": "default_alternate", "mime_type": "audio/mpeg", "sources": ["https://media.example/main", "https://media.example/mirror"]},
+        {"kind": "alternate", "mime_type": null, "sources": ["https://media.example/alternate"]}
+      ],
+      "steps": [
+        {"input": {"kind": "start"}, "expected": {"kind": "try", "candidate": 0, "source": 0, "url": "https://media.example/main", "mime_type": "audio/mpeg", "no_audio_seconds": 15}},
+        {"input": {"kind": "failed", "failure": {"kind": "http", "status": 404}}, "expected": {"kind": "try", "candidate": 0, "source": 1, "url": "https://media.example/mirror", "mime_type": "audio/mpeg", "no_audio_seconds": 15}},
+        {"input": {"kind": "failed", "failure": {"kind": "http", "status": 404}}, "expected": {"kind": "try", "candidate": 1, "source": 0, "url": "https://media.example/alternate", "mime_type": null, "no_audio_seconds": 15}}
+      ]
+    },
+    {
+      "name": "A transport error gives the next source.",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-2",
+      "source": "feed task 002",
+      "candidates": [
+        {"kind": "default_alternate", "mime_type": "audio/mpeg", "sources": ["https://media.example/main", "https://media.example/mirror"]},
+        {"kind": "alternate", "mime_type": null, "sources": ["https://media.example/alternate"]}
+      ],
+      "steps": [
+        {"input": {"kind": "start"}, "expected": {"kind": "try", "candidate": 0, "source": 0, "url": "https://media.example/main", "mime_type": "audio/mpeg", "no_audio_seconds": 15}},
+        {"input": {"kind": "failed", "failure": {"kind": "transport"}}, "expected": {"kind": "try", "candidate": 0, "source": 1, "url": "https://media.example/mirror", "mime_type": "audio/mpeg", "no_audio_seconds": 15}},
+        {"input": {"kind": "failed", "failure": {"kind": "transport"}}, "expected": {"kind": "try", "candidate": 1, "source": 0, "url": "https://media.example/alternate", "mime_type": null, "no_audio_seconds": 15}}
+      ]
+    },
+    {
+      "name": "The app refuses the address. The trial gives the next source.",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-2",
+      "source": "feed task 002",
+      "candidates": [
+        {"kind": "default_alternate", "mime_type": "audio/mpeg", "sources": ["https://media.example/main", "https://media.example/mirror"]},
+        {"kind": "alternate", "mime_type": null, "sources": ["https://media.example/alternate"]}
+      ],
+      "steps": [
+        {"input": {"kind": "start"}, "expected": {"kind": "try", "candidate": 0, "source": 0, "url": "https://media.example/main", "mime_type": "audio/mpeg", "no_audio_seconds": 15}},
+        {"input": {"kind": "failed", "failure": {"kind": "refused"}}, "expected": {"kind": "try", "candidate": 0, "source": 1, "url": "https://media.example/mirror", "mime_type": "audio/mpeg", "no_audio_seconds": 15}},
+        {"input": {"kind": "failed", "failure": {"kind": "refused"}}, "expected": {"kind": "try", "candidate": 1, "source": 0, "url": "https://media.example/alternate", "mime_type": null, "no_audio_seconds": 15}}
+      ]
+    },
+    {
+      "name": "A decoding error gives the next source.",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-2",
+      "source": "feed task 002",
+      "candidates": [
+        {"kind": "default_alternate", "mime_type": "audio/mpeg", "sources": ["https://media.example/main", "https://media.example/mirror"]},
+        {"kind": "alternate", "mime_type": null, "sources": ["https://media.example/alternate"]}
+      ],
+      "steps": [
+        {"input": {"kind": "start"}, "expected": {"kind": "try", "candidate": 0, "source": 0, "url": "https://media.example/main", "mime_type": "audio/mpeg", "no_audio_seconds": 15}},
+        {"input": {"kind": "failed", "failure": {"kind": "undecodable"}}, "expected": {"kind": "try", "candidate": 0, "source": 1, "url": "https://media.example/mirror", "mime_type": "audio/mpeg", "no_audio_seconds": 15}},
+        {"input": {"kind": "failed", "failure": {"kind": "undecodable"}}, "expected": {"kind": "try", "candidate": 1, "source": 0, "url": "https://media.example/alternate", "mime_type": null, "no_audio_seconds": 15}}
+      ]
+    },
+    {
+      "name": "The time limit for the first audio gives the next source.",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-2",
+      "source": "feed task 002",
+      "candidates": [
+        {"kind": "default_alternate", "mime_type": "audio/mpeg", "sources": ["https://media.example/main", "https://media.example/mirror"]},
+        {"kind": "alternate", "mime_type": null, "sources": ["https://media.example/alternate"]}
+      ],
+      "steps": [
+        {"input": {"kind": "start"}, "expected": {"kind": "try", "candidate": 0, "source": 0, "url": "https://media.example/main", "mime_type": "audio/mpeg", "no_audio_seconds": 15}},
+        {"input": {"kind": "failed", "failure": {"kind": "no_audio"}}, "expected": {"kind": "try", "candidate": 0, "source": 1, "url": "https://media.example/mirror", "mime_type": "audio/mpeg", "no_audio_seconds": 15}},
+        {"input": {"kind": "failed", "failure": {"kind": "no_audio"}}, "expected": {"kind": "try", "candidate": 1, "source": 0, "url": "https://media.example/alternate", "mime_type": null, "no_audio_seconds": 15}}
+      ]
+    },
+    {
+      "name": "The last source fails. The trial gives a load error.",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-2",
+      "source": "feed task 002",
+      "candidates": [
+        {"kind": "enclosure", "mime_type": "audio/mpeg", "sources": ["https://media.example/main"]}
+      ],
+      "steps": [
+        {"input": {"kind": "start"}, "expected": {"kind": "try", "candidate": 0, "source": 0, "url": "https://media.example/main", "mime_type": "audio/mpeg", "no_audio_seconds": 15}},
+        {"input": {"kind": "failed", "failure": {"kind": "http", "status": 503}}, "expected": {"kind": "load_error", "last": {"kind": "http", "status": 503}}},
+        {"input": {"kind": "start"}, "expected": {"kind": "keep"}},
+        {"input": {"kind": "failed", "failure": {"kind": "http", "status": 503}}, "expected": {"kind": "keep"}},
+        {"input": {"kind": "audio_started"}, "expected": {"kind": "keep"}}
+      ]
+    },
+    {
+      "name": "Start gives a load error when there is no candidate.",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-2",
+      "source": "feed task 002",
+      "candidates": [],
+      "steps": [
+        {"input": {"kind": "start"}, "expected": {"kind": "load_error", "last": null}},
+        {"input": {"kind": "start"}, "expected": {"kind": "keep"}}
+      ]
+    },
+    {
+      "name": "The trial keeps the current source if it fails after audio starts.",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-2",
+      "source": "feed task 002",
+      "candidates": [
+        {"kind": "default_alternate", "mime_type": "audio/mpeg", "sources": ["https://media.example/main", "https://media.example/mirror"]},
+        {"kind": "alternate", "mime_type": null, "sources": ["https://media.example/alternate"]}
+      ],
+      "steps": [
+        {"input": {"kind": "failed", "failure": {"kind": "http", "status": 503}}, "expected": {"kind": "keep"}},
+        {"input": {"kind": "audio_started"}, "expected": {"kind": "keep"}},
+        {"input": {"kind": "start"}, "expected": {"kind": "try", "candidate": 0, "source": 0, "url": "https://media.example/main", "mime_type": "audio/mpeg", "no_audio_seconds": 15}},
+        {"input": {"kind": "start"}, "expected": {"kind": "keep"}},
+        {"input": {"kind": "audio_started"}, "expected": {"kind": "keep"}},
+        {"input": {"kind": "failed", "failure": {"kind": "http", "status": 503}}, "expected": {"kind": "keep"}},
+        {"input": {"kind": "start"}, "expected": {"kind": "keep"}}
+      ]
+    },
+    {
+      "name": "The trial skips candidates with no sources.",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-2",
+      "source": "feed task 002",
+      "candidates": [
+        {"kind": "default_alternate", "mime_type": "audio/ogg", "sources": []},
+        {"kind": "enclosure", "mime_type": "audio/mpeg", "sources": ["https://media.example/main"]},
+        {"kind": "alternate", "mime_type": null, "sources": []}
+      ],
+      "steps": [
+        {"input": {"kind": "start"}, "expected": {"kind": "try", "candidate": 1, "source": 0, "url": "https://media.example/main", "mime_type": "audio/mpeg", "no_audio_seconds": 15}},
+        {"input": {"kind": "failed", "failure": {"kind": "http", "status": 503}}, "expected": {"kind": "load_error", "last": {"kind": "http", "status": 503}}}
+      ]
+    }
+  ]
+}

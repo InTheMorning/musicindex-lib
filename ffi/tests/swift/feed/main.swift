@@ -17,11 +17,10 @@ func equal(_ actual: Any, _ expected: Any) -> Bool {
     if let left = actual as? [Any], let right = expected as? [Any] {
         return left.count == right.count && zip(left, right).allSatisfy { equal($0.0, $0.1) }
     }
-    if let left = actual as? Bool, let right = expected as? NSNumber {
-        return CFGetTypeID(right) == CFBooleanGetTypeID() && left == right.boolValue
-    }
-    if let left = actual as? Int64, let right = expected as? NSNumber {
-        return CFGetTypeID(right) != CFBooleanGetTypeID() && left == right.int64Value
+    if let left = actual as? NSNumber, let right = expected as? NSNumber {
+        let leftIsBool = CFGetTypeID(left) == CFBooleanGetTypeID()
+        let rightIsBool = CFGetTypeID(right) == CFBooleanGetTypeID()
+        return leftIsBool == rightIsBool && left == right
     }
     if let left = actual as? String, let right = expected as? String { return left == right }
     return false
@@ -70,23 +69,126 @@ func run(_ c: Object) -> Any {
     }
 }
 
-precondition(CommandLine.arguments.count == 2, "Supply feed/cases/private-feed-cases.json")
+func readMedia(_ value: Object) -> ItemMedia {
+    let enclosure = (value["enclosure"] as? Object).map {
+        MediaEnclosureInput(url: text($0, "url"), mimeType: $0["mime_type"] as? String)
+    }
+    let alternates = (value["alternates"] as! [Object]).map {
+        MediaAlternateInput(mimeType: $0["mime_type"] as? String, sources: $0["sources"] as! [String],
+                            rel: $0["rel"] as? String, default: $0["default"] as! Bool)
+    }
+    return ItemMedia(enclosure: enclosure, alternates: alternates)
+}
+
+func readCandidate(_ value: Object) -> MediaCandidate {
+    let kind: MediaCandidateKind
+    switch text(value, "kind") {
+    case "default_alternate": kind = .defaultAlternate
+    case "enclosure": kind = .enclosure
+    case "alternate": kind = .alternate
+    default: preconditionFailure("Unknown media candidate type.")
+    }
+    return MediaCandidate(kind: kind, mimeType: value["mime_type"] as? String,
+                          sources: value["sources"] as! [String])
+}
+
+func writeCandidate(_ candidate: MediaCandidate) -> Object {
+    let kind: String
+    switch candidate.kind {
+    case .defaultAlternate: kind = "default_alternate"
+    case .enclosure: kind = "enclosure"
+    case .alternate: kind = "alternate"
+    }
+    return ["kind": kind, "mime_type": nullable(candidate.mimeType), "sources": candidate.sources]
+}
+
+func readFailure(_ value: Object) -> SourceFailure {
+    switch text(value, "kind") {
+    case "http": return .http(status: UInt16(value["status"] as! Int))
+    case "transport": return .transport
+    case "refused": return .refused
+    case "undecodable": return .undecodable
+    case "no_audio": return .noAudio
+    default: preconditionFailure("Unknown `SourceFailure` type.")
+    }
+}
+
+func readInput(_ value: Object) -> SourceInput {
+    switch text(value, "kind") {
+    case "start": return .start
+    case "failed": return .failed(failure: readFailure(value["failure"] as! Object))
+    case "audio_started": return .audioStarted
+    default: preconditionFailure("Unknown `SourceInput` type.")
+    }
+}
+
+func writeFailure(_ failure: SourceFailure) -> Object {
+    switch failure {
+    case .http(let status): return ["kind": "http", "status": status]
+    case .transport: return ["kind": "transport"]
+    case .refused: return ["kind": "refused"]
+    case .undecodable: return ["kind": "undecodable"]
+    case .noAudio: return ["kind": "no_audio"]
+    }
+}
+
+func writeAction(_ action: SourceAction) -> Object {
+    switch action {
+    case .try(let candidate, let source, let url, let mimeType, let seconds):
+        precondition(seconds == noAudioSeconds())
+        return ["kind": "try", "candidate": candidate, "source": source, "url": url,
+                "mime_type": nullable(mimeType), "no_audio_seconds": seconds]
+    case .loadError(let last): return ["kind": "load_error", "last": nullable(last.map(writeFailure))]
+    case .keep: return ["kind": "keep"]
+    }
+}
+
+func readFile(_ path: String) throws -> Object {
+    let data = try Data(contentsOf: URL(fileURLWithPath: path))
+    return try JSONSerialization.jsonObject(with: data) as! Object
+}
+
+func label(_ value: Object) -> String {
+    for key in ["name", "owner", "source"] { precondition(!text(value, key).isEmpty) }
+    return "\(text(value, "owner")): \(text(value, "name"))"
+}
+
+func check(_ actual: Any, _ expected: Any, _ label: String, differences: inout [String]) {
+    if !equal(actual, expected) {
+        differences.append("\(label) Actual \(actual). Expected \(expected).")
+    }
+}
+
+precondition(CommandLine.arguments.count == 3, "Supply `private-feed-cases.json` and `media-source-cases.json`.")
 var differences: [String] = []
-let data = try Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1]))
-let file = try JSONSerialization.jsonObject(with: data) as! Object
-let cases = file["cases"] as! [Object]
+let privateFile = try readFile(CommandLine.arguments[1])
+let cases = privateFile["cases"] as! [Object]
 precondition(!cases.isEmpty, "The case list is empty")
 for c in cases {
-    for key in ["name", "owner", "source"] { precondition(!text(c, key).isEmpty) }
-    let label = "\(text(c, "owner")): \(text(c, "name"))"
-    let actual = run(c)
-    if !equal(actual, c["expected"]!) {
-        differences.append("\(label): \(actual) differs from \(c["expected"]!)")
+    check(run(c), c["expected"]!, label(c), differences: &differences)
+}
+
+let mediaFile = try readFile(CommandLine.arguments[2])
+let candidateCases = mediaFile["candidates"] as! [Object]
+let trialCases = mediaFile["trials"] as! [Object]
+precondition(!candidateCases.isEmpty && !trialCases.isEmpty)
+for c in candidateCases {
+    let candidates = mediaCandidates(item: readMedia(c["item"] as! Object),
+                                     playableTypes: c["playable_types"] as? [String])
+    check(candidates.map(writeCandidate), c["expected"]!, label(c), differences: &differences)
+}
+for c in trialCases {
+    let name = label(c)
+    let trial = SourceTrial(candidates: (c["candidates"] as! [Object]).map(readCandidate))
+    for (index, step) in (c["steps"] as! [Object]).enumerated() {
+        let action = trial.step(input: readInput(step["input"] as! Object))
+        check(writeAction(action), step["expected"]!, "\(name) Step \(index + 1).", differences: &differences)
     }
 }
 
 if differences.isEmpty {
     print("Swift binding: \(cases.count) cases of private-feed-cases.json pass.")
+    print("Swift binding: \(candidateCases.count + trialCases.count) cases of media-source-cases.json pass.")
 } else {
     differences.forEach { print($0) }
     exit(1)

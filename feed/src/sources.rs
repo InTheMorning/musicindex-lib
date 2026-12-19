@@ -1,0 +1,288 @@
+//! Gives the sequence of media candidates and selects the next source if one fails
+//! (musicindex ADR 0150 R-SOURCEORDER-1 to R-SOURCEORDER-3).
+
+use std::collections::HashSet;
+
+use stophammer_parser::{IngestTrackData, types::IngestAlternateEnclosure};
+
+/// The URL and MIME type of an RSS enclosure.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct EnclosureInput {
+    pub url: String,
+    pub mime_type: Option<String>,
+}
+
+/// One `podcast:alternateEnclosure` with its source URLs in feed sequence.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AlternateInput {
+    pub mime_type: Option<String>,
+    pub sources: Vec<String>,
+    pub rel: Option<String>,
+    pub default: bool,
+}
+
+/// The RSS enclosure and `podcast:alternateEnclosure` elements of an item.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ItemMedia {
+    pub enclosure: Option<EnclosureInput>,
+    pub alternates: Vec<AlternateInput>,
+}
+
+impl ItemMedia {
+    /// Reads the media fields of a parsed track.
+    #[must_use]
+    pub fn from_track<R>(track: &IngestTrackData<R>) -> Self {
+        Self::from_enclosures(
+            track.enclosure_url.as_deref(),
+            track.enclosure_type.as_deref(),
+            &track.alternate_enclosures,
+        )
+    }
+
+    /// Reads the media fields that the parser gives.
+    ///
+    /// The parser at revision `af314fb` does not read the `default` attribute.
+    #[must_use]
+    pub fn from_enclosures(
+        url: Option<&str>,
+        mime_type: Option<&str>,
+        alternates: &[IngestAlternateEnclosure],
+    ) -> Self {
+        let mut alternates: Vec<_> = alternates.iter().collect();
+        alternates.sort_by_key(|alternate| alternate.position);
+        Self {
+            enclosure: url.map(|url| EnclosureInput {
+                url: url.to_owned(),
+                mime_type: mime_type.map(str::to_owned),
+            }),
+            alternates: alternates
+                .into_iter()
+                .map(|alternate| AlternateInput {
+                    mime_type: alternate.mime_type.clone(),
+                    sources: if alternate.sources.is_empty() {
+                        vec![alternate.url.clone()]
+                    } else {
+                        alternate.sources.clone()
+                    },
+                    rel: alternate.rel.clone(),
+                    default: false,
+                })
+                .collect(),
+        }
+    }
+}
+
+/// The MIME types that the caller can play.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum PlayableTypes {
+    Any,
+    Only(Vec<String>),
+}
+
+/// The group of a media candidate.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CandidateKind {
+    DefaultAlternate,
+    Enclosure,
+    Alternate,
+}
+
+/// One media file and its source URLs in trial sequence.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct MediaCandidate {
+    pub kind: CandidateKind,
+    pub mime_type: Option<String>,
+    pub sources: Vec<String>,
+}
+
+/// Gives playable candidates in the sequence of musicindex ADR 0150 R-SOURCEORDER-1.
+///
+/// Each HTTP or HTTPS URL occurs a maximum of one time. A candidate keeps the MIME type text from the feed.
+#[must_use]
+pub fn media_candidates(item: &ItemMedia, playable: &PlayableTypes) -> Vec<MediaCandidate> {
+    let mut seen = HashSet::new();
+    let mut candidates = Vec::new();
+    let mut add = |kind, mime_type: &Option<String>, urls: &'_ [String]| {
+        if !can_play(mime_type.as_deref(), playable) {
+            return;
+        }
+        let sources: Vec<_> = urls
+            .iter()
+            .map(|url| url.trim())
+            .filter(|url| is_web_source(url))
+            .filter_map(|url| {
+                let url = url.to_owned();
+                seen.insert(url.clone()).then_some(url)
+            })
+            .collect();
+        if !sources.is_empty() {
+            candidates.push(MediaCandidate {
+                kind,
+                mime_type: mime_type.clone(),
+                sources,
+            });
+        }
+    };
+
+    for alternate in item.alternates.iter().filter(|a| a.default && media_rel(a)) {
+        add(
+            CandidateKind::DefaultAlternate,
+            &alternate.mime_type,
+            &alternate.sources,
+        );
+    }
+    if let Some(enclosure) = &item.enclosure {
+        add(
+            CandidateKind::Enclosure,
+            &enclosure.mime_type,
+            std::slice::from_ref(&enclosure.url),
+        );
+    }
+    for alternate in item
+        .alternates
+        .iter()
+        .filter(|a| !a.default && media_rel(a))
+    {
+        add(
+            CandidateKind::Alternate,
+            &alternate.mime_type,
+            &alternate.sources,
+        );
+    }
+    candidates
+}
+
+fn media_rel(alternate: &AlternateInput) -> bool {
+    let rel = alternate.rel.as_deref().unwrap_or_default().trim();
+    rel.is_empty() || rel.eq_ignore_ascii_case("default")
+}
+
+fn mime_essence(mime_type: &str) -> &str {
+    mime_type
+        .split_once(';')
+        .map_or(mime_type, |(essence, _)| essence)
+        .trim()
+}
+
+fn can_play(mime_type: Option<&str>, playable: &PlayableTypes) -> bool {
+    match playable {
+        PlayableTypes::Any => true,
+        PlayableTypes::Only(types) => mime_type.map(mime_essence).is_some_and(|essence| {
+            !essence.is_empty()
+                && types
+                    .iter()
+                    .any(|allowed| essence.eq_ignore_ascii_case(mime_essence(allowed)))
+        }),
+    }
+}
+
+fn is_web_source(url: &str) -> bool {
+    url.split_once("://").is_some_and(|(scheme, rest)| {
+        !rest.is_empty()
+            && (scheme.eq_ignore_ascii_case("http") || scheme.eq_ignore_ascii_case("https"))
+    })
+}
+
+/// The time limit in seconds for the first audio from each source.
+pub const NO_AUDIO_SECONDS: u32 = 15;
+
+/// The cause of a `SourceInput::Failed` input.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum SourceFailure {
+    Http { status: u16 },
+    Transport,
+    Refused,
+    Undecodable,
+    NoAudio,
+}
+
+/// An input from the app.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum SourceInput {
+    Start,
+    Failed(SourceFailure),
+    AudioStarted,
+}
+
+/// The result for the app after one input.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum SourceAction {
+    Try {
+        candidate: u32,
+        source: u32,
+        url: String,
+        mime_type: Option<String>,
+        no_audio_seconds: u32,
+    },
+    LoadError {
+        last: Option<SourceFailure>,
+    },
+    Keep,
+}
+
+#[derive(Clone, Copy, Debug)]
+enum Phase {
+    Initial,
+    Waiting { candidate: usize, source: usize },
+    Playing,
+    Exhausted,
+}
+
+/// Tries the sources in sequence until audio starts or all sources fail.
+#[derive(Debug)]
+pub struct SourceTrial {
+    candidates: Vec<MediaCandidate>,
+    phase: Phase,
+}
+
+impl SourceTrial {
+    /// Creates a trial with the given candidate sequence.
+    #[must_use]
+    pub fn new(candidates: Vec<MediaCandidate>) -> Self {
+        Self {
+            candidates,
+            phase: Phase::Initial,
+        }
+    }
+
+    /// Applies one input from the app and gives one result.
+    ///
+    /// Start a timer for each `Try`. Send `Failed(NoAudio)` if the timer ends before audio starts.
+    /// For a download, send `AudioStarted` when the first bytes arrive.
+    pub fn step(&mut self, input: SourceInput) -> SourceAction {
+        match (self.phase, input) {
+            (Phase::Initial, SourceInput::Start) => self.try_source(0, 0, None),
+            (Phase::Waiting { candidate, source }, SourceInput::Failed(failure)) => {
+                self.try_source(candidate, source + 1, Some(failure))
+            }
+            (Phase::Waiting { .. }, SourceInput::AudioStarted) => {
+                self.phase = Phase::Playing;
+                SourceAction::Keep
+            }
+            _ => SourceAction::Keep,
+        }
+    }
+
+    fn try_source(
+        &mut self,
+        candidate: usize,
+        mut source: usize,
+        last: Option<SourceFailure>,
+    ) -> SourceAction {
+        for (candidate, media) in self.candidates.iter().enumerate().skip(candidate) {
+            if let Some(url) = media.sources.get(source) {
+                self.phase = Phase::Waiting { candidate, source };
+                return SourceAction::Try {
+                    candidate: u32::try_from(candidate).unwrap_or(u32::MAX),
+                    source: u32::try_from(source).unwrap_or(u32::MAX),
+                    url: url.clone(),
+                    mime_type: media.mime_type.clone(),
+                    no_audio_seconds: NO_AUDIO_SECONDS,
+                };
+            }
+            source = 0;
+        }
+        self.phase = Phase::Exhausted;
+        SourceAction::LoadError { last }
+    }
+}

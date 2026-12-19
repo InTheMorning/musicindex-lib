@@ -48,14 +48,87 @@ private fun word(error: PrivateFeedException): String = when (error) {
     is PrivateFeedException.NoAudioEnclosure -> "no_audio_enclosure"
 }
 
+private fun JSONArray.strings() = (0 until length()).map { getString(it) }
+private fun JSONObject.optionalText(key: String) = if (isNull(key)) null else text(key)
+
+private fun readMedia(value: JSONObject): ItemMedia {
+    val enclosure = value.optJSONObject("enclosure")?.let {
+        MediaEnclosureInput(it.text("url"), it.optionalText("mime_type"))
+    }
+    val alternates = value.getJSONArray("alternates").objects().map {
+        MediaAlternateInput(it.optionalText("mime_type"), it.getJSONArray("sources").strings(),
+            it.optionalText("rel"), it.getBoolean("default"))
+    }
+    return ItemMedia(enclosure, alternates)
+}
+
+private fun readCandidate(value: JSONObject) = MediaCandidate(
+    when (val type = value.text("kind")) {
+        "default_alternate" -> MediaCandidateKind.DEFAULT_ALTERNATE
+        "enclosure" -> MediaCandidateKind.ENCLOSURE
+        "alternate" -> MediaCandidateKind.ALTERNATE
+        else -> error("Unknown media candidate type $type.")
+    },
+    value.optionalText("mime_type"),
+    value.getJSONArray("sources").strings(),
+)
+
+private fun writeCandidate(candidate: MediaCandidate) = obj(
+    "kind" to when (candidate.kind) {
+        MediaCandidateKind.DEFAULT_ALTERNATE -> "default_alternate"
+        MediaCandidateKind.ENCLOSURE -> "enclosure"
+        MediaCandidateKind.ALTERNATE -> "alternate"
+    },
+    "mime_type" to candidate.mimeType,
+    "sources" to JSONArray(candidate.sources),
+)
+
+private fun readFailure(value: JSONObject): SourceFailure = when (val type = value.text("kind")) {
+    "http" -> SourceFailure.Http(value.getInt("status").toUShort())
+    "transport" -> SourceFailure.Transport
+    "refused" -> SourceFailure.Refused
+    "undecodable" -> SourceFailure.Undecodable
+    "no_audio" -> SourceFailure.NoAudio
+    else -> error("Unknown `SourceFailure` type $type.")
+}
+
+private fun readInput(value: JSONObject): SourceInput = when (val type = value.text("kind")) {
+    "start" -> SourceInput.Start
+    "failed" -> SourceInput.Failed(readFailure(value.getJSONObject("failure")))
+    "audio_started" -> SourceInput.AudioStarted
+    else -> error("Unknown `SourceInput` type $type.")
+}
+
+private fun writeFailure(value: SourceFailure): JSONObject = when (value) {
+    is SourceFailure.Http -> obj("kind" to "http", "status" to value.status.toInt())
+    SourceFailure.Transport -> obj("kind" to "transport")
+    SourceFailure.Refused -> obj("kind" to "refused")
+    SourceFailure.Undecodable -> obj("kind" to "undecodable")
+    SourceFailure.NoAudio -> obj("kind" to "no_audio")
+}
+
+private fun writeAction(value: SourceAction): JSONObject = when (value) {
+    is SourceAction.Try -> {
+        check(value.noAudioSeconds == noAudioSeconds())
+        obj("kind" to "try", "candidate" to value.candidate.toLong(), "source" to value.source.toLong(),
+            "url" to value.url, "mime_type" to value.mimeType, "no_audio_seconds" to value.noAudioSeconds.toLong())
+    }
+    is SourceAction.LoadError -> obj("kind" to "load_error", "last" to value.last?.let(::writeFailure))
+    SourceAction.Keep -> obj("kind" to "keep")
+}
+
+private fun label(value: JSONObject): String {
+    for (key in listOf("name", "owner", "source")) check(value.text(key).isNotEmpty())
+    return "${value.text("owner")}: ${value.text("name")}"
+}
+
 fun main(args: Array<String>) {
-    check(args.size == 1) { "Supply feed/cases/private-feed-cases.json" }
+    check(args.size == 2) { "Supply `private-feed-cases.json` and `media-source-cases.json`." }
     val cases = JSONObject(File(args[0]).readText()).getJSONArray("cases").objects()
     check(cases.isNotEmpty()) { "The case list is empty" }
     val differences = mutableListOf<String>()
     for (c in cases) {
-        for (key in listOf("name", "owner", "source")) check(c.text(key).isNotEmpty())
-        val label = "${c.text("owner")}: ${c.text("name")}"
+        val label = label(c)
         val expected = c.getJSONObject("expected")
         val actual: JSONObject = try {
             val feed = parsePrivateFeed(c.text("feed"), c.text("url"))
@@ -75,8 +148,35 @@ fun main(args: Array<String>) {
             differences += "$label: $actual differs from $expected"
         }
     }
+    val mediaFile = JSONObject(File(args[1]).readText())
+    val candidateCases = mediaFile.getJSONArray("candidates").objects()
+    val trialCases = mediaFile.getJSONArray("trials").objects()
+    check(candidateCases.isNotEmpty() && trialCases.isNotEmpty())
+    for (c in candidateCases) {
+        val name = label(c)
+        val playableTypes = c.optJSONArray("playable_types")?.strings()
+        val candidates = mediaCandidates(readMedia(c.getJSONObject("item")), playableTypes)
+        val actual = JSONArray(candidates.map(::writeCandidate))
+        val expected = c.getJSONArray("expected")
+        if (json(actual) != json(expected)) {
+            differences += "$name Actual $actual. Expected $expected."
+        }
+    }
+    for (c in trialCases) {
+        val name = label(c)
+        val trial = SourceTrial(c.getJSONArray("candidates").objects().map(::readCandidate))
+        for ((index, step) in c.getJSONArray("steps").objects().withIndex()) {
+            val action = trial.step(readInput(step.getJSONObject("input")))
+            val actual = writeAction(action)
+            val expected = step.getJSONObject("expected")
+            if (json(actual) != json(expected)) {
+                differences += "$name Step ${index + 1}. Actual $actual. Expected $expected."
+            }
+        }
+    }
     if (differences.isEmpty()) {
         println("Kotlin binding: ${cases.size} cases of private-feed-cases.json pass.")
+        println("Kotlin binding: ${candidateCases.size + trialCases.size} cases of media-source-cases.json pass.")
     } else {
         differences.forEach { println(it) }
         exitProcess(1)

@@ -5,6 +5,8 @@
 //! Each type copies a crate type, because UniFFI cannot export a type of a
 //! different crate. The function calls the crate, so the rules have one copy.
 
+use std::sync::{Mutex, PoisonError};
+
 use musicindex_feed::{
     self as feed, AudioEnclosure, PrivateFeedError as CrateError, PrivateItem, Recipient,
     ValueBlock,
@@ -275,5 +277,248 @@ impl From<PrivateFeedRecipient> for Recipient {
             split: v.split,
             fee: v.fee,
         }
+    }
+}
+
+/// The URL and MIME type of an RSS enclosure.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct MediaEnclosureInput {
+    pub url: String,
+    pub mime_type: Option<String>,
+}
+
+/// One `podcast:alternateEnclosure` with its source URLs in feed sequence.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct MediaAlternateInput {
+    pub mime_type: Option<String>,
+    pub sources: Vec<String>,
+    pub rel: Option<String>,
+    pub default: bool,
+}
+
+/// The RSS enclosure and `podcast:alternateEnclosure` elements of an item.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct ItemMedia {
+    pub enclosure: Option<MediaEnclosureInput>,
+    pub alternates: Vec<MediaAlternateInput>,
+}
+
+impl From<ItemMedia> for feed::ItemMedia {
+    fn from(item: ItemMedia) -> Self {
+        Self {
+            enclosure: item.enclosure.map(|enclosure| feed::EnclosureInput {
+                url: enclosure.url,
+                mime_type: enclosure.mime_type,
+            }),
+            alternates: item
+                .alternates
+                .into_iter()
+                .map(|alternate| feed::AlternateInput {
+                    mime_type: alternate.mime_type,
+                    sources: alternate.sources,
+                    rel: alternate.rel,
+                    default: alternate.default,
+                })
+                .collect(),
+        }
+    }
+}
+
+/// The group of a media candidate.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum MediaCandidateKind {
+    DefaultAlternate,
+    Enclosure,
+    Alternate,
+}
+
+impl From<feed::CandidateKind> for MediaCandidateKind {
+    fn from(kind: feed::CandidateKind) -> Self {
+        match kind {
+            feed::CandidateKind::DefaultAlternate => Self::DefaultAlternate,
+            feed::CandidateKind::Enclosure => Self::Enclosure,
+            feed::CandidateKind::Alternate => Self::Alternate,
+        }
+    }
+}
+
+impl From<MediaCandidateKind> for feed::CandidateKind {
+    fn from(kind: MediaCandidateKind) -> Self {
+        match kind {
+            MediaCandidateKind::DefaultAlternate => Self::DefaultAlternate,
+            MediaCandidateKind::Enclosure => Self::Enclosure,
+            MediaCandidateKind::Alternate => Self::Alternate,
+        }
+    }
+}
+
+/// One media file and its source URLs in trial sequence.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct MediaCandidate {
+    pub kind: MediaCandidateKind,
+    pub mime_type: Option<String>,
+    pub sources: Vec<String>,
+}
+
+impl From<feed::MediaCandidate> for MediaCandidate {
+    fn from(candidate: feed::MediaCandidate) -> Self {
+        Self {
+            kind: candidate.kind.into(),
+            mime_type: candidate.mime_type,
+            sources: candidate.sources,
+        }
+    }
+}
+
+impl From<MediaCandidate> for feed::MediaCandidate {
+    fn from(candidate: MediaCandidate) -> Self {
+        Self {
+            kind: candidate.kind.into(),
+            mime_type: candidate.mime_type,
+            sources: candidate.sources,
+        }
+    }
+}
+
+/// Gives playable candidates in the sequence of musicindex ADR 0150 R-SOURCEORDER-1.
+/// The value `None` for `playable_types` permits all MIME types.
+#[uniffi::export]
+#[must_use]
+pub fn media_candidates(
+    item: ItemMedia,
+    playable_types: Option<Vec<String>>,
+) -> Vec<MediaCandidate> {
+    let playable = playable_types.map_or(feed::PlayableTypes::Any, feed::PlayableTypes::Only);
+    feed::media_candidates(&item.into(), &playable)
+        .into_iter()
+        .map(Into::into)
+        .collect()
+}
+
+/// The cause of a `SourceInput::Failed` input.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum SourceFailure {
+    Http { status: u16 },
+    Transport,
+    Refused,
+    Undecodable,
+    NoAudio,
+}
+
+impl From<SourceFailure> for feed::SourceFailure {
+    fn from(failure: SourceFailure) -> Self {
+        match failure {
+            SourceFailure::Http { status } => Self::Http { status },
+            SourceFailure::Transport => Self::Transport,
+            SourceFailure::Refused => Self::Refused,
+            SourceFailure::Undecodable => Self::Undecodable,
+            SourceFailure::NoAudio => Self::NoAudio,
+        }
+    }
+}
+
+impl From<feed::SourceFailure> for SourceFailure {
+    fn from(failure: feed::SourceFailure) -> Self {
+        match failure {
+            feed::SourceFailure::Http { status } => Self::Http { status },
+            feed::SourceFailure::Transport => Self::Transport,
+            feed::SourceFailure::Refused => Self::Refused,
+            feed::SourceFailure::Undecodable => Self::Undecodable,
+            feed::SourceFailure::NoAudio => Self::NoAudio,
+        }
+    }
+}
+
+/// An input from the app.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum SourceInput {
+    Start,
+    Failed { failure: SourceFailure },
+    AudioStarted,
+}
+
+impl From<SourceInput> for feed::SourceInput {
+    fn from(input: SourceInput) -> Self {
+        match input {
+            SourceInput::Start => Self::Start,
+            SourceInput::Failed { failure } => Self::Failed(failure.into()),
+            SourceInput::AudioStarted => Self::AudioStarted,
+        }
+    }
+}
+
+/// The result for the app after one input.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum SourceAction {
+    Try {
+        candidate: u32,
+        source: u32,
+        url: String,
+        mime_type: Option<String>,
+        no_audio_seconds: u32,
+    },
+    LoadError {
+        last: Option<SourceFailure>,
+    },
+    Keep,
+}
+
+impl From<feed::SourceAction> for SourceAction {
+    fn from(action: feed::SourceAction) -> Self {
+        match action {
+            feed::SourceAction::Try {
+                candidate,
+                source,
+                url,
+                mime_type,
+                no_audio_seconds,
+            } => Self::Try {
+                candidate,
+                source,
+                url,
+                mime_type,
+                no_audio_seconds,
+            },
+            feed::SourceAction::LoadError { last } => Self::LoadError {
+                last: last.map(Into::into),
+            },
+            feed::SourceAction::Keep => Self::Keep,
+        }
+    }
+}
+
+/// Gives the time limit in seconds for the first audio from each source.
+#[uniffi::export]
+#[must_use]
+pub fn no_audio_seconds() -> u32 {
+    feed::NO_AUDIO_SECONDS
+}
+
+/// The trial of the media sources in candidate sequence.
+#[derive(Debug, uniffi::Object)]
+pub struct SourceTrial {
+    machine: Mutex<feed::SourceTrial>,
+}
+
+#[uniffi::export]
+impl SourceTrial {
+    /// Creates a trial with the given candidate sequence.
+    #[uniffi::constructor]
+    #[must_use]
+    pub fn new(candidates: Vec<MediaCandidate>) -> Self {
+        Self {
+            machine: Mutex::new(feed::SourceTrial::new(
+                candidates.into_iter().map(Into::into).collect(),
+            )),
+        }
+    }
+
+    /// Applies one input from the app and gives one result.
+    pub fn step(&self, input: SourceInput) -> SourceAction {
+        self.machine
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .step(input.into())
+            .into()
     }
 }

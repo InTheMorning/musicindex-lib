@@ -215,7 +215,9 @@ R-STATION-2. HitIt and musicindex-live-publisher use it. `FeedReader` reads a fe
 `podcast:remoteItem`, and gets a missing feed URL from MusicIndex by the feed GUID.
 `ResolvedItem::mp3_url` and `track_mp3_url` select the MP3 file that the feed gives for an
 item: the `audio/mpeg` enclosure, else the first `audio/mpeg` alternate enclosure in feed
-order (musicindex ADR 0095 R-MP3-2 item 1).
+order (musicindex ADR 0095 R-MP3-2 item 1). HitIt and the publisher move from these two
+functions to `track_candidates` and `ResolvedItem::candidates` (musicindex ADR 0150
+R-SOURCEORDER-3).
 `ResolvedItem.image_url` and `image_url` give the image URL of an item from five sources in
 a fixed order, with only an `http` or `https` URL of a maximum of 2,048 characters
 (musicindex ADR 0096 R-IMAGE-1). `image_url` and the parse call of `FeedDocument::parse`
@@ -241,6 +243,10 @@ item 2).
 (musicindex ADR 0121 R-IO-1). `read_values` reads the text of a feed with
 `stophammer-parser` and the profile `stophammer` (musicindex ADR 0101 R-FEED-1). `image_url`
 gives the image URL of an item (musicindex ADR 0096 R-IMAGE-1).
+
+`media_candidates` gives the media candidates of an item in order. `SourceTrial` gives the
+next source after a failure. `feed_station_state` gives its streams in the same order
+(musicindex ADR 0150 R-SOURCEORDER-1 and R-SOURCEORDER-2, [feed task 002](docs/tasks/feed-task-002.md)).
 
 `parse_private_feed` takes the text and the URL of a private feed that a client app adds
 (musicindex ADR 0124 R-PRIVATE-1). It gives the medium, the channel values, the value blocks
@@ -436,8 +442,9 @@ platform word ([nwc task 002](docs/tasks/nwc-task-002.md)).
 
 `musicindex-ffi` exports `parse_private_feed` of `musicindex-feed` in `ffi/src/feed.rs` for
 Rainbrook and the Android client app. The error `Unreadable` has the field `detail`, because
-the Kotlin exception has a field `message`. `musicindex-wasm` does not export the subject
-([feed task 001](docs/tasks/feed-task-001.md)).
+the Kotlin exception has a field `message`. It also exports `media_candidates`, `no_audio_seconds` and the object
+`SourceTrial`. `musicindex-wasm` does not export the subject
+([feed task 001](docs/tasks/feed-task-001.md), [feed task 002](docs/tasks/feed-task-002.md)).
 
 `api/` holds the crate `musicindex-api` of musicindex ADR 0125 R-API-1. It is the client of
 the musicindex API in the view model form (R-VIEW-1). `SearchList` holds one search screen. The

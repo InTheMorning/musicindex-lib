@@ -3,7 +3,7 @@
 
 use std::fmt;
 
-use musicindex_feed::image_url;
+use musicindex_feed::{ItemMedia, MediaCandidate, PlayableTypes, image_url, media_candidates};
 use serde_json::Value;
 use stophammer_parser::types::IngestAlternateEnclosure;
 use stophammer_parser::{FeedValues, IngestRemoteFeedRef, IngestTrackData};
@@ -95,9 +95,24 @@ pub struct ResolvedItem {
 }
 
 impl ResolvedItem {
+    /// Gives the playable media candidates in the sequence of musicindex ADR 0150.
+    #[must_use]
+    pub fn candidates(&self, playable: &PlayableTypes) -> Vec<MediaCandidate> {
+        media_candidates(
+            &ItemMedia::from_enclosures(
+                self.enclosure_url.as_deref(),
+                self.enclosure_type.as_deref(),
+                &self.alternate_enclosures,
+            ),
+            playable,
+        )
+    }
+
     /// The URL of the MP3 file that the feed gives for the item, or `None`
     /// (musicindex ADR 0095 R-MP3-2 item 1). [`track_mp3_url`] gives the
     /// selection.
+    ///
+    /// HitIt and the publisher move to `track_candidates` (musicindex ADR 0150 R-SOURCEORDER-3).
     #[must_use]
     pub fn mp3_url(&self) -> Option<&str> {
         mp3_url(
@@ -108,6 +123,15 @@ impl ResolvedItem {
     }
 }
 
+/// Gives the playable media candidates of a track in the sequence of musicindex ADR 0150.
+#[must_use]
+pub fn track_candidates<R>(
+    track: &IngestTrackData<R>,
+    playable: &PlayableTypes,
+) -> Vec<MediaCandidate> {
+    media_candidates(&ItemMedia::from_track(track), playable)
+}
+
 /// The URL of the MP3 file that the feed gives for `track`, or `None`
 /// (musicindex ADR 0095 R-MP3-2 item 1).
 ///
@@ -116,6 +140,8 @@ impl ResolvedItem {
 /// `audio/mpeg`, in feed order. A type matches with any letter case, with
 /// spaces around it and with parameters after a `;`. An enclosure with no
 /// URL or an empty URL is not selected.
+///
+/// HitIt and the publisher move to `track_candidates` (musicindex ADR 0150 R-SOURCEORDER-3).
 #[must_use]
 pub fn track_mp3_url<R>(track: &IngestTrackData<R>) -> Option<&str> {
     mp3_url(

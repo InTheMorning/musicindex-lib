@@ -39,13 +39,17 @@ pub use download::{
     Progress, download_enclosure, download_enclosure_observed, download_enclosure_with,
     enclosure_client, enclosure_client_with,
 };
-pub use musicindex_feed::{MAX_IMAGE_URL_CHARS, image_url};
+pub use musicindex_feed::{
+    CandidateKind, MAX_IMAGE_URL_CHARS, MediaCandidate, PlayableTypes, image_url,
+};
 pub use reader::{
     DEFAULT_MAX_FEED_BYTES, DEFAULT_MUSICINDEX_BASE_URL, FeedDocument, FeedError, FeedReader,
     FetchDocument, HostThrottled, HttpFetch, RSS_HOST_INTERVAL, ReaderConfig, feed_host,
     parse_retry_after,
 };
-pub use resolve::{RemoteItemRef, ResolveError, ResolvedItem, song_list, track_mp3_url};
+pub use resolve::{
+    RemoteItemRef, ResolveError, ResolvedItem, song_list, track_candidates, track_mp3_url,
+};
 pub use routes::value_routes;
 pub use splits::{BadSplit, BadSplitCause, EpisodeSplits};
 pub use stophammer_parser;
