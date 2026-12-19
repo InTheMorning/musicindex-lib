@@ -35,7 +35,7 @@ private fun readLiveEvent(value: Any?): LiveItemEvent? {
         e.text("display_url"), e.text("display_events_url"), e.text("metadata_url"), e.text("value_events_url"),
         e.text("socket_io_polling_url")), v.optional("source")?.let { if (it == "relay") LiveSource.RELAY else LiveSource.SOCKET_IO })
 }
-private fun readLiveDocument(d: JSONObject) = LiveItemDocument(d.text("event_id"), d.text("metadata_url"),
+private fun liveDocumentFromCase(d: JSONObject) = LiveItemDocument(d.text("event_id"), d.text("metadata_url"),
     d.text("remote_value_url"), d.text("events_url"), d.text("socket_io_url"),
     d.optional("display_url"), d.optional("display_events_url"))
 private fun liveBody(c: JSONObject): ByteArray? = if (!c.isNull("body")) c.bytes() else if (c.isNull("body_bytes")) null else
@@ -217,9 +217,15 @@ private fun apply(section: String, c: JSONObject): Any = when (section) {
     "rotations" -> LiveValueRotation(c.getInt("value_count").toUInt()).use { rotation ->
         check(rotation.current() == if (c.getInt("value_count") > 0) 0u else null)
         JSONArray(c.getJSONArray("steps").objects().map { step ->
-            val change = rotation.step(if (step.text("input") == "connected") LiveValueInput.CONNECTED else LiveValueInput.CONNECTION_FAILED)
+            val input = when (step.text("input")) {
+                "connected" -> LiveValueInput.CONNECTED
+                "connection_failed" -> LiveValueInput.CONNECTION_FAILED
+                "ended" -> LiveValueInput.ENDED
+                else -> error("Unknown rotation input")
+            }
+            val change = rotation.step(input)
             check(rotation.current() == change.current)
-            obj("current" to change.current?.toLong(), "changed" to change.changed)
+            obj("current" to change.current?.toLong(), "changed" to change.changed, "waitSeconds" to change.waitSeconds.toLong())
         })
     }
     "plans" -> when (val plan = planLiveItem(c.getJSONArray("values").objects().map { LiveValueTag(it.text("uri"), it.text("protocol")) })) {
@@ -227,9 +233,28 @@ private fun apply(section: String, c: JSONObject): Any = when (section) {
         is LiveItemPlan.Event -> obj("event" to liveEvent(plan.value))
         is LiveItemPlan.Document -> obj("url" to plan.url, "fallback" to liveEvent(plan.fallback))
     }
-    "events" -> liveEvent(liveItemEvent(readLiveDocument(c.getJSONObject("document"))))
+    "events" -> liveEvent(liveItemEvent(liveDocumentFromCase(c.getJSONObject("document"))))
     "resolves" -> liveEvent(resolveLiveItemDocument(c.getInt("status").toUShort(), liveBody(c)!!,
         c.text("document_url"), readLiveEvent(c.opt("fallback"))))
+    "reads" -> when (val result = readLiveDocument(c.getInt("status").toUShort(), liveBody(c)!!, c.text("document_url"))) {
+        is LiveDocumentResult.Event -> obj("event" to liveEvent(result.event))
+        LiveDocumentResult.NoEvent -> "noEvent"
+        LiveDocumentResult.Failed -> "failed"
+    }
+    "backoffs" -> backoffSeconds(c.getLong("attempt").toUInt()).toLong()
+    "stops" -> {
+        val reason = when (c.text("reason")) {
+            "notFound" -> RelayStopReason.NOT_FOUND
+            "notReserved" -> RelayStopReason.NOT_RESERVED
+            "requested" -> RelayStopReason.REQUESTED
+            else -> error("Unknown stop reason")
+        }
+        when (liveValueInputForStop(reason)) {
+            LiveValueInput.ENDED -> "ended"
+            null -> JSONObject.NULL
+            else -> error("Unexpected stop input")
+        }
+    }
     "decisions" -> liveSource(decideLiveSource(if (c.isNull("status")) null else c.getInt("status").toUShort(), liveBody(c)))
     "selections" -> selectLiveValue(c.getJSONArray("values").objects().map { LiveValueTag(it.text("uri"), it.text("protocol")) })
         ?.let { obj("uri" to it.uri, "protocol" to when (it.protocol) {
@@ -262,7 +287,8 @@ fun main(args: Array<String>) {
         "relay-event-cases.json" to setOf("addresses", "artwork"), "relay-event-change-cases.json" to setOf("changes"),
         "live-value-cases.json" to setOf("live", "metadata", "on_demand"), "song-key-cases.json" to setOf("keys"),
         "event-stream-client-cases.json" to setOf("clients"), "socket-io-client-cases.json" to setOf("clients"),
-        "live-item-cases.json" to setOf("selections", "documents", "plans", "resolves", "events", "decisions", "value_plans", "rotations"),
+        "live-item-cases.json" to setOf("selections", "documents", "plans", "resolves", "events", "decisions", "value_plans", "rotations",
+            "reads", "backoffs", "stops"),
     )
     val differences = mutableListOf<String>()
     for ((file, required) in files.toSortedMap()) {

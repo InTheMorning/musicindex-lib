@@ -5,6 +5,17 @@ use serde_json::Value;
 /// The retry delays in seconds (Rainbrook ADR 0008).
 pub const BACKOFF_SECONDS: [u32; 6] = [1, 2, 4, 8, 16, 30];
 
+/// Gives the wait interval in seconds. Use 0 for the first retry.
+#[must_use]
+pub fn backoff_seconds(attempt: u32) -> u32 {
+    usize::try_from(attempt)
+        .ok()
+        .and_then(|index| BACKOFF_SECONDS.get(index))
+        .or_else(|| BACKOFF_SECONDS.last())
+        .copied()
+        .unwrap_or_default()
+}
+
 /// A reason for a stopped client (Rainbrook ADR 0008).
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum EventStreamStopReason {
@@ -171,7 +182,7 @@ pub struct EventStreamClient {
     tokens: Tokens,
     operation: Option<u64>,
     timer: Option<u64>,
-    backoff: usize,
+    backoff: u32,
     parser: EventStreamParser,
     replay_through: Option<i64>,
 }
@@ -219,7 +230,7 @@ impl EventStreamClient {
     fn retry(&mut self, out: &mut Vec<EventStreamCommand>) {
         self.cancel(out);
         self.phase = Phase::Waiting;
-        let seconds = BACKOFF_SECONDS[self.backoff];
+        let seconds = backoff_seconds(self.backoff);
         Self::update(out, EventStreamStatus::Waiting { seconds });
         let token = self.tokens.next();
         self.timer = Some(token);
@@ -381,7 +392,7 @@ impl EventStreamClient {
             EventStreamInput::TimerFired { token } if self.timer == Some(token) => {
                 self.timer = None;
                 if self.phase == Phase::Waiting {
-                    self.backoff = (self.backoff + 1).min(BACKOFF_SECONDS.len() - 1);
+                    self.backoff = self.backoff.saturating_add(1);
                     self.attempt(&mut out);
                 } else if self.phase == Phase::Stream {
                     self.retry(&mut out);

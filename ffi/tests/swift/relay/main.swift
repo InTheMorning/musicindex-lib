@@ -45,7 +45,7 @@ func readLiveEvent(_ value: Any?) -> LiveItemEvent? {
         socketIoPollingUrl: text(e, "socket_io_polling_url")),
         source: (value["source"] as? String).map { $0 == "relay" ? .relay : .socketIo })
 }
-func readLiveDocument(_ d: Object) -> LiveItemDocument {
+func liveDocumentFromCase(_ d: Object) -> LiveItemDocument {
     LiveItemDocument(eventId: text(d, "event_id"), metadataUrl: text(d, "metadata_url"),
         remoteValueUrl: text(d, "remote_value_url"), eventsUrl: text(d, "events_url"),
         socketIoUrl: text(d, "socket_io_url"), displayUrl: d["display_url"] as? String,
@@ -281,9 +281,16 @@ func apply(_ section: String, _ c: Object) throws -> Any {
         let rotation = LiveValueRotation(valueCount: count)
         precondition(rotation.current() == (count > 0 ? 0 : nil))
         return (c["steps"] as! [Object]).map { step -> Object in
-            let change = rotation.step(input: text(step, "input") == "connected" ? .connected : .connectionFailed)
+            let input: LiveValueInput
+            switch text(step, "input") {
+            case "connected": input = .connected
+            case "connection_failed": input = .connectionFailed
+            case "ended": input = .ended
+            default: fatalError("Unknown rotation input")
+            }
+            let change = rotation.step(input: input)
             precondition(rotation.current() == change.current)
-            return ["current": nullable(change.current), "changed": change.changed]
+            return ["current": nullable(change.current), "changed": change.changed, "waitSeconds": change.waitSeconds]
         }
     case "plans":
         let values = (c["values"] as! [Object]).map { LiveValueTag(uri: text($0, "uri"), protocol: text($0, "protocol")) }
@@ -293,10 +300,31 @@ func apply(_ section: String, _ c: Object) throws -> Any {
         case .document(let url, let fallback): return ["url": url, "fallback": liveEvent(fallback)]
         }
     case "events":
-        return liveEvent(liveItemEvent(document: readLiveDocument(c["document"] as! Object)))
+        return liveEvent(liveItemEvent(document: liveDocumentFromCase(c["document"] as! Object)))
     case "resolves":
         return liveEvent(resolveLiveItemDocument(status: UInt16(number(c, "status")), body: liveBody(c)!,
             documentUrl: text(c, "document_url"), fallback: readLiveEvent(c["fallback"])))
+    case "reads":
+        switch readLiveDocument(status: UInt16(number(c, "status")), body: liveBody(c)!, documentUrl: text(c, "document_url")) {
+        case .event(let event): return ["event": liveEvent(event)]
+        case .noEvent: return "noEvent"
+        case .failed: return "failed"
+        }
+    case "backoffs":
+        return backoffSeconds(attempt: UInt32(number(c, "attempt")))
+    case "stops":
+        let reason: RelayStopReason
+        switch text(c, "reason") {
+        case "notFound": reason = .notFound
+        case "notReserved": reason = .notReserved
+        case "requested": reason = .requested
+        default: fatalError("Unknown stop reason")
+        }
+        switch liveValueInputForStop(reason: reason) {
+        case .ended: return "ended"
+        case nil: return null
+        default: fatalError("Unexpected stop input")
+        }
     case "decisions":
         return liveSource(decideLiveSource(status: (c["status"] as? NSNumber).map { $0.uint16Value }, body: liveBody(c)))
     case "selections":
@@ -325,7 +353,7 @@ func apply(_ section: String, _ c: Object) throws -> Any {
 let files = ["track-display-cases.json": ["tracks", "support_links"], "remote-value-display-cases.json": ["remote_tracks", "block_types", "selected_keys", "default_selection"], "display-timing-cases.json": ["delays"], "relay-event-cases.json": ["addresses", "artwork"], "relay-event-change-cases.json": ["changes"],
              "live-value-cases.json": ["live", "metadata", "on_demand"], "song-key-cases.json": ["keys"],
              "event-stream-client-cases.json": ["clients"], "socket-io-client-cases.json": ["clients"],
-             "live-item-cases.json": ["documents", "selections", "plans", "resolves", "events", "decisions", "value_plans", "rotations"]]
+             "live-item-cases.json": ["documents", "selections", "plans", "resolves", "events", "decisions", "value_plans", "rotations", "reads", "backoffs", "stops"]]
 precondition(CommandLine.arguments.count == 2, "Supply the relay case directory")
 var differences: [String] = []
 for file in files.keys.sorted() {

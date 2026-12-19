@@ -12,6 +12,8 @@ use std::fmt;
 use serde_json::{Map, Value};
 use url::Url;
 
+use crate::event_stream::{EventStreamStopReason, backoff_seconds};
+
 /// The protocol name of the Music Index value (Studio ADR 0323 item 5).
 const MUSICINDEX: &str = "musicindex";
 
@@ -279,6 +281,36 @@ pub fn plan_live_item(values: &[LiveValueTag]) -> LiveItemPlan {
     }
 }
 
+/// The result of a live document read (musicindex ADR 0150 R-LIVEORDER-1).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum LiveDocumentResult {
+    /// The document gives a relay event.
+    Event(LiveItemEvent),
+    /// The relay reports a missing event.
+    NoEvent,
+    /// The app counts this result as one `LiveValueInput::ConnectionFailed`.
+    Failed,
+}
+
+/// Reads a live document response. The app gives the response URL after redirects.
+#[must_use]
+pub fn read_live_document(status: u16, body: &[u8], document_url: &str) -> LiveDocumentResult {
+    if status == 404
+        && let Ok(Value::Object(fields)) = serde_json::from_slice::<Value>(body)
+        && fields.get("error").and_then(Value::as_str) == Some("event_not_found")
+    {
+        return LiveDocumentResult::NoEvent;
+    }
+    if status == 200
+        && let Ok(text) = std::str::from_utf8(body)
+        && let Ok(document) = parse_live_item_document(text, document_url)
+        && let Some(event) = live_item_event(&document)
+    {
+        return LiveDocumentResult::Event(event);
+    }
+    LiveDocumentResult::Failed
+}
+
 /// Gives the event of a document response (Rainbrook ADR 0032 items 14 and 15)
 ///
 /// The app gives the response URL after each redirect. A missing event removes the fallback.
@@ -295,20 +327,11 @@ pub fn resolve_live_item_document(
     document_url: &str,
     fallback: Option<LiveItemEvent>,
 ) -> Option<LiveItemEvent> {
-    if status == 404
-        && let Ok(Value::Object(fields)) = serde_json::from_slice::<Value>(body)
-        && fields.get("error").and_then(Value::as_str) == Some("event_not_found")
-    {
-        return None;
+    match read_live_document(status, body, document_url) {
+        LiveDocumentResult::Event(event) => Some(event),
+        LiveDocumentResult::NoEvent => None,
+        LiveDocumentResult::Failed => fallback,
     }
-    if status == 200
-        && let Ok(text) = std::str::from_utf8(body)
-        && let Ok(document) = parse_live_item_document(text, document_url)
-        && let Some(event) = live_item_event(&document)
-    {
-        return Some(event);
-    }
-    fallback
 }
 
 /// Gives the event and source of a document (Rainbrook ADR 0032 item 15)
@@ -438,6 +461,19 @@ pub enum LiveValueInput {
     Connected,
     /// A connection failure.
     ConnectionFailed,
+    /// The live value has no event or the relay stopped with a terminal status.
+    Ended,
+}
+
+/// Gives the live value input for a relay stop.
+#[must_use]
+pub fn live_value_input_for_stop(reason: EventStreamStopReason) -> Option<LiveValueInput> {
+    match reason {
+        EventStreamStopReason::NotFound | EventStreamStopReason::NotReserved => {
+            Some(LiveValueInput::Ended)
+        }
+        EventStreamStopReason::Requested => None,
+    }
 }
 
 /// The current value after one input (musicindex ADR 0150 R-LIVEORDER-1)
@@ -447,6 +483,8 @@ pub struct LiveValueChange {
     pub current: Option<u32>,
     /// The index changed.
     pub changed: bool,
+    /// The time in seconds before the app connects to the current value.
+    pub wait_seconds: u32,
 }
 
 /// Connection failures and the current value (musicindex ADR 0150 R-LIVEORDER-1)
@@ -455,6 +493,7 @@ pub struct LiveValueRotation {
     value_count: u32,
     index: u32,
     failures: u32,
+    ends: u64,
 }
 
 impl LiveValueRotation {
@@ -465,6 +504,7 @@ impl LiveValueRotation {
             value_count,
             index: 0,
             failures: 0,
+            ends: 0,
         }
     }
 
@@ -477,8 +517,12 @@ impl LiveValueRotation {
     /// Applies one connection result and gives the current index
     pub fn step(&mut self, input: LiveValueInput) -> LiveValueChange {
         let before = self.current();
+        let mut wait_seconds = 0;
         match input {
-            LiveValueInput::Connected => self.failures = 0,
+            LiveValueInput::Connected => {
+                self.failures = 0;
+                self.ends = 0;
+            }
             LiveValueInput::ConnectionFailed if self.value_count > 0 => {
                 self.failures += 1;
                 if self.failures == LIVE_VALUE_FAILURES {
@@ -486,11 +530,21 @@ impl LiveValueRotation {
                     self.failures = 0;
                 }
             }
-            LiveValueInput::ConnectionFailed => {}
+            LiveValueInput::Ended if self.value_count > 0 => {
+                self.index = (self.index + 1) % self.value_count;
+                self.failures = 0;
+                self.ends = self.ends.saturating_add(1);
+                if let Some(attempt) = self.ends.checked_sub(u64::from(self.value_count)) {
+                    wait_seconds = backoff_seconds(u32::try_from(attempt).unwrap_or(u32::MAX));
+                }
+            }
+            LiveValueInput::ConnectionFailed | LiveValueInput::Ended => {}
         }
+        let current = self.current();
         LiveValueChange {
-            current: self.current(),
-            changed: before != self.current(),
+            current,
+            changed: before != current,
+            wait_seconds,
         }
     }
 }

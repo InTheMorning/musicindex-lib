@@ -1598,6 +1598,41 @@ pub fn plan_live_item(values: Vec<LiveValueTag>) -> LiveItemPlan {
         },
     }
 }
+/// The binding type for `live_item::LiveDocumentResult`.
+#[derive(Clone, Debug, PartialEq, uniffi::Enum)]
+pub enum LiveDocumentResult {
+    /// The document gives a relay event.
+    Event {
+        /// The event and its source.
+        event: LiveItemEvent,
+    },
+    /// The relay reports a missing event.
+    NoEvent,
+    /// The app counts this result as one `LiveValueInput::ConnectionFailed`.
+    Failed,
+}
+
+/// Reads a live document response. The app gives the response URL after redirects.
+#[uniffi::export]
+#[must_use]
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI exposes owned bytes")]
+pub fn read_live_document(status: u16, body: Vec<u8>, document_url: &str) -> LiveDocumentResult {
+    match live_item::read_live_document(status, &body, document_url) {
+        live_item::LiveDocumentResult::Event(event) => LiveDocumentResult::Event {
+            event: event.into(),
+        },
+        live_item::LiveDocumentResult::NoEvent => LiveDocumentResult::NoEvent,
+        live_item::LiveDocumentResult::Failed => LiveDocumentResult::Failed,
+    }
+}
+
+/// Gives the wait interval in seconds. Use 0 for the first retry.
+#[uniffi::export]
+#[must_use]
+pub fn backoff_seconds(attempt: u32) -> u32 {
+    event_stream::backoff_seconds(attempt)
+}
+
 /// Gives the event of a document response (Rainbrook ADR 0032 items 14 and 15)
 #[uniffi::export]
 #[must_use]
@@ -1663,6 +1698,8 @@ pub enum LiveValueInput {
     Connected,
     /// A connection failure.
     ConnectionFailed,
+    /// The live value has no event or the relay stopped with a terminal status.
+    Ended,
 }
 
 impl From<LiveValueInput> for live_item::LiveValueInput {
@@ -1670,8 +1707,26 @@ impl From<LiveValueInput> for live_item::LiveValueInput {
         match value {
             LiveValueInput::Connected => Self::Connected,
             LiveValueInput::ConnectionFailed => Self::ConnectionFailed,
+            LiveValueInput::Ended => Self::Ended,
         }
     }
+}
+
+impl From<live_item::LiveValueInput> for LiveValueInput {
+    fn from(value: live_item::LiveValueInput) -> Self {
+        match value {
+            live_item::LiveValueInput::Connected => Self::Connected,
+            live_item::LiveValueInput::ConnectionFailed => Self::ConnectionFailed,
+            live_item::LiveValueInput::Ended => Self::Ended,
+        }
+    }
+}
+
+/// Gives the live value input for a relay stop.
+#[uniffi::export]
+#[must_use]
+pub fn live_value_input_for_stop(reason: RelayStopReason) -> Option<LiveValueInput> {
+    live_item::live_value_input_for_stop(reason.into()).map(Into::into)
 }
 
 /// The binding type for `live_item::LiveValueChange`
@@ -1681,6 +1736,8 @@ pub struct LiveValueChange {
     pub current: Option<u32>,
     /// The index changed.
     pub changed: bool,
+    /// The time in seconds before the app connects to the current value.
+    pub wait_seconds: u32,
 }
 
 impl From<live_item::LiveValueChange> for LiveValueChange {
@@ -1688,6 +1745,7 @@ impl From<live_item::LiveValueChange> for LiveValueChange {
         Self {
             current: value.current,
             changed: value.changed,
+            wait_seconds: value.wait_seconds,
         }
     }
 }

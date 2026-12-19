@@ -1,7 +1,7 @@
 //! Engine.IO polling client state (Rainbrook ADR 0032 and ADR 0038).
 use crate::engine_io::{EngineIoPacket, SocketIoPacket, decode_payload, parse_socket_packet};
 use crate::event_stream::{
-    BACKOFF_SECONDS, EventStreamStatus, EventStreamStopReason, EventStreamUpdate, Tokens,
+    EventStreamStatus, EventStreamStopReason, EventStreamUpdate, Tokens, backoff_seconds,
 };
 use crate::sse::ServerSentEvent;
 use std::collections::VecDeque;
@@ -101,7 +101,7 @@ pub struct SocketIoEventClient {
     phase: Phase,
     tokens: Tokens,
     operation: Option<u64>,
-    backoff: usize,
+    backoff: u32,
     cache: u64,
     sid: Option<String>,
     timeout: f64,
@@ -208,7 +208,7 @@ impl SocketIoEventClient {
         self.sid = None;
         self.packets.clear();
         self.phase = Phase::Waiting;
-        let seconds = BACKOFF_SECONDS[self.backoff];
+        let seconds = backoff_seconds(self.backoff);
         Self::status(out, EventStreamStatus::Waiting { seconds });
         let token = self.tokens.next();
         self.operation = Some(token);
@@ -285,7 +285,7 @@ impl SocketIoEventClient {
                 if self.phase == Phase::Waiting && self.operation == Some(token) =>
             {
                 self.operation = None;
-                self.backoff = (self.backoff + 1).min(BACKOFF_SECONDS.len() - 1);
+                self.backoff = self.backoff.saturating_add(1);
                 self.attempt(&mut out);
             }
             SocketIoInput::HttpFailed { token }

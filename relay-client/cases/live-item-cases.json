@@ -1481,58 +1481,70 @@
         {
           "input": "connection_failed",
           "current": 0,
-          "changed": false
+          "changed": false,
+          "waitSeconds": 0
         },
         {
           "input": "connection_failed",
           "current": 0,
-          "changed": false
+          "changed": false,
+          "waitSeconds": 0
         },
         {
           "input": "connection_failed",
           "current": 1,
-          "changed": true
+          "changed": true,
+          "waitSeconds": 0
         },
         {
           "input": "connection_failed",
           "current": 1,
-          "changed": false
+          "changed": false,
+          "waitSeconds": 0
         },
         {
           "input": "connection_failed",
           "current": 1,
-          "changed": false
+          "changed": false,
+          "waitSeconds": 0
         },
         {
           "input": "connection_failed",
           "current": 0,
-          "changed": true
+          "changed": true,
+          "waitSeconds": 0
         }
       ],
       "expected": [
         {
           "current": 0,
-          "changed": false
+          "changed": false,
+          "waitSeconds": 0
         },
         {
           "current": 0,
-          "changed": false
+          "changed": false,
+          "waitSeconds": 0
         },
         {
           "current": 1,
-          "changed": true
+          "changed": true,
+          "waitSeconds": 0
         },
         {
           "current": 1,
-          "changed": false
+          "changed": false,
+          "waitSeconds": 0
         },
         {
           "current": 1,
-          "changed": false
+          "changed": false,
+          "waitSeconds": 0
         },
         {
           "current": 0,
-          "changed": true
+          "changed": true,
+          "waitSeconds": 0
         }
       ]
     },
@@ -1545,58 +1557,70 @@
         {
           "input": "connection_failed",
           "current": 0,
-          "changed": false
+          "changed": false,
+          "waitSeconds": 0
         },
         {
           "input": "connection_failed",
           "current": 0,
-          "changed": false
+          "changed": false,
+          "waitSeconds": 0
         },
         {
           "input": "connected",
           "current": 0,
-          "changed": false
+          "changed": false,
+          "waitSeconds": 0
         },
         {
           "input": "connection_failed",
           "current": 0,
-          "changed": false
+          "changed": false,
+          "waitSeconds": 0
         },
         {
           "input": "connection_failed",
           "current": 0,
-          "changed": false
+          "changed": false,
+          "waitSeconds": 0
         },
         {
           "input": "connection_failed",
           "current": 1,
-          "changed": true
+          "changed": true,
+          "waitSeconds": 0
         }
       ],
       "expected": [
         {
           "current": 0,
-          "changed": false
+          "changed": false,
+          "waitSeconds": 0
         },
         {
           "current": 0,
-          "changed": false
+          "changed": false,
+          "waitSeconds": 0
         },
         {
           "current": 0,
-          "changed": false
+          "changed": false,
+          "waitSeconds": 0
         },
         {
           "current": 0,
-          "changed": false
+          "changed": false,
+          "waitSeconds": 0
         },
         {
           "current": 0,
-          "changed": false
+          "changed": false,
+          "waitSeconds": 0
         },
         {
           "current": 1,
-          "changed": true
+          "changed": true,
+          "waitSeconds": 0
         }
       ]
     },
@@ -1609,76 +1633,92 @@
         {
           "input": "connection_failed",
           "current": 0,
-          "changed": false
+          "changed": false,
+          "waitSeconds": 0
         },
         {
           "input": "connection_failed",
           "current": 0,
-          "changed": false
+          "changed": false,
+          "waitSeconds": 0
         },
         {
           "input": "connection_failed",
           "current": 0,
-          "changed": false
+          "changed": false,
+          "waitSeconds": 0
         },
         {
           "input": "connection_failed",
           "current": 0,
-          "changed": false
+          "changed": false,
+          "waitSeconds": 0
         },
         {
           "input": "connection_failed",
           "current": 0,
-          "changed": false
+          "changed": false,
+          "waitSeconds": 0
         },
         {
           "input": "connection_failed",
           "current": 0,
-          "changed": false
+          "changed": false,
+          "waitSeconds": 0
         },
         {
           "input": "connection_failed",
           "current": 0,
-          "changed": false
+          "changed": false,
+          "waitSeconds": 0
         },
         {
           "input": "connected",
           "current": 0,
-          "changed": false
+          "changed": false,
+          "waitSeconds": 0
         }
       ],
       "expected": [
         {
           "current": 0,
-          "changed": false
+          "changed": false,
+          "waitSeconds": 0
         },
         {
           "current": 0,
-          "changed": false
+          "changed": false,
+          "waitSeconds": 0
         },
         {
           "current": 0,
-          "changed": false
+          "changed": false,
+          "waitSeconds": 0
         },
         {
           "current": 0,
-          "changed": false
+          "changed": false,
+          "waitSeconds": 0
         },
         {
           "current": 0,
-          "changed": false
+          "changed": false,
+          "waitSeconds": 0
         },
         {
           "current": 0,
-          "changed": false
+          "changed": false,
+          "waitSeconds": 0
         },
         {
           "current": 0,
-          "changed": false
+          "changed": false,
+          "waitSeconds": 0
         },
         {
           "current": 0,
-          "changed": false
+          "changed": false,
+          "waitSeconds": 0
         }
       ]
     },
@@ -1691,51 +1731,483 @@
         {
           "input": "connection_failed",
           "current": null,
-          "changed": false
+          "changed": false,
+          "waitSeconds": 0
         },
         {
           "input": "connection_failed",
           "current": null,
-          "changed": false
+          "changed": false,
+          "waitSeconds": 0
         },
         {
           "input": "connection_failed",
           "current": null,
-          "changed": false
+          "changed": false,
+          "waitSeconds": 0
         },
         {
           "input": "connection_failed",
           "current": null,
-          "changed": false
+          "changed": false,
+          "waitSeconds": 0
         },
         {
           "input": "connected",
           "current": null,
-          "changed": false
+          "changed": false,
+          "waitSeconds": 0
         }
       ],
       "expected": [
         {
           "current": null,
-          "changed": false
+          "changed": false,
+          "waitSeconds": 0
         },
         {
           "current": null,
-          "changed": false
+          "changed": false,
+          "waitSeconds": 0
         },
         {
           "current": null,
-          "changed": false
+          "changed": false,
+          "waitSeconds": 0
         },
         {
           "current": null,
-          "changed": false
+          "changed": false,
+          "waitSeconds": 0
         },
         {
           "current": null,
-          "changed": false
+          "changed": false,
+          "waitSeconds": 0
         }
       ]
+    },
+    {
+      "name": "The first end selects the next value",
+      "owner": "musicindex ADR 0150 R-LIVEORDER-1 items 4 and 5",
+      "source": "relay task 007",
+      "value_count": 3,
+      "steps": [
+        {
+          "input": "ended",
+          "current": 1,
+          "changed": true,
+          "waitSeconds": 0
+        }
+      ],
+      "expected": [
+        {
+          "current": 1,
+          "changed": true,
+          "waitSeconds": 0
+        }
+      ]
+    },
+    {
+      "name": "An end clears the count of failed connections",
+      "owner": "musicindex ADR 0150 R-LIVEORDER-1 items 4 and 5",
+      "source": "relay task 007",
+      "value_count": 2,
+      "steps": [
+        {
+          "input": "connection_failed",
+          "current": 0,
+          "changed": false,
+          "waitSeconds": 0
+        },
+        {
+          "input": "connection_failed",
+          "current": 0,
+          "changed": false,
+          "waitSeconds": 0
+        },
+        {
+          "input": "ended",
+          "current": 1,
+          "changed": true,
+          "waitSeconds": 0
+        },
+        {
+          "input": "connection_failed",
+          "current": 1,
+          "changed": false,
+          "waitSeconds": 0
+        },
+        {
+          "input": "connection_failed",
+          "current": 1,
+          "changed": false,
+          "waitSeconds": 0
+        }
+      ],
+      "expected": [
+        {
+          "current": 0,
+          "changed": false,
+          "waitSeconds": 0
+        },
+        {
+          "current": 0,
+          "changed": false,
+          "waitSeconds": 0
+        },
+        {
+          "current": 1,
+          "changed": true,
+          "waitSeconds": 0
+        },
+        {
+          "current": 1,
+          "changed": false,
+          "waitSeconds": 0
+        },
+        {
+          "current": 1,
+          "changed": false,
+          "waitSeconds": 0
+        }
+      ]
+    },
+    {
+      "name": "The last value starts the wait",
+      "owner": "musicindex ADR 0150 R-LIVEORDER-1 items 4 and 5",
+      "source": "relay task 007",
+      "value_count": 3,
+      "steps": [
+        {
+          "input": "ended",
+          "current": 1,
+          "changed": true,
+          "waitSeconds": 0
+        },
+        {
+          "input": "ended",
+          "current": 2,
+          "changed": true,
+          "waitSeconds": 0
+        },
+        {
+          "input": "ended",
+          "current": 0,
+          "changed": true,
+          "waitSeconds": 1
+        },
+        {
+          "input": "ended",
+          "current": 1,
+          "changed": true,
+          "waitSeconds": 2
+        }
+      ],
+      "expected": [
+        {
+          "current": 1,
+          "changed": true,
+          "waitSeconds": 0
+        },
+        {
+          "current": 2,
+          "changed": true,
+          "waitSeconds": 0
+        },
+        {
+          "current": 0,
+          "changed": true,
+          "waitSeconds": 1
+        },
+        {
+          "current": 1,
+          "changed": true,
+          "waitSeconds": 2
+        }
+      ]
+    },
+    {
+      "name": "A live connection clears the end count",
+      "owner": "musicindex ADR 0150 R-LIVEORDER-1 items 4 and 5",
+      "source": "relay task 007",
+      "value_count": 3,
+      "steps": [
+        {
+          "input": "ended",
+          "current": 1,
+          "changed": true,
+          "waitSeconds": 0
+        },
+        {
+          "input": "ended",
+          "current": 2,
+          "changed": true,
+          "waitSeconds": 0
+        },
+        {
+          "input": "ended",
+          "current": 0,
+          "changed": true,
+          "waitSeconds": 1
+        },
+        {
+          "input": "ended",
+          "current": 1,
+          "changed": true,
+          "waitSeconds": 2
+        },
+        {
+          "input": "connected",
+          "current": 1,
+          "changed": false,
+          "waitSeconds": 0
+        },
+        {
+          "input": "ended",
+          "current": 2,
+          "changed": true,
+          "waitSeconds": 0
+        }
+      ],
+      "expected": [
+        {
+          "current": 1,
+          "changed": true,
+          "waitSeconds": 0
+        },
+        {
+          "current": 2,
+          "changed": true,
+          "waitSeconds": 0
+        },
+        {
+          "current": 0,
+          "changed": true,
+          "waitSeconds": 1
+        },
+        {
+          "current": 1,
+          "changed": true,
+          "waitSeconds": 2
+        },
+        {
+          "current": 1,
+          "changed": false,
+          "waitSeconds": 0
+        },
+        {
+          "current": 2,
+          "changed": true,
+          "waitSeconds": 0
+        }
+      ]
+    },
+    {
+      "name": "One value waits after each end",
+      "owner": "musicindex ADR 0150 R-LIVEORDER-1 items 4 and 5",
+      "source": "relay task 007",
+      "value_count": 1,
+      "steps": [
+        {
+          "input": "ended",
+          "current": 0,
+          "changed": false,
+          "waitSeconds": 1
+        },
+        {
+          "input": "ended",
+          "current": 0,
+          "changed": false,
+          "waitSeconds": 2
+        },
+        {
+          "input": "ended",
+          "current": 0,
+          "changed": false,
+          "waitSeconds": 4
+        }
+      ],
+      "expected": [
+        {
+          "current": 0,
+          "changed": false,
+          "waitSeconds": 1
+        },
+        {
+          "current": 0,
+          "changed": false,
+          "waitSeconds": 2
+        },
+        {
+          "current": 0,
+          "changed": false,
+          "waitSeconds": 4
+        }
+      ]
+    },
+    {
+      "name": "An end with no values gives no index",
+      "owner": "musicindex ADR 0150 R-LIVEORDER-1 items 4 and 5",
+      "source": "relay task 007",
+      "value_count": 0,
+      "steps": [
+        {
+          "input": "ended",
+          "current": null,
+          "changed": false,
+          "waitSeconds": 0
+        }
+      ],
+      "expected": [
+        {
+          "current": null,
+          "changed": false,
+          "waitSeconds": 0
+        }
+      ]
+    }
+  ],
+  "reads": [
+    {
+      "name": "The relay reports a missing event",
+      "owner": "musicindex ADR 0150 R-LIVEORDER-1 items 4 and 5",
+      "source": "relay task 007",
+      "status": 404,
+      "document_url": "https://relay.example.org:8443/v1/liveitems/abc",
+      "body": "{\"error\":\"event_not_found\"}",
+      "expected": "noEvent"
+    },
+    {
+      "name": "A different 404 response fails",
+      "owner": "musicindex ADR 0150 R-LIVEORDER-1 items 4 and 5",
+      "source": "relay task 007",
+      "status": 404,
+      "document_url": "https://relay.example.org:8443/v1/liveitems/abc",
+      "body": "{\"error\":\"other\"}",
+      "expected": "failed"
+    },
+    {
+      "name": "A 500 response fails",
+      "owner": "musicindex ADR 0150 R-LIVEORDER-1 items 4 and 5",
+      "source": "relay task 007",
+      "status": 500,
+      "document_url": "https://relay.example.org:8443/v1/liveitems/abc",
+      "body": "{\"protocol\": \"musicindex\", \"version\": 1, \"event_id\": \"abc\", \"metadata_url\": \"https://relay.example.org:8443/custom/metadata\", \"remote_value_url\": \"https://relay.example.org:8443/unused/value\", \"events_url\": \"https://relay.example.org:8443/custom/events\", \"socket_io_url\": \"https://relay.example.org:8443/event?event_id=abc\", \"display_url\": \"https://relay.example.org:8443/custom/display\", \"display_events_url\": \"https://relay.example.org:8443/custom/display/events\"}",
+      "expected": "failed"
+    },
+    {
+      "name": "The document gives a relay event",
+      "owner": "musicindex ADR 0150 R-LIVEORDER-1 items 4 and 5",
+      "source": "relay task 007",
+      "status": 200,
+      "document_url": "https://relay.example.org:8443/v1/liveitems/abc",
+      "body": "{\"protocol\": \"musicindex\", \"version\": 1, \"event_id\": \"abc\", \"metadata_url\": \"https://relay.example.org:8443/custom/metadata\", \"remote_value_url\": \"https://relay.example.org:8443/unused/value\", \"events_url\": \"https://relay.example.org:8443/custom/events\", \"socket_io_url\": \"https://relay.example.org:8443/event?event_id=abc\", \"display_url\": \"https://relay.example.org:8443/custom/display\", \"display_events_url\": \"https://relay.example.org:8443/custom/display/events\"}",
+      "expected": {
+        "event": {
+          "event": {
+            "origin": "https://relay.example.org:8443",
+            "event_id": "abc",
+            "form": "live_items",
+            "display_url": "https://relay.example.org:8443/custom/display",
+            "display_events_url": "https://relay.example.org:8443/custom/display/events",
+            "metadata_url": "https://relay.example.org:8443/custom/metadata",
+            "value_events_url": "https://relay.example.org:8443/custom/events",
+            "socket_io_polling_url": "https://relay.example.org:8443/socket.io/?EIO=4&transport=polling&event_id=abc"
+          },
+          "source": "relay"
+        }
+      }
+    },
+    {
+      "name": "An invalid document fails",
+      "owner": "musicindex ADR 0150 R-LIVEORDER-1 items 4 and 5",
+      "source": "relay task 007",
+      "status": 200,
+      "document_url": "https://relay.example.org:8443/v1/liveitems/abc",
+      "body": "{}",
+      "expected": "failed"
+    },
+    {
+      "name": "An invalid UTF-8 body fails",
+      "owner": "musicindex ADR 0150 R-LIVEORDER-1 items 4 and 5",
+      "source": "relay task 007",
+      "status": 200,
+      "document_url": "https://relay.example.org:8443/v1/liveitems/abc",
+      "body_bytes": [
+        255,
+        254
+      ],
+      "expected": "failed"
+    },
+    {
+      "name": "A document with different event IDs fails",
+      "owner": "musicindex ADR 0150 R-LIVEORDER-1 items 4 and 5",
+      "source": "relay task 007",
+      "status": 200,
+      "document_url": "https://relay.example.org:8443/v1/liveitems/abc",
+      "body": "{\"protocol\": \"musicindex\", \"version\": 1, \"event_id\": \"other\", \"metadata_url\": \"https://relay.example.org:8443/custom/metadata\", \"remote_value_url\": \"https://relay.example.org:8443/unused/value\", \"events_url\": \"https://relay.example.org:8443/custom/events\", \"socket_io_url\": \"https://relay.example.org:8443/event?event_id=abc\", \"display_url\": null, \"display_events_url\": null}",
+      "expected": "failed"
+    }
+  ],
+  "backoffs": [
+    {
+      "name": "The first retry waits one second",
+      "owner": "musicindex ADR 0150 R-LIVEORDER-1 items 4 and 5",
+      "source": "relay task 007",
+      "attempt": 0,
+      "expected": 1
+    },
+    {
+      "name": "The second retry waits two seconds",
+      "owner": "musicindex ADR 0150 R-LIVEORDER-1 items 4 and 5",
+      "source": "relay task 007",
+      "attempt": 1,
+      "expected": 2
+    },
+    {
+      "name": "The sixth retry waits 30 seconds",
+      "owner": "musicindex ADR 0150 R-LIVEORDER-1 items 4 and 5",
+      "source": "relay task 007",
+      "attempt": 5,
+      "expected": 30
+    },
+    {
+      "name": "The seventh retry waits 30 seconds",
+      "owner": "musicindex ADR 0150 R-LIVEORDER-1 items 4 and 5",
+      "source": "relay task 007",
+      "attempt": 6,
+      "expected": 30
+    },
+    {
+      "name": "The 101st retry waits 30 seconds",
+      "owner": "musicindex ADR 0150 R-LIVEORDER-1 items 4 and 5",
+      "source": "relay task 007",
+      "attempt": 100,
+      "expected": 30
+    }
+  ],
+  "stops": [
+    {
+      "name": "The relay did not find the event",
+      "owner": "musicindex ADR 0150 R-LIVEORDER-1 items 4 and 5",
+      "source": "relay task 007",
+      "reason": "notFound",
+      "expected": "ended"
+    },
+    {
+      "name": "The event has no reservation",
+      "owner": "musicindex ADR 0150 R-LIVEORDER-1 items 4 and 5",
+      "source": "relay task 007",
+      "reason": "notReserved",
+      "expected": "ended"
+    },
+    {
+      "name": "The app requested the stop",
+      "owner": "musicindex ADR 0150 R-LIVEORDER-1 items 4 and 5",
+      "source": "relay task 007",
+      "reason": "requested",
+      "expected": null
     }
   ]
 }

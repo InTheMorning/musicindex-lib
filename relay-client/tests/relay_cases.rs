@@ -448,7 +448,7 @@ fn document(result: Result<live_item::LiveItemDocument, live_item::DocumentError
         Err(E::Field(name)) => json!({"error": "field", "field": name}),
     }
 }
-fn read_live_document(v: &Value) -> live_item::LiveItemDocument {
+fn live_document_from_case(v: &Value) -> live_item::LiveItemDocument {
     live_item::LiveItemDocument {
         event_id: s(v, "event_id").into(),
         metadata_url: s(v, "metadata_url").into(),
@@ -518,6 +518,32 @@ fn live_body(v: &Value) -> Option<Vec<u8>> {
             .collect()
     })
 }
+fn rotation_steps(c: &Value) -> Value {
+    let count = u32::try_from(n(c, "value_count")).unwrap();
+    let mut rotation = live_item::LiveValueRotation::new(count);
+    assert_eq!(rotation.current(), (count > 0).then_some(0));
+    json!(
+        c["steps"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|step| {
+                let input = match s(step, "input") {
+                    "connected" => live_item::LiveValueInput::Connected,
+                    "connection_failed" => live_item::LiveValueInput::ConnectionFailed,
+                    "ended" => live_item::LiveValueInput::Ended,
+                    other => panic!("unknown input {other}"),
+                };
+                let change = rotation.step(input);
+                assert_eq!(rotation.current(), change.current);
+                json!({
+                    "current": change.current, "changed": change.changed,
+                    "waitSeconds": change.wait_seconds,
+                })
+            })
+            .collect::<Vec<_>>()
+    )
+}
 #[test]
 fn live_item_cases() {
     run("live-item-cases.json", |section, c| match section {
@@ -556,29 +582,8 @@ fn live_item_cases() {
                 }
             }
         }
-        "rotations" => {
-            let count = u32::try_from(n(c, "value_count")).unwrap();
-            let mut rotation = live_item::LiveValueRotation::new(count);
-            assert_eq!(rotation.current(), (count > 0).then_some(0));
-            json!(
-                c["steps"]
-                    .as_array()
-                    .unwrap()
-                    .iter()
-                    .map(|step| {
-                        let input = match s(step, "input") {
-                            "connected" => live_item::LiveValueInput::Connected,
-                            "connection_failed" => live_item::LiveValueInput::ConnectionFailed,
-                            other => panic!("unknown input {other}"),
-                        };
-                        let change = rotation.step(input);
-                        assert_eq!(rotation.current(), change.current);
-                        json!({"current": change.current, "changed": change.changed})
-                    })
-                    .collect::<Vec<_>>()
-            )
-        }
-        "events" => live_event(live_item::live_item_event(&read_live_document(
+        "rotations" => rotation_steps(c),
+        "events" => live_event(live_item::live_item_event(&live_document_from_case(
             &c["document"],
         ))),
         "resolves" => live_event(live_item::resolve_live_item_document(
@@ -587,6 +592,31 @@ fn live_item_cases() {
             s(c, "document_url"),
             read_live_event(&c["fallback"]),
         )),
+        "reads" => match live_item::read_live_document(
+            u16::try_from(n(c, "status")).unwrap(),
+            &live_body(c).unwrap(),
+            s(c, "document_url"),
+        ) {
+            live_item::LiveDocumentResult::Event(event) => {
+                json!({"event": live_event(Some(event))})
+            }
+            live_item::LiveDocumentResult::NoEvent => json!("noEvent"),
+            live_item::LiveDocumentResult::Failed => json!("failed"),
+        },
+        "backoffs" => json!(backoff_seconds(u32::try_from(n(c, "attempt")).unwrap())),
+        "stops" => {
+            let reason = match s(c, "reason") {
+                "notFound" => EventStreamStopReason::NotFound,
+                "notReserved" => EventStreamStopReason::NotReserved,
+                "requested" => EventStreamStopReason::Requested,
+                other => panic!("Unknown stop reason {other}"),
+            };
+            match live_item::live_value_input_for_stop(reason) {
+                Some(live_item::LiveValueInput::Ended) => json!("ended"),
+                None => Value::Null,
+                other => panic!("Unexpected stop input {other:?}"),
+            }
+        }
         "decisions" => live_source(live_item::decide_live_source(
             c["status"].as_u64().map(|s| u16::try_from(s).unwrap()),
             live_body(c).as_deref(),

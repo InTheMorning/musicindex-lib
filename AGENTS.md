@@ -393,6 +393,12 @@ change after three failed connections. `parse_relay_event` also reads a thesplit
 and a Socket.IO server with no event, the form `Server` (musicindex ADR 0150 R-LIVEORDER-1 and
 R-LIVEORDER-2, [relay task 006](docs/tasks/relay-task-006.md)).
 
+`read_live_document` gives the result of a document read: an event, no event, or a failure.
+`backoff_seconds` gives the wait from `BACKOFF_SECONDS`. The input `Ended` of
+`LiveValueRotation` changes the value at once. From the end that completes the set of values,
+the change gives a wait from `backoff_seconds`. A live connection sets the count to 0
+(R-LIVEORDER-1 items 4 and 5, [relay task 007](docs/tasks/relay-task-007.md)).
+
 `stream/` holds the crate `musicindex-stream` of musicindex ADR 0117 R-CORE-1. It takes the
 player metadata of Rainbrook. It parses the ICY text and the segment frame, and it selects the
 track lines. It gives the station identity of a dead block, and it has the ICY sync of the relay
