@@ -9,12 +9,15 @@
       "artist": "A",
       "releaseTitle": "R",
       "typeWord": "Album",
-      "audioURL": "https://example.org/a.mp3"
+      "audioURL": "https://example.org/a.mp3",
+      "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]}, {"kind": "alternate", "mimeType": "audio/ogg", "sources": ["https://mirror.example/a.ogg"]}]
     },
     "expected": {
       "feedGuid": "f",
       "trackGuid": "t",
-      "audioURL": "https://example.org/a.mp3"
+      "audioURL": "https://example.org/a.mp3",
+      "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]}, {"kind": "alternate", "mimeType": "audio/ogg", "sources": ["https://mirror.example/a.ogg"]}],
+      "source": 0
     },
     "source": "testPlaybackSourceAndLibraryJob",
     "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
@@ -27,12 +30,13 @@
       "feedGuid": "f",
       "trackGuid": "t",
       "title": "T",
-      "audioURL": "https://example.org/a.mp3"
+      "audioURL": "https://example.org/a.mp3",
+      "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]}, {"kind": "alternate", "mimeType": "audio/ogg", "sources": ["https://mirror.example/a.ogg"]}]
     },
     "downloaded": [],
     "expected": {
       "type": "stream",
-      "audio_url": "https://example.org/a.mp3"
+      "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]}, {"kind": "alternate", "mimeType": "audio/ogg", "sources": ["https://mirror.example/a.ogg"]}]
     },
     "source": "testPlaybackSourceAndLibraryJob",
     "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
@@ -45,7 +49,8 @@
       "feedGuid": "f",
       "trackGuid": "t",
       "title": "T",
-      "audioURL": "https://example.org/a.mp3"
+      "audioURL": "https://example.org/a.mp3",
+      "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]}, {"kind": "alternate", "mimeType": "audio/ogg", "sources": ["https://mirror.example/a.ogg"]}]
     },
     "downloaded": [
       "t"
@@ -65,14 +70,15 @@
       "feedGuid": "f",
       "trackGuid": "t",
       "title": "T",
-      "audioURL": "https://example.org/a.mp3"
+      "audioURL": "https://example.org/a.mp3",
+      "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]}, {"kind": "alternate", "mimeType": "audio/ogg", "sources": ["https://mirror.example/a.ogg"]}]
     },
     "downloaded": [
       "other"
     ],
     "expected": {
       "type": "stream",
-      "audio_url": "https://example.org/a.mp3"
+      "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]}, {"kind": "alternate", "mimeType": "audio/ogg", "sources": ["https://mirror.example/a.ogg"]}]
     },
     "source": "testPlaybackSourceAndLibraryJob",
     "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"

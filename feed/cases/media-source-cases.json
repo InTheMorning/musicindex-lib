@@ -78,7 +78,7 @@
     },
     {
       "name": "The MIME type filter compares the type without its parameters.",
-      "owner": "musicindex ADR 0150 R-SOURCEORDER-1",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-1 item 3",
       "source": "feed task 002",
       "item": {
         "enclosure": {"url": "https://media.example/main", "mime_type": "audio/flac"},
@@ -90,7 +90,21 @@
       },
       "playable_types": [" audio/mpeg; test=1 ", ""],
       "expected": [
-        {"kind": "alternate", "mime_type": " Audio/MPEG; codecs=mp3 ", "sources": ["https://media.example/mirror"]}
+        {"kind": "alternate", "mime_type": " Audio/MPEG; codecs=mp3 ", "sources": ["https://media.example/mirror"]},
+        {
+          "kind": "alternate",
+          "mime_type": null,
+          "sources": [
+            "https://media.example/alternate"
+          ]
+        },
+        {
+          "kind": "alternate",
+          "mime_type": "  ; codecs=mp3",
+          "sources": [
+            "https://media.example/other"
+          ]
+        }
       ]
     },
     {

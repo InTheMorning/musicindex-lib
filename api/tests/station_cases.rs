@@ -88,7 +88,7 @@ fn state(v: &StationState) -> Value {
 fn view(v: &StationListView) -> Value {
     json!({"selected":v.selected,"feed_guids":v.feed_guids,"is_full":v.is_full,"rows":v.rows.iter().map(|r| {
         let kind = match &r.kind { StationKind::Typed => json!({"type":"typed"}), StationKind::Feed { group, feed_guid } => json!({"type":"feed","group":group,"feed_guid":feed_guid}) };
-        json!({"id":r.id,"kind":kind,"name":r.name,"image_url":r.image_url,"state":state(&r.state),"streams":r.streams,"live_values":values(&r.live_values),"track_info":r.track_info,"can_play":r.can_play,"shows_live_dot":r.shows_live_dot})
+        json!({"id":r.id,"kind":kind,"name":r.name,"image_url":r.image_url,"state":state(&r.state),"candidates":r.candidates,"live_values":values(&r.live_values),"track_info":r.track_info,"can_play":r.can_play,"shows_live_dot":r.shows_live_dot})
     }).collect::<Vec<_>>()})
 }
 fn station(s: &Station) -> Value {
@@ -105,7 +105,7 @@ fn station(s: &Station) -> Value {
 fn result(v: &StationResult) -> Value {
     json!({"changed":v.changed,"error":v.error.as_ref().map(|e| station_error_text(e,"Test App")),
         "deletion":v.deletion.as_ref().map(|d| json!({"station":station(&d.station),"index":d.index,"was_selected":d.was_selected})),
-        "play":v.play.as_ref().map(|p| json!({"id":p.id,"streams":p.streams,"live_values":values(&p.live_values),"track_info":p.track_info})),
+        "play":v.play.as_ref().map(|p| json!({"id":p.id,"candidates":p.candidates,"live_values":values(&p.live_values),"track_info":p.track_info})),
         "effects":v.effects.iter().map(effect).collect::<Vec<_>>()})
 }
 fn subset(actual: &Value, expected: &Value, context: &str) {
@@ -157,6 +157,15 @@ fn cases() {
                 .and_then(|key| deletions.get(key))
                 .cloned()
                 .or_else(|| deletion.clone());
+            if let Some(guid) = step["feed_station_check"].as_str() {
+                let feed = serde_json::from_value(step["event"]["body"]["data"].clone()).unwrap();
+                assert_eq!(
+                    json!(feed_station_state(guid, &feed).candidates),
+                    step["expect"]["result"]["play"]["candidates"],
+                    "{} step {i} feed station candidates",
+                    case["name"]
+                );
+            }
             let r = list.update(event(&step["event"], used.as_ref()));
             if let Some(key) = step["save_deletion"].as_str() {
                 deletions.insert(key.to_owned(), r.deletion.clone().expect("saved deletion"));

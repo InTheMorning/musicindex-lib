@@ -77,7 +77,8 @@
                         "releaseDate": -978307100,
                         "durationSeconds": 123,
                         "artworkURL": "https://example.org/art.jpg",
-                        "audioURL": "https://example.org/1.mp3"
+                        "audioURL": "https://example.org/1.mp3",
+                        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/1.mp3"]}]
                       },
                       {
                         "feedGuid": "release",
@@ -89,7 +90,8 @@
                         "releaseDate": -978307100,
                         "durationSeconds": 123,
                         "artworkURL": "https://example.org/art.jpg",
-                        "audioURL": "https://example.org/2.mp3"
+                        "audioURL": "https://example.org/2.mp3",
+                        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/2.mp3"]}]
                       },
                       {
                         "feedGuid": "release",
@@ -101,7 +103,8 @@
                         "releaseDate": -978307100,
                         "durationSeconds": 123,
                         "artworkURL": "https://example.org/art.jpg",
-                        "audioURL": "https://example.org/3.mp3"
+                        "audioURL": "https://example.org/3.mp3",
+                        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/3.mp3"]}]
                       }
                     ]
                   }
@@ -130,7 +133,8 @@
                     "releaseDate": 100,
                     "durationSeconds": 123,
                     "artworkURL": "https://example.org/art.jpg",
-                    "audioURL": "https://example.org/1.mp3"
+                    "audioURL": "https://example.org/1.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/1.mp3"]}]
                   },
                   {
                     "feedGuid": "release",
@@ -142,7 +146,8 @@
                     "releaseDate": 100,
                     "durationSeconds": 123,
                     "artworkURL": "https://example.org/art.jpg",
-                    "audioURL": "https://example.org/2.mp3"
+                    "audioURL": "https://example.org/2.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/2.mp3"]}]
                   },
                   {
                     "feedGuid": "release",
@@ -154,7 +159,8 @@
                     "releaseDate": 100,
                     "durationSeconds": 123,
                     "artworkURL": "https://example.org/art.jpg",
-                    "audioURL": "https://example.org/3.mp3"
+                    "audioURL": "https://example.org/3.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/3.mp3"]}]
                   }
                 ]
               }
@@ -172,7 +178,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/1.mp3"
+                "audioURL": "https://example.org/1.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/1.mp3"]}]
               },
               {
                 "feedGuid": "release",
@@ -184,7 +191,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/2.mp3"
+                "audioURL": "https://example.org/2.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/2.mp3"]}]
               },
               {
                 "feedGuid": "release",
@@ -196,7 +204,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/3.mp3"
+                "audioURL": "https://example.org/3.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/3.mp3"]}]
               }
             ]
           }
@@ -222,7 +231,8 @@
                     "releaseDate": -978307100,
                     "durationSeconds": 123,
                     "artworkURL": "https://example.org/art.jpg",
-                    "audioURL": "https://example.org/1.mp3"
+                    "audioURL": "https://example.org/1.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/1.mp3"]}]
                   },
                   {
                     "feedGuid": "release",
@@ -234,7 +244,8 @@
                     "releaseDate": -978307100,
                     "durationSeconds": 123,
                     "artworkURL": "https://example.org/art.jpg",
-                    "audioURL": "https://example.org/3.mp3"
+                    "audioURL": "https://example.org/3.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/3.mp3"]}]
                   }
                 ]
               }
@@ -253,7 +264,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/1.mp3"
+                "audioURL": "https://example.org/1.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/1.mp3"]}]
               },
               {
                 "feedGuid": "release",
@@ -265,7 +277,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/3.mp3"
+                "audioURL": "https://example.org/3.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/3.mp3"]}]
               }
             ],
             "follows": [],
@@ -280,7 +293,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/1.mp3"
+                "audioURL": "https://example.org/1.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/1.mp3"]}]
               },
               {
                 "feedGuid": "release",
@@ -292,7 +306,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/3.mp3"
+                "audioURL": "https://example.org/3.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/3.mp3"]}]
               }
             ]
           }
@@ -335,7 +350,8 @@
                     "releaseDate": -978307100,
                     "durationSeconds": 123,
                     "artworkURL": "https://example.org/art.jpg",
-                    "audioURL": "https://example.org/1.mp3"
+                    "audioURL": "https://example.org/1.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/1.mp3"]}]
                   }
                 ]
               }
@@ -354,7 +370,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/1.mp3"
+                "audioURL": "https://example.org/1.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/1.mp3"]}]
               }
             ],
             "follows": [],
@@ -369,7 +386,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/1.mp3"
+                "audioURL": "https://example.org/1.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/1.mp3"]}]
               }
             ]
           }
@@ -404,7 +422,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/1.mp3"
+                "audioURL": "https://example.org/1.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/1.mp3"]}]
               }
             ],
             "follows": [],
@@ -419,7 +438,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/1.mp3"
+                "audioURL": "https://example.org/1.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/1.mp3"]}]
               }
             ]
           }
@@ -485,7 +505,8 @@
                         "releaseDate": -978307100,
                         "durationSeconds": 123,
                         "artworkURL": "https://example.org/art.jpg",
-                        "audioURL": "https://example.org/1.mp3"
+                        "audioURL": "https://example.org/1.mp3",
+                        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/1.mp3"]}]
                       },
                       {
                         "feedGuid": "release",
@@ -497,7 +518,8 @@
                         "releaseDate": -978307100,
                         "durationSeconds": 123,
                         "artworkURL": "https://example.org/art.jpg",
-                        "audioURL": "https://example.org/2.mp3"
+                        "audioURL": "https://example.org/2.mp3",
+                        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/2.mp3"]}]
                       }
                     ]
                   }
@@ -526,7 +548,8 @@
                     "releaseDate": 100,
                     "durationSeconds": 123,
                     "artworkURL": "https://example.org/art.jpg",
-                    "audioURL": "https://example.org/1.mp3"
+                    "audioURL": "https://example.org/1.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/1.mp3"]}]
                   },
                   {
                     "feedGuid": "release",
@@ -538,7 +561,8 @@
                     "releaseDate": 100,
                     "durationSeconds": 123,
                     "artworkURL": "https://example.org/art.jpg",
-                    "audioURL": "https://example.org/2.mp3"
+                    "audioURL": "https://example.org/2.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/2.mp3"]}]
                   }
                 ]
               }
@@ -556,7 +580,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/1.mp3"
+                "audioURL": "https://example.org/1.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/1.mp3"]}]
               },
               {
                 "feedGuid": "release",
@@ -568,7 +593,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/2.mp3"
+                "audioURL": "https://example.org/2.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/2.mp3"]}]
               }
             ]
           }
@@ -610,7 +636,8 @@
                     "releaseDate": 100,
                     "durationSeconds": 123,
                     "artworkURL": "https://example.org/art.jpg",
-                    "audioURL": "https://example.org/1.mp3"
+                    "audioURL": "https://example.org/1.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/1.mp3"]}]
                   },
                   {
                     "feedGuid": "release",
@@ -622,7 +649,8 @@
                     "releaseDate": 100,
                     "durationSeconds": 123,
                     "artworkURL": "https://example.org/art.jpg",
-                    "audioURL": "https://example.org/2.mp3"
+                    "audioURL": "https://example.org/2.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/2.mp3"]}]
                   }
                 ]
               }
@@ -640,7 +668,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/1.mp3"
+                "audioURL": "https://example.org/1.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/1.mp3"]}]
               },
               {
                 "feedGuid": "release",
@@ -652,7 +681,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/2.mp3"
+                "audioURL": "https://example.org/2.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/2.mp3"]}]
               }
             ]
           }
@@ -716,7 +746,8 @@
                     "releaseDate": 100,
                     "durationSeconds": 123,
                     "artworkURL": "https://example.org/art.jpg",
-                    "audioURL": "https://example.org/1.mp3"
+                    "audioURL": "https://example.org/1.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/1.mp3"]}]
                   },
                   {
                     "feedGuid": "release",
@@ -728,7 +759,8 @@
                     "releaseDate": 100,
                     "durationSeconds": 123,
                     "artworkURL": "https://example.org/art.jpg",
-                    "audioURL": "https://example.org/2.mp3"
+                    "audioURL": "https://example.org/2.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/2.mp3"]}]
                   }
                 ]
               }
@@ -746,7 +778,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/1.mp3"
+                "audioURL": "https://example.org/1.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/1.mp3"]}]
               },
               {
                 "feedGuid": "release",
@@ -758,7 +791,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/2.mp3"
+                "audioURL": "https://example.org/2.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/2.mp3"]}]
               }
             ]
           }
@@ -856,7 +890,8 @@
                     "releaseDate": 100,
                     "durationSeconds": 123,
                     "artworkURL": "https://example.org/art.jpg",
-                    "audioURL": "https://example.org/1.mp3"
+                    "audioURL": "https://example.org/1.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/1.mp3"]}]
                   }
                 ]
               },
@@ -878,7 +913,8 @@
                     "releaseDate": 100,
                     "durationSeconds": 123,
                     "artworkURL": "https://example.org/art.jpg",
-                    "audioURL": "https://example.org/3.mp3"
+                    "audioURL": "https://example.org/3.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/3.mp3"]}]
                   }
                 ]
               }
@@ -894,7 +930,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/2.mp3"
+                "audioURL": "https://example.org/2.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/2.mp3"]}]
               }
             ],
             "follows": [],
@@ -909,7 +946,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/1.mp3"
+                "audioURL": "https://example.org/1.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/1.mp3"]}]
               },
               {
                 "feedGuid": "other",
@@ -921,7 +959,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/3.mp3"
+                "audioURL": "https://example.org/3.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/3.mp3"]}]
               },
               {
                 "feedGuid": "release",
@@ -933,7 +972,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/2.mp3"
+                "audioURL": "https://example.org/2.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/2.mp3"]}]
               }
             ]
           }
@@ -999,7 +1039,8 @@
                         "releaseDate": -978307100,
                         "durationSeconds": 123,
                         "artworkURL": "https://example.org/art.jpg",
-                        "audioURL": "https://example.org/1.mp3"
+                        "audioURL": "https://example.org/1.mp3",
+                        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/1.mp3"]}]
                       },
                       {
                         "feedGuid": "release",
@@ -1011,7 +1052,8 @@
                         "releaseDate": -978307100,
                         "durationSeconds": 123,
                         "artworkURL": "https://example.org/art.jpg",
-                        "audioURL": "https://example.org/2.mp3"
+                        "audioURL": "https://example.org/2.mp3",
+                        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/2.mp3"]}]
                       }
                     ]
                   },
@@ -1033,7 +1075,8 @@
                         "releaseDate": -978307100,
                         "durationSeconds": 123,
                         "artworkURL": "https://example.org/art.jpg",
-                        "audioURL": "https://example.org/3.mp3"
+                        "audioURL": "https://example.org/3.mp3",
+                        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/3.mp3"]}]
                       }
                     ]
                   }
@@ -1062,7 +1105,8 @@
                     "releaseDate": 100,
                     "durationSeconds": 123,
                     "artworkURL": "https://example.org/art.jpg",
-                    "audioURL": "https://example.org/1.mp3"
+                    "audioURL": "https://example.org/1.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/1.mp3"]}]
                   },
                   {
                     "feedGuid": "release",
@@ -1074,7 +1118,8 @@
                     "releaseDate": 100,
                     "durationSeconds": 123,
                     "artworkURL": "https://example.org/art.jpg",
-                    "audioURL": "https://example.org/2.mp3"
+                    "audioURL": "https://example.org/2.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/2.mp3"]}]
                   }
                 ]
               },
@@ -1096,7 +1141,8 @@
                     "releaseDate": 100,
                     "durationSeconds": 123,
                     "artworkURL": "https://example.org/art.jpg",
-                    "audioURL": "https://example.org/3.mp3"
+                    "audioURL": "https://example.org/3.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/3.mp3"]}]
                   }
                 ]
               }
@@ -1114,7 +1160,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/1.mp3"
+                "audioURL": "https://example.org/1.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/1.mp3"]}]
               },
               {
                 "feedGuid": "release",
@@ -1126,7 +1173,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/2.mp3"
+                "audioURL": "https://example.org/2.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/2.mp3"]}]
               },
               {
                 "feedGuid": "other",
@@ -1138,7 +1186,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/3.mp3"
+                "audioURL": "https://example.org/3.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/3.mp3"]}]
               }
             ]
           }
@@ -1284,7 +1333,8 @@
                     "releaseDate": 100,
                     "durationSeconds": 123,
                     "artworkURL": "https://example.org/art.jpg",
-                    "audioURL": "https://example.org/1.mp3"
+                    "audioURL": "https://example.org/1.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/1.mp3"]}]
                   },
                   {
                     "feedGuid": "release",
@@ -1296,7 +1346,8 @@
                     "releaseDate": 100,
                     "durationSeconds": 123,
                     "artworkURL": "https://example.org/art.jpg",
-                    "audioURL": "https://example.org/2.mp3"
+                    "audioURL": "https://example.org/2.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/2.mp3"]}]
                   },
                   {
                     "feedGuid": "release",
@@ -1308,7 +1359,8 @@
                     "releaseDate": 100,
                     "durationSeconds": 123,
                     "artworkURL": "https://example.org/art.jpg",
-                    "audioURL": "https://example.org/1.mp3"
+                    "audioURL": "https://example.org/1.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/1.mp3"]}]
                   }
                 ]
               },
@@ -1330,7 +1382,8 @@
                     "releaseDate": 100,
                     "durationSeconds": 123,
                     "artworkURL": "https://example.org/art.jpg",
-                    "audioURL": "https://example.org/2.mp3"
+                    "audioURL": "https://example.org/2.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/2.mp3"]}]
                   }
                 ]
               }
@@ -1346,7 +1399,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/2.mp3"
+                "audioURL": "https://example.org/2.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/2.mp3"]}]
               },
               {
                 "feedGuid": "release",
@@ -1358,7 +1412,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/3.mp3"
+                "audioURL": "https://example.org/3.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/3.mp3"]}]
               },
               {
                 "feedGuid": "release",
@@ -1370,7 +1425,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/3.mp3"
+                "audioURL": "https://example.org/3.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/3.mp3"]}]
               }
             ],
             "follows": [],
@@ -1385,7 +1441,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/1.mp3"
+                "audioURL": "https://example.org/1.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/1.mp3"]}]
               },
               {
                 "feedGuid": "release",
@@ -1397,7 +1454,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/2.mp3"
+                "audioURL": "https://example.org/2.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/2.mp3"]}]
               },
               {
                 "feedGuid": "release",
@@ -1409,7 +1467,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/3.mp3"
+                "audioURL": "https://example.org/3.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/3.mp3"]}]
               }
             ]
           }
@@ -1485,7 +1544,8 @@
                     "releaseDate": 100,
                     "durationSeconds": 123,
                     "artworkURL": "https://example.org/art.jpg",
-                    "audioURL": "https://example.org/1.mp3"
+                    "audioURL": "https://example.org/1.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/1.mp3"]}]
                   }
                 ]
               }
@@ -1501,7 +1561,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/2.mp3"
+                "audioURL": "https://example.org/2.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/2.mp3"]}]
               }
             ],
             "follows": [],
@@ -1516,7 +1577,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/1.mp3"
+                "audioURL": "https://example.org/1.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/1.mp3"]}]
               },
               {
                 "feedGuid": "release",
@@ -1528,7 +1590,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/2.mp3"
+                "audioURL": "https://example.org/2.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/2.mp3"]}]
               }
             ]
           }
@@ -1559,7 +1622,8 @@
                     "releaseDate": 100,
                     "durationSeconds": 123,
                     "artworkURL": "https://example.org/art.jpg",
-                    "audioURL": "https://example.org/1.mp3"
+                    "audioURL": "https://example.org/1.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/1.mp3"]}]
                   }
                 ]
               }
@@ -1575,7 +1639,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/2.mp3"
+                "audioURL": "https://example.org/2.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/2.mp3"]}]
               }
             ],
             "follows": [],
@@ -1590,7 +1655,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/1.mp3"
+                "audioURL": "https://example.org/1.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/1.mp3"]}]
               },
               {
                 "feedGuid": "release",
@@ -1602,7 +1668,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/2.mp3"
+                "audioURL": "https://example.org/2.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/2.mp3"]}]
               }
             ]
           }
@@ -1633,7 +1700,8 @@
                     "releaseDate": 100,
                     "durationSeconds": 123,
                     "artworkURL": "https://example.org/art.jpg",
-                    "audioURL": "https://example.org/1.mp3"
+                    "audioURL": "https://example.org/1.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/1.mp3"]}]
                   }
                 ]
               }
@@ -1649,7 +1717,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/2.mp3"
+                "audioURL": "https://example.org/2.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/2.mp3"]}]
               }
             ],
             "follows": [],
@@ -1664,7 +1733,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/1.mp3"
+                "audioURL": "https://example.org/1.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/1.mp3"]}]
               },
               {
                 "feedGuid": "release",
@@ -1676,7 +1746,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/2.mp3"
+                "audioURL": "https://example.org/2.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/2.mp3"]}]
               }
             ]
           }
@@ -1702,7 +1773,8 @@
                     "releaseDate": -978307100,
                     "durationSeconds": 123,
                     "artworkURL": "https://example.org/art.jpg",
-                    "audioURL": "https://example.org/2.mp3"
+                    "audioURL": "https://example.org/2.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/2.mp3"]}]
                   }
                 ]
               }
@@ -1721,7 +1793,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/2.mp3"
+                "audioURL": "https://example.org/2.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/2.mp3"]}]
               }
             ],
             "follows": [],
@@ -1736,7 +1809,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/2.mp3"
+                "audioURL": "https://example.org/2.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/2.mp3"]}]
               }
             ]
           }
@@ -2229,7 +2303,8 @@
                     "artist": "Track artist",
                     "releaseTitle": "Release",
                     "typeWord": "Album",
-                    "audioURL": "https://example.org/t"
+                    "audioURL": "https://example.org/t",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/t"]}]
                   }
                 ]
               }
@@ -2242,7 +2317,8 @@
                 "artist": "Track artist",
                 "releaseTitle": "Release",
                 "typeWord": "Album",
-                "audioURL": "https://example.org/t"
+                "audioURL": "https://example.org/t",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/t"]}]
               },
               {
                 "feedGuid": "other",
@@ -2254,7 +2330,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/other.mp3"
+                "audioURL": "https://example.org/other.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/other.mp3"]}]
               }
             ],
             "follows": [],
@@ -2266,7 +2343,8 @@
                 "artist": "Track artist",
                 "releaseTitle": "Release",
                 "typeWord": "Album",
-                "audioURL": "https://example.org/t"
+                "audioURL": "https://example.org/t",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/t"]}]
               },
               {
                 "feedGuid": "r",
@@ -2275,7 +2353,8 @@
                 "artist": "Track artist",
                 "releaseTitle": "Release",
                 "typeWord": "Album",
-                "audioURL": "https://example.org/t"
+                "audioURL": "https://example.org/t",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/t"]}]
               },
               {
                 "feedGuid": "other",
@@ -2287,7 +2366,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/other.mp3"
+                "audioURL": "https://example.org/other.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/other.mp3"]}]
               }
             ]
           }
@@ -2345,7 +2425,8 @@
                               "music_rel": "artist"
                             }
                           ]
-                        }
+                        },
+                        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/t"]}]
                       }
                     ],
                     "artistInputs": {
@@ -2388,7 +2469,8 @@
                           "music_rel": "artist"
                         }
                       ]
-                    }
+                    },
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/t"]}]
                   },
                   {
                     "feedGuid": "other",
@@ -2400,7 +2482,8 @@
                     "releaseDate": -978307100,
                     "durationSeconds": 123,
                     "artworkURL": "https://example.org/art.jpg",
-                    "audioURL": "https://example.org/other.mp3"
+                    "audioURL": "https://example.org/other.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/other.mp3"]}]
                   }
                 ]
               }
@@ -2436,7 +2519,8 @@
                           "music_rel": "artist"
                         }
                       ]
-                    }
+                    },
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/t"]}]
                   }
                 ],
                 "artistInputs": {
@@ -2479,7 +2563,8 @@
                       "music_rel": "artist"
                     }
                   ]
-                }
+                },
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/t"]}]
               },
               {
                 "feedGuid": "other",
@@ -2491,7 +2576,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/other.mp3"
+                "audioURL": "https://example.org/other.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/other.mp3"]}]
               }
             ],
             "follows": [],
@@ -2518,7 +2604,8 @@
                       "music_rel": "artist"
                     }
                   ]
-                }
+                },
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/t"]}]
               },
               {
                 "feedGuid": "r",
@@ -2542,7 +2629,8 @@
                       "music_rel": "artist"
                     }
                   ]
-                }
+                },
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/t"]}]
               },
               {
                 "feedGuid": "other",
@@ -2554,7 +2642,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/other.mp3"
+                "audioURL": "https://example.org/other.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/other.mp3"]}]
               }
             ]
           }
@@ -2610,7 +2699,8 @@
                           "music_rel": "artist"
                         }
                       ]
-                    }
+                    },
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/t"]}]
                   }
                 ],
                 "artistInputs": {
@@ -2653,7 +2743,8 @@
                       "music_rel": "artist"
                     }
                   ]
-                }
+                },
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/t"]}]
               },
               {
                 "feedGuid": "other",
@@ -2665,7 +2756,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/other.mp3"
+                "audioURL": "https://example.org/other.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/other.mp3"]}]
               }
             ],
             "follows": [],
@@ -2692,7 +2784,8 @@
                       "music_rel": "artist"
                     }
                   ]
-                }
+                },
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/t"]}]
               },
               {
                 "feedGuid": "r",
@@ -2716,7 +2809,8 @@
                       "music_rel": "artist"
                     }
                   ]
-                }
+                },
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/t"]}]
               },
               {
                 "feedGuid": "other",
@@ -2728,7 +2822,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/other.mp3"
+                "audioURL": "https://example.org/other.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/other.mp3"]}]
               }
             ]
           }
@@ -2784,7 +2879,8 @@
                           "music_rel": "artist"
                         }
                       ]
-                    }
+                    },
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/t"]}]
                   }
                 ],
                 "artistInputs": {
@@ -2827,7 +2923,8 @@
                       "music_rel": "artist"
                     }
                   ]
-                }
+                },
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/t"]}]
               },
               {
                 "feedGuid": "other",
@@ -2839,7 +2936,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/other.mp3"
+                "audioURL": "https://example.org/other.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/other.mp3"]}]
               }
             ],
             "follows": [],
@@ -2866,7 +2964,8 @@
                       "music_rel": "artist"
                     }
                   ]
-                }
+                },
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/t"]}]
               },
               {
                 "feedGuid": "r",
@@ -2890,7 +2989,8 @@
                       "music_rel": "artist"
                     }
                   ]
-                }
+                },
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/t"]}]
               },
               {
                 "feedGuid": "other",
@@ -2902,7 +3002,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/other.mp3"
+                "audioURL": "https://example.org/other.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/other.mp3"]}]
               }
             ]
           }
@@ -2971,7 +3072,8 @@
                           "role_agreement": "both"
                         }
                       ]
-                    }
+                    },
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/fixture-1.mp3"]}]
                   },
                   {
                     "artist": "Example Artist",
@@ -2985,7 +3087,8 @@
                     "audioURL": "https://example.org/fixture-2.mp3",
                     "typeWord": "Album",
                     "feedGuid": "fixture-release",
-                    "trackCount": 2
+                    "trackCount": 2,
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/fixture-2.mp3"]}]
                   }
                 ],
                 "typeWord": "Album",
@@ -3005,7 +3108,8 @@
                 "typeWord": "Single",
                 "audioURL": "https://example.org/fixture-single.mp3",
                 "releaseDate": 1778307200,
-                "durationSeconds": 123
+                "durationSeconds": 123,
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/fixture-single.mp3"]}]
               },
               {
                 "feedGuid": "private:00000000-0000-0000-0000-000000000004",
@@ -3067,7 +3171,8 @@
                 ],
                 "title": "Track private-1",
                 "releaseTitle": "Example Album",
-                "itemGuid": "example-item"
+                "itemGuid": "example-item",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/private-1.mp3"]}]
               }
             ],
             "follows": [],
@@ -3099,7 +3204,8 @@
                       "role_agreement": "both"
                     }
                   ]
-                }
+                },
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/fixture-1.mp3"]}]
               },
               {
                 "artist": "Example Artist",
@@ -3113,7 +3219,8 @@
                 "audioURL": "https://example.org/fixture-2.mp3",
                 "typeWord": "Album",
                 "feedGuid": "fixture-release",
-                "trackCount": 2
+                "trackCount": 2,
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/fixture-2.mp3"]}]
               },
               {
                 "title": "Track fixture-single",
@@ -3127,7 +3234,8 @@
                 "typeWord": "Single",
                 "audioURL": "https://example.org/fixture-single.mp3",
                 "releaseDate": 1778307200,
-                "durationSeconds": 123
+                "durationSeconds": 123,
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/fixture-single.mp3"]}]
               },
               {
                 "feedGuid": "private:00000000-0000-0000-0000-000000000004",
@@ -3189,7 +3297,8 @@
                 ],
                 "title": "Track private-1",
                 "releaseTitle": "Example Album",
-                "itemGuid": "example-item"
+                "itemGuid": "example-item",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/private-1.mp3"]}]
               }
             ]
           }
@@ -3403,7 +3512,8 @@
                           "role_agreement": "both"
                         }
                       ]
-                    }
+                    },
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/fixture-1.mp3"]}]
                   },
                   {
                     "artist": "Example Artist",
@@ -3417,7 +3527,8 @@
                     "audioURL": "https://example.org/fixture-2.mp3",
                     "typeWord": "Album",
                     "feedGuid": "fixture-release",
-                    "trackCount": 2
+                    "trackCount": 2,
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/fixture-2.mp3"]}]
                   }
                 ],
                 "typeWord": "Album",
@@ -3437,7 +3548,8 @@
                 "typeWord": "Single",
                 "audioURL": "https://example.org/fixture-single.mp3",
                 "releaseDate": 1778307200,
-                "durationSeconds": 123
+                "durationSeconds": 123,
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/fixture-single.mp3"]}]
               },
               {
                 "feedGuid": "private:00000000-0000-0000-0000-000000000004",
@@ -3499,7 +3611,8 @@
                 ],
                 "title": "Track private-1",
                 "releaseTitle": "Example Album",
-                "itemGuid": "example-item"
+                "itemGuid": "example-item",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/private-1.mp3"]}]
               }
             ],
             "follows": [],
@@ -3531,7 +3644,8 @@
                       "role_agreement": "both"
                     }
                   ]
-                }
+                },
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/fixture-1.mp3"]}]
               },
               {
                 "artist": "Example Artist",
@@ -3545,7 +3659,8 @@
                 "audioURL": "https://example.org/fixture-2.mp3",
                 "typeWord": "Album",
                 "feedGuid": "fixture-release",
-                "trackCount": 2
+                "trackCount": 2,
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/fixture-2.mp3"]}]
               },
               {
                 "title": "Track fixture-single",
@@ -3559,7 +3674,8 @@
                 "typeWord": "Single",
                 "audioURL": "https://example.org/fixture-single.mp3",
                 "releaseDate": 1778307200,
-                "durationSeconds": 123
+                "durationSeconds": 123,
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/fixture-single.mp3"]}]
               },
               {
                 "feedGuid": "private:00000000-0000-0000-0000-000000000004",
@@ -3621,7 +3737,8 @@
                 ],
                 "title": "Track private-1",
                 "releaseTitle": "Example Album",
-                "itemGuid": "example-item"
+                "itemGuid": "example-item",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/private-1.mp3"]}]
               }
             ]
           }
@@ -3658,7 +3775,8 @@
                         "releaseTitle": "Example Album",
                         "artworkURL": "https://example.org/art.jpg",
                         "typeWord": "Single",
-                        "durationSeconds": 123
+                        "durationSeconds": 123,
+                        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/old-1.mp3"]}]
                       }
                     ],
                     "feedGuid": "fixture-release"
@@ -3682,7 +3800,8 @@
                     "releaseTitle": "Example Album",
                     "artworkURL": "https://example.org/art.jpg",
                     "typeWord": "",
-                    "durationSeconds": 123
+                    "durationSeconds": 123,
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/old-single.mp3"]}]
                   },
                   {
                     "title": "Track old-stated",
@@ -3694,7 +3813,8 @@
                     "releaseTitle": "Example Album",
                     "artworkURL": "https://example.org/art.jpg",
                     "typeWord": "Single",
-                    "durationSeconds": 123
+                    "durationSeconds": 123,
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/old-stated.mp3"]}]
                   }
                 ]
               }
@@ -3718,7 +3838,8 @@
                     "releaseTitle": "Example Album",
                     "artworkURL": "https://example.org/art.jpg",
                     "typeWord": "Single",
-                    "durationSeconds": 123
+                    "durationSeconds": 123,
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/old-1.mp3"]}]
                   }
                 ],
                 "feedGuid": "fixture-release"
@@ -3742,7 +3863,8 @@
                 "releaseTitle": "Example Album",
                 "artworkURL": "https://example.org/art.jpg",
                 "typeWord": "",
-                "durationSeconds": 123
+                "durationSeconds": 123,
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/old-single.mp3"]}]
               },
               {
                 "title": "Track old-stated",
@@ -3754,7 +3876,8 @@
                 "releaseTitle": "Example Album",
                 "artworkURL": "https://example.org/art.jpg",
                 "typeWord": "Single",
-                "durationSeconds": 123
+                "durationSeconds": 123,
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/old-stated.mp3"]}]
               }
             ],
             "follows": [],
@@ -3769,7 +3892,8 @@
                 "releaseTitle": "Example Album",
                 "artworkURL": "https://example.org/art.jpg",
                 "typeWord": "Single",
-                "durationSeconds": 123
+                "durationSeconds": 123,
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/old-1.mp3"]}]
               },
               {
                 "title": "Track old-single",
@@ -3781,7 +3905,8 @@
                 "releaseTitle": "Example Album",
                 "artworkURL": "https://example.org/art.jpg",
                 "typeWord": "",
-                "durationSeconds": 123
+                "durationSeconds": 123,
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/old-single.mp3"]}]
               },
               {
                 "title": "Track old-stated",
@@ -3793,7 +3918,8 @@
                 "releaseTitle": "Example Album",
                 "artworkURL": "https://example.org/art.jpg",
                 "typeWord": "Single",
-                "durationSeconds": 123
+                "durationSeconds": 123,
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/old-stated.mp3"]}]
               }
             ]
           }
@@ -3879,7 +4005,8 @@
                     "releaseTitle": "Example Album",
                     "artworkURL": "https://example.org/art.jpg",
                     "typeWord": "Single",
-                    "durationSeconds": 123
+                    "durationSeconds": 123,
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/old-1.mp3"]}]
                   }
                 ],
                 "feedGuid": "fixture-release"
@@ -3903,7 +4030,8 @@
                 "releaseTitle": "Example Album",
                 "artworkURL": "https://example.org/art.jpg",
                 "typeWord": "",
-                "durationSeconds": 123
+                "durationSeconds": 123,
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/old-single.mp3"]}]
               },
               {
                 "title": "Track old-stated",
@@ -3915,7 +4043,8 @@
                 "releaseTitle": "Example Album",
                 "artworkURL": "https://example.org/art.jpg",
                 "typeWord": "Single",
-                "durationSeconds": 123
+                "durationSeconds": 123,
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/old-stated.mp3"]}]
               }
             ],
             "follows": [],
@@ -3930,7 +4059,8 @@
                 "releaseTitle": "Example Album",
                 "artworkURL": "https://example.org/art.jpg",
                 "typeWord": "Single",
-                "durationSeconds": 123
+                "durationSeconds": 123,
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/old-1.mp3"]}]
               },
               {
                 "title": "Track old-single",
@@ -3942,7 +4072,8 @@
                 "releaseTitle": "Example Album",
                 "artworkURL": "https://example.org/art.jpg",
                 "typeWord": "",
-                "durationSeconds": 123
+                "durationSeconds": 123,
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/old-single.mp3"]}]
               },
               {
                 "title": "Track old-stated",
@@ -3954,7 +4085,8 @@
                 "releaseTitle": "Example Album",
                 "artworkURL": "https://example.org/art.jpg",
                 "typeWord": "Single",
-                "durationSeconds": 123
+                "durationSeconds": 123,
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/old-stated.mp3"]}]
               }
             ]
           }
@@ -4066,7 +4198,8 @@
                         "artist": "A",
                         "releaseTitle": "R",
                         "typeWord": "Single",
-                        "audioURL": "https://example.org/t"
+                        "audioURL": "https://example.org/t",
+                        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/t"]}]
                       }
                     ]
                   },
@@ -4086,7 +4219,8 @@
                     "artist": "A",
                     "releaseTitle": "S",
                     "typeWord": "",
-                    "audioURL": "https://example.org/u"
+                    "audioURL": "https://example.org/u",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/u"]}]
                   }
                 ]
               }
@@ -4107,7 +4241,8 @@
                     "artist": "A",
                     "releaseTitle": "R",
                     "typeWord": "Single",
-                    "audioURL": "https://example.org/t"
+                    "audioURL": "https://example.org/t",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/t"]}]
                   }
                 ]
               },
@@ -4127,7 +4262,8 @@
                 "artist": "A",
                 "releaseTitle": "S",
                 "typeWord": "",
-                "audioURL": "https://example.org/u"
+                "audioURL": "https://example.org/u",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/u"]}]
               }
             ],
             "follows": [],
@@ -4139,7 +4275,8 @@
                 "artist": "A",
                 "releaseTitle": "R",
                 "typeWord": "Single",
-                "audioURL": "https://example.org/t"
+                "audioURL": "https://example.org/t",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/t"]}]
               },
               {
                 "feedGuid": "s",
@@ -4148,7 +4285,8 @@
                 "artist": "A",
                 "releaseTitle": "S",
                 "typeWord": "",
-                "audioURL": "https://example.org/u"
+                "audioURL": "https://example.org/u",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/u"]}]
               }
             ]
           }
@@ -4210,7 +4348,8 @@
                         "releaseDate": -978307100,
                         "durationSeconds": 123,
                         "artworkURL": "https://example.org/art.jpg",
-                        "audioURL": "https://example.org/a.mp3"
+                        "audioURL": "https://example.org/a.mp3",
+                        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]}]
                       }
                     ],
                     "trackCount": 2
@@ -4238,7 +4377,8 @@
                     "releaseDate": 100,
                     "durationSeconds": 123,
                     "artworkURL": "https://example.org/art.jpg",
-                    "audioURL": "https://example.org/a.mp3"
+                    "audioURL": "https://example.org/a.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]}]
                   }
                 ],
                 "trackCount": 2
@@ -4257,7 +4397,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/a.mp3"
+                "audioURL": "https://example.org/a.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]}]
               }
             ]
           }
@@ -4320,7 +4461,8 @@
                         "releaseDate": -978307100,
                         "durationSeconds": 123,
                         "artworkURL": "https://example.org/art.jpg",
-                        "audioURL": "https://example.org/a.mp3"
+                        "audioURL": "https://example.org/a.mp3",
+                        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]}]
                       }
                     ],
                     "trackCount": 2,
@@ -4349,7 +4491,8 @@
                     "releaseDate": 100,
                     "durationSeconds": 123,
                     "artworkURL": "https://example.org/art.jpg",
-                    "audioURL": "https://example.org/a.mp3"
+                    "audioURL": "https://example.org/a.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]}]
                   }
                 ],
                 "trackCount": 2,
@@ -4369,7 +4512,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/a.mp3"
+                "audioURL": "https://example.org/a.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]}]
               }
             ]
           }
@@ -4523,7 +4667,8 @@
                 "releaseTitle": "Release",
                 "typeWord": "Track",
                 "durationSeconds": 123,
-                "audioURL": "https://example.org/nulls.mp3"
+                "audioURL": "https://example.org/nulls.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/nulls.mp3"]}]
               }
             ],
             "follows": [],
@@ -4536,7 +4681,8 @@
                 "releaseTitle": "Release",
                 "typeWord": "Track",
                 "durationSeconds": 123,
-                "audioURL": "https://example.org/nulls.mp3"
+                "audioURL": "https://example.org/nulls.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/nulls.mp3"]}]
               }
             ]
           }
@@ -4557,7 +4703,8 @@
                 "releaseTitle": "Release",
                 "typeWord": "Track",
                 "durationSeconds": 123,
-                "audioURL": "https://example.org/nulls.mp3"
+                "audioURL": "https://example.org/nulls.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/nulls.mp3"]}]
               }
             ],
             "follows": [],
@@ -4570,7 +4717,8 @@
                 "releaseTitle": "Release",
                 "typeWord": "Track",
                 "durationSeconds": 123,
-                "audioURL": "https://example.org/nulls.mp3"
+                "audioURL": "https://example.org/nulls.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/nulls.mp3"]}]
               }
             ]
           }
@@ -4591,7 +4739,8 @@
                 "releaseTitle": "Release",
                 "typeWord": "Track",
                 "durationSeconds": 123,
-                "audioURL": "https://example.org/nulls.mp3"
+                "audioURL": "https://example.org/nulls.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/nulls.mp3"]}]
               }
             ],
             "follows": [],
@@ -4604,7 +4753,8 @@
                 "releaseTitle": "Release",
                 "typeWord": "Track",
                 "durationSeconds": 123,
-                "audioURL": "https://example.org/nulls.mp3"
+                "audioURL": "https://example.org/nulls.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/nulls.mp3"]}]
               }
             ]
           }
@@ -4625,7 +4775,8 @@
                 "releaseTitle": "Release",
                 "typeWord": "Track",
                 "durationSeconds": 123,
-                "audioURL": "https://example.org/nulls.mp3"
+                "audioURL": "https://example.org/nulls.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/nulls.mp3"]}]
               }
             ],
             "follows": [],
@@ -4638,7 +4789,8 @@
                 "releaseTitle": "Release",
                 "typeWord": "Track",
                 "durationSeconds": 123,
-                "audioURL": "https://example.org/nulls.mp3"
+                "audioURL": "https://example.org/nulls.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/nulls.mp3"]}]
               }
             ]
           }
@@ -4760,7 +4912,8 @@
                     "releaseDate": 100,
                     "durationSeconds": 123,
                     "artworkURL": "https://example.org/art.jpg",
-                    "audioURL": "https://example.org/1.mp3"
+                    "audioURL": "https://example.org/1.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/1.mp3"]}]
                   },
                   {
                     "feedGuid": "release",
@@ -4772,7 +4925,8 @@
                     "releaseDate": 100,
                     "durationSeconds": 123,
                     "artworkURL": "https://example.org/art.jpg",
-                    "audioURL": "https://example.org/2.mp3"
+                    "audioURL": "https://example.org/2.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/2.mp3"]}]
                   }
                 ]
               },
@@ -4794,7 +4948,8 @@
                     "releaseDate": 100,
                     "durationSeconds": 123,
                     "artworkURL": "https://example.org/art.jpg",
-                    "audioURL": "https://example.org/2.mp3"
+                    "audioURL": "https://example.org/2.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/2.mp3"]}]
                   },
                   {
                     "feedGuid": "release",
@@ -4806,7 +4961,8 @@
                     "releaseDate": 100,
                     "durationSeconds": 123,
                     "artworkURL": "https://example.org/art.jpg",
-                    "audioURL": "https://example.org/3.mp3"
+                    "audioURL": "https://example.org/3.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/3.mp3"]}]
                   }
                 ]
               }
@@ -4822,7 +4978,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/3.mp3"
+                "audioURL": "https://example.org/3.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/3.mp3"]}]
               }
             ],
             "follows": [],
@@ -4837,7 +4994,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/1.mp3"
+                "audioURL": "https://example.org/1.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/1.mp3"]}]
               },
               {
                 "feedGuid": "release",
@@ -4849,7 +5007,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/2.mp3"
+                "audioURL": "https://example.org/2.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/2.mp3"]}]
               },
               {
                 "feedGuid": "release",
@@ -4861,7 +5020,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/3.mp3"
+                "audioURL": "https://example.org/3.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/3.mp3"]}]
               }
             ]
           }
@@ -4887,7 +5047,8 @@
                     "releaseDate": -978307100,
                     "durationSeconds": 123,
                     "artworkURL": "https://example.org/art.jpg",
-                    "audioURL": "https://example.org/3.mp3"
+                    "audioURL": "https://example.org/3.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/3.mp3"]}]
                   },
                   {
                     "feedGuid": "release",
@@ -4899,7 +5060,8 @@
                     "releaseDate": -978307100,
                     "durationSeconds": 123,
                     "artworkURL": "https://example.org/art.jpg",
-                    "audioURL": "https://example.org/1.mp3"
+                    "audioURL": "https://example.org/1.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/1.mp3"]}]
                   }
                 ]
               }
@@ -4918,7 +5080,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/3.mp3"
+                "audioURL": "https://example.org/3.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/3.mp3"]}]
               },
               {
                 "feedGuid": "release",
@@ -4930,7 +5093,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/1.mp3"
+                "audioURL": "https://example.org/1.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/1.mp3"]}]
               }
             ],
             "follows": [],
@@ -4945,7 +5109,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/3.mp3"
+                "audioURL": "https://example.org/3.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/3.mp3"]}]
               },
               {
                 "feedGuid": "release",
@@ -4957,7 +5122,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/1.mp3"
+                "audioURL": "https://example.org/1.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/1.mp3"]}]
               }
             ]
           }
@@ -5029,7 +5195,8 @@
                     "releaseDate": 100,
                     "durationSeconds": 123,
                     "artworkURL": "https://example.org/art.jpg",
-                    "audioURL": "https://example.org/1.mp3"
+                    "audioURL": "https://example.org/1.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/1.mp3"]}]
                   }
                 ],
                 "source": {
@@ -5056,7 +5223,8 @@
                 "releaseDate": 100,
                 "durationSeconds": 123,
                 "artworkURL": "https://example.org/art.jpg",
-                "audioURL": "https://example.org/1.mp3"
+                "audioURL": "https://example.org/1.mp3",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/1.mp3"]}]
               }
             ]
           }
@@ -5125,7 +5293,8 @@
                           "role_agreement": "both"
                         }
                       ]
-                    }
+                    },
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/fixture-1.mp3"]}]
                   },
                   {
                     "artist": "Example Artist",
@@ -5139,7 +5308,8 @@
                     "audioURL": "https://example.org/fixture-2.mp3",
                     "typeWord": "Album",
                     "feedGuid": "fixture-release",
-                    "trackCount": 2
+                    "trackCount": 2,
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/fixture-2.mp3"]}]
                   }
                 ],
                 "typeWord": "Album",
@@ -5159,7 +5329,8 @@
                 "typeWord": "Single",
                 "audioURL": "https://example.org/fixture-single.mp3",
                 "releaseDate": 1778307200,
-                "durationSeconds": 123
+                "durationSeconds": 123,
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/fixture-single.mp3"]}]
               },
               {
                 "feedGuid": "private:00000000-0000-0000-0000-000000000004",
@@ -5221,7 +5392,8 @@
                 ],
                 "title": "Track private-1",
                 "releaseTitle": "Example Album",
-                "itemGuid": "example-item"
+                "itemGuid": "example-item",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/private-1.mp3"]}]
               }
             ],
             "follows": [],
@@ -5253,7 +5425,8 @@
                       "role_agreement": "both"
                     }
                   ]
-                }
+                },
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/fixture-1.mp3"]}]
               },
               {
                 "artist": "Example Artist",
@@ -5267,7 +5440,8 @@
                 "audioURL": "https://example.org/fixture-2.mp3",
                 "typeWord": "Album",
                 "feedGuid": "fixture-release",
-                "trackCount": 2
+                "trackCount": 2,
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/fixture-2.mp3"]}]
               },
               {
                 "title": "Track fixture-single",
@@ -5281,7 +5455,8 @@
                 "typeWord": "Single",
                 "audioURL": "https://example.org/fixture-single.mp3",
                 "releaseDate": 1778307200,
-                "durationSeconds": 123
+                "durationSeconds": 123,
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/fixture-single.mp3"]}]
               },
               {
                 "feedGuid": "private:00000000-0000-0000-0000-000000000004",
@@ -5343,7 +5518,8 @@
                 ],
                 "title": "Track private-1",
                 "releaseTitle": "Example Album",
-                "itemGuid": "example-item"
+                "itemGuid": "example-item",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/private-1.mp3"]}]
               }
             ]
           }
@@ -5473,7 +5649,8 @@
                               "role_agreement": "both"
                             }
                           ]
-                        }
+                        },
+                        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/fixture-1.mp3"]}]
                       },
                       {
                         "artist": "Example Artist",
@@ -5487,7 +5664,8 @@
                         "audioURL": "https://example.org/fixture-2.mp3",
                         "typeWord": "Album",
                         "feedGuid": "fixture-release",
-                        "trackCount": 2
+                        "trackCount": 2,
+                        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/fixture-2.mp3"]}]
                       }
                     ],
                     "typeWord": "Album",
@@ -5507,7 +5685,8 @@
                     "typeWord": "Single",
                     "audioURL": "https://example.org/fixture-single.mp3",
                     "releaseDate": 800000000.125,
-                    "durationSeconds": 123
+                    "durationSeconds": 123,
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/fixture-single.mp3"]}]
                   },
                   {
                     "feedGuid": "private:00000000-0000-0000-0000-000000000004",
@@ -5569,7 +5748,8 @@
                     ],
                     "title": "Track private-1",
                     "releaseTitle": "Example Album",
-                    "itemGuid": "example-item"
+                    "itemGuid": "example-item",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/private-1.mp3"]}]
                   },
                   {
                     "feedGuid": "fixture-release",
@@ -5635,7 +5815,8 @@
                     ],
                     "title": "Track private-1",
                     "releaseTitle": "Example Album",
-                    "itemGuid": "example-item"
+                    "itemGuid": "example-item",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/private-1.mp3"]}]
                   }
                 ]
               }
@@ -5693,7 +5874,8 @@
                           "role_agreement": "both"
                         }
                       ]
-                    }
+                    },
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/fixture-1.mp3"]}]
                   },
                   {
                     "artist": "Example Artist",
@@ -5707,7 +5889,8 @@
                     "audioURL": "https://example.org/fixture-2.mp3",
                     "typeWord": "Album",
                     "feedGuid": "fixture-release",
-                    "trackCount": 2
+                    "trackCount": 2,
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/fixture-2.mp3"]}]
                   }
                 ],
                 "typeWord": "Album",
@@ -5727,7 +5910,8 @@
                 "typeWord": "Single",
                 "audioURL": "https://example.org/fixture-single.mp3",
                 "releaseDate": 1778307200,
-                "durationSeconds": 123
+                "durationSeconds": 123,
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/fixture-single.mp3"]}]
               },
               {
                 "feedGuid": "private:00000000-0000-0000-0000-000000000004",
@@ -5789,7 +5973,8 @@
                 ],
                 "title": "Track private-1",
                 "releaseTitle": "Example Album",
-                "itemGuid": "example-item"
+                "itemGuid": "example-item",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/private-1.mp3"]}]
               },
               {
                 "feedGuid": "fixture-release",
@@ -5855,7 +6040,8 @@
                 ],
                 "title": "Track private-1",
                 "releaseTitle": "Example Album",
-                "itemGuid": "example-item"
+                "itemGuid": "example-item",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/private-1.mp3"]}]
               }
             ],
             "follows": [],
@@ -5887,7 +6073,8 @@
                       "role_agreement": "both"
                     }
                   ]
-                }
+                },
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/fixture-1.mp3"]}]
               },
               {
                 "artist": "Example Artist",
@@ -5901,7 +6088,8 @@
                 "audioURL": "https://example.org/fixture-2.mp3",
                 "typeWord": "Album",
                 "feedGuid": "fixture-release",
-                "trackCount": 2
+                "trackCount": 2,
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/fixture-2.mp3"]}]
               },
               {
                 "title": "Track fixture-single",
@@ -5915,7 +6103,8 @@
                 "typeWord": "Single",
                 "audioURL": "https://example.org/fixture-single.mp3",
                 "releaseDate": 1778307200,
-                "durationSeconds": 123
+                "durationSeconds": 123,
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/fixture-single.mp3"]}]
               },
               {
                 "feedGuid": "private:00000000-0000-0000-0000-000000000004",
@@ -5977,7 +6166,8 @@
                 ],
                 "title": "Track private-1",
                 "releaseTitle": "Example Album",
-                "itemGuid": "example-item"
+                "itemGuid": "example-item",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/private-1.mp3"]}]
               },
               {
                 "feedGuid": "fixture-release",
@@ -6043,7 +6233,8 @@
                 ],
                 "title": "Track private-1",
                 "releaseTitle": "Example Album",
-                "itemGuid": "example-item"
+                "itemGuid": "example-item",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/private-1.mp3"]}]
               }
             ]
           }
@@ -6111,7 +6302,8 @@
                 "artist": "Track artist",
                 "releaseTitle": "Release",
                 "typeWord": "Album",
-                "audioURL": "https://example.org/t"
+                "audioURL": "https://example.org/t",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/t"]}]
               }
             ],
             "follows": [],
@@ -6123,7 +6315,8 @@
                 "artist": "Track artist",
                 "releaseTitle": "Release",
                 "typeWord": "Album",
-                "audioURL": "https://example.org/t"
+                "audioURL": "https://example.org/t",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/t"]}]
               }
             ]
           }
@@ -6199,7 +6392,8 @@
                           "music_rel": "artist"
                         }
                       ]
-                    }
+                    },
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/t"]}]
                   }
                 ]
               }
@@ -6253,7 +6447,8 @@
                       "music_rel": "artist"
                     }
                   ]
-                }
+                },
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/t"]}]
               }
             ],
             "follows": [],
@@ -6280,7 +6475,8 @@
                       "music_rel": "artist"
                     }
                   ]
-                }
+                },
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/t"]}]
               }
             ]
           }
@@ -6385,7 +6581,8 @@
                           "role_agreement": "both"
                         }
                       ]
-                    }
+                    },
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/fixture-1.mp3"]}]
                   },
                   {
                     "artist": "Example Artist",
@@ -6399,7 +6596,8 @@
                     "audioURL": "https://example.org/fixture-2.mp3",
                     "typeWord": "Album",
                     "feedGuid": "fixture-release",
-                    "trackCount": 2
+                    "trackCount": 2,
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/fixture-2.mp3"]}]
                   }
                 ],
                 "typeWord": "Album",
@@ -6419,7 +6617,8 @@
                 "typeWord": "Single",
                 "audioURL": "https://example.org/fixture-single.mp3",
                 "releaseDate": 1778307200,
-                "durationSeconds": 123
+                "durationSeconds": 123,
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/fixture-single.mp3"]}]
               },
               {
                 "feedGuid": "private:00000000-0000-0000-0000-000000000004",
@@ -6481,7 +6680,8 @@
                 ],
                 "title": "Track private-1",
                 "releaseTitle": "Example Album",
-                "itemGuid": "example-item"
+                "itemGuid": "example-item",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/private-1.mp3"]}]
               }
             ],
             "follows": [],
@@ -6513,7 +6713,8 @@
                       "role_agreement": "both"
                     }
                   ]
-                }
+                },
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/fixture-1.mp3"]}]
               },
               {
                 "artist": "Example Artist",
@@ -6527,7 +6728,8 @@
                 "audioURL": "https://example.org/fixture-2.mp3",
                 "typeWord": "Album",
                 "feedGuid": "fixture-release",
-                "trackCount": 2
+                "trackCount": 2,
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/fixture-2.mp3"]}]
               },
               {
                 "title": "Track fixture-single",
@@ -6541,7 +6743,8 @@
                 "typeWord": "Single",
                 "audioURL": "https://example.org/fixture-single.mp3",
                 "releaseDate": 1778307200,
-                "durationSeconds": 123
+                "durationSeconds": 123,
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/fixture-single.mp3"]}]
               },
               {
                 "feedGuid": "private:00000000-0000-0000-0000-000000000004",
@@ -6603,7 +6806,8 @@
                 ],
                 "title": "Track private-1",
                 "releaseTitle": "Example Album",
-                "itemGuid": "example-item"
+                "itemGuid": "example-item",
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/private-1.mp3"]}]
               }
             ]
           }

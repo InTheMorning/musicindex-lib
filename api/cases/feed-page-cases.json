@@ -143,7 +143,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/feeds/f/tracks/a"
+              "url": "https://node.example/v1/feeds/f/tracks/a?include=source_enclosures"
             }
           ],
           "view": {
@@ -266,7 +266,7 @@
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/v1/feeds/f/tracks/b"
+              "url": "https://node.example/v1/feeds/f/tracks/b?include=source_enclosures"
             }
           ],
           "view": {
@@ -324,7 +324,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": "https://img.example/track",
-                  "audio_url": "https://audio.example/a"
+                  "audio_url": "https://audio.example/a",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -447,7 +448,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": "https://img.example/track",
-                  "audio_url": "https://audio.example/a"
+                  "audio_url": "https://audio.example/a",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -467,7 +469,8 @@
                   "artist": null,
                   "duration_secs": 60,
                   "image_url": "https://img.example/feed",
-                  "audio_url": "https://audio.example/b"
+                  "audio_url": "https://audio.example/b",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/b"]}]
                 },
                 "queue_index": 1,
                 "title_is_fallback": false
@@ -572,7 +575,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/feeds/f/tracks/a"
+              "url": "https://node.example/v1/feeds/f/tracks/a?include=source_enclosures"
             }
           ],
           "view": {
@@ -654,7 +657,7 @@
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/v1/feeds/f/tracks/b"
+              "url": "https://node.example/v1/feeds/f/tracks/b?include=source_enclosures"
             }
           ],
           "view": {
@@ -806,7 +809,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": null,
-                  "audio_url": "https://audio.example/b"
+                  "audio_url": "https://audio.example/b",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/b"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -905,7 +909,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/feeds/f/tracks/a"
+              "url": "https://node.example/v1/feeds/f/tracks/a?include=source_enclosures"
             }
           ],
           "view": {
@@ -1150,7 +1154,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/feeds/f1/tracks/a"
+              "url": "https://node.example/v1/feeds/f1/tracks/a?include=source_enclosures"
             }
           ],
           "view": {
@@ -1267,7 +1271,7 @@
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/v1/feeds/f2/tracks/b"
+              "url": "https://node.example/v1/feeds/f2/tracks/b?include=source_enclosures"
             }
           ],
           "view": {
@@ -1333,7 +1337,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": null,
-                  "audio_url": "https://audio.example/a"
+                  "audio_url": "https://audio.example/a",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -1452,7 +1457,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": null,
-                  "audio_url": "https://audio.example/a"
+                  "audio_url": "https://audio.example/a",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -1472,7 +1478,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": null,
-                  "audio_url": "https://audio.example/b"
+                  "audio_url": "https://audio.example/b",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/b"]}]
                 },
                 "queue_index": 1,
                 "title_is_fallback": false
@@ -1577,7 +1584,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/feeds/f1/tracks/a"
+              "url": "https://node.example/v1/feeds/f1/tracks/a?include=source_enclosures"
             }
           ],
           "view": {
@@ -1670,7 +1677,7 @@
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/v1/feeds/f2/tracks/b"
+              "url": "https://node.example/v1/feeds/f2/tracks/b?include=source_enclosures"
             }
           ],
           "view": {
@@ -1712,7 +1719,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": null,
-                  "audio_url": "https://audio.example/a"
+                  "audio_url": "https://audio.example/a",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -1807,7 +1815,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": null,
-                  "audio_url": "https://audio.example/a"
+                  "audio_url": "https://audio.example/a",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -1827,7 +1836,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": null,
-                  "audio_url": "https://audio.example/b"
+                  "audio_url": "https://audio.example/b",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/b"]}]
                 },
                 "queue_index": 1,
                 "title_is_fallback": false
@@ -2018,7 +2028,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/feeds/f/tracks/a"
+              "url": "https://node.example/v1/feeds/f/tracks/a?include=source_enclosures"
             }
           ],
           "view": {
@@ -2221,7 +2231,7 @@
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/v1/feeds/f/tracks/a"
+              "url": "https://node.example/v1/feeds/f/tracks/a?include=source_enclosures"
             }
           ],
           "view": {
@@ -2349,7 +2359,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": null,
-                  "audio_url": "https://audio.example/a"
+                  "audio_url": "https://audio.example/a",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -2702,7 +2713,7 @@
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/v1/feeds/f/tracks/a"
+              "url": "https://node.example/v1/feeds/f/tracks/a?include=source_enclosures"
             }
           ],
           "view": {
@@ -2806,7 +2817,7 @@
             {
               "type": "send",
               "request": 4,
-              "url": "https://node.example/v1/feeds/f/tracks/b"
+              "url": "https://node.example/v1/feeds/f/tracks/b?include=source_enclosures"
             }
           ],
           "view": {
@@ -2848,7 +2859,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": null,
-                  "audio_url": "https://audio.example/a"
+                  "audio_url": "https://audio.example/a",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -2954,7 +2966,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": null,
-                  "audio_url": "https://audio.example/a"
+                  "audio_url": "https://audio.example/a",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -2974,7 +2987,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": null,
-                  "audio_url": "https://audio.example/b"
+                  "audio_url": "https://audio.example/b",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/b"]}]
                 },
                 "queue_index": 1,
                 "title_is_fallback": false
@@ -3079,7 +3093,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/feeds/f/tracks/a"
+              "url": "https://node.example/v1/feeds/f/tracks/a?include=source_enclosures"
             }
           ],
           "view": {
@@ -3219,7 +3233,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": null,
-                  "audio_url": "https://audio.example/a"
+                  "audio_url": "https://audio.example/a",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -3239,7 +3254,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": null,
-                  "audio_url": "https://audio.example/a"
+                  "audio_url": "https://audio.example/a",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}]
                 },
                 "queue_index": 1,
                 "title_is_fallback": false
@@ -3412,7 +3428,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/feeds/f/tracks/a"
+              "url": "https://node.example/v1/feeds/f/tracks/a?include=source_enclosures"
             }
           ],
           "view": {
@@ -3547,7 +3563,7 @@
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/v1/feeds/f/tracks/b"
+              "url": "https://node.example/v1/feeds/f/tracks/b?include=source_enclosures"
             }
           ],
           "view": {
@@ -3605,7 +3621,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": "https://img.example/track",
-                  "audio_url": "https://audio.example/a"
+                  "audio_url": "https://audio.example/a",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -3717,7 +3734,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": "https://img.example/track",
-                  "audio_url": "https://audio.example/a"
+                  "audio_url": "https://audio.example/a",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -3775,7 +3793,7 @@
             {
               "type": "send",
               "request": 4,
-              "url": "https://node.example/v1/feeds/f/tracks/b"
+              "url": "https://node.example/v1/feeds/f/tracks/b?include=source_enclosures"
             }
           ],
           "view": {
@@ -3833,7 +3851,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": "https://img.example/track",
-                  "audio_url": "https://audio.example/a"
+                  "audio_url": "https://audio.example/a",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -3942,7 +3961,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": "https://img.example/track",
-                  "audio_url": "https://audio.example/a"
+                  "audio_url": "https://audio.example/a",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -4000,7 +4020,7 @@
             {
               "type": "send",
               "request": 5,
-              "url": "https://node.example/v1/feeds/f/tracks/b"
+              "url": "https://node.example/v1/feeds/f/tracks/b?include=source_enclosures"
             }
           ],
           "view": {
@@ -4058,7 +4078,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": "https://img.example/track",
-                  "audio_url": "https://audio.example/a"
+                  "audio_url": "https://audio.example/a",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -4141,7 +4162,7 @@
             {
               "type": "send",
               "request": 6,
-              "url": "https://node.example/v1/feeds/f/tracks/c"
+              "url": "https://node.example/v1/feeds/f/tracks/c?include=source_enclosures"
             }
           ],
           "view": {
@@ -4199,7 +4220,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": "https://img.example/track",
-                  "audio_url": "https://audio.example/a"
+                  "audio_url": "https://audio.example/a",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -4219,7 +4241,8 @@
                   "artist": null,
                   "duration_secs": 60,
                   "image_url": "https://img.example/feed",
-                  "audio_url": "https://audio.example/b"
+                  "audio_url": "https://audio.example/b",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/b"]}]
                 },
                 "queue_index": 1,
                 "title_is_fallback": false
@@ -4342,7 +4365,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": "https://img.example/track",
-                  "audio_url": "https://audio.example/a"
+                  "audio_url": "https://audio.example/a",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -4362,7 +4386,8 @@
                   "artist": null,
                   "duration_secs": 60,
                   "image_url": "https://img.example/feed",
-                  "audio_url": "https://audio.example/b"
+                  "audio_url": "https://audio.example/b",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/b"]}]
                 },
                 "queue_index": 1,
                 "title_is_fallback": false
@@ -4382,7 +4407,8 @@
                   "artist": null,
                   "duration_secs": 60,
                   "image_url": "https://img.example/feed",
-                  "audio_url": "https://audio.example/c"
+                  "audio_url": "https://audio.example/c",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/c"]}]
                 },
                 "queue_index": 2,
                 "title_is_fallback": false
@@ -5969,7 +5995,7 @@
             {
               "type": "send",
               "request": 4,
-              "url": "https://node.example/v1/feeds/f/tracks/a"
+              "url": "https://node.example/v1/feeds/f/tracks/a?include=source_enclosures"
             }
           ],
           "view": {
@@ -6122,7 +6148,7 @@
             {
               "type": "send",
               "request": 5,
-              "url": "https://node.example/v1/feeds/f/tracks/a"
+              "url": "https://node.example/v1/feeds/f/tracks/a?include=source_enclosures"
             }
           ],
           "view": {
@@ -6380,7 +6406,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/feeds/f/tracks/a"
+              "url": "https://node.example/v1/feeds/f/tracks/a?include=source_enclosures"
             }
           ],
           "view": {
@@ -6592,7 +6618,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": null,
-                  "audio_url": "https://audio.example/a"
+                  "audio_url": "https://audio.example/a",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -6637,7 +6664,7 @@
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/v1/feeds/f/tracks/b"
+              "url": "https://node.example/v1/feeds/f/tracks/b?include=source_enclosures"
             }
           ],
           "view": {
@@ -6679,7 +6706,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": null,
-                  "audio_url": "https://audio.example/a"
+                  "audio_url": "https://audio.example/a",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -6785,7 +6813,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": null,
-                  "audio_url": "https://audio.example/a"
+                  "audio_url": "https://audio.example/a",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -6805,7 +6834,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": null,
-                  "audio_url": "https://audio.example/b"
+                  "audio_url": "https://audio.example/b",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/b"]}]
                 },
                 "queue_index": 1,
                 "title_is_fallback": false
@@ -6904,7 +6934,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/feeds/f/tracks/a%20%2F%C3%A9"
+              "url": "https://node.example/v1/feeds/f/tracks/a%20%2F%C3%A9?include=source_enclosures"
             }
           ],
           "view": {
@@ -7124,7 +7154,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/feeds/f/tracks/a"
+              "url": "https://node.example/v1/feeds/f/tracks/a?include=source_enclosures"
             }
           ],
           "view": {
@@ -7467,7 +7497,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/feeds/f/tracks/a"
+              "url": "https://node.example/v1/feeds/f/tracks/a?include=source_enclosures"
             }
           ],
           "view": {
@@ -7601,7 +7631,7 @@
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/v1/feeds/f/tracks/b"
+              "url": "https://node.example/v1/feeds/f/tracks/b?include=source_enclosures"
             }
           ],
           "view": {
@@ -7659,7 +7689,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": "https://img.example/track",
-                  "audio_url": "https://audio.example/a"
+                  "audio_url": "https://audio.example/a",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -7793,7 +7824,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": "https://img.example/track",
-                  "audio_url": "https://audio.example/a"
+                  "audio_url": "https://audio.example/a",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -7813,7 +7845,8 @@
                   "artist": null,
                   "duration_secs": 60,
                   "image_url": "https://img.example/feed",
-                  "audio_url": "https://audio.example/b"
+                  "audio_url": "https://audio.example/b",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/b"]}]
                 },
                 "queue_index": 1,
                 "title_is_fallback": false
@@ -7924,7 +7957,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/feeds/f/tracks/a"
+              "url": "https://node.example/v1/feeds/f/tracks/a?include=source_enclosures"
             }
           ],
           "view": {
@@ -8169,7 +8202,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/feeds/ep/tracks/a"
+              "url": "https://node.example/v1/feeds/ep/tracks/a?include=source_enclosures"
             }
           ],
           "view": {
@@ -8284,7 +8317,7 @@
             {
               "type": "send",
               "request": 4,
-              "url": "https://node.example/v1/feeds/single/tracks/a"
+              "url": "https://node.example/v1/feeds/single/tracks/a?include=source_enclosures"
             }
           ],
           "view": {
@@ -8408,7 +8441,7 @@
             {
               "type": "send",
               "request": 6,
-              "url": "https://node.example/v1/feeds/unknown/tracks/a"
+              "url": "https://node.example/v1/feeds/unknown/tracks/a?include=source_enclosures"
             }
           ],
           "view": {
@@ -9198,7 +9231,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/feeds/f/tracks/a"
+              "url": "https://node.example/v1/feeds/f/tracks/a?include=source_enclosures"
             }
           ],
           "view": {
@@ -9380,7 +9413,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/feeds/f/tracks/a"
+              "url": "https://node.example/v1/feeds/f/tracks/a?include=source_enclosures"
             }
           ],
           "view": {
@@ -9493,7 +9526,7 @@
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/v1/feeds/f/tracks/b"
+              "url": "https://node.example/v1/feeds/f/tracks/b?include=source_enclosures"
             }
           ],
           "view": {
@@ -9547,7 +9580,8 @@
                   "artist": null,
                   "image_url": null,
                   "audio_url": "https://example.com/a.mp3",
-                  "duration_secs": 180
+                  "duration_secs": 180,
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/a.mp3"]}]
                 },
                 "queue_index": 0
               },
@@ -9614,7 +9648,7 @@
             {
               "type": "send",
               "request": 4,
-              "url": "https://node.example/v1/feeds/f/tracks/c"
+              "url": "https://node.example/v1/feeds/f/tracks/c?include=source_enclosures"
             }
           ],
           "view": {
@@ -9668,7 +9702,8 @@
                   "artist": null,
                   "image_url": null,
                   "audio_url": "https://example.com/a.mp3",
-                  "duration_secs": 180
+                  "duration_secs": 180,
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/a.mp3"]}]
                 },
                 "queue_index": 0
               },
@@ -9783,7 +9818,8 @@
                   "artist": null,
                   "image_url": null,
                   "audio_url": "https://example.com/a.mp3",
-                  "duration_secs": 180
+                  "duration_secs": 180,
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/a.mp3"]}]
                 },
                 "queue_index": 0
               },
@@ -9815,7 +9851,8 @@
                   "artist": null,
                   "image_url": null,
                   "audio_url": "https://example.com/c.mp3",
-                  "duration_secs": 180
+                  "duration_secs": 180,
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/c.mp3"]}]
                 },
                 "queue_index": 1
               }
@@ -9909,7 +9946,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/feeds/f/tracks/a"
+              "url": "https://node.example/v1/feeds/f/tracks/a?include=source_enclosures"
             }
           ],
           "view": {
@@ -9983,7 +10020,7 @@
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/v1/feeds/f/tracks/b"
+              "url": "https://node.example/v1/feeds/f/tracks/b?include=source_enclosures"
             }
           ],
           "view": {
@@ -10181,7 +10218,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/feeds/f/tracks/a"
+              "url": "https://node.example/v1/feeds/f/tracks/a?include=source_enclosures"
             }
           ],
           "view": {
@@ -10312,7 +10349,8 @@
                   "artist": null,
                   "image_url": null,
                   "audio_url": "https://audio.example/a%20b.mp3",
-                  "duration_secs": 180
+                  "duration_secs": 180,
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a%20b.mp3"]}]
                 },
                 "queue_index": 0
               }
@@ -10394,7 +10432,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/feeds/f/tracks/a"
+              "url": "https://node.example/v1/feeds/f/tracks/a?include=source_enclosures"
             }
           ],
           "view": {
@@ -10566,7 +10604,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/feeds/f/tracks/a"
+              "url": "https://node.example/v1/feeds/f/tracks/a?include=source_enclosures"
             }
           ],
           "view": {
@@ -10742,7 +10780,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/feeds/f/tracks/a"
+              "url": "https://node.example/v1/feeds/f/tracks/a?include=source_enclosures"
             }
           ],
           "view": {
@@ -10933,7 +10971,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/feeds/f/tracks/b"
+              "url": "https://node.example/v1/feeds/f/tracks/b?include=source_enclosures"
             }
           ],
           "view": {
@@ -11068,7 +11106,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": "https://img.example/track",
-                  "audio_url": "https://audio.example/b"
+                  "audio_url": "https://audio.example/b",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/b"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -11350,7 +11389,7 @@
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/v1/feeds/f/tracks/e"
+              "url": "https://node.example/v1/feeds/f/tracks/e?include=source_enclosures"
             }
           ],
           "view": {
@@ -11485,7 +11524,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": "https://img.example/track",
-                  "audio_url": "https://audio.example/e"
+                  "audio_url": "https://audio.example/e",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/e"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -11621,7 +11661,7 @@
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/v1/feeds/f/tracks/a"
+              "url": "https://node.example/v1/feeds/f/tracks/a?include=source_enclosures"
             }
           ],
           "view": {
@@ -11756,7 +11796,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": "https://img.example/track",
-                  "audio_url": "https://audio.example/a"
+                  "audio_url": "https://audio.example/a",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -11933,7 +11974,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/track-batch",
+              "url": "https://node.example/v1/track-batch?include=source_enclosures",
               "body": {
                 "tracks": [
                   {
@@ -12056,7 +12097,8 @@
                     "enclosure_url": "https://audio.example/a",
                     "track_image_url": "https://img.example/track",
                     "image_url": "ignored",
-                    "feed_image_url": "ignored"
+                    "feed_image_url": "ignored",
+                    "source_enclosures": [{"url": "https://audio.example/a.ogg", "position": 0, "extraction_path": "rss", "mime_type": "audio/ogg", "is_primary": false, "entity_id": "a", "entity_type": "track", "observed_at": 0, "source": "rss"}]
                   },
                   "superseded_by": null
                 },
@@ -12146,7 +12188,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": "https://img.example/track",
-                  "audio_url": "https://audio.example/a"
+                  "audio_url": "https://audio.example/a",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}, {"kind": "alternate", "mimeType": "audio/ogg", "sources": ["https://audio.example/a.ogg"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -12166,7 +12209,8 @@
                   "artist": null,
                   "duration_secs": 60,
                   "image_url": "https://img.example/feed",
-                  "audio_url": "https://audio.example/b"
+                  "audio_url": "https://audio.example/b",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/b"]}]
                 },
                 "queue_index": 1,
                 "title_is_fallback": false
@@ -12355,7 +12399,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/track-batch",
+              "url": "https://node.example/v1/track-batch?include=source_enclosures",
               "body": {
                 "tracks": [
                   {
@@ -12555,7 +12599,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": "https://img.example/track",
-                  "audio_url": "https://audio.example/a"
+                  "audio_url": "https://audio.example/a",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -12756,7 +12801,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/track-batch",
+              "url": "https://node.example/v1/track-batch?include=source_enclosures",
               "body": {
                 "tracks": [
                   {
@@ -12956,7 +13001,7 @@
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/v1/track-batch",
+              "url": "https://node.example/v1/track-batch?include=source_enclosures",
               "body": {
                 "tracks": [
                   {
@@ -13169,7 +13214,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": "https://img.example/track",
-                  "audio_url": "https://audio.example/a"
+                  "audio_url": "https://audio.example/a",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -13189,7 +13235,8 @@
                   "artist": null,
                   "duration_secs": 60,
                   "image_url": "https://img.example/feed",
-                  "audio_url": "https://audio.example/b"
+                  "audio_url": "https://audio.example/b",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/b"]}]
                 },
                 "queue_index": 1,
                 "title_is_fallback": false
@@ -13378,7 +13425,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/track-batch",
+              "url": "https://node.example/v1/track-batch?include=source_enclosures",
               "body": {
                 "tracks": [
                   {
@@ -13575,7 +13622,7 @@
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/v1/track-batch",
+              "url": "https://node.example/v1/track-batch?include=source_enclosures",
               "body": {
                 "tracks": [
                   {
@@ -13788,7 +13835,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": "https://img.example/track",
-                  "audio_url": "https://audio.example/a"
+                  "audio_url": "https://audio.example/a",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -13808,7 +13856,8 @@
                   "artist": null,
                   "duration_secs": 60,
                   "image_url": "https://img.example/feed",
-                  "audio_url": "https://audio.example/b"
+                  "audio_url": "https://audio.example/b",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/b"]}]
                 },
                 "queue_index": 1,
                 "title_is_fallback": false
@@ -13997,7 +14046,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/track-batch",
+              "url": "https://node.example/v1/track-batch?include=source_enclosures",
               "body": {
                 "tracks": [
                   {
@@ -14197,7 +14246,7 @@
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/v1/track-batch",
+              "url": "https://node.example/v1/track-batch?include=source_enclosures",
               "body": {
                 "tracks": [
                   {
@@ -14410,7 +14459,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": "https://img.example/track",
-                  "audio_url": "https://audio.example/a"
+                  "audio_url": "https://audio.example/a",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -14430,7 +14480,8 @@
                   "artist": null,
                   "duration_secs": 60,
                   "image_url": "https://img.example/feed",
-                  "audio_url": "https://audio.example/b"
+                  "audio_url": "https://audio.example/b",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/b"]}]
                 },
                 "queue_index": 1,
                 "title_is_fallback": false
@@ -14619,7 +14670,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/track-batch",
+              "url": "https://node.example/v1/track-batch?include=source_enclosures",
               "body": {
                 "tracks": [
                   {
@@ -14851,7 +14902,7 @@
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/v1/track-batch",
+              "url": "https://node.example/v1/track-batch?include=source_enclosures",
               "body": {
                 "tracks": [
                   {
@@ -15064,7 +15115,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": "https://img.example/track",
-                  "audio_url": "https://audio.example/a"
+                  "audio_url": "https://audio.example/a",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -15084,7 +15136,8 @@
                   "artist": null,
                   "duration_secs": 60,
                   "image_url": "https://img.example/feed",
-                  "audio_url": "https://audio.example/b"
+                  "audio_url": "https://audio.example/b",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/b"]}]
                 },
                 "queue_index": 1,
                 "title_is_fallback": false
@@ -15273,7 +15326,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/track-batch",
+              "url": "https://node.example/v1/track-batch?include=source_enclosures",
               "body": {
                 "tracks": [
                   {
@@ -15524,7 +15577,7 @@
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/v1/track-batch",
+              "url": "https://node.example/v1/track-batch?include=source_enclosures",
               "body": {
                 "tracks": [
                   {
@@ -15737,7 +15790,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": "https://img.example/track",
-                  "audio_url": "https://audio.example/a"
+                  "audio_url": "https://audio.example/a",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -15757,7 +15811,8 @@
                   "artist": null,
                   "duration_secs": 60,
                   "image_url": "https://img.example/feed",
-                  "audio_url": "https://audio.example/b"
+                  "audio_url": "https://audio.example/b",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/b"]}]
                 },
                 "queue_index": 1,
                 "title_is_fallback": false
@@ -15946,7 +16001,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/track-batch",
+              "url": "https://node.example/v1/track-batch?include=source_enclosures",
               "body": {
                 "tracks": [
                   {
@@ -16056,7 +16111,7 @@
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/v1/feeds/f/tracks/a"
+              "url": "https://node.example/v1/feeds/f/tracks/a?include=source_enclosures"
             }
           ],
           "view": {
@@ -16179,7 +16234,7 @@
             {
               "type": "send",
               "request": 4,
-              "url": "https://node.example/v1/feeds/f/tracks/b"
+              "url": "https://node.example/v1/feeds/f/tracks/b?include=source_enclosures"
             }
           ],
           "view": {
@@ -16237,7 +16292,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": "https://img.example/track",
-                  "audio_url": "https://audio.example/a"
+                  "audio_url": "https://audio.example/a",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -16360,7 +16416,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": "https://img.example/track",
-                  "audio_url": "https://audio.example/a"
+                  "audio_url": "https://audio.example/a",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -16380,7 +16437,8 @@
                   "artist": null,
                   "duration_secs": 60,
                   "image_url": "https://img.example/feed",
-                  "audio_url": "https://audio.example/b"
+                  "audio_url": "https://audio.example/b",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/b"]}]
                 },
                 "queue_index": 1,
                 "title_is_fallback": false
@@ -16569,7 +16627,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/track-batch",
+              "url": "https://node.example/v1/track-batch?include=source_enclosures",
               "body": {
                 "tracks": [
                   {
@@ -16679,7 +16737,7 @@
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/v1/feeds/f/tracks/a"
+              "url": "https://node.example/v1/feeds/f/tracks/a?include=source_enclosures"
             }
           ],
           "view": {
@@ -16802,7 +16860,7 @@
             {
               "type": "send",
               "request": 4,
-              "url": "https://node.example/v1/feeds/f/tracks/b"
+              "url": "https://node.example/v1/feeds/f/tracks/b?include=source_enclosures"
             }
           ],
           "view": {
@@ -16860,7 +16918,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": "https://img.example/track",
-                  "audio_url": "https://audio.example/a"
+                  "audio_url": "https://audio.example/a",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -16983,7 +17042,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": "https://img.example/track",
-                  "audio_url": "https://audio.example/a"
+                  "audio_url": "https://audio.example/a",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -17003,7 +17063,8 @@
                   "artist": null,
                   "duration_secs": 60,
                   "image_url": "https://img.example/feed",
-                  "audio_url": "https://audio.example/b"
+                  "audio_url": "https://audio.example/b",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/b"]}]
                 },
                 "queue_index": 1,
                 "title_is_fallback": false
@@ -17192,7 +17253,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/track-batch",
+              "url": "https://node.example/v1/track-batch?include=source_enclosures",
               "body": {
                 "tracks": [
                   {
@@ -17397,7 +17458,7 @@
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/v1/track-batch",
+              "url": "https://node.example/v1/track-batch?include=source_enclosures",
               "body": {
                 "tracks": [
                   {
@@ -17610,7 +17671,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": "https://img.example/track",
-                  "audio_url": "https://audio.example/a"
+                  "audio_url": "https://audio.example/a",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -17630,7 +17692,8 @@
                   "artist": null,
                   "duration_secs": 60,
                   "image_url": "https://img.example/feed",
-                  "audio_url": "https://audio.example/b"
+                  "audio_url": "https://audio.example/b",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/b"]}]
                 },
                 "queue_index": 1,
                 "title_is_fallback": false
@@ -17819,7 +17882,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/track-batch",
+              "url": "https://node.example/v1/track-batch?include=source_enclosures",
               "body": {
                 "tracks": [
                   {
@@ -18142,7 +18205,7 @@
             {
               "type": "send",
               "request": 4,
-              "url": "https://node.example/v1/track-batch",
+              "url": "https://node.example/v1/track-batch?include=source_enclosures",
               "body": {
                 "tracks": [
                   {
@@ -18339,7 +18402,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/feeds/f/tracks/b"
+              "url": "https://node.example/v1/feeds/f/tracks/b?include=source_enclosures"
             }
           ],
           "view": {
@@ -18474,7 +18537,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": "https://img.example/track",
-                  "audio_url": "https://audio.example/b"
+                  "audio_url": "https://audio.example/b",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/b"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -18629,7 +18693,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/feeds/f/tracks/a"
+              "url": "https://node.example/v1/feeds/f/tracks/a?include=source_enclosures"
             }
           ],
           "view": {
@@ -18845,7 +18909,7 @@
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/v1/track-batch",
+              "url": "https://node.example/v1/track-batch?include=source_enclosures",
               "body": {
                 "tracks": [
                   {
@@ -18911,7 +18975,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": "https://img.example/track",
-                  "audio_url": "https://audio.example/a"
+                  "audio_url": "https://audio.example/a",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -19041,7 +19106,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": "https://img.example/track",
-                  "audio_url": "https://audio.example/a"
+                  "audio_url": "https://audio.example/a",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -19061,7 +19127,8 @@
                   "artist": null,
                   "duration_secs": 60,
                   "image_url": "https://img.example/feed",
-                  "audio_url": "https://audio.example/b"
+                  "audio_url": "https://audio.example/b",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/b"]}]
                 },
                 "queue_index": 1,
                 "title_is_fallback": false
@@ -19190,7 +19257,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/track-batch",
+              "url": "https://node.example/v1/track-batch?include=source_enclosures",
               "body": {
                 "tracks": [
                   {
@@ -19503,7 +19570,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/feeds/f/tracks/a"
+              "url": "https://node.example/v1/feeds/f/tracks/a?include=source_enclosures"
             }
           ],
           "view": {
@@ -19638,7 +19705,7 @@
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/v1/feeds/f/tracks/b"
+              "url": "https://node.example/v1/feeds/f/tracks/b?include=source_enclosures"
             }
           ],
           "view": {
@@ -19696,7 +19763,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": "https://img.example/track",
-                  "audio_url": "https://audio.example/a"
+                  "audio_url": "https://audio.example/a",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -19808,7 +19876,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": "https://img.example/track",
-                  "audio_url": "https://audio.example/a"
+                  "audio_url": "https://audio.example/a",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -19917,7 +19986,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": "https://img.example/track",
-                  "audio_url": "https://audio.example/a"
+                  "audio_url": "https://audio.example/a",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -19975,7 +20045,7 @@
             {
               "type": "send",
               "request": 4,
-              "url": "https://node.example/v1/feeds/f/tracks/b"
+              "url": "https://node.example/v1/feeds/f/tracks/b?include=source_enclosures"
             }
           ],
           "view": {
@@ -20033,7 +20103,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": "https://img.example/track",
-                  "audio_url": "https://audio.example/a"
+                  "audio_url": "https://audio.example/a",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -20116,7 +20187,7 @@
             {
               "type": "send",
               "request": 5,
-              "url": "https://node.example/v1/feeds/f/tracks/c"
+              "url": "https://node.example/v1/feeds/f/tracks/c?include=source_enclosures"
             }
           ],
           "view": {
@@ -20174,7 +20245,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": "https://img.example/track",
-                  "audio_url": "https://audio.example/a"
+                  "audio_url": "https://audio.example/a",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -20194,7 +20266,8 @@
                   "artist": null,
                   "duration_secs": 60,
                   "image_url": "https://img.example/feed",
-                  "audio_url": "https://audio.example/b"
+                  "audio_url": "https://audio.example/b",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/b"]}]
                 },
                 "queue_index": 1,
                 "title_is_fallback": false
@@ -20317,7 +20390,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": "https://img.example/track",
-                  "audio_url": "https://audio.example/a"
+                  "audio_url": "https://audio.example/a",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -20337,7 +20411,8 @@
                   "artist": null,
                   "duration_secs": 60,
                   "image_url": "https://img.example/feed",
-                  "audio_url": "https://audio.example/b"
+                  "audio_url": "https://audio.example/b",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/b"]}]
                 },
                 "queue_index": 1,
                 "title_is_fallback": false
@@ -20357,7 +20432,8 @@
                   "artist": null,
                   "duration_secs": 60,
                   "image_url": "https://img.example/feed",
-                  "audio_url": "https://audio.example/c"
+                  "audio_url": "https://audio.example/c",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/c"]}]
                 },
                 "queue_index": 2,
                 "title_is_fallback": false
@@ -20552,7 +20628,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/track-batch",
+              "url": "https://node.example/v1/track-batch?include=source_enclosures",
               "body": {
                 "tracks": [
                   {
@@ -20678,7 +20754,7 @@
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/v1/feeds/f/tracks/a"
+              "url": "https://node.example/v1/feeds/f/tracks/a?include=source_enclosures"
             }
           ],
           "view": {
@@ -20813,7 +20889,7 @@
             {
               "type": "send",
               "request": 4,
-              "url": "https://node.example/v1/feeds/f/tracks/b"
+              "url": "https://node.example/v1/feeds/f/tracks/b?include=source_enclosures"
             }
           ],
           "view": {
@@ -20871,7 +20947,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": "https://img.example/track",
-                  "audio_url": "https://audio.example/a"
+                  "audio_url": "https://audio.example/a",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -20983,7 +21060,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": "https://img.example/track",
-                  "audio_url": "https://audio.example/a"
+                  "audio_url": "https://audio.example/a",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -21041,7 +21119,7 @@
             {
               "type": "send",
               "request": 5,
-              "url": "https://node.example/v1/feeds/f/tracks/b"
+              "url": "https://node.example/v1/feeds/f/tracks/b?include=source_enclosures"
             }
           ],
           "view": {
@@ -21099,7 +21177,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": "https://img.example/track",
-                  "audio_url": "https://audio.example/a"
+                  "audio_url": "https://audio.example/a",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -21182,7 +21261,7 @@
             {
               "type": "send",
               "request": 6,
-              "url": "https://node.example/v1/feeds/f/tracks/c"
+              "url": "https://node.example/v1/feeds/f/tracks/c?include=source_enclosures"
             }
           ],
           "view": {
@@ -21240,7 +21319,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": "https://img.example/track",
-                  "audio_url": "https://audio.example/a"
+                  "audio_url": "https://audio.example/a",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -21260,7 +21340,8 @@
                   "artist": null,
                   "duration_secs": 60,
                   "image_url": "https://img.example/feed",
-                  "audio_url": "https://audio.example/b"
+                  "audio_url": "https://audio.example/b",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/b"]}]
                 },
                 "queue_index": 1,
                 "title_is_fallback": false
@@ -21383,7 +21464,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": "https://img.example/track",
-                  "audio_url": "https://audio.example/a"
+                  "audio_url": "https://audio.example/a",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -21403,7 +21485,8 @@
                   "artist": null,
                   "duration_secs": 60,
                   "image_url": "https://img.example/feed",
-                  "audio_url": "https://audio.example/b"
+                  "audio_url": "https://audio.example/b",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/b"]}]
                 },
                 "queue_index": 1,
                 "title_is_fallback": false
@@ -21423,7 +21506,8 @@
                   "artist": null,
                   "duration_secs": 60,
                   "image_url": "https://img.example/feed",
-                  "audio_url": "https://audio.example/c"
+                  "audio_url": "https://audio.example/c",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/c"]}]
                 },
                 "queue_index": 2,
                 "title_is_fallback": false
@@ -21524,7 +21608,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/feeds/f/tracks/b"
+              "url": "https://node.example/v1/feeds/f/tracks/b?include=source_enclosures"
             }
           ],
           "view": {
@@ -21649,7 +21733,7 @@
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/v1/feeds/f/tracks/b"
+              "url": "https://node.example/v1/feeds/f/tracks/b?include=source_enclosures"
             }
           ],
           "view": {
@@ -21784,7 +21868,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": "https://img.example/track",
-                  "audio_url": "https://audio.example/b"
+                  "audio_url": "https://audio.example/b",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/b"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false
@@ -23875,7 +23960,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/podcast/v1/feeds/s/tracks/e"
+              "url": "https://node.example/podcast/v1/feeds/s/tracks/e?include=source_enclosures"
             }
           ],
           "view": {
@@ -24043,7 +24128,8 @@
                   "feed_guid": "s",
                   "image_url": null,
                   "title": "Episode one",
-                  "track_guid": "e"
+                  "track_guid": "e",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/e.mp3"]}]
                 },
                 "pending": false,
                 "queue_index": 0,
@@ -24128,7 +24214,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/podcast/v1/feeds/s/tracks/e"
+              "url": "https://node.example/podcast/v1/feeds/s/tracks/e?include=source_enclosures"
             }
           ],
           "view": {
@@ -24296,7 +24382,8 @@
                   "feed_guid": "s",
                   "image_url": null,
                   "title": "Episode one",
-                  "track_guid": "e"
+                  "track_guid": "e",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/e.mp3"]}]
                 },
                 "pending": false,
                 "queue_index": 0,
@@ -24380,7 +24467,7 @@
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/feeds/s/tracks/e"
+              "url": "https://node.example/v1/feeds/s/tracks/e?include=source_enclosures"
             }
           ],
           "view": {
@@ -24548,7 +24635,8 @@
                   "feed_guid": "s",
                   "image_url": null,
                   "title": "Episode one",
-                  "track_guid": "e"
+                  "track_guid": "e",
+                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/e.mp3"]}]
                 },
                 "pending": false,
                 "queue_index": 0,

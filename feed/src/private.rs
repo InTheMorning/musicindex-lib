@@ -8,12 +8,12 @@
 
 use std::fmt;
 
-use stophammer_parser::types::IngestAlternateEnclosure;
 use stophammer_parser::{
     FeedValues, IngestPaymentRoute, IngestTrackData, IngestValueBlock, RouteType,
 };
 
 use crate::image::{good_image_url, image_url};
+use crate::sources::{CandidateKind, ItemMedia, MediaCandidate, PlayableTypes, media_candidates};
 
 /// The values of a private feed.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -76,12 +76,14 @@ pub struct PrivateItem {
 /// The audio file of an item.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AudioEnclosure {
-    /// The URL of the file.
+    /// The first source URL.
     pub url: String,
-    /// The MIME type, for example `audio/mpeg`. It starts with `audio/`.
-    pub mime_type: String,
+    /// The MIME type of the first candidate, if present.
+    pub mime_type: Option<String>,
     /// The length in bytes, or `None`.
     pub bytes: Option<i64>,
+    /// The media candidates in trial sequence.
+    pub candidates: Vec<MediaCandidate>,
 }
 
 /// One `podcast:value` block.
@@ -149,10 +151,8 @@ impl std::error::Error for PrivateFeedError {}
 /// Parses the text of a private feed. `url` is the URL that the app fetched.
 /// The function does not read it, and gives it back in [`PrivateFeed::url`].
 ///
-/// An audio enclosure is the `enclosure` of an item with a MIME type that
-/// starts with `audio/`. When the `enclosure` is not audio, the first
-/// `podcast:alternateEnclosure` with an audio type is the audio enclosure. An
-/// item with no audio enclosure is not in the result.
+/// The function keeps candidates with an audio MIME type or an empty MIME type.
+/// It also keeps candidates with no MIME type. The result includes items with one or more candidates.
 ///
 /// The function makes no network call and does not panic (musicindex ADR 0121
 /// R-IO-1 and R-IO-3).
@@ -207,39 +207,21 @@ fn private_item(feed: &FeedValues, track: &IngestTrackData<Option<String>>) -> O
 }
 
 fn audio_enclosure<R>(track: &IngestTrackData<R>) -> Option<AudioEnclosure> {
-    let main = track
-        .enclosure_url
-        .as_deref()
-        .and_then(|url| non_empty(Some(url)))
-        .zip(audio_type(track.enclosure_type.as_deref()))
-        .map(|(url, mime_type)| AudioEnclosure {
-            url,
-            mime_type,
-            bytes: track.enclosure_bytes,
-        });
-    main.or_else(|| {
-        track
-            .alternate_enclosures
-            .iter()
-            .find_map(alternate_audio_enclosure)
-    })
-}
-
-fn alternate_audio_enclosure(enclosure: &IngestAlternateEnclosure) -> Option<AudioEnclosure> {
+    let candidates = media_candidates(
+        &ItemMedia::from_track(track),
+        &PlayableTypes::Only(vec!["audio/*".into()]),
+    );
+    let first = candidates.first()?;
     Some(AudioEnclosure {
-        url: non_empty(Some(&enclosure.url))?,
-        mime_type: audio_type(enclosure.mime_type.as_deref())?,
-        bytes: enclosure.bytes,
+        url: first.sources.first()?.clone(),
+        mime_type: first.mime_type.clone(),
+        bytes: if first.kind == CandidateKind::Enclosure {
+            track.enclosure_bytes
+        } else {
+            None
+        },
+        candidates,
     })
-}
-
-/// The trimmed MIME type when it starts with `audio/`, else `None`.
-fn audio_type(mime_type: Option<&str>) -> Option<String> {
-    let mime_type = mime_type?.trim();
-    let prefix = mime_type.get(..6)?;
-    prefix
-        .eq_ignore_ascii_case("audio/")
-        .then(|| mime_type.to_owned())
 }
 
 fn value_blocks(blocks: &[IngestValueBlock], routes: &[IngestPaymentRoute]) -> Vec<ValueBlock> {

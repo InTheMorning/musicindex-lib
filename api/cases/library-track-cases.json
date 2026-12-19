@@ -11,7 +11,8 @@
         "artist": "Track artist",
         "image_url": "https://img.example/track",
         "audio_url": "https://audio.example/track.mp3",
-        "duration_secs": 123
+        "duration_secs": 123,
+        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/track.mp3"]}, {"kind": "alternate", "mimeType": "audio/ogg", "sources": ["https://audio.example/track.ogg"]}]
       },
       "release": {
         "feed_guid": "release-feed",
@@ -43,7 +44,8 @@
         "artist": "Track artist",
         "image_url": "https://img.example/track",
         "audio_url": "https://audio.example/track.mp3",
-        "duration_secs": 123
+        "duration_secs": 123,
+        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/track.mp3"]}, {"kind": "alternate", "mimeType": "audio/ogg", "sources": ["https://audio.example/track.ogg"]}]
       }
     },
     {
@@ -57,7 +59,8 @@
         "artist": null,
         "image_url": null,
         "audio_url": "https://audio.example/track.mp3",
-        "duration_secs": 123
+        "duration_secs": 123,
+        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/track.mp3"]}]
       },
       "release": {
         "feed_guid": "release-feed",
@@ -89,7 +92,8 @@
         "artist": "Release artist",
         "image_url": "https://img.example/release",
         "audio_url": "https://audio.example/track.mp3",
-        "duration_secs": 123
+        "duration_secs": 123,
+        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/track.mp3"]}]
       }
     },
     {
@@ -103,7 +107,8 @@
         "artist": null,
         "image_url": null,
         "audio_url": "https://audio.example/track.mp3",
-        "duration_secs": 123
+        "duration_secs": 123,
+        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/track.mp3"]}]
       },
       "release": {
         "feed_guid": "release-feed",
@@ -135,7 +140,8 @@
         "artist": null,
         "image_url": null,
         "audio_url": "https://audio.example/track.mp3",
-        "duration_secs": 123
+        "duration_secs": 123,
+        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/track.mp3"]}]
       }
     },
     {
@@ -149,7 +155,8 @@
         "artist": "Track artist",
         "image_url": null,
         "audio_url": "https://audio.example/track.mp3",
-        "duration_secs": 123
+        "duration_secs": 123,
+        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/track.mp3"]}]
       },
       "release": {
         "feed_guid": "release-feed",
@@ -181,7 +188,8 @@
         "artist": "Track artist",
         "image_url": "https://img.example/release",
         "audio_url": "https://audio.example/track.mp3",
-        "duration_secs": 123
+        "duration_secs": 123,
+        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/track.mp3"]}]
       }
     },
     {
@@ -195,7 +203,8 @@
         "artist": null,
         "image_url": null,
         "audio_url": "https://example.com/c.mp3",
-        "duration_secs": 180
+        "duration_secs": 180,
+        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/c.mp3"]}]
       },
       "release": {
         "feed_guid": "f",
@@ -216,7 +225,8 @@
         "artist": "Release artist",
         "image_url": "https://example.com/release.jpg",
         "audio_url": "https://example.com/c.mp3",
-        "duration_secs": 180
+        "duration_secs": 180,
+        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.com/c.mp3"]}]
       }
     }
   ]

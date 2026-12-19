@@ -94,11 +94,7 @@ fn shared_download_cases() {
                     if text(c, "op").starts_with("queue") {
                         let result: Value =
                             serde_json::from_slice(&DownloadQueue::read(&input).write()).unwrap();
-                        let expected = if c.get("file").is_some() {
-                            serde_json::from_slice(&input).unwrap()
-                        } else {
-                            c["expected"].clone()
-                        };
+                        let expected = c["expected"].clone();
                         assert_eq!(result, expected);
                     } else {
                         let result = read_pending_deletions(&input);

@@ -11,6 +11,37 @@ import org.json.JSONArray
 import org.json.JSONObject
 import uniffi.musicindex_ffi.*
 
+
+private fun candidateJson(candidate: MediaCandidate): JSONObject = JSONObject()
+    .put("kind", when (candidate.kind) {
+        MediaCandidateKind.DEFAULT_ALTERNATE -> "defaultAlternate"
+        MediaCandidateKind.ENCLOSURE -> "enclosure"
+        MediaCandidateKind.ALTERNATE -> "alternate"
+    })
+    .put("mimeType", candidate.mimeType ?: JSONObject.NULL)
+    .put("sources", JSONArray(candidate.sources))
+
+private fun candidatesJson(candidates: List<MediaCandidate>) = JSONArray(candidates.map(::candidateJson))
+
+private fun readCandidates(value: JSONObject, url: String): List<MediaCandidate> {
+    val candidates = value.optJSONArray("candidates")
+    if (candidates == null || candidates.length() == 0) {
+        return mediaCandidates(ItemMedia(MediaEnclosureInput(url, null), emptyList()), null)
+    }
+    return (0 until candidates.length()).map { index ->
+        val candidate = candidates.getJSONObject(index)
+        val kind = when (candidate.getString("kind")) {
+            "defaultAlternate" -> MediaCandidateKind.DEFAULT_ALTERNATE
+            "enclosure" -> MediaCandidateKind.ENCLOSURE
+            "alternate" -> MediaCandidateKind.ALTERNATE
+            else -> error("Unknown media candidate kind.")
+        }
+        val sources = candidate.getJSONArray("sources")
+        MediaCandidate(kind, if (candidate.isNull("mimeType")) null else candidate.getString("mimeType"),
+            (0 until sources.length()).map { sources.getString(it) })
+    }
+}
+
 private fun obj(vararg pairs: Pair<String, Any?>): JSONObject = JSONObject().apply {
     pairs.forEach { (key, value) -> put(key, value ?: JSONObject.NULL) }
 }
@@ -432,7 +463,7 @@ private fun liveRow(row: LiveTabRow): JSONObject = obj(
         LiveTabSection.RECENTLY_LIVE -> "recently_live"
     }, "feed_guid" to row.feedGuid, "title" to row.title, "feed_title" to row.feedTitle,
     "image_url" to row.imageUrl, "scheduled_start" to row.scheduledStart, "scheduled_end" to row.scheduledEnd,
-    "stream_url" to row.streamUrl, "shows_live_dot" to row.showsLiveDot, "can_play" to row.canPlay,
+    "stream_url" to row.streamUrl, "candidates" to candidatesJson(row.candidates), "shows_live_dot" to row.showsLiveDot, "can_play" to row.canPlay,
     "live_values" to JSONArray(row.liveValues.map { obj("uri" to it.uri, "protocol" to it.protocol) }),
 )
 private fun liveView(view: LiveTabView) = obj(
@@ -647,7 +678,7 @@ private fun feedView(view: FeedPageView): JSONObject = obj(
         "duration_secs" to r.durationSecs, "image_url" to r.imageUrl, "pending" to r.pending, "queue_index" to r.queueIndex?.toLong(),
         "item" to r.item?.let { i -> obj(
             "feed_guid" to i.feedGuid, "track_guid" to i.trackGuid, "title" to i.title, "artist" to i.artist,
-            "duration_secs" to i.durationSecs, "image_url" to i.imageUrl, "audio_url" to i.audioUrl,
+            "duration_secs" to i.durationSecs, "image_url" to i.imageUrl, "audio_url" to i.audioUrl, "candidates" to candidatesJson(i.candidates),
         ) },
     ) }),
 )
@@ -696,6 +727,7 @@ private fun runLibraryTracks(path: String) {
             artist = if (i.isNull("artist")) null else i.text("artist"),
             imageUrl = if (i.isNull("image_url")) null else i.text("image_url"),
             audioUrl = i.text("audio_url"),
+            candidates = readCandidates(i, i.text("audio_url")),
             durationSecs = if (i.isNull("duration_secs")) null else i.getLong("duration_secs")
         )
         val release = FeedPageRelease(
@@ -718,6 +750,7 @@ private fun runLibraryTracks(path: String) {
             "artist" to result.artist,
             "image_url" to result.imageUrl,
             "audio_url" to result.audioUrl,
+            "candidates" to candidatesJson(result.candidates),
             "duration_secs" to result.durationSecs
         )
         check(json(actual) == json(c.getJSONObject("expected"))) { "Library track: $c" }
@@ -835,7 +868,7 @@ private fun stationView(value: StationListView) = obj(
         "id" to r.id, "kind" to when (val k = r.kind) {
             StationKind.Typed -> obj("type" to "typed")
             is StationKind.Feed -> obj("type" to "feed", "group" to if (k.group == MediumGroup.MUSIC) "music" else "podcast", "feed_guid" to k.feedGuid)
-        }, "name" to r.name, "image_url" to r.imageUrl, "state" to stationState(r.state), "streams" to JSONArray(r.streams),
+        }, "name" to r.name, "image_url" to r.imageUrl, "state" to stationState(r.state), "candidates" to candidatesJson(r.candidates),
         "live_values" to stationValues(r.liveValues), "track_info" to r.trackInfo, "can_play" to r.canPlay, "shows_live_dot" to r.showsLiveDot,
     ) }),
 )
@@ -850,7 +883,7 @@ private fun storedStation(value: Station): JSONObject {
 private fun stationResult(value: StationResult) = obj(
     "changed" to value.changed, "error" to value.error?.let { stationErrorText(it,"Test App") },
     "deletion" to value.deletion?.let { obj("station" to storedStation(it.station),"index" to it.index.toLong(),"was_selected" to it.wasSelected) },
-    "play" to value.play?.let { obj("id" to it.id,"streams" to JSONArray(it.streams),"live_values" to stationValues(it.liveValues),"track_info" to it.trackInfo) },
+    "play" to value.play?.let { obj("id" to it.id,"candidates" to candidatesJson(it.candidates),"live_values" to stationValues(it.liveValues),"track_info" to it.trackInfo) },
     "effects" to JSONArray(value.effects.map { effect(it) }),
 )
 private fun stationEvent(v: JSONObject, deletion: StationDeletion?): StationEvent {
@@ -878,6 +911,12 @@ private fun runStationCases(path: String) {
         var deletion: StationDeletion?=null;val deletions=mutableMapOf<String,StationDeletion>()
         for((i,step) in c.getJSONArray("steps").objects().withIndex()) {
             val event=step.getJSONObject("event");val used=deletions[event.optString("deletion")] ?: deletion
+            if (step.has("feed_station_check")) {
+                val feed = event.getJSONObject("body").getJSONObject("data")
+                val state = feedStationState(step.text("feed_station_check"), feed.toString().toByteArray())
+                val expected = step.getJSONObject("expect").getJSONObject("result").getJSONObject("play")
+                check(json(candidatesJson(state.candidates)) == json(expected.getJSONArray("candidates")))
+            }
             val result=list.update(stationEvent(event,used))
             if(result.deletion!=null) deletion=result.deletion
             if(step.has("save_deletion")) deletions[step.getString("save_deletion")]=result.deletion!!
@@ -923,7 +962,10 @@ private fun runPlaylists028(path: String) {
                 val data=fixture028(c.getString("fixture"));model.update(PlaylistsEvent.Load(data))
                 model.update(PlaylistsEvent.Create("temporary","Temporary",emptyList(),0u))
                 val saved=model.update(PlaylistsEvent.Delete("temporary")).single() as PlaylistsEffect.SavePlaylists
-                check(json(JSONObject(String(data)))==json(JSONObject(String(saved.json))))
+                val expected = JSONObject(String(data))
+                expected.getJSONArray("playlists").getJSONObject(0).getJSONArray("entries")
+                    .getJSONObject(0).getJSONObject("track").put("candidates", c.getJSONArray("stored_candidates"))
+                check(json(expected)==json(JSONObject(String(saved.json))))
             }
             "sections" -> {
                 val state=when(c.getString("state")) { "off"->FilterState.Off;"full"->FilterState.Full;"partial"->FilterState.Partial(emptyList(),"note");"no_row"->FilterState.NoRow;else->FilterState.TooManyExclusions("note") }
@@ -976,7 +1018,10 @@ private fun runPrivate028(path: String) {
                 val dummy=library028().view().allTracks[0].copy(trackGuid="temporary")
                 model.update(LibraryEvent.AddTrack(dummy))
                 val saved=model.update(LibraryEvent.RemoveTrack("temporary")).single() as LibraryEffect.SaveLibrary
-                check(json(JSONObject(String(data)))==json(JSONObject(String(saved.json))))
+                val expected = JSONObject(String(data))
+                expected.getJSONArray("releases").getJSONObject(0).getJSONArray("tracks")
+                    .getJSONObject(0).put("candidates", c.getJSONArray("stored_candidates"))
+                check(json(expected)==json(JSONObject(String(saved.json))))
             }
             "library" -> libraryCase028(c)
             "private_key" -> check(isPrivateKey(c.getString("key"))==c.getBoolean("expect")) { c.getString("name") }
@@ -1000,6 +1045,7 @@ private fun libraryCase028(c: JSONObject) {
     val source=PrivateFeedSource(feed.url,null,null,800000000.0,PrivateFeedFetchResult.ADDED);val model=LibraryModel()
     check(model.update(LibraryEvent.AddPrivateFeed(feed,source,"r",emptyList())).isEmpty())
     check(model.update(LibraryEvent.AddPrivateFeed(feed,source,"r",listOf("one"))).size==1)
+    check(json(candidatesJson(model.view().releases[0].tracks[0].candidates)) == json(c.getJSONArray("candidates")))
     var old=model.view().releases[0];val removed=old.tracks[0].copy(trackGuid="removed",match="removed");val downloaded=removed.copy(trackGuid="downloaded",match="downloaded")
     old=old.copy(tracks=old.tracks+listOf(removed,downloaded));model.update(LibraryEvent.AddRelease(old))
     val saved=model.update(LibraryEvent.AddTrack(library028().view().allTracks[0])).single() as LibraryEffect.SaveLibrary
@@ -1028,7 +1074,7 @@ private fun actionsJSON(actions: PageActions): JSONObject = obj(
 private fun headerItem(i: JSONObject) = FeedPageItem(
     i.text("feed_guid"), i.text("track_guid"), i.text("title"),
     if (i.isNull("artist")) null else i.text("artist"),
-    if (i.isNull("image_url")) null else i.text("image_url"), i.text("audio_url"),
+    if (i.isNull("image_url")) null else i.text("image_url"), i.text("audio_url"), readCandidates(i, i.text("audio_url")),
     if (i.isNull("duration_secs")) null else i.getLong("duration_secs"),
 )
 private fun lineJSON(line: PageMetadataLine): JSONObject = obj(

@@ -84,7 +84,7 @@ fn row(r: &LiveTabRow) -> Value {
     };
     json!({"group":r.group,"status":r.status,"added":r.added,"id":r.id,"section":section,"feed_guid":r.feed_guid,"title":r.title,"feed_title":r.feed_title,
         "image_url":r.image_url,"scheduled_start":r.scheduled_start,"scheduled_end":r.scheduled_end,
-        "stream_url":r.stream_url,"live_values":r.live_values.iter().map(|v| json!({"uri":v.uri,"protocol":v.protocol})).collect::<Vec<_>>(),
+        "stream_url":r.stream_url,"candidates":r.candidates,"live_values":r.live_values.iter().map(|v| json!({"uri":v.uri,"protocol":v.protocol})).collect::<Vec<_>>(),
         "shows_live_dot":r.shows_live_dot,"can_play":r.can_play})
 }
 fn release(r: &RecentFeedRow) -> Value {

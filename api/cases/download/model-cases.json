@@ -132,7 +132,9 @@
             "job": {
               "feedGuid": "c",
               "trackGuid": "c",
-              "audioURL": "https://example.org/c.mp3"
+              "audioURL": "https://example.org/c.mp3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/c.mp3"]}],
+              "source": 0
             }
           },
           {
@@ -143,7 +145,9 @@
                   "job": {
                     "feedGuid": "b",
                     "trackGuid": "b",
-                    "audioURL": "https://example.org/b.mp3"
+                    "audioURL": "https://example.org/b.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/b.mp3"]}],
+                    "source": 0
                   },
                   "state": {
                     "running": {}
@@ -154,7 +158,9 @@
                   "job": {
                     "feedGuid": "c",
                     "trackGuid": "c",
-                    "audioURL": "https://example.org/c.mp3"
+                    "audioURL": "https://example.org/c.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/c.mp3"]}],
+                    "source": 0
                   },
                   "state": {
                     "running": {}
@@ -353,7 +359,9 @@
             "job": {
               "feedGuid": "a",
               "trackGuid": "a",
-              "audioURL": "https://example.org/a.mp3"
+              "audioURL": "https://example.org/a.mp3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]}],
+              "source": 0
             }
           },
           {
@@ -364,7 +372,9 @@
                   "job": {
                     "feedGuid": "a",
                     "trackGuid": "a",
-                    "audioURL": "https://example.org/a.mp3"
+                    "audioURL": "https://example.org/a.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]}],
+                    "source": 0
                   },
                   "state": {
                     "running": {}
@@ -532,7 +542,9 @@
                   "job": {
                     "feedGuid": "a",
                     "trackGuid": "a",
-                    "audioURL": "https://example.org/a.mp3"
+                    "audioURL": "https://example.org/a.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]}],
+                    "source": 0
                   },
                   "state": {
                     "queued": {}
@@ -562,7 +574,9 @@
                   "job": {
                     "feedGuid": "a",
                     "trackGuid": "a",
-                    "audioURL": "https://example.org/a.mp3"
+                    "audioURL": "https://example.org/a.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]}],
+                    "source": 0
                   },
                   "state": {
                     "queued": {}
@@ -589,7 +603,9 @@
             "job": {
               "feedGuid": "a",
               "trackGuid": "a",
-              "audioURL": "https://example.org/a.mp3"
+              "audioURL": "https://example.org/a.mp3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]}],
+              "source": 0
             }
           },
           {
@@ -600,7 +616,9 @@
                   "job": {
                     "feedGuid": "a",
                     "trackGuid": "a",
-                    "audioURL": "https://example.org/a.mp3"
+                    "audioURL": "https://example.org/a.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]}],
+                    "source": 0
                   },
                   "state": {
                     "running": {}
@@ -677,7 +695,9 @@
             "job": {
               "feedGuid": "a",
               "trackGuid": "a",
-              "audioURL": "https://example.org/a.mp3"
+              "audioURL": "https://example.org/a.mp3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]}],
+              "source": 0
             }
           },
           {
@@ -688,7 +708,9 @@
                   "job": {
                     "feedGuid": "a",
                     "trackGuid": "a",
-                    "audioURL": "https://example.org/a.mp3"
+                    "audioURL": "https://example.org/a.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]}],
+                    "source": 0
                   },
                   "state": {
                     "running": {}
@@ -793,7 +815,9 @@
                   "job": {
                     "feedGuid": "a",
                     "trackGuid": "a",
-                    "audioURL": "https://example.org/a.mp3"
+                    "audioURL": "https://example.org/a.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]}],
+                    "source": 0
                   },
                   "state": {
                     "running": {}
@@ -892,7 +916,9 @@
             "job": {
               "feedGuid": "a",
               "trackGuid": "a",
-              "audioURL": "https://example.org/a.mp3"
+              "audioURL": "https://example.org/a.mp3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]}],
+              "source": 0
             }
           },
           {
@@ -903,7 +929,9 @@
                   "job": {
                     "feedGuid": "a",
                     "trackGuid": "a",
-                    "audioURL": "https://example.org/a.mp3"
+                    "audioURL": "https://example.org/a.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]}],
+                    "source": 0
                   },
                   "state": {
                     "running": {}
@@ -1096,7 +1124,9 @@
                   "job": {
                     "feedGuid": "a",
                     "trackGuid": "a",
-                    "audioURL": "https://example.org/a.mp3"
+                    "audioURL": "https://example.org/a.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]}],
+                    "source": 0
                   },
                   "state": {
                     "queued": {}
@@ -1180,7 +1210,9 @@
                   "job": {
                     "feedGuid": "a",
                     "trackGuid": "a",
-                    "audioURL": "https://example.org/a.mp3"
+                    "audioURL": "https://example.org/a.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]}],
+                    "source": 0
                   },
                   "state": {
                     "queued": {}
@@ -1264,7 +1296,9 @@
                   "job": {
                     "feedGuid": "a",
                     "trackGuid": "a",
-                    "audioURL": "https://example.org/a.mp3"
+                    "audioURL": "https://example.org/a.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]}],
+                    "source": 0
                   },
                   "state": {
                     "queued": {}
@@ -1348,7 +1382,9 @@
                   "job": {
                     "feedGuid": "a",
                     "trackGuid": "a",
-                    "audioURL": "https://example.org/a.mp3"
+                    "audioURL": "https://example.org/a.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]}],
+                    "source": 0
                   },
                   "state": {
                     "queued": {}
@@ -1432,7 +1468,9 @@
                   "job": {
                     "feedGuid": "a",
                     "trackGuid": "a",
-                    "audioURL": "https://example.org/a.mp3"
+                    "audioURL": "https://example.org/a.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]}],
+                    "source": 0
                   },
                   "state": {
                     "queued": {}
@@ -1516,7 +1554,9 @@
                   "job": {
                     "feedGuid": "a",
                     "trackGuid": "a",
-                    "audioURL": "https://example.org/a.mp3"
+                    "audioURL": "https://example.org/a.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]}],
+                    "source": 0
                   },
                   "state": {
                     "queued": {}
@@ -1597,7 +1637,9 @@
             "job": {
               "feedGuid": "a",
               "trackGuid": "a",
-              "audioURL": "https://example.org/a.mp3"
+              "audioURL": "https://example.org/a.mp3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]}],
+              "source": 0
             }
           },
           {
@@ -1608,7 +1650,9 @@
                   "job": {
                     "feedGuid": "a",
                     "trackGuid": "a",
-                    "audioURL": "https://example.org/a.mp3"
+                    "audioURL": "https://example.org/a.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]}],
+                    "source": 0
                   },
                   "state": {
                     "running": {}
@@ -1685,7 +1729,9 @@
             "job": {
               "feedGuid": "a",
               "trackGuid": "a",
-              "audioURL": "https://example.org/a.mp3"
+              "audioURL": "https://example.org/a.mp3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]}],
+              "source": 0
             }
           },
           {
@@ -1696,7 +1742,9 @@
                   "job": {
                     "feedGuid": "a",
                     "trackGuid": "a",
-                    "audioURL": "https://example.org/a.mp3"
+                    "audioURL": "https://example.org/a.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]}],
+                    "source": 0
                   },
                   "state": {
                     "running": {}
@@ -1765,7 +1813,9 @@
                   "job": {
                     "feedGuid": "a",
                     "trackGuid": "a",
-                    "audioURL": "https://example.org/a.mp3"
+                    "audioURL": "https://example.org/a.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]}],
+                    "source": 0
                   },
                   "state": {
                     "failed": {}
@@ -1799,7 +1849,9 @@
                   "job": {
                     "feedGuid": "a",
                     "trackGuid": "a",
-                    "audioURL": "https://example.org/a.mp3"
+                    "audioURL": "https://example.org/a.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]}],
+                    "source": 0
                   },
                   "state": {
                     "failed": {}
@@ -1891,7 +1943,9 @@
             "job": {
               "feedGuid": "a",
               "trackGuid": "a",
-              "audioURL": "https://example.org/a.mp3"
+              "audioURL": "https://example.org/a.mp3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]}],
+              "source": 0
             }
           },
           {
@@ -1902,7 +1956,9 @@
                   "job": {
                     "feedGuid": "a",
                     "trackGuid": "a",
-                    "audioURL": "https://example.org/a.mp3"
+                    "audioURL": "https://example.org/a.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]}],
+                    "source": 0
                   },
                   "state": {
                     "running": {}
@@ -1987,7 +2043,9 @@
             "job": {
               "feedGuid": "a",
               "trackGuid": "a",
-              "audioURL": "https://example.org/a.mp3"
+              "audioURL": "https://example.org/a.mp3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]}],
+              "source": 0
             }
           },
           {
@@ -1998,7 +2056,9 @@
                   "job": {
                     "feedGuid": "a",
                     "trackGuid": "a",
-                    "audioURL": "https://example.org/a.mp3"
+                    "audioURL": "https://example.org/a.mp3",
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]}],
+                    "source": 0
                   },
                   "state": {
                     "running": {}
@@ -2045,6 +2105,448 @@
             "track_guid": "a",
             "task_id": "second",
             "expected": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "A 404 starts the next download source.",
+    "source": "feed task 003",
+    "owner": "musicindex ADR 0150 R-SOURCEORDER-2 item 5",
+    "steps": [
+      {
+        "event": {
+          "type": "launch",
+          "queue": null,
+          "pending_deletions": null,
+          "downloaded": []
+        },
+        "effects": [
+          {
+            "type": "delete_files",
+            "track_guids": []
+          },
+          {
+            "type": "save_pending_deletions",
+            "json": []
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "recovered",
+          "tasks": [],
+          "now_ms": 0
+        },
+        "effects": [
+          {
+            "type": "save_queue",
+            "json": {
+              "entries": []
+            }
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "enqueue",
+          "jobs": [
+            {
+              "feedGuid": "feed",
+              "trackGuid": "track",
+              "audioURL": "https://example.org/a.mp3",
+              "candidates": [
+                {
+                  "kind": "enclosure",
+                  "mimeType": "audio/mpeg",
+                  "sources": [
+                    "https://example.org/a.mp3"
+                  ]
+                },
+                {
+                  "kind": "alternate",
+                  "mimeType": "audio/ogg",
+                  "sources": [
+                    "https://mirror.example/a.ogg"
+                  ]
+                }
+              ]
+            }
+          ],
+          "now_ms": 0
+        },
+        "effects": [
+          {
+            "type": "start_download",
+            "job": {
+              "feedGuid": "feed",
+              "trackGuid": "track",
+              "audioURL": "https://example.org/a.mp3",
+              "candidates": [
+                {
+                  "kind": "enclosure",
+                  "mimeType": "audio/mpeg",
+                  "sources": [
+                    "https://example.org/a.mp3"
+                  ]
+                },
+                {
+                  "kind": "alternate",
+                  "mimeType": "audio/ogg",
+                  "sources": [
+                    "https://mirror.example/a.ogg"
+                  ]
+                }
+              ],
+              "source": 0
+            }
+          },
+          {
+            "type": "save_queue",
+            "json": {
+              "entries": [
+                {
+                  "job": {
+                    "feedGuid": "feed",
+                    "trackGuid": "track",
+                    "audioURL": "https://example.org/a.mp3",
+                    "candidates": [
+                      {
+                        "kind": "enclosure",
+                        "mimeType": "audio/mpeg",
+                        "sources": [
+                          "https://example.org/a.mp3"
+                        ]
+                      },
+                      {
+                        "kind": "alternate",
+                        "mimeType": "audio/ogg",
+                        "sources": [
+                          "https://mirror.example/a.ogg"
+                        ]
+                      }
+                    ],
+                    "source": 0
+                  },
+                  "state": {
+                    "running": {}
+                  },
+                  "tries": 0
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "task_started",
+          "track_guid": "track",
+          "task_id": "first"
+        },
+        "effects": [
+          {
+            "type": "resume_task",
+            "task_id": "first"
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "completed",
+          "track_guid": "track",
+          "task_id": "first",
+          "outcome": {
+            "type": "failed",
+            "status": 404,
+            "retry_after": null
+          },
+          "now_ms": 1
+        },
+        "effects": [
+          {
+            "type": "start_download",
+            "job": {
+              "feedGuid": "feed",
+              "trackGuid": "track",
+              "audioURL": "https://mirror.example/a.ogg",
+              "candidates": [
+                {
+                  "kind": "enclosure",
+                  "mimeType": "audio/mpeg",
+                  "sources": [
+                    "https://example.org/a.mp3"
+                  ]
+                },
+                {
+                  "kind": "alternate",
+                  "mimeType": "audio/ogg",
+                  "sources": [
+                    "https://mirror.example/a.ogg"
+                  ]
+                }
+              ],
+              "source": 1
+            }
+          },
+          {
+            "type": "save_queue",
+            "json": {
+              "entries": [
+                {
+                  "job": {
+                    "feedGuid": "feed",
+                    "trackGuid": "track",
+                    "audioURL": "https://example.org/a.mp3",
+                    "candidates": [
+                      {
+                        "kind": "enclosure",
+                        "mimeType": "audio/mpeg",
+                        "sources": [
+                          "https://example.org/a.mp3"
+                        ]
+                      },
+                      {
+                        "kind": "alternate",
+                        "mimeType": "audio/ogg",
+                        "sources": [
+                          "https://mirror.example/a.ogg"
+                        ]
+                      }
+                    ],
+                    "source": 1
+                  },
+                  "state": {
+                    "running": {}
+                  },
+                  "tries": 0
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "task_started",
+          "track_guid": "track",
+          "task_id": "second"
+        },
+        "effects": [
+          {
+            "type": "resume_task",
+            "task_id": "second"
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "completed",
+          "track_guid": "track",
+          "task_id": "second",
+          "outcome": {
+            "type": "failed",
+            "status": 429,
+            "retry_after": "1"
+          },
+          "now_ms": 2
+        },
+        "effects": [
+          {
+            "type": "save_queue",
+            "json": {
+              "entries": [
+                {
+                  "job": {
+                    "feedGuid": "feed",
+                    "trackGuid": "track",
+                    "audioURL": "https://example.org/a.mp3",
+                    "candidates": [
+                      {
+                        "kind": "enclosure",
+                        "mimeType": "audio/mpeg",
+                        "sources": [
+                          "https://example.org/a.mp3"
+                        ]
+                      },
+                      {
+                        "kind": "alternate",
+                        "mimeType": "audio/ogg",
+                        "sources": [
+                          "https://mirror.example/a.ogg"
+                        ]
+                      }
+                    ],
+                    "source": 1
+                  },
+                  "state": {
+                    "queued": {}
+                  },
+                  "tries": 1
+                }
+              ]
+            }
+          },
+          {
+            "type": "wake_at",
+            "at_ms": 1002
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "wake",
+          "now_ms": 1002
+        },
+        "effects": [
+          {
+            "type": "start_download",
+            "job": {
+              "feedGuid": "feed",
+              "trackGuid": "track",
+              "audioURL": "https://mirror.example/a.ogg",
+              "candidates": [
+                {
+                  "kind": "enclosure",
+                  "mimeType": "audio/mpeg",
+                  "sources": [
+                    "https://example.org/a.mp3"
+                  ]
+                },
+                {
+                  "kind": "alternate",
+                  "mimeType": "audio/ogg",
+                  "sources": [
+                    "https://mirror.example/a.ogg"
+                  ]
+                }
+              ],
+              "source": 1
+            }
+          },
+          {
+            "type": "save_queue",
+            "json": {
+              "entries": [
+                {
+                  "job": {
+                    "feedGuid": "feed",
+                    "trackGuid": "track",
+                    "audioURL": "https://example.org/a.mp3",
+                    "candidates": [
+                      {
+                        "kind": "enclosure",
+                        "mimeType": "audio/mpeg",
+                        "sources": [
+                          "https://example.org/a.mp3"
+                        ]
+                      },
+                      {
+                        "kind": "alternate",
+                        "mimeType": "audio/ogg",
+                        "sources": [
+                          "https://mirror.example/a.ogg"
+                        ]
+                      }
+                    ],
+                    "source": 1
+                  },
+                  "state": {
+                    "running": {}
+                  },
+                  "tries": 1
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "task_started",
+          "track_guid": "track",
+          "task_id": "third"
+        },
+        "effects": [
+          {
+            "type": "resume_task",
+            "task_id": "third"
+          }
+        ]
+      },
+      {
+        "event": {
+          "type": "completed",
+          "track_guid": "track",
+          "task_id": "third",
+          "outcome": {
+            "type": "failed",
+            "status": 404,
+            "retry_after": null
+          },
+          "now_ms": 1003
+        },
+        "effects": [
+          {
+            "type": "start_download",
+            "job": {
+              "feedGuid": "feed",
+              "trackGuid": "track",
+              "audioURL": "https://example.org/a.mp3",
+              "candidates": [
+                {
+                  "kind": "enclosure",
+                  "mimeType": "audio/mpeg",
+                  "sources": [
+                    "https://example.org/a.mp3"
+                  ]
+                },
+                {
+                  "kind": "alternate",
+                  "mimeType": "audio/ogg",
+                  "sources": [
+                    "https://mirror.example/a.ogg"
+                  ]
+                }
+              ],
+              "source": 0
+            }
+          },
+          {
+            "type": "save_queue",
+            "json": {
+              "entries": [
+                {
+                  "job": {
+                    "feedGuid": "feed",
+                    "trackGuid": "track",
+                    "audioURL": "https://example.org/a.mp3",
+                    "candidates": [
+                      {
+                        "kind": "enclosure",
+                        "mimeType": "audio/mpeg",
+                        "sources": [
+                          "https://example.org/a.mp3"
+                        ]
+                      },
+                      {
+                        "kind": "alternate",
+                        "mimeType": "audio/ogg",
+                        "sources": [
+                          "https://mirror.example/a.ogg"
+                        ]
+                      }
+                    ],
+                    "source": 0
+                  },
+                  "state": {
+                    "running": {}
+                  },
+                  "tries": 2
+                }
+              ]
+            }
           }
         ]
       }

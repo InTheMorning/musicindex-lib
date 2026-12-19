@@ -6,6 +6,33 @@ import Foundation
 import CoreFoundation
 
 typealias Object = [String: Any]
+
+func candidateJSON(_ candidate: MediaCandidate) -> Object {
+    let kind: String
+    switch candidate.kind {
+    case .defaultAlternate: kind = "defaultAlternate"
+    case .enclosure: kind = "enclosure"
+    case .alternate: kind = "alternate"
+    }
+    return ["kind": kind, "mimeType": candidate.mimeType.map { $0 as Any } ?? NSNull(), "sources": candidate.sources]
+}
+
+func readCandidates(_ value: Object, url: String) -> [MediaCandidate] {
+    if let candidates = value["candidates"] as? [Object], !candidates.isEmpty {
+        return candidates.map {
+            let kind: MediaCandidateKind
+            switch $0["kind"] as? String {
+            case "defaultAlternate": kind = .defaultAlternate
+            case "enclosure": kind = .enclosure
+            case "alternate": kind = .alternate
+            default: preconditionFailure("Unknown media candidate kind.")
+            }
+            return MediaCandidate(kind: kind, mimeType: $0["mimeType"] as? String, sources: $0["sources"] as! [String])
+        }
+    }
+    return mediaCandidates(item: ItemMedia(enclosure: MediaEnclosureInput(url: url, mimeType: nil), alternates: []), playableTypes: nil)
+}
+
 let null = NSNull()
 func nullable<T>(_ value: T?) -> Any { value.map { $0 as Any } ?? null }
 func text(_ value: Object, _ key: String) -> String { value[key] as! String }
@@ -437,7 +464,7 @@ func liveRow(_ row: LiveTabRow) -> Object {
     return ["group": row.group == .music ? "music" : "podcast", "status": row.status, "added": row.added, "id": row.id, "section": section, "feed_guid": row.feedGuid, "title": row.title,
         "feed_title": nullable(row.feedTitle), "image_url": nullable(row.imageUrl),
         "scheduled_start": nullable(row.scheduledStart), "scheduled_end": nullable(row.scheduledEnd),
-        "stream_url": nullable(row.streamUrl), "shows_live_dot": row.showsLiveDot, "can_play": row.canPlay,
+        "stream_url": nullable(row.streamUrl), "candidates": row.candidates.map(candidateJSON), "shows_live_dot": row.showsLiveDot, "can_play": row.canPlay,
         "live_values": row.liveValues.map { ["uri": $0.uri, "protocol": $0.protocol] as Object }]
 }
 func liveView(_ view: LiveTabView) -> Object {
@@ -700,7 +727,7 @@ func feedView(_ view: FeedPageView) -> Object {
         "duration_secs":nullable(r.durationSecs), "image_url":nullable(r.imageUrl), "pending":r.pending,
         "queue_index":nullable(r.queueIndex.map(Int64.init)), "item":r.item.map { i -> Object in [
             "feed_guid":i.feedGuid, "track_guid":i.trackGuid, "title":i.title, "artist":nullable(i.artist),
-            "duration_secs":nullable(i.durationSecs), "image_url":nullable(i.imageUrl), "audio_url":i.audioUrl,
+            "duration_secs":nullable(i.durationSecs), "image_url":nullable(i.imageUrl), "audio_url":i.audioUrl, "candidates":i.candidates.map(candidateJSON),
         ] } ?? null,
     ] }
     return ["kind":nullable(view.kind.map(feedKindText)),
@@ -758,6 +785,7 @@ func runLibraryTracks(_ path: String) throws {
             artist: i["artist"] as? String,
             imageUrl: i["image_url"] as? String,
             audioUrl: text(i, "audio_url"),
+            candidates: readCandidates(i, url: text(i, "audio_url")),
             durationSecs: (i["duration_secs"] as? NSNumber)?.int64Value
         )
         let release = FeedPageRelease(
@@ -780,6 +808,7 @@ func runLibraryTracks(_ path: String) throws {
             "artist":nullable(result.artist),
             "image_url":nullable(result.imageUrl),
             "audio_url":result.audioUrl,
+            "candidates":result.candidates.map(candidateJSON),
             "duration_secs":nullable(result.durationSecs)
         ]
         precondition(equal(actual, c["expected"]!), "Library track: \(c)")
@@ -917,7 +946,7 @@ func stationView(_ view: StationListView) -> Object {
         case .typed: kind = ["type":"typed"]
         case .feed(let group, let guid): kind = ["type":"feed","group":group == .music ? "music" : "podcast","feed_guid":guid]
         }
-        return ["id":row.id,"kind":kind,"name":row.name,"image_url":nullable(row.imageUrl),"state":stationState(row.state),"streams":row.streams,"live_values":stationValues(row.liveValues),"track_info":nullable(row.trackInfo),"can_play":row.canPlay,"shows_live_dot":row.showsLiveDot]
+        return ["id":row.id,"kind":kind,"name":row.name,"image_url":nullable(row.imageUrl),"state":stationState(row.state),"candidates":row.candidates.map(candidateJSON),"live_values":stationValues(row.liveValues),"track_info":nullable(row.trackInfo),"can_play":row.canPlay,"shows_live_dot":row.showsLiveDot]
     }
     return ["rows":rows,"selected":nullable(view.selected),"feed_guids":view.feedGuids,"is_full":view.isFull]
 }
@@ -935,7 +964,7 @@ func storedStation(_ station: Station) -> Object {
 }
 func stationResult(_ result: StationResult) -> Object {
     let deletion: Any = result.deletion.map { ["station":storedStation($0.station),"index":Int64($0.index),"was_selected":$0.wasSelected] as Object } ?? NSNull()
-    let play: Any = result.play.map { ["id":$0.id,"streams":$0.streams,"live_values":stationValues($0.liveValues),"track_info":nullable($0.trackInfo)] as Object } ?? NSNull()
+    let play: Any = result.play.map { ["id":$0.id,"candidates":$0.candidates.map(candidateJSON),"live_values":stationValues($0.liveValues),"track_info":nullable($0.trackInfo)] as Object } ?? NSNull()
     return ["changed":result.changed,"error":result.error.map { stationErrorText(error:$0,appName:"Test App") } ?? (NSNull() as Any),"deletion":deletion,"play":play,"effects":result.effects.map(effect)]
 }
 func stationEvent(_ v: Object, _ deletion: StationDeletion?) -> StationEvent {
@@ -971,6 +1000,12 @@ func runStationCases(_ path: String) throws {
         for (i, step) in (c["steps"] as! [Object]).enumerated() {
             let event = step["event"] as! Object
             let used = (event["deletion"] as? String).flatMap { deletions[$0] } ?? deletion
+            if let guid = step["feed_station_check"] as? String {
+                let feed = (event["body"] as! Object)["data"]!
+                let state = try feedStationState(liveItemGuid: guid, body: JSONSerialization.data(withJSONObject: feed))
+                let expected = ((step["expect"] as! Object)["result"] as! Object)["play"] as! Object
+                precondition(equal(state.candidates.map(candidateJSON), expected["candidates"]!))
+            }
             let result = list.update(event:stationEvent(event,used))
             if let value = result.deletion { deletion = value }
             if let key = step["save_deletion"] as? String { deletions[key] = result.deletion! }
@@ -1026,7 +1061,15 @@ func runPlaylists028(_ path: String) throws {
             _ = try model.update(event:.create(id:"temporary",name:"Temporary",entries:[],nowMs:0))
             let effects = try model.update(event:.delete(playlistId:"temporary"))
             guard case .savePlaylists(let written) = effects.first else { fatalError("missing save") }
-            try check028((try JSONSerialization.jsonObject(with:data) as! NSDictionary).isEqual(try JSONSerialization.jsonObject(with:written)))
+            var expected = try JSONSerialization.jsonObject(with: data) as! Object
+            var playlists = expected["playlists"] as! [Object]
+            var entries = playlists[0]["entries"] as! [Object]
+            var track = entries[0]["track"] as! Object
+            track["candidates"] = c["stored_candidates"]
+            entries[0]["track"] = track
+            playlists[0]["entries"] = entries
+            expected["playlists"] = playlists
+            try check028((expected as NSDictionary).isEqual(try JSONSerialization.jsonObject(with: written)))
         case "sections":
             var view = LibraryModel().view()
             let state: FilterState
@@ -1077,7 +1120,13 @@ func runPrivate028(_ path: String) throws {
             _ = try model.update(event:.addTrack(track:dummy))
             let effects = try model.update(event:.removeTrack(trackGuid:"temporary"))
             guard case .saveLibrary(let written) = effects.first else { fatalError("missing save") }
-            try check028((try JSONSerialization.jsonObject(with:data) as! NSDictionary).isEqual(try JSONSerialization.jsonObject(with:written)))
+            var expected = try JSONSerialization.jsonObject(with: data) as! Object
+            var releases = expected["releases"] as! [Object]
+            var tracks = releases[0]["tracks"] as! [Object]
+            tracks[0]["candidates"] = c["stored_candidates"]
+            releases[0]["tracks"] = tracks
+            expected["releases"] = releases
+            try check028((expected as NSDictionary).isEqual(try JSONSerialization.jsonObject(with: written)))
         case "library": try libraryCase028(c)
         case "private_key":
             try check028(isPrivateKey(key:text(c,"key")) == flag(c,"expect"))
@@ -1105,6 +1154,7 @@ func libraryCase028(_ c: Object) throws {
     let model = LibraryModel()
     try check028(try model.update(event:.addPrivateFeed(feed:feed,source:source,releaseId:"r",trackIds:[])).isEmpty)
     try check028(try model.update(event:.addPrivateFeed(feed:feed,source:source,releaseId:"r",trackIds:["one"])).count == 1)
+    try check028(equal(model.view().releases[0].tracks[0].candidates.map(candidateJSON), c["candidates"]!))
     var old = model.view().releases[0], removed = old.tracks[0]
     removed.trackGuid = "removed";removed.match = "removed"
     var downloaded = removed;downloaded.trackGuid = "downloaded";downloaded.match = "downloaded"
@@ -1139,7 +1189,7 @@ func check028(_ condition: @autoclosure () throws -> Bool, _ message: String = "
 func headerItem(_ i: Object) -> FeedPageItem {
     FeedPageItem(feedGuid: text(i, "feed_guid"), trackGuid: text(i, "track_guid"), title: text(i, "title"),
         artist: i["artist"] as? String, imageUrl: i["image_url"] as? String, audioUrl: text(i, "audio_url"),
-        durationSecs: (i["duration_secs"] as? NSNumber)?.int64Value)
+        candidates: readCandidates(i, url: text(i, "audio_url")), durationSecs: (i["duration_secs"] as? NSNumber)?.int64Value)
 }
 func lineJSON(_ line: PageMetadataLine) -> Object {
     ["words":line.words, "date":line.date.map { d in

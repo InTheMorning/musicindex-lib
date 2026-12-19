@@ -26,12 +26,14 @@
 use std::collections::HashMap;
 use std::fmt;
 
-use musicindex_feed::{AlternateInput, EnclosureInput, ItemMedia, PlayableTypes, media_candidates};
+use musicindex_feed::{
+    AlternateInput, EnclosureInput, ItemMedia, MediaCandidate, PlayableTypes, media_candidates,
+};
 use musicindex_relay_client::{event::parse_relay_event, live_item::LiveValueTag};
 use serde::{Deserialize, Serialize};
 use unicode_segmentation::UnicodeSegmentation;
 
-use crate::generated::{FeedDetailPage, FeedResponse};
+use crate::generated::{FeedDetailPage, FeedResponse, LiveItemAlternateEnclosureResponse};
 use crate::request::{PagedRequest, Requests, Response};
 use crate::url::{encode_into, url};
 use crate::{ListEffect, ListState, UNAVAILABLE_TEXT};
@@ -287,18 +289,62 @@ pub enum StationState {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct FeedStationState {
     pub state: StationState,
-    pub streams: Vec<String>,
+    pub candidates: Vec<MediaCandidate>,
     pub live_values: Vec<LiveValueTag>,
 }
 impl FeedStationState {
     fn empty(state: StationState) -> Self {
         Self {
             state,
-            streams: vec![],
+            candidates: vec![],
             live_values: vec![],
         }
     }
 }
+pub(crate) fn index_item_media<'a>(
+    url: Option<&str>,
+    mime_type: Option<&str>,
+    alternates: impl IntoIterator<Item = (i64, &'a str, Option<&'a str>, Option<&'a str>)>,
+) -> ItemMedia {
+    let mut alternates: Vec<_> = alternates.into_iter().collect();
+    alternates.sort_by_key(|(position, ..)| *position);
+    ItemMedia {
+        enclosure: url.map(|url| EnclosureInput {
+            url: url.to_owned(),
+            mime_type: mime_type.map(str::to_owned),
+        }),
+        alternates: alternates
+            .into_iter()
+            .map(|(_, url, mime_type, rel)| AlternateInput {
+                mime_type: mime_type.map(str::to_owned),
+                sources: vec![url.to_owned()],
+                rel: rel.map(str::to_owned),
+                default: false,
+            })
+            .collect(),
+    }
+}
+
+pub(crate) fn live_item_candidates(
+    url: Option<&str>,
+    mime_type: Option<&str>,
+    alternates: &[LiveItemAlternateEnclosureResponse],
+) -> Vec<MediaCandidate> {
+    let media = index_item_media(
+        url,
+        mime_type,
+        alternates.iter().map(|alternate| {
+            (
+                alternate.position,
+                alternate.url.as_str(),
+                alternate.mime_type.as_deref(),
+                alternate.rel.as_deref(),
+            )
+        }),
+    );
+    media_candidates(&media, &PlayableTypes::Any)
+}
+
 /// Selects a live item and its playback data (musicindex ADR 0140 R-STATION-2)
 #[must_use]
 pub fn feed_station_state(live_item_guid: &str, feed: &FeedResponse) -> FeedStationState {
@@ -311,28 +357,12 @@ pub fn feed_station_state(live_item_guid: &str, feed: &FeedResponse) -> FeedStat
     let Some(item) = item else {
         return FeedStationState::empty(StationState::OffAir);
     };
-    let mut alternates: Vec<_> = item.alternate_enclosures.iter().collect();
-    alternates.sort_by_key(|a| a.position);
-    let media = ItemMedia {
-        enclosure: item.enclosure_url.as_ref().map(|url| EnclosureInput {
-            url: url.clone(),
-            mime_type: item.enclosure_type.clone(),
-        }),
-        alternates: alternates
-            .into_iter()
-            .map(|alternate| AlternateInput {
-                mime_type: alternate.mime_type.clone(),
-                sources: vec![alternate.url.clone()],
-                rel: alternate.rel.clone(),
-                default: false,
-            })
-            .collect(),
-    };
-    let streams: Vec<_> = media_candidates(&media, &PlayableTypes::Any)
-        .into_iter()
-        .flat_map(|candidate| candidate.sources)
-        .collect();
-    if streams.is_empty() {
+    let candidates = live_item_candidates(
+        item.enclosure_url.as_deref(),
+        item.enclosure_type.as_deref(),
+        &item.alternate_enclosures,
+    );
+    if candidates.is_empty() {
         return FeedStationState::empty(StationState::OffAir);
     }
     FeedStationState {
@@ -340,7 +370,7 @@ pub fn feed_station_state(live_item_guid: &str, feed: &FeedResponse) -> FeedStat
             live_item_guid: Some(item.live_item_guid.clone()),
             status: item.status.clone(),
         },
-        streams,
+        candidates,
         live_values: item
             .live_values
             .iter()
@@ -362,7 +392,7 @@ pub struct StationDeletion {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct StationPlay {
     pub id: String,
-    pub streams: Vec<String>,
+    pub candidates: Vec<MediaCandidate>,
     pub live_values: Vec<LiveValueTag>,
     pub track_info: Option<String>,
 }
@@ -451,7 +481,7 @@ pub struct StationRow {
     pub name: String,
     pub image_url: Option<String>,
     pub state: StationState,
-    pub streams: Vec<String>,
+    pub candidates: Vec<MediaCandidate>,
     pub live_values: Vec<LiveValueTag>,
     pub track_info: Option<String>,
     pub can_play: bool,
@@ -856,7 +886,7 @@ impl StationList {
                 id,
                 FeedStationState {
                     state: StationState::Failed { text },
-                    streams: vec![],
+                    candidates: vec![],
                     live_values: vec![],
                 },
             );
@@ -909,14 +939,21 @@ impl StationList {
                 alternate_stream,
                 track_info,
             } => {
-                let data = FeedStationState {
-                    state: StationState::Ready {
+                let candidates: Vec<_> = std::iter::once(stream.as_str())
+                    .chain(alternate_stream.as_deref())
+                    .filter_map(MediaCandidate::from_url)
+                    .collect();
+                let state = if candidates.is_empty() {
+                    StationState::OffAir
+                } else {
+                    StationState::Ready {
                         live_item_guid: None,
                         status: String::new(),
-                    },
-                    streams: std::iter::once(stream.clone())
-                        .chain(alternate_stream.clone())
-                        .collect(),
+                    }
+                };
+                let data = FeedStationState {
+                    state,
+                    candidates,
                     live_values: vec![],
                 };
                 (
@@ -960,9 +997,9 @@ impl StationList {
             name,
             image_url,
             shows_live_dot: matches!(&data.state, StationState::Ready { status, .. } if status == "live"),
-            can_play: !data.streams.is_empty(),
+            can_play: !data.candidates.is_empty(),
             state: data.state,
-            streams: data.streams,
+            candidates: data.candidates,
             live_values: data.live_values,
             track_info,
         }
@@ -971,7 +1008,7 @@ impl StationList {
 fn play(row: StationRow) -> StationPlay {
     StationPlay {
         id: row.id,
-        streams: row.streams,
+        candidates: row.candidates,
         live_values: row.live_values,
         track_info: row.track_info,
     }

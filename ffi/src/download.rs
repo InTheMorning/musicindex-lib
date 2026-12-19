@@ -16,6 +16,10 @@ pub struct DownloadJob {
     pub track_guid: String,
     /// The source URL.
     pub audio_url: String,
+    /// The media candidates in trial sequence.
+    pub candidates: Vec<crate::feed::MediaCandidate>,
+    /// The index of the current source across all candidates.
+    pub source: u32,
 }
 
 impl From<DownloadJob> for core::DownloadJob {
@@ -24,6 +28,8 @@ impl From<DownloadJob> for core::DownloadJob {
             feed_guid: value.feed_guid,
             track_guid: value.track_guid,
             audio_url: value.audio_url,
+            candidates: value.candidates.into_iter().map(Into::into).collect(),
+            source: value.source,
         }
     }
 }
@@ -33,6 +39,8 @@ impl From<core::DownloadJob> for DownloadJob {
             feed_guid: value.feed_guid,
             track_guid: value.track_guid,
             audio_url: value.audio_url,
+            candidates: value.candidates.into_iter().map(Into::into).collect(),
+            source: value.source,
         }
     }
 }
@@ -497,15 +505,19 @@ impl From<core::DownloadEffect> for DownloadEffect {
 pub enum PlaybackSource {
     /// The app resolves the track GUID to a local file.
     File { track_guid: String },
-    /// The app streams the audio URL.
-    Stream { audio_url: String },
+    /// The app tries the media candidates in sequence.
+    Stream {
+        candidates: Vec<crate::feed::MediaCandidate>,
+    },
 }
 
 impl From<PlaybackSource> for core::PlaybackSource {
     fn from(value: PlaybackSource) -> Self {
         match value {
             PlaybackSource::File { track_guid } => Self::File { track_guid },
-            PlaybackSource::Stream { audio_url } => Self::Stream { audio_url },
+            PlaybackSource::Stream { candidates } => Self::Stream {
+                candidates: candidates.into_iter().map(Into::into).collect(),
+            },
         }
     }
 }
@@ -513,7 +525,9 @@ impl From<core::PlaybackSource> for PlaybackSource {
     fn from(value: core::PlaybackSource) -> Self {
         match value {
             core::PlaybackSource::File { track_guid } => Self::File { track_guid },
-            core::PlaybackSource::Stream { audio_url } => Self::Stream { audio_url },
+            core::PlaybackSource::Stream { candidates } => Self::Stream {
+                candidates: candidates.into_iter().map(Into::into).collect(),
+            },
         }
     }
 }

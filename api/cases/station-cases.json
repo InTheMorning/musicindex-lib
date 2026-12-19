@@ -94,8 +94,8 @@
               "rows": [
                 {
                   "name": "example.org",
-                  "streams": [
-                    "https://%65xample.org/live"
+                  "candidates": [
+                    {"kind": "enclosure", "mimeType": null, "sources": ["https://%65xample.org/live"]}
                   ]
                 }
               ]
@@ -181,8 +181,8 @@
             "view": {
               "rows": [
                 {
-                  "streams": [
-                    "https://bastone.heycitizen.xyz/stream"
+                  "candidates": [
+                    {"kind": "enclosure", "mimeType": null, "sources": ["https://bastone.heycitizen.xyz/stream"]}
                   ],
                   "track_info": null
                 }
@@ -220,9 +220,9 @@
             "view": {
               "rows": [
                 {
-                  "streams": [
-                    "https://bastone.heycitizen.xyz/stream",
-                    "https://bastone.heycitizen.xyz/hls/live.m3u8"
+                  "candidates": [
+                    {"kind": "enclosure", "mimeType": null, "sources": ["https://bastone.heycitizen.xyz/stream"]},
+                    {"kind": "enclosure", "mimeType": null, "sources": ["https://bastone.heycitizen.xyz/hls/live.m3u8"]}
                   ]
                 }
               ]
@@ -312,9 +312,9 @@
               "rows": [
                 {
                   "name": "Name",
-                  "streams": [
-                    "HTTPS://LOCALHOST:443",
-                    "http://127.0.0.1:80/a"
+                  "candidates": [
+                    {"kind": "enclosure", "mimeType": null, "sources": ["HTTPS://LOCALHOST:443"]},
+                    {"kind": "enclosure", "mimeType": null, "sources": ["http://127.0.0.1:80/a"]}
                   ],
                   "track_info": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w"
                 }
@@ -771,7 +771,7 @@
                   "state": {
                     "type": "unread"
                   },
-                  "streams": [],
+                  "candidates": [],
                   "live_values": [],
                   "can_play": false
                 }
@@ -1026,6 +1026,7 @@
               }
             }
           },
+          "feed_station_check": "kept",
           "expect": {
             "result": {
               "changed": false,
@@ -1033,10 +1034,10 @@
               "effects": [],
               "play": {
                 "id": "a",
-                "streams": [
-                  "https://bastone.heycitizen.xyz/stream",
-                  "https://s.example/1",
-                  "https://s.example/2"
+                "candidates": [
+                  {"kind": "enclosure", "mimeType": null, "sources": ["https://bastone.heycitizen.xyz/stream"]},
+                  {"kind": "alternate", "mimeType": null, "sources": ["https://s.example/1"]},
+                  {"kind": "alternate", "mimeType": null, "sources": ["https://s.example/2"]}
                 ],
                 "live_values": [
                   {
@@ -1055,10 +1056,10 @@
                     "live_item_guid": "kept",
                     "status": "pending"
                   },
-                  "streams": [
-                    "https://bastone.heycitizen.xyz/stream",
-                    "https://s.example/1",
-                    "https://s.example/2"
+                  "candidates": [
+                    {"kind": "enclosure", "mimeType": null, "sources": ["https://bastone.heycitizen.xyz/stream"]},
+                    {"kind": "alternate", "mimeType": null, "sources": ["https://s.example/1"]},
+                    {"kind": "alternate", "mimeType": null, "sources": ["https://s.example/2"]}
                   ],
                   "live_values": [
                     {
@@ -1281,10 +1282,10 @@
               "effects": [],
               "play": {
                 "id": "a",
-                "streams": [
-                  "https://bastone.heycitizen.xyz/stream",
-                  "https://s.example/1",
-                  "https://s.example/2"
+                "candidates": [
+                  {"kind": "enclosure", "mimeType": null, "sources": ["https://bastone.heycitizen.xyz/stream"]},
+                  {"kind": "alternate", "mimeType": null, "sources": ["https://s.example/1"]},
+                  {"kind": "alternate", "mimeType": null, "sources": ["https://s.example/2"]}
                 ],
                 "live_values": [
                   {
@@ -1303,10 +1304,10 @@
                     "live_item_guid": "kept",
                     "status": "live"
                   },
-                  "streams": [
-                    "https://bastone.heycitizen.xyz/stream",
-                    "https://s.example/1",
-                    "https://s.example/2"
+                  "candidates": [
+                    {"kind": "enclosure", "mimeType": null, "sources": ["https://bastone.heycitizen.xyz/stream"]},
+                    {"kind": "alternate", "mimeType": null, "sources": ["https://s.example/1"]},
+                    {"kind": "alternate", "mimeType": null, "sources": ["https://s.example/2"]}
                   ],
                   "live_values": [
                     {
@@ -1529,10 +1530,10 @@
               "effects": [],
               "play": {
                 "id": "a",
-                "streams": [
-                  "https://bastone.heycitizen.xyz/stream",
-                  "https://s.example/1",
-                  "https://s.example/2"
+                "candidates": [
+                  {"kind": "enclosure", "mimeType": null, "sources": ["https://bastone.heycitizen.xyz/stream"]},
+                  {"kind": "alternate", "mimeType": null, "sources": ["https://s.example/1"]},
+                  {"kind": "alternate", "mimeType": null, "sources": ["https://s.example/2"]}
                 ],
                 "live_values": [
                   {
@@ -1551,10 +1552,10 @@
                     "live_item_guid": "kept",
                     "status": "ended"
                   },
-                  "streams": [
-                    "https://bastone.heycitizen.xyz/stream",
-                    "https://s.example/1",
-                    "https://s.example/2"
+                  "candidates": [
+                    {"kind": "enclosure", "mimeType": null, "sources": ["https://bastone.heycitizen.xyz/stream"]},
+                    {"kind": "alternate", "mimeType": null, "sources": ["https://s.example/1"]},
+                    {"kind": "alternate", "mimeType": null, "sources": ["https://s.example/2"]}
                   ],
                   "live_values": [
                     {
@@ -2403,7 +2404,7 @@
                     "type": "off_air"
                   },
                   "can_play": false,
-                  "streams": [],
+                  "candidates": [],
                   "live_values": []
                 }
               ]
@@ -2592,7 +2593,7 @@
                     "type": "off_air"
                   },
                   "can_play": false,
-                  "streams": [],
+                  "candidates": [],
                   "live_values": []
                 }
               ]
@@ -2781,7 +2782,7 @@
                     "type": "off_air"
                   },
                   "can_play": false,
-                  "streams": [],
+                  "candidates": [],
                   "live_values": []
                 }
               ]
@@ -2987,7 +2988,7 @@
                     "type": "off_air"
                   },
                   "can_play": false,
-                  "streams": [],
+                  "candidates": [],
                   "live_values": []
                 }
               ]
@@ -3181,8 +3182,8 @@
               "effects": [],
               "play": {
                 "id": "a",
-                "streams": [
-                  "https://bastone.heycitizen.xyz/stream"
+                "candidates": [
+                  {"kind": "enclosure", "mimeType": null, "sources": ["https://bastone.heycitizen.xyz/stream"]}
                 ],
                 "live_values": [
                   {
@@ -3394,9 +3395,9 @@
               "effects": [],
               "play": {
                 "id": "a",
-                "streams": [
-                  "https://bastone.heycitizen.xyz/stream",
-                  "https://bastone.heycitizen.xyz/hls/live.m3u8"
+                "candidates": [
+                  {"kind": "enclosure", "mimeType": null, "sources": ["https://bastone.heycitizen.xyz/stream"]},
+                  {"kind": "enclosure", "mimeType": null, "sources": ["https://bastone.heycitizen.xyz/hls/live.m3u8"]}
                 ],
                 "live_values": [],
                 "track_info": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w"
@@ -5342,9 +5343,9 @@
               "selected": "17FE0819-6E5C-4A5B-BA0D-7FE2E65D75DE",
               "rows": [
                 {
-                  "streams": [
-                    "https://example.org",
-                    "https://bastone.heycitizen.xyz/hls/live.m3u8"
+                  "candidates": [
+                    {"kind": "enclosure", "mimeType": null, "sources": ["https://example.org"]},
+                    {"kind": "enclosure", "mimeType": null, "sources": ["https://bastone.heycitizen.xyz/hls/live.m3u8"]}
                   ],
                   "track_info": "https://api.musicindex.org/v1/liveitems/DFnUwDM1mzcljaF4pI9Q6w"
                 }
@@ -6618,8 +6619,8 @@
               "rows": [
                 {
                   "name": "::1",
-                  "streams": [
-                    "https://[::1]:80"
+                  "candidates": [
+                    {"kind": "enclosure", "mimeType": null, "sources": ["https://[::1]:80"]}
                   ],
                   "can_play": true
                 }
@@ -6650,8 +6651,8 @@
               "rows": [
                 {
                   "name": "xn--msic-0ra.example",
-                  "streams": [
-                    "https://müsic.example"
+                  "candidates": [
+                    {"kind": "enclosure", "mimeType": null, "sources": ["https://müsic.example"]}
                   ],
                   "can_play": true
                 }
@@ -6682,8 +6683,8 @@
               "rows": [
                 {
                   "name": "example.org",
-                  "streams": [
-                    "https://example.org/a\\b"
+                  "candidates": [
+                    {"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a\\b"]}
                   ],
                   "can_play": true
                 }
@@ -7868,10 +7869,10 @@
               "effects": [],
               "play": {
                 "id": "a",
-                "streams": [
-                  "https://bastone.heycitizen.xyz/stream",
-                  "https://s.example/1",
-                  "https://s.example/2"
+                "candidates": [
+                  {"kind": "enclosure", "mimeType": null, "sources": ["https://bastone.heycitizen.xyz/stream"]},
+                  {"kind": "alternate", "mimeType": null, "sources": ["https://s.example/1"]},
+                  {"kind": "alternate", "mimeType": null, "sources": ["https://s.example/2"]}
                 ],
                 "live_values": [
                   {

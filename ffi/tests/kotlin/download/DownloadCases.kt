@@ -6,6 +6,37 @@ import org.json.JSONArray
 import org.json.JSONTokener
 import java.io.File
 
+
+private fun candidateJson(candidate: MediaCandidate): JSONObject = JSONObject()
+    .put("kind", when (candidate.kind) {
+        MediaCandidateKind.DEFAULT_ALTERNATE -> "defaultAlternate"
+        MediaCandidateKind.ENCLOSURE -> "enclosure"
+        MediaCandidateKind.ALTERNATE -> "alternate"
+    })
+    .put("mimeType", candidate.mimeType ?: JSONObject.NULL)
+    .put("sources", JSONArray(candidate.sources))
+
+private fun candidatesJson(candidates: List<MediaCandidate>) = JSONArray(candidates.map(::candidateJson))
+
+private fun readCandidates(value: JSONObject, url: String): List<MediaCandidate> {
+    val candidates = value.optJSONArray("candidates")
+    if (candidates == null || candidates.length() == 0) {
+        return mediaCandidates(ItemMedia(MediaEnclosureInput(url, null), emptyList()), null)
+    }
+    return (0 until candidates.length()).map { index ->
+        val candidate = candidates.getJSONObject(index)
+        val kind = when (candidate.getString("kind")) {
+            "defaultAlternate" -> MediaCandidateKind.DEFAULT_ALTERNATE
+            "enclosure" -> MediaCandidateKind.ENCLOSURE
+            "alternate" -> MediaCandidateKind.ALTERNATE
+            else -> error("Unknown media candidate kind.")
+        }
+        val sources = candidate.getJSONArray("sources")
+        MediaCandidate(kind, if (candidate.isNull("mimeType")) null else candidate.getString("mimeType"),
+            (0 until sources.length()).map { sources.getString(it) })
+    }
+}
+
 private fun obj(vararg pairs:Pair<String,Any?>)=JSONObject().apply { pairs.forEach { (k,v)->put(k,v?:JSONObject.NULL) } }
 private fun JSONObject.optional(k:String):Any?=if(!has(k)||isNull(k)) null else get(k)
 private fun JSONObject.strings(k:String)=getJSONArray(k).let { a->(0 until a.length()).map { a.getString(it) } }
@@ -22,8 +53,8 @@ private fun equal(a:Any?,b:Any?):Boolean {
 }
 private fun checkValue(a:Any?,b:Any?) { check(equal(a,b)) { "Actual: $a\nExpected: $b" } }
 private fun ul(v:ULong?):Any?=v?.let { java.math.BigInteger(it.toString()) }
-private fun job(v:JSONObject)=DownloadJob(v.getString("feedGuid"),v.getString("trackGuid"),v.getString("audioURL"))
-private fun jobJson(v:DownloadJob)=obj("feedGuid" to v.feedGuid,"trackGuid" to v.trackGuid,"audioURL" to v.audioUrl)
+private fun job(v:JSONObject)=DownloadJob(v.getString("feedGuid"),v.getString("trackGuid"),v.getString("audioURL"),readCandidates(v,v.getString("audioURL")),v.optLong("source").toUInt())
+private fun jobJson(v:DownloadJob)=obj("feedGuid" to v.feedGuid,"trackGuid" to v.trackGuid,"audioURL" to v.audioUrl,"candidates" to candidatesJson(v.candidates),"source" to v.source.toLong())
 private fun jobState(v:Any?):DownloadJobState?=when(v) { "queued"->DownloadJobState.QUEUED;"running"->DownloadJobState.RUNNING;"failed"->DownloadJobState.FAILED;else->null }
 private fun jobStateJson(v:DownloadJobState?):Any?=v?.name?.lowercase()
 private fun fraction(v:Any?):Double?=when(v) { "nan"->Double.NaN;"infinity"->Double.POSITIVE_INFINITY;"-infinity"->Double.NEGATIVE_INFINITY;else->(v as? Number)?.toDouble() }
@@ -61,7 +92,7 @@ private fun effectJson(e:DownloadEffect):JSONObject=when(e) {
     is DownloadEffect.SavePendingDeletions->obj("type" to "save_pending_deletions","json" to json(e.json))
     is DownloadEffect.WakeAt->obj("type" to "wake_at","at_ms" to ul(e.atMs))
 }
-private fun libraryTrack(v:JSONObject)=LibraryTrack(feedGuid=v.getString("feedGuid"),trackGuid=v.getString("trackGuid"),title=v.getString("title"),artist=v.getString("artist"),artistInputs=null,releaseTitle=v.getString("releaseTitle"),typeWord=v.getString("typeWord"),releaseKind=null,trackCount=null,source=null,medium=null,podcastGuid=null,valueBlocks=null,releaseDate=null,artworkUrl=null,durationSeconds=null,audioUrl=v.getString("audioURL"),match=null,itemGuid=null,channelValueBlocks=null)
+private fun libraryTrack(v:JSONObject)=LibraryTrack(feedGuid=v.getString("feedGuid"),trackGuid=v.getString("trackGuid"),title=v.getString("title"),artist=v.getString("artist"),artistInputs=null,releaseTitle=v.getString("releaseTitle"),typeWord=v.getString("typeWord"),releaseKind=null,trackCount=null,source=null,medium=null,podcastGuid=null,valueBlocks=null,releaseDate=null,artworkUrl=null,durationSeconds=null,audioUrl=v.getString("audioURL"),candidates=readCandidates(v,v.getString("audioURL")),match=null,itemGuid=null,channelValueBlocks=null)
 fun main(args:Array<String>) {
     val root=File(args[0])
     for(subject in listOf("queue","stored","file-name","item-state","model","playback")) {
@@ -105,7 +136,7 @@ fun main(args:Array<String>) {
                 "playback"->when(c.getString("op")) {
                     "job"->checkValue(jobJson(downloadJob(libraryTrack(c.getJSONObject("track")))),c.get("expected"))
                     "setting"->{checkValue(downloadWhatYouAddKey(),c.get("key"));checkValue(downloadWhatYouAddDefault(),c.get("default"))}
-                    "source"->{val v=c.getJSONObject("item");val item=QueueItem(v.getString("id"),v.getString("feedGuid"),v.getString("trackGuid"),v.getString("title"),null,null,v.getString("audioURL"),null);val result=when(val p=playbackSource(item,c.strings("downloaded"))) {is PlaybackSource.File->obj("type" to "file","track_guid" to p.trackGuid);is PlaybackSource.Stream->obj("type" to "stream","audio_url" to p.audioUrl)};checkValue(result,c.get("expected"))}
+                    "source"->{val v=c.getJSONObject("item");val item=QueueItem(v.getString("id"),v.getString("feedGuid"),v.getString("trackGuid"),v.getString("title"),null,null,v.getString("audioURL"),readCandidates(v,v.getString("audioURL")),null);val result=when(val p=playbackSource(item,c.strings("downloaded"))) {is PlaybackSource.File->obj("type" to "file","track_guid" to p.trackGuid);is PlaybackSource.Stream->obj("type" to "stream","candidates" to candidatesJson(p.candidates))};checkValue(result,c.get("expected"))}
                     else->error("Unknown operation")
                 }
             }

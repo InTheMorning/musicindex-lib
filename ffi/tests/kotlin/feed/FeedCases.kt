@@ -11,6 +11,18 @@ import org.json.JSONArray
 import org.json.JSONObject
 import uniffi.musicindex_ffi.*
 
+
+private fun candidateJson(candidate: MediaCandidate): JSONObject = JSONObject()
+    .put("kind", when (candidate.kind) {
+        MediaCandidateKind.DEFAULT_ALTERNATE -> "defaultAlternate"
+        MediaCandidateKind.ENCLOSURE -> "enclosure"
+        MediaCandidateKind.ALTERNATE -> "alternate"
+    })
+    .put("mimeType", candidate.mimeType ?: JSONObject.NULL)
+    .put("sources", JSONArray(candidate.sources))
+
+private fun candidatesJson(candidates: List<MediaCandidate>) = JSONArray(candidates.map(::candidateJson))
+
 private fun obj(vararg pairs: Pair<String, Any?>): JSONObject = JSONObject().apply {
     pairs.forEach { (key, value) -> put(key, value ?: JSONObject.NULL) }
 }
@@ -38,7 +50,7 @@ private fun item(item: PrivateFeedItem) = obj(
     "guid" to item.guid, "title" to item.title, "author" to item.author, "description" to item.description,
     "pub_date" to item.pubDate, "duration_secs" to item.durationSecs, "track_number" to item.trackNumber,
     "season" to item.season,
-    "enclosure" to obj("url" to item.enclosure.url, "mime_type" to item.enclosure.mimeType,
+    "enclosure" to obj("url" to item.enclosure.url, "mime_type" to item.enclosure.mimeType, "candidates" to candidatesJson(item.enclosure.candidates),
         "bytes" to item.enclosure.bytes),
     "image_url" to item.imageUrl, "value_blocks" to blocks(item.valueBlocks),
 )

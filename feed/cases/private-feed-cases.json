@@ -3,10 +3,10 @@
   "cases": [
     {
       "name": "a feed with the medium music gives its tracks, its value block and its images",
-      "owner": "musicindex ADR 0124 R-PRIVATE-1 item 4",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-1 item 3",
       "source": "musicindex-research research_notes/client-apps/private-feed-parse-brief.md at bcdd0a6",
       "url": "https://example.com/private/music.xml?token=secret",
-      "feed": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<rss version=\"2.0\" xmlns:podcast=\"https://podcastindex.org/namespace/1.0\" xmlns:itunes=\"http://www.itunes.com/dtds/podcast-1.0.dtd\">\n<channel>\n<title>Private Album</title><podcast:guid>11111111-1111-4111-8111-111111111111</podcast:guid><podcast:medium>music</podcast:medium><itunes:author>The Band</itunes:author><itunes:image href=\"https://example.com/cover.jpg\"/><podcast:value type=\"lightning\" method=\"keysend\"><podcast:valueRecipient name=\"Band\" type=\"node\" address=\"02aa\" split=\"90\"/><podcast:valueRecipient name=\"App\" type=\"node\" address=\"03bb\" split=\"10\" fee=\"true\"/></podcast:value><item><guid isPermaLink=\"false\">t1</guid><title>Song One</title><enclosure url=\"https://example.com/1.mp3\" type=\"audio/mpeg\" length=\"1234\"/><itunes:image href=\"https://example.com/1.jpg\"/><itunes:episode>1</itunes:episode><itunes:duration>3:05</itunes:duration></item><item><guid isPermaLink=\"false\">t2</guid><title>Song Two</title><enclosure url=\"https://example.com/2.mp3\" type=\"audio/mpeg\" length=\"5678\"/><itunes:author>Guest Singer</itunes:author><itunes:episode>2</itunes:episode></item>\n</channel>\n</rss>\n",
+      "feed": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<rss version=\"2.0\" xmlns:podcast=\"https://podcastindex.org/namespace/1.0\" xmlns:itunes=\"http://www.itunes.com/dtds/podcast-1.0.dtd\">\n<channel>\n<title>Private Album</title><podcast:guid>11111111-1111-4111-8111-111111111111</podcast:guid><podcast:medium>music</podcast:medium><itunes:author>The Band</itunes:author><itunes:image href=\"https://example.com/cover.jpg\"/><podcast:value type=\"lightning\" method=\"keysend\"><podcast:valueRecipient name=\"Band\" type=\"node\" address=\"02aa\" split=\"90\"/><podcast:valueRecipient name=\"App\" type=\"node\" address=\"03bb\" split=\"10\" fee=\"true\"/></podcast:value><item><guid isPermaLink=\"false\">t1</guid><title>Song One</title><enclosure url=\"https://example.com/1.mp3\" type=\"audio/mpeg\" length=\"1234\"/><podcast:alternateEnclosure type=\"Audio/Ogg\"><podcast:source uri=\"https://example.com/1.ogg\"/></podcast:alternateEnclosure><itunes:image href=\"https://example.com/1.jpg\"/><itunes:episode>1</itunes:episode><itunes:duration>3:05</itunes:duration></item><item><guid isPermaLink=\"false\">t2</guid><title>Song Two</title><enclosure url=\"https://example.com/2.mp3\" type=\"audio/mpeg\" length=\"5678\"/><itunes:author>Guest Singer</itunes:author><itunes:episode>2</itunes:episode></item>\n</channel>\n</rss>\n",
       "expected": {
         "feed": {
           "url": "https://example.com/private/music.xml?token=secret",
@@ -55,7 +55,8 @@
               "enclosure": {
                 "url": "https://example.com/1.mp3",
                 "mime_type": "audio/mpeg",
-                "bytes": 1234
+                "bytes": 1234,
+                "candidates": [{"kind": "enclosure", "mimeType": "audio/mpeg", "sources": ["https://example.com/1.mp3"]}, {"kind": "alternate", "mimeType": "Audio/Ogg", "sources": ["https://example.com/1.ogg"]}]
               },
               "image_url": "https://example.com/1.jpg",
               "value_blocks": []
@@ -72,7 +73,8 @@
               "enclosure": {
                 "url": "https://example.com/2.mp3",
                 "mime_type": "audio/mpeg",
-                "bytes": 5678
+                "bytes": 5678,
+                "candidates": [{"kind": "enclosure", "mimeType": "audio/mpeg", "sources": ["https://example.com/2.mp3"]}]
               },
               "image_url": "https://example.com/cover.jpg",
               "value_blocks": []
@@ -83,7 +85,7 @@
     },
     {
       "name": "a feed with the medium podcast gives its episodes and keeps the author of each",
-      "owner": "musicindex ADR 0124 R-PRIVATE-1 item 4",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-1 item 3",
       "source": "musicindex-research research_notes/client-apps/private-feed-parse-brief.md at bcdd0a6",
       "url": "https://example.com/talk.xml",
       "feed": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<rss version=\"2.0\" xmlns:podcast=\"https://podcastindex.org/namespace/1.0\" xmlns:itunes=\"http://www.itunes.com/dtds/podcast-1.0.dtd\">\n<channel>\n<title>Talk Show</title><podcast:guid>22222222-2222-4222-8222-222222222222</podcast:guid><podcast:medium>podcast</podcast:medium><itunes:author>Host Name</itunes:author><item><guid isPermaLink=\"false\">e1</guid><title>Episode One</title><enclosure url=\"https://example.com/e1.mp3\" type=\"audio/mpeg\" length=\"1000\"/><itunes:author>Host Name</itunes:author></item><item><guid isPermaLink=\"false\">e2</guid><title>Episode Two</title><enclosure url=\"https://example.com/e2.m4a\" type=\"audio/x-m4a\" length=\"2000\"/></item>\n</channel>\n</rss>\n",
@@ -110,7 +112,8 @@
               "enclosure": {
                 "url": "https://example.com/e1.mp3",
                 "mime_type": "audio/mpeg",
-                "bytes": 1000
+                "bytes": 1000,
+                "candidates": [{"kind": "enclosure", "mimeType": "audio/mpeg", "sources": ["https://example.com/e1.mp3"]}]
               },
               "image_url": null,
               "value_blocks": []
@@ -127,7 +130,8 @@
               "enclosure": {
                 "url": "https://example.com/e2.m4a",
                 "mime_type": "audio/x-m4a",
-                "bytes": 2000
+                "bytes": 2000,
+                "candidates": [{"kind": "enclosure", "mimeType": "audio/x-m4a", "sources": ["https://example.com/e2.m4a"]}]
               },
               "image_url": null,
               "value_blocks": []
@@ -138,7 +142,7 @@
     },
     {
       "name": "an item with an RSS author and no itunes:author gives no author",
-      "owner": "musicindex ADR 0124 R-PRIVATE-4 item 3",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-1 item 3",
       "source": "feed task 001 Open Item 2, stophammer-parser f3de2e2 itunes_author_name",
       "url": "https://example.com/talk.xml",
       "feed": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<rss version=\"2.0\" xmlns:podcast=\"https://podcastindex.org/namespace/1.0\" xmlns:itunes=\"http://www.itunes.com/dtds/podcast-1.0.dtd\">\n<channel>\n<title>Talk Show</title><podcast:medium>podcast</podcast:medium><item><guid isPermaLink=\"false\">e1</guid><title>Episode One</title><author>host@example.com (Host Name)</author><enclosure url=\"https://example.com/e1.mp3\" type=\"audio/mpeg\" length=\"1000\"/></item><item><guid isPermaLink=\"false\">e2</guid><title>Episode Two</title><author>host@example.com (Host Name)</author><itunes:author>Guest Name</itunes:author><enclosure url=\"https://example.com/e2.mp3\" type=\"audio/mpeg\" length=\"2000\"/></item>\n</channel>\n</rss>\n",
@@ -165,7 +169,8 @@
               "enclosure": {
                 "url": "https://example.com/e1.mp3",
                 "mime_type": "audio/mpeg",
-                "bytes": 1000
+                "bytes": 1000,
+                "candidates": [{"kind": "enclosure", "mimeType": "audio/mpeg", "sources": ["https://example.com/e1.mp3"]}]
               },
               "image_url": null,
               "value_blocks": []
@@ -182,7 +187,8 @@
               "enclosure": {
                 "url": "https://example.com/e2.mp3",
                 "mime_type": "audio/mpeg",
-                "bytes": 2000
+                "bytes": 2000,
+                "candidates": [{"kind": "enclosure", "mimeType": "audio/mpeg", "sources": ["https://example.com/e2.mp3"]}]
               },
               "image_url": null,
               "value_blocks": []
@@ -213,7 +219,7 @@
     },
     {
       "name": "a feed with no podcast:guid gives no feed GUID",
-      "owner": "musicindex ADR 0124 R-PRIVATE-1 item 4",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-1 item 3",
       "source": "musicindex-research research_notes/client-apps/private-feed-parse-brief.md at bcdd0a6",
       "url": "https://example.com/talk.xml",
       "feed": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<rss version=\"2.0\" xmlns:podcast=\"https://podcastindex.org/namespace/1.0\" xmlns:itunes=\"http://www.itunes.com/dtds/podcast-1.0.dtd\">\n<channel>\n<title>No Guid</title><podcast:medium>music</podcast:medium><item><guid isPermaLink=\"false\">g1</guid><title>Song</title><enclosure url=\"https://example.com/g1.mp3\" type=\"audio/mpeg\" length=\"1000\"/></item>\n</channel>\n</rss>\n",
@@ -240,7 +246,8 @@
               "enclosure": {
                 "url": "https://example.com/g1.mp3",
                 "mime_type": "audio/mpeg",
-                "bytes": 1000
+                "bytes": 1000,
+                "candidates": [{"kind": "enclosure", "mimeType": "audio/mpeg", "sources": ["https://example.com/g1.mp3"]}]
               },
               "image_url": null,
               "value_blocks": []
@@ -251,7 +258,7 @@
     },
     {
       "name": "a feed with no value block gives no value block",
-      "owner": "musicindex ADR 0124 R-PRIVATE-1 item 4",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-1 item 3",
       "source": "musicindex-research research_notes/client-apps/private-feed-parse-brief.md at bcdd0a6",
       "url": "https://example.com/talk.xml",
       "feed": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<rss version=\"2.0\" xmlns:podcast=\"https://podcastindex.org/namespace/1.0\" xmlns:itunes=\"http://www.itunes.com/dtds/podcast-1.0.dtd\">\n<channel>\n<title>No Value</title><podcast:guid>44444444-4444-4444-8444-444444444444</podcast:guid><podcast:medium>music</podcast:medium><item><guid isPermaLink=\"false\">v1</guid><title>Song</title><enclosure url=\"https://example.com/v1.mp3\" type=\"audio/mpeg\" length=\"1000\"/></item>\n</channel>\n</rss>\n",
@@ -278,7 +285,8 @@
               "enclosure": {
                 "url": "https://example.com/v1.mp3",
                 "mime_type": "audio/mpeg",
-                "bytes": 1000
+                "bytes": 1000,
+                "candidates": [{"kind": "enclosure", "mimeType": "audio/mpeg", "sources": ["https://example.com/v1.mp3"]}]
               },
               "image_url": null,
               "value_blocks": []
@@ -289,7 +297,7 @@
     },
     {
       "name": "an item with a value block gives its recipients, and the channel block stays on the channel",
-      "owner": "musicindex ADR 0124 R-PRIVATE-1 item 4",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-1 item 3",
       "source": "musicindex-research research_notes/client-apps/private-feed-parse-brief.md at bcdd0a6",
       "url": "https://example.com/talk.xml",
       "feed": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<rss version=\"2.0\" xmlns:podcast=\"https://podcastindex.org/namespace/1.0\" xmlns:itunes=\"http://www.itunes.com/dtds/podcast-1.0.dtd\">\n<channel>\n<title>Item Value</title><podcast:guid>55555555-5555-4555-8555-555555555555</podcast:guid><podcast:medium>podcast</podcast:medium><podcast:value type=\"lightning\" method=\"keysend\"><podcast:valueRecipient name=\"Band\" type=\"node\" address=\"02aa\" split=\"90\"/><podcast:valueRecipient name=\"App\" type=\"node\" address=\"03bb\" split=\"10\" fee=\"true\"/></podcast:value><item><guid isPermaLink=\"false\">i1</guid><title>Episode</title><enclosure url=\"https://example.com/i1.mp3\" type=\"audio/mpeg\" length=\"1000\"/><podcast:value type=\"lightning\" method=\"keysend\"><podcast:valueRecipient name=\"Guest\" type=\"lnaddress\" address=\"guest@example.com\" split=\"1\"/><podcast:valueRecipient name=\"Host\" type=\"node\" address=\"02cc\" customKey=\"696969\" customValue=\"abc\" split=\"3\"/></podcast:value></item><item><guid isPermaLink=\"false\">i2</guid><title>Episode Two</title><enclosure url=\"https://example.com/i2.mp3\" type=\"audio/mpeg\" length=\"1000\"/></item>\n</channel>\n</rss>\n",
@@ -341,7 +349,8 @@
               "enclosure": {
                 "url": "https://example.com/i1.mp3",
                 "mime_type": "audio/mpeg",
-                "bytes": 1000
+                "bytes": 1000,
+                "candidates": [{"kind": "enclosure", "mimeType": "audio/mpeg", "sources": ["https://example.com/i1.mp3"]}]
               },
               "image_url": null,
               "value_blocks": [
@@ -383,7 +392,8 @@
               "enclosure": {
                 "url": "https://example.com/i2.mp3",
                 "mime_type": "audio/mpeg",
-                "bytes": 1000
+                "bytes": 1000,
+                "candidates": [{"kind": "enclosure", "mimeType": "audio/mpeg", "sources": ["https://example.com/i2.mp3"]}]
               },
               "image_url": null,
               "value_blocks": []
@@ -414,7 +424,7 @@
     },
     {
       "name": "an item with no audio enclosure is not in the result, and an audio alternate enclosure counts",
-      "owner": "musicindex ADR 0124 R-PRIVATE-1 item 4",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-1 item 3",
       "source": "musicindex-research research_notes/client-apps/private-feed-parse-brief.md at bcdd0a6",
       "url": "https://example.com/talk.xml",
       "feed": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<rss version=\"2.0\" xmlns:podcast=\"https://podcastindex.org/namespace/1.0\" xmlns:itunes=\"http://www.itunes.com/dtds/podcast-1.0.dtd\">\n<channel>\n<title>Mixed</title><podcast:medium>podcast</podcast:medium><item><guid isPermaLink=\"false\">a1</guid><title>Video Only</title><enclosure url=\"https://example.com/a1.mp4\" type=\"video/mp4\" length=\"9\"/></item><item><guid isPermaLink=\"false\">a2</guid><title>Video With Audio</title><enclosure url=\"https://example.com/a2.mp4\" type=\"video/mp4\" length=\"9\"/><podcast:alternateEnclosure type=\"audio/mpeg\" length=\"77\"><podcast:source uri=\"https://example.com/a2.mp3\"/></podcast:alternateEnclosure></item><item><guid isPermaLink=\"false\">a3</guid><title>Audio</title><enclosure url=\"https://example.com/a3.ogg\" type=\"Audio/Ogg\" length=\"5\"/></item>\n</channel>\n</rss>\n",
@@ -441,7 +451,8 @@
               "enclosure": {
                 "url": "https://example.com/a2.mp3",
                 "mime_type": "audio/mpeg",
-                "bytes": 77
+                "bytes": null,
+                "candidates": [{"kind": "alternate", "mimeType": "audio/mpeg", "sources": ["https://example.com/a2.mp3"]}]
               },
               "image_url": null,
               "value_blocks": []
@@ -458,7 +469,8 @@
               "enclosure": {
                 "url": "https://example.com/a3.ogg",
                 "mime_type": "Audio/Ogg",
-                "bytes": 5
+                "bytes": 5,
+                "candidates": [{"kind": "enclosure", "mimeType": "Audio/Ogg", "sources": ["https://example.com/a3.ogg"]}]
               },
               "image_url": null,
               "value_blocks": []
@@ -495,6 +507,53 @@
       "feed": "",
       "expected": {
         "error": "unreadable"
+      }
+    },
+    {
+      "name": "A private item keeps an enclosure with no MIME type.",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-1 item 3",
+      "source": "feed task 003",
+      "url": "https://example.com/talk.xml",
+      "feed": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<rss version=\"2.0\" xmlns:podcast=\"https://podcastindex.org/namespace/1.0\" xmlns:itunes=\"http://www.itunes.com/dtds/podcast-1.0.dtd\">\n<channel>\n<title>No Value</title><podcast:guid>44444444-4444-4444-8444-444444444444</podcast:guid><podcast:medium>music</podcast:medium><item><guid isPermaLink=\"false\">v1</guid><title>Song</title><enclosure url=\"https://example.com/v1.mp3\" length=\"1000\"/></item>\n</channel>\n</rss>\n",
+      "expected": {
+        "feed": {
+          "url": "https://example.com/talk.xml",
+          "feed_guid": "44444444-4444-4444-8444-444444444444",
+          "title": "No Value",
+          "medium": "music",
+          "author": null,
+          "description": null,
+          "image_url": null,
+          "value_blocks": [],
+          "items": [
+            {
+              "guid": "v1",
+              "title": "Song",
+              "author": null,
+              "description": null,
+              "pub_date": null,
+              "duration_secs": null,
+              "track_number": null,
+              "season": null,
+              "enclosure": {
+                "url": "https://example.com/v1.mp3",
+                "mime_type": null,
+                "bytes": 1000,
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.com/v1.mp3"
+                    ]
+                  }
+                ]
+              },
+              "image_url": null,
+              "value_blocks": []
+            }
+          ]
+        }
       }
     }
   ]

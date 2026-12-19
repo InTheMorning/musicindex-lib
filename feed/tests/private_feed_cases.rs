@@ -25,6 +25,7 @@ fn item_json(item: &PrivateItem) -> Value {
         url,
         mime_type,
         bytes,
+        candidates,
     } = &item.enclosure;
     json!({
         "guid": item.guid,
@@ -35,7 +36,7 @@ fn item_json(item: &PrivateItem) -> Value {
         "duration_secs": item.duration_secs,
         "track_number": item.track_number,
         "season": item.season,
-        "enclosure": { "url": url, "mime_type": mime_type, "bytes": bytes },
+        "enclosure": { "url": url, "mime_type": mime_type, "bytes": bytes, "candidates": candidates },
         "image_url": item.image_url,
         "value_blocks": blocks_json(&item.value_blocks),
     })

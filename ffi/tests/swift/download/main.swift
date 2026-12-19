@@ -3,6 +3,33 @@ import Foundation
 import CoreFoundation
 
 typealias Object = [String: Any]
+
+func candidateJSON(_ candidate: MediaCandidate) -> Object {
+    let kind: String
+    switch candidate.kind {
+    case .defaultAlternate: kind = "defaultAlternate"
+    case .enclosure: kind = "enclosure"
+    case .alternate: kind = "alternate"
+    }
+    return ["kind": kind, "mimeType": candidate.mimeType.map { $0 as Any } ?? NSNull(), "sources": candidate.sources]
+}
+
+func readCandidates(_ value: Object, url: String) -> [MediaCandidate] {
+    if let candidates = value["candidates"] as? [Object], !candidates.isEmpty {
+        return candidates.map {
+            let kind: MediaCandidateKind
+            switch $0["kind"] as? String {
+            case "defaultAlternate": kind = .defaultAlternate
+            case "enclosure": kind = .enclosure
+            case "alternate": kind = .alternate
+            default: preconditionFailure("Unknown media candidate kind.")
+            }
+            return MediaCandidate(kind: kind, mimeType: $0["mimeType"] as? String, sources: $0["sources"] as! [String])
+        }
+    }
+    return mediaCandidates(item: ItemMedia(enclosure: MediaEnclosureInput(url: url, mimeType: nil), alternates: []), playableTypes: nil)
+}
+
 let null = NSNull()
 func txt(_ v: Object, _ k: String) -> String { v[k] as! String }
 func flag(_ v: Object, _ k: String) -> Bool { v[k] as! Bool }
@@ -19,8 +46,8 @@ func equal(_ a: Any, _ b: Any) -> Bool {
     return (a as? String).map { $0 == b as? String } ?? false
 }
 func check(_ actual: Any, _ expected: Any) { precondition(equal(actual,expected),"Actual: \(actual)\nExpected: \(expected)") }
-func job(_ v: Object) -> DownloadJob { DownloadJob(feedGuid:txt(v,"feedGuid"),trackGuid:txt(v,"trackGuid"),audioUrl:txt(v,"audioURL")) }
-func jobJSON(_ v: DownloadJob) -> Object { ["feedGuid":v.feedGuid,"trackGuid":v.trackGuid,"audioURL":v.audioUrl] }
+func job(_ v: Object) -> DownloadJob { DownloadJob(feedGuid:txt(v,"feedGuid"),trackGuid:txt(v,"trackGuid"),audioUrl:txt(v,"audioURL"),candidates:readCandidates(v,url:txt(v,"audioURL")),source:(v["source"] as? NSNumber)?.uint32Value ?? 0) }
+func jobJSON(_ v: DownloadJob) -> Object { ["feedGuid":v.feedGuid,"trackGuid":v.trackGuid,"audioURL":v.audioUrl,"candidates":v.candidates.map(candidateJSON),"source":v.source] }
 func jobState(_ v: Any?) -> DownloadJobState? { switch v as? String { case "queued": .queued;case "running": .running;case "failed": .failed;default:nil } }
 func jobStateJSON(_ v: DownloadJobState?) -> Any { switch v { case .queued:"queued";case .running:"running";case .failed:"failed";case nil:null } }
 func fraction(_ v: Any?) -> Double? { switch v as? String { case "nan": .nan;case "infinity": .infinity;case "-infinity": -.infinity;default:(v as? NSNumber)?.doubleValue } }
@@ -65,7 +92,7 @@ func effectJSON(_ e: DownloadEffect) -> Object {
     }
 }
 func libraryTrack(_ v: Object) -> LibraryTrack {
-    LibraryTrack(feedGuid:txt(v,"feedGuid"),trackGuid:txt(v,"trackGuid"),title:txt(v,"title"),artist:txt(v,"artist"),artistInputs:nil,releaseTitle:txt(v,"releaseTitle"),typeWord:txt(v,"typeWord"),releaseKind:nil,trackCount:nil,source:nil,medium:nil,podcastGuid:nil,valueBlocks:nil,releaseDate:nil,artworkUrl:nil,durationSeconds:nil,audioUrl:txt(v,"audioURL"),match:nil,itemGuid:nil,channelValueBlocks:nil)
+    LibraryTrack(feedGuid:txt(v,"feedGuid"),trackGuid:txt(v,"trackGuid"),title:txt(v,"title"),artist:txt(v,"artist"),artistInputs:nil,releaseTitle:txt(v,"releaseTitle"),typeWord:txt(v,"typeWord"),releaseKind:nil,trackCount:nil,source:nil,medium:nil,podcastGuid:nil,valueBlocks:nil,releaseDate:nil,artworkUrl:nil,durationSeconds:nil,audioUrl:txt(v,"audioURL"),candidates:readCandidates(v,url:txt(v,"audioURL")),match:nil,itemGuid:nil,channelValueBlocks:nil)
 }
 let root=URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true)
 for subject in ["queue","stored","file-name","item-state","model","playback"] {
@@ -131,8 +158,8 @@ for subject in ["queue","stored","file-name","item-state","model","playback"] {
             case "setting":check(downloadWhatYouAddKey(),c["key"]!);check(downloadWhatYouAddDefault(),c["default"]!)
             case "source":
                 let v=c["item"] as! Object
-                let item=QueueItem(id:txt(v,"id"),feedGuid:txt(v,"feedGuid"),trackGuid:txt(v,"trackGuid"),title:txt(v,"title"),artist:nil,imageUrl:nil,audioUrl:txt(v,"audioURL"),durationSeconds:nil)
-                let result:Object=switch playbackSource(item:item,downloaded:list(c,"downloaded")) {case .file(let g):["type":"file","track_guid":g];case .stream(let u):["type":"stream","audio_url":u]}
+                let item=QueueItem(id:txt(v,"id"),feedGuid:txt(v,"feedGuid"),trackGuid:txt(v,"trackGuid"),title:txt(v,"title"),artist:nil,imageUrl:nil,audioUrl:txt(v,"audioURL"),candidates:readCandidates(v,url:txt(v,"audioURL")),durationSeconds:nil)
+                let result:Object=switch playbackSource(item:item,downloaded:list(c,"downloaded")) {case .file(let g):["type":"file","track_guid":g];case .stream(let candidates):["type":"stream","candidates":candidates.map(candidateJSON)]}
                 check(result,c["expected"]!)
             default:fatalError("Unknown operation")
             }

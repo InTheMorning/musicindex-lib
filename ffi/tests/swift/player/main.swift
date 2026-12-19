@@ -3,6 +3,33 @@ import Foundation
 import CoreFoundation
 
 typealias Object = [String: Any]
+
+func candidateJSON(_ candidate: MediaCandidate) -> Object {
+    let kind: String
+    switch candidate.kind {
+    case .defaultAlternate: kind = "defaultAlternate"
+    case .enclosure: kind = "enclosure"
+    case .alternate: kind = "alternate"
+    }
+    return ["kind": kind, "mimeType": candidate.mimeType.map { $0 as Any } ?? NSNull(), "sources": candidate.sources]
+}
+
+func readCandidates(_ value: Object, url: String) -> [MediaCandidate] {
+    if let candidates = value["candidates"] as? [Object], !candidates.isEmpty {
+        return candidates.map {
+            let kind: MediaCandidateKind
+            switch $0["kind"] as? String {
+            case "defaultAlternate": kind = .defaultAlternate
+            case "enclosure": kind = .enclosure
+            case "alternate": kind = .alternate
+            default: preconditionFailure("Unknown media candidate kind.")
+            }
+            return MediaCandidate(kind: kind, mimeType: $0["mimeType"] as? String, sources: $0["sources"] as! [String])
+        }
+    }
+    return mediaCandidates(item: ItemMedia(enclosure: MediaEnclosureInput(url: url, mimeType: nil), alternates: []), playableTypes: nil)
+}
+
 let null = NSNull()
 func nullable<T>(_ value: T?) -> Any { value.map { $0 as Any } ?? null }
 func text(_ value: Object, _ key: String) -> String { value[key] as! String }
@@ -30,10 +57,10 @@ func check(_ actual: Any, _ expected: Any, _ label: String, tolerance: Double = 
 func item(_ value: Object) -> QueueItem {
     QueueItem(id: text(value,"id"), feedGuid: text(value,"feedGuid"), trackGuid: text(value,"trackGuid"),
               title: text(value,"title"), artist: value["artist"] as? String, imageUrl: value["imageURL"] as? String,
-              audioUrl: text(value,"audioURL"), durationSeconds: value["durationSeconds"] as? Double)
+              audioUrl: text(value,"audioURL"), candidates: readCandidates(value, url: text(value,"audioURL")), durationSeconds: value["durationSeconds"] as? Double)
 }
 func itemJSON(_ item: QueueItem) -> Object {
-    var value: Object = ["id":item.id,"feedGuid":item.feedGuid,"trackGuid":item.trackGuid,"title":item.title,"audioURL":item.audioUrl]
+    var value: Object = ["id":item.id,"feedGuid":item.feedGuid,"trackGuid":item.trackGuid,"title":item.title,"audioURL":item.audioUrl,"candidates":item.candidates.map(candidateJSON)]
     if let v=item.artist { value["artist"]=v }
     if let v=item.imageUrl { value["imageURL"]=v }
     if let v=item.durationSeconds { value["durationSeconds"]=v }
@@ -190,9 +217,13 @@ for subject in ["queue","end-action","on-demand","log","launch-source"] {
         }
     }
 }
-let page=FeedPageItem(feedGuid:"f",trackGuid:"t",title:"Title",artist:"Artist",imageUrl:"https://example.com/art.jpg",audioUrl:"https://example.com/audio.mp3",durationSecs:123)
+let expectedCandidates: [Object] = [
+    ["kind":"enclosure","mimeType":NSNull(),"sources":["https://example.com/audio.mp3"]],
+    ["kind":"alternate","mimeType":"audio/ogg","sources":["https://example.com/audio.ogg"]]
+]
+let page=FeedPageItem(feedGuid:"f",trackGuid:"t",title:"Title",artist:"Artist",imageUrl:"https://example.com/art.jpg",audioUrl:"https://example.com/audio.mp3",candidates:readCandidates(["candidates":expectedCandidates],url:""),durationSecs:123)
 let converted=queueItem(item:page,id:"copy")
-check(itemJSON(converted),["id":"copy","feedGuid":"f","trackGuid":"t","title":"Title","artist":"Artist","imageURL":"https://example.com/art.jpg","audioURL":"https://example.com/audio.mp3","durationSeconds":123],"queue_item")
+check(itemJSON(converted),["id":"copy","feedGuid":"f","trackGuid":"t","title":"Title","artist":"Artist","imageURL":"https://example.com/art.jpg","audioURL":"https://example.com/audio.mp3","candidates":expectedCandidates,"durationSeconds":123],"queue_item")
 print("Swift player: \(count) cases passed")
 
 func screenNumber(_ value: Any) -> Double {
@@ -230,7 +261,7 @@ for subject in ["transport","play-time","screen"] {
         } else if text(c,"type") == "seek_row" {
             actual=seekRowJSON(playerSeekRow(position:screenNumber(c["position"]!),durationSeconds:screenNumber(c["duration_seconds"]!)))
         } else if text(c,"type") == "source_name" {
-            let live=(c["live_item"] as? Object).map { l in LiveTabRow(group:.music,status:"live",added:false,id:"live",section:.liveNow,feedGuid:"feed",title:text(l,"title"),feedTitle:l["feed_title"] as? String,imageUrl:nil,scheduledStart:nil,scheduledEnd:nil,streamUrl:nil,liveValues:[],showsLiveDot:true,canPlay:true) }
+            let live=(c["live_item"] as? Object).map { l in LiveTabRow(group:.music,status:"live",added:false,id:"live",section:.liveNow,feedGuid:"feed",title:text(l,"title"),feedTitle:l["feed_title"] as? String,imageUrl:nil,scheduledStart:nil,scheduledEnd:nil,streamUrl:nil,candidates:[],liveValues:[],showsLiveDot:true,canPlay:true) }
             let name=sourceName(liveItem:live,queueContextTitle:c["queue_context_title"] as? String,stationName:c["station_name"] as? String,appName:text(c,"app_name"))
             actual=["title":name.title,"subtitle":nullable(name.subtitle)] as Object
         } else {

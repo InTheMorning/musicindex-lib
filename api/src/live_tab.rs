@@ -21,6 +21,7 @@
 
 use std::collections::HashSet;
 
+use musicindex_feed::MediaCandidate;
 use musicindex_relay_client::live_item::LiveValueTag;
 
 use crate::list_filter::optional_params;
@@ -30,6 +31,7 @@ use musicindex_search::saved_filter::ListRoute;
 use crate::generated::{LiveItemListResponse, LiveItemsPage};
 use crate::recent_feeds::RecentFeedsQueryState;
 use crate::request::{PagedRequest, Requests, Response};
+use crate::station::live_item_candidates;
 use crate::url::url;
 use crate::{ListEffect, ListState, RecentFeedRow, RecentFeedsQuery, UNAVAILABLE_TEXT};
 
@@ -139,13 +141,15 @@ pub struct LiveTabRow {
     pub scheduled_start: Option<i64>,
     /// The scheduled end in Unix seconds.
     pub scheduled_end: Option<i64>,
-    /// The enclosure URL with a scheme.
+    /// The first source URL, if present.
     pub stream_url: Option<String>,
+    /// The media candidates in trial sequence.
+    pub candidates: Vec<MediaCandidate>,
     /// The live values in feed sequence.
     pub live_values: Vec<LiveValueTag>,
     /// The followed section rule, or status `live` for a catalog row.
     pub shows_live_dot: bool,
-    /// `true` when the row has a stream URL.
+    /// `true` when the row has a media candidate.
     pub can_play: bool,
 }
 
@@ -872,7 +876,15 @@ fn row(
     group: MediumGroup,
     followed: bool,
 ) -> LiveTabRow {
-    let stream_url = item.enclosure_url.filter(|s| scheme(s));
+    let candidates = live_item_candidates(
+        item.enclosure_url.as_deref(),
+        item.enclosure_type.as_deref(),
+        &item.alternate_enclosures,
+    );
+    let stream_url = candidates
+        .first()
+        .and_then(|candidate| candidate.sources.first())
+        .cloned();
     LiveTabRow {
         group,
         added: false,
@@ -890,8 +902,9 @@ fn row(
         image_url: item.feed_image_url.filter(|s| scheme(s)),
         scheduled_start: item.scheduled_start,
         scheduled_end: item.scheduled_end,
-        can_play: stream_url.is_some(),
+        can_play: !candidates.is_empty(),
         stream_url,
+        candidates,
         live_values: item
             .live_values
             .into_iter()

@@ -17,8 +17,10 @@ pub struct QueueItem {
     pub artist: Option<String>,
     /// The app loads this image when present.
     pub image_url: Option<String>,
-    /// The app plays this audio URL.
+    /// The first source URL for older app versions.
     pub audio_url: String,
+    /// The media candidates in trial sequence.
+    pub candidates: Vec<crate::feed::MediaCandidate>,
     /// The app uses this duration when present.
     pub duration_seconds: Option<f64>,
 }
@@ -33,6 +35,7 @@ impl From<QueueItem> for api::QueueItem {
             artist: value.artist,
             image_url: value.image_url,
             audio_url: value.audio_url,
+            candidates: value.candidates.into_iter().map(Into::into).collect(),
             duration_seconds: value.duration_seconds,
         }
     }
@@ -47,6 +50,7 @@ impl From<api::QueueItem> for QueueItem {
             artist: value.artist,
             image_url: value.image_url,
             audio_url: value.audio_url,
+            candidates: value.candidates.into_iter().map(Into::into).collect(),
             duration_seconds: value.duration_seconds,
         }
     }
@@ -826,6 +830,7 @@ pub fn queue_item(item: crate::api::FeedPageItem, id: String) -> QueueItem {
         artist: item.artist,
         image_url: item.image_url,
         audio_url: item.audio_url,
+        candidates: item.candidates.into_iter().map(Into::into).collect(),
         duration_secs: item.duration_secs,
     };
     api::queue_item(&item, id).into()
@@ -1286,6 +1291,7 @@ pub fn source_name(
         scheduled_start: v.scheduled_start,
         scheduled_end: v.scheduled_end,
         stream_url: v.stream_url,
+        candidates: v.candidates.into_iter().map(Into::into).collect(),
         live_values: v
             .live_values
             .into_iter()

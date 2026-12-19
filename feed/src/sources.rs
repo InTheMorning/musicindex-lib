@@ -3,6 +3,7 @@
 
 use std::collections::HashSet;
 
+use serde::{Deserialize, Serialize};
 use stophammer_parser::{IngestTrackData, types::IngestAlternateEnclosure};
 
 /// The URL and MIME type of an RSS enclosure.
@@ -80,7 +81,8 @@ pub enum PlayableTypes {
 }
 
 /// The group of a media candidate.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub enum CandidateKind {
     DefaultAlternate,
     Enclosure,
@@ -88,11 +90,25 @@ pub enum CandidateKind {
 }
 
 /// One media file and its source URLs in trial sequence.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct MediaCandidate {
     pub kind: CandidateKind,
     pub mime_type: Option<String>,
     pub sources: Vec<String>,
+}
+
+impl MediaCandidate {
+    /// Gives an enclosure candidate for an HTTP or HTTPS URL
+    #[must_use]
+    pub fn from_url(url: &str) -> Option<Self> {
+        let url = url.trim();
+        is_web_source(url).then(|| Self {
+            kind: CandidateKind::Enclosure,
+            mime_type: None,
+            sources: vec![url.to_owned()],
+        })
+    }
 }
 
 /// Gives playable candidates in the sequence of musicindex ADR 0150 R-SOURCEORDER-1.
@@ -167,12 +183,20 @@ fn mime_essence(mime_type: &str) -> &str {
 fn can_play(mime_type: Option<&str>, playable: &PlayableTypes) -> bool {
     match playable {
         PlayableTypes::Any => true,
-        PlayableTypes::Only(types) => mime_type.map(mime_essence).is_some_and(|essence| {
-            !essence.is_empty()
-                && types
-                    .iter()
-                    .any(|allowed| essence.eq_ignore_ascii_case(mime_essence(allowed)))
-        }),
+        PlayableTypes::Only(types) => {
+            let essence = mime_type.map(mime_essence).unwrap_or_default();
+            essence.is_empty()
+                || types.iter().any(|allowed| {
+                    let allowed = mime_essence(allowed);
+                    if let Some(group) = allowed.strip_suffix("/*") {
+                        essence.split_once('/').is_some_and(|(actual, subtype)| {
+                            !subtype.is_empty() && actual.eq_ignore_ascii_case(group)
+                        })
+                    } else {
+                        essence.eq_ignore_ascii_case(allowed)
+                    }
+                })
+        }
     }
 }
 

@@ -714,7 +714,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               }
             ],
             "starting_soon": [],
@@ -795,7 +796,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               }
             ],
             "starting_soon": [
@@ -814,7 +816,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               }
             ],
             "recently_live": [],
@@ -900,7 +903,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               }
             ],
             "starting_soon": [
@@ -919,7 +923,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               }
             ],
             "recently_live": [
@@ -938,7 +943,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               }
             ],
             "new_releases": [],
@@ -1371,7 +1377,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               },
               {
                 "id": "tie2",
@@ -1388,7 +1395,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               },
               {
                 "id": "late",
@@ -1405,7 +1413,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               },
               {
                 "id": "none",
@@ -1422,7 +1431,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               }
             ],
             "recently_live": [],
@@ -1560,7 +1570,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               },
               {
                 "id": "tie2",
@@ -1577,7 +1588,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               },
               {
                 "id": "late",
@@ -1594,7 +1606,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               },
               {
                 "id": "none",
@@ -1611,7 +1624,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               }
             ],
             "recently_live": [
@@ -1630,7 +1644,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               },
               {
                 "id": "tie2",
@@ -1647,7 +1662,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               },
               {
                 "id": "edge-in",
@@ -1664,7 +1680,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               }
             ],
             "new_releases": [],
@@ -2733,7 +2750,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               },
               {
                 "id": "1",
@@ -2750,7 +2768,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               },
               {
                 "id": "2",
@@ -2767,7 +2786,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               },
               {
                 "id": "3",
@@ -2784,7 +2804,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               },
               {
                 "id": "4",
@@ -2801,7 +2822,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               },
               {
                 "id": "5",
@@ -2818,7 +2840,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               },
               {
                 "id": "6",
@@ -2835,7 +2858,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               },
               {
                 "id": "7",
@@ -2852,7 +2876,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               },
               {
                 "id": "8",
@@ -2869,7 +2894,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               },
               {
                 "id": "9",
@@ -2886,7 +2912,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               }
             ],
             "starting_soon": [],
@@ -3231,7 +3258,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               }
             ],
             "starting_soon": [],
@@ -3299,7 +3327,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               }
             ],
             "starting_soon": [],
@@ -3372,7 +3401,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               }
             ],
             "starting_soon": [],
@@ -3427,7 +3457,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               }
             ],
             "starting_soon": [],
@@ -3498,7 +3529,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               }
             ],
             "starting_soon": [],
@@ -3585,7 +3617,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               }
             ],
             "starting_soon": [],
@@ -3653,7 +3686,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               }
             ],
             "starting_soon": [],
@@ -3721,7 +3755,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               }
             ],
             "starting_soon": [],
@@ -3794,7 +3829,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               }
             ],
             "starting_soon": [],
@@ -6516,7 +6552,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               }
             ],
             "starting_soon": [],
@@ -6799,7 +6836,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               }
             ],
             "starting_soon": [],
@@ -6867,7 +6905,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               }
             ],
             "starting_soon": [],
@@ -6940,7 +6979,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               }
             ],
             "starting_soon": [],
@@ -7285,7 +7325,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               }
             ],
             "starting_soon": [],
@@ -7353,7 +7394,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               }
             ],
             "starting_soon": [],
@@ -7426,7 +7468,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               }
             ],
             "starting_soon": [],
@@ -7497,7 +7540,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               }
             ],
             "starting_soon": [],
@@ -7550,7 +7594,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               }
             ],
             "starting_soon": [],
@@ -7631,7 +7676,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               }
             ],
             "starting_soon": [],
@@ -7706,7 +7752,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               }
             ],
             "starting_soon": [],
@@ -8664,7 +8711,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               },
               {
                 "id": "b",
@@ -8681,7 +8729,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               }
             ],
             "starting_soon": [],
@@ -9761,7 +9810,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               }
             ],
             "starting_soon": [],
@@ -9847,7 +9897,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               }
             ],
             "starting_soon": [
@@ -9866,7 +9917,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               },
               {
                 "id": "later",
@@ -9883,7 +9935,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               }
             ],
             "recently_live": [],
@@ -10492,7 +10545,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               }
             ],
             "starting_soon": [],
@@ -10560,7 +10614,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               }
             ],
             "starting_soon": [],
@@ -10633,7 +10688,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               }
             ],
             "starting_soon": [],
@@ -10969,10 +11025,11 @@
                   "in_now_view": true,
                   "in_upcoming_view": false,
                   "link_scheme_added": false,
-                  "alternate_enclosures": [],
+                  "alternate_enclosures": [{"url": "https://media.example/live.ogg", "position": 0, "extraction_path": "rss", "mime_type": "audio/ogg"}],
                   "live_values": [],
                   "feed_image_url": "1bad:x",
-                  "enclosure_url": "relative"
+                  "enclosure_url": "https://media.example/live.mp3",
+                  "enclosure_type": "audio/mpeg"
                 },
                 {
                   "live_item_guid": "space",
@@ -11026,7 +11083,7 @@
                 "image_url": "custom+v1-2.3:image",
                 "scheduled_start": null,
                 "scheduled_end": null,
-                "stream_url": "a:stream",
+                "stream_url": null,
                 "live_values": [
                   {
                     "uri": "node",
@@ -11038,10 +11095,11 @@
                   }
                 ],
                 "shows_live_dot": true,
-                "can_play": true,
+                "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               },
               {
                 "id": "digit",
@@ -11052,13 +11110,14 @@
                 "image_url": null,
                 "scheduled_start": null,
                 "scheduled_end": null,
-                "stream_url": null,
+                "stream_url": "https://media.example/live.mp3",
                 "live_values": [],
                 "shows_live_dot": true,
-                "can_play": false,
+                "can_play": true,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": [{"kind": "enclosure", "mimeType": "audio/mpeg", "sources": ["https://media.example/live.mp3"]}, {"kind": "alternate", "mimeType": "audio/ogg", "sources": ["https://media.example/live.ogg"]}]
               },
               {
                 "id": "space",
@@ -11075,7 +11134,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               },
               {
                 "id": "unicode",
@@ -11092,7 +11152,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               }
             ],
             "starting_soon": [],
@@ -11154,7 +11215,7 @@
                 "image_url": "custom+v1-2.3:image",
                 "scheduled_start": null,
                 "scheduled_end": null,
-                "stream_url": "a:stream",
+                "stream_url": null,
                 "live_values": [
                   {
                     "uri": "node",
@@ -11166,10 +11227,11 @@
                   }
                 ],
                 "shows_live_dot": true,
-                "can_play": true,
+                "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               },
               {
                 "id": "digit",
@@ -11180,13 +11242,14 @@
                 "image_url": null,
                 "scheduled_start": null,
                 "scheduled_end": null,
-                "stream_url": null,
+                "stream_url": "https://media.example/live.mp3",
                 "live_values": [],
                 "shows_live_dot": true,
-                "can_play": false,
+                "can_play": true,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": [{"kind": "enclosure", "mimeType": "audio/mpeg", "sources": ["https://media.example/live.mp3"]}, {"kind": "alternate", "mimeType": "audio/ogg", "sources": ["https://media.example/live.ogg"]}]
               },
               {
                 "id": "space",
@@ -11203,7 +11266,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               },
               {
                 "id": "unicode",
@@ -11220,7 +11284,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               }
             ],
             "starting_soon": [],
@@ -11287,7 +11352,7 @@
                 "image_url": "custom+v1-2.3:image",
                 "scheduled_start": null,
                 "scheduled_end": null,
-                "stream_url": "a:stream",
+                "stream_url": null,
                 "live_values": [
                   {
                     "uri": "node",
@@ -11299,10 +11364,11 @@
                   }
                 ],
                 "shows_live_dot": true,
-                "can_play": true,
+                "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               },
               {
                 "id": "digit",
@@ -11313,13 +11379,14 @@
                 "image_url": null,
                 "scheduled_start": null,
                 "scheduled_end": null,
-                "stream_url": null,
+                "stream_url": "https://media.example/live.mp3",
                 "live_values": [],
                 "shows_live_dot": true,
-                "can_play": false,
+                "can_play": true,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": [{"kind": "enclosure", "mimeType": "audio/mpeg", "sources": ["https://media.example/live.mp3"]}, {"kind": "alternate", "mimeType": "audio/ogg", "sources": ["https://media.example/live.ogg"]}]
               },
               {
                 "id": "space",
@@ -11336,7 +11403,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               },
               {
                 "id": "unicode",
@@ -11353,7 +11421,8 @@
                 "can_play": false,
                 "group": "music",
                 "status": "live",
-                "added": false
+                "added": false,
+                "candidates": []
               }
             ],
             "starting_soon": [],

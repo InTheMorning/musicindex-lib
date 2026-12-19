@@ -6,6 +6,17 @@ import Foundation
 import CoreFoundation
 
 typealias Object = [String: Any]
+
+func candidateJSON(_ candidate: MediaCandidate) -> Object {
+    let kind: String
+    switch candidate.kind {
+    case .defaultAlternate: kind = "defaultAlternate"
+    case .enclosure: kind = "enclosure"
+    case .alternate: kind = "alternate"
+    }
+    return ["kind": kind, "mimeType": candidate.mimeType.map { $0 as Any } ?? NSNull(), "sources": candidate.sources]
+}
+
 let null = NSNull()
 func nullable<T>(_ value: T?) -> Any { value.map { $0 as Any } ?? null }
 func text(_ value: Object, _ key: String) -> String { value[key] as! String }
@@ -41,7 +52,7 @@ func item(_ item: PrivateFeedItem) -> Object {
      "description": nullable(item.description), "pub_date": nullable(item.pubDate),
      "duration_secs": nullable(item.durationSecs), "track_number": nullable(item.trackNumber),
      "season": nullable(item.season),
-     "enclosure": ["url": item.enclosure.url, "mime_type": item.enclosure.mimeType,
+     "enclosure": ["url": item.enclosure.url, "mime_type": nullable(item.enclosure.mimeType), "candidates": item.enclosure.candidates.map(candidateJSON),
                    "bytes": nullable(item.enclosure.bytes)] as Object,
      "image_url": nullable(item.imageUrl), "value_blocks": blocks(item.valueBlocks)]
 }

@@ -1512,13 +1512,15 @@ pub struct LiveTabRow {
     pub scheduled_start: Option<i64>,
     /// The scheduled end in Unix seconds.
     pub scheduled_end: Option<i64>,
-    /// The enclosure URL with a scheme.
+    /// The first source URL, if present.
     pub stream_url: Option<String>,
+    /// The media candidates in trial sequence.
+    pub candidates: Vec<crate::feed::MediaCandidate>,
     /// The live values in feed sequence.
     pub live_values: Vec<crate::relay::LiveValueTag>,
     /// `true` for a row of Live Now.
     pub shows_live_dot: bool,
-    /// `true` when the row has a stream URL.
+    /// `true` when the row has a media candidate.
     pub can_play: bool,
 }
 
@@ -1687,6 +1689,7 @@ impl From<api::LiveTabRow> for LiveTabRow {
             scheduled_start: value.scheduled_start,
             scheduled_end: value.scheduled_end,
             stream_url: value.stream_url,
+            candidates: value.candidates.into_iter().map(Into::into).collect(),
             shows_live_dot: value.shows_live_dot,
             can_play: value.can_play,
             live_values: value
@@ -2139,8 +2142,10 @@ pub struct FeedPageItem {
     pub artist: Option<String>,
     /// The row image URL.
     pub image_url: Option<String>,
-    /// The HTTP or HTTPS enclosure URL.
+    /// The first source URL.
     pub audio_url: String,
+    /// The media candidates in trial sequence.
+    pub candidates: Vec<crate::feed::MediaCandidate>,
     /// The duration in seconds.
     pub duration_secs: Option<i64>,
 }
@@ -2153,6 +2158,7 @@ impl From<api::FeedPageItem> for FeedPageItem {
             artist: value.artist,
             image_url: value.image_url,
             audio_url: value.audio_url,
+            candidates: value.candidates.into_iter().map(Into::into).collect(),
             duration_secs: value.duration_secs,
         }
     }
@@ -2258,8 +2264,10 @@ pub struct FeedPageLibraryTrack {
     pub artist: Option<String>,
     /// The track image URL or release image URL.
     pub image_url: Option<String>,
-    /// The enclosure URL.
+    /// The first source URL.
     pub audio_url: String,
+    /// The media candidates in trial sequence.
+    pub candidates: Vec<crate::feed::MediaCandidate>,
     /// The duration in seconds.
     pub duration_secs: Option<i64>,
 }
@@ -2272,6 +2280,7 @@ impl From<api::FeedPageLibraryTrack> for FeedPageLibraryTrack {
             artist: value.artist,
             image_url: value.image_url,
             audio_url: value.audio_url,
+            candidates: value.candidates.into_iter().map(Into::into).collect(),
             duration_secs: value.duration_secs,
         }
     }
@@ -2285,6 +2294,7 @@ impl From<FeedPageItem> for api::FeedPageItem {
             artist: value.artist,
             image_url: value.image_url,
             audio_url: value.audio_url,
+            candidates: value.candidates.into_iter().map(Into::into).collect(),
             duration_secs: value.duration_secs,
         }
     }

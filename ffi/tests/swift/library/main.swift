@@ -2,6 +2,33 @@
 import Foundation
 
 typealias Object = [String: Any]
+
+func candidateJSON(_ candidate: MediaCandidate) -> Object {
+    let kind: String
+    switch candidate.kind {
+    case .defaultAlternate: kind = "defaultAlternate"
+    case .enclosure: kind = "enclosure"
+    case .alternate: kind = "alternate"
+    }
+    return ["kind": kind, "mimeType": candidate.mimeType.map { $0 as Any } ?? NSNull(), "sources": candidate.sources]
+}
+
+func readCandidates(_ value: Object, url: String) -> [MediaCandidate] {
+    if let candidates = value["candidates"] as? [Object], !candidates.isEmpty {
+        return candidates.map {
+            let kind: MediaCandidateKind
+            switch $0["kind"] as? String {
+            case "defaultAlternate": kind = .defaultAlternate
+            case "enclosure": kind = .enclosure
+            case "alternate": kind = .alternate
+            default: preconditionFailure("Unknown media candidate kind.")
+            }
+            return MediaCandidate(kind: kind, mimeType: $0["mimeType"] as? String, sources: $0["sources"] as! [String])
+        }
+    }
+    return mediaCandidates(item: ItemMedia(enclosure: MediaEnclosureInput(url: url, mimeType: nil), alternates: []), playableTypes: nil)
+}
+
 func text(_ v: Object, _ k: String) -> String { v[k] as! String }
 func equalJson(_ actual: Any, _ expected: Any) -> Bool {
     let left = try! JSONSerialization.data(withJSONObject: actual, options: [.sortedKeys, .fragmentsAllowed])
@@ -93,6 +120,7 @@ func libraryTrack(_ v: Object) -> LibraryTrack {
         artworkUrl: v["artworkURL"] as? String,
         durationSeconds: (v["durationSeconds"] as? NSNumber)?.int64Value,
         audioUrl: text(v, "audioURL"),
+        candidates: readCandidates(v, url: text(v, "audioURL")),
         match: v["match"] as? String,
         itemGuid: v["itemGuid"] as? String,
         channelValueBlocks: opaque(v["channelValueBlocks"])
@@ -117,6 +145,7 @@ func object(_ v: LibraryTrack) -> Object {
     result["artworkURL"] = v.artworkUrl
     result["durationSeconds"] = v.durationSeconds
     result["audioURL"] = v.audioUrl
+    result["candidates"] = v.candidates.map(candidateJSON)
     result["match"] = v.match
     result["itemGuid"] = v.itemGuid
     result["channelValueBlocks"] = parsed(v.channelValueBlocks)
@@ -335,7 +364,7 @@ func page(_ script: Object) -> FeedPageView {
     return view
 }
 func queueItem(_ v: Object) -> FeedPageItem {
-    FeedPageItem(feedGuid: text(v, "feed_guid"), trackGuid: text(v, "track_guid"), title: text(v, "title"), artist: v["artist"] as? String, imageUrl: v["image_url"] as? String, audioUrl: text(v, "audio_url"), durationSecs: (v["duration_secs"] as? NSNumber)?.int64Value)
+    FeedPageItem(feedGuid: text(v, "feed_guid"), trackGuid: text(v, "track_guid"), title: text(v, "title"), artist: v["artist"] as? String, imageUrl: v["image_url"] as? String, audioUrl: text(v, "audio_url"), candidates: readCandidates(v, url: text(v, "audio_url")), durationSecs: (v["duration_secs"] as? NSNumber)?.int64Value)
 }
 for c in extra["add_cases"] as! [Object] {
     let pages = (c["pages"] as! [Object]).map(page)

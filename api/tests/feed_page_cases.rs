@@ -149,7 +149,7 @@ fn view(value: &FeedPageView) -> Value {
         "id":row.id,"title":row.title,"title_is_fallback":row.title_is_fallback,"artist":row.artist,"artist_is_fallback":row.artist_is_fallback,
         "duration_secs":row.duration_secs,"image_url":row.image_url,"pending":row.pending,"queue_index":row.queue_index,
         "item":row.item.as_ref().map(|item| json!({"feed_guid":item.feed_guid,"track_guid":item.track_guid,
-            "title":item.title,"artist":item.artist,"image_url":item.image_url,"audio_url":item.audio_url,"duration_secs":item.duration_secs}))
+            "title":item.title,"artist":item.artist,"image_url":item.image_url,"audio_url":item.audio_url,"candidates":item.candidates,"duration_secs":item.duration_secs}))
     })).collect();
     json!({"footer":value.footer.as_ref().map(|footer| json!({"date":footer.date,"total":footer.total})),"kind":value.kind.map(|kind| kind_text(kind.into())),"state":state(&value.state),"header":header,"release":release,"rows":rows,"can_play":value.can_play,"can_add_release":value.can_add_release,
         "works":value.works.as_ref().map(|works| json!({"listed":works.listed.iter().map(work).collect::<Vec<_>>(),"claims":works.claims.iter().map(work).collect::<Vec<_>>()}))})
@@ -248,7 +248,7 @@ fn another_track_opens_a_new_page_and_ignores_the_old_answer() {
         json!(effects),
         json!([{
             "type": "send", "request": 4,
-            "url": "https://node.example/v1/feeds/f/tracks/c"
+            "url": "https://node.example/v1/feeds/f/tracks/c?include=source_enclosures"
         }])
     );
     assert_eq!(page.view().rows.len(), 1);
@@ -322,6 +322,13 @@ fn library_track_cases() {
             artist: optional_text(i, "artist"),
             image_url: optional_text(i, "image_url"),
             audio_url: i["audio_url"].as_str().expect("audio_url").into(),
+            candidates: serde_json::from_value(i["candidates"].clone()).unwrap_or_else(|_| {
+                i["audio_url"]
+                    .as_str()
+                    .and_then(musicindex_feed::MediaCandidate::from_url)
+                    .into_iter()
+                    .collect()
+            }),
             duration_secs: i["duration_secs"].as_i64(),
         };
         let release = FeedPageRelease {
@@ -358,7 +365,7 @@ fn library_track_cases() {
                 .collect(),
         };
         let result = library_track(&item, &release);
-        let actual = json!({"feed_guid":result.feed_guid,"track_guid":result.track_guid,"title":result.title,"artist":result.artist,"image_url":result.image_url,"audio_url":result.audio_url,"duration_secs":result.duration_secs});
+        let actual = json!({"feed_guid":result.feed_guid,"track_guid":result.track_guid,"title":result.title,"artist":result.artist,"image_url":result.image_url,"audio_url":result.audio_url,"candidates":result.candidates,"duration_secs":result.duration_secs});
         assert_eq!(actual, case["expected"], "{}", case["name"]);
     }
 }
@@ -443,7 +450,10 @@ fn groups_and_single_requests_give_equal_views_for_250_tracks() {
         for (index, group) in tracks.chunks(size).enumerate() {
             let (request, url, body) = sent(&effects);
             if batch {
-                assert_eq!(url, "https://node.example/v1/track-batch");
+                assert_eq!(
+                    url,
+                    "https://node.example/v1/track-batch?include=source_enclosures"
+                );
                 let body: Value = serde_json::from_str(body.unwrap()).unwrap();
                 assert_eq!(
                     body["tracks"],
@@ -460,7 +470,9 @@ fn groups_and_single_requests_give_equal_views_for_250_tracks() {
                 assert!(body.is_none());
                 assert_eq!(
                     url,
-                    format!("https://node.example/v1/feeds/feed-{index}/tracks/track-{index}")
+                    format!(
+                        "https://node.example/v1/feeds/feed-{index}/tracks/track-{index}?include=source_enclosures"
+                    )
                 );
             }
             requests += 1;
@@ -552,7 +564,11 @@ fn changed_options_keep_the_open_group_and_control_subsequent_requests() {
     });
     let effects = page.update(FeedPageEvent::AppResumed { now_ms: 0 });
     assert!(sent(&effects).2.is_none());
-    assert!(sent(&effects).1.ends_with("/feed-101/tracks/track-101"));
+    assert!(
+        sent(&effects)
+            .1
+            .ends_with("/feed-101/tracks/track-101?include=source_enclosures")
+    );
 }
 
 #[test]
@@ -624,6 +640,14 @@ fn page_header_cases() {
                                     artist: optional_text(i, "artist"),
                                     image_url: optional_text(i, "image_url"),
                                     audio_url: i["audio_url"].as_str().unwrap().into(),
+                                    candidates: serde_json::from_value(i["candidates"].clone())
+                                        .unwrap_or_else(|_| {
+                                            i["audio_url"]
+                                                .as_str()
+                                                .and_then(musicindex_feed::MediaCandidate::from_url)
+                                                .into_iter()
+                                                .collect()
+                                        }),
                                     duration_secs: i["duration_secs"].as_i64(),
                                 })
                                 .collect(),

@@ -1,19 +1,43 @@
 //! The download sequence and retry rules (Rainbrook ADR 0044 items 25 to 30).
 use crate::library::LibraryTrack;
-use serde::{Deserialize, Serialize};
+use musicindex_feed::MediaCandidate;
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// One track to download
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(remote = "Self", rename_all = "camelCase")]
 pub struct DownloadJob {
     /// The release identity.
     pub feed_guid: String,
     /// The job identity.
     pub track_guid: String,
-    /// The source URL.
+    /// The first source URL in storage, or the current URL when the job starts.
     #[serde(rename = "audioURL")]
     pub audio_url: String,
+    /// The media candidates in trial sequence.
+    #[serde(default)]
+    pub candidates: Vec<MediaCandidate>,
+    /// The index of the current source across all candidates.
+    #[serde(default)]
+    pub source: u32,
+}
+
+impl Serialize for DownloadJob {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        Self::serialize(self, serializer)
+    }
+}
+
+impl<'de> Deserialize<'de> for DownloadJob {
+    fn deserialize<R: Deserializer<'de>>(deserializer: R) -> Result<Self, R::Error> {
+        let mut item = Self::deserialize(deserializer)?;
+        if item.candidates.is_empty() {
+            item.candidates
+                .extend(MediaCandidate::from_url(&item.audio_url));
+        }
+        Ok(item)
+    }
 }
 impl<D> From<&LibraryTrack<D>> for DownloadJob {
     fn from(track: &LibraryTrack<D>) -> Self {
@@ -21,10 +45,24 @@ impl<D> From<&LibraryTrack<D>> for DownloadJob {
             feed_guid: track.feed_guid.clone(),
             track_guid: track.track_guid.clone(),
             audio_url: track.audio_url.clone(),
+            candidates: track.candidates.clone(),
+            source: 0,
         }
     }
 }
 impl DownloadJob {
+    fn source_url(&self, source: u32) -> Option<&str> {
+        self.candidates
+            .iter()
+            .flat_map(|candidate| &candidate.sources)
+            .nth(usize::try_from(source).ok()?)
+            .map(String::as_str)
+    }
+
+    fn current_url(&self) -> &str {
+        self.source_url(self.source).unwrap_or(&self.audio_url)
+    }
+
     /// Gives the track GUID used as the job identity
     #[must_use]
     pub fn id(&self) -> &str {
@@ -122,7 +160,9 @@ impl DownloadQueue {
             entry.state = DownloadJobState::Running;
             running += 1;
             feeds.insert(entry.job.feed_guid.clone());
-            started.push(entry.job.clone());
+            let mut job = entry.job.clone();
+            entry.job.current_url().clone_into(&mut job.audio_url);
+            started.push(job);
         }
         started
     }
@@ -132,15 +172,30 @@ impl DownloadQueue {
         self.entries.retain(|e| e.job.track_guid != track_guid);
     }
 
-    /// Records a failed running job and an optional host stop
+    /// Tries the next source or records a failed attempt
+    ///
+    /// A rate limit keeps the current source and stops new jobs on that host.
     pub fn failed(&mut self, track_guid: &str, rate_limit_secs: Option<u64>, now_ms: u64) {
-        let Some(entry) = self
+        let Some(index) = self
             .entries
-            .iter_mut()
-            .find(|e| e.job.track_guid == track_guid && e.state == DownloadJobState::Running)
+            .iter()
+            .position(|e| e.job.track_guid == track_guid && e.state == DownloadJobState::Running)
         else {
             return;
         };
+        let entry = &mut self.entries[index];
+        if rate_limit_secs.is_none() {
+            if let Some(next) = entry.job.source.checked_add(1)
+                && entry.job.source_url(next).is_some()
+            {
+                let mut entry = self.entries.remove(index);
+                entry.job.source = next;
+                entry.state = DownloadJobState::Queued;
+                self.entries.insert(0, entry);
+                return;
+            }
+            entry.job.source = 0;
+        }
         entry.tries = entry.tries.saturating_add(1);
         entry.state = if entry.tries >= Self::MAXIMUM_TRIES {
             DownloadJobState::Failed
@@ -191,7 +246,7 @@ impl DownloadQueue {
     }
 }
 fn host(job: &DownloadJob) -> Option<String> {
-    url::Url::parse(&job.audio_url)
+    url::Url::parse(job.current_url())
         .ok()?
         .host_str()
         .map(str::to_lowercase)

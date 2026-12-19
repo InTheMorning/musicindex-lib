@@ -1,5 +1,6 @@
 //! Playback source and setting values (Rainbrook ADR 0044 items 29 and 32).
 use crate::player::QueueItem;
+use musicindex_feed::MediaCandidate;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 
@@ -14,8 +15,8 @@ pub const DOWNLOAD_WHAT_YOU_ADD_DEFAULT: bool = false;
 pub enum PlaybackSource {
     /// The app resolves the track GUID to a local file.
     File { track_guid: String },
-    /// The app streams the audio URL.
-    Stream { audio_url: String },
+    /// The app tries the media candidates in sequence.
+    Stream { candidates: Vec<MediaCandidate> },
 }
 /// Selects the local file before the stream
 #[must_use]
@@ -26,7 +27,7 @@ pub fn playback_source(item: &QueueItem, downloaded: &BTreeSet<String>) -> Playb
         }
     } else {
         PlaybackSource::Stream {
-            audio_url: item.audio_url.clone(),
+            candidates: item.candidates.clone(),
         }
     }
 }

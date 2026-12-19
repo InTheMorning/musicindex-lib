@@ -280,7 +280,13 @@ pub fn private_feed_release(
     let mut remaining = previous.to_vec();
     let mut tracks = vec![];
     for (item, id) in feed.items.iter().zip(track_ids) {
-        let Some(audio_url) = valid_url(Some(&item.enclosure.url)) else {
+        let Some(audio_url) = item
+            .enclosure
+            .candidates
+            .first()
+            .and_then(|candidate| candidate.sources.first())
+            .cloned()
+        else {
             continue;
         };
         let identity = item.guid.as_ref().unwrap_or(&item.enclosure.url);
@@ -310,6 +316,7 @@ pub fn private_feed_release(
             artwork_url: valid_url(item.image_url.as_deref()),
             duration_seconds: item.duration_secs,
             audio_url,
+            candidates: item.enclosure.candidates.clone(),
             r#match: Some(identity.clone()),
             item_guid: item.guid.clone(),
             channel_value_blocks: Some(channel.clone()),

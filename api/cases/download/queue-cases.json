@@ -42,17 +42,23 @@
           {
             "feedGuid": "a",
             "trackGuid": "a1",
-            "audioURL": "https://example.org/a1.mp3"
+            "audioURL": "https://example.org/a1.mp3",
+            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a1.mp3"]}],
+            "source": 0
           },
           {
             "feedGuid": "b",
             "trackGuid": "b",
-            "audioURL": "https://example.org/b.mp3"
+            "audioURL": "https://example.org/b.mp3",
+            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/b.mp3"]}],
+            "source": 0
           },
           {
             "feedGuid": "c",
             "trackGuid": "c",
-            "audioURL": "https://example.org/c.mp3"
+            "audioURL": "https://example.org/c.mp3",
+            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/c.mp3"]}],
+            "source": 0
           }
         ],
         "states": {
@@ -97,7 +103,9 @@
           {
             "feedGuid": "a",
             "trackGuid": "a2",
-            "audioURL": "https://example.org/a2.mp3"
+            "audioURL": "https://example.org/a2.mp3",
+            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a2.mp3"]}],
+            "source": 0
           }
         ]
       },
@@ -114,7 +122,9 @@
           {
             "feedGuid": "d",
             "trackGuid": "d",
-            "audioURL": "https://example.org/d.mp3"
+            "audioURL": "https://example.org/d.mp3",
+            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/d.mp3"]}],
+            "source": 0
           }
         ]
       }
@@ -144,7 +154,9 @@
           {
             "feedGuid": "a",
             "trackGuid": "a",
-            "audioURL": "https://example.org/a.mp3"
+            "audioURL": "https://example.org/a.mp3",
+            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]}],
+            "source": 0
           }
         ]
       },
@@ -166,7 +178,9 @@
           {
             "feedGuid": "a",
             "trackGuid": "a",
-            "audioURL": "https://example.org/a.mp3"
+            "audioURL": "https://example.org/a.mp3",
+            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]}],
+            "source": 0
           }
         ]
       },
@@ -188,7 +202,9 @@
           {
             "feedGuid": "a",
             "trackGuid": "a",
-            "audioURL": "https://example.org/a.mp3"
+            "audioURL": "https://example.org/a.mp3",
+            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]}],
+            "source": 0
           }
         ]
       },
@@ -224,7 +240,9 @@
           {
             "feedGuid": "a",
             "trackGuid": "a",
-            "audioURL": "https://example.org/a.mp3"
+            "audioURL": "https://example.org/a.mp3",
+            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]}],
+            "source": 0
           }
         ]
       },
@@ -246,7 +264,9 @@
           {
             "feedGuid": "a",
             "trackGuid": "a",
-            "audioURL": "https://example.org/a.mp3"
+            "audioURL": "https://example.org/a.mp3",
+            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]}],
+            "source": 0
           }
         ]
       },
@@ -268,7 +288,9 @@
           {
             "feedGuid": "a",
             "trackGuid": "a",
-            "audioURL": "https://example.org/a.mp3"
+            "audioURL": "https://example.org/a.mp3",
+            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]}],
+            "source": 0
           }
         ]
       },
@@ -308,7 +330,9 @@
           {
             "feedGuid": "a",
             "trackGuid": "a",
-            "audioURL": "https://example.org/a.mp3"
+            "audioURL": "https://example.org/a.mp3",
+            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]}],
+            "source": 0
           }
         ]
       },
@@ -343,7 +367,9 @@
           {
             "feedGuid": "c",
             "trackGuid": "c",
-            "audioURL": "https://other.org/c.mp3"
+            "audioURL": "https://other.org/c.mp3",
+            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://other.org/c.mp3"]}],
+            "source": 0
           }
         ],
         "next_start": 110000
@@ -356,12 +382,16 @@
           {
             "feedGuid": "a",
             "trackGuid": "a",
-            "audioURL": "https://example.org/a.mp3"
+            "audioURL": "https://example.org/a.mp3",
+            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]}],
+            "source": 0
           },
           {
             "feedGuid": "b",
             "trackGuid": "b",
-            "audioURL": "https://EXAMPLE.org/b.mp3"
+            "audioURL": "https://EXAMPLE.org/b.mp3",
+            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://EXAMPLE.org/b.mp3"]}],
+            "source": 0
           }
         ]
       },
@@ -430,17 +460,23 @@
           {
             "feedGuid": "a",
             "trackGuid": "a",
-            "audioURL": "https://example.org/a.mp3"
+            "audioURL": "https://example.org/a.mp3",
+            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/a.mp3"]}],
+            "source": 0
           },
           {
             "feedGuid": "b",
             "trackGuid": "b",
-            "audioURL": "https://example.org/b.mp3"
+            "audioURL": "https://example.org/b.mp3",
+            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/b.mp3"]}],
+            "source": 0
           },
           {
             "feedGuid": "c",
             "trackGuid": "c",
-            "audioURL": "https://example.org/c.mp3"
+            "audioURL": "https://example.org/c.mp3",
+            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/c.mp3"]}],
+            "source": 0
           }
         ]
       },
@@ -482,7 +518,9 @@
           {
             "feedGuid": "c",
             "trackGuid": "c",
-            "audioURL": "https://example.org/c.mp3"
+            "audioURL": "https://example.org/c.mp3",
+            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/c.mp3"]}],
+            "source": 0
           }
         ]
       },
@@ -534,12 +572,16 @@
           {
             "feedGuid": "a",
             "trackGuid": "a",
-            "audioURL": "file:///a.mp3"
+            "audioURL": "file:///a.mp3",
+            "candidates": [],
+            "source": 0
           },
           {
             "feedGuid": "b",
             "trackGuid": "b",
-            "audioURL": "https://example.org/b.mp3"
+            "audioURL": "https://example.org/b.mp3",
+            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/b.mp3"]}],
+            "source": 0
           }
         ]
       },

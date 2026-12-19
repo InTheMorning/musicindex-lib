@@ -4,7 +4,8 @@
     "op": "queue_fixture",
     "file": "iphone-download-queue.json",
     "source": "testQueueAndPendingDeletionsPersistenceAndInvalidFiles",
-    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
+    "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3",
+    "expected": {"entries": [{"job": {"trackGuid": "failed", "feedGuid": "feed-failed", "audioURL": "https://example.org/failed.aac?token=example", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/failed.aac?token=example"]}], "source": 0}, "state": {"failed": {}}, "tries": 3}, {"job": {"trackGuid": "running", "audioURL": "https://example.org/running.aac?token=example", "feedGuid": "feed-running", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/running.aac?token=example"]}], "source": 0}, "state": {"running": {}}, "tries": 0}, {"job": {"audioURL": "https://example.org/queued.aac?token=example", "trackGuid": "queued", "feedGuid": "feed-queued", "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/queued.aac?token=example"]}], "source": 0}, "state": {"queued": {}}, "tries": 0}]}
   },
   {
     "name": "Swift pending fixture",

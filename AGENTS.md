@@ -245,8 +245,14 @@ item 2).
 gives the image URL of an item (musicindex ADR 0096 R-IMAGE-1).
 
 `media_candidates` gives the media candidates of an item in order. `SourceTrial` gives the
-next source after a failure. `feed_station_state` gives its streams in the same order
-(musicindex ADR 0150 R-SOURCEORDER-1 and R-SOURCEORDER-2, [feed task 002](docs/tasks/feed-task-002.md)).
+next source after a failure (musicindex ADR 0150 R-SOURCEORDER-1 and R-SOURCEORDER-2,
+[feed task 002](docs/tasks/feed-task-002.md)).
+
+Each record that gives an app a playable item carries `candidates`. Examples are the feed page item, the queue item, the Library track, the
+download job and the station records. A stored
+record keeps `audioURL` for older app versions. A stored record with no `candidates` reads as
+one candidate from `audioURL`. A download tries the next source after a failure that is not
+429 (R-SOURCEORDER-3, [feed task 003](docs/tasks/feed-task-003.md)).
 
 `parse_private_feed` takes the text and the URL of a private feed that a client app adds
 (musicindex ADR 0124 R-PRIVATE-1). It gives the medium, the channel values, the value blocks

@@ -225,14 +225,15 @@ impl From<api::StationState> for StationState {
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct FeedStationState {
     pub state: StationState,
-    pub streams: Vec<String>,
+    /// The media candidates in trial sequence.
+    pub candidates: Vec<crate::feed::MediaCandidate>,
     pub live_values: Vec<LiveValueTag>,
 }
 impl From<api::FeedStationState> for FeedStationState {
     fn from(value: api::FeedStationState) -> Self {
         Self {
             state: value.state.into(),
-            streams: value.streams,
+            candidates: value.candidates.into_iter().map(Into::into).collect(),
             live_values: value
                 .live_values
                 .into_iter()
@@ -273,7 +274,8 @@ impl From<StationDeletion> for api::StationDeletion {
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct StationPlay {
     pub id: String,
-    pub streams: Vec<String>,
+    /// The media candidates in trial sequence.
+    pub candidates: Vec<crate::feed::MediaCandidate>,
     pub live_values: Vec<LiveValueTag>,
     pub track_info: Option<String>,
 }
@@ -281,7 +283,7 @@ impl From<api::StationPlay> for StationPlay {
     fn from(value: api::StationPlay) -> Self {
         Self {
             id: value.id,
-            streams: value.streams,
+            candidates: value.candidates.into_iter().map(Into::into).collect(),
             live_values: value
                 .live_values
                 .into_iter()
@@ -539,7 +541,8 @@ pub struct StationRow {
     pub name: String,
     pub image_url: Option<String>,
     pub state: StationState,
-    pub streams: Vec<String>,
+    /// The media candidates in trial sequence.
+    pub candidates: Vec<crate::feed::MediaCandidate>,
     pub live_values: Vec<LiveValueTag>,
     pub track_info: Option<String>,
     pub can_play: bool,
@@ -553,7 +556,7 @@ impl From<api::StationRow> for StationRow {
             name: value.name,
             image_url: value.image_url,
             state: value.state.into(),
-            streams: value.streams,
+            candidates: value.candidates.into_iter().map(Into::into).collect(),
             live_values: value
                 .live_values
                 .into_iter()

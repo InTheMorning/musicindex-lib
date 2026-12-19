@@ -178,6 +178,11 @@ fn queue_item_uses_page_fields_and_app_identity() {
         artist: Some("Artist".into()),
         image_url: Some("https://example.com/art.jpg".into()),
         audio_url: "https://example.com/audio.mp3".into(),
+        candidates: serde_json::from_value(json!([
+            {"kind":"enclosure","sources":["https://example.com/audio.mp3"]},
+            {"kind":"alternate","mimeType":"audio/ogg","sources":["https://example.com/audio.ogg"]}
+        ]))
+        .unwrap(),
         duration_secs: Some(123),
     };
     let first = musicindex_api::player::queue_item(&item, "one".into());
@@ -188,6 +193,7 @@ fn queue_item_uses_page_fields_and_app_identity() {
     assert_eq!(first.artist, item.artist);
     assert_eq!(first.image_url, item.image_url);
     assert_eq!(first.audio_url, item.audio_url);
+    assert_eq!(first.candidates, item.candidates);
     assert_eq!(first.duration_seconds, Some(123.0));
     assert_ne!(first.id, second.id);
     assert_eq!(
@@ -262,6 +268,7 @@ fn screen_cases() {
                     scheduled_start: None,
                     scheduled_end: None,
                     stream_url: None,
+                    candidates: vec![],
                     live_values: vec![],
                     shows_live_dot: true,
                     can_play: true,

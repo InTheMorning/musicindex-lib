@@ -67,9 +67,12 @@ fn playlists_cases() {
                     model.view().playlists,
                     [] as [musicindex_api::library::PersonalPlaylist<i64>; 0]
                 );
+                let mut expected: Value = serde_json::from_slice(&bytes).unwrap();
+                expected["playlists"][0]["entries"][0]["track"]["candidates"] =
+                    c["stored_candidates"].clone();
                 assert_eq!(
                     serde_json::from_slice::<Value>(&model.contents().write()).unwrap(),
-                    serde_json::from_slice::<Value>(&bytes).unwrap()
+                    expected
                 );
             }
             "sections" => {
@@ -208,9 +211,11 @@ fn private_feed_cases() {
                     contents.releases,
                     [] as [musicindex_api::library::LibraryRelease<serde_json::Number>; 0]
                 );
+                let mut expected: Value = serde_json::from_slice(&bytes).unwrap();
+                expected["releases"][0]["tracks"][0]["candidates"] = c["stored_candidates"].clone();
                 assert_eq!(
                     serde_json::from_slice::<Value>(&contents.write()).unwrap(),
-                    serde_json::from_slice::<Value>(&bytes).unwrap()
+                    expected
                 );
             }
             "library" => library_case(c),
@@ -293,6 +298,7 @@ fn library_case(c: &Value) {
         1
     );
     let mut old = model.view().releases[0].clone();
+    assert_eq!(json!(old.tracks[0].candidates), c["candidates"]);
     let mut removed = old.tracks[0].clone();
     removed.track_guid = "removed".into();
     removed.r#match = Some("removed".into());

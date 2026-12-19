@@ -6,6 +6,37 @@ import org.json.JSONArray
 import org.json.JSONObject
 import uniffi.musicindex_ffi.*
 
+
+private fun candidateJson(candidate: MediaCandidate): JSONObject = JSONObject()
+    .put("kind", when (candidate.kind) {
+        MediaCandidateKind.DEFAULT_ALTERNATE -> "defaultAlternate"
+        MediaCandidateKind.ENCLOSURE -> "enclosure"
+        MediaCandidateKind.ALTERNATE -> "alternate"
+    })
+    .put("mimeType", candidate.mimeType ?: JSONObject.NULL)
+    .put("sources", JSONArray(candidate.sources))
+
+private fun candidatesJson(candidates: List<MediaCandidate>) = JSONArray(candidates.map(::candidateJson))
+
+private fun readCandidates(value: JSONObject, url: String): List<MediaCandidate> {
+    val candidates = value.optJSONArray("candidates")
+    if (candidates == null || candidates.length() == 0) {
+        return mediaCandidates(ItemMedia(MediaEnclosureInput(url, null), emptyList()), null)
+    }
+    return (0 until candidates.length()).map { index ->
+        val candidate = candidates.getJSONObject(index)
+        val kind = when (candidate.getString("kind")) {
+            "defaultAlternate" -> MediaCandidateKind.DEFAULT_ALTERNATE
+            "enclosure" -> MediaCandidateKind.ENCLOSURE
+            "alternate" -> MediaCandidateKind.ALTERNATE
+            else -> error("Unknown media candidate kind.")
+        }
+        val sources = candidate.getJSONArray("sources")
+        MediaCandidate(kind, if (candidate.isNull("mimeType")) null else candidate.getString("mimeType"),
+            (0 until sources.length()).map { sources.getString(it) })
+    }
+}
+
 private fun obj(vararg pairs: Pair<String, Any?>) = JSONObject().apply {
     pairs.forEach { (key, value) -> put(key, value ?: JSONObject.NULL) }
 }
@@ -25,10 +56,10 @@ private fun check(actual: Any?, expected: Any?, label: String) {
 }
 private fun item(v: JSONObject) = QueueItem(
     v.getString("id"), v.getString("feedGuid"), v.getString("trackGuid"), v.getString("title"),
-    v.optionalString("artist"), v.optionalString("imageURL"), v.getString("audioURL"), v.optionalDouble("durationSeconds"),
+    v.optionalString("artist"), v.optionalString("imageURL"), v.getString("audioURL"), readCandidates(v, v.getString("audioURL")), v.optionalDouble("durationSeconds"),
 )
 private fun itemJson(v: QueueItem) = obj(
-    "id" to v.id, "feedGuid" to v.feedGuid, "trackGuid" to v.trackGuid, "title" to v.title, "audioURL" to v.audioUrl,
+    "id" to v.id, "feedGuid" to v.feedGuid, "trackGuid" to v.trackGuid, "title" to v.title, "audioURL" to v.audioUrl, "candidates" to candidatesJson(v.candidates),
 ).apply {
     v.artist?.let { put("artist", it) }
     v.imageUrl?.let { put("imageURL", it) }
@@ -187,8 +218,12 @@ fun main(args: Array<String>) {
             }
         }
     }
-    val converted = queueItem(FeedPageItem("f", "t", "Title", "Artist", "https://example.com/art.jpg", "https://example.com/audio.mp3", 123), "copy")
-    check(itemJson(converted), obj("id" to "copy", "feedGuid" to "f", "trackGuid" to "t", "title" to "Title", "artist" to "Artist", "imageURL" to "https://example.com/art.jpg", "audioURL" to "https://example.com/audio.mp3", "durationSeconds" to 123), "queue_item")
+    val expectedCandidates = JSONArray(listOf(
+        obj("kind" to "enclosure", "mimeType" to null, "sources" to JSONArray(listOf("https://example.com/audio.mp3"))),
+        obj("kind" to "alternate", "mimeType" to "audio/ogg", "sources" to JSONArray(listOf("https://example.com/audio.ogg"))),
+    ))
+    val converted = queueItem(FeedPageItem("f", "t", "Title", "Artist", "https://example.com/art.jpg", "https://example.com/audio.mp3", readCandidates(obj("candidates" to expectedCandidates), ""), 123), "copy")
+    check(itemJson(converted), obj("id" to "copy", "feedGuid" to "f", "trackGuid" to "t", "title" to "Title", "artist" to "Artist", "imageURL" to "https://example.com/art.jpg", "audioURL" to "https://example.com/audio.mp3", "candidates" to expectedCandidates, "durationSeconds" to 123), "queue_item")
     println("Kotlin player: $count cases passed")
 }
 
@@ -211,7 +246,7 @@ private fun screenCases(root: String) {
                 }
                 c.getString("type")=="seek_row" -> seekRowJson(playerSeekRow(screenNumber(c.get("position")),screenNumber(c.get("duration_seconds"))))
                 c.getString("type")=="source_name" -> {
-                    val live=if(c.isNull("live_item")) null else c.getJSONObject("live_item").let { l -> LiveTabRow(MediumGroup.MUSIC,"live",false,"live",LiveTabSection.LIVE_NOW,"feed",l.getString("title"),l.optionalString("feed_title"),null,null,null,null,emptyList(),true,true) }
+                    val live=if(c.isNull("live_item")) null else c.getJSONObject("live_item").let { l -> LiveTabRow(MediumGroup.MUSIC,"live",false,"live",LiveTabSection.LIVE_NOW,"feed",l.getString("title"),l.optionalString("feed_title"),null,null,null,null,emptyList(),emptyList(),true,true) }
                     val n=sourceName(live,c.optionalString("queue_context_title"),c.optionalString("station_name"),c.getString("app_name"))
                     obj("title" to n.title,"subtitle" to n.subtitle)
                 }

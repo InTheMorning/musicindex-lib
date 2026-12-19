@@ -187,6 +187,15 @@ fn library_cases() {
     }
 }
 
+fn expect_legacy_track_candidate(track: &mut Value) {
+    assert!(track.get("candidates").is_none());
+    track["candidates"] = json!([{
+        "kind": "enclosure",
+        "mimeType": null,
+        "sources": [track["audioURL"].as_str().unwrap()]
+    }]);
+}
+
 #[test]
 fn iphone_files_keep_each_stored_value() {
     for name in [
@@ -199,18 +208,26 @@ fn iphone_files_keep_each_stored_value() {
                 .join(name),
         )
         .unwrap();
-        let original: Value = serde_json::from_slice(&bytes).unwrap();
+        let mut expected: Value = serde_json::from_slice(&bytes).unwrap();
+        let releases = expected["releases"].as_array_mut().unwrap();
+        for release in releases {
+            for track in release["tracks"].as_array_mut().unwrap() {
+                expect_legacy_track_candidate(track);
+            }
+        }
+        for track in expected["singleTracks"].as_array_mut().unwrap() {
+            expect_legacy_track_candidate(track);
+        }
         let contents = LibraryContents::read(Some(&bytes));
         assert_eq!(
             serde_json::from_slice::<Value>(&contents.write()).unwrap(),
-            original
+            expected
         );
         let mut model = LibraryModel::new();
         let effects = model.update(LibraryEvent::Load {
             library: Some(bytes),
             follows: None,
         });
-        let mut expected = original;
         if name.contains("before") {
             expected["releases"][0]["typeWord"] = json!("Single");
             expected["releases"][0]["tracks"][0]["typeWord"] = json!("Single");
@@ -260,6 +277,13 @@ fn item(value: &Value) -> musicindex_api::FeedPageItem {
         artist: value["artist"].as_str().map(str::to_owned),
         image_url: value["image_url"].as_str().map(str::to_owned),
         audio_url: value["audio_url"].as_str().unwrap().into(),
+        candidates: serde_json::from_value(value["candidates"].clone()).unwrap_or_else(|_| {
+            value["audio_url"]
+                .as_str()
+                .and_then(musicindex_feed::MediaCandidate::from_url)
+                .into_iter()
+                .collect()
+        }),
         duration_secs: value["duration_secs"].as_i64(),
     }
 }

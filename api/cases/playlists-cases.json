@@ -269,7 +269,8 @@
       "owner": "Rainbrook ADR 0044 items 38 to 43",
       "source": "PersonalPlaylists.swift:4-34",
       "kind": "fixture",
-      "fixture": "iphone-playlists-current.json"
+      "fixture": "iphone-playlists-current.json",
+      "stored_candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/private-1.mp3"]}]
     },
     {
       "name": "sections off",

@@ -4001,7 +4001,8 @@
                       "releaseArtist": "Artist",
                       "publishers": []
                     },
-                    "durationSeconds": 42
+                    "durationSeconds": 42,
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/t.mp3"]}]
                   }
                 ]
               }
@@ -4026,7 +4027,8 @@
                   "releaseArtist": "Artist",
                   "publishers": []
                 },
-                "durationSeconds": 42
+                "durationSeconds": 42,
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/t.mp3"]}]
               }
             ],
             "allTracks": [
@@ -4046,7 +4048,8 @@
                   "releaseArtist": "Artist",
                   "publishers": []
                 },
-                "durationSeconds": 42
+                "durationSeconds": 42,
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/t.mp3"]}]
               }
             ],
             "follows": [],
@@ -4130,7 +4133,8 @@
                           "releaseArtist": "Artist",
                           "publishers": []
                         },
-                        "durationSeconds": 42
+                        "durationSeconds": 42,
+                        "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/t.mp3"]}]
                       }
                     ],
                     "artistInputs": {
@@ -4171,7 +4175,8 @@
                       "releaseArtist": "Artist",
                       "publishers": []
                     },
-                    "durationSeconds": 42
+                    "durationSeconds": 42,
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/t.mp3"]}]
                   }
                 ],
                 "artistInputs": {
@@ -4198,7 +4203,8 @@
                   "releaseArtist": "Artist",
                   "publishers": []
                 },
-                "durationSeconds": 42
+                "durationSeconds": 42,
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/t.mp3"]}]
               }
             ],
             "follows": [],
@@ -4266,7 +4272,8 @@
                       "releaseArtist": "Artist",
                       "publishers": []
                     },
-                    "durationSeconds": 42
+                    "durationSeconds": 42,
+                    "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/t.mp3"]}]
                   }
                 ],
                 "artistInputs": {
@@ -4293,7 +4300,8 @@
                   "releaseArtist": "Artist",
                   "publishers": []
                 },
-                "durationSeconds": 42
+                "durationSeconds": 42,
+                "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/t.mp3"]}]
               }
             ],
             "follows": [],
@@ -8857,7 +8865,8 @@
             "artist": "Artist",
             "releaseTitle": "Release",
             "typeWord": "EP",
-            "audioURL": "https://example.org/t.mp3"
+            "audioURL": "https://example.org/t.mp3",
+            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/t.mp3"]}]
           }
         ]
       }
@@ -8900,7 +8909,8 @@
               "artist": "Artist",
               "releaseTitle": "Release",
               "typeWord": "EP",
-              "audioURL": "https://example.org/t.mp3"
+              "audioURL": "https://example.org/t.mp3",
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/t.mp3"]}]
             }
           ]
         }
@@ -8961,7 +8971,8 @@
                   "updated_at": 0,
                   "explicit": false,
                   "enclosure_url": "https://example.org/t.mp3",
-                  "duration_secs": 42
+                  "duration_secs": 42,
+                  "source_enclosures": [{"url": "https://example.org/t.mp3.ogg", "position": 0, "extraction_path": "rss", "mime_type": "audio/ogg", "is_primary": false, "entity_id": "a", "entity_type": "track", "observed_at": 0, "source": "rss"}]
                 },
                 "pagination": {
                   "has_more": false,
@@ -8972,7 +8983,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r/tracks/t"
+              "url": "https://node.example/v1/feeds/r/tracks/t?include=source_enclosures"
             }
           ]
         }
@@ -8996,7 +9007,8 @@
               "releaseArtist": "Artist",
               "publishers": []
             },
-            "durationSeconds": 42
+            "durationSeconds": 42,
+            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/t.mp3"]}, {"kind": "alternate", "mimeType": "audio/ogg", "sources": ["https://example.org/t.mp3.ogg"]}]
           }
         ]
       }
@@ -9075,7 +9087,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r/tracks/t"
+              "url": "https://node.example/v1/feeds/r/tracks/t?include=source_enclosures"
             }
           ]
         }
@@ -9099,7 +9111,8 @@
               "releaseArtist": "Artist",
               "publishers": []
             },
-            "durationSeconds": 42
+            "durationSeconds": 42,
+            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/t.mp3"]}]
           }
         ]
       }
@@ -9168,7 +9181,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r/tracks/t"
+              "url": "https://node.example/v1/feeds/r/tracks/t?include=source_enclosures"
             }
           ]
         }
@@ -9201,7 +9214,8 @@
                 "releaseArtist": "Artist",
                 "publishers": []
               },
-              "durationSeconds": 42
+              "durationSeconds": 42,
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/t.mp3"]}]
             }
           ],
           "artistInputs": {
@@ -9324,7 +9338,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r/tracks/t"
+              "url": "https://node.example/v1/feeds/r/tracks/t?include=source_enclosures"
             }
           ]
         }
@@ -9404,7 +9418,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r/tracks/t"
+              "url": "https://node.example/v1/feeds/r/tracks/t?include=source_enclosures"
             }
           ]
         }
@@ -9539,7 +9553,8 @@
             "artistInputs": {
               "releaseArtist": "Artist first",
               "publishers": []
-            }
+            },
+            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/A"]}]
           },
           {
             "feedGuid": "second",
@@ -9556,7 +9571,8 @@
             "artistInputs": {
               "releaseArtist": "Artist second",
               "publishers": []
-            }
+            },
+            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/B"]}]
           },
           {
             "feedGuid": "first",
@@ -9573,7 +9589,8 @@
             "artistInputs": {
               "releaseArtist": "Artist first",
               "publishers": []
-            }
+            },
+            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/C"]}]
           }
         ]
       }
@@ -9843,7 +9860,7 @@
             },
             {
               "body": {},
-              "url": "https://node.example/v1/feeds/r/tracks/t",
+              "url": "https://node.example/v1/feeds/r/tracks/t?include=source_enclosures",
               "status": 500
             }
           ]
@@ -9918,7 +9935,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r/tracks/t"
+              "url": "https://node.example/v1/feeds/r/tracks/t?include=source_enclosures"
             }
           ]
         }
@@ -9941,7 +9958,8 @@
               "releaseArtist": "Artist",
               "publishers": []
             },
-            "durationSeconds": 42
+            "durationSeconds": 42,
+            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/t.mp3"]}]
           }
         ]
       }
@@ -10011,7 +10029,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r/tracks/t"
+              "url": "https://node.example/v1/feeds/r/tracks/t?include=source_enclosures"
             }
           ]
         }
@@ -10042,7 +10060,8 @@
                 "releaseArtist": "Artist",
                 "publishers": []
               },
-              "durationSeconds": 42
+              "durationSeconds": 42,
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/t.mp3"]}]
             }
           ],
           "artistInputs": {
@@ -10169,7 +10188,8 @@
             "artistInputs": {
               "releaseArtist": "Artist first",
               "publishers": []
-            }
+            },
+            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/A"]}]
           },
           {
             "feedGuid": "second",
@@ -10185,7 +10205,8 @@
             "artistInputs": {
               "releaseArtist": "Artist second",
               "publishers": []
-            }
+            },
+            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/B"]}]
           },
           {
             "feedGuid": "first",
@@ -10201,7 +10222,8 @@
             "artistInputs": {
               "releaseArtist": "Artist first",
               "publishers": []
-            }
+            },
+            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/C"]}]
           }
         ]
       }
@@ -10272,7 +10294,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r/tracks/t"
+              "url": "https://node.example/v1/feeds/r/tracks/t?include=source_enclosures"
             }
           ]
         }
@@ -10343,7 +10365,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r/tracks/t"
+              "url": "https://node.example/v1/feeds/r/tracks/t?include=source_enclosures"
             }
           ]
         }
@@ -10418,7 +10440,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r/tracks/t"
+              "url": "https://node.example/v1/feeds/r/tracks/t?include=source_enclosures"
             },
             {
               "body": {
@@ -10442,7 +10464,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r/tracks/u"
+              "url": "https://node.example/v1/feeds/r/tracks/u?include=source_enclosures"
             }
           ]
         }
@@ -10475,7 +10497,8 @@
                 "releaseArtist": "Artist",
                 "publishers": []
               },
-              "durationSeconds": 42
+              "durationSeconds": 42,
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/t.mp3"]}]
             },
             {
               "feedGuid": "r",
@@ -10493,7 +10516,8 @@
                 "releaseArtist": "Artist",
                 "publishers": []
               },
-              "durationSeconds": 42
+              "durationSeconds": 42,
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/u.mp3"]}]
             }
           ],
           "artistInputs": {
@@ -10571,7 +10595,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r/tracks/t"
+              "url": "https://node.example/v1/feeds/r/tracks/t?include=source_enclosures"
             }
           ],
           "end_state": "loading"
@@ -10647,11 +10671,11 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r/tracks/t"
+              "url": "https://node.example/v1/feeds/r/tracks/t?include=source_enclosures"
             },
             {
               "body": {},
-              "url": "https://node.example/v1/feeds/r/tracks/u",
+              "url": "https://node.example/v1/feeds/r/tracks/u?include=source_enclosures",
               "status": 429
             }
           ],
@@ -10728,7 +10752,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r/tracks/t"
+              "url": "https://node.example/v1/feeds/r/tracks/t?include=source_enclosures"
             }
           ],
           "end_state": "loading",
@@ -10805,11 +10829,11 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r/tracks/t"
+              "url": "https://node.example/v1/feeds/r/tracks/t?include=source_enclosures"
             },
             {
               "body": {},
-              "url": "https://node.example/v1/feeds/r/tracks/u",
+              "url": "https://node.example/v1/feeds/r/tracks/u?include=source_enclosures",
               "status": 404
             }
           ]
@@ -10843,7 +10867,8 @@
                 "releaseArtist": "Artist",
                 "publishers": []
               },
-              "durationSeconds": 42
+              "durationSeconds": 42,
+              "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/t.mp3"]}]
             }
           ],
           "artistInputs": {
@@ -10921,7 +10946,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r/tracks/t"
+              "url": "https://node.example/v1/feeds/r/tracks/t?include=source_enclosures"
             }
           ],
           "track_guid": "t"
@@ -10998,7 +11023,7 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r/tracks/t"
+              "url": "https://node.example/v1/feeds/r/tracks/t?include=source_enclosures"
             }
           ],
           "end_state": "loading"
@@ -11023,7 +11048,8 @@
               "releaseArtist": "Artist",
               "publishers": []
             },
-            "durationSeconds": 42
+            "durationSeconds": 42,
+            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/t.mp3"]}]
           }
         ]
       }
@@ -11097,11 +11123,11 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r/tracks/t"
+              "url": "https://node.example/v1/feeds/r/tracks/t?include=source_enclosures"
             },
             {
               "body": {},
-              "url": "https://node.example/v1/feeds/r/tracks/u",
+              "url": "https://node.example/v1/feeds/r/tracks/u?include=source_enclosures",
               "status": 429
             }
           ],
@@ -11127,7 +11153,8 @@
               "releaseArtist": "Artist",
               "publishers": []
             },
-            "durationSeconds": 42
+            "durationSeconds": 42,
+            "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/t.mp3"]}]
           }
         ]
       }
@@ -11178,7 +11205,7 @@
             },
             {
               "body": {},
-              "url": "https://node.example/v1/feeds/r/tracks/t",
+              "url": "https://node.example/v1/feeds/r/tracks/t?include=source_enclosures",
               "status": 404
             }
           ]
@@ -11254,11 +11281,11 @@
                   "node_pubkey": "test"
                 }
               },
-              "url": "https://node.example/v1/feeds/r/tracks/t"
+              "url": "https://node.example/v1/feeds/r/tracks/t?include=source_enclosures"
             },
             {
               "body": {},
-              "url": "https://node.example/v1/feeds/r/tracks/u",
+              "url": "https://node.example/v1/feeds/r/tracks/u?include=source_enclosures",
               "status": 503
             }
           ]

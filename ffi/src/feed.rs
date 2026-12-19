@@ -65,12 +65,14 @@ pub struct PrivateFeedItem {
 /// The audio file of an item.
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct PrivateFeedEnclosure {
-    /// The URL of the file.
+    /// The first source URL.
     pub url: String,
-    /// The MIME type. It starts with `audio/`.
-    pub mime_type: String,
+    /// The MIME type of the first candidate, if present.
+    pub mime_type: Option<String>,
     /// The length in bytes, or `None`.
     pub bytes: Option<i64>,
+    /// The media candidates in trial sequence.
+    pub candidates: Vec<MediaCandidate>,
 }
 
 /// One `podcast:value` block.
@@ -169,6 +171,7 @@ fn item(item: PrivateItem) -> PrivateFeedItem {
         url,
         mime_type,
         bytes,
+        candidates,
     } = item.enclosure;
     PrivateFeedItem {
         guid: item.guid,
@@ -183,6 +186,7 @@ fn item(item: PrivateItem) -> PrivateFeedItem {
             url,
             mime_type,
             bytes,
+            candidates: candidates.into_iter().map(Into::into).collect(),
         },
         image_url: item.image_url,
         value_blocks: blocks(item.value_blocks),
@@ -252,6 +256,7 @@ impl From<PrivateFeedEnclosure> for AudioEnclosure {
             url: v.url,
             mime_type: v.mime_type,
             bytes: v.bytes,
+            candidates: v.candidates.into_iter().map(Into::into).collect(),
         }
     }
 }

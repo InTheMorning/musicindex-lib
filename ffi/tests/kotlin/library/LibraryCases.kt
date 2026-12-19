@@ -6,6 +6,37 @@ import org.json.JSONArray
 import org.json.JSONObject
 import uniffi.musicindex_ffi.*
 
+
+private fun candidateJson(candidate: MediaCandidate): JSONObject = JSONObject()
+    .put("kind", when (candidate.kind) {
+        MediaCandidateKind.DEFAULT_ALTERNATE -> "defaultAlternate"
+        MediaCandidateKind.ENCLOSURE -> "enclosure"
+        MediaCandidateKind.ALTERNATE -> "alternate"
+    })
+    .put("mimeType", candidate.mimeType ?: JSONObject.NULL)
+    .put("sources", JSONArray(candidate.sources))
+
+private fun candidatesJson(candidates: List<MediaCandidate>) = JSONArray(candidates.map(::candidateJson))
+
+private fun readCandidates(value: JSONObject, url: String): List<MediaCandidate> {
+    val candidates = value.optJSONArray("candidates")
+    if (candidates == null || candidates.length() == 0) {
+        return mediaCandidates(ItemMedia(MediaEnclosureInput(url, null), emptyList()), null)
+    }
+    return (0 until candidates.length()).map { index ->
+        val candidate = candidates.getJSONObject(index)
+        val kind = when (candidate.getString("kind")) {
+            "defaultAlternate" -> MediaCandidateKind.DEFAULT_ALTERNATE
+            "enclosure" -> MediaCandidateKind.ENCLOSURE
+            "alternate" -> MediaCandidateKind.ALTERNATE
+            else -> error("Unknown media candidate kind.")
+        }
+        val sources = candidate.getJSONArray("sources")
+        MediaCandidate(kind, if (candidate.isNull("mimeType")) null else candidate.getString("mimeType"),
+            (0 until sources.length()).map { sources.getString(it) })
+    }
+}
+
 private fun JSONObject.optional(key: String): Any? = if (isNull(key)) null else get(key)
 private fun JSONArray.objects() = (0 until length()).map { getJSONObject(it) }
 private fun kind(value: String): FollowKind = when (value) {
@@ -81,6 +112,7 @@ private fun libraryTrack(v: JSONObject) = LibraryTrack(
     artworkUrl = v.optional("artworkURL") as? String,
     durationSeconds = (v.optional("durationSeconds") as? Number)?.toLong(),
     audioUrl = v.getString("audioURL"),
+    candidates = readCandidates(v, v.getString("audioURL")),
     match = v.optional("match") as? String,
     itemGuid = v.optional("itemGuid") as? String,
     channelValueBlocks = opaque(v.optional("channelValueBlocks")),
@@ -103,6 +135,7 @@ private fun obj(v: LibraryTrack): JSONObject = JSONObject().apply {
     put("artworkURL", v.artworkUrl)
     put("durationSeconds", v.durationSeconds)
     put("audioURL", v.audioUrl)
+    put("candidates", candidatesJson(v.candidates))
     put("match", v.match)
     put("itemGuid", v.itemGuid)
     put("channelValueBlocks", parsed(v.channelValueBlocks))
@@ -310,7 +343,7 @@ private fun page(script: JSONObject): FeedPageView = FeedPage("https://node.exam
     if (script.optBoolean("replace_state_with_idle")) view.copy(state = ListState.Idle) else view
 }
 private fun queueItem(v: JSONObject) = FeedPageItem(v.getString("feed_guid"), v.getString("track_guid"), v.getString("title"), v.optional("artist") as? String,
-    v.optional("image_url") as? String, v.getString("audio_url"), (v.optional("duration_secs") as? Number)?.toLong())
+    v.optional("image_url") as? String, v.getString("audio_url"), readCandidates(v, v.getString("audio_url")), (v.optional("duration_secs") as? Number)?.toLong())
 private fun runAdds(cases: List<JSONObject>) {
     for (c in cases) {
         val pages = c.getJSONArray("pages").objects().map(::page)

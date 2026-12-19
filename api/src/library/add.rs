@@ -80,7 +80,7 @@ impl From<&FeedPageRelease> for LibraryArtistInputs {
     }
 }
 fn has_audio(item: &FeedPageItem) -> bool {
-    url::Url::parse(&item.audio_url).is_ok()
+    !item.candidates.is_empty()
 }
 /// Tells if a page has a complete release with a playable track.
 ///
@@ -120,6 +120,7 @@ impl LibraryTrack {
             artwork_url: track.image_url.filter(|url| url::Url::parse(url).is_ok()),
             duration_seconds: track.duration_secs,
             audio_url: track.audio_url,
+            candidates: track.candidates,
             source: None,
             medium: None,
             podcast_guid: None,
@@ -212,7 +213,7 @@ pub fn library_add_items(
 /// Gives queue tracks in input sequence, with one resolved page for each feed
 ///
 /// # Errors
-/// Returns an error when a feed has no release or an item has no audio URL.
+/// Returns an error when a feed has no release or an item has no media candidates.
 pub fn library_add_tracks(
     items: &[FeedPageItem],
     pages: &[FeedPageView],

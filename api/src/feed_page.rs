@@ -30,8 +30,10 @@ use crate::page_header::{
     plain_description, playlist_metadata_line, release_metadata_line,
 };
 use crate::request::{PagedRequest, Requests, Response};
+use crate::station::index_item_media;
 use crate::url::{feed_path, track_path, url};
 use crate::{ListEffect, ListState, MediumGroup, NodeOptions, RowTarget, UNAVAILABLE_TEXT};
+use musicindex_feed::{MediaCandidate, PlayableTypes, media_candidates};
 use musicindex_publisher::link_state::{LinkState, entity_page_works, link_state};
 use musicindex_publisher::release_artist::ReleasePublisherRow;
 use musicindex_publisher::roles::KnownRole;
@@ -134,8 +136,10 @@ pub struct FeedPageItem {
     pub artist: Option<String>,
     /// The row image URL.
     pub image_url: Option<String>,
-    /// The HTTP or HTTPS enclosure URL.
+    /// The first source URL.
     pub audio_url: String,
+    /// The media candidates in trial sequence.
+    pub candidates: Vec<MediaCandidate>,
     /// The duration in seconds.
     pub duration_secs: Option<i64>,
 }
@@ -178,8 +182,10 @@ pub struct FeedPageLibraryTrack {
     pub artist: Option<String>,
     /// The track image URL or release image URL.
     pub image_url: Option<String>,
-    /// The enclosure URL.
+    /// The first source URL.
     pub audio_url: String,
+    /// The media candidates in trial sequence.
+    pub candidates: Vec<MediaCandidate>,
     /// The duration in seconds.
     pub duration_secs: Option<i64>,
 }
@@ -197,6 +203,7 @@ pub fn library_track(item: &FeedPageItem, release: &FeedPageRelease) -> FeedPage
             .or_else(|| release.release_artist.clone()),
         image_url: item.image_url.clone().or_else(|| release.image_url.clone()),
         audio_url: item.audio_url.clone(),
+        candidates: item.candidates.clone(),
         duration_secs: item.duration_secs,
     }
 }
@@ -557,13 +564,23 @@ impl OpenPage {
                     };
                     requests.send_with_body(
                         &mut self.track_page,
-                        |_| url(base, &in_group(self.route_group, "/v1/track-batch"), &[]),
+                        |_| {
+                            url(
+                                base,
+                                &in_group(self.route_group, "/v1/track-batch"),
+                                &[("include", "source_enclosures".into())],
+                            )
+                        },
                         Some(serde_json::to_string(&body).expect("track pairs serialize")),
                         effects,
                     );
                 } else {
                     let path = in_group(self.route_group, &track_path(feed, track));
-                    requests.send(&mut self.track_page, |_| url(base, &path, &[]), effects);
+                    requests.send(
+                        &mut self.track_page,
+                        |_| url(base, &path, &[("include", "source_enclosures".into())]),
+                        effects,
+                    );
                 }
             }
         } else {
@@ -853,18 +870,16 @@ impl OpenPage {
                     },
                 );
                 let item = track.and_then(|track| {
-                    let audio_url = track.enclosure_url.as_ref()?;
-                    let parsed = ::url::Url::parse(audio_url).ok()?;
-                    if !matches!(parsed.scheme(), "http" | "https") {
-                        return None;
-                    }
+                    let candidates = track_media_candidates(track);
+                    let audio_url = candidates.first()?.sources.first()?.clone();
                     Some(FeedPageItem {
                         feed_guid: track.feed_guid.clone(),
                         track_guid: track.track_guid.clone(),
                         title: title.clone(),
                         artist: artist.clone().filter(|_| !artist_is_fallback),
                         image_url: image_url.clone(),
-                        audio_url: parsed.into(),
+                        audio_url,
+                        candidates,
                         duration_secs,
                     })
                 });
@@ -1164,4 +1179,40 @@ impl FeedPage {
             works,
         }
     }
+}
+
+/// Gives the media candidates of an index track (musicindex ADR 0150 R-SOURCEORDER-3)
+///
+/// Each source is a parsed URL text (musicindex ADR 0125 R-VIEW-4).
+fn track_media_candidates(track: &TrackResponse) -> Vec<MediaCandidate> {
+    let media = index_item_media(
+        track.enclosure_url.as_deref(),
+        track.enclosure_type.as_deref(),
+        track
+            .source_enclosures
+            .as_deref()
+            .unwrap_or_default()
+            .iter()
+            .filter(|alternate| !alternate.is_primary)
+            .filter_map(|alternate| {
+                Some((
+                    alternate.position,
+                    alternate.url.as_deref()?,
+                    alternate.mime_type.as_deref(),
+                    alternate.rel.as_deref(),
+                ))
+            }),
+    );
+    media_candidates(&media, &PlayableTypes::Any)
+        .into_iter()
+        .filter_map(|mut candidate| {
+            candidate.sources = candidate
+                .sources
+                .iter()
+                .filter_map(|source| ::url::Url::parse(source).ok())
+                .map(String::from)
+                .collect();
+            (!candidate.sources.is_empty()).then_some(candidate)
+        })
+        .collect()
 }

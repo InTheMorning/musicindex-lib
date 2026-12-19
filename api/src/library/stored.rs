@@ -1,6 +1,7 @@
 //! The iPhone stored form (Rainbrook ADR 0044 item 4).
 
-use serde::{Deserialize, Serialize};
+use musicindex_feed::MediaCandidate;
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use serde_json::{Number, Value};
 
 /// The offset from the Apple date epoch to the Unix epoch
@@ -57,7 +58,11 @@ pub struct LibraryPublisher {
 
 /// A Library track with stored dates, or Unix dates in a view
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase", bound(deserialize = "D: Deserialize<'de>"))]
+#[serde(
+    remote = "Self",
+    rename_all = "camelCase",
+    bound(deserialize = "D: Deserialize<'de>")
+)]
 pub struct LibraryTrack<D = i64> {
     /// The `feed_guid` value.
     pub feed_guid: String,
@@ -102,9 +107,12 @@ pub struct LibraryTrack<D = i64> {
     /// The `duration_seconds` value.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub duration_seconds: Option<i64>,
-    /// The `audio_url` value.
+    /// The first source URL for older app versions.
     #[serde(rename = "audioURL")]
     pub audio_url: String,
+    /// The media candidates in trial sequence.
+    #[serde(default)]
+    pub candidates: Vec<MediaCandidate>,
     /// The `match` value.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub r#match: Option<String>,
@@ -114,6 +122,23 @@ pub struct LibraryTrack<D = i64> {
     /// The `channel_value_blocks` value.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub channel_value_blocks: Option<Value>,
+}
+
+impl<D: Serialize> Serialize for LibraryTrack<D> {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        Self::serialize(self, serializer)
+    }
+}
+
+impl<'de, D: Deserialize<'de>> Deserialize<'de> for LibraryTrack<D> {
+    fn deserialize<R: Deserializer<'de>>(deserializer: R) -> Result<Self, R::Error> {
+        let mut item = Self::deserialize(deserializer)?;
+        if item.candidates.is_empty() {
+            item.candidates
+                .extend(MediaCandidate::from_url(&item.audio_url));
+        }
+        Ok(item)
+    }
 }
 
 impl<D> LibraryTrack<D> {
@@ -150,6 +175,7 @@ impl<D> LibraryTrack<D> {
             artwork_url: self.artwork_url,
             duration_seconds: self.duration_seconds,
             audio_url: self.audio_url,
+            candidates: self.candidates,
             r#match: self.r#match,
             item_guid: self.item_guid,
             channel_value_blocks: self.channel_value_blocks,

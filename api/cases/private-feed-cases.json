@@ -452,14 +452,16 @@
       "owner": "Rainbrook ADR 0045",
       "source": "PrivateFeedLibrary.swift:4-165",
       "kind": "fixture",
-      "fixture": "iphone-library-private.json"
+      "fixture": "iphone-library-private.json",
+      "stored_candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/episode.mp3"]}]
     },
     {
       "name": "release refresh and removed singles",
       "owner": "Rainbrook ADR 0045",
       "source": "PrivateFeedLibrary.swift:105-165; LibraryModel.swift:108-124",
       "kind": "library",
-      "xml": "<rss xmlns:podcast=\"https://podcastindex.org/namespace/1.0\"><channel><title>Example show</title><podcast:medium>podcast</podcast:medium><item><guid>one</guid><title>Episode one</title><enclosure url=\"https://example.org/one.mp3\" type=\"audio/mpeg\" /></item></channel></rss>",
+      "xml": "<rss xmlns:podcast=\"https://podcastindex.org/namespace/1.0\"><channel><title>Example show</title><podcast:medium>podcast</podcast:medium><item><guid>one</guid><title>Episode one</title><enclosure url=\"https://example.org/one.mp3\" type=\"audio/mpeg\" /><podcast:alternateEnclosure type=\"audio/ogg\"><podcast:source uri=\"https://example.org/one.ogg\"/></podcast:alternateEnclosure></item></channel></rss>",
+      "candidates": [{"kind": "enclosure", "mimeType": "audio/mpeg", "sources": ["https://example.org/one.mp3"]}, {"kind": "alternate", "mimeType": "audio/ogg", "sources": ["https://example.org/one.ogg"]}],
       "refresh_xml": "<rss xmlns:podcast=\"https://podcastindex.org/namespace/1.0\"><channel><title>Example show</title><podcast:medium>podcast</podcast:medium><item><guid>one</guid><title>Episode one</title><enclosure url=\"https://example.org/one.mp3\" type=\"audio/mpeg\" /></item><item><guid>new</guid><title>New episode</title><enclosure url=\"https://example.org/new.mp3\" type=\"audio/mpeg\" /></item></channel></rss>"
     },
     {

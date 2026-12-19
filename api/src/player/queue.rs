@@ -2,12 +2,13 @@
 
 use super::QueueEndAction;
 use crate::FeedPageItem;
-use serde::{Deserialize, Serialize};
+use musicindex_feed::MediaCandidate;
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use std::collections::BTreeSet;
 
 /// An item that the app can play
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(remote = "Self", rename_all = "camelCase")]
 pub struct QueueItem {
     /// The app supplies a new identity for each Up Next copy.
     pub id: String,
@@ -23,12 +24,32 @@ pub struct QueueItem {
     /// The app loads this image when present.
     #[serde(rename = "imageURL", skip_serializing_if = "Option::is_none")]
     pub image_url: Option<String>,
-    /// The app plays this audio URL.
+    /// The first source URL for older app versions.
     #[serde(rename = "audioURL")]
     pub audio_url: String,
+    /// The media candidates in trial sequence.
+    #[serde(default)]
+    pub candidates: Vec<MediaCandidate>,
     /// The app uses this duration when present.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub duration_seconds: Option<f64>,
+}
+
+impl Serialize for QueueItem {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        Self::serialize(self, serializer)
+    }
+}
+
+impl<'de> Deserialize<'de> for QueueItem {
+    fn deserialize<R: Deserializer<'de>>(deserializer: R) -> Result<Self, R::Error> {
+        let mut item = Self::deserialize(deserializer)?;
+        if item.candidates.is_empty() {
+            item.candidates
+                .extend(MediaCandidate::from_url(&item.audio_url));
+        }
+        Ok(item)
+    }
 }
 
 /// Gives a queue item with the identity that the app supplies
@@ -46,6 +67,7 @@ pub fn queue_item(item: &FeedPageItem, id: String) -> QueueItem {
         artist: item.artist.clone(),
         image_url: item.image_url.clone(),
         audio_url: item.audio_url.clone(),
+        candidates: item.candidates.clone(),
         duration_seconds: item.duration_secs.map(|v| v as f64),
     }
 }
