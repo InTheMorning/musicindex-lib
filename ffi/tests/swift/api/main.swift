@@ -153,11 +153,14 @@ for c in cases {
     for key in ["name", "owner", "source"] { precondition(!text(c, key).isEmpty) }
     let label = "\(text(c, "owner")): \(text(c, "name"))"
     let given = (c["options"] as? Object) ?? [:]
-    let options = SearchListOptions(
-        plan: SearchPlanOptions(sendExclusionsOnly: flag(given, "send_exclusions_only"),
-                                searchMedium: flag(given, "search_medium"),
-                                searchRoleFilter: flag(given, "search_role_filter")),
-        playlistLinks: flag(given, "playlist_links"), podcasts: flag(given, "podcasts"))
+    let plan = SearchPlanOptions(sendExclusionsOnly: flag(given, "send_exclusions_only"),
+                                 searchMedium: flag(given, "search_medium"),
+                                 searchRoleFilter: flag(given, "search_role_filter"))
+    let playlistLinks = flag(given, "playlist_links")
+    // A case with no option podcasts uses the default of the binding.
+    let options = given["podcasts"] == nil
+        ? SearchListOptions(plan: plan, playlistLinks: playlistLinks)
+        : SearchListOptions(plan: plan, playlistLinks: playlistLinks, podcasts: flag(given, "podcasts"))
     let expectedRows = (c["expected_rows"] as? Object) ?? [:]
     var rowsSeen = Set<String>()
     let list = SearchList(baseUrl: baseUrl, options: options)
@@ -604,6 +607,14 @@ func runPageActions(_ path: String) throws {
             trackCount: UInt32(number(c, "track_count")))
         precondition(equal(actionsJSON(actual), ["play":c["play"]!, "right":c["right"]!, "menu":c["menu"]!]), "page actions: \(c)")
     }
+    // A show and an episode open in the group podcast (musicindex ADR 0149 R-PODSEARCH-1 item 5).
+    precondition(rowTargetPageOpen(target: .show(feedGuid: "s", title: "Show"))
+        == .open(kind: .release, feedGuid: "s", trackGuid: nil, group: .podcast))
+    precondition(rowTargetPageOpen(target: .episode(feedGuid: "s", trackGuid: "e", title: "Episode"))
+        == .open(kind: .release, feedGuid: "s", trackGuid: "e", group: .podcast))
+    precondition(rowTargetPageOpen(target: .release(feedGuid: "r", title: "Album"))
+        == .open(kind: .release, feedGuid: "r", trackGuid: nil, group: .music))
+    precondition(rowTargetPageOpen(target: .search(query: "Band")) == nil)
     let reverseCases = file["reverse_cases"] as! [Object]
     precondition(!reverseCases.isEmpty)
     for c in reverseCases {
@@ -621,7 +632,13 @@ func runPageActions(_ path: String) throws {
 func feedEvent(_ value: Object) -> FeedPageEvent {
     switch text(value, "type") {
     case "node_options": return .nodeOptions(options: nodeOptions(status: 200, body: body(value)))
-    case "open": return .open(kind: feedKind(text(value, "kind")), feedGuid: text(value, "feed_guid"), trackGuid: value["track_guid"] as? String)
+    case "open":
+        // An open with no group uses the default of the binding, the group music.
+        guard let group = value["group"] as? String else {
+            return .open(kind: feedKind(text(value, "kind")), feedGuid: text(value, "feed_guid"), trackGuid: value["track_guid"] as? String)
+        }
+        return .open(kind: feedKind(text(value, "kind")), feedGuid: text(value, "feed_guid"), trackGuid: value["track_guid"] as? String,
+            group: group == "podcast" ? .podcast : .music)
     case "response": return .response(request: number(value, "request"), status: UInt16(number(value, "status")),
         retryAfter: value["retry_after"] as? String, body: body(value), nowMs: number(value, "now_ms"))
     case "network_failed": return .networkFailed(request: number(value, "request"))

@@ -11,10 +11,11 @@
 //! # Examples
 //!
 //! ```
-//! use musicindex_api::{FeedPage, FeedPageEvent, FeedPageKind};
+//! use musicindex_api::{FeedPage, FeedPageEvent, FeedPageKind, MediumGroup};
 //! let mut page = FeedPage::new("https://node.example");
 //! let effects = page.update(FeedPageEvent::Open {
 //!     kind: FeedPageKind::Release, feed_guid: "release".into(), track_guid: None,
+//!     group: MediumGroup::Music,
 //! });
 //! assert_eq!(effects.len(), 1);
 //! ```
@@ -30,7 +31,7 @@ use crate::page_header::{
 };
 use crate::request::{PagedRequest, Requests, Response};
 use crate::url::{feed_path, track_path, url};
-use crate::{ListEffect, ListState, NodeOptions, RowTarget, UNAVAILABLE_TEXT};
+use crate::{ListEffect, ListState, MediumGroup, NodeOptions, RowTarget, UNAVAILABLE_TEXT};
 use musicindex_publisher::link_state::{LinkState, entity_page_works, link_state};
 use musicindex_publisher::release_artist::ReleasePublisherRow;
 use musicindex_publisher::roles::KnownRole;
@@ -352,6 +353,9 @@ pub enum FeedPageEvent {
         feed_guid: String,
         /// Selects one track, or the full page with `None`.
         track_guid: Option<String>,
+        /// The route group of the page. A show and an episode use
+        /// [`MediumGroup::Podcast`] (musicindex ADR 0149 R-PODSEARCH-1 item 5).
+        group: MediumGroup,
     },
     /// The HTTP response of an open request.
     Response {
@@ -373,6 +377,75 @@ pub enum FeedPageEvent {
     AppResumed { now_ms: u64 },
 }
 
+impl RowTarget {
+    /// Gives the event that opens the page of the target
+    ///
+    /// A show and an episode open in the group podcast (musicindex ADR 0149
+    /// R-PODSEARCH-1 item 5). An artist name and a search have no feed page, so
+    /// they give `None`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use musicindex_api::{FeedPageEvent, MediumGroup, RowTarget};
+    /// let target = RowTarget::Show { feed_guid: "s".into(), title: "Show".into() };
+    /// let Some(FeedPageEvent::Open { group, .. }) = target.page_open() else { panic!() };
+    /// assert_eq!(group, MediumGroup::Podcast);
+    /// ```
+    #[must_use]
+    pub fn page_open(&self) -> Option<FeedPageEvent> {
+        let (kind, feed_guid, track_guid, group) = match self {
+            Self::Release { feed_guid, .. } => {
+                (FeedPageKind::Release, feed_guid, None, MediumGroup::Music)
+            }
+            Self::Playlist { feed_guid, .. } => (
+                FeedPageKind::PublicPlaylist,
+                feed_guid,
+                None,
+                MediumGroup::Music,
+            ),
+            Self::Curator { feed_guid, .. } => {
+                (FeedPageKind::Curator, feed_guid, None, MediumGroup::Music)
+            }
+            Self::ArtistPublisher { feed_guid, .. } => (
+                FeedPageKind::ArtistPublisher,
+                feed_guid,
+                None,
+                MediumGroup::Music,
+            ),
+            Self::Show { feed_guid, .. } => {
+                (FeedPageKind::Release, feed_guid, None, MediumGroup::Podcast)
+            }
+            Self::Episode {
+                feed_guid,
+                track_guid,
+                ..
+            } => (
+                FeedPageKind::Release,
+                feed_guid,
+                Some(track_guid.clone()),
+                MediumGroup::Podcast,
+            ),
+            Self::ArtistName { .. } | Self::Search { .. } => return None,
+        };
+        Some(FeedPageEvent::Open {
+            kind,
+            feed_guid: feed_guid.clone(),
+            track_guid,
+            group,
+        })
+    }
+}
+
+/// Moves a `/v1` path into the route group `group`
+fn in_group(group: MediumGroup, path: &str) -> String {
+    format!(
+        "{}{}",
+        group.path(),
+        path.strip_prefix("/v1").unwrap_or(path)
+    )
+}
+
 /// The maximum number of pairs in one group (stophammer ADR 0127 §2)
 const TRACK_BATCH_LIMIT: usize = 100;
 
@@ -389,6 +462,7 @@ struct OpenPage {
     kind: FeedPageKind,
     guid: String,
     track_guid: Option<String>,
+    route_group: MediumGroup,
     feed: Option<FeedResponse>,
     feed_page: PagedRequest,
     entries: Vec<Entry>,
@@ -403,11 +477,17 @@ struct OpenPage {
     group_refused: bool,
 }
 impl OpenPage {
-    fn new(kind: FeedPageKind, guid: String, track_guid: Option<String>) -> Self {
+    fn new(
+        kind: FeedPageKind,
+        guid: String,
+        track_guid: Option<String>,
+        group: MediumGroup,
+    ) -> Self {
         Self {
             kind,
             guid,
             track_guid,
+            route_group: group,
             feed: None,
             feed_page: PagedRequest::new(true),
             entries: Vec::new(),
@@ -417,6 +497,13 @@ impl OpenPage {
             track_page: PagedRequest::new(false),
             group: None,
             group_refused: false,
+        }
+    }
+    /// The medium of the row text: a page of the group podcast is a show.
+    const fn medium(&self) -> &'static str {
+        match self.route_group {
+            MediumGroup::Music => "music",
+            MediumGroup::Podcast => "podcast",
         }
     }
     fn active(&self) -> &PagedRequest {
@@ -470,17 +557,17 @@ impl OpenPage {
                     };
                     requests.send_with_body(
                         &mut self.track_page,
-                        |_| url(base, "/v1/track-batch", &[]),
+                        |_| url(base, &in_group(self.route_group, "/v1/track-batch"), &[]),
                         Some(serde_json::to_string(&body).expect("track pairs serialize")),
                         effects,
                     );
                 } else {
-                    let path = track_path(feed, track);
+                    let path = in_group(self.route_group, &track_path(feed, track));
                     requests.send(&mut self.track_page, |_| url(base, &path, &[]), effects);
                 }
             }
         } else {
-            let path = feed_path(&self.guid);
+            let path = in_group(self.route_group, &feed_path(&self.guid));
             requests.send(
                 &mut self.feed_page,
                 |cursor| {
@@ -740,7 +827,7 @@ impl OpenPage {
                 let answer = entry.key.as_ref().and_then(|key| self.tracks.get(key));
                 let track = answer.and_then(Option::as_ref);
                 let credit = track.and_then(|track| {
-                    track_credit_line(Some("music"), track.track_artist.as_deref())
+                    track_credit_line(Some(self.medium()), track.track_artist.as_deref())
                 });
                 let artist_is_fallback = credit.as_ref().is_some_and(|line| line.fallback);
                 let artist = credit.map(|line| line.text);
@@ -804,7 +891,7 @@ impl OpenPage {
     fn type_word(&self, feed: &FeedResponse) -> Option<String> {
         match self.kind {
             FeedPageKind::Release => release_type_word(
-                Some("music"),
+                Some(self.medium()),
                 feed.release_kind.as_deref(),
                 (!self.entries.is_empty())
                     .then(|| i64::try_from(self.entries.len()).unwrap_or(i64::MAX)),
@@ -838,7 +925,7 @@ impl OpenPage {
         let kind = PageKind::from(self.kind);
         let subtitle = match self.kind {
             FeedPageKind::Release => release_credit_line(
-                Some("music"),
+                Some(self.medium()),
                 feed.release_artist.as_deref(),
                 feed.release_artist_source.as_deref(),
             )
@@ -942,14 +1029,18 @@ impl FeedPage {
                 kind,
                 feed_guid,
                 track_guid,
+                group,
             } => {
                 if let Some(open) = self.open.as_mut().filter(|open| {
-                    open.kind == kind && open.guid == feed_guid && open.track_guid == track_guid
+                    open.kind == kind
+                        && open.guid == feed_guid
+                        && open.track_guid == track_guid
+                        && open.route_group == group
                 }) {
                     open.feed_page.retry();
                     open.track_page.retry();
                 } else {
-                    self.open = Some(OpenPage::new(kind, feed_guid, track_guid));
+                    self.open = Some(OpenPage::new(kind, feed_guid, track_guid, group));
                 }
                 self.requests.wake(self.waiting(), &mut effects);
             }

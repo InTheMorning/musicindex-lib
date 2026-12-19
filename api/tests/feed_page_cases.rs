@@ -3,7 +3,7 @@ mod common;
 use common::{body, document, effect, state};
 use musicindex_api::{
     FeedPage, FeedPageEvent, FeedPageItem, FeedPageKind, FeedPageRelease, FeedPageView,
-    PageActions, PageKind, PageMenuItem, PagePlay, PageRightIcon, PageWork, RowTarget,
+    MediumGroup, PageActions, PageKind, PageMenuItem, PagePlay, PageRightIcon, PageWork, RowTarget,
     library_track, page_actions, reverse_item, track_order,
 };
 use serde_json::{Value, json};
@@ -68,6 +68,11 @@ fn event(value: &Value) -> FeedPageEvent {
             },
             feed_guid: value["feed_guid"].as_str().expect("feed_guid").into(),
             track_guid: value["track_guid"].as_str().map(str::to_owned),
+            group: match value["group"].as_str() {
+                None | Some("music") => MediumGroup::Music,
+                Some("podcast") => MediumGroup::Podcast,
+                Some(other) => panic!("unknown group {other}"),
+            },
         },
         "response" => FeedPageEvent::Response {
             request: value["request"].as_u64().expect("request"),
@@ -496,6 +501,7 @@ fn failed_second_group_keeps_loaded_rows_and_retries_the_group() {
         kind: FeedPageKind::PublicPlaylist,
         feed_guid: "f".into(),
         track_guid: None,
+        group: MediumGroup::Music,
     });
     assert_eq!(sent(&effects).2, Some(expected.as_str()));
 }
@@ -667,5 +673,78 @@ fn state_key(state: musicindex_publisher::link_state::LinkState) -> &'static str
         LinkState::RoleFromRelease => "role_from_release",
         LinkState::Claim => "claim",
         LinkState::Name => "name",
+    }
+}
+
+#[test]
+fn row_target_page_open() {
+    let open = |kind, feed: &str, track: Option<&str>, group| {
+        Some(FeedPageEvent::Open {
+            kind,
+            feed_guid: feed.into(),
+            track_guid: track.map(str::to_owned),
+            group,
+        })
+    };
+    let cases = [
+        (
+            RowTarget::Show {
+                feed_guid: "s".into(),
+                title: "Show".into(),
+            },
+            open(FeedPageKind::Release, "s", None, MediumGroup::Podcast),
+        ),
+        (
+            RowTarget::Episode {
+                feed_guid: "s".into(),
+                track_guid: "e".into(),
+                title: "Episode".into(),
+            },
+            open(FeedPageKind::Release, "s", Some("e"), MediumGroup::Podcast),
+        ),
+        (
+            RowTarget::Release {
+                feed_guid: "r".into(),
+                title: "Album".into(),
+            },
+            open(FeedPageKind::Release, "r", None, MediumGroup::Music),
+        ),
+        (
+            RowTarget::Playlist {
+                feed_guid: "p".into(),
+                title: "Mix".into(),
+            },
+            open(FeedPageKind::PublicPlaylist, "p", None, MediumGroup::Music),
+        ),
+        (
+            RowTarget::Curator {
+                feed_guid: "c".into(),
+                name: "Curator".into(),
+            },
+            open(FeedPageKind::Curator, "c", None, MediumGroup::Music),
+        ),
+        (
+            RowTarget::ArtistPublisher {
+                feed_guid: "a".into(),
+                name: "Band".into(),
+            },
+            open(FeedPageKind::ArtistPublisher, "a", None, MediumGroup::Music),
+        ),
+        (
+            RowTarget::ArtistName {
+                artist_key: "k".into(),
+                name: "Band".into(),
+            },
+            None,
+        ),
+        (
+            RowTarget::Search {
+                query: "Band".into(),
+            },
+            None,
+        ),
+    ];
+    for (target, expected) in cases {
+        assert_eq!(target.page_open(), expected, "{target:?}");
     }
 }

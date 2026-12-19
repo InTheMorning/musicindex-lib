@@ -282,6 +282,7 @@ fn library_add_cases() {
                     kind: FeedPageKind::Release,
                     feed_guid: script["feed_guid"].as_str().unwrap().into(),
                     track_guid: script["track_guid"].as_str().map(str::to_owned),
+                    group: musicindex_api::MediumGroup::Music,
                 });
                 for response in script["responses"].as_array().unwrap() {
                     let [musicindex_api::ListEffect::Send { request, url, .. }] =

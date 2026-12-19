@@ -443,8 +443,9 @@ or it starts a timer. `SearchList::view` gives the scopes and their rows, the sc
 The fifth scope Podcasts sends one request `GET /podcast/v1/search` with no `type`. A show row and an episode row
 open in the group podcast (musicindex ADR 0149 R-PODSEARCH-3). A 404 answer removes the scope and the section of
 "All" for the life of the list. The fields `kind:`, `duration:` and `role:` give the note of a scope with no request.
-`SearchListOptions.podcasts` turns the scope on, and `node_options` sets it
-([api task 047](docs/tasks/api-task-047.md)). No app uses the scope at this time.
+`SearchListOptions.podcasts` turns the scope on, and its default is `true` in the crate, the binding and the case
+file ([api task 047](docs/tasks/api-task-047.md), [api task 049](docs/tasks/api-task-049.md)). No app uses the scope
+at this time.
 
 The crate holds the route, the paging, the 429 pause, the join of equal requests and the list state. It has no
 network call, no clock and no timer (musicindex ADR 0121 R-IO-1). The case file is
@@ -611,6 +612,12 @@ with the link state of each work. `entity_page_works` divides them into the list
 conflict is in no list (musicindex ADR 0143 R-LINKSTATE-1 item 2). The header has the ADR 0142 values of the artist
 page and of the curator page. The cases are in `api/cases/feed-page-cases.json`
 ([api task 032](docs/tasks/api-task-032.md)).
+
+`FeedPageEvent::Open` has the field `group`. With `MediumGroup::Podcast`, the page reads the feed, the tracks and the
+track batch on `/podcast/v1`, and a show page has the type word "Show" (musicindex ADR 0149 R-PODSEARCH-1 item 5).
+`RowTarget::page_open` gives the open event of a row target: a show opens a release page in the group podcast, and an
+episode opens the same page with its track GUID. In the binding, `group` is optional and `None` is the group music.
+The binding function is `row_target_page_open` ([api task 049](docs/tasks/api-task-049.md)).
 
 A row that names a person or a page has its link state (musicindex ADR 0143 R-LINKSTATE-2 item 2).
 `SearchListRow.link_state` and `LibraryArtistRow.link_state` give the state of a publisher row or an artist row,

@@ -231,6 +231,56 @@ pub enum SearchListRowTarget {
     Search { query: String },
 }
 
+impl From<SearchListRowTarget> for api::RowTarget {
+    fn from(target: SearchListRowTarget) -> Self {
+        match target {
+            SearchListRowTarget::Release { feed_guid, title } => Self::Release { feed_guid, title },
+            SearchListRowTarget::Playlist { feed_guid, title } => {
+                Self::Playlist { feed_guid, title }
+            }
+            SearchListRowTarget::Curator { feed_guid, name } => Self::Curator { feed_guid, name },
+            SearchListRowTarget::ArtistPublisher { feed_guid, name } => {
+                Self::ArtistPublisher { feed_guid, name }
+            }
+            SearchListRowTarget::Show { feed_guid, title } => Self::Show { feed_guid, title },
+            SearchListRowTarget::Episode {
+                feed_guid,
+                track_guid,
+                title,
+            } => Self::Episode {
+                feed_guid,
+                track_guid,
+                title,
+            },
+            SearchListRowTarget::ArtistName { artist_key, name } => {
+                Self::ArtistName { artist_key, name }
+            }
+            SearchListRowTarget::Search { query } => Self::Search { query },
+        }
+    }
+}
+
+/// Gives the event that opens the page of a row target, or `None` when the
+/// target has no feed page (musicindex ADR 0149 R-PODSEARCH-1 item 5)
+#[uniffi::export]
+#[must_use]
+pub fn row_target_page_open(target: SearchListRowTarget) -> Option<FeedPageEvent> {
+    match api::RowTarget::from(target).page_open()? {
+        api::FeedPageEvent::Open {
+            kind,
+            feed_guid,
+            track_guid,
+            group,
+        } => Some(FeedPageEvent::Open {
+            kind: kind.into(),
+            feed_guid,
+            track_guid,
+            group: Some(group.into()),
+        }),
+        _ => None,
+    }
+}
+
 impl From<api::RowTarget> for SearchListRowTarget {
     fn from(target: api::RowTarget) -> Self {
         match target {
@@ -2460,6 +2510,11 @@ pub enum FeedPageEvent {
         feed_guid: String,
         /// Selects one track, or the full page with `None`.
         track_guid: Option<String>,
+        /// The route group of the page. `None` is the group music. A show and
+        /// an episode use the group podcast (musicindex ADR 0149 R-PODSEARCH-1
+        /// item 5).
+        #[uniffi(default = None)]
+        group: Option<crate::station::MediumGroup>,
     },
     /// The HTTP response of an open request.
     Response {
@@ -2490,10 +2545,12 @@ impl From<FeedPageEvent> for api::FeedPageEvent {
                 kind,
                 feed_guid,
                 track_guid,
+                group,
             } => Self::Open {
                 kind: kind.into(),
                 feed_guid,
                 track_guid,
+                group: group.map_or(api::MediumGroup::Music, Into::into),
             },
             FeedPageEvent::Response {
                 request,

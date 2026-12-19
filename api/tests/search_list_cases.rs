@@ -252,7 +252,11 @@ fn search_list_cases() {
                 search_role_filter: flag(&given, "search_role_filter"),
             },
             playlist_links: flag(&given, "playlist_links"),
-            podcasts: flag(&given, "podcasts"),
+            // A case with no option podcasts uses the default of the crate.
+            podcasts: given
+                .get("podcasts")
+                .and_then(Value::as_bool)
+                .unwrap_or(SearchListOptions::default().podcasts),
         };
         let expected_rows = case.get("expected_rows").and_then(Value::as_object);
         let mut rows_seen = Vec::new();

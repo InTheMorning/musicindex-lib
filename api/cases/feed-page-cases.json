@@ -23804,6 +23804,763 @@
           }
         }
       ]
+    },
+    {
+      "name": "show-page-reads-the-podcast-group",
+      "owner": "musicindex ADR 0149 R-PODSEARCH-1 item 5",
+      "source": "api task 049",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "kind": "release",
+            "feed_guid": "s",
+            "group": "podcast"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/podcast/v1/feeds/s?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+            }
+          ],
+          "view": {
+            "can_add_release": false,
+            "can_play": false,
+            "footer": null,
+            "header": null,
+            "kind": "release",
+            "release": null,
+            "rows": [],
+            "state": "loading",
+            "works": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "s",
+                "title": "Show title",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "raw_medium": "podcast",
+                "release_artist": "Host",
+                "release_artist_source": "itunes_author",
+                "tracks": [
+                  {
+                    "track_guid": "e",
+                    "title": "Episode one"
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/podcast/v1/feeds/s/tracks/e"
+            }
+          ],
+          "view": {
+            "can_add_release": false,
+            "can_play": false,
+            "footer": {
+              "date": null,
+              "total": "1 track"
+            },
+            "header": {
+              "actions": {
+                "menu": [
+                  "auto_boost",
+                  "share"
+                ],
+                "play": "not_available",
+                "right": "library"
+              },
+              "description": null,
+              "funding_links": [],
+              "image_url": null,
+              "kind": "release",
+              "metadata_line": {
+                "date": null,
+                "words": "Show"
+              },
+              "subtitle": {
+                "is_fallback": false,
+                "link": {
+                  "kind": "search",
+                  "query": "Host"
+                },
+                "state": "name",
+                "text": "Host"
+              },
+              "title": "Show title",
+              "type_word": "Show"
+            },
+            "kind": "release",
+            "release": {
+              "feed_guid": "s",
+              "image_url": null,
+              "publishers": [],
+              "release_artist": "Host",
+              "release_artist_source": "itunes_author",
+              "release_date": null,
+              "release_kind": null,
+              "title": "Show title",
+              "track_count": 1,
+              "type_word": "Show"
+            },
+            "rows": [
+              {
+                "artist": null,
+                "artist_is_fallback": false,
+                "duration_secs": null,
+                "id": 0,
+                "image_url": null,
+                "item": null,
+                "pending": true,
+                "queue_index": null,
+                "title": "Episode one",
+                "title_is_fallback": false
+              }
+            ],
+            "state": "loading",
+            "works": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "s",
+                "track_guid": "e",
+                "title": "Episode one",
+                "feed_title": "Show title",
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "track_artist": "Host",
+                "duration_secs": 600,
+                "enclosure_url": "https://audio.example/e.mp3"
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "can_add_release": true,
+            "can_play": true,
+            "footer": {
+              "date": null,
+              "total": "1 track, 10 min"
+            },
+            "header": {
+              "actions": {
+                "menu": [
+                  "play_next",
+                  "add_to_queue",
+                  "download",
+                  "add_to_playlist",
+                  "auto_boost",
+                  "select",
+                  "share"
+                ],
+                "play": "available",
+                "right": "library"
+              },
+              "description": null,
+              "funding_links": [],
+              "image_url": null,
+              "kind": "release",
+              "metadata_line": {
+                "date": null,
+                "words": "Show"
+              },
+              "subtitle": {
+                "is_fallback": false,
+                "link": {
+                  "kind": "search",
+                  "query": "Host"
+                },
+                "state": "name",
+                "text": "Host"
+              },
+              "title": "Show title",
+              "type_word": "Show"
+            },
+            "kind": "release",
+            "release": {
+              "feed_guid": "s",
+              "image_url": null,
+              "publishers": [],
+              "release_artist": "Host",
+              "release_artist_source": "itunes_author",
+              "release_date": null,
+              "release_kind": null,
+              "title": "Show title",
+              "track_count": 1,
+              "type_word": "Show"
+            },
+            "rows": [
+              {
+                "artist": "Host",
+                "artist_is_fallback": false,
+                "duration_secs": 600,
+                "id": 0,
+                "image_url": null,
+                "item": {
+                  "artist": "Host",
+                  "audio_url": "https://audio.example/e.mp3",
+                  "duration_secs": 600,
+                  "feed_guid": "s",
+                  "image_url": null,
+                  "title": "Episode one",
+                  "track_guid": "e"
+                },
+                "pending": false,
+                "queue_index": 0,
+                "title": "Episode one",
+                "title_is_fallback": false
+              }
+            ],
+            "state": "idle",
+            "works": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "episode-page-reads-the-podcast-group",
+      "owner": "musicindex ADR 0149 R-PODSEARCH-1 item 5",
+      "source": "api task 049",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "kind": "release",
+            "feed_guid": "s",
+            "track_guid": "e",
+            "group": "podcast"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/podcast/v1/feeds/s?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+            }
+          ],
+          "view": {
+            "can_add_release": false,
+            "can_play": false,
+            "footer": null,
+            "header": null,
+            "kind": "release",
+            "release": null,
+            "rows": [],
+            "state": "loading",
+            "works": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "s",
+                "title": "Show title",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "raw_medium": "podcast",
+                "release_artist": "Host",
+                "release_artist_source": "itunes_author",
+                "tracks": [
+                  {
+                    "track_guid": "e",
+                    "title": "Episode one"
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/podcast/v1/feeds/s/tracks/e"
+            }
+          ],
+          "view": {
+            "can_add_release": false,
+            "can_play": false,
+            "footer": {
+              "date": null,
+              "total": "1 track"
+            },
+            "header": {
+              "actions": {
+                "menu": [
+                  "auto_boost",
+                  "share"
+                ],
+                "play": "not_available",
+                "right": "library"
+              },
+              "description": null,
+              "funding_links": [],
+              "image_url": null,
+              "kind": "release",
+              "metadata_line": {
+                "date": null,
+                "words": "Show"
+              },
+              "subtitle": {
+                "is_fallback": false,
+                "link": {
+                  "kind": "search",
+                  "query": "Host"
+                },
+                "state": "name",
+                "text": "Host"
+              },
+              "title": "Show title",
+              "type_word": "Show"
+            },
+            "kind": "release",
+            "release": {
+              "feed_guid": "s",
+              "image_url": null,
+              "publishers": [],
+              "release_artist": "Host",
+              "release_artist_source": "itunes_author",
+              "release_date": null,
+              "release_kind": null,
+              "title": "Show title",
+              "track_count": 1,
+              "type_word": "Show"
+            },
+            "rows": [
+              {
+                "artist": null,
+                "artist_is_fallback": false,
+                "duration_secs": null,
+                "id": 0,
+                "image_url": null,
+                "item": null,
+                "pending": true,
+                "queue_index": null,
+                "title": "Episode one",
+                "title_is_fallback": false
+              }
+            ],
+            "state": "loading",
+            "works": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "s",
+                "track_guid": "e",
+                "title": "Episode one",
+                "feed_title": "Show title",
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "track_artist": "Host",
+                "duration_secs": 600,
+                "enclosure_url": "https://audio.example/e.mp3"
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "can_add_release": true,
+            "can_play": true,
+            "footer": {
+              "date": null,
+              "total": "1 track, 10 min"
+            },
+            "header": {
+              "actions": {
+                "menu": [
+                  "play_next",
+                  "add_to_queue",
+                  "download",
+                  "add_to_playlist",
+                  "auto_boost",
+                  "select",
+                  "share"
+                ],
+                "play": "available",
+                "right": "library"
+              },
+              "description": null,
+              "funding_links": [],
+              "image_url": null,
+              "kind": "release",
+              "metadata_line": {
+                "date": null,
+                "words": "Show"
+              },
+              "subtitle": {
+                "is_fallback": false,
+                "link": {
+                  "kind": "search",
+                  "query": "Host"
+                },
+                "state": "name",
+                "text": "Host"
+              },
+              "title": "Show title",
+              "type_word": "Show"
+            },
+            "kind": "release",
+            "release": {
+              "feed_guid": "s",
+              "image_url": null,
+              "publishers": [],
+              "release_artist": "Host",
+              "release_artist_source": "itunes_author",
+              "release_date": null,
+              "release_kind": null,
+              "title": "Show title",
+              "track_count": 1,
+              "type_word": "Show"
+            },
+            "rows": [
+              {
+                "artist": "Host",
+                "artist_is_fallback": false,
+                "duration_secs": 600,
+                "id": 0,
+                "image_url": null,
+                "item": {
+                  "artist": "Host",
+                  "audio_url": "https://audio.example/e.mp3",
+                  "duration_secs": 600,
+                  "feed_guid": "s",
+                  "image_url": null,
+                  "title": "Episode one",
+                  "track_guid": "e"
+                },
+                "pending": false,
+                "queue_index": 0,
+                "title": "Episode one",
+                "title_is_fallback": false
+              }
+            ],
+            "state": "idle",
+            "works": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "music-page-with-the-group-music-reads-v1",
+      "owner": "musicindex ADR 0149 R-PODSEARCH-1 item 5",
+      "source": "api task 049",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "kind": "release",
+            "feed_guid": "s",
+            "group": "music"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/s?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+            }
+          ],
+          "view": {
+            "can_add_release": false,
+            "can_play": false,
+            "footer": null,
+            "header": null,
+            "kind": "release",
+            "release": null,
+            "rows": [],
+            "state": "loading",
+            "works": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "s",
+                "title": "Show title",
+                "feed_url": "https://feed.example/rss",
+                "copy_count": 0,
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "raw_medium": "music",
+                "release_artist": "Host",
+                "release_artist_source": "itunes_author",
+                "tracks": [
+                  {
+                    "track_guid": "e",
+                    "title": "Episode one"
+                  }
+                ]
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://node.example/v1/feeds/s/tracks/e"
+            }
+          ],
+          "view": {
+            "can_add_release": false,
+            "can_play": false,
+            "footer": {
+              "date": null,
+              "total": "1 track"
+            },
+            "header": {
+              "actions": {
+                "menu": [
+                  "auto_boost",
+                  "share"
+                ],
+                "play": "not_available",
+                "right": "library"
+              },
+              "description": null,
+              "funding_links": [],
+              "image_url": null,
+              "kind": "release",
+              "metadata_line": {
+                "date": null,
+                "words": "Single"
+              },
+              "subtitle": {
+                "is_fallback": false,
+                "link": {
+                  "kind": "search",
+                  "query": "Host"
+                },
+                "state": "name",
+                "text": "Host"
+              },
+              "title": "Show title",
+              "type_word": "Single"
+            },
+            "kind": "release",
+            "release": {
+              "feed_guid": "s",
+              "image_url": null,
+              "publishers": [],
+              "release_artist": "Host",
+              "release_artist_source": "itunes_author",
+              "release_date": null,
+              "release_kind": null,
+              "title": "Show title",
+              "track_count": 1,
+              "type_word": "Single"
+            },
+            "rows": [
+              {
+                "artist": null,
+                "artist_is_fallback": false,
+                "duration_secs": null,
+                "id": 0,
+                "image_url": null,
+                "item": null,
+                "pending": true,
+                "queue_index": null,
+                "title": "Episode one",
+                "title_is_fallback": false
+              }
+            ],
+            "state": "loading",
+            "works": null
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "now_ms": 0,
+            "body": {
+              "data": {
+                "feed_guid": "s",
+                "track_guid": "e",
+                "title": "Episode one",
+                "feed_title": "Show title",
+                "created_at": 0,
+                "updated_at": 0,
+                "explicit": false,
+                "track_artist": "Host",
+                "duration_secs": 600,
+                "enclosure_url": "https://audio.example/e.mp3"
+              },
+              "pagination": {
+                "has_more": false,
+                "cursor": null
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "can_add_release": true,
+            "can_play": true,
+            "footer": {
+              "date": null,
+              "total": "1 track, 10 min"
+            },
+            "header": {
+              "actions": {
+                "menu": [
+                  "play_next",
+                  "add_to_queue",
+                  "download",
+                  "add_to_playlist",
+                  "auto_boost",
+                  "select",
+                  "share"
+                ],
+                "play": "available",
+                "right": "library"
+              },
+              "description": null,
+              "funding_links": [],
+              "image_url": null,
+              "kind": "release",
+              "metadata_line": {
+                "date": null,
+                "words": "Single"
+              },
+              "subtitle": {
+                "is_fallback": false,
+                "link": {
+                  "kind": "search",
+                  "query": "Host"
+                },
+                "state": "name",
+                "text": "Host"
+              },
+              "title": "Show title",
+              "type_word": "Single"
+            },
+            "kind": "release",
+            "release": {
+              "feed_guid": "s",
+              "image_url": null,
+              "publishers": [],
+              "release_artist": "Host",
+              "release_artist_source": "itunes_author",
+              "release_date": null,
+              "release_kind": null,
+              "title": "Show title",
+              "track_count": 1,
+              "type_word": "Single"
+            },
+            "rows": [
+              {
+                "artist": "Host",
+                "artist_is_fallback": false,
+                "duration_secs": 600,
+                "id": 0,
+                "image_url": null,
+                "item": {
+                  "artist": "Host",
+                  "audio_url": "https://audio.example/e.mp3",
+                  "duration_secs": 600,
+                  "feed_guid": "s",
+                  "image_url": null,
+                  "title": "Episode one",
+                  "track_guid": "e"
+                },
+                "pending": false,
+                "queue_index": 0,
+                "title": "Episode one",
+                "title_is_fallback": false
+              }
+            ],
+            "state": "idle",
+            "works": null
+          }
+        }
+      ]
     }
   ]
 }

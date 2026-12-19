@@ -151,12 +151,14 @@ fun main(args: Array<String>) {
         for (key in listOf("name", "owner", "source")) check(c.text(key).isNotEmpty())
         val label = "${c.text("owner")}: ${c.text("name")}"
         val given = c.optJSONObject("options") ?: JSONObject()
-        val options = SearchListOptions(
-            SearchPlanOptions(given.flag("send_exclusions_only"), given.flag("search_medium"),
-                given.flag("search_role_filter")),
-            given.flag("playlist_links"),
-            given.flag("podcasts"),
-        )
+        val plan = SearchPlanOptions(given.flag("send_exclusions_only"), given.flag("search_medium"),
+            given.flag("search_role_filter"))
+        // A case with no option podcasts uses the default of the binding.
+        val options = if (given.has("podcasts")) {
+            SearchListOptions(plan, given.flag("playlist_links"), given.flag("podcasts"))
+        } else {
+            SearchListOptions(plan, given.flag("playlist_links"))
+        }
         val expectedRows = c.optJSONObject("expected_rows") ?: JSONObject()
         val rowsSeen = mutableSetOf<String>()
         val list = SearchList(baseUrl, options)
@@ -565,6 +567,14 @@ private fun runPageActions(path: String) {
             c.getLong("track_count").toUInt())
         check(json(actionsJSON(actual)) == json(obj("play" to c.get("play"), "right" to c.get("right"), "menu" to c.get("menu")))) { "page actions: $c" }
     }
+    // A show and an episode open in the group podcast (musicindex ADR 0149 R-PODSEARCH-1 item 5).
+    check(rowTargetPageOpen(SearchListRowTarget.Show("s", "Show"))
+        == FeedPageEvent.Open(FeedPageKind.RELEASE, "s", null, MediumGroup.PODCAST))
+    check(rowTargetPageOpen(SearchListRowTarget.Episode("s", "e", "Episode"))
+        == FeedPageEvent.Open(FeedPageKind.RELEASE, "s", "e", MediumGroup.PODCAST))
+    check(rowTargetPageOpen(SearchListRowTarget.Release("r", "Album"))
+        == FeedPageEvent.Open(FeedPageKind.RELEASE, "r", null, MediumGroup.MUSIC))
+    check(rowTargetPageOpen(SearchListRowTarget.Search("Band")) == null)
     val reverseCases = JSONObject(File(path).readText()).getJSONArray("reverse_cases").objects()
     check(reverseCases.isNotEmpty())
     for (c in reverseCases) {
@@ -583,8 +593,15 @@ private fun runPageActions(path: String) {
 }
 private fun feedEvent(value: JSONObject): FeedPageEvent = when (value.text("type")) {
     "node_options" -> FeedPageEvent.NodeOptions(nodeOptions(200u, body(value)))
-    "open" -> FeedPageEvent.Open(feedKind(value.text("kind")), value.text("feed_guid"),
-        if (value.isNull("track_guid")) null else value.text("track_guid"))
+    // An open with no group uses the default of the binding, the group music.
+    "open" -> if (!value.has("group")) {
+        FeedPageEvent.Open(feedKind(value.text("kind")), value.text("feed_guid"),
+            if (value.isNull("track_guid")) null else value.text("track_guid"))
+    } else {
+        FeedPageEvent.Open(feedKind(value.text("kind")), value.text("feed_guid"),
+            if (value.isNull("track_guid")) null else value.text("track_guid"),
+            if (value.text("group") == "podcast") MediumGroup.PODCAST else MediumGroup.MUSIC)
+    }
     "response" -> FeedPageEvent.Response(value.getLong("request").toULong(), value.getInt("status").toUShort(),
         if (value.isNull("retry_after")) null else value.text("retry_after"), body(value), value.getLong("now_ms").toULong())
     "network_failed" -> FeedPageEvent.NetworkFailed(value.getLong("request").toULong())

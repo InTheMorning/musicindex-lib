@@ -5,7 +5,7 @@ use musicindex_api::station as api;
 use std::sync::Mutex;
 
 /// The binding of `MediumGroup`
-#[derive(Clone, Debug, PartialEq, uniffi::Enum)]
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Enum)]
 pub enum MediumGroup {
     Music,
     Podcast,
