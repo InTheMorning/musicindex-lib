@@ -600,10 +600,23 @@ func runPageActions(_ path: String) throws {
     let cases = file["cases"] as! [Object]
     for c in cases {
         for key in ["owner", "source"] { precondition(!text(c, key).isEmpty) }
-        let actual = pageActions(kind: pageKind(text(c, "kind")), canPlay: flag(c, "can_play"), hasFunding: flag(c, "has_funding"))
+        let actual = pageActions(kind: pageKind(text(c, "kind")), canPlay: flag(c, "can_play"), hasFunding: flag(c, "has_funding"),
+            trackCount: UInt32(number(c, "track_count")))
         precondition(equal(actionsJSON(actual), ["play":c["play"]!, "right":c["right"]!, "menu":c["menu"]!]), "page actions: \(c)")
     }
-    print("Swift binding: \(cases.count) page action cases pass.")
+    let reverseCases = file["reverse_cases"] as! [Object]
+    precondition(!reverseCases.isEmpty)
+    for c in reverseCases {
+        for key in ["owner", "source"] { precondition(!text(c, key).isEmpty) }
+        let kind = pageKind(text(c, "kind")), count = UInt32(number(c, "track_count")), reversed = flag(c, "reversed")
+        let order: [Any] = pageTrackOrder(kind: kind, trackCount: count, reversed: reversed).map { Int64($0) }
+        let item: Any = pageReverseItem(kind: kind, trackCount: count, reversed: reversed).map {
+            ["title": $0.title, "accessible_name": $0.accessibleName, "is_on": $0.isOn] as Object
+        } ?? null
+        precondition(pageHasReverse(kind: kind, trackCount: count) == !(c["item"] is NSNull), "page reverse: \(c)")
+        precondition(equal(["order": order, "item": item] as Object, ["order": c["order"]!, "item": c["item"]!]), "page reverse: \(c)")
+    }
+    print("Swift binding: \(cases.count) page action cases and \(reverseCases.count) reverse cases pass.")
 }
 func feedEvent(_ value: Object) -> FeedPageEvent {
     switch text(value, "type") {

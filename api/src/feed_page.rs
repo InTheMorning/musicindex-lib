@@ -833,7 +833,7 @@ impl OpenPage {
             publishers: release_publishers(feed),
         })
     }
-    fn header(&self, can_play: bool) -> Option<FeedPageHeader> {
+    fn header(&self, can_play: bool, track_count: u32) -> Option<FeedPageHeader> {
         let feed = self.feed.as_ref()?;
         let kind = PageKind::from(self.kind);
         let subtitle = match self.kind {
@@ -909,7 +909,7 @@ impl OpenPage {
             },
             subtitle,
             image_url: feed.image_url.clone(),
-            actions: page_actions(kind, can_play, !funding_links.is_empty()),
+            actions: page_actions(kind, can_play, !funding_links.is_empty(), track_count),
             funding_links,
         })
     }
@@ -1045,13 +1045,16 @@ impl FeedPage {
             kind: Some(open.kind),
             can_add_release: can_add_release(&state, release.as_ref(), &rows),
             state,
-            header: open.header(if open.kind == FeedPageKind::ArtistPublisher {
-                // An artist page plays its releases (musicindex ADR 0142
-                // R-PAGEHEADER-5 item 2).
-                works.as_ref().is_some_and(|works| !works.listed.is_empty())
-            } else {
-                can_play
-            }),
+            header: open.header(
+                if open.kind == FeedPageKind::ArtistPublisher {
+                    // An artist page plays its releases (musicindex ADR 0142
+                    // R-PAGEHEADER-5 item 2).
+                    works.as_ref().is_some_and(|works| !works.listed.is_empty())
+                } else {
+                    can_play
+                },
+                u32::try_from(rows.len()).unwrap_or(u32::MAX),
+            ),
             footer: open.feed.as_ref().and_then(|feed| {
                 page_total_text(&rows.iter().map(|row| row.duration_secs).collect::<Vec<_>>()).map(
                     |total| PageFooter {

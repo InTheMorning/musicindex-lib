@@ -7,6 +7,7 @@
       "kind": "release",
       "can_play": false,
       "has_funding": false,
+      "track_count": 8,
       "play": "not_available",
       "right": "library",
       "menu": [
@@ -21,6 +22,7 @@
       "kind": "release",
       "can_play": false,
       "has_funding": true,
+      "track_count": 8,
       "play": "not_available",
       "right": "library",
       "menu": [
@@ -36,6 +38,7 @@
       "kind": "release",
       "can_play": true,
       "has_funding": false,
+      "track_count": 8,
       "play": "available",
       "right": "library",
       "menu": [
@@ -56,6 +59,7 @@
       "kind": "release",
       "can_play": true,
       "has_funding": true,
+      "track_count": 8,
       "play": "available",
       "right": "library",
       "menu": [
@@ -77,6 +81,7 @@
       "kind": "artist",
       "can_play": false,
       "has_funding": false,
+      "track_count": 8,
       "play": "not_available",
       "right": "follow",
       "menu": [
@@ -90,6 +95,7 @@
       "kind": "artist",
       "can_play": false,
       "has_funding": true,
+      "track_count": 8,
       "play": "not_available",
       "right": "follow",
       "menu": [
@@ -104,6 +110,7 @@
       "kind": "artist",
       "can_play": true,
       "has_funding": false,
+      "track_count": 8,
       "play": "available",
       "right": "follow",
       "menu": [
@@ -119,6 +126,7 @@
       "kind": "artist",
       "can_play": true,
       "has_funding": true,
+      "track_count": 8,
       "play": "available",
       "right": "follow",
       "menu": [
@@ -135,6 +143,7 @@
       "kind": "public_playlist",
       "can_play": false,
       "has_funding": false,
+      "track_count": 8,
       "play": "not_available",
       "right": "follow",
       "menu": [
@@ -148,6 +157,7 @@
       "kind": "public_playlist",
       "can_play": false,
       "has_funding": true,
+      "track_count": 8,
       "play": "not_available",
       "right": "follow",
       "menu": [
@@ -162,6 +172,7 @@
       "kind": "public_playlist",
       "can_play": true,
       "has_funding": false,
+      "track_count": 8,
       "play": "available",
       "right": "follow",
       "menu": [
@@ -181,6 +192,7 @@
       "kind": "public_playlist",
       "can_play": true,
       "has_funding": true,
+      "track_count": 8,
       "play": "available",
       "right": "follow",
       "menu": [
@@ -196,33 +208,36 @@
     },
     {
       "name": "personal_playlist-false-false",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-3",
-      "source": "api task 031",
+      "owner": "musicindex ADR 0142 R-PAGEHEADER-3, musicindex ADR 0054 R-LIST-14",
+      "source": "api task 031, api task 048",
       "kind": "personal_playlist",
       "can_play": false,
       "has_funding": false,
+      "track_count": 8,
       "play": "not_available",
       "right": null,
       "menu": []
     },
     {
       "name": "personal_playlist-false-true",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-3",
-      "source": "api task 031",
+      "owner": "musicindex ADR 0142 R-PAGEHEADER-3, musicindex ADR 0054 R-LIST-14",
+      "source": "api task 031, api task 048",
       "kind": "personal_playlist",
       "can_play": false,
       "has_funding": true,
+      "track_count": 8,
       "play": "not_available",
       "right": null,
       "menu": []
     },
     {
       "name": "personal_playlist-true-false",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-3",
-      "source": "api task 031",
+      "owner": "musicindex ADR 0142 R-PAGEHEADER-3, musicindex ADR 0054 R-LIST-14",
+      "source": "api task 031, api task 048",
       "kind": "personal_playlist",
       "can_play": true,
       "has_funding": false,
+      "track_count": 8,
       "play": "available",
       "right": null,
       "menu": [
@@ -230,17 +245,17 @@
         "add_to_queue",
         "download",
         "add_to_playlist",
-        "select",
-        "reverse_order"
+        "select"
       ]
     },
     {
       "name": "personal_playlist-true-true",
-      "owner": "musicindex ADR 0142 R-PAGEHEADER-3",
-      "source": "api task 031",
+      "owner": "musicindex ADR 0142 R-PAGEHEADER-3, musicindex ADR 0054 R-LIST-14",
+      "source": "api task 031, api task 048",
       "kind": "personal_playlist",
       "can_play": true,
       "has_funding": true,
+      "track_count": 8,
       "play": "available",
       "right": null,
       "menu": [
@@ -248,8 +263,7 @@
         "add_to_queue",
         "download",
         "add_to_playlist",
-        "select",
-        "reverse_order"
+        "select"
       ]
     },
     {
@@ -259,6 +273,7 @@
       "kind": "curator",
       "can_play": false,
       "has_funding": false,
+      "track_count": 8,
       "play": "none",
       "right": "follow",
       "menu": [
@@ -272,6 +287,7 @@
       "kind": "curator",
       "can_play": false,
       "has_funding": true,
+      "track_count": 8,
       "play": "none",
       "right": "follow",
       "menu": [
@@ -286,6 +302,7 @@
       "kind": "curator",
       "can_play": true,
       "has_funding": false,
+      "track_count": 8,
       "play": "none",
       "right": "follow",
       "menu": [
@@ -299,12 +316,262 @@
       "kind": "curator",
       "can_play": true,
       "has_funding": true,
+      "track_count": 8,
       "play": "none",
       "right": "follow",
       "menu": [
         "support_links",
         "share"
       ]
+    },
+    {
+      "name": "release-7-tracks",
+      "owner": "Rainbrook ADR 0048 item 35",
+      "source": "api task 048",
+      "kind": "release",
+      "can_play": true,
+      "has_funding": false,
+      "track_count": 7,
+      "play": "available",
+      "right": "library",
+      "menu": [
+        "play_next",
+        "add_to_queue",
+        "download",
+        "add_to_playlist",
+        "auto_boost",
+        "select",
+        "share"
+      ]
+    },
+    {
+      "name": "release-8-tracks",
+      "owner": "Rainbrook ADR 0048 item 35",
+      "source": "api task 048",
+      "kind": "release",
+      "can_play": true,
+      "has_funding": false,
+      "track_count": 8,
+      "play": "available",
+      "right": "library",
+      "menu": [
+        "play_next",
+        "add_to_queue",
+        "download",
+        "add_to_playlist",
+        "auto_boost",
+        "select",
+        "reverse_order",
+        "share"
+      ]
+    },
+    {
+      "name": "public_playlist-7-tracks",
+      "owner": "Rainbrook ADR 0048 item 35",
+      "source": "api task 048",
+      "kind": "public_playlist",
+      "can_play": true,
+      "has_funding": false,
+      "track_count": 7,
+      "play": "available",
+      "right": "follow",
+      "menu": [
+        "play_next",
+        "add_to_queue",
+        "download",
+        "add_to_playlist",
+        "select",
+        "share"
+      ]
+    },
+    {
+      "name": "public_playlist-8-tracks",
+      "owner": "Rainbrook ADR 0048 item 35",
+      "source": "api task 048",
+      "kind": "public_playlist",
+      "can_play": true,
+      "has_funding": false,
+      "track_count": 8,
+      "play": "available",
+      "right": "follow",
+      "menu": [
+        "play_next",
+        "add_to_queue",
+        "download",
+        "add_to_playlist",
+        "select",
+        "reverse_order",
+        "share"
+      ]
+    },
+    {
+      "name": "personal_playlist-8-tracks",
+      "owner": "musicindex ADR 0054 R-LIST-14",
+      "source": "api task 048",
+      "kind": "personal_playlist",
+      "can_play": true,
+      "has_funding": false,
+      "track_count": 8,
+      "play": "available",
+      "right": null,
+      "menu": [
+        "play_next",
+        "add_to_queue",
+        "download",
+        "add_to_playlist",
+        "select"
+      ]
+    }
+  ],
+  "reverse_cases": [
+    {
+      "name": "release-8-usual",
+      "owner": "musicindex ADR 0054 R-LIST-14 item 3",
+      "source": "api task 048",
+      "kind": "release",
+      "track_count": 8,
+      "reversed": false,
+      "order": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "item": {
+        "title": "Reverse",
+        "accessible_name": "Reverse, now Track Order",
+        "is_on": false
+      }
+    },
+    {
+      "name": "release-8-reversed",
+      "owner": "musicindex ADR 0054 R-LIST-13 item 7, R-LIST-14 item 3",
+      "source": "api task 048",
+      "kind": "release",
+      "track_count": 8,
+      "reversed": true,
+      "order": [
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "item": {
+        "title": "Reverse",
+        "accessible_name": "Reverse, now Track Order, Reversed",
+        "is_on": true
+      }
+    },
+    {
+      "name": "release-7-reversed",
+      "owner": "Rainbrook ADR 0048 item 35",
+      "source": "api task 048",
+      "kind": "release",
+      "track_count": 7,
+      "reversed": true,
+      "order": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "item": null
+    },
+    {
+      "name": "public_playlist-8-usual",
+      "owner": "musicindex ADR 0054 R-LIST-14 item 3",
+      "source": "api task 048",
+      "kind": "public_playlist",
+      "track_count": 8,
+      "reversed": false,
+      "order": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "item": {
+        "title": "Reverse",
+        "accessible_name": "Reverse, now Playlist Order",
+        "is_on": false
+      }
+    },
+    {
+      "name": "public_playlist-9-reversed",
+      "owner": "musicindex ADR 0054 R-LIST-13 item 7, R-LIST-14 item 3",
+      "source": "api task 048",
+      "kind": "public_playlist",
+      "track_count": 9,
+      "reversed": true,
+      "order": [
+        8,
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "item": {
+        "title": "Reverse",
+        "accessible_name": "Reverse, now Playlist Order, Reversed",
+        "is_on": true
+      }
+    },
+    {
+      "name": "personal_playlist-8-reversed",
+      "owner": "musicindex ADR 0054 R-LIST-14",
+      "source": "api task 048",
+      "kind": "personal_playlist",
+      "track_count": 8,
+      "reversed": true,
+      "order": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "item": null
+    },
+    {
+      "name": "artist-8-reversed",
+      "owner": "musicindex ADR 0054 R-LIST-14 item 1",
+      "source": "api task 048",
+      "kind": "artist",
+      "track_count": 8,
+      "reversed": true,
+      "order": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "item": null
     }
   ]
 }

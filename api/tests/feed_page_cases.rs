@@ -4,7 +4,7 @@ use common::{body, document, effect, state};
 use musicindex_api::{
     FeedPage, FeedPageEvent, FeedPageItem, FeedPageKind, FeedPageRelease, FeedPageView,
     PageActions, PageKind, PageMenuItem, PagePlay, PageRightIcon, PageWork, RowTarget,
-    library_track, page_actions,
+    library_track, page_actions, reverse_item, track_order,
 };
 use serde_json::{Value, json};
 fn kind(text: &str) -> PageKind {
@@ -259,10 +259,37 @@ fn page_action_cases() {
             kind(case["kind"].as_str().expect("kind")),
             case["can_play"].as_bool().expect("can_play"),
             case["has_funding"].as_bool().expect("has_funding"),
+            u32::try_from(case["track_count"].as_u64().expect("track_count")).expect("count"),
         );
         assert_eq!(
             actions(&actual),
             json!({"play":case["play"],"right":case["right"],"menu":case["menu"]}),
+            "{}",
+            case["name"]
+        );
+    }
+}
+#[test]
+fn reverse_cases() {
+    let cases = document("page-actions")["reverse_cases"]
+        .as_array()
+        .expect("reverse_cases")
+        .clone();
+    assert_ne!(cases.len(), 0);
+    for case in cases {
+        for key in ["owner", "source"] {
+            assert_ne!(case[key].as_str().expect(key), "");
+        }
+        let page = kind(case["kind"].as_str().expect("kind"));
+        let count =
+            u32::try_from(case["track_count"].as_u64().expect("track_count")).expect("count");
+        let reversed = case["reversed"].as_bool().expect("reversed");
+        let item = reverse_item(page, count, reversed).map(|item| {
+            json!({"title": item.title, "accessible_name": item.accessible_name, "is_on": item.is_on})
+        });
+        assert_eq!(
+            json!({"order": track_order(page, count, reversed), "item": item}),
+            json!({"order": case["order"], "item": case["item"]}),
             "{}",
             case["name"]
         );

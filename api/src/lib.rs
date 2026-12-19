@@ -94,7 +94,8 @@ pub mod page_header;
 #[doc(inline)]
 pub use page_header::{
     ArtistRelease, PageActions, PageDatePart, PageFooter, PageLineDate, PageMenuItem,
-    PageMetadataLine, PagePlay, PageRightIcon, artist_metadata_line, artist_play_items,
-    page_actions, page_metadata_text, page_total_text, plain_description, playlist_metadata_line,
-    release_metadata_line, shuffle_order,
+    PageMetadataLine, PagePlay, PageRightIcon, REVERSE_FROM, ReverseItem, artist_metadata_line,
+    artist_play_items, has_reverse, page_actions, page_metadata_text, page_total_text,
+    plain_description, playlist_metadata_line, release_metadata_line, reverse_item, shuffle_order,
+    track_order,
 };

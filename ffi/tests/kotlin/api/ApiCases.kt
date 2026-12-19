@@ -561,10 +561,25 @@ private fun runPageActions(path: String) {
     val cases = JSONObject(File(path).readText()).getJSONArray("cases").objects()
     for (c in cases) {
         for (key in listOf("owner", "source")) check(c.text(key).isNotEmpty())
-        val actual = pageActions(PageKind.valueOf(c.text("kind").uppercase()), c.flag("can_play"), c.flag("has_funding"))
+        val actual = pageActions(PageKind.valueOf(c.text("kind").uppercase()), c.flag("can_play"), c.flag("has_funding"),
+            c.getLong("track_count").toUInt())
         check(json(actionsJSON(actual)) == json(obj("play" to c.get("play"), "right" to c.get("right"), "menu" to c.get("menu")))) { "page actions: $c" }
     }
-    println("Kotlin binding: ${cases.size} page action cases pass.")
+    val reverseCases = JSONObject(File(path).readText()).getJSONArray("reverse_cases").objects()
+    check(reverseCases.isNotEmpty())
+    for (c in reverseCases) {
+        for (key in listOf("owner", "source")) check(c.text(key).isNotEmpty())
+        val kind = PageKind.valueOf(c.text("kind").uppercase())
+        val count = c.getLong("track_count").toUInt()
+        val reversed = c.flag("reversed")
+        val order = pageTrackOrder(kind, count, reversed).map { it.toLong() }
+        val item = pageReverseItem(kind, count, reversed)?.let {
+            obj("title" to it.title, "accessible_name" to it.accessibleName, "is_on" to it.isOn)
+        }
+        check(pageHasReverse(kind, count) == !c.isNull("item")) { "page reverse: $c" }
+        check(json(obj("order" to order, "item" to item)) == json(obj("order" to c.get("order"), "item" to c.get("item")))) { "page reverse: $c" }
+    }
+    println("Kotlin binding: ${cases.size} page action cases and ${reverseCases.size} reverse cases pass.")
 }
 private fun feedEvent(value: JSONObject): FeedPageEvent = when (value.text("type")) {
     "node_options" -> FeedPageEvent.NodeOptions(nodeOptions(200u, body(value)))

@@ -463,6 +463,11 @@ Unix time with the part to show, and the app formats it in the language and the 
 (R-PAGEHEADER-5 item 4). `FeedPage` puts these values in its header and its view. The case files are `api/cases/page-actions-cases.json` and `api/cases/page-header-cases.json`
 ([api task 031](docs/tasks/api-task-031.md)).
 
+`page_actions` takes the track count. A release and a public playlist with 8 or more tracks have Reverse, and a
+personal playlist has none (Rainbrook ADR 0048 item 35, musicindex ADR 0054 R-LIST-14). `track_order` gives the
+reversed sequence of all tracks, and `reverse_item` gives the accessible name of the toggle. The binding names are
+`page_has_reverse`, `page_track_order` and `page_reverse_item` ([api task 048](docs/tasks/api-task-048.md)).
+
 `PillModel` keeps one pending undo and gives the removal and Up Next pill texts (musicindex ADR 0139 R-NOTICE-2
 and R-NOTICE-4). A short pill pauses the covered undo pill and then returns it with its remaining time.
 The undo stays after its pill leaves. The app keeps the clock, the timer and the data that it puts back.

@@ -8,7 +8,7 @@
 //!
 //! ```
 //! use musicindex_api::{PageKind, PagePlay, page_actions, page_total_text};
-//! assert_eq!(page_actions(PageKind::Artist, true, false).play, PagePlay::Available);
+//! assert_eq!(page_actions(PageKind::Artist, true, false, 0).play, PagePlay::Available);
 //! assert_eq!(page_total_text(&[Some(20)]).as_deref(), Some("1 track, 1 min"));
 //! ```
 
@@ -78,10 +78,18 @@ pub struct PageActions {
 ///
 /// ```
 /// use musicindex_api::{PageKind, PagePlay, page_actions};
-/// assert_eq!(page_actions(PageKind::Curator, true, false).play, PagePlay::None);
+/// assert_eq!(page_actions(PageKind::Curator, true, false, 0).play, PagePlay::None);
 /// ```
+///
+/// `track_count` is the count of all tracks of the page. Reverse shows only when
+/// [`has_reverse`] is true.
 #[must_use]
-pub fn page_actions(kind: PageKind, can_play: bool, has_funding: bool) -> PageActions {
+pub fn page_actions(
+    kind: PageKind,
+    can_play: bool,
+    has_funding: bool,
+    track_count: u32,
+) -> PageActions {
     let play = if kind == PageKind::Curator {
         PagePlay::None
     } else if can_play {
@@ -114,12 +122,96 @@ pub fn page_actions(kind: PageKind, can_play: bool, has_funding: bool) -> PageAc
         menu.push(PageMenuItem::SupportLinks);
     }
     if can_play && track_list {
-        menu.extend([PageMenuItem::Select, PageMenuItem::ReverseOrder]);
+        menu.push(PageMenuItem::Select);
+    }
+    if can_play && has_reverse(kind, track_count) {
+        menu.push(PageMenuItem::ReverseOrder);
     }
     if kind != PageKind::PersonalPlaylist {
         menu.push(PageMenuItem::Share);
     }
     PageActions { play, right, menu }
+}
+
+/// The lowest track count with Reverse (Rainbrook ADR 0048 item 35)
+pub const REVERSE_FROM: u32 = 8;
+
+/// Tells if a page has the Reverse toggle
+///
+/// A release and a public playlist have one fixed order (musicindex ADR 0054 R-LIST-14 item 1).
+/// The listener edits the order of a personal playlist, so it has no Reverse. Reverse shows from
+/// [`REVERSE_FROM`] tracks (Rainbrook ADR 0048 item 35).
+///
+/// # Examples
+///
+/// ```
+/// use musicindex_api::{PageKind, page_header::has_reverse};
+/// assert!(!has_reverse(PageKind::Release, 7));
+/// assert!(has_reverse(PageKind::Release, 8));
+/// assert!(!has_reverse(PageKind::PersonalPlaylist, 8));
+/// ```
+#[must_use]
+pub fn has_reverse(kind: PageKind, track_count: u32) -> bool {
+    matches!(kind, PageKind::Release | PageKind::PublicPlaylist) && track_count >= REVERSE_FROM
+}
+
+/// Gives the index of each track in the shown order
+///
+/// The reversed order reverses all tracks of the page, not only the loaded rows. Each row keeps
+/// its number (musicindex ADR 0054 R-LIST-13 item 7). A page with no Reverse keeps the usual
+/// order.
+///
+/// # Examples
+///
+/// ```
+/// use musicindex_api::{PageKind, page_header::track_order};
+/// assert_eq!(track_order(PageKind::Release, 8, true)[0], 7);
+/// assert_eq!(track_order(PageKind::Release, 7, true)[0], 0);
+/// ```
+#[must_use]
+pub fn track_order(kind: PageKind, track_count: u32, reversed: bool) -> Vec<u32> {
+    if reversed && has_reverse(kind, track_count) {
+        (0..track_count).rev().collect()
+    } else {
+        (0..track_count).collect()
+    }
+}
+
+/// The Reverse toggle of a page (musicindex ADR 0054 R-LIST-14)
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct ReverseItem {
+    /// The visible word "Reverse" (item 1).
+    pub title: String,
+    /// The accessible name, which states the current order (item 3).
+    pub accessible_name: String,
+    /// The pressed state, true in the reversed order (item 2).
+    pub is_on: bool,
+}
+
+/// Gives the Reverse toggle, or `None` when the page has no Reverse
+///
+/// # Examples
+///
+/// ```
+/// use musicindex_api::{PageKind, page_header::reverse_item};
+/// let item = reverse_item(PageKind::PublicPlaylist, 8, true).expect("item");
+/// assert_eq!(item.accessible_name, "Reverse, now Playlist Order, Reversed");
+/// ```
+#[must_use]
+pub fn reverse_item(kind: PageKind, track_count: u32, reversed: bool) -> Option<ReverseItem> {
+    has_reverse(kind, track_count).then(|| {
+        let order = if kind == PageKind::PublicPlaylist {
+            "Playlist Order"
+        } else {
+            "Track Order"
+        };
+        let suffix = if reversed { ", Reversed" } else { "" };
+        ReverseItem {
+            title: "Reverse".to_owned(),
+            accessible_name: format!("Reverse, now {order}{suffix}"),
+            is_on: reversed,
+        }
+    })
 }
 
 /// The part of a date that a metadata line shows (ADR 0142 R-PAGEHEADER-5 item 4)

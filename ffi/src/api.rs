@@ -2548,8 +2548,53 @@ impl FeedPage {
 /// Gives the header actions in display sequence
 #[uniffi::export]
 #[must_use]
-pub fn page_actions(kind: PageKind, can_play: bool, has_funding: bool) -> PageActions {
-    api::page_actions(kind.into(), can_play, has_funding).into()
+pub fn page_actions(
+    kind: PageKind,
+    can_play: bool,
+    has_funding: bool,
+    track_count: u32,
+) -> PageActions {
+    api::page_actions(kind.into(), can_play, has_funding, track_count).into()
+}
+
+/// Tells if a page has the Reverse toggle (musicindex ADR 0054 R-LIST-14, Rainbrook ADR 0048 item 35)
+#[uniffi::export]
+#[must_use]
+pub fn page_has_reverse(kind: PageKind, track_count: u32) -> bool {
+    api::has_reverse(kind.into(), track_count)
+}
+
+/// Gives the index of each track in the shown order (musicindex ADR 0054 R-LIST-13 item 7)
+#[uniffi::export]
+#[must_use]
+pub fn page_track_order(kind: PageKind, track_count: u32, reversed: bool) -> Vec<u32> {
+    api::track_order(kind.into(), track_count, reversed)
+}
+
+/// The binding of `ReverseItem` (musicindex ADR 0054 R-LIST-14)
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+pub struct PageReverseItem {
+    /// The visible word "Reverse".
+    pub title: String,
+    /// The accessible name, which states the current order.
+    pub accessible_name: String,
+    /// The pressed state.
+    pub is_on: bool,
+}
+
+/// Gives the Reverse toggle, or no toggle (musicindex ADR 0054 R-LIST-14)
+#[uniffi::export]
+#[must_use]
+pub fn page_reverse_item(
+    kind: PageKind,
+    track_count: u32,
+    reversed: bool,
+) -> Option<PageReverseItem> {
+    api::reverse_item(kind.into(), track_count, reversed).map(|item| PageReverseItem {
+        title: item.title,
+        accessible_name: item.accessible_name,
+        is_on: item.is_on,
+    })
 }
 
 /// Gives the letters that a rail with `positions` positions shows
