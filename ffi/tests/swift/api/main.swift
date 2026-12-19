@@ -1165,7 +1165,11 @@ func runPageHeader(_ path: String) throws {
             case "release_metadata_line": actual = nullable(releaseMetadataLine(typeWord: c["type_word"] as? String, releaseDate: integer("release_date")).map(lineJSON))
             case "artist_metadata_line": actual = lineJSON(artistMetadataLine(releases: integer("releases")))
             case "playlist_metadata_line": actual = lineJSON(playlistMetadataLine(updated: integer("updated")))
-            case "page_total_text": actual = nullable(pageTotalText(durations: (c["durations"] as! [Any]).map { ($0 as? NSNumber)?.int64Value }))
+            case "page_total_text":
+                let durations = (c["durations"] as! [Any]).map { ($0 as? NSNumber)?.int64Value }
+                // A case with no group uses the default of the binding.
+                actual = nullable(c["group"] == nil ? pageTotalText(durations: durations)
+                    : pageTotalText(durations: durations, group: c["group"] as? String == "podcast" ? .podcast : .music))
             case "plain_description": actual = nullable(plainDescription(text: c["text"] as? String))
             case "shuffle_order":
                 let count = UInt32(number(c, "count"))

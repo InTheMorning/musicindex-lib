@@ -1055,7 +1055,15 @@ private fun runPageHeader(path: String) {
                 "release_metadata_line" -> releaseMetadataLine(if (c.isNull("type_word")) null else c.text("type_word"), integer("release_date"))?.let { lineJSON(it) }
                 "artist_metadata_line" -> lineJSON(artistMetadataLine(integer("releases")))
                 "playlist_metadata_line" -> lineJSON(playlistMetadataLine(integer("updated")))
-                "page_total_text" -> pageTotalText(c.getJSONArray("durations").let { a -> (0 until a.length()).map { if (a.isNull(it)) null else a.getLong(it) } })
+                "page_total_text" -> {
+                    val durations = c.getJSONArray("durations").let { a -> (0 until a.length()).map { if (a.isNull(it)) null else a.getLong(it) } }
+                    // A case with no group uses the default of the binding.
+                    if (c.has("group")) {
+                        pageTotalText(durations, if (c.getString("group") == "podcast") MediumGroup.PODCAST else MediumGroup.MUSIC)
+                    } else {
+                        pageTotalText(durations)
+                    }
+                }
                 "plain_description" -> plainDescription(if (c.isNull("text")) null else c.text("text"))
                 "shuffle_order" -> {
                     val count = c.getInt("count").toUInt()

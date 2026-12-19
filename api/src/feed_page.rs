@@ -1147,14 +1147,16 @@ impl FeedPage {
                 u32::try_from(rows.len()).unwrap_or(u32::MAX),
             ),
             footer: open.feed.as_ref().and_then(|feed| {
-                page_total_text(&rows.iter().map(|row| row.duration_secs).collect::<Vec<_>>()).map(
-                    |total| PageFooter {
-                        date: (open.kind == FeedPageKind::Release)
-                            .then_some(feed.release_date)
-                            .flatten(),
-                        total,
-                    },
+                page_total_text(
+                    &rows.iter().map(|row| row.duration_secs).collect::<Vec<_>>(),
+                    open.route_group,
                 )
+                .map(|total| PageFooter {
+                    date: (open.kind == FeedPageKind::Release)
+                        .then_some(feed.release_date)
+                        .flatten(),
+                    total,
+                })
             }),
             release,
             rows,

@@ -615,6 +615,7 @@ page and of the curator page. The cases are in `api/cases/feed-page-cases.json`
 
 `FeedPageEvent::Open` has the field `group`. With `MediumGroup::Podcast`, the page reads the feed, the tracks and the
 track batch on `/podcast/v1`, and a show page has the type word "Show" (musicindex ADR 0149 R-PODSEARCH-1 item 5).
+`page_total_text` takes the group, and a page of the group podcast counts episodes (R-PODSEARCH-1 item 6).
 `RowTarget::page_open` gives the open event of a row target: a show opens a release page in the group podcast, and an
 episode opens the same page with its track GUID. In the binding, `group` is optional and `None` is the group music.
 The binding function is `row_target_page_open` ([api task 049](docs/tasks/api-task-049.md)).

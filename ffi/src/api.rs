@@ -2957,12 +2957,19 @@ pub fn playlist_metadata_line(updated: Option<i64>) -> PageMetadataLine {
     api::playlist_metadata_line(updated).into()
 }
 
-/// The binding of `page_total_text` (musicindex ADR 0142 R-PAGEHEADER-5)
-#[uniffi::export]
+/// The binding of `page_total_text` (musicindex ADR 0142 R-PAGEHEADER-5). No
+/// group is the group music (musicindex ADR 0149 R-PODSEARCH-1 item 6).
+#[uniffi::export(default(group = None))]
 #[must_use]
 #[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
-pub fn page_total_text(durations: Vec<Option<i64>>) -> Option<String> {
-    api::page_total_text(&durations)
+pub fn page_total_text(
+    durations: Vec<Option<i64>>,
+    group: Option<crate::station::MediumGroup>,
+) -> Option<String> {
+    api::page_total_text(
+        &durations,
+        group.map_or(api::MediumGroup::Music, Into::into),
+    )
 }
 
 /// The binding of `plain_description` (musicindex ADR 0142 R-PAGEHEADER-5)

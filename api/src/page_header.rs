@@ -7,12 +7,12 @@
 //! # Examples
 //!
 //! ```
-//! use musicindex_api::{PageKind, PagePlay, page_actions, page_total_text};
+//! use musicindex_api::{MediumGroup, PageKind, PagePlay, page_actions, page_total_text};
 //! assert_eq!(page_actions(PageKind::Artist, true, false, 0).play, PagePlay::Available);
-//! assert_eq!(page_total_text(&[Some(20)]).as_deref(), Some("1 track, 1 min"));
+//! assert_eq!(page_total_text(&[Some(20)], MediumGroup::Music).as_deref(), Some("1 track, 1 min"));
 //! ```
 
-use crate::{FeedPageItem, PageKind};
+use crate::{FeedPageItem, MediumGroup, PageKind};
 use musicindex_publisher::{
     roles::KnownRole,
     row_text::{PLAYLIST_WORD, artist_row_line},
@@ -342,20 +342,28 @@ pub fn page_metadata_text(line: &PageMetadataLine, date_text: Option<&str>) -> S
     }
 }
 
-/// Gives the count and known total time (ADR 0142 R-PAGEHEADER-4)
+/// Gives the count and known total time (ADR 0142 R-PAGEHEADER-4). A page of
+/// the group podcast counts episodes (musicindex ADR 0149 R-PODSEARCH-1 item 6).
 ///
 /// # Examples
 ///
 /// ```
-/// assert_eq!(musicindex_api::page_total_text(&[None]).as_deref(), Some("1 track"));
+/// use musicindex_api::{MediumGroup, page_total_text};
+/// assert_eq!(page_total_text(&[None], MediumGroup::Music).as_deref(), Some("1 track"));
+/// assert_eq!(page_total_text(&[None], MediumGroup::Podcast).as_deref(), Some("1 episode"));
 /// ```
 #[must_use]
-pub fn page_total_text(durations: &[Option<i64>]) -> Option<String> {
+pub fn page_total_text(durations: &[Option<i64>], group: MediumGroup) -> Option<String> {
     if durations.is_empty() {
         return None;
     }
     let count = durations.len();
-    let word = if count == 1 { "track" } else { "tracks" };
+    let word = match (group, count == 1) {
+        (MediumGroup::Music, true) => "track",
+        (MediumGroup::Music, false) => "tracks",
+        (MediumGroup::Podcast, true) => "episode",
+        (MediumGroup::Podcast, false) => "episodes",
+    };
     let count_text = format!("{count} {word}");
     let mut known = durations
         .iter()

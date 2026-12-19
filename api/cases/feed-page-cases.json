@@ -23883,7 +23883,7 @@
             "can_play": false,
             "footer": {
               "date": null,
-              "total": "1 track"
+              "total": "1 episode"
             },
             "header": {
               "actions": {
@@ -23980,7 +23980,7 @@
             "can_play": true,
             "footer": {
               "date": null,
-              "total": "1 track, 10 min"
+              "total": "1 episode, 10 min"
             },
             "header": {
               "actions": {
@@ -24136,7 +24136,7 @@
             "can_play": false,
             "footer": {
               "date": null,
-              "total": "1 track"
+              "total": "1 episode"
             },
             "header": {
               "actions": {
@@ -24233,7 +24233,7 @@
             "can_play": true,
             "footer": {
               "date": null,
-              "total": "1 track, 10 min"
+              "total": "1 episode, 10 min"
             },
             "header": {
               "actions": {

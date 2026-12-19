@@ -145,6 +145,49 @@
         9223372036854775807
       ],
       "expected": "2 tracks, 5124095576030431 h"
+    },
+    {
+      "name": "podcast-one-episode",
+      "owner": "musicindex ADR 0149 R-PODSEARCH-1 item 6",
+      "source": "api task 049",
+      "group": "podcast",
+      "durations": [
+        1800
+      ],
+      "expected": "1 episode, 30 min"
+    },
+    {
+      "name": "podcast-episodes",
+      "owner": "musicindex ADR 0149 R-PODSEARCH-1 item 6",
+      "source": "api task 049",
+      "group": "podcast",
+      "durations": [
+        1800,
+        null,
+        1200
+      ],
+      "expected": "3 episodes, 50 min"
+    },
+    {
+      "name": "podcast-unknown",
+      "owner": "musicindex ADR 0149 R-PODSEARCH-1 item 6",
+      "source": "api task 049",
+      "group": "podcast",
+      "durations": [
+        null,
+        null
+      ],
+      "expected": "2 episodes"
+    },
+    {
+      "name": "music-group",
+      "owner": "musicindex ADR 0149 R-PODSEARCH-1 item 6",
+      "source": "api task 049",
+      "group": "music",
+      "durations": [
+        240
+      ],
+      "expected": "1 track, 4 min"
     }
   ],
   "release_metadata_line": [

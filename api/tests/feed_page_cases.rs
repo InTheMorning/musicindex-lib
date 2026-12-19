@@ -588,7 +588,12 @@ fn page_header_cases() {
                         .unwrap()
                         .iter()
                         .map(Value::as_i64)
-                        .collect::<Vec<_>>()
+                        .collect::<Vec<_>>(),
+                    if c["group"] == "podcast" {
+                        MediumGroup::Podcast
+                    } else {
+                        MediumGroup::Music
+                    },
                 )),
                 "plain_description" => json!(plain_description(c["text"].as_str())),
                 "shuffle_order" => {
