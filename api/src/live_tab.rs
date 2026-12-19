@@ -2,7 +2,10 @@
 //!
 //! The app gives the two clocks and runs each effect. All requests share one
 //! request state. Each section keeps its earlier rows if its read fails.
-//! Music opens first. The app can select My Stations or Podcasts.
+//! Music opens first. The app can select My Stations or Podcasts. The view
+//! gives the three segments from the first view. After a `404` answer to the
+//! podcast read, Podcasts stays and gives a note (musicindex ADR 0140
+//! R-LIVETAB-1 item 3).
 //!
 //! # Examples
 //!
@@ -33,7 +36,9 @@ use crate::recent_feeds::RecentFeedsQueryState;
 use crate::request::{PagedRequest, Requests, Response};
 use crate::station::live_item_candidates;
 use crate::url::url;
-use crate::{ListEffect, ListState, RecentFeedRow, RecentFeedsQuery, UNAVAILABLE_TEXT};
+use crate::{
+    ListEffect, ListState, NO_PODCASTS_TEXT, RecentFeedRow, RecentFeedsQuery, UNAVAILABLE_TEXT,
+};
 
 /// The time between reads, in milliseconds
 pub const READ_INTERVAL_MS: u64 = 60_000;
@@ -86,6 +91,9 @@ pub struct LiveSegmentView {
     pub state: ListState,
     /// The start time of the last completed read.
     pub read_at_ms: Option<u64>,
+    /// The note to show in place of the rows, or `None`. Podcasts gives
+    /// [`NO_PODCASTS_TEXT`] after a `404` answer.
+    pub note: Option<String>,
 }
 impl Default for LiveSegmentView {
     fn default() -> Self {
@@ -95,6 +103,7 @@ impl Default for LiveSegmentView {
             starting_soon: vec![],
             state: ListState::Idle,
             read_at_ms: None,
+            note: None,
         }
     }
 }
@@ -203,7 +212,7 @@ pub enum LiveTabEvent {
 /// The rows and state of the Live tab
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct LiveTabView {
-    /// The available segments in control order.
+    /// The three segments in control order.
     pub segments: Vec<LiveSegment>,
     /// The selected segment.
     pub segment: LiveSegment,
@@ -371,7 +380,7 @@ impl LiveTabList {
             now_ms: 0,
             unix_secs: 0,
             view: LiveTabView {
-                segments: vec![LiveSegment::MyStations, LiveSegment::Music],
+                segments: SEGMENTS.to_vec(),
                 segment: LiveSegment::Music,
                 music: LiveSegmentView::default(),
                 podcasts: LiveSegmentView::default(),
@@ -402,14 +411,8 @@ impl LiveTabList {
             } => {
                 self.time(now_ms, unix_secs);
                 let shown = self.view.segment;
-                self.view.segment = if segment == LiveSegment::Podcasts
-                    && self.availability == Availability::Absent
-                {
-                    LiveSegment::Music
-                } else {
-                    segment
-                };
-                if self.visible {
+                self.view.segment = segment;
+                if self.visible && self.reads_segment(segment) {
                     let opened = if self.view.segment == shown {
                         self.due(shown)
                     } else {
@@ -436,7 +439,7 @@ impl LiveTabList {
                 self.view.music = LiveSegmentView::default();
                 self.view.podcasts = LiveSegmentView::default();
                 self.pending = [false; 3];
-                if self.visible {
+                if self.visible && self.reads_segment(self.view.segment) {
                     self.pending[self.view.segment.index()] = true;
                 }
             }
@@ -458,25 +461,25 @@ impl LiveTabList {
                 self.time(now_ms, unix_secs);
                 self.pending[0] = self.last_follows.as_ref() != Some(&self.follows)
                     || (opens && self.due(LiveSegment::MyStations));
-                if opens {
+                if opens && self.reads_segment(self.view.segment) {
                     self.pending[self.view.segment.index()] |= self.due_on_open(self.view.segment);
-                    if self.availability == Availability::Unknown && self.reads[2].is_none() {
-                        self.pending[2] = true;
-                    }
+                }
+                if opens && self.availability == Availability::Unknown && self.reads[2].is_none() {
+                    self.pending[2] = true;
                 }
                 self.requests.clock(now_ms, self.waiting(), &mut effects);
             }
             LiveTabEvent::Clock { now_ms, unix_secs } => {
                 self.time(now_ms, unix_secs);
                 self.requests.clock(now_ms, self.waiting(), &mut effects);
-                if self.visible {
+                if self.visible && self.reads_segment(self.view.segment) {
                     self.pending[self.view.segment.index()] |= self.due(self.view.segment);
                 }
             }
             LiveTabEvent::AppResumed { now_ms, unix_secs } => {
                 self.time(now_ms, unix_secs);
                 self.requests.resume(now_ms, self.waiting(), &mut effects);
-                if self.visible {
+                if self.visible && self.reads_segment(self.view.segment) {
                     self.pending[self.view.segment.index()] |= self.due(self.view.segment);
                 }
             }
@@ -578,10 +581,6 @@ impl LiveTabList {
                 self.reads[2] = None;
                 self.pending[2] = false;
                 self.view.podcasts = LiveSegmentView::default();
-                if self.view.segment == LiveSegment::Podcasts {
-                    self.view.segment = LiveSegment::Music;
-                    self.pending[1] = self.reads[1].is_none();
-                }
                 return;
             }
             if (200..300).contains(&response.status) {
@@ -595,6 +594,10 @@ impl LiveTabList {
                 artist.response(&mut self.requests, response, effects);
             }
         }
+    }
+    /// After a `404` answer, Podcasts sends no read (musicindex ADR 0140 R-LIVETAB-1 item 3).
+    fn reads_segment(&self, segment: LiveSegment) -> bool {
+        segment != LiveSegment::Podcasts || self.availability != Availability::Absent
     }
     fn time(&mut self, now_ms: u64, unix_secs: i64) {
         self.now_ms = now_ms;
@@ -785,10 +788,9 @@ impl LiveTabList {
     #[must_use]
     pub fn view(&self) -> LiveTabView {
         let mut view = self.view.clone();
-        view.segments = SEGMENTS
-            .into_iter()
-            .filter(|s| *s != LiveSegment::Podcasts || self.availability == Availability::Present)
-            .collect();
+        view.segments = SEGMENTS.to_vec();
+        view.podcasts.note =
+            (!self.reads_segment(LiveSegment::Podcasts)).then(|| NO_PODCASTS_TEXT.to_owned());
         let states = [
             (!self.follows.feeds.is_empty(), ListRoute::LiveItems),
             (!self.follows.artist_keys.is_empty(), ListRoute::FeedsRecent),

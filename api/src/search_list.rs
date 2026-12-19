@@ -31,7 +31,9 @@ use crate::{FilterState, ListFilter};
 
 use crate::MediumGroup;
 use crate::generated::{SearchPage, SearchResponseItem};
-use crate::request::{ListEffect, ListState, PagedRequest, Requests, Response, UNAVAILABLE_TEXT};
+use crate::request::{
+    ListEffect, ListState, NO_PODCASTS_TEXT, PagedRequest, Requests, Response, UNAVAILABLE_TEXT,
+};
 use crate::url::url;
 
 /// The text of a scope with a `400` response. The glossary of musicindex ADR
@@ -48,8 +50,8 @@ pub struct SearchListOptions {
     pub playlist_links: bool,
     /// `true` when the list sends the podcast request and gives the scope
     /// Podcasts (musicindex ADR 0149). The default is `true`. The node states
-    /// no capability for it, and a `404` answer removes the scope
-    /// (R-PODSEARCH-2 item 1).
+    /// no capability for it. After a `404` answer, the scope stays and gives the
+    /// note [`NO_PODCASTS_TEXT`] (R-PODSEARCH-2).
     pub podcasts: bool,
 }
 
@@ -81,7 +83,7 @@ pub enum SearchScope {
 
 impl SearchScope {
     /// The scopes in the sequence of the view. The view leaves out Podcasts
-    /// when the list has no podcast request (musicindex ADR 0149
+    /// only when [`SearchListOptions::podcasts`] is `false` (musicindex ADR 0149
     /// R-PODSEARCH-2 item 1).
     pub const ALL: [SearchScope; 5] = [
         Self::Releases,
@@ -326,8 +328,8 @@ pub struct SearchAllView {
     pub publishers: Vec<SearchListRow>,
     /// The first [`ALL_ROW_LIMIT`] rows of the scope Podcasts, for the section
     /// "Podcasts" after the music sections. `None` when the view has no scope
-    /// Podcasts, so the section does not show (musicindex ADR 0149
-    /// R-PODSEARCH-1 item 3 and R-PODSEARCH-2 item 1).
+    /// Podcasts or after a `404` answer, so the section does not show (musicindex
+    /// ADR 0149 R-PODSEARCH-1 item 3 and R-PODSEARCH-2 item 2).
     pub podcasts: Option<Vec<SearchListRow>>,
     /// The note of the text (musicindex ADR 0118 R-QUERY-8). A scope note does
     /// not apply to "All".
@@ -340,7 +342,7 @@ pub struct SearchListView {
     /// The state of the saved filter.
     pub filter: FilterState,
     /// The scopes in the sequence of [`SearchScope::ALL`]. Podcasts is absent
-    /// when the list has no podcast request.
+    /// only when [`SearchListOptions::podcasts`] is `false`.
     pub scopes: Vec<SearchScopeView>,
     /// Each publisher row in the sequence of the node, also a row with no
     /// artist or label role.
@@ -543,7 +545,7 @@ impl SearchList {
     pub fn view(&self) -> SearchListView {
         let scopes: Vec<SearchScopeView> = SearchScope::ALL
             .into_iter()
-            .filter(|scope| *scope != SearchScope::Podcasts || self.shows_podcasts())
+            .filter(|scope| *scope != SearchScope::Podcasts || self.options.podcasts)
             .map(|scope| self.scope_view(scope))
             .collect();
         let publishers = self
@@ -570,15 +572,21 @@ impl SearchList {
                 .map(|view| first(&view.rows))
                 .unwrap_or_default()
         };
+        let shown =
+            |view: &&SearchScopeView| view.scope != SearchScope::Podcasts || self.shows_podcasts();
         SearchAllView {
-            filter: FilterState::worst(scopes.iter().map(|scope| scope.filter.clone()))
-                .unwrap_or_default(),
+            filter: FilterState::worst(
+                scopes
+                    .iter()
+                    .filter(shown)
+                    .map(|scope| scope.filter.clone()),
+            )
+            .unwrap_or_default(),
             releases: scope_rows(SearchScope::Releases),
             tracks: scope_rows(SearchScope::Tracks),
             publishers: first(&self.sort.sorted(publishers.to_vec())),
-            podcasts: scopes
-                .iter()
-                .any(|view| view.scope == SearchScope::Podcasts)
+            podcasts: self
+                .shows_podcasts()
                 .then(|| scope_rows(SearchScope::Podcasts)),
             note: self.search.as_ref().and_then(|search| search.note.clone()),
         }
@@ -671,8 +679,8 @@ impl SearchList {
         else {
             return;
         };
-        // musicindex ADR 0149 R-PODSEARCH-2 item 1: the node has no group
-        // `podcast`. The scope goes, and no later search sends the request.
+        // musicindex ADR 0149 R-PODSEARCH-2 item 2: the node has no group
+        // `podcast`. The scope gives a note, and no later search sends the request.
         if entity.entity == IndexEntity::Podcast && status == 404 {
             self.no_podcasts = true;
             *entity = EntityList::new(IndexEntity::Podcast, None, self.filter.as_ref());
@@ -737,6 +745,20 @@ impl SearchList {
     }
 
     fn scope_view(&self, scope: SearchScope) -> SearchScopeView {
+        if scope == SearchScope::Podcasts && self.no_podcasts {
+            return SearchScopeView {
+                filter: FilterState::unrequested(self.filter.as_ref()),
+                scope,
+                rows: Vec::new(),
+                state: ListState::Idle,
+                has_more: false,
+                can_load_more: false,
+                note: Some(SearchNote {
+                    title: NO_PODCASTS_TEXT.to_owned(),
+                    text: String::new(),
+                }),
+            };
+        }
         let Some(search) = &self.search else {
             return SearchScopeView {
                 filter: FilterState::unrequested(self.filter.as_ref()),

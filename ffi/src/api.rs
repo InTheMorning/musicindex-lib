@@ -426,7 +426,7 @@ pub struct SearchListAllView {
     /// The first publisher rows, for the section "Artists and labels".
     pub publishers: Vec<SearchListRow>,
     /// The first rows of the scope Podcasts, for the section "Podcasts". `None`
-    /// when the view has no scope Podcasts.
+    /// when the view has no scope Podcasts or after a 404 answer.
     pub podcasts: Option<Vec<SearchListRow>>,
     /// The note of the text.
     pub note: Option<SearchNote>,
@@ -453,7 +453,7 @@ pub struct SearchListView {
     /// The state of the saved filter.
     pub filter: FilterState,
     /// The scopes: Releases, Tracks, Artists, Labels and Podcasts. Podcasts is
-    /// absent when the list has no podcast request.
+    /// absent only when the option podcasts is false.
     pub scopes: Vec<SearchListScopeView>,
     /// Each publisher row in the sequence of the node.
     pub publishers: Vec<SearchListRow>,
@@ -620,6 +620,10 @@ pub struct RecentFeedsQuery {
     pub medium: Option<String>,
     /// The number of rows per page, or `None`.
     pub limit: Option<u32>,
+    /// The route group. `None` is the group music. The group podcast gives the
+    /// shows of the browse tab "Podcasts" (musicindex ADR 0149 R-PODSEARCH-4).
+    #[uniffi(default = None)]
+    pub group: Option<crate::station::MediumGroup>,
 }
 impl From<api::RecentFeedsQuery> for RecentFeedsQuery {
     fn from(value: api::RecentFeedsQuery) -> Self {
@@ -627,6 +631,7 @@ impl From<api::RecentFeedsQuery> for RecentFeedsQuery {
             artist_key: value.artist_key,
             medium: value.medium,
             limit: value.limit,
+            group: Some(value.group.into()),
         }
     }
 }
@@ -636,6 +641,7 @@ impl From<RecentFeedsQuery> for api::RecentFeedsQuery {
             artist_key: value.artist_key,
             medium: value.medium,
             limit: value.limit,
+            group: value.group.map(Into::into).unwrap_or_default(),
         }
     }
 }
@@ -714,6 +720,10 @@ pub struct RecentFeedsView {
     pub has_more: bool,
     /// A load event can get the next page.
     pub can_load_more: bool,
+    /// The note to show in place of the rows, or `None`. The group podcast
+    /// gives "This index has no podcasts." after a 404 answer.
+    #[uniffi(default = None)]
+    pub note: Option<String>,
 }
 impl From<api::RecentFeedsView> for RecentFeedsView {
     fn from(value: api::RecentFeedsView) -> Self {
@@ -723,6 +733,7 @@ impl From<api::RecentFeedsView> for RecentFeedsView {
             state: value.state.into(),
             has_more: value.has_more,
             can_load_more: value.can_load_more,
+            note: value.note,
         }
     }
 }
@@ -1467,6 +1478,10 @@ pub struct LiveSegmentView {
     pub starting_soon: Vec<LiveTabRow>,
     pub state: ListState,
     pub read_at_ms: Option<u64>,
+    /// The note to show in place of the rows, or `None`. Podcasts gives "This
+    /// index has no podcasts." after a 404 answer.
+    #[uniffi(default = None)]
+    pub note: Option<String>,
 }
 impl From<api::LiveSegmentView> for LiveSegmentView {
     fn from(value: api::LiveSegmentView) -> Self {
@@ -1476,6 +1491,7 @@ impl From<api::LiveSegmentView> for LiveSegmentView {
             starting_soon: value.starting_soon.into_iter().map(Into::into).collect(),
             state: value.state.into(),
             read_at_ms: value.read_at_ms,
+            note: value.note,
         }
     }
 }

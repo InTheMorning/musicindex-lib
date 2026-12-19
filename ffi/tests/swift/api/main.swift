@@ -250,7 +250,8 @@ func recentEvent(_ value: Object) -> RecentFeedsEvent {
     case "open":
         let query = value["query"] as! Object
         return .open(query: RecentFeedsQuery(artistKey: query["artist_key"] as? String,
-            medium: query["medium"] as? String, limit: (query["limit"] as? NSNumber).map { $0.uint32Value }))
+            medium: query["medium"] as? String, limit: (query["limit"] as? NSNumber).map { $0.uint32Value },
+            group: (query["group"] as? String).map { $0 == "podcast" ? MediumGroup.podcast : MediumGroup.music }))
     case "load_more": return .loadMore
     case "response": return .response(request: number(value, "request"), status: UInt16(number(value, "status")),
         retryAfter: value["retry_after"] as? String, body: body(value), nowMs: number(value, "now_ms"))
@@ -345,12 +346,15 @@ func browseView(_ view: ArtistBrowseView) -> Object {
      "jump": view.jump.map { ["number": Int64($0.number), "row_id": $0.rowId] as Object } ?? null]
 }
 func recentView(_ view: RecentFeedsView) -> Object {
-    ["rows": view.rows.map { row in [
+    var result: Object = ["rows": view.rows.map { row in [
         "id": row.id, "feed_guid": row.feedGuid, "title": row.title,
         "image_url": nullable(row.imageUrl), "release_date": nullable(row.releaseDate),
         "subtitle": nullable(row.subtitle), "subtitle_is_fallback": row.subtitleIsFallback,
         "confirmed_publisher": link(row.confirmedPublisher), "unconfirmed_publisher": link(row.unconfirmedPublisher),
     ] as Object }, "state": state(view.state), "has_more": view.hasMore, "can_load_more": view.canLoadMore]
+    // A view with no note leaves out the key.
+    if let note = view.note { result["note"] = note }
+    return result
 }
 func link(_ link: PublisherLink?) -> Any {
     guard let link else { return null }
@@ -918,7 +922,10 @@ func liveSegmentText(_ value: LiveSegment) -> String {
 func catalogView(_ view: LiveSegmentView) -> Object {
     let missing: [String]
     if case .partial(let tokens, _) = view.filter { missing = tokens } else { missing = [] }
-    return ["filter":filterState(view.filter), "missing":missing, "live_now":view.liveNow.map(liveRow), "starting_soon":view.startingSoon.map(liveRow), "state":state(view.state), "read_at_ms":nullable(view.readAtMs.map { Int64($0) })]
+    var result: Object = ["filter":filterState(view.filter), "missing":missing, "live_now":view.liveNow.map(liveRow), "starting_soon":view.startingSoon.map(liveRow), "state":state(view.state), "read_at_ms":nullable(view.readAtMs.map { Int64($0) })]
+    // A view with no note leaves out the key.
+    if let note = view.note { result["note"] = note }
+    return result
 }
 func checkSubset(_ actual: Any, _ expected: Any, _ context: String = "case") {
     if let object = expected as? Object {

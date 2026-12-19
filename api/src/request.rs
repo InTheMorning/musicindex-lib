@@ -7,6 +7,10 @@ use std::collections::HashSet;
 
 /// The text of an unavailable list
 pub const UNAVAILABLE_TEXT: &str = "musicindex is not available";
+/// The note of a node with no group `podcast`. A `404` answer on the
+/// `/podcast/v1` path gives it (musicindex ADR 0140 R-LIVETAB-1 item 4 and
+/// ADR 0149 R-PODSEARCH-2 item 2).
+pub const NO_PODCASTS_TEXT: &str = "This index has no podcasts.";
 
 /// An effect that the app does after a list update.
 #[derive(Clone, Debug, Eq, PartialEq)]

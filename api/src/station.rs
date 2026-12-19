@@ -42,10 +42,11 @@ use crate::{ListEffect, ListState, UNAVAILABLE_TEXT};
 pub const MAXIMUM_STATION_COUNT: usize = 20;
 
 /// The route group of a station
-#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum MediumGroup {
     /// The music routes.
+    #[default]
     Music,
     /// The podcast routes.
     Podcast,

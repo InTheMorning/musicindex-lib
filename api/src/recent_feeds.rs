@@ -1,7 +1,10 @@
 //! The recent feeds list (musicindex ADR 0125 R-VIEW-1).
 //!
 //! The list keeps the first row of each feed GUID in the sequence of the node.
-//! A private artist key gives an empty, idle list. Each time is in milliseconds
+//! A private artist key gives an empty, idle list. The group `podcast` gives the
+//! shows of the browse tab "Podcasts" from `/podcast/v1/feeds/recent`, and a
+//! `404` answer gives the note [`NO_PODCASTS_TEXT`] (musicindex ADR 0149
+//! R-PODSEARCH-4). Each time is in milliseconds
 //! on the app clock. The app runs each effect and gives the result as an event.
 //!
 //! # Examples
@@ -22,7 +25,7 @@ use crate::generated::{ConfirmedPublisher, RecentFeedsPage, UnconfirmedPublisher
 use crate::paging::PAGE_LIMIT;
 use crate::request::{PagedRequest, Requests, Response, at_edge};
 use crate::url::url;
-use crate::{ListEffect, ListState, UNAVAILABLE_TEXT};
+use crate::{ListEffect, ListState, MediumGroup, NO_PODCASTS_TEXT, UNAVAILABLE_TEXT};
 use musicindex_publisher::row_text::release_credit_line;
 use std::collections::HashSet;
 
@@ -35,6 +38,8 @@ pub struct RecentFeedsQuery {
     pub medium: Option<String>,
     /// The number of rows per page, or `None`.
     pub limit: Option<u32>,
+    /// The route group. The group `podcast` gives the shows of the node.
+    pub group: MediumGroup,
 }
 
 /// A recent feed row with its credit line
@@ -136,6 +141,8 @@ pub struct RecentFeedsView {
     pub has_more: bool,
     /// A load event can get the next page.
     pub can_load_more: bool,
+    /// The note to show in place of the rows, or `None`.
+    pub note: Option<String>,
 }
 
 /// The rows and request of one open recent feeds query.
@@ -147,6 +154,8 @@ pub(crate) struct RecentFeedsQueryState {
     pub(crate) page: PagedRequest,
     rows: Vec<RecentFeedRow>,
     ids: HashSet<String>,
+    /// `true` after a `404` answer in the group `podcast`.
+    no_podcasts: bool,
 }
 impl RecentFeedsQueryState {
     /// Sets the maximum count of pages of the query.
@@ -155,8 +164,22 @@ impl RecentFeedsQueryState {
         self
     }
     pub(crate) fn with_filter(query: RecentFeedsQuery, saved: Option<&ListFilter>) -> Self {
-        let (filter, filter_params) =
-            optional_params(saved, ListRoute::FeedsRecent, query.medium.as_deref());
+        let (filter, filter_params) = match query.group {
+            MediumGroup::Music => {
+                optional_params(saved, ListRoute::FeedsRecent, query.medium.as_deref())
+            }
+            // The saved filter sends no parameter on the podcast path, as on the
+            // podcast live items (musicindex ADR 0140 R-LIVETAB-2 item 5).
+            MediumGroup::Podcast => (
+                crate::filtered_request(
+                    &musicindex_search::plan::IndexFilters::default(),
+                    saved,
+                    &std::collections::BTreeSet::new(),
+                )
+                .0,
+                vec![],
+            ),
+        };
         let enabled = !query
             .artist_key
             .as_deref()
@@ -168,6 +191,7 @@ impl RecentFeedsQueryState {
             page: PagedRequest::new(enabled && !filter.blocks()),
             rows: Vec::new(),
             ids: HashSet::new(),
+            no_podcasts: false,
         }
     }
     pub(crate) fn send(
@@ -193,7 +217,11 @@ impl RecentFeedsQueryState {
                 if let Some(cursor) = cursor {
                     pairs.push(("cursor", cursor.to_owned()));
                 }
-                url(base, "/v1/feeds/recent", &pairs)
+                url(
+                    base,
+                    &format!("{}/feeds/recent", self.query.group.path()),
+                    &pairs,
+                )
             },
             effects,
         );
@@ -204,6 +232,13 @@ impl RecentFeedsQueryState {
         response: Response<'_>,
         effects: &mut Vec<ListEffect>,
     ) {
+        if self.query.group == MediumGroup::Podcast && response.status == 404 {
+            self.no_podcasts = true;
+            self.page = PagedRequest::new(false);
+            self.rows.clear();
+            self.ids.clear();
+            return;
+        }
         if let Some(rows) = requests.response::<RecentFeedsPage>(
             &mut self.page,
             response,
@@ -252,6 +287,7 @@ impl RecentFeedsQueryState {
             state: requests.state(&self.page),
             has_more: self.page.has_more,
             can_load_more: self.page.can_load_more(),
+            note: self.no_podcasts.then(|| NO_PODCASTS_TEXT.to_owned()),
         }
     }
 }
@@ -396,6 +432,7 @@ impl RecentFeedsList {
                 state: ListState::Idle,
                 has_more: false,
                 can_load_more: false,
+                note: None,
             },
             |open| open.view(&self.requests),
         )

@@ -2,7 +2,7 @@
   "owner": "musicindex ADR 0125 R-API-1 and R-VIEW-3",
   "source": "Rainbrook a20ed59",
   "base_url": "https://node.example/old?x=1#top",
-  "format": "Each step gives an event, effects and the complete view.",
+  "format": "Each step gives an event, effects and the complete view. A query can give group \"podcast\". The Podcasts browse tab reads GET /podcast/v1/feeds/recent through RecentFeedsQuery.group (musicindex ADR 0149 R-PODSEARCH-4 item 2). That group sends no filter parameter. A view gives note only when it has a note.",
   "cases": [
     {
       "name": "URL {}",
@@ -3292,6 +3292,174 @@
             "state": "idle",
             "has_more": false,
             "can_load_more": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Podcasts browse tab reads the shows of the node",
+      "owner": "musicindex ADR 0149 R-PODSEARCH-4",
+      "source": "musicindex ac5c6f5",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "query": {
+              "group": "podcast",
+              "limit": 8
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/podcast/v1/feeds/recent?limit=8"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [
+                {
+                  "feed_guid": "a",
+                  "title": "a",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "explicit": false,
+                  "feed_url": "https://feed.example/a",
+                  "updated_at": 0
+                }
+              ],
+              "pagination": {
+                "has_more": false,
+                "cursor": null,
+                "limit": 100
+              },
+              "meta": {
+                "api_version": "1",
+                "node_pubkey": "node"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "rows": [
+              {
+                "id": "a",
+                "feed_guid": "a",
+                "title": "a",
+                "image_url": null,
+                "release_date": null,
+                "subtitle": "Unknown artist",
+                "subtitle_is_fallback": true,
+                "confirmed_publisher": null,
+                "unconfirmed_publisher": null
+              }
+            ],
+            "state": "idle",
+            "has_more": false,
+            "can_load_more": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Podcasts browse tab 404 gives the note and no list error",
+      "owner": "musicindex ADR 0149 R-PODSEARCH-4",
+      "source": "musicindex ac5c6f5",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "query": {
+              "group": "podcast"
+            }
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/podcast/v1/feeds/recent"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 404,
+            "retry_after": null,
+            "body": {},
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "idle",
+            "has_more": false,
+            "can_load_more": false,
+            "note": "This index has no podcasts."
+          }
+        }
+      ]
+    },
+    {
+      "name": "A music 404 stays a list error",
+      "owner": "musicindex ADR 0149 R-PODSEARCH-4",
+      "source": "musicindex ac5c6f5",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "query": {}
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/v1/feeds/recent"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading",
+            "has_more": false,
+            "can_load_more": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 404,
+            "retry_after": null,
+            "body": {},
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "rows": [],
+            "state": "failed:musicindex is not available",
+            "has_more": false,
+            "can_load_more": true
           }
         }
       ]

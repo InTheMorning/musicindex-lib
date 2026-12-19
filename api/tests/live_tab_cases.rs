@@ -159,7 +159,13 @@ fn filter(value: &musicindex_api::FilterState) -> &'static str {
     }
 }
 fn catalog(v: &LiveSegmentView) -> Value {
-    json!({"filter":filter(&v.filter),"missing": match &v.filter { musicindex_api::FilterState::Partial { missing, .. } => missing.clone(), _ => vec![] },"live_now":v.live_now.iter().map(row).collect::<Vec<_>>(),"starting_soon":v.starting_soon.iter().map(row).collect::<Vec<_>>(),"state":state(&v.state),"read_at_ms":v.read_at_ms})
+    let value = json!({"filter":filter(&v.filter),"missing": match &v.filter { musicindex_api::FilterState::Partial { missing, .. } => missing.clone(), _ => vec![] },"live_now":v.live_now.iter().map(row).collect::<Vec<_>>(),"starting_soon":v.starting_soon.iter().map(row).collect::<Vec<_>>(),"state":state(&v.state),"read_at_ms":v.read_at_ms});
+    // A view with no note leaves out the key.
+    let mut value = value;
+    if let Some(note) = &v.note {
+        value["note"] = json!(note);
+    }
+    value
 }
 fn subset(actual: &Value, expected: &Value, context: &str) {
     if let Some(object) = expected.as_object() {

@@ -24,7 +24,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -78,7 +79,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -117,7 +119,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -134,7 +137,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -152,7 +156,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -169,7 +174,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -188,7 +194,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -205,7 +212,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -232,7 +240,8 @@
             "read_at_ms": 100,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -249,7 +258,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -269,7 +279,8 @@
             "read_at_ms": 100,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -286,7 +297,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -311,7 +323,8 @@
             "read_at_ms": 60100,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -328,7 +341,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -355,7 +369,8 @@
             "read_at_ms": 60100,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -372,7 +387,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         }
@@ -398,7 +414,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -452,7 +469,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -491,7 +509,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -508,7 +527,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -526,7 +546,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -543,7 +564,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -562,7 +584,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -579,7 +602,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -619,7 +643,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -636,7 +661,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -725,7 +751,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -742,7 +769,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -826,7 +854,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -843,7 +872,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -952,7 +982,8 @@
             "read_at_ms": 100,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -969,7 +1000,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         }
@@ -995,7 +1027,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -1049,7 +1082,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -1088,7 +1122,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -1105,7 +1140,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -1123,7 +1159,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -1140,7 +1177,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -1159,7 +1197,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -1176,7 +1215,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -1216,7 +1256,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -1233,7 +1274,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -1266,7 +1308,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -1283,7 +1326,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -1441,7 +1485,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -1458,7 +1503,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -1689,7 +1735,8 @@
             "read_at_ms": 100,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -1706,7 +1753,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         }
@@ -1732,7 +1780,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -1786,7 +1835,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -1825,7 +1875,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -1842,7 +1893,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -1860,7 +1912,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -1877,7 +1930,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -1896,7 +1950,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -1913,7 +1968,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -1953,7 +2009,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -1970,7 +2027,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -2003,7 +2061,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -2020,7 +2079,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -2053,7 +2113,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -2070,7 +2131,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -2122,7 +2184,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -2139,7 +2202,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -2191,7 +2255,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -2208,7 +2273,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -2260,7 +2326,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -2277,7 +2344,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -2329,7 +2397,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -2346,7 +2415,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -2398,7 +2468,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -2415,7 +2486,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -2467,7 +2539,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -2484,7 +2557,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -2536,7 +2610,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -2553,7 +2628,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -2605,7 +2681,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -2622,7 +2699,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -2674,7 +2752,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -2691,7 +2770,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -2923,7 +3003,8 @@
             "read_at_ms": 100,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -2940,7 +3021,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         }
@@ -2966,7 +3048,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -3020,7 +3103,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -3059,7 +3143,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -3076,7 +3161,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -3094,7 +3180,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -3111,7 +3198,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -3130,7 +3218,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -3147,7 +3236,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -3187,7 +3277,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -3204,7 +3295,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -3269,7 +3361,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -3286,7 +3379,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -3338,7 +3432,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -3355,7 +3450,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -3412,7 +3508,8 @@
             "read_at_ms": 100,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -3429,7 +3526,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -3468,7 +3566,8 @@
             "read_at_ms": 100,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -3485,7 +3584,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -3540,7 +3640,8 @@
             "read_at_ms": 100,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -3557,7 +3658,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -3628,7 +3730,8 @@
             "read_at_ms": 100,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -3645,7 +3748,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -3697,7 +3801,8 @@
             "read_at_ms": 100,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -3714,7 +3819,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -3766,7 +3872,8 @@
             "read_at_ms": 100,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -3783,7 +3890,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -3840,7 +3948,8 @@
             "read_at_ms": 60100,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -3857,7 +3966,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         }
@@ -3883,7 +3993,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -3937,7 +4048,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -3976,7 +4088,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -3993,7 +4106,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -4011,7 +4125,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -4028,7 +4143,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -4047,7 +4163,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -4064,7 +4181,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -4101,7 +4219,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -4118,7 +4237,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -4392,7 +4512,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -4409,7 +4530,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -4689,7 +4811,8 @@
             "read_at_ms": 100,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -4706,7 +4829,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -4958,7 +5082,8 @@
             "read_at_ms": 100,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -4975,7 +5100,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -5240,7 +5366,8 @@
             "read_at_ms": 100,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -5257,7 +5384,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -5502,7 +5630,8 @@
             "read_at_ms": 60100,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -5519,7 +5648,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         }
@@ -5545,7 +5675,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -5599,7 +5730,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -5638,7 +5770,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -5655,7 +5788,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -5673,7 +5807,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -5690,7 +5825,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -5709,7 +5845,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -5726,7 +5863,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -5762,7 +5900,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -5779,7 +5918,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -5833,7 +5973,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -5850,7 +5991,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -5964,7 +6106,8 @@
             "read_at_ms": 100,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -5981,7 +6124,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         }
@@ -6007,7 +6151,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -6061,7 +6206,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -6100,7 +6246,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -6117,7 +6264,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -6135,7 +6283,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -6152,7 +6301,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -6171,7 +6321,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -6188,7 +6339,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -6217,7 +6369,8 @@
             "read_at_ms": 100,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -6234,7 +6387,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         }
@@ -6260,7 +6414,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -6314,7 +6469,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -6353,7 +6509,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -6370,7 +6527,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -6388,7 +6546,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -6405,7 +6564,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -6424,7 +6584,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -6441,7 +6602,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -6481,7 +6643,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -6498,7 +6661,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -6563,7 +6727,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -6580,7 +6745,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -6604,7 +6770,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -6621,7 +6788,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -6645,7 +6813,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -6662,7 +6831,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -6695,7 +6865,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -6712,7 +6883,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -6765,7 +6937,8 @@
             "read_at_ms": 100,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -6782,7 +6955,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -6847,7 +7021,8 @@
             "read_at_ms": 100,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -6864,7 +7039,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -6916,7 +7092,8 @@
             "read_at_ms": 100,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -6933,7 +7110,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -6990,7 +7168,8 @@
             "read_at_ms": 140,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -7007,7 +7186,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         }
@@ -7033,7 +7213,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -7087,7 +7268,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -7126,7 +7308,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -7143,7 +7326,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -7161,7 +7345,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -7178,7 +7363,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -7197,7 +7383,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -7214,7 +7401,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -7254,7 +7442,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -7271,7 +7460,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -7336,7 +7526,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -7353,7 +7544,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -7405,7 +7597,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -7422,7 +7615,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -7479,7 +7673,8 @@
             "read_at_ms": 100,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -7496,7 +7691,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -7551,7 +7747,8 @@
             "read_at_ms": 100,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -7568,7 +7765,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -7605,7 +7803,8 @@
             "read_at_ms": 100,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -7622,7 +7821,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -7687,7 +7887,8 @@
             "read_at_ms": 100,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -7704,7 +7905,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -7763,7 +7965,8 @@
             "read_at_ms": 100,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -7780,7 +7983,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         }
@@ -7806,7 +8010,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -7860,7 +8065,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -7899,7 +8105,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -7916,7 +8123,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -7934,7 +8142,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -7951,7 +8160,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -7970,7 +8180,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -7987,7 +8198,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -8014,7 +8226,8 @@
             "read_at_ms": 100,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -8031,7 +8244,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -8049,7 +8263,8 @@
             "read_at_ms": 100,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -8066,7 +8281,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -8093,7 +8309,8 @@
             "read_at_ms": 100,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -8110,7 +8327,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         }
@@ -8136,7 +8354,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -8190,7 +8409,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -8229,7 +8449,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -8246,7 +8467,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -8264,7 +8486,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -8281,7 +8504,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -8300,7 +8524,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -8317,7 +8542,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -8357,7 +8583,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -8374,7 +8601,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -8392,7 +8620,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -8409,7 +8638,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -8455,7 +8685,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -8472,7 +8703,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -8505,7 +8737,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -8522,7 +8755,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -8555,7 +8789,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -8572,7 +8807,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -8592,7 +8828,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -8609,7 +8846,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -8635,7 +8873,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -8652,7 +8891,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -8740,7 +8980,8 @@
             "read_at_ms": 100,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -8757,7 +8998,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         }
@@ -8783,7 +9025,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -8837,7 +9080,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -8876,7 +9120,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -8893,7 +9138,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -8911,7 +9157,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -8928,7 +9175,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -8947,7 +9195,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -8964,7 +9213,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -8982,7 +9232,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -8999,7 +9250,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -9023,7 +9275,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -9040,7 +9293,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -9076,7 +9330,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -9093,7 +9348,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         }
@@ -9119,7 +9375,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -9173,7 +9430,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -9212,7 +9470,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -9229,7 +9488,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -9247,7 +9507,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -9264,7 +9525,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -9283,7 +9545,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -9300,7 +9563,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -9347,7 +9611,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -9364,7 +9629,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -9403,7 +9669,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -9420,7 +9687,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -9466,7 +9734,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -9483,7 +9752,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -9516,7 +9786,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -9533,7 +9804,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -9577,7 +9849,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -9594,7 +9867,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -9619,7 +9893,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -9636,7 +9911,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -9654,7 +9930,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -9671,7 +9948,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -9691,7 +9969,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -9708,7 +9987,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -9739,7 +10019,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -9756,7 +10037,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -9821,7 +10103,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -9838,7 +10121,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -9957,7 +10241,8 @@
             "read_at_ms": 100,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -9974,7 +10259,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         }
@@ -10000,7 +10286,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -10054,7 +10341,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -10093,7 +10381,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -10110,7 +10399,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -10128,7 +10418,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -10145,7 +10436,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -10164,7 +10456,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -10181,7 +10474,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -10221,7 +10515,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -10238,7 +10533,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -10277,7 +10573,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -10294,7 +10591,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -10312,7 +10610,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -10329,7 +10628,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -10358,7 +10658,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -10375,7 +10676,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -10421,7 +10723,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -10438,7 +10741,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -10474,7 +10778,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -10491,7 +10796,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -10556,7 +10862,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -10573,7 +10880,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -10625,7 +10933,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -10642,7 +10951,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -10699,7 +11009,8 @@
             "read_at_ms": 300,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -10716,7 +11027,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         }
@@ -10742,7 +11054,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -10796,7 +11109,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -10835,7 +11149,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -10852,7 +11167,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -10870,7 +11186,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -10887,7 +11204,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -10906,7 +11224,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -10923,7 +11242,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -10963,7 +11283,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -10980,7 +11301,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -11117,7 +11439,22 @@
                 "group": "music",
                 "status": "live",
                 "added": false,
-                "candidates": [{"kind": "enclosure", "mimeType": "audio/mpeg", "sources": ["https://media.example/live.mp3"]}, {"kind": "alternate", "mimeType": "audio/ogg", "sources": ["https://media.example/live.ogg"]}]
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": "audio/mpeg",
+                    "sources": [
+                      "https://media.example/live.mp3"
+                    ]
+                  },
+                  {
+                    "kind": "alternate",
+                    "mimeType": "audio/ogg",
+                    "sources": [
+                      "https://media.example/live.ogg"
+                    ]
+                  }
+                ]
               },
               {
                 "id": "space",
@@ -11163,7 +11500,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -11180,7 +11518,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -11249,7 +11588,22 @@
                 "group": "music",
                 "status": "live",
                 "added": false,
-                "candidates": [{"kind": "enclosure", "mimeType": "audio/mpeg", "sources": ["https://media.example/live.mp3"]}, {"kind": "alternate", "mimeType": "audio/ogg", "sources": ["https://media.example/live.ogg"]}]
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": "audio/mpeg",
+                    "sources": [
+                      "https://media.example/live.mp3"
+                    ]
+                  },
+                  {
+                    "kind": "alternate",
+                    "mimeType": "audio/ogg",
+                    "sources": [
+                      "https://media.example/live.ogg"
+                    ]
+                  }
+                ]
               },
               {
                 "id": "space",
@@ -11295,7 +11649,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -11312,7 +11667,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -11386,7 +11742,22 @@
                 "group": "music",
                 "status": "live",
                 "added": false,
-                "candidates": [{"kind": "enclosure", "mimeType": "audio/mpeg", "sources": ["https://media.example/live.mp3"]}, {"kind": "alternate", "mimeType": "audio/ogg", "sources": ["https://media.example/live.ogg"]}]
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": "audio/mpeg",
+                    "sources": [
+                      "https://media.example/live.mp3"
+                    ]
+                  },
+                  {
+                    "kind": "alternate",
+                    "mimeType": "audio/ogg",
+                    "sources": [
+                      "https://media.example/live.ogg"
+                    ]
+                  }
+                ]
               },
               {
                 "id": "space",
@@ -11432,7 +11803,8 @@
             "read_at_ms": 100,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -11449,7 +11821,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         }
@@ -11475,7 +11848,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -11529,7 +11903,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -11568,7 +11943,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -11585,7 +11961,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -11603,7 +11980,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -11620,7 +11998,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -11639,7 +12018,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -11656,7 +12036,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -11686,7 +12067,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -11703,7 +12085,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -11741,7 +12124,8 @@
             "read_at_ms": 100,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -11758,7 +12142,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         }
@@ -11784,7 +12169,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -11838,7 +12224,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -11877,7 +12264,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -11894,7 +12282,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -11912,7 +12301,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -11929,7 +12319,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -11948,7 +12339,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -11965,7 +12357,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -11995,7 +12388,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -12012,7 +12406,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -12050,7 +12445,8 @@
             "read_at_ms": 100,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -12067,7 +12463,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         }
@@ -12093,7 +12490,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -12147,7 +12545,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -12186,7 +12585,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -12203,7 +12603,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -12221,7 +12622,8 @@
             "read_at_ms": 0,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -12238,7 +12640,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -12257,7 +12660,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -12274,7 +12678,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -12304,7 +12709,8 @@
             "read_at_ms": null,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -12321,7 +12727,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -12348,7 +12755,8 @@
             "read_at_ms": 100,
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "segment": "my_stations",
             "music": {
@@ -12365,7 +12773,8 @@
               "starting_soon": [],
               "state": "idle",
               "read_at_ms": null,
-              "missing": []
+              "missing": [],
+              "note": "This index has no podcasts."
             }
           }
         }
@@ -12409,7 +12818,8 @@
             "segment": "music",
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "music": {
               "state": "loading"
@@ -12935,8 +13345,8 @@
       ]
     },
     {
-      "name": "Check 4: A podcast 404 falls back to Music and ignores a late answer",
-      "owner": "musicindex ADR 0140 R-LIVETAB-1 to R-LIVETAB-3",
+      "name": "Check 4: A podcast 404 keeps Podcasts with a note and ignores a late answer",
+      "owner": "musicindex ADR 0140 R-LIVETAB-1 items 3 and 4",
       "steps": [
         {
           "event": {
@@ -12947,7 +13357,12 @@
           },
           "effects": [],
           "expect": {
-            "segment": "podcasts"
+            "segment": "podcasts",
+            "segments": [
+              "my_stations",
+              "music",
+              "podcasts"
+            ]
           }
         },
         {
@@ -12971,7 +13386,10 @@
             }
           ],
           "expect": {
-            "segment": "podcasts"
+            "segment": "podcasts",
+            "podcasts": {
+              "state": "loading"
+            }
           }
         },
         {
@@ -12992,27 +13410,18 @@
               }
             }
           },
-          "effects": [
-            {
-              "type": "send",
-              "request": 3,
-              "url": "https://node.example/v1/live-items?view=now"
-            },
-            {
-              "type": "send",
-              "request": 4,
-              "url": "https://node.example/v1/live-items?view=upcoming"
-            }
-          ],
+          "effects": [],
           "expect": {
-            "segment": "music",
+            "segment": "podcasts",
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "podcasts": {
               "state": "idle",
-              "live_now": []
+              "live_now": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -13052,7 +13461,34 @@
           "effects": [],
           "expect": {
             "podcasts": {
-              "live_now": []
+              "live_now": [],
+              "note": "This index has no podcasts."
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "segment",
+            "segment": "music",
+            "now_ms": 0,
+            "unix_secs": 1000
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://node.example/v1/live-items?view=now"
+            },
+            {
+              "type": "send",
+              "request": 4,
+              "url": "https://node.example/v1/live-items?view=upcoming"
+            }
+          ],
+          "expect": {
+            "segment": "music",
+            "music": {
+              "state": "loading"
             }
           }
         },
@@ -13118,14 +13554,13 @@
             "now_ms": 0,
             "unix_secs": 1000
           },
-          "effects": [
-            {
-              "type": "wake_at",
-              "at_ms": 60000
-            }
-          ],
+          "effects": [],
           "expect": {
-            "segment": "music"
+            "segment": "podcasts",
+            "podcasts": {
+              "state": "idle",
+              "note": "This index has no podcasts."
+            }
           }
         }
       ]
@@ -14110,7 +14545,8 @@
           "expect": {
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "music": {
               "state": "idle",
@@ -14165,7 +14601,8 @@
           "expect": {
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ]
           }
         }
@@ -15214,8 +15651,8 @@
       ]
     },
     {
-      "name": "Check 4: Podcast fallback joins the Music read already in progress",
-      "owner": "musicindex ADR 0140 R-LIVETAB-1 item 3",
+      "name": "Check 4: A podcast 404 keeps Podcasts selected while the Music read goes on",
+      "owner": "musicindex ADR 0140 R-LIVETAB-1 items 3 and 4",
       "steps": [
         {
           "event": {
@@ -15283,14 +15720,16 @@
           },
           "effects": [],
           "expect": {
-            "segment": "music",
+            "segment": "podcasts",
             "segments": [
               "my_stations",
-              "music"
+              "music",
+              "podcasts"
             ],
             "podcasts": {
               "state": "idle",
-              "live_now": []
+              "live_now": [],
+              "note": "This index has no podcasts."
             }
           }
         },
@@ -15329,8 +15768,10 @@
           },
           "effects": [],
           "expect": {
+            "segment": "podcasts",
             "podcasts": {
-              "live_now": []
+              "live_now": [],
+              "note": "This index has no podcasts."
             }
           }
         },

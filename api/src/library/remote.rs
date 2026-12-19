@@ -145,6 +145,7 @@ impl Remote {
                     artist_key: None,
                     medium: Some("musicL".into()),
                     limit: Some(200),
+                    ..RecentFeedsQuery::default()
                 },
             }));
         }

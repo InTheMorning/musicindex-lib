@@ -468,11 +468,14 @@ or it starts a timer. `SearchList::view` gives the scopes and their rows, the sc
 `Sort` sets the sort of the rows.
 
 The fifth scope Podcasts sends one request `GET /podcast/v1/search` with no `type`. A show row and an episode row
-open in the group podcast (musicindex ADR 0149 R-PODSEARCH-3). A 404 answer removes the scope and the section of
-"All" for the life of the list. The fields `kind:`, `duration:` and `role:` give the note of a scope with no request.
+open in the group podcast (musicindex ADR 0149 R-PODSEARCH-3). The scope shows from the first view. After a 404
+answer, the scope gives the note `NO_PODCASTS_TEXT` and the section of "All" does not show for the life of the list
+(R-PODSEARCH-2). The fields `kind:`, `duration:` and `role:` give the note of a scope with no request.
 `SearchListOptions.podcasts` turns the scope on, and its default is `true` in the crate, the binding and the case
-file ([api task 047](docs/tasks/api-task-047.md), [api task 049](docs/tasks/api-task-049.md)). No app uses the scope
-at this time.
+file ([api task 047](docs/tasks/api-task-047.md), [api task 049](docs/tasks/api-task-049.md)).
+
+`RecentFeedsQuery.group` with the group podcast reads `/podcast/v1/feeds/recent` for the browse tab "Podcasts" of
+Search. A 404 answer gives the note `NO_PODCASTS_TEXT` (R-PODSEARCH-4).
 
 The crate holds the route, the paging, the 429 pause, the join of equal requests and the list state. It has no
 network call, no clock and no timer (musicindex ADR 0121 R-IO-1). The case file is
@@ -600,8 +603,9 @@ when `NodeOptions.recent_tracks` is `true`. The node with this route is not depl
 
 `LiveTabList` holds the Live tab with the segments My Stations, Music and Podcasts (musicindex ADR 0140 R-LIVETAB-1 to
 R-LIVETAB-3). Music shows first. The tab reads `/v1/live-items` for Music and `/podcast/v1/live-items` for Podcasts
-when the segment opens, and each 60 s while it shows. A 404 answer from the podcast route removes the segment
-Podcasts. My Stations shows the station list and the followed sections. The module `station` holds `StationList`, with
+when the segment opens, and each 60 s while it shows. The view gives the three segments from the first view. After a
+404 answer from the podcast route, Podcasts stays, sends no read and gives the note `NO_PODCASTS_TEXT`
+(R-LIVETAB-1 items 3 and 4). My Stations shows the station list and the followed sections. The module `station` holds `StationList`, with
 the stations from a feed and the typed stations, and a maximum of 20 stations (R-STATION-1 to R-STATION-4). A station
 from a feed stores no stream. The refresh takes the feed answer and selects the live item. The app keeps the store of
 the JSON array, the network and the player. The app sends `Close` when it leaves the list or ends the wait for a play.

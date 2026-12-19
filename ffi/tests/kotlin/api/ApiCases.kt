@@ -254,6 +254,7 @@ private fun recentEvent(value: JSONObject): RecentFeedsEvent = when (value.text(
         if (query.isNull("artist_key")) null else query.text("artist_key"),
         if (query.isNull("medium")) null else query.text("medium"),
         if (query.isNull("limit")) null else query.getInt("limit").toUInt(),
+        if (query.isNull("group")) null else if (query.text("group") == "podcast") MediumGroup.PODCAST else MediumGroup.MUSIC,
     )) }
     "load_more" -> RecentFeedsEvent.LoadMore
     "response" -> RecentFeedsEvent.Response(value.getLong("request").toULong(), value.getInt("status").toUShort(),
@@ -350,7 +351,10 @@ private fun recentView(view: RecentFeedsView) = obj(
         "subtitle" to row.subtitle, "subtitle_is_fallback" to row.subtitleIsFallback,
         "confirmed_publisher" to link(row.confirmedPublisher), "unconfirmed_publisher" to link(row.unconfirmedPublisher),
     ) }), "state" to state(view.state), "has_more" to view.hasMore, "can_load_more" to view.canLoadMore,
-)
+).apply {
+    // A view with no note leaves out the key.
+    view.note?.let { put("note", it) }
+}
 private fun link(link: PublisherLink?): Any? = link?.let {
     obj("feed_guid" to it.feedGuid, "title" to it.title, "role" to it.role, "role_agreement" to it.roleAgreement)
 }
@@ -846,7 +850,10 @@ private fun catalogView(view: LiveSegmentView) = obj(
     "filter" to filterState(view.filter), "missing" to JSONArray((view.filter as? FilterState.Partial)?.missing.orEmpty()),
     "live_now" to JSONArray(view.liveNow.map { liveRow(it) }), "starting_soon" to JSONArray(view.startingSoon.map { liveRow(it) }),
     "state" to state(view.state), "read_at_ms" to view.readAtMs?.toLong(),
-)
+).apply {
+    // A view with no note leaves out the key.
+    view.note?.let { put("note", it) }
+}
 private fun checkSubset(actual: Any?, expected: Any?, context: String = "case") {
     when (expected) {
         is JSONObject -> { check(actual is JSONObject) { "$context: expected object, got $actual" }; for (key in expected.keySet()) { check(actual.has(key)) { "$context: missing $key" }; checkSubset(actual.get(key), expected.get(key), "$context.$key") } }

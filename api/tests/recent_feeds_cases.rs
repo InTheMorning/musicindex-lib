@@ -1,7 +1,9 @@
 //! Runs the recent-feeds cases through the Rust API.
 mod common;
 use common::{body, document, effect, state};
-use musicindex_api::{PublisherLink, RecentFeedsEvent, RecentFeedsList, RecentFeedsQuery};
+use musicindex_api::{
+    MediumGroup, PublisherLink, RecentFeedsEvent, RecentFeedsList, RecentFeedsQuery,
+};
 use serde_json::{Value, json};
 fn event(value: &Value) -> RecentFeedsEvent {
     match value["type"].as_str().expect("type") {
@@ -12,6 +14,11 @@ fn event(value: &Value) -> RecentFeedsEvent {
                 limit: value["query"]["limit"]
                     .as_u64()
                     .map(|value| u32::try_from(value).expect("limit")),
+                group: match value["query"]["group"].as_str() {
+                    None | Some("music") => MediumGroup::Music,
+                    Some("podcast") => MediumGroup::Podcast,
+                    Some(other) => panic!("unknown group {other}"),
+                },
             },
         },
         "load_more" => RecentFeedsEvent::LoadMore,
@@ -72,7 +79,11 @@ fn cases() {
                 "confirmed_publisher": row.confirmed_publisher.as_ref().map(link),
                 "unconfirmed_publisher": row.unconfirmed_publisher.as_ref().map(link),
             })).collect();
-            let actual = json!({"rows": rows, "state": state(&view.state), "has_more": view.has_more, "can_load_more": view.can_load_more});
+            let mut actual = json!({"rows": rows, "state": state(&view.state), "has_more": view.has_more, "can_load_more": view.can_load_more});
+            // A view with no note leaves out the key.
+            if let Some(note) = &view.note {
+                actual["note"] = json!(note);
+            }
             assert_eq!(actual, step["view"], "{} step {index} view", case["name"]);
         }
     }
