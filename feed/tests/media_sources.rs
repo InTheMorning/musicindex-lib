@@ -2,8 +2,8 @@
 
 use musicindex_feed::{
     AlternateInput, CandidateKind, EnclosureInput, ItemMedia, MediaCandidate, NO_AUDIO_SECONDS,
-    PlayableTypes, SourceAction, SourceFailure, SourceInput, SourceTrial, media_candidates,
-    read_values,
+    PlayableTypes, SourceAction, SourceFailure, SourceInput, SourceTrial, filter_candidates,
+    media_candidates, read_values,
 };
 use serde_json::{Value, json};
 
@@ -90,6 +90,7 @@ fn input(value: &Value) -> SourceInput {
         "start" => SourceInput::Start,
         "failed" => SourceInput::Failed(failure(&value["failure"])),
         "audio_started" => SourceInput::AudioStarted,
+        "recovery_ended" => SourceInput::RecoveryEnded,
         value => panic!("Unknown `SourceInput` type {value}."),
     }
 }
@@ -139,6 +140,22 @@ fn media_source_cases() {
         };
         assert_eq!(
             media_candidates(&item(&case["item"]), &playable),
+            candidates(&case["expected"]),
+            "{label}"
+        );
+    }
+    let filter_cases = list(&file["filters"]);
+    assert_ne!(filter_cases.len(), 0);
+    for case in filter_cases {
+        let label = label(case);
+        let types = strings(&case["playable_types"]);
+        let playable = if types.is_empty() {
+            PlayableTypes::Any
+        } else {
+            PlayableTypes::Only(types)
+        };
+        assert_eq!(
+            filter_candidates(candidates(&case["candidates"]), &playable),
             candidates(&case["expected"]),
             "{label}"
         );

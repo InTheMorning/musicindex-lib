@@ -22,7 +22,8 @@ pub use private::{
 };
 pub use sources::{
     AlternateInput, CandidateKind, EnclosureInput, ItemMedia, MediaCandidate, NO_AUDIO_SECONDS,
-    PlayableTypes, SourceAction, SourceFailure, SourceInput, SourceTrial, media_candidates,
+    PlayableTypes, SourceAction, SourceFailure, SourceInput, SourceTrial, filter_candidates,
+    media_candidates,
 };
 pub use stophammer_parser;
 

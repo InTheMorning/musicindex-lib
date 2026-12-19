@@ -246,7 +246,8 @@ gives the image URL of an item (musicindex ADR 0096 R-IMAGE-1).
 
 `media_candidates` gives the media candidates of an item in order. `SourceTrial` gives the
 next source after a failure (musicindex ADR 0150 R-SOURCEORDER-1 and R-SOURCEORDER-2,
-[feed task 002](docs/tasks/feed-task-002.md)).
+[feed task 002](docs/tasks/feed-task-002.md)). It also gives the next source when the
+recovery of the player ends with no playback after the first audio (R-SOURCEORDER-2 item 4).
 
 Each record that gives an app a playable item carries `candidates`. Examples are the feed page item, the queue item, the Library track, the
 download job and the station records. A stored
@@ -454,8 +455,10 @@ platform word ([nwc task 002](docs/tasks/nwc-task-002.md)).
 
 `musicindex-ffi` exports `parse_private_feed` of `musicindex-feed` in `ffi/src/feed.rs` for
 Rainbrook and the Android client app. The error `Unreadable` has the field `detail`, because
-the Kotlin exception has a field `message`. It also exports `media_candidates`, `no_audio_seconds` and the object
-`SourceTrial`. `musicindex-wasm` does not export the subject
+the Kotlin exception has a field `message`. It also exports `media_candidates`,
+`filter_candidates`, `no_audio_seconds` and the object `SourceTrial`. An app applies its list of
+playable types to the candidates of a record with `filter_candidates` (musicindex ADR 0150
+R-SOURCEORDER-3 item 5). `musicindex-wasm` does not export the subject
 ([feed task 001](docs/tasks/feed-task-001.md), [feed task 002](docs/tasks/feed-task-002.md)).
 
 `api/` holds the crate `musicindex-api` of musicindex ADR 0125 R-API-1. It is the client of

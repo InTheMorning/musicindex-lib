@@ -1,7 +1,7 @@
 {
   "owner": "musicindex ADR 0150 R-SOURCEORDER-1 and R-SOURCEORDER-2",
   "source": "feed task 002",
-  "format": "Each trial step gives one input and one expected result.",
+  "format": "Each trial step gives one input and one expected result. Each filter case gives the candidates of a record, the app type list and the expected candidates. An empty type list permits all MIME types.",
   "candidates": [
     {
       "name": "The trial starts with the default candidates in feed sequence.",
@@ -297,6 +297,115 @@
         {"input": {"kind": "start"}, "expected": {"kind": "try", "candidate": 1, "source": 0, "url": "https://media.example/main", "mime_type": "audio/mpeg", "no_audio_seconds": 15}},
         {"input": {"kind": "failed", "failure": {"kind": "http", "status": 503}}, "expected": {"kind": "load_error", "last": {"kind": "http", "status": 503}}}
       ]
+    },
+    {
+      "name": "The recovery ends after the first audio. The trial gives the next source.",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-2 item 4",
+      "source": "orchestrator request of 2026-12-19",
+      "candidates": [
+        {"kind": "default_alternate", "mime_type": "audio/mpeg", "sources": ["https://media.example/main"]},
+        {"kind": "alternate", "mime_type": null, "sources": ["https://media.example/alternate"]}
+      ],
+      "steps": [
+        {"input": {"kind": "start"}, "expected": {"kind": "try", "candidate": 0, "source": 0, "url": "https://media.example/main", "mime_type": "audio/mpeg", "no_audio_seconds": 15}},
+        {"input": {"kind": "audio_started"}, "expected": {"kind": "keep"}},
+        {"input": {"kind": "recovery_ended"}, "expected": {"kind": "try", "candidate": 1, "source": 0, "url": "https://media.example/alternate", "mime_type": null, "no_audio_seconds": 15}},
+        {"input": {"kind": "audio_started"}, "expected": {"kind": "keep"}},
+        {"input": {"kind": "recovery_ended"}, "expected": {"kind": "load_error", "last": null}},
+        {"input": {"kind": "recovery_ended"}, "expected": {"kind": "keep"}}
+      ]
+    },
+    {
+      "name": "The trial ignores the end of a recovery before the first audio.",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-2 item 4",
+      "source": "orchestrator request of 2026-12-19",
+      "candidates": [
+        {"kind": "default_alternate", "mime_type": "audio/mpeg", "sources": ["https://media.example/main"]},
+        {"kind": "alternate", "mime_type": null, "sources": ["https://media.example/alternate"]}
+      ],
+      "steps": [
+        {"input": {"kind": "recovery_ended"}, "expected": {"kind": "keep"}},
+        {"input": {"kind": "start"}, "expected": {"kind": "try", "candidate": 0, "source": 0, "url": "https://media.example/main", "mime_type": "audio/mpeg", "no_audio_seconds": 15}},
+        {"input": {"kind": "recovery_ended"}, "expected": {"kind": "keep"}},
+        {"input": {"kind": "failed", "failure": {"kind": "no_audio"}}, "expected": {"kind": "try", "candidate": 1, "source": 0, "url": "https://media.example/alternate", "mime_type": null, "no_audio_seconds": 15}}
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "name": "The filter keeps the sequence and a candidate with no MIME type.",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-1 item 3 and R-SOURCEORDER-3 item 5",
+      "source": "orchestrator request of 2026-12-19",
+      "candidates": [
+        {"kind": "default_alternate", "mime_type": "audio/mpeg", "sources": ["https://media.example/mirror"]},
+        {"kind": "enclosure", "mime_type": null, "sources": ["https://media.example/main"]},
+        {"kind": "alternate", "mime_type": "video/mp4", "sources": ["https://media.example/video"]},
+        {"kind": "alternate", "mime_type": "audio/ogg; codecs=opus", "sources": ["https://media.example/ogg"]}
+      ],
+      "playable_types": ["audio/mpeg", "audio/ogg"],
+      "expected": [
+        {"kind": "default_alternate", "mime_type": "audio/mpeg", "sources": ["https://media.example/mirror"]},
+        {"kind": "enclosure", "mime_type": null, "sources": ["https://media.example/main"]},
+        {"kind": "alternate", "mime_type": "audio/ogg; codecs=opus", "sources": ["https://media.example/ogg"]}
+      ]
+    },
+    {
+      "name": "An empty type list keeps each candidate.",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-1 item 3 and R-SOURCEORDER-3 item 5",
+      "source": "orchestrator request of 2026-12-19",
+      "candidates": [
+        {"kind": "default_alternate", "mime_type": "audio/mpeg", "sources": ["https://media.example/mirror"]},
+        {"kind": "enclosure", "mime_type": null, "sources": ["https://media.example/main"]},
+        {"kind": "alternate", "mime_type": "video/mp4", "sources": ["https://media.example/video"]},
+        {"kind": "alternate", "mime_type": "audio/ogg; codecs=opus", "sources": ["https://media.example/ogg"]}
+      ],
+      "playable_types": [],
+      "expected": [
+        {"kind": "default_alternate", "mime_type": "audio/mpeg", "sources": ["https://media.example/mirror"]},
+        {"kind": "enclosure", "mime_type": null, "sources": ["https://media.example/main"]},
+        {"kind": "alternate", "mime_type": "video/mp4", "sources": ["https://media.example/video"]},
+        {"kind": "alternate", "mime_type": "audio/ogg; codecs=opus", "sources": ["https://media.example/ogg"]}
+      ]
+    },
+    {
+      "name": "A type range keeps each type of that group.",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-1 item 3 and R-SOURCEORDER-3 item 5",
+      "source": "orchestrator request of 2026-12-19",
+      "candidates": [
+        {"kind": "default_alternate", "mime_type": "audio/mpeg", "sources": ["https://media.example/mirror"]},
+        {"kind": "enclosure", "mime_type": null, "sources": ["https://media.example/main"]},
+        {"kind": "alternate", "mime_type": "video/mp4", "sources": ["https://media.example/video"]},
+        {"kind": "alternate", "mime_type": "audio/ogg; codecs=opus", "sources": ["https://media.example/ogg"]}
+      ],
+      "playable_types": ["audio/*"],
+      "expected": [
+        {"kind": "default_alternate", "mime_type": "audio/mpeg", "sources": ["https://media.example/mirror"]},
+        {"kind": "enclosure", "mime_type": null, "sources": ["https://media.example/main"]},
+        {"kind": "alternate", "mime_type": "audio/ogg; codecs=opus", "sources": ["https://media.example/ogg"]}
+      ]
+    },
+    {
+      "name": "A list with no match keeps only the candidate with no MIME type.",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-1 item 3 and R-SOURCEORDER-3 item 5",
+      "source": "orchestrator request of 2026-12-19",
+      "candidates": [
+        {"kind": "default_alternate", "mime_type": "audio/mpeg", "sources": ["https://media.example/mirror"]},
+        {"kind": "enclosure", "mime_type": null, "sources": ["https://media.example/main"]},
+        {"kind": "alternate", "mime_type": "video/mp4", "sources": ["https://media.example/video"]},
+        {"kind": "alternate", "mime_type": "audio/ogg; codecs=opus", "sources": ["https://media.example/ogg"]}
+      ],
+      "playable_types": ["audio/flac"],
+      "expected": [
+        {"kind": "enclosure", "mime_type": null, "sources": ["https://media.example/main"]}
+      ]
+    },
+    {
+      "name": "No candidates give no candidates.",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-1 item 3 and R-SOURCEORDER-3 item 5",
+      "source": "orchestrator request of 2026-12-19",
+      "candidates": [],
+      "playable_types": ["audio/mpeg"],
+      "expected": []
     }
   ]
 }

@@ -108,6 +108,7 @@ private fun readInput(value: JSONObject): SourceInput = when (val type = value.t
     "start" -> SourceInput.Start
     "failed" -> SourceInput.Failed(readFailure(value.getJSONObject("failure")))
     "audio_started" -> SourceInput.AudioStarted
+    "recovery_ended" -> SourceInput.RecoveryEnded
     else -> error("Unknown `SourceInput` type $type.")
 }
 
@@ -174,6 +175,20 @@ fun main(args: Array<String>) {
             differences += "$name Actual $actual. Expected $expected."
         }
     }
+    val filterCases = mediaFile.getJSONArray("filters").objects()
+    check(filterCases.isNotEmpty())
+    for (c in filterCases) {
+        val name = label(c)
+        val candidates = filterCandidates(
+            c.getJSONArray("candidates").objects().map(::readCandidate),
+            c.getJSONArray("playable_types").strings(),
+        )
+        val actual = JSONArray(candidates.map(::writeCandidate))
+        val expected = c.getJSONArray("expected")
+        if (json(actual) != json(expected)) {
+            differences += "$name Actual $actual. Expected $expected."
+        }
+    }
     for (c in trialCases) {
         val name = label(c)
         val trial = SourceTrial(c.getJSONArray("candidates").objects().map(::readCandidate))
@@ -188,7 +203,7 @@ fun main(args: Array<String>) {
     }
     if (differences.isEmpty()) {
         println("Kotlin binding: ${cases.size} cases of private-feed-cases.json pass.")
-        println("Kotlin binding: ${candidateCases.size + trialCases.size} cases of media-source-cases.json pass.")
+        println("Kotlin binding: ${candidateCases.size + filterCases.size + trialCases.size} cases of media-source-cases.json pass.")
     } else {
         differences.forEach { println(it) }
         exitProcess(1)

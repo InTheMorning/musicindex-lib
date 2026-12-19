@@ -385,6 +385,26 @@ impl From<MediaCandidate> for feed::MediaCandidate {
     }
 }
 
+/// Keeps the candidates of a record that the app can play, in the same sequence.
+/// A candidate with no MIME type stays. An empty list permits all MIME types
+/// (musicindex ADR 0150 R-SOURCEORDER-3 item 5).
+#[uniffi::export]
+#[must_use]
+pub fn filter_candidates(
+    candidates: Vec<MediaCandidate>,
+    playable_types: Vec<String>,
+) -> Vec<MediaCandidate> {
+    let playable = if playable_types.is_empty() {
+        feed::PlayableTypes::Any
+    } else {
+        feed::PlayableTypes::Only(playable_types)
+    };
+    feed::filter_candidates(candidates.into_iter().map(Into::into).collect(), &playable)
+        .into_iter()
+        .map(Into::into)
+        .collect()
+}
+
 /// Gives playable candidates in the sequence of musicindex ADR 0150 R-SOURCEORDER-1.
 /// The value `None` for `playable_types` permits all MIME types.
 #[uniffi::export]
@@ -438,8 +458,12 @@ impl From<feed::SourceFailure> for SourceFailure {
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
 pub enum SourceInput {
     Start,
-    Failed { failure: SourceFailure },
+    Failed {
+        failure: SourceFailure,
+    },
     AudioStarted,
+    /// The recovery of the player ended with no playback after the first audio.
+    RecoveryEnded,
 }
 
 impl From<SourceInput> for feed::SourceInput {
@@ -448,6 +472,7 @@ impl From<SourceInput> for feed::SourceInput {
             SourceInput::Start => Self::Start,
             SourceInput::Failed { failure } => Self::Failed(failure.into()),
             SourceInput::AudioStarted => Self::AudioStarted,
+            SourceInput::RecoveryEnded => Self::RecoveryEnded,
         }
     }
 }

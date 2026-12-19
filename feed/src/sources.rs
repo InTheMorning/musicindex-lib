@@ -180,6 +180,21 @@ fn mime_essence(mime_type: &str) -> &str {
         .trim()
 }
 
+/// Keeps the candidates that the app can play, in the same sequence.
+///
+/// A candidate with no MIME type stays (musicindex ADR 0150 R-SOURCEORDER-1 item 3 and
+/// R-SOURCEORDER-3 item 5).
+#[must_use]
+pub fn filter_candidates(
+    candidates: Vec<MediaCandidate>,
+    playable: &PlayableTypes,
+) -> Vec<MediaCandidate> {
+    candidates
+        .into_iter()
+        .filter(|candidate| can_play(candidate.mime_type.as_deref(), playable))
+        .collect()
+}
+
 fn can_play(mime_type: Option<&str>, playable: &PlayableTypes) -> bool {
     match playable {
         PlayableTypes::Any => true,
@@ -226,6 +241,8 @@ pub enum SourceInput {
     Start,
     Failed(SourceFailure),
     AudioStarted,
+    /// The recovery of the player ended with no playback after the first audio.
+    RecoveryEnded,
 }
 
 /// The result for the app after one input.
@@ -238,6 +255,7 @@ pub enum SourceAction {
         mime_type: Option<String>,
         no_audio_seconds: u32,
     },
+    /// No source is left. `last` is `None` after `RecoveryEnded` or with no source.
     LoadError {
         last: Option<SourceFailure>,
     },
@@ -248,7 +266,7 @@ pub enum SourceAction {
 enum Phase {
     Initial,
     Waiting { candidate: usize, source: usize },
-    Playing,
+    Playing { candidate: usize, source: usize },
     Exhausted,
 }
 
@@ -273,15 +291,20 @@ impl SourceTrial {
     ///
     /// Start a timer for each `Try`. Send `Failed(NoAudio)` if the timer ends before audio starts.
     /// For a download, send `AudioStarted` when the first bytes arrive.
+    /// Send `RecoveryEnded` when the recovery of the player ends with no playback after the first
+    /// audio. The trial then gives the next source.
     pub fn step(&mut self, input: SourceInput) -> SourceAction {
         match (self.phase, input) {
             (Phase::Initial, SourceInput::Start) => self.try_source(0, 0, None),
             (Phase::Waiting { candidate, source }, SourceInput::Failed(failure)) => {
                 self.try_source(candidate, source + 1, Some(failure))
             }
-            (Phase::Waiting { .. }, SourceInput::AudioStarted) => {
-                self.phase = Phase::Playing;
+            (Phase::Waiting { candidate, source }, SourceInput::AudioStarted) => {
+                self.phase = Phase::Playing { candidate, source };
                 SourceAction::Keep
+            }
+            (Phase::Playing { candidate, source }, SourceInput::RecoveryEnded) => {
+                self.try_source(candidate, source + 1, None)
             }
             _ => SourceAction::Keep,
         }

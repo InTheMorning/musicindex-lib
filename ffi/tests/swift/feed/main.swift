@@ -129,6 +129,7 @@ func readInput(_ value: Object) -> SourceInput {
     case "start": return .start
     case "failed": return .failed(failure: readFailure(value["failure"] as! Object))
     case "audio_started": return .audioStarted
+    case "recovery_ended": return .recoveryEnded
     default: preconditionFailure("Unknown `SourceInput` type.")
     }
 }
@@ -188,6 +189,13 @@ for c in candidateCases {
                                      playableTypes: c["playable_types"] as? [String])
     check(candidates.map(writeCandidate), c["expected"]!, label(c), differences: &differences)
 }
+let filterCases = mediaFile["filters"] as! [Object]
+precondition(!filterCases.isEmpty)
+for c in filterCases {
+    let candidates = filterCandidates(candidates: (c["candidates"] as! [Object]).map(readCandidate),
+                                      playableTypes: c["playable_types"] as! [String])
+    check(candidates.map(writeCandidate), c["expected"]!, label(c), differences: &differences)
+}
 for c in trialCases {
     let name = label(c)
     let trial = SourceTrial(candidates: (c["candidates"] as! [Object]).map(readCandidate))
@@ -199,7 +207,7 @@ for c in trialCases {
 
 if differences.isEmpty {
     print("Swift binding: \(cases.count) cases of private-feed-cases.json pass.")
-    print("Swift binding: \(candidateCases.count + trialCases.count) cases of media-source-cases.json pass.")
+    print("Swift binding: \(candidateCases.count + filterCases.count + trialCases.count) cases of media-source-cases.json pass.")
 } else {
     differences.forEach { print($0) }
     exit(1)
