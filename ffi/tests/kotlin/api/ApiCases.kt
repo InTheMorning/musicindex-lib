@@ -1034,7 +1034,7 @@ private fun runPrivate028(path: String) {
             "private_key" -> check(isPrivateKey(c.getString("key"))==c.getBoolean("expect")) { c.getString("name") }
             "value_rows" -> {
                 val view=library028("iphone-library-private.json").view();var track=view.allTracks[0]
-                check(privateReleaseRow(view.releases[0]).secondLine=="Show");check(privateTrackRow(track).secondLine=="Example show")
+                check(privateReleaseRow(view.releases[0]).secondLine=="");check(privateTrackRow(track).secondLine=="Example show")
                 val play=privateValuePlay(track,"play")!!
                 check(play.destinations.size==1 && play.feedGuid=="" && play.itemGuid=="example-item")
                 val payload=privateValuePayload(track,"play")!!;check(payload.feedGuid==null && payload.itemGuid=="example-item")

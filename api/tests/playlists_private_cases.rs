@@ -418,7 +418,7 @@ fn value_rows() {
     let release = contents.releases[0].clone();
     let mut track = contents.all_tracks()[0].clone();
     let release=serde_json::from_value::<LibraryRelease>(json!({"feedGuid":release.feed_guid,"title":release.title,"artist":release.artist,"typeWord":release.type_word,"source":release.source,"medium":release.medium,"tracks":[]})).unwrap();
-    assert_eq!(private_release_row(&release).second_line, "Show");
+    assert_eq!(private_release_row(&release).second_line, "");
     assert_eq!(private_track_row(&track).second_line, "Example show");
     let play = private_value_play(&track, "play").unwrap();
     assert_eq!(play.destinations.len(), 1);
@@ -432,4 +432,48 @@ fn value_rows() {
     track.source = None;
     assert!(private_value_play(&track, "play").is_none());
     assert!(!private_track_row(&track).is_private);
+}
+
+/// The second line of a release row gives no type word, because the app shows
+/// the type word from its own field (operator choice of 2026-12-19: a row
+/// shows no redundant text).
+#[test]
+fn release_row_second_line_has_no_type_word() {
+    for (medium, artist, type_word, source, second_line) in [
+        ("music", "HeyCitizen", "Album", Value::Null, "HeyCitizen"),
+        ("music", "", "EP", Value::Null, ""),
+        (
+            "music",
+            "HeyCitizen",
+            "Album",
+            json!({"privateFeed":{"_0":{"url":"https://example.org/a.xml"}}}),
+            "HeyCitizen",
+        ),
+        (
+            "music",
+            "",
+            "Album",
+            json!({"privateFeed":{"_0":{"url":"https://example.org/a.xml"}}}),
+            "Unknown artist",
+        ),
+        (
+            "podcast",
+            "Host",
+            "Show",
+            json!({"privateFeed":{"_0":{"url":"https://example.org/s.xml"}}}),
+            "Host",
+        ),
+    ] {
+        let release = serde_json::from_value::<LibraryRelease>(json!({"feedGuid":"f","title":"The Heycitizen Experience","artist":artist,"typeWord":type_word,"source":source,"medium":medium,"tracks":[]})).unwrap();
+        let row = private_release_row(&release);
+        assert!(
+            !row.second_line.contains(type_word),
+            "{medium} {type_word}: the second line {:?} repeats the type word. Remove type_word from the parts of private_release_row.",
+            row.second_line
+        );
+        assert_eq!(
+            row.second_line, second_line,
+            "{medium} {artist:?} {type_word}"
+        );
+    }
 }

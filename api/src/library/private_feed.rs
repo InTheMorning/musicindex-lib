@@ -385,11 +385,9 @@ pub fn private_release_row(release: &LibraryRelease) -> PrivateFeedRow {
     } else {
         release.artist.clone()
     };
-    row(
-        &release.title,
-        &[&release.type_word, &credit],
-        release.is_private(),
-    )
+    // The app shows the type word from its own field with the dot, so the
+    // second line does not give it again.
+    row(&release.title, &[&credit], release.is_private())
 }
 #[must_use]
 pub fn private_track_row(track: &LibraryTrack) -> PrivateFeedRow {

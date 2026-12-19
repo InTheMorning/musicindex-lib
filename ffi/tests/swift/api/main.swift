@@ -1140,7 +1140,7 @@ func runPrivate028(_ path: String) throws {
         case "value_rows":
             let view = try library028("iphone-library-private.json").view()
             var track = view.allTracks[0]
-            try check028(try privateReleaseRow(release:view.releases[0]).secondLine == "Show")
+            try check028(try privateReleaseRow(release:view.releases[0]).secondLine == "")
             try check028(try privateTrackRow(track:track).secondLine == "Example show")
             let play = try privateValuePlay(track:track,playId:"play")!
             try check028(play.destinations.count == 1 && play.feedGuid == "" && play.itemGuid == "example-item")
