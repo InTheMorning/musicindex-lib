@@ -9,12 +9,22 @@ use crate::publisher::{RowDotColor, SearchRowEntity};
 use crate::search::{SearchNote, SearchPlanOptions};
 
 /// The options of the node that the app gives to the list.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, uniffi::Record)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct SearchListOptions {
     /// The options of the search plan.
     pub plan: SearchPlanOptions,
     /// `true` when the node states the capability `playlist_links`.
     pub playlist_links: bool,
+    /// `true` when the list sends the podcast request and gives the scope
+    /// Podcasts (musicindex ADR 0149). `node_options` gives `true`.
+    #[uniffi(default = true)]
+    pub podcasts: bool,
+}
+
+impl Default for SearchListOptions {
+    fn default() -> Self {
+        api::SearchListOptions::default().into()
+    }
 }
 
 impl From<SearchListOptions> for api::SearchListOptions {
@@ -22,6 +32,7 @@ impl From<SearchListOptions> for api::SearchListOptions {
         Self {
             plan: options.plan.into(),
             playlist_links: options.playlist_links,
+            podcasts: options.podcasts,
         }
     }
 }
@@ -37,6 +48,8 @@ pub enum SearchListScope {
     Artists,
     /// The publisher rows with the agreed role `label`.
     Labels,
+    /// The shows and the episodes of the group `podcast` (musicindex ADR 0149).
+    Podcasts,
 }
 
 impl From<SearchListScope> for api::SearchScope {
@@ -46,6 +59,7 @@ impl From<SearchListScope> for api::SearchScope {
             SearchListScope::Tracks => Self::Tracks,
             SearchListScope::Artists => Self::Artists,
             SearchListScope::Labels => Self::Labels,
+            SearchListScope::Podcasts => Self::Podcasts,
         }
     }
 }
@@ -57,6 +71,7 @@ impl From<api::SearchScope> for SearchListScope {
             api::SearchScope::Tracks => Self::Tracks,
             api::SearchScope::Artists => Self::Artists,
             api::SearchScope::Labels => Self::Labels,
+            api::SearchScope::Podcasts => Self::Podcasts,
         }
     }
 }
@@ -199,6 +214,15 @@ pub enum SearchListRowTarget {
     Curator { feed_guid: String, name: String },
     /// The artist or label publisher `feed_guid`.
     ArtistPublisher { feed_guid: String, name: String },
+    /// The show `feed_guid` in the group `podcast` (musicindex ADR 0149).
+    Show { feed_guid: String, title: String },
+    /// The episode `track_guid` of the show `feed_guid` in the group `podcast`
+    /// (musicindex ADR 0149).
+    Episode {
+        feed_guid: String,
+        track_guid: String,
+        title: String,
+    },
     /// The releases of the artist name `artist_key`, which has no feed. Only
     /// `ArtistBrowseList` gives this target.
     ArtistName { artist_key: String, name: String },
@@ -216,6 +240,16 @@ impl From<api::RowTarget> for SearchListRowTarget {
             api::RowTarget::ArtistPublisher { feed_guid, name } => {
                 Self::ArtistPublisher { feed_guid, name }
             }
+            api::RowTarget::Show { feed_guid, title } => Self::Show { feed_guid, title },
+            api::RowTarget::Episode {
+                feed_guid,
+                track_guid,
+                title,
+            } => Self::Episode {
+                feed_guid,
+                track_guid,
+                title,
+            },
             api::RowTarget::ArtistName { artist_key, name } => {
                 Self::ArtistName { artist_key, name }
             }
@@ -341,6 +375,9 @@ pub struct SearchListAllView {
     pub tracks: Vec<SearchListRow>,
     /// The first publisher rows, for the section "Artists and labels".
     pub publishers: Vec<SearchListRow>,
+    /// The first rows of the scope Podcasts, for the section "Podcasts". `None`
+    /// when the view has no scope Podcasts.
+    pub podcasts: Option<Vec<SearchListRow>>,
     /// The note of the text.
     pub note: Option<SearchNote>,
 }
@@ -352,6 +389,9 @@ impl From<api::SearchAllView> for SearchListAllView {
             releases: view.releases.into_iter().map(Into::into).collect(),
             tracks: view.tracks.into_iter().map(Into::into).collect(),
             publishers: view.publishers.into_iter().map(Into::into).collect(),
+            podcasts: view
+                .podcasts
+                .map(|rows| rows.into_iter().map(Into::into).collect()),
             note: view.note.map(Into::into),
         }
     }
@@ -362,7 +402,8 @@ impl From<api::SearchAllView> for SearchListAllView {
 pub struct SearchListView {
     /// The state of the saved filter.
     pub filter: FilterState,
-    /// The scopes: Releases, Tracks, Artists and Labels.
+    /// The scopes: Releases, Tracks, Artists, Labels and Podcasts. Podcasts is
+    /// absent when the list has no podcast request.
     pub scopes: Vec<SearchListScopeView>,
     /// Each publisher row in the sequence of the node.
     pub publishers: Vec<SearchListRow>,
@@ -456,8 +497,8 @@ mod tests {
         let effects = list.update(SearchListEvent::Open {
             text: "rain".to_owned(),
         });
-        assert_eq!(effects.len(), 3);
-        assert_eq!(list.view().scopes.len(), 4);
+        assert_eq!(effects.len(), 4);
+        assert_eq!(list.view().scopes.len(), 5);
     }
 }
 
@@ -470,6 +511,7 @@ impl From<api::SearchListOptions> for SearchListOptions {
                 search_role_filter: value.plan.search_role_filter,
             },
             playlist_links: value.playlist_links,
+            podcasts: value.podcasts,
         }
     }
 }

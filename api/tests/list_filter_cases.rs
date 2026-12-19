@@ -88,7 +88,12 @@ fn list_filter_cases() {
             now_ms: 0,
             unix_secs: 0,
         });
-        let mut search = SearchList::new("https://node.example", SearchListOptions::default());
+        // The case file holds the music requests only.
+        let options = SearchListOptions {
+            podcasts: false,
+            ..SearchListOptions::default()
+        };
+        let mut search = SearchList::new("https://node.example", options);
         for step in case["steps"].as_array().expect("steps") {
             let event = &step["event"];
             let filter = || {

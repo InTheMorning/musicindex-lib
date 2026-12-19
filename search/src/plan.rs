@@ -172,7 +172,8 @@ impl IndexSearchRequest {
             filters.not_role.clear();
         }
         // The node gives `400` for `medium` with `type=track` or
-        // `type=publisher` (Stophammer ADR 0100 item 9).
+        // `type=publisher` (Stophammer ADR 0100 item 9). The podcast path takes
+        // only the podcast media.
         if entity != IndexEntity::Feed {
             filters.medium = FeedMedium::Music;
         }
@@ -191,6 +192,9 @@ pub enum IndexEntity {
     Feed,
     Track,
     Publisher,
+    /// The shows and the episodes of `GET /podcast/v1/search`, in one request
+    /// with no `type` (musicindex ADR 0149 R-PODSEARCH-1 item 2).
+    Podcast,
 }
 
 /// The filters of one Index search. Each field is one parameter of
@@ -473,6 +477,15 @@ impl IndexFilters {
                     || self.before.is_some()
                     || self.has_duration()
             }
+            // A request with no `type` gives `400` for `role`, `min_duration`
+            // and `max_duration`. A podcast has no release kind and no playlist
+            // (musicindex ADR 0149 R-PODSEARCH-3 item 2).
+            IndexEntity::Podcast => {
+                self.role.is_some()
+                    || !self.kinds.is_empty()
+                    || self.playlists_only()
+                    || self.has_duration()
+            }
         }
     }
 
@@ -616,8 +629,8 @@ pub(crate) fn refused_tokens(query: &SearchQuery, entity: IndexEntity) -> Vec<&'
 
 /// The token of each excluded field term of `query` that `entity` drops, in
 /// text order, each token one time. A publisher drops `not_release` (musicindex
-/// ADR 0112 R-QUERY-18 item 5). A feed and a track drop `not_role` (Stophammer
-/// ADR 0124 §3).
+/// ADR 0112 R-QUERY-18 item 5). A feed, a track and a podcast drop `not_role`
+/// (Stophammer ADR 0124 §3).
 pub(crate) fn dropped_tokens(query: &SearchQuery, entity: IndexEntity) -> Vec<&'static str> {
     let mut tokens: Vec<&'static str> = Vec::new();
     let dropped = if entity == IndexEntity::Publisher {

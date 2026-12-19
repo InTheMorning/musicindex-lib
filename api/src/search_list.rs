@@ -1,8 +1,8 @@
 //! The search list of the API client (musicindex ADR 0125 R-API-2).
 //!
-//! One [`SearchList`] holds one search screen: the feed, the track and the
-//! publisher request of one text, the scopes Releases, Tracks, Artists and
-//! Labels, the scope "All" and the sort of the rows. The app gives each event
+//! One [`SearchList`] holds one search screen: the feed, the track, the
+//! publisher and the podcast request of one text, the scopes Releases, Tracks,
+//! Artists, Labels and Podcasts, the scope "All" and the sort of the rows. The app gives each event
 //! to [`SearchList::update`], does each effect and shows [`SearchList::view`]
 //! (R-VIEW-1).
 //!
@@ -16,7 +16,8 @@ use musicindex_publisher::kind::{PublisherRow, publisher_scope_roles};
 use musicindex_publisher::link_state::LinkState;
 use musicindex_publisher::roles::KnownRole;
 use musicindex_publisher::row_text::{
-    RowDot, SearchEntity, SearchRow, release_credit_line, search_row_type_word, track_credit_line,
+    RowDot, SearchEntity, SearchRow, item_type_word, release_credit_line, release_type_word,
+    search_row_type_word, track_credit_line,
 };
 use musicindex_search::field_list::Library;
 use musicindex_search::name_order::order_key;
@@ -28,6 +29,7 @@ use musicindex_search::request::index_filter_pairs;
 use crate::list_filter::filtered_request;
 use crate::{FilterState, ListFilter};
 
+use crate::MediumGroup;
 use crate::generated::{SearchPage, SearchResponseItem};
 use crate::request::{ListEffect, ListState, PagedRequest, Requests, Response, UNAVAILABLE_TEXT};
 use crate::url::url;
@@ -37,13 +39,28 @@ use crate::url::url;
 pub const CANNOT_RUN_TEXT: &str = "musicindex cannot run this search";
 
 /// The options of the node that the app gives to the list.
-#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct SearchListOptions {
     /// The options of the search plan (musicindex ADR 0049).
     pub plan: PlanOptions,
     /// `true` when the node states the capability `playlist_links`. The type
     /// word of a publisher row reads it (musicindex ADR 0122 R-CLIENT-4).
     pub playlist_links: bool,
+    /// `true` when the list sends the podcast request and gives the scope
+    /// Podcasts (musicindex ADR 0149). The default is `true`. The node states
+    /// no capability for it, and a `404` answer removes the scope
+    /// (R-PODSEARCH-2 item 1).
+    pub podcasts: bool,
+}
+
+impl Default for SearchListOptions {
+    fn default() -> Self {
+        Self {
+            plan: PlanOptions::default(),
+            playlist_links: false,
+            podcasts: true,
+        }
+    }
 }
 
 /// A scope of the search list, in the sequence of the view.
@@ -57,11 +74,22 @@ pub enum SearchScope {
     Artists,
     /// The publisher rows with the agreed role `label`.
     Labels,
+    /// The shows and the episodes of the group `podcast` (musicindex ADR 0149
+    /// R-PODSEARCH-1).
+    Podcasts,
 }
 
 impl SearchScope {
-    /// The scopes in the sequence of the view.
-    pub const ALL: [SearchScope; 4] = [Self::Releases, Self::Tracks, Self::Artists, Self::Labels];
+    /// The scopes in the sequence of the view. The view leaves out Podcasts
+    /// when the list has no podcast request (musicindex ADR 0149
+    /// R-PODSEARCH-2 item 1).
+    pub const ALL: [SearchScope; 5] = [
+        Self::Releases,
+        Self::Tracks,
+        Self::Artists,
+        Self::Labels,
+        Self::Podcasts,
+    ];
 
     /// The request that gives the rows of the scope. Artists and Labels use one
     /// publisher request.
@@ -70,6 +98,7 @@ impl SearchScope {
             Self::Releases => IndexEntity::Feed,
             Self::Tracks => IndexEntity::Track,
             Self::Artists | Self::Labels => IndexEntity::Publisher,
+            Self::Podcasts => IndexEntity::Podcast,
         }
     }
 
@@ -79,6 +108,7 @@ impl SearchScope {
             IndexEntity::Feed => 0,
             IndexEntity::Track => 1,
             IndexEntity::Publisher => 2,
+            IndexEntity::Podcast => 3,
         }
     }
 }
@@ -202,6 +232,16 @@ pub enum RowTarget {
     Curator { feed_guid: String, name: String },
     /// The artist or label publisher `feed_guid`.
     ArtistPublisher { feed_guid: String, name: String },
+    /// The show `feed_guid` in the group `podcast` (musicindex ADR 0149
+    /// R-PODSEARCH-1 item 5).
+    Show { feed_guid: String, title: String },
+    /// The episode `track_guid` of the show `feed_guid` in the group `podcast`
+    /// (musicindex ADR 0149 R-PODSEARCH-1 item 5).
+    Episode {
+        feed_guid: String,
+        track_guid: String,
+        title: String,
+    },
     /// The releases of the artist name `artist_key`, which has no feed. Only
     /// [`crate::ArtistBrowseList`] gives this target.
     ArtistName { artist_key: String, name: String },
@@ -284,6 +324,11 @@ pub struct SearchAllView {
     /// The first [`ALL_ROW_LIMIT`] publisher rows, also a row with no artist or
     /// label role. The app shows them in the section "Artists and labels".
     pub publishers: Vec<SearchListRow>,
+    /// The first [`ALL_ROW_LIMIT`] rows of the scope Podcasts, for the section
+    /// "Podcasts" after the music sections. `None` when the view has no scope
+    /// Podcasts, so the section does not show (musicindex ADR 0149
+    /// R-PODSEARCH-1 item 3 and R-PODSEARCH-2 item 1).
+    pub podcasts: Option<Vec<SearchListRow>>,
     /// The note of the text (musicindex ADR 0118 R-QUERY-8). A scope note does
     /// not apply to "All".
     pub note: Option<SearchNote>,
@@ -294,7 +339,8 @@ pub struct SearchAllView {
 pub struct SearchListView {
     /// The state of the saved filter.
     pub filter: FilterState,
-    /// The scopes in the sequence of [`SearchScope::ALL`].
+    /// The scopes in the sequence of [`SearchScope::ALL`]. Podcasts is absent
+    /// when the list has no podcast request.
     pub scopes: Vec<SearchScopeView>,
     /// Each publisher row in the sequence of the node, also a row with no
     /// artist or label role.
@@ -353,7 +399,12 @@ impl EntityList {
 
     fn add_page(&mut self, data: Vec<SearchResponseItem>, options: SearchListOptions) {
         for item in data {
-            let Some(row) = list_row(&item, options) else {
+            let row = if self.entity == IndexEntity::Podcast {
+                podcast_row(&item)
+            } else {
+                list_row(&item, options)
+            };
+            let Some(row) = row else {
                 continue;
             };
             if self.ids.insert(row.id.clone()) {
@@ -377,7 +428,7 @@ struct OpenSearch {
     note: Option<SearchNote>,
     /// The note of each scope.
     notes: Vec<(SearchScope, Option<SearchNote>)>,
-    entities: [EntityList; 3],
+    entities: [EntityList; 4],
 }
 
 /// The search list of one search screen.
@@ -389,6 +440,9 @@ pub struct SearchList {
     search: Option<OpenSearch>,
     requests: Requests,
     sort: SearchSort,
+    /// `true` after a `404` answer to the podcast request: the node has no
+    /// group `podcast` (musicindex ADR 0149 R-PODSEARCH-2 item 1).
+    no_podcasts: bool,
 }
 
 impl SearchList {
@@ -403,7 +457,14 @@ impl SearchList {
             search: None,
             requests: Requests::default(),
             sort: SearchSort::Relevance,
+            no_podcasts: false,
         }
+    }
+
+    /// `true` when the list sends the podcast request and shows the scope
+    /// Podcasts.
+    fn shows_podcasts(&self) -> bool {
+        self.options.podcasts && !self.no_podcasts
     }
 
     /// Changes the state for `event`, and gives the effects for the app to do.
@@ -482,6 +543,7 @@ impl SearchList {
     pub fn view(&self) -> SearchListView {
         let scopes: Vec<SearchScopeView> = SearchScope::ALL
             .into_iter()
+            .filter(|scope| *scope != SearchScope::Podcasts || self.shows_podcasts())
             .map(|scope| self.scope_view(scope))
             .collect();
         let publishers = self
@@ -514,6 +576,10 @@ impl SearchList {
             releases: scope_rows(SearchScope::Releases),
             tracks: scope_rows(SearchScope::Tracks),
             publishers: first(&self.sort.sorted(publishers.to_vec())),
+            podcasts: scopes
+                .iter()
+                .any(|view| view.scope == SearchScope::Podcasts)
+                .then(|| scope_rows(SearchScope::Podcasts)),
             note: self.search.as_ref().and_then(|search| search.note.clone()),
         }
     }
@@ -546,6 +612,11 @@ impl SearchList {
             EntityList::new(
                 IndexEntity::Publisher,
                 request(IndexEntity::Publisher),
+                self.filter.as_ref(),
+            ),
+            EntityList::new(
+                IndexEntity::Podcast,
+                request(IndexEntity::Podcast).filter(|_| self.shows_podcasts()),
                 self.filter.as_ref(),
             ),
         ];
@@ -600,6 +671,13 @@ impl SearchList {
         else {
             return;
         };
+        // musicindex ADR 0149 R-PODSEARCH-2 item 1: the node has no group
+        // `podcast`. The scope goes, and no later search sends the request.
+        if entity.entity == IndexEntity::Podcast && status == 404 {
+            self.no_podcasts = true;
+            *entity = EntityList::new(IndexEntity::Podcast, None, self.filter.as_ref());
+            return;
+        }
         if let Some(rows) = self.requests.response::<SearchPage>(
             &mut entity.page,
             Response {
@@ -674,7 +752,7 @@ impl SearchList {
         let role = match scope {
             SearchScope::Artists => Some(KnownRole::Artist),
             SearchScope::Labels => Some(KnownRole::Label),
-            SearchScope::Releases | SearchScope::Tracks => None,
+            SearchScope::Releases | SearchScope::Tracks | SearchScope::Podcasts => None,
         };
         let rows: Vec<SearchListRow> = entity
             .rows
@@ -703,7 +781,9 @@ impl SearchList {
 }
 
 /// The URL of `GET /v1/search` for `entity`, as `MusicIndexRoute.url` of
-/// Rainbrook gives it.
+/// Rainbrook gives it. The podcast request is `GET /podcast/v1/search` with no
+/// `type`, so one request gives the shows and the episodes (musicindex ADR 0149
+/// R-PODSEARCH-1 item 2).
 fn search_url(
     base: &str,
     entity: IndexEntity,
@@ -711,11 +791,15 @@ fn search_url(
     cursor: Option<&str>,
 ) -> String {
     let kind = match entity {
-        IndexEntity::Feed => "feed",
-        IndexEntity::Track => "track",
-        IndexEntity::Publisher => "publisher",
+        IndexEntity::Feed => Some("feed"),
+        IndexEntity::Track => Some("track"),
+        IndexEntity::Publisher => Some("publisher"),
+        IndexEntity::Podcast => None,
     };
-    let mut pairs = vec![("type", kind.to_owned())];
+    let mut pairs: Vec<(&str, String)> = kind
+        .map(|kind| ("type", kind.to_owned()))
+        .into_iter()
+        .collect();
     if let Some(q) = &request.q {
         pairs.push(("q", q.clone()));
     }
@@ -728,7 +812,12 @@ fn search_url(
     if let Some(cursor) = cursor {
         pairs.push(("cursor", cursor.to_owned()));
     }
-    url(base, "/v1/search", &pairs)
+    let group = if entity == IndexEntity::Podcast {
+        MediumGroup::Podcast
+    } else {
+        MediumGroup::Music
+    };
+    url(base, &format!("{}/search", group.path()), &pairs)
 }
 
 /// The link facts of `item` with the title `title` (Stophammer ADR 0076 §3).
@@ -858,6 +947,70 @@ fn list_row(item: &SearchResponseItem, options: SearchListOptions) -> Option<Sea
         dot: word.dot,
         hollow: word.hollow,
         link_state: word.state,
+        subtitle: credit.as_ref().map(|line| line.text.clone()),
+        subtitle_is_fallback: credit.as_ref().is_some_and(|line| line.fallback),
+        image_url: item
+            .track_image_url
+            .clone()
+            .or_else(|| item.feed_image_url.clone()),
+        pub_date: item.pub_date,
+        duration_secs: item.duration_secs.filter(|_| is_track),
+        target,
+    })
+}
+
+/// The row of `item` of the podcast request: a show or an episode (musicindex
+/// ADR 0149 R-PODSEARCH-1 items 5 and 6). It is `None` for a row with no title,
+/// a row that is not a feed or a track, or an episode with no feed. The rows use
+/// the words "Show" and "Episode" and the author line of a podcast (musicindex
+/// ADR 0124 R-PRIVATE-4).
+fn podcast_row(item: &SearchResponseItem) -> Option<SearchListRow> {
+    let title = item.title.clone()?;
+    let medium = Some(item.medium.as_deref().unwrap_or("podcast"));
+    let (entity, word, dot, target, credit) = match item.entity_type.as_str() {
+        "feed" => (
+            SearchEntity::Feed,
+            release_type_word(medium, None, None),
+            RowDot::Feed,
+            RowTarget::Show {
+                feed_guid: item.entity_id.clone(),
+                title: title.clone(),
+            },
+            release_credit_line(
+                medium,
+                item.release_artist.as_deref(),
+                item.release_artist_source.as_deref(),
+            ),
+        ),
+        "track" => (
+            SearchEntity::Track,
+            Some(item_type_word(medium)),
+            RowDot::Track,
+            RowTarget::Episode {
+                feed_guid: item.feed_guid.clone()?,
+                track_guid: item.entity_id.clone(),
+                title: title.clone(),
+            },
+            track_credit_line(medium, item.track_artist.as_deref()),
+        ),
+        _ => return None,
+    };
+    let is_track = entity == SearchEntity::Track;
+    Some(SearchListRow {
+        id: row_id(
+            &item.entity_type,
+            item.feed_guid.as_deref().unwrap_or_default(),
+            &item.entity_id,
+        ),
+        entity,
+        entity_id: item.entity_id.clone(),
+        feed_guid: item.feed_guid.clone(),
+        feed_title: item.feed_title.clone(),
+        title,
+        type_word: word.map(str::to_owned),
+        dot,
+        hollow: false,
+        link_state: None,
         subtitle: credit.as_ref().map(|line| line.text.clone()),
         subtitle_is_fallback: credit.as_ref().is_some_and(|line| line.fallback),
         image_url: item

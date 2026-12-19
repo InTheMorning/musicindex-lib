@@ -14,12 +14,16 @@ use musicindex_publisher::row_text::SearchEntity;
 use musicindex_search::plan::PlanOptions;
 use serde_json::{Map, Value, json};
 
-const SCOPES: [(&str, SearchScope); 4] = [
+const SCOPES: [(&str, SearchScope); 5] = [
     ("releases", SearchScope::Releases),
     ("tracks", SearchScope::Tracks),
     ("artists", SearchScope::Artists),
     ("labels", SearchScope::Labels),
+    ("podcasts", SearchScope::Podcasts),
 ];
+
+/// The scope that the view leaves out when the list has no podcast request.
+const PODCASTS: &str = "podcasts";
 
 fn flag(value: &Value, key: &str) -> bool {
     value.get(key).and_then(Value::as_bool).unwrap_or(false)
@@ -113,6 +117,16 @@ fn row(row: &SearchListRow) -> Value {
         RowTarget::ArtistName { artist_key, name } => {
             json!({ "kind": "artist_name", "artist_key": artist_key, "name": name })
         }
+        RowTarget::Show { feed_guid, title } => {
+            json!({ "kind": "show", "feed_guid": feed_guid, "title": title })
+        }
+        RowTarget::Episode {
+            feed_guid,
+            track_guid,
+            title,
+        } => {
+            json!({ "kind": "episode", "feed_guid": feed_guid, "track_guid": track_guid, "title": title })
+        }
         RowTarget::Search { .. } => panic!("unexpected target"),
     };
     let entity = match row.entity {
@@ -143,11 +157,10 @@ fn row(row: &SearchListRow) -> Value {
 fn actual_view(view: &SearchListView) -> Value {
     let mut scopes = Map::new();
     for (key, value) in SCOPES {
-        let scope = view
-            .scopes
-            .iter()
-            .find(|scope| scope.scope == value)
-            .expect("each scope is in the view");
+        let Some(scope) = view.scopes.iter().find(|scope| scope.scope == value) else {
+            assert_eq!(key, PODCASTS, "each music scope is in the view");
+            continue;
+        };
         let note = scope
             .note
             .as_ref()
@@ -175,16 +188,22 @@ fn actual_view(view: &SearchListView) -> Value {
             "releases": ids(&view.all.releases),
             "tracks": ids(&view.all.tracks),
             "publishers": ids(&view.all.publishers),
+            "podcasts": view.all.podcasts.as_deref().map(ids),
             "note": all_note,
         },
         "sort": sort_name(view.sort),
     })
 }
 
-/// The expected view of a step, with each default.
-fn expected_view(step: &Value) -> Value {
+/// The expected view of a step, with each default. `podcasts` is the option of
+/// the case: the scope Podcasts shows unless the step gives it as null.
+fn expected_view(step: &Value, podcasts: bool) -> Value {
     let mut scopes = Map::new();
+    let shows_podcasts = podcasts && !step["view"].get(PODCASTS).is_some_and(Value::is_null);
     for (key, _) in SCOPES {
+        if key == PODCASTS && !shows_podcasts {
+            continue;
+        }
         let given = step["view"].get(key).cloned().unwrap_or_else(|| json!({}));
         let mut scope = json!({
             "rows": [], "state": "idle", "has_more": false, "can_load_more": false, "note": null,
@@ -196,7 +215,11 @@ fn expected_view(step: &Value) -> Value {
         scopes.insert(key.to_owned(), scope);
     }
     let publishers = step.get("publishers").cloned().unwrap_or_else(|| json!([]));
-    let mut all = json!({ "releases": [], "tracks": [], "publishers": [], "note": null });
+    let mut all = json!({
+        "releases": [], "tracks": [], "publishers": [],
+        "podcasts": if shows_podcasts { json!([]) } else { Value::Null },
+        "note": null,
+    });
     let given = step.get("all").cloned().unwrap_or_else(|| json!({}));
     for (name, value) in given.as_object().expect("all is an object") {
         assert!(all.get(name).is_some(), "unknown all key {name}");
@@ -229,6 +252,7 @@ fn search_list_cases() {
                 search_role_filter: flag(&given, "search_role_filter"),
             },
             playlist_links: flag(&given, "playlist_links"),
+            podcasts: flag(&given, "podcasts"),
         };
         let expected_rows = case.get("expected_rows").and_then(Value::as_object);
         let mut rows_seen = Vec::new();
@@ -264,7 +288,7 @@ fn search_list_cases() {
             }
 
             let actual = actual_view(&view);
-            let expected = expected_view(step);
+            let expected = expected_view(step, options.podcasts);
             if actual != expected {
                 differences.push(format!("{label} step {index}: view {actual} != {expected}"));
             }
@@ -275,7 +299,8 @@ fn search_list_cases() {
                 .chain(&view.publishers)
                 .chain(&view.all.releases)
                 .chain(&view.all.tracks)
-                .chain(&view.all.publishers);
+                .chain(&view.all.publishers)
+                .chain(view.all.podcasts.iter().flatten());
             for shown_row in shown {
                 if let Some(expected_row) = expected_rows.and_then(|rows| rows.get(&shown_row.id)) {
                     rows_seen.push(shown_row.id.clone());

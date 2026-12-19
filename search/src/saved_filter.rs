@@ -350,19 +350,28 @@ impl FilterFields {
         }
     }
     /// Gives the supported search parameters for one entity
+    ///
+    /// A podcast request has no `type` and gives shows and episodes, so it
+    /// takes only the fields of both `feed` and `track` (musicindex ADR 0149).
     #[must_use]
     pub fn search_fields(&self, entity: IndexEntity) -> BTreeSet<&str> {
-        let key = match entity {
-            IndexEntity::Feed => "feed",
-            IndexEntity::Track => "track",
-            IndexEntity::Publisher => "publisher",
+        let fields = |key: &str| -> BTreeSet<&str> {
+            self.search
+                .get(key)
+                .into_iter()
+                .flatten()
+                .map(String::as_str)
+                .collect()
         };
-        self.search
-            .get(key)
-            .into_iter()
-            .flatten()
-            .map(String::as_str)
-            .collect()
+        match entity {
+            IndexEntity::Feed => fields("feed"),
+            IndexEntity::Track => fields("track"),
+            IndexEntity::Publisher => fields("publisher"),
+            IndexEntity::Podcast => fields("feed")
+                .intersection(&fields("track"))
+                .copied()
+                .collect(),
+        }
     }
     /// Gives the supported list parameters for its row types
     #[must_use]

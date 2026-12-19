@@ -31,6 +31,7 @@ func equal(_ actual: Any, _ expected: Any) -> Bool {
 
 let scopes: [(String, SearchListScope)] = [
     ("releases", .releases), ("tracks", .tracks), ("artists", .artists), ("labels", .labels),
+    ("podcasts", .podcasts),
 ]
 func scope(_ name: String) -> SearchListScope { scopes.first { $0.0 == name }!.1 }
 
@@ -85,6 +86,9 @@ func row(_ row: SearchListRow) -> Object {
     case .artistPublisher(let feedGuid, let name):
         target = ["kind": "artist_publisher", "feed_guid": feedGuid, "name": name]
     case .artistName(let artistKey, let name): target = ["kind": "artist_name", "artist_key": artistKey, "name": name]
+    case .show(let feedGuid, let title): target = ["kind": "show", "feed_guid": feedGuid, "title": title]
+    case .episode(let feedGuid, let trackGuid, let title):
+        target = ["kind": "episode", "feed_guid": feedGuid, "track_guid": trackGuid, "title": title]
     case .search: fatalError("unexpected search target")
     }
     return ["entity": "\(row.entity)", "entity_id": row.entityId, "feed_guid": nullable(row.feedGuid),
@@ -97,7 +101,10 @@ func row(_ row: SearchListRow) -> Object {
 func actualView(_ view: SearchListView) -> Object {
     var result: Object = [:]
     for (key, value) in scopes {
-        let scope = view.scopes.first { $0.scope == value }!
+        guard let scope = view.scopes.first(where: { $0.scope == value }) else {
+            precondition(key == "podcasts", "each music scope is in the view")
+            continue
+        }
         result[key] = ["rows": scope.rows.map { $0.id }, "state": state(scope.state), "has_more": scope.hasMore,
                        "can_load_more": scope.canLoadMore,
                        "note": scope.note.map { ["title": $0.title, "text": $0.text] as Object } ?? null] as Object
@@ -105,15 +112,18 @@ func actualView(_ view: SearchListView) -> Object {
     let all: Object = [
         "releases": view.all.releases.map { $0.id }, "tracks": view.all.tracks.map { $0.id },
         "publishers": view.all.publishers.map { $0.id },
+        "podcasts": view.all.podcasts.map { $0.map { $0.id } as Any } ?? null,
         "note": view.all.note.map { ["title": $0.title, "text": $0.text] as Object } ?? null,
     ]
     return ["scopes": result, "publishers": view.publishers.map { $0.id }, "all": all,
             "sort": sorts.first { $0.1 == view.sort }!.0]
 }
-func expectedView(_ step: Object) -> Object {
+func expectedView(_ step: Object, podcasts: Bool) -> Object {
     var result: Object = [:]
     let given = step["view"] as! Object
+    let showsPodcasts = podcasts && !(given["podcasts"] is NSNull)
     for (key, _) in scopes {
+        if key == "podcasts" && !showsPodcasts { continue }
         var scope: Object = ["rows": [Any](), "state": "idle", "has_more": false, "can_load_more": false, "note": null]
         for (name, value) in (given[key] as? Object) ?? [:] {
             precondition(scope[name] != nil, "unknown scope key \(name)")
@@ -121,7 +131,8 @@ func expectedView(_ step: Object) -> Object {
         }
         result[key] = scope
     }
-    var all: Object = ["releases": [Any](), "tracks": [Any](), "publishers": [Any](), "note": null]
+    var all: Object = ["releases": [Any](), "tracks": [Any](), "publishers": [Any](),
+                       "podcasts": showsPodcasts ? [Any]() as Any : null, "note": null]
     for (name, value) in (step["all"] as? Object) ?? [:] {
         precondition(all[name] != nil, "unknown all key \(name)")
         all[name] = value
@@ -146,7 +157,7 @@ for c in cases {
         plan: SearchPlanOptions(sendExclusionsOnly: flag(given, "send_exclusions_only"),
                                 searchMedium: flag(given, "search_medium"),
                                 searchRoleFilter: flag(given, "search_role_filter")),
-        playlistLinks: flag(given, "playlist_links"))
+        playlistLinks: flag(given, "playlist_links"), podcasts: flag(given, "podcasts"))
     let expectedRows = (c["expected_rows"] as? Object) ?? [:]
     var rowsSeen = Set<String>()
     let list = SearchList(baseUrl: baseUrl, options: options)
@@ -164,11 +175,11 @@ for c in cases {
         }
         let view = list.view()
         let actual = actualView(view)
-        let expected = expectedView(step)
+        let expected = expectedView(step, podcasts: options.podcasts)
         if !equal(actual, expected) {
             differences.append("\(label) step \(index): view \(actual) differs from \(expected)")
         }
-        let allRows = view.all.releases + view.all.tracks + view.all.publishers
+        let allRows = view.all.releases + view.all.tracks + view.all.publishers + (view.all.podcasts ?? [])
         for shown in view.scopes.flatMap({ $0.rows }) + view.publishers + allRows {
             guard let expectedRow = expectedRows[shown.id] else { continue }
             rowsSeen.insert(shown.id)
@@ -479,7 +490,8 @@ for item in filterFile["list_cases"] as! [Object] {
     let live = LiveTabList(baseUrl: "https://node.example")
     _ = live.update(event:.segment(segment:.myStations,nowMs:0,unixSecs:0))
     let search = SearchList(baseUrl: "https://node.example", options: SearchListOptions(
-        plan: SearchPlanOptions(sendExclusionsOnly: false, searchMedium: false, searchRoleFilter: false), playlistLinks: false))
+        plan: SearchPlanOptions(sendExclusionsOnly: false, searchMedium: false, searchRoleFilter: false), playlistLinks: false,
+        podcasts: false))
     for step in item["steps"] as! [Object] {
         let event = step["event"] as! Object
         let kind = text(event, "type")

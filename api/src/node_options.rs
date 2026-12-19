@@ -81,6 +81,9 @@ pub fn node_options(status: u16, body: &[u8]) -> NodeOptions {
                 search_role_filter: has("search_role_filter"),
             },
             playlist_links: has("playlist_links"),
+            // The node states no capability for the group `podcast`. A `404`
+            // answer removes the scope (musicindex ADR 0149 R-PODSEARCH-2).
+            podcasts: true,
         },
         link_facts: strings(&value["include_params"]["feed_list"])
             .is_some_and(|values| values.contains(&"link_facts")),

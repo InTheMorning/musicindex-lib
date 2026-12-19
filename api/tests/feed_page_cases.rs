@@ -105,7 +105,9 @@ fn target(value: &RowTarget) -> Value {
             json!({"kind":"playlist","feed_guid":feed_guid,"title":title})
         }
         RowTarget::Search { query } => json!({"kind":"search","query":query}),
-        RowTarget::ArtistName { .. } => panic!("unexpected target"),
+        RowTarget::ArtistName { .. } | RowTarget::Show { .. } | RowTarget::Episode { .. } => {
+            panic!("unexpected target")
+        }
     }
 }
 fn work(value: &PageWork) -> Value {

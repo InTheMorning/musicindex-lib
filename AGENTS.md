@@ -437,8 +437,14 @@ the Kotlin exception has a field `message`. `musicindex-wasm` does not export th
 `api/` holds the crate `musicindex-api` of musicindex ADR 0125 R-API-1. It is the client of
 the musicindex API in the view model form (R-VIEW-1). `SearchList` holds one search screen. The
 app gives an event to `SearchList::update` and does each effect that it gets: it sends a request
-or it starts a timer. `SearchList::view` gives the four scopes and their rows, the scope "All" and the sort. The event
+or it starts a timer. `SearchList::view` gives the scopes and their rows, the scope "All" and the sort. The event
 `Sort` sets the sort of the rows.
+
+The fifth scope Podcasts sends one request `GET /podcast/v1/search` with no `type`. A show row and an episode row
+open in the group podcast (musicindex ADR 0149 R-PODSEARCH-3). A 404 answer removes the scope and the section of
+"All" for the life of the list. The fields `kind:`, `duration:` and `role:` give the note of a scope with no request.
+`SearchListOptions.podcasts` turns the scope on, and `node_options` sets it
+([api task 047](docs/tasks/api-task-047.md)). No app uses the scope at this time.
 
 The crate holds the route, the paging, the 429 pause, the join of equal requests and the list state. It has no
 network call, no clock and no timer (musicindex ADR 0121 R-IO-1). The case file is

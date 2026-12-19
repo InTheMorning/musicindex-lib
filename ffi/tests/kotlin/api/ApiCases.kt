@@ -31,6 +31,7 @@ private fun json(value: Any?): Any? = when (value) {
 private val scopes = listOf(
     "releases" to SearchListScope.RELEASES, "tracks" to SearchListScope.TRACKS,
     "artists" to SearchListScope.ARTISTS, "labels" to SearchListScope.LABELS,
+    "podcasts" to SearchListScope.PODCASTS,
 )
 private fun scope(name: String) = scopes.first { it.first == name }.second
 
@@ -75,6 +76,9 @@ private fun row(row: SearchListRow): JSONObject {
         is SearchListRowTarget.ArtistPublisher ->
             obj("kind" to "artist_publisher", "feed_guid" to t.feedGuid, "name" to t.name)
         is SearchListRowTarget.ArtistName -> obj("kind" to "artist_name", "artist_key" to t.artistKey, "name" to t.name)
+        is SearchListRowTarget.Show -> obj("kind" to "show", "feed_guid" to t.feedGuid, "title" to t.title)
+        is SearchListRowTarget.Episode ->
+            obj("kind" to "episode", "feed_guid" to t.feedGuid, "track_guid" to t.trackGuid, "title" to t.title)
         is SearchListRowTarget.Search -> error("unexpected search target")
     }
     return obj(
@@ -89,7 +93,11 @@ private fun row(row: SearchListRow): JSONObject {
 private fun actualView(view: SearchListView): JSONObject {
     val result = JSONObject()
     for ((key, value) in scopes) {
-        val scope = view.scopes.first { it.scope == value }
+        val scope = view.scopes.firstOrNull { it.scope == value }
+        if (scope == null) {
+            check(key == "podcasts") { "each music scope is in the view" }
+            continue
+        }
         result.put(key, obj(
             "rows" to JSONArray(scope.rows.map { it.id }), "state" to state(scope.state),
             "has_more" to scope.hasMore, "can_load_more" to scope.canLoadMore,
@@ -99,15 +107,18 @@ private fun actualView(view: SearchListView): JSONObject {
     val all = obj(
         "releases" to JSONArray(view.all.releases.map { it.id }), "tracks" to JSONArray(view.all.tracks.map { it.id }),
         "publishers" to JSONArray(view.all.publishers.map { it.id }),
+        "podcasts" to view.all.podcasts?.let { rows -> JSONArray(rows.map { it.id }) },
         "note" to view.all.note?.let { obj("title" to it.title, "text" to it.text) },
     )
     return obj("scopes" to result, "publishers" to JSONArray(view.publishers.map { it.id }), "all" to all,
         "sort" to sorts.first { it.second == view.sort }.first)
 }
-private fun expectedView(step: JSONObject): JSONObject {
+private fun expectedView(step: JSONObject, podcasts: Boolean): JSONObject {
     val result = JSONObject()
     val given = step.getJSONObject("view")
+    val showsPodcasts = podcasts && !(given.has("podcasts") && given.isNull("podcasts"))
     for ((key, _) in scopes) {
+        if (key == "podcasts" && !showsPodcasts) continue
         val scope = obj("rows" to JSONArray(), "state" to "idle", "has_more" to false, "can_load_more" to false,
             "note" to null)
         val values = given.optJSONObject(key) ?: JSONObject()
@@ -117,7 +128,8 @@ private fun expectedView(step: JSONObject): JSONObject {
         }
         result.put(key, scope)
     }
-    val all = obj("releases" to JSONArray(), "tracks" to JSONArray(), "publishers" to JSONArray(), "note" to null)
+    val all = obj("releases" to JSONArray(), "tracks" to JSONArray(), "publishers" to JSONArray(),
+        "podcasts" to if (showsPodcasts) JSONArray() else null, "note" to null)
     val givenAll = step.optJSONObject("all") ?: JSONObject()
     for (name in givenAll.keySet()) {
         check(all.has(name)) { "unknown all key $name" }
@@ -143,6 +155,7 @@ fun main(args: Array<String>) {
             SearchPlanOptions(given.flag("send_exclusions_only"), given.flag("search_medium"),
                 given.flag("search_role_filter")),
             given.flag("playlist_links"),
+            given.flag("podcasts"),
         )
         val expectedRows = c.optJSONObject("expected_rows") ?: JSONObject()
         val rowsSeen = mutableSetOf<String>()
@@ -161,11 +174,11 @@ fun main(args: Array<String>) {
             }
             val view = list.view()
             val actual = actualView(view)
-            val expected = expectedView(step)
+            val expected = expectedView(step, options.podcasts)
             if (json(actual) != json(expected)) {
                 differences += "$label step $index: view $actual differs from $expected"
             }
-            val allRows = view.all.releases + view.all.tracks + view.all.publishers
+            val allRows = view.all.releases + view.all.tracks + view.all.publishers + view.all.podcasts.orEmpty()
             for (shown in view.scopes.flatMap { it.rows } + view.publishers + allRows) {
                 if (!expectedRows.has(shown.id)) continue
                 rowsSeen += shown.id
@@ -468,7 +481,7 @@ private fun runFilterCases(path: String) {
         val names = ArtistNamesList("https://node.example")
         val live = LiveTabList("https://node.example")
         live.update(LiveTabEvent.Segment(LiveSegment.MY_STATIONS,0u,0))
-        val search = SearchList("https://node.example", SearchListOptions(SearchPlanOptions(false, false, false), false))
+        val search = SearchList("https://node.example", SearchListOptions(SearchPlanOptions(false, false, false), false, false))
         for (step in item.getJSONArray("steps").objects()) {
             val event = step.getJSONObject("event")
             val kind = event.text("type")

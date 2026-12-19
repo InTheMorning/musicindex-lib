@@ -152,6 +152,7 @@ pub fn scope_note(
         IndexEntity::Publisher => "artists and labels",
         IndexEntity::Feed => "releases",
         IndexEntity::Track => "tracks",
+        IndexEntity::Podcast => "podcasts",
     };
     Some(SearchNote::new(
         format!("{} {verb} not apply to {scope}", token_list(&tokens)),
