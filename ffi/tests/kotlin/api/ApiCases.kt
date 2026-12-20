@@ -172,7 +172,9 @@ private fun expectedView(step: JSONObject, podcasts: Boolean): JSONObject {
 
 fun main(args: Array<String>) {
     check(args.size == 16) { "Give the sixteen API case files." }
-    val file = JSONObject(File(args[0]).readText())
+    val searchCaseFile = File(args[0])
+    runStoredGroups(searchCaseFile.resolveSibling("stored-group-cases.json"))
+    val file = JSONObject(searchCaseFile.readText())
     val baseUrl = file.text("base_url")
     val cases = file.getJSONArray("cases").objects()
     check(cases.isNotEmpty()) { "The case list is empty" }
@@ -725,6 +727,7 @@ private fun runLibraryTracks(path: String) {
         val i = c.getJSONObject("item")
         val r = c.getJSONObject("release")
         val item = FeedPageItem(
+            group = MediumGroup.MUSIC,
             feedGuid = i.text("feed_guid"),
             trackGuid = i.text("track_guid"),
             title = i.text("title"),
@@ -1079,6 +1082,7 @@ private fun actionsJSON(actions: PageActions): JSONObject = obj(
     "menu" to JSONArray(actions.menu.map { it.name.lowercase() }),
 )
 private fun headerItem(i: JSONObject) = FeedPageItem(
+    MediumGroup.MUSIC,
     i.text("feed_guid"), i.text("track_guid"), i.text("title"),
     if (i.isNull("artist")) null else i.text("artist"),
     if (i.isNull("image_url")) null else i.text("image_url"), i.text("audio_url"), readCandidates(i, i.text("audio_url")),
@@ -1135,4 +1139,57 @@ private fun runPageHeader(path: String) {
         }
     }
     println("Kotlin binding: page-header-cases.json passes.")
+}
+
+private fun runStoredGroups(file: File) {
+    val cases = JSONObject(file.readText())
+    val queueCases = cases.getJSONArray("queue").objects()
+    val libraryCases = cases.getJSONArray("library").objects()
+
+    fun expectedGroup(case: JSONObject): MediumGroup = when (case.text("group")) {
+        "music" -> MediumGroup.MUSIC
+        "podcast" -> MediumGroup.PODCAST
+        else -> error(case.text("name"))
+    }
+
+    fun checkWritten(data: ByteArray, collection: String, case: JSONObject) {
+        val record = JSONObject(String(data)).getJSONArray(collection).getJSONObject(0)
+        val writesGroup = case.getBoolean("writes_group")
+        check(record.has("group") == writesGroup) { case.text("name") }
+        if (writesGroup) check(record.getString("group") == case.text("group")) { case.text("name") }
+    }
+
+    for (case in queueCases) {
+        val stored = obj(
+            "context" to JSONArray().put(case.getJSONObject("stored")),
+            "contextID" to 0,
+            "upNext" to JSONArray(),
+            "historyEntries" to JSONArray(),
+            "resumeSeconds" to 0.0,
+        )
+        val queue = PlaybackQueue.read(stored.toString().toByteArray())
+        check(queue.view().context.single().group == expectedGroup(case)) { case.text("name") }
+        checkWritten(queue.toJson(), "context", case)
+    }
+
+    for (case in libraryCases) {
+        val collection = case.text("collection")
+        val stored = obj("releases" to JSONArray(), "singleTracks" to JSONArray())
+            .put(collection, JSONArray().put(case.getJSONObject("stored")))
+        val model = LibraryModel()
+        model.update(LibraryEvent.Load(stored.toString().toByteArray(), null))
+        val view = model.view()
+        val event = if (collection == "releases") {
+            val release = view.releases.single()
+            check(release.group == expectedGroup(case)) { case.text("name") }
+            LibraryEvent.AddRelease(release)
+        } else {
+            val track = view.singleTracks.single()
+            check(track.group == expectedGroup(case)) { case.text("name") }
+            LibraryEvent.AddTrack(track)
+        }
+        val saved = LibraryModel().update(event).single() as LibraryEffect.SaveLibrary
+        checkWritten(saved.json, collection, case)
+    }
+    println("Kotlin binding: ${queueCases.size + libraryCases.size} cases of stored-group-cases.json pass.")
 }

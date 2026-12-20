@@ -41,7 +41,7 @@ use crate::{ListEffect, ListState, UNAVAILABLE_TEXT};
 /// The maximum station count
 pub const MAXIMUM_STATION_COUNT: usize = 20;
 
-/// The route group of a station
+/// The group of a feed
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum MediumGroup {
@@ -52,6 +52,18 @@ pub enum MediumGroup {
     Podcast,
 }
 impl MediumGroup {
+    /// Gives `true` for the music group
+    ///
+    /// # Examples
+    /// ```
+    /// use musicindex_api::MediumGroup;
+    /// assert!(MediumGroup::Music.is_music());
+    /// ```
+    #[must_use]
+    pub const fn is_music(&self) -> bool {
+        matches!(self, Self::Music)
+    }
+
     /// Gives the path prefix of the group
     #[must_use]
     pub const fn path(self) -> &'static str {

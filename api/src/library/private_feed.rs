@@ -1,5 +1,6 @@
 //! Private feed rules (Rainbrook ADR 0045, musicindex ADR 0124).
 use super::{APPLE_EPOCH_OFFSET, LibraryRelease, LibraryTrack};
+use crate::MediumGroup;
 use musicindex_feed::{PrivateFeed, PrivateFeedError, ValueBlock};
 use musicindex_publisher::row_text::{
     item_type_word, release_credit_line, release_type_word, track_credit_line,
@@ -299,6 +300,7 @@ pub fn private_feed_release(
             })
             .map(|i| remaining.remove(i));
         tracks.push(LibraryTrack {
+            group: MediumGroup::Music,
             feed_guid: key.clone(),
             track_guid: old.map_or_else(|| format!("private:{id}"), |t| t.track_guid),
             title: item.title.clone().unwrap_or_default(),
@@ -333,6 +335,7 @@ pub fn private_feed_release(
             }),
     );
     Some(LibraryRelease {
+        group: MediumGroup::Music,
         feed_guid: key,
         title,
         artist: feed.author.clone().unwrap_or_default(),

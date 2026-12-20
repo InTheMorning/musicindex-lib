@@ -55,7 +55,7 @@ private fun check(actual: Any?, expected: Any?, label: String) {
     check(json(actual) == json(expected)) { "$label: actual $actual, expected $expected" }
 }
 private fun item(v: JSONObject) = QueueItem(
-    v.getString("id"), v.getString("feedGuid"), v.getString("trackGuid"), v.getString("title"),
+    if (v.optString("group") == "podcast") MediumGroup.PODCAST else MediumGroup.MUSIC, v.getString("id"), v.getString("feedGuid"), v.getString("trackGuid"), v.getString("title"),
     v.optionalString("artist"), v.optionalString("imageURL"), v.getString("audioURL"), readCandidates(v, v.getString("audioURL")), v.optionalDouble("durationSeconds"),
 )
 private fun itemJson(v: QueueItem) = obj(
@@ -222,7 +222,7 @@ fun main(args: Array<String>) {
         obj("kind" to "enclosure", "mimeType" to null, "sources" to JSONArray(listOf("https://example.com/audio.mp3"))),
         obj("kind" to "alternate", "mimeType" to "audio/ogg", "sources" to JSONArray(listOf("https://example.com/audio.ogg"))),
     ))
-    val converted = queueItem(FeedPageItem("f", "t", "Title", "Artist", "https://example.com/art.jpg", "https://example.com/audio.mp3", readCandidates(obj("candidates" to expectedCandidates), ""), 123), "copy")
+    val converted = queueItem(FeedPageItem(MediumGroup.MUSIC, "f", "t", "Title", "Artist", "https://example.com/art.jpg", "https://example.com/audio.mp3", readCandidates(obj("candidates" to expectedCandidates), ""), 123), "copy")
     check(itemJson(converted), obj("id" to "copy", "feedGuid" to "f", "trackGuid" to "t", "title" to "Title", "artist" to "Artist", "imageURL" to "https://example.com/art.jpg", "audioURL" to "https://example.com/audio.mp3", "candidates" to expectedCandidates, "durationSeconds" to 123), "queue_item")
     println("Kotlin player: $count cases passed")
 }

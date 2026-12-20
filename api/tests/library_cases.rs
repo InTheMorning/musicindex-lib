@@ -271,6 +271,7 @@ fn add_items(value: &Value) -> musicindex_api::library::LibraryAddItems {
 }
 fn item(value: &Value) -> musicindex_api::FeedPageItem {
     musicindex_api::FeedPageItem {
+        group: musicindex_api::MediumGroup::Music,
         feed_guid: value["feed_guid"].as_str().unwrap().into(),
         track_guid: value["track_guid"].as_str().unwrap().into(),
         title: value["title"].as_str().unwrap().into(),

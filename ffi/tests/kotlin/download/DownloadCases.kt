@@ -92,7 +92,7 @@ private fun effectJson(e:DownloadEffect):JSONObject=when(e) {
     is DownloadEffect.SavePendingDeletions->obj("type" to "save_pending_deletions","json" to json(e.json))
     is DownloadEffect.WakeAt->obj("type" to "wake_at","at_ms" to ul(e.atMs))
 }
-private fun libraryTrack(v:JSONObject)=LibraryTrack(feedGuid=v.getString("feedGuid"),trackGuid=v.getString("trackGuid"),title=v.getString("title"),artist=v.getString("artist"),artistInputs=null,releaseTitle=v.getString("releaseTitle"),typeWord=v.getString("typeWord"),releaseKind=null,trackCount=null,source=null,medium=null,podcastGuid=null,valueBlocks=null,releaseDate=null,artworkUrl=null,durationSeconds=null,audioUrl=v.getString("audioURL"),candidates=readCandidates(v,v.getString("audioURL")),match=null,itemGuid=null,channelValueBlocks=null)
+private fun libraryTrack(v:JSONObject)=LibraryTrack(group=MediumGroup.MUSIC,feedGuid=v.getString("feedGuid"),trackGuid=v.getString("trackGuid"),title=v.getString("title"),artist=v.getString("artist"),artistInputs=null,releaseTitle=v.getString("releaseTitle"),typeWord=v.getString("typeWord"),releaseKind=null,trackCount=null,source=null,medium=null,podcastGuid=null,valueBlocks=null,releaseDate=null,artworkUrl=null,durationSeconds=null,audioUrl=v.getString("audioURL"),candidates=readCandidates(v,v.getString("audioURL")),match=null,itemGuid=null,channelValueBlocks=null)
 fun main(args:Array<String>) {
     val root=File(args[0])
     for(subject in listOf("queue","stored","file-name","item-state","model","playback")) {
@@ -136,7 +136,7 @@ fun main(args:Array<String>) {
                 "playback"->when(c.getString("op")) {
                     "job"->checkValue(jobJson(downloadJob(libraryTrack(c.getJSONObject("track")))),c.get("expected"))
                     "setting"->{checkValue(downloadWhatYouAddKey(),c.get("key"));checkValue(downloadWhatYouAddDefault(),c.get("default"))}
-                    "source"->{val v=c.getJSONObject("item");val item=QueueItem(v.getString("id"),v.getString("feedGuid"),v.getString("trackGuid"),v.getString("title"),null,null,v.getString("audioURL"),readCandidates(v,v.getString("audioURL")),null);val result=when(val p=playbackSource(item,c.strings("downloaded"))) {is PlaybackSource.File->obj("type" to "file","track_guid" to p.trackGuid);is PlaybackSource.Stream->obj("type" to "stream","candidates" to candidatesJson(p.candidates))};checkValue(result,c.get("expected"))}
+                    "source"->{val v=c.getJSONObject("item");val item=QueueItem(MediumGroup.MUSIC,v.getString("id"),v.getString("feedGuid"),v.getString("trackGuid"),v.getString("title"),null,null,v.getString("audioURL"),readCandidates(v,v.getString("audioURL")),null);val result=when(val p=playbackSource(item,c.strings("downloaded"))) {is PlaybackSource.File->obj("type" to "file","track_guid" to p.trackGuid);is PlaybackSource.Stream->obj("type" to "stream","candidates" to candidatesJson(p.candidates))};checkValue(result,c.get("expected"))}
                     else->error("Unknown operation")
                 }
             }

@@ -124,6 +124,8 @@ impl TryFrom<LibraryArtistInputs> for core::LibraryArtistInputs {
 /// The `LibraryTrack` values of the core
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct LibraryTrack {
+    /// The group of the feed.
+    pub group: crate::station::MediumGroup,
     /// The `feed_guid` value.
     pub feed_guid: String,
     /// The `track_guid` value.
@@ -170,6 +172,7 @@ pub struct LibraryTrack {
 impl From<core::LibraryTrack<i64>> for LibraryTrack {
     fn from(value: core::LibraryTrack<i64>) -> Self {
         Self {
+            group: value.group.into(),
             feed_guid: value.feed_guid,
             track_guid: value.track_guid,
             title: value.title,
@@ -198,6 +201,7 @@ impl TryFrom<LibraryTrack> for core::LibraryTrack<i64> {
     type Error = LibraryBindingError;
     fn try_from(value: LibraryTrack) -> Result<Self, Self::Error> {
         Ok(Self {
+            group: value.group.into(),
             feed_guid: value.feed_guid,
             track_guid: value.track_guid,
             title: value.title,
@@ -226,6 +230,8 @@ impl TryFrom<LibraryTrack> for core::LibraryTrack<i64> {
 /// The `LibraryRelease` values of the core
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct LibraryRelease {
+    /// The group of the feed.
+    pub group: crate::station::MediumGroup,
     /// The `feed_guid` value.
     pub feed_guid: String,
     /// The `title` value.
@@ -258,6 +264,7 @@ pub struct LibraryRelease {
 impl From<core::LibraryRelease<i64>> for LibraryRelease {
     fn from(value: core::LibraryRelease<i64>) -> Self {
         Self {
+            group: value.group.into(),
             feed_guid: value.feed_guid,
             title: value.title,
             artist: value.artist,
@@ -279,6 +286,7 @@ impl TryFrom<LibraryRelease> for core::LibraryRelease<i64> {
     type Error = LibraryBindingError;
     fn try_from(value: LibraryRelease) -> Result<Self, Self::Error> {
         Ok(Self {
+            group: value.group.into(),
             feed_guid: value.feed_guid,
             title: value.title,
             artist: value.artist,
@@ -1165,6 +1173,7 @@ impl From<core::LibraryAddError> for LibraryAddError {
 // Add functions keep the request state and the playable items of a page.
 fn add_page(page: crate::api::FeedPageView) -> musicindex_api::FeedPageView {
     musicindex_api::FeedPageView {
+        group: page.group.into(),
         kind: page.kind.map(Into::into),
         state: match page.state {
             crate::api::ListState::Idle => musicindex_api::ListState::Idle,

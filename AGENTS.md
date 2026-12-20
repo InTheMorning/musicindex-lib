@@ -517,6 +517,12 @@ identity, and it keeps the files, the settings store, the audio player and the c
 models. The case files are in `api/cases/player/`, and the iPhone fixtures are in `api/cases/player/queue/`
 ([api task 025](docs/tasks/api-task-025.md)).
 
+`QueueItem`, `LibraryRelease` and `LibraryTrack` keep the medium group of their feed. The page gives it in
+`FeedPageItem` and `FeedPageView`, and `queue_item` and the two `from_page` functions copy it. A stored record has the
+key `"group"` only for the group podcast, and a record with no key reads as music. The binding field is not optional.
+The decision is in [api task 050](docs/tasks/api-task-050.md) (musicindex ADR 0149 open point 4). The case file is
+`api/cases/stored-group-cases.json`.
+
 The module `player` also gives the text and the controls of the player screen (Rainbrook ADR 0014, ADR 0021, ADR 0035
 and ADR 0048 item 40). `player_screen` gives the title lines, the seek row and the source name from the playback
 state. The module `transport` gives the lock screen commands, Previous and Next, the seek range and the main control

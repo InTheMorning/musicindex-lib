@@ -126,6 +126,8 @@ pub struct PageWorks {
 /// A playable track of the page
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct FeedPageItem {
+    /// The group of the feed.
+    pub group: MediumGroup,
     /// The feed GUID.
     pub feed_guid: String,
     /// The track GUID.
@@ -172,6 +174,8 @@ pub struct FeedPageRelease {
 /// The track values for the Library
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct FeedPageLibraryTrack {
+    /// The group of the feed.
+    pub group: MediumGroup,
     /// The feed GUID.
     pub feed_guid: String,
     /// The track GUID.
@@ -194,6 +198,7 @@ pub struct FeedPageLibraryTrack {
 #[must_use]
 pub fn library_track(item: &FeedPageItem, release: &FeedPageRelease) -> FeedPageLibraryTrack {
     FeedPageLibraryTrack {
+        group: item.group,
         feed_guid: item.feed_guid.clone(),
         track_guid: item.track_guid.clone(),
         title: item.title.clone(),
@@ -275,6 +280,8 @@ pub struct FeedPageHeader {
 /// The rows, header and request state of a feed page
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct FeedPageView {
+    /// The group of the feed.
+    pub group: MediumGroup,
     /// The open page kind.
     pub kind: Option<FeedPageKind>,
     /// The request state.
@@ -873,6 +880,7 @@ impl OpenPage {
                     let candidates = track_media_candidates(track);
                     let audio_url = candidates.first()?.sources.first()?.clone();
                     Some(FeedPageItem {
+                        group: self.route_group,
                         feed_guid: track.feed_guid.clone(),
                         track_guid: track.track_guid.clone(),
                         title: title.clone(),
@@ -1131,6 +1139,7 @@ impl FeedPage {
     pub fn view(&self) -> FeedPageView {
         let Some(open) = &self.open else {
             return FeedPageView {
+                group: MediumGroup::Music,
                 kind: None,
                 state: ListState::Idle,
                 header: None,
@@ -1148,6 +1157,7 @@ impl FeedPage {
         let release = open.release();
         let works = open.works();
         FeedPageView {
+            group: open.route_group,
             kind: Some(open.kind),
             can_add_release: can_add_release(&state, release.as_ref(), &rows),
             state,

@@ -5,6 +5,8 @@ use std::sync::Mutex;
 /// The app uses this `QueueItem` value
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct QueueItem {
+    /// The group of the feed.
+    pub group: crate::station::MediumGroup,
     /// The app supplies a new identity for each Up Next copy.
     pub id: String,
     /// The app uses this feed GUID to find the feed.
@@ -28,6 +30,7 @@ pub struct QueueItem {
 impl From<QueueItem> for api::QueueItem {
     fn from(value: QueueItem) -> Self {
         Self {
+            group: value.group.into(),
             id: value.id,
             feed_guid: value.feed_guid,
             track_guid: value.track_guid,
@@ -43,6 +46,7 @@ impl From<QueueItem> for api::QueueItem {
 impl From<api::QueueItem> for QueueItem {
     fn from(value: api::QueueItem) -> Self {
         Self {
+            group: value.group.into(),
             id: value.id,
             feed_guid: value.feed_guid,
             track_guid: value.track_guid,
@@ -823,17 +827,7 @@ pub fn queue_read_error(bytes: Vec<u8>) -> Option<String> {
 #[uniffi::export]
 #[must_use]
 pub fn queue_item(item: crate::api::FeedPageItem, id: String) -> QueueItem {
-    let item = musicindex_api::FeedPageItem {
-        feed_guid: item.feed_guid,
-        track_guid: item.track_guid,
-        title: item.title,
-        artist: item.artist,
-        image_url: item.image_url,
-        audio_url: item.audio_url,
-        candidates: item.candidates.into_iter().map(Into::into).collect(),
-        duration_secs: item.duration_secs,
-    };
-    api::queue_item(&item, id).into()
+    api::queue_item(&item.into(), id).into()
 }
 /// The last source that the listener started (Rainbrook ADR 0034 §Persistence)
 #[derive(Clone, Debug, PartialEq, uniffi::Enum)]

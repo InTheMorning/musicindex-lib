@@ -2148,6 +2148,8 @@ pub struct ArtistRelease {
 /// The binding type for `musicindex_api::FeedPageItem`
 #[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
 pub struct FeedPageItem {
+    /// The group of the feed.
+    pub group: crate::station::MediumGroup,
     /// The feed GUID.
     pub feed_guid: String,
     /// The track GUID.
@@ -2168,6 +2170,7 @@ pub struct FeedPageItem {
 impl From<api::FeedPageItem> for FeedPageItem {
     fn from(value: api::FeedPageItem) -> Self {
         Self {
+            group: value.group.into(),
             feed_guid: value.feed_guid,
             track_guid: value.track_guid,
             title: value.title,
@@ -2270,6 +2273,8 @@ impl From<FeedPageRelease> for api::FeedPageRelease {
 /// The binding track values for the Library
 #[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
 pub struct FeedPageLibraryTrack {
+    /// The group of the feed.
+    pub group: crate::station::MediumGroup,
     /// The feed GUID.
     pub feed_guid: String,
     /// The track GUID.
@@ -2290,6 +2295,7 @@ pub struct FeedPageLibraryTrack {
 impl From<api::FeedPageLibraryTrack> for FeedPageLibraryTrack {
     fn from(value: api::FeedPageLibraryTrack) -> Self {
         Self {
+            group: value.group.into(),
             feed_guid: value.feed_guid,
             track_guid: value.track_guid,
             title: value.title,
@@ -2304,6 +2310,7 @@ impl From<api::FeedPageLibraryTrack> for FeedPageLibraryTrack {
 impl From<FeedPageItem> for api::FeedPageItem {
     fn from(value: FeedPageItem) -> Self {
         Self {
+            group: value.group.into(),
             feed_guid: value.feed_guid,
             track_guid: value.track_guid,
             title: value.title,
@@ -2489,6 +2496,8 @@ impl From<api::PageWorks> for PageWorks {
 /// The binding type for `musicindex_api::FeedPageView`
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct FeedPageView {
+    /// The group of the feed.
+    pub group: crate::station::MediumGroup,
     /// The open page kind.
     pub kind: Option<FeedPageKind>,
     /// The request state.
@@ -2513,6 +2522,7 @@ pub struct FeedPageView {
 impl From<api::FeedPageView> for FeedPageView {
     fn from(value: api::FeedPageView) -> Self {
         Self {
+            group: value.group.into(),
             kind: value.kind.map(Into::into),
             state: value.state.into(),
             header: value.header.map(Into::into),

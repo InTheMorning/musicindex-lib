@@ -107,6 +107,7 @@ impl LibraryTrack {
         }
         let track = library_track(item, release);
         Some(Self {
+            group: track.group,
             feed_guid: track.feed_guid,
             track_guid: track.track_guid,
             title: track.title,
@@ -146,6 +147,7 @@ impl LibraryRelease {
             return None;
         }
         Some(Self {
+            group: view.group,
             feed_guid: feed_guid.into(),
             title: release.title.clone(),
             artist: release.release_artist.clone().unwrap_or_default(),

@@ -1,5 +1,6 @@
 //! The iPhone stored form (Rainbrook ADR 0044 item 4).
 
+use crate::MediumGroup;
 use musicindex_feed::MediaCandidate;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use serde_json::{Number, Value};
@@ -64,6 +65,9 @@ pub struct LibraryPublisher {
     bound(deserialize = "D: Deserialize<'de>")
 )]
 pub struct LibraryTrack<D = i64> {
+    /// The group of the feed.
+    #[serde(default, skip_serializing_if = "MediumGroup::is_music")]
+    pub group: MediumGroup,
     /// The `feed_guid` value.
     pub feed_guid: String,
     /// The `track_guid` value.
@@ -158,6 +162,7 @@ impl<D> LibraryTrack<D> {
 
     pub(crate) fn map_date<T>(self, convert: impl Fn(D) -> T + Copy) -> LibraryTrack<T> {
         LibraryTrack {
+            group: self.group,
             feed_guid: self.feed_guid,
             track_guid: self.track_guid,
             title: self.title,
@@ -187,6 +192,9 @@ impl<D> LibraryTrack<D> {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", bound(deserialize = "D: Deserialize<'de>"))]
 pub struct LibraryRelease<D = i64> {
+    /// The group of the feed.
+    #[serde(default, skip_serializing_if = "MediumGroup::is_music")]
+    pub group: MediumGroup,
     /// The `feed_guid` value.
     pub feed_guid: String,
     /// The `title` value.
@@ -244,6 +252,7 @@ impl<D> LibraryRelease<D> {
 
     pub(crate) fn map_date<T>(self, convert: impl Fn(D) -> T + Copy) -> LibraryRelease<T> {
         LibraryRelease {
+            group: self.group,
             feed_guid: self.feed_guid,
             title: self.title,
             artist: self.artist,

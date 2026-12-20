@@ -1,0 +1,195 @@
+{
+  "queue": [
+    {
+      "name": "Queue item with no group key",
+      "owner": "musicindex ADR 0149 open point 4 (api task 050)",
+      "stored": {
+        "id": "queue-episode",
+        "feedGuid": "feed",
+        "trackGuid": "episode",
+        "title": "Episode",
+        "audioURL": "https://example.com/episode.mp3",
+        "candidates": [
+          {
+            "kind": "enclosure",
+            "mimeType": "audio/mpeg",
+            "sources": [
+              "https://example.com/episode.mp3"
+            ]
+          }
+        ]
+      },
+      "group": "music",
+      "writes_group": false
+    },
+    {
+      "name": "Queue item with the podcast group",
+      "owner": "musicindex ADR 0149 open point 4 (api task 050)",
+      "stored": {
+        "id": "queue-episode",
+        "feedGuid": "feed",
+        "trackGuid": "episode",
+        "title": "Episode",
+        "audioURL": "https://example.com/episode.mp3",
+        "candidates": [
+          {
+            "kind": "enclosure",
+            "mimeType": "audio/mpeg",
+            "sources": [
+              "https://example.com/episode.mp3"
+            ]
+          }
+        ],
+        "group": "podcast"
+      },
+      "group": "podcast",
+      "writes_group": true
+    },
+    {
+      "name": "Queue item with the music group",
+      "owner": "musicindex ADR 0149 open point 4 (api task 050)",
+      "stored": {
+        "id": "queue-episode",
+        "feedGuid": "feed",
+        "trackGuid": "episode",
+        "title": "Episode",
+        "audioURL": "https://example.com/episode.mp3",
+        "candidates": [
+          {
+            "kind": "enclosure",
+            "mimeType": "audio/mpeg",
+            "sources": [
+              "https://example.com/episode.mp3"
+            ]
+          }
+        ],
+        "group": "music"
+      },
+      "group": "music",
+      "writes_group": false
+    }
+  ],
+  "library": [
+    {
+      "name": "Library release with no group key",
+      "owner": "musicindex ADR 0149 open point 4 (api task 050)",
+      "collection": "releases",
+      "stored": {
+        "feedGuid": "feed",
+        "title": "Show",
+        "artist": "Host",
+        "typeWord": "Show",
+        "tracks": []
+      },
+      "group": "music",
+      "writes_group": false
+    },
+    {
+      "name": "Library release with the podcast group",
+      "owner": "musicindex ADR 0149 open point 4 (api task 050)",
+      "collection": "releases",
+      "stored": {
+        "feedGuid": "feed",
+        "title": "Show",
+        "artist": "Host",
+        "typeWord": "Show",
+        "tracks": [],
+        "group": "podcast"
+      },
+      "group": "podcast",
+      "writes_group": true
+    },
+    {
+      "name": "Library release with the music group",
+      "owner": "musicindex ADR 0149 open point 4 (api task 050)",
+      "collection": "releases",
+      "stored": {
+        "feedGuid": "feed",
+        "title": "Show",
+        "artist": "Host",
+        "typeWord": "Show",
+        "tracks": [],
+        "group": "music"
+      },
+      "group": "music",
+      "writes_group": false
+    },
+    {
+      "name": "Library track with no group key",
+      "owner": "musicindex ADR 0149 open point 4 (api task 050)",
+      "collection": "singleTracks",
+      "stored": {
+        "feedGuid": "feed",
+        "trackGuid": "episode",
+        "title": "Episode",
+        "artist": "Host",
+        "releaseTitle": "Show",
+        "typeWord": "Episode",
+        "audioURL": "https://example.com/episode.mp3",
+        "candidates": [
+          {
+            "kind": "enclosure",
+            "mimeType": "audio/mpeg",
+            "sources": [
+              "https://example.com/episode.mp3"
+            ]
+          }
+        ]
+      },
+      "group": "music",
+      "writes_group": false
+    },
+    {
+      "name": "Library track with the podcast group",
+      "owner": "musicindex ADR 0149 open point 4 (api task 050)",
+      "collection": "singleTracks",
+      "stored": {
+        "feedGuid": "feed",
+        "trackGuid": "episode",
+        "title": "Episode",
+        "artist": "Host",
+        "releaseTitle": "Show",
+        "typeWord": "Episode",
+        "audioURL": "https://example.com/episode.mp3",
+        "candidates": [
+          {
+            "kind": "enclosure",
+            "mimeType": "audio/mpeg",
+            "sources": [
+              "https://example.com/episode.mp3"
+            ]
+          }
+        ],
+        "group": "podcast"
+      },
+      "group": "podcast",
+      "writes_group": true
+    },
+    {
+      "name": "Library track with the music group",
+      "owner": "musicindex ADR 0149 open point 4 (api task 050)",
+      "collection": "singleTracks",
+      "stored": {
+        "feedGuid": "feed",
+        "trackGuid": "episode",
+        "title": "Episode",
+        "artist": "Host",
+        "releaseTitle": "Show",
+        "typeWord": "Episode",
+        "audioURL": "https://example.com/episode.mp3",
+        "candidates": [
+          {
+            "kind": "enclosure",
+            "mimeType": "audio/mpeg",
+            "sources": [
+              "https://example.com/episode.mp3"
+            ]
+          }
+        ],
+        "group": "music"
+      },
+      "group": "music",
+      "writes_group": false
+    }
+  ]
+}

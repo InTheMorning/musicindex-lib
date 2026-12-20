@@ -95,6 +95,7 @@ private fun obj(v: LibraryArtistInputs): JSONObject = JSONObject().apply {
     put("publishers", JSONArray(v.publishers.map(::obj)))
 }
 private fun libraryTrack(v: JSONObject) = LibraryTrack(
+    group = if (v.optString("group") == "podcast") MediumGroup.PODCAST else MediumGroup.MUSIC,
     feedGuid = v.getString("feedGuid"),
     trackGuid = v.getString("trackGuid"),
     title = v.getString("title"),
@@ -141,6 +142,7 @@ private fun obj(v: LibraryTrack): JSONObject = JSONObject().apply {
     put("channelValueBlocks", parsed(v.channelValueBlocks))
 }
 private fun libraryRelease(v: JSONObject) = LibraryRelease(
+    group = if (v.optString("group") == "podcast") MediumGroup.PODCAST else MediumGroup.MUSIC,
     feedGuid = v.getString("feedGuid"),
     title = v.getString("title"),
     artist = v.getString("artist"),
@@ -342,7 +344,7 @@ private fun page(script: JSONObject): FeedPageView = FeedPage("https://node.exam
     } else check(effects.isEmpty())
     if (script.optBoolean("replace_state_with_idle")) view.copy(state = ListState.Idle) else view
 }
-private fun queueItem(v: JSONObject) = FeedPageItem(v.getString("feed_guid"), v.getString("track_guid"), v.getString("title"), v.optional("artist") as? String,
+private fun queueItem(v: JSONObject) = FeedPageItem(MediumGroup.MUSIC, v.getString("feed_guid"), v.getString("track_guid"), v.getString("title"), v.optional("artist") as? String,
     v.optional("image_url") as? String, v.getString("audio_url"), readCandidates(v, v.getString("audio_url")), (v.optional("duration_secs") as? Number)?.toLong())
 private fun runAdds(cases: List<JSONObject>) {
     for (c in cases) {

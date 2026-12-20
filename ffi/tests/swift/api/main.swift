@@ -170,7 +170,9 @@ func expectedView(_ step: Object, podcasts: Bool) -> Object {
 
 precondition(CommandLine.arguments.count == 17, "Give the sixteen API case files.")
 var differences: [String] = []
-let data = try Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1]))
+let searchCaseURL = URL(fileURLWithPath: CommandLine.arguments[1])
+try runStoredGroups(searchCaseURL.deletingLastPathComponent().appendingPathComponent("stored-group-cases.json"))
+let data = try Data(contentsOf: searchCaseURL)
 let file = try JSONSerialization.jsonObject(with: data) as! Object
 let baseUrl = text(file, "base_url")
 let cases = file["cases"] as! [Object]
@@ -783,6 +785,7 @@ func runLibraryTracks(_ path: String) throws {
         let i = c["item"] as! Object
         let r = c["release"] as! Object
         let item = FeedPageItem(
+            group: .music,
             feedGuid: text(i, "feed_guid"),
             trackGuid: text(i, "track_guid"),
             title: text(i, "title"),
@@ -1194,7 +1197,7 @@ func libraryCase028(_ c: Object) throws {
 func check028(_ condition: @autoclosure () throws -> Bool, _ message: String = "") throws { let result = try condition(); precondition(result,message) }
 
 func headerItem(_ i: Object) -> FeedPageItem {
-    FeedPageItem(feedGuid: text(i, "feed_guid"), trackGuid: text(i, "track_guid"), title: text(i, "title"),
+    FeedPageItem(group: .music, feedGuid: text(i, "feed_guid"), trackGuid: text(i, "track_guid"), title: text(i, "title"),
         artist: i["artist"] as? String, imageUrl: i["image_url"] as? String, audioUrl: text(i, "audio_url"),
         candidates: readCandidates(i, url: text(i, "audio_url")), durationSecs: (i["duration_secs"] as? NSNumber)?.int64Value)
 }
@@ -1246,4 +1249,64 @@ func runPageHeader(_ path: String) throws {
         }
     }
     print("Swift binding: page-header-cases.json passes.")
+}
+
+func runStoredGroups(_ url: URL) throws {
+    let cases = try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as! Object
+    let queueCases = cases["queue"] as! [Object]
+    let libraryCases = cases["library"] as! [Object]
+
+    func expectedGroup(_ c: Object) -> MediumGroup {
+        switch text(c, "group") {
+        case "music": return .music
+        case "podcast": return .podcast
+        default: preconditionFailure(text(c, "name"))
+        }
+    }
+
+    func checkWritten(_ data: Data, _ collection: String, _ c: Object) throws {
+        let stored = try JSONSerialization.jsonObject(with: data) as! Object
+        let records = stored[collection] as! [Object]
+        let group = records[0]["group"]
+        if flag(c, "writes_group") {
+            precondition(group as? String == text(c, "group"), text(c, "name"))
+        } else {
+            precondition(group == nil, text(c, "name"))
+        }
+    }
+
+    for c in queueCases {
+        let stored: Object = [
+            "context": [c["stored"]!], "contextID": 0, "upNext": [],
+            "historyEntries": [], "resumeSeconds": 0.0
+        ]
+        let queue = PlaybackQueue.read(bytes: try JSONSerialization.data(withJSONObject: stored))
+        precondition(queue.view().context[0].group == expectedGroup(c), text(c, "name"))
+        try checkWritten(queue.toJson(), "context", c)
+    }
+
+    for c in libraryCases {
+        let collection = text(c, "collection")
+        var stored: Object = ["releases": [], "singleTracks": []]
+        stored[collection] = [c["stored"]!]
+        let model = LibraryModel()
+        _ = try model.update(event: .load(library: JSONSerialization.data(withJSONObject: stored), follows: nil))
+        let view = model.view()
+        let event: LibraryEvent
+        if collection == "releases" {
+            let release = view.releases[0]
+            precondition(release.group == expectedGroup(c), text(c, "name"))
+            event = .addRelease(release: release)
+        } else {
+            let track = view.singleTracks[0]
+            precondition(track.group == expectedGroup(c), text(c, "name"))
+            event = .addTrack(track: track)
+        }
+        let effects = try LibraryModel().update(event: event)
+        guard case .saveLibrary(let written) = effects.first else {
+            preconditionFailure(text(c, "name"))
+        }
+        try checkWritten(written, collection, c)
+    }
+    print("Swift binding: \(queueCases.count + libraryCases.count) cases of stored-group-cases.json pass.")
 }

@@ -155,6 +155,38 @@ fn view(value: &FeedPageView) -> Value {
         "works":value.works.as_ref().map(|works| json!({"listed":works.listed.iter().map(work).collect::<Vec<_>>(),"claims":works.claims.iter().map(work).collect::<Vec<_>>()}))})
 }
 #[test]
+fn podcast_page_gives_its_group_to_the_queue_and_library() {
+    use musicindex_api::library::{LibraryRelease, LibraryTrack};
+    use musicindex_api::player::queue_item;
+
+    let file = document("feed-page");
+    let case = file["cases"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|case| case["name"] == "show-page-reads-the-podcast-group")
+        .unwrap();
+    let mut page = FeedPage::new(file["base_url"].as_str().unwrap());
+    for step in case["steps"].as_array().unwrap() {
+        page.update(event(&step["event"]));
+    }
+    let view = page.view();
+    let item = view.rows[0].item.as_ref().unwrap();
+    let release = view.release.as_ref().unwrap();
+    assert_eq!(view.group, MediumGroup::Podcast);
+    assert_eq!(item.group, MediumGroup::Podcast);
+    assert_eq!(queue_item(item, "queue-copy".into()).group, item.group);
+    assert_eq!(library_track(item, release).group, item.group);
+    assert_eq!(
+        LibraryTrack::from_page(item, release).unwrap().group,
+        item.group
+    );
+    let stored_release = LibraryRelease::from_page(&release.feed_guid, &view).unwrap();
+    assert_eq!(stored_release.group, view.group);
+    assert_eq!(stored_release.tracks[0].group, item.group);
+}
+
+#[test]
 fn feed_page_cases() {
     let file = document("feed-page");
     for case in file["cases"].as_array().expect("cases") {
@@ -316,6 +348,7 @@ fn library_track_cases() {
         let i = &case["item"];
         let r = &case["release"];
         let item = FeedPageItem {
+            group: MediumGroup::Music,
             feed_guid: i["feed_guid"].as_str().expect("feed_guid").into(),
             track_guid: i["track_guid"].as_str().expect("track_guid").into(),
             title: i["title"].as_str().expect("title").into(),
@@ -634,6 +667,7 @@ fn page_header_cases() {
                                 .unwrap()
                                 .iter()
                                 .map(|i| FeedPageItem {
+                                    group: MediumGroup::Music,
                                     feed_guid: i["feed_guid"].as_str().unwrap().into(),
                                     track_guid: i["track_guid"].as_str().unwrap().into(),
                                     title: i["title"].as_str().unwrap().into(),

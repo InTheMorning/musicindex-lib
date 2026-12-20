@@ -1,7 +1,7 @@
 //! The playback queue (Rainbrook ADRs 0034 and 0035).
 
 use super::QueueEndAction;
-use crate::FeedPageItem;
+use crate::{FeedPageItem, MediumGroup};
 use musicindex_feed::MediaCandidate;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use std::collections::BTreeSet;
@@ -10,6 +10,9 @@ use std::collections::BTreeSet;
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(remote = "Self", rename_all = "camelCase")]
 pub struct QueueItem {
+    /// The group of the feed.
+    #[serde(default, skip_serializing_if = "MediumGroup::is_music")]
+    pub group: MediumGroup,
     /// The app supplies a new identity for each Up Next copy.
     pub id: String,
     /// The app uses this feed GUID to find the feed.
@@ -60,6 +63,7 @@ impl<'de> Deserialize<'de> for QueueItem {
 )]
 pub fn queue_item(item: &FeedPageItem, id: String) -> QueueItem {
     QueueItem {
+        group: item.group,
         id,
         feed_guid: item.feed_guid.clone(),
         track_guid: item.track_guid.clone(),

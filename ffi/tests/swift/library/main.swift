@@ -103,6 +103,7 @@ func object(_ v: LibraryArtistInputs) -> Object {
 }
 func libraryTrack(_ v: Object) -> LibraryTrack {
     LibraryTrack(
+        group: (v["group"] as? String) == "podcast" ? .podcast : .music,
         feedGuid: text(v, "feedGuid"),
         trackGuid: text(v, "trackGuid"),
         title: text(v, "title"),
@@ -153,6 +154,7 @@ func object(_ v: LibraryTrack) -> Object {
 }
 func libraryRelease(_ v: Object) -> LibraryRelease {
     LibraryRelease(
+        group: (v["group"] as? String) == "podcast" ? .podcast : .music,
         feedGuid: text(v, "feedGuid"),
         title: text(v, "title"),
         artist: text(v, "artist"),
@@ -364,7 +366,7 @@ func page(_ script: Object) -> FeedPageView {
     return view
 }
 func queueItem(_ v: Object) -> FeedPageItem {
-    FeedPageItem(feedGuid: text(v, "feed_guid"), trackGuid: text(v, "track_guid"), title: text(v, "title"), artist: v["artist"] as? String, imageUrl: v["image_url"] as? String, audioUrl: text(v, "audio_url"), candidates: readCandidates(v, url: text(v, "audio_url")), durationSecs: (v["duration_secs"] as? NSNumber)?.int64Value)
+    FeedPageItem(group: .music, feedGuid: text(v, "feed_guid"), trackGuid: text(v, "track_guid"), title: text(v, "title"), artist: v["artist"] as? String, imageUrl: v["image_url"] as? String, audioUrl: text(v, "audio_url"), candidates: readCandidates(v, url: text(v, "audio_url")), durationSecs: (v["duration_secs"] as? NSNumber)?.int64Value)
 }
 for c in extra["add_cases"] as! [Object] {
     let pages = (c["pages"] as! [Object]).map(page)
