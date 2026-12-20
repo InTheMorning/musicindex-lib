@@ -1509,3 +1509,44 @@ fn enclosure_limit_accepts_the_exact_limit() {
         "ADR 0136 R-SIZE-1: enclosure limit accepts the exact limit"
     );
 }
+
+/// A feed with `medium` as the channel `podcast:medium` element, or with no
+/// such element for `None`.
+fn medium_feed(medium: Option<&str>) -> String {
+    let medium = medium.map_or_else(String::new, |text| {
+        format!("<podcast:medium>{text}</podcast:medium>")
+    });
+    format!(
+        r#"<?xml version="1.0"?>
+<rss version="2.0" xmlns:podcast="https://podcastindex.org/namespace/1.0">
+<channel>
+  <title>Show M</title>
+  <podcast:guid>feed-m</podcast:guid>
+  {medium}
+  <item>
+    <title>Episode M</title>
+    <guid>episode-m-1</guid>
+  </item>
+</channel>
+</rss>"#
+    )
+}
+
+/// musicindex ADR 0149 R-PODSEARCH-5 item 5: the feed document gives the raw
+/// channel `podcast:medium` text for `stophammer_parser::medium_group::classify`.
+/// The parser removes the spaces at the two ends and keeps the letter case. An
+/// empty element gives `None`.
+#[test]
+fn feed_document_gives_the_raw_channel_medium() {
+    let raw_medium = |medium: Option<&str>| {
+        FeedDocument::parse("medium.xml", medium_feed(medium).into_bytes())
+            .expect("the medium feed parses")
+            .values
+            .raw_medium
+    };
+    assert_eq!(raw_medium(Some("podcast")).as_deref(), Some("podcast"));
+    assert_eq!(raw_medium(Some("music")).as_deref(), Some("music"));
+    assert_eq!(raw_medium(None), None);
+    assert_eq!(raw_medium(Some("")), None);
+    assert_eq!(raw_medium(Some(" Podcast ")).as_deref(), Some("Podcast"));
+}

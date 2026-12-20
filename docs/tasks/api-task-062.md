@@ -31,6 +31,10 @@ Status: done.
 - Rule D: `write_song_tags` and `write_episode_tags` write `TXXX:Podcast Group` with the value `podcast` only for
   `is_podcast_group`. With `false`, the write adds no such frame (decision 3). `read_podcast_tags` gives the frame
   value.
+- Rule E: `FeedDocument.values.raw_medium` gives the raw channel `podcast:medium` text for
+  `stophammer_parser::medium_group::classify`. The parser removes the spaces at the two ends and keeps the letter
+  case. No element or an empty element gives `None`. The field comes from the parser `FeedValues` at the pin
+  `af314fb`, so the crate adds no field.
 
 ## Files
 
@@ -40,7 +44,7 @@ Status: done.
   `ffi/tests/kotlin/relay/RelayCases.kt`, `api/src/info_menu.rs`, `api/tests/info_menu_cases.rs`,
   `api/cases/info-menu-cases.json`, `ffi/tests/swift/api/main.swift`, `ffi/tests/kotlin/api/ApiCases.kt`,
   `tags/src/frames.rs`, `tags/src/podcast.rs`, `tags/tests/podcast.rs`, `tags/tests/track.rs`,
-  `tags/tests/id3v2.rs`, `tags/tests/words.rs` and `AGENTS.md`.
+  `tags/tests/id3v2.rs`, `tags/tests/words.rs`, `fetch/tests/station.rs` and `AGENTS.md`.
 
 ## Base components
 
@@ -68,6 +72,7 @@ Mechanical:
 2. The Rust test `relay_cases` and the Swift and Kotlin relay runners pass each case of `live-value-cases.json`.
 3. The test `group_frame_is_written_only_for_the_group_podcast` in `tags/tests/podcast.rs` passes for MP3 and FLAC
    (rule D).
+5. The test `feed_document_gives_the_raw_channel_medium` in `fetch/tests/station.rs` passes (rule E).
 4. `cargo fmt -- --check`, `cargo clippy --all-targets -- -D warnings` and `cargo test` pass for the workspace.
    `api/Cargo.toml` gets no HTTP client dependency.
 

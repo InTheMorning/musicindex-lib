@@ -223,6 +223,8 @@ R-SOURCEORDER-3).
 a fixed order, with only an `http` or `https` URL of a maximum of 2,048 characters
 (musicindex ADR 0096 R-IMAGE-1). `image_url` and the parse call of `FeedDocument::parse`
 come from `musicindex-feed`, and the crate exports `image_url` again.
+`FeedDocument.values.raw_medium` gives the channel `podcast:medium` text for
+`stophammer_parser::medium_group::classify` (musicindex ADR 0149 R-PODSEARCH-5 item 5).
 `FeedReader::episode_splits` gives the `Split` values of an episode for `write_episode_tags`.
 Each remote split gets the `ResolvedItem.image_url` of its song, or `None` when the reader
 cannot read the song feed (musicindex ADR 0099 R-IMAGE-4).
