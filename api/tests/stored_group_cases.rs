@@ -1,6 +1,6 @@
 //! Tests the stored group of queue items and Library records.
 
-use musicindex_api::{library::LibraryContents, player::PlaybackQueue};
+use musicindex_api::{LibraryEvent, LibraryModel, library::LibraryContents, player::PlaybackQueue};
 use serde_json::{Value, json};
 
 fn cases() -> Value {
@@ -54,5 +54,19 @@ fn stored_library_groups() {
         assert_eq!(json!(group), case["group"], "{}", case["name"]);
         let written: Value = serde_json::from_slice(&library.write()).unwrap();
         check_written(&written[collection][0], case);
+        if let Some(expected) = case["type_word"].as_str() {
+            let mut model = LibraryModel::new();
+            model.update(LibraryEvent::Load {
+                library: Some(serde_json::to_vec(&stored).unwrap()),
+                follows: None,
+            });
+            let view = model.view();
+            let word = if collection == "releases" {
+                &view.releases[0].type_word
+            } else {
+                &view.single_tracks[0].type_word
+            };
+            assert_eq!(word, expected, "{}", case["name"]);
+        }
     }
 }

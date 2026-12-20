@@ -64,6 +64,21 @@ impl MediumGroup {
         matches!(self, Self::Music)
     }
 
+    /// Gives the medium value that the type words read: `music` or `podcast`
+    ///
+    /// # Examples
+    /// ```
+    /// use musicindex_api::MediumGroup;
+    /// assert_eq!(MediumGroup::Podcast.medium(), "podcast");
+    /// ```
+    #[must_use]
+    pub const fn medium(self) -> &'static str {
+        match self {
+            Self::Music => "music",
+            Self::Podcast => "podcast",
+        }
+    }
+
     /// Gives the path prefix of the group
     #[must_use]
     pub const fn path(self) -> &'static str {

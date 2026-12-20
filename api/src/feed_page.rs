@@ -515,10 +515,7 @@ impl OpenPage {
     }
     /// The medium of the row text: a page of the group podcast is a show.
     const fn medium(&self) -> &'static str {
-        match self.route_group {
-            MediumGroup::Music => "music",
-            MediumGroup::Podcast => "podcast",
-        }
+        self.route_group.medium()
     }
     fn active(&self) -> &PagedRequest {
         if self.feed_done() {

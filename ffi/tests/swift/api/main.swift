@@ -1296,10 +1296,12 @@ func runStoredGroups(_ url: URL) throws {
         if collection == "releases" {
             let release = view.releases[0]
             precondition(release.group == expectedGroup(c), text(c, "name"))
+            if let word = c["type_word"] as? String { precondition(release.typeWord == word, text(c, "name")) }
             event = .addRelease(release: release)
         } else {
             let track = view.singleTracks[0]
             precondition(track.group == expectedGroup(c), text(c, "name"))
+            if let word = c["type_word"] as? String { precondition(track.typeWord == word, text(c, "name")) }
             event = .addTrack(track: track)
         }
         let effects = try LibraryModel().update(event: event)

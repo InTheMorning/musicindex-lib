@@ -190,6 +190,88 @@
       },
       "group": "music",
       "writes_group": false
+    },
+    {
+      "name": "Library podcast release with an unknown kind and a track count keeps Show",
+      "owner": "musicindex ADR 0149 R-PODSEARCH-5 item 1 (api task 052)",
+      "collection": "releases",
+      "stored": {
+        "feedGuid": "feed",
+        "title": "Mutton, Mead & Music",
+        "artist": "Host",
+        "typeWord": "Show",
+        "releaseKind": "unknown",
+        "trackCount": 3,
+        "tracks": [],
+        "group": "podcast"
+      },
+      "group": "podcast",
+      "writes_group": true,
+      "type_word": "Show"
+    },
+    {
+      "name": "Library podcast release with the word Album gets Show again",
+      "owner": "musicindex ADR 0149 R-PODSEARCH-5 item 1 (api task 052)",
+      "collection": "releases",
+      "stored": {
+        "feedGuid": "feed",
+        "title": "Mutton, Mead & Music",
+        "artist": "Host",
+        "typeWord": "Album",
+        "releaseKind": "unknown",
+        "trackCount": 3,
+        "tracks": [],
+        "group": "podcast"
+      },
+      "group": "podcast",
+      "writes_group": true,
+      "type_word": "Show"
+    },
+    {
+      "name": "Library podcast track with an unknown kind and a track count keeps Show",
+      "owner": "musicindex ADR 0149 R-PODSEARCH-5 item 1 (api task 052)",
+      "collection": "singleTracks",
+      "stored": {
+        "feedGuid": "feed",
+        "trackGuid": "episode",
+        "title": "Episode",
+        "artist": "Host",
+        "releaseTitle": "Mutton, Mead & Music",
+        "typeWord": "Show",
+        "releaseKind": "unknown",
+        "trackCount": 1,
+        "audioURL": "https://example.com/episode.mp3",
+        "candidates": [
+          {
+            "kind": "enclosure",
+            "mimeType": "audio/mpeg",
+            "sources": [
+              "https://example.com/episode.mp3"
+            ]
+          }
+        ],
+        "group": "podcast"
+      },
+      "group": "podcast",
+      "writes_group": true,
+      "type_word": "Show"
+    },
+    {
+      "name": "Library music release with an unknown kind and a track count gets a music word",
+      "owner": "musicindex ADR 0149 R-PODSEARCH-5 item 1 (api task 052)",
+      "collection": "releases",
+      "stored": {
+        "feedGuid": "feed",
+        "title": "Mutton, Mead & Music",
+        "artist": "Host",
+        "typeWord": "Show",
+        "releaseKind": "unknown",
+        "trackCount": 3,
+        "tracks": []
+      },
+      "group": "music",
+      "writes_group": false,
+      "type_word": "Album"
     }
   ]
 }

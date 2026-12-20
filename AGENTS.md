@@ -676,7 +676,8 @@ state from the same facts that set `hollow`. A conflict has no state. The open c
 apps (musicindex ADR 0125, Rainbrook ADR 0044). It reads and writes the iPhone files `library.json`
 and `follows.json` as bytes, also a file from before 2026-12-07. The app reads and writes the files.
 A stored date stays the same JSON number. Thus `serde_json` has the feature `float_roundtrip`. The
-load computes the type words again with `release_type_word`. The case file is
+load computes the type words again with `release_type_word` and the group of each record, so a podcast
+record keeps "Show" ([api task 052](docs/tasks/api-task-052.md)). The case file is
 `api/cases/library-cases.json`, and the iPhone fixtures are in `api/cases/library/`
 ([api task 010](docs/tasks/api-task-010.md)). The binding in `ffi/src/library.rs` exports
 `LibraryModel` with `update`, `view`, `contains_feed`, `contains_track` and `is_followed`.

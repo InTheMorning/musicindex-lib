@@ -740,6 +740,7 @@ impl LibraryContents {
             }
             let count = i64::try_from(release.tracks.len()).unwrap_or(i64::MAX);
             release.type_word = type_word(
+                release.group,
                 &release.type_word,
                 release.release_kind.as_deref(),
                 release.track_count,
@@ -747,6 +748,7 @@ impl LibraryContents {
             );
             for track in &mut release.tracks {
                 track.type_word = type_word(
+                    track.group,
                     &track.type_word,
                     track.release_kind.as_deref(),
                     track.track_count,
@@ -759,6 +761,7 @@ impl LibraryContents {
                 continue;
             }
             track.type_word = type_word(
+                track.group,
                 &track.type_word,
                 track.release_kind.as_deref(),
                 track.track_count,
@@ -768,21 +771,24 @@ impl LibraryContents {
     }
 }
 
-/// Gives the type word from the stated kind, count, or earlier stored word
+/// Gives the type word from the group, the stated kind, the count, or the
+/// earlier stored word. A podcast record gives the podcast word of the page
+/// add (musicindex ADR 0149 R-PODSEARCH-5 item 1).
 #[must_use]
 pub fn type_word(
+    group: crate::MediumGroup,
     stored: &str,
     kind: Option<&str>,
     count: Option<i64>,
     stored_track_count: i64,
 ) -> String {
     if kind.is_some() || count.is_some() {
-        release_type_word(Some("music"), kind, count)
+        release_type_word(Some(group.medium()), kind, count)
             .unwrap_or_default()
             .to_owned()
     } else if stored == "Release" {
         release_type_word(
-            Some("music"),
+            Some(group.medium()),
             None,
             (stored_track_count > 0).then_some(stored_track_count),
         )

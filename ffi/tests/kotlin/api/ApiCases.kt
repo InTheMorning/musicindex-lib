@@ -1182,10 +1182,12 @@ private fun runStoredGroups(file: File) {
         val event = if (collection == "releases") {
             val release = view.releases.single()
             check(release.group == expectedGroup(case)) { case.text("name") }
+            if (case.has("type_word")) check(release.typeWord == case.getString("type_word")) { case.text("name") }
             LibraryEvent.AddRelease(release)
         } else {
             val track = view.singleTracks.single()
             check(track.group == expectedGroup(case)) { case.text("name") }
+            if (case.has("type_word")) check(track.typeWord == case.getString("type_word")) { case.text("name") }
             LibraryEvent.AddTrack(track)
         }
         val saved = LibraryModel().update(event).single() as LibraryEffect.SaveLibrary
