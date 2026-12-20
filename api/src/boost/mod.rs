@@ -26,7 +26,7 @@ pub mod settings;
 pub mod sheet;
 pub mod song_record;
 pub mod status_text;
-mod stored;
+pub(crate) mod stored;
 pub mod track_value;
 pub mod trigger;
 

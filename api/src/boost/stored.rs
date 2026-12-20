@@ -45,7 +45,7 @@ pub(super) fn stored_unsigned(value: &serde_json::Value) -> Option<u64> {
     })
 }
 
-pub(super) fn text<'a>(
+pub(crate) fn text<'a>(
     v: &'a serde_json::Map<String, serde_json::Value>,
     key: &str,
 ) -> Option<&'a str> {

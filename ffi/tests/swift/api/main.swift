@@ -172,6 +172,7 @@ precondition(CommandLine.arguments.count == 17, "Give the sixteen API case files
 var differences: [String] = []
 let searchCaseURL = URL(fileURLWithPath: CommandLine.arguments[1])
 try runStoredGroups(searchCaseURL.deletingLastPathComponent().appendingPathComponent("stored-group-cases.json"))
+try runPlayFeed(searchCaseURL.deletingLastPathComponent().appendingPathComponent("play-feed-cases.json"))
 let data = try Data(contentsOf: searchCaseURL)
 let file = try JSONSerialization.jsonObject(with: data) as! Object
 let baseUrl = text(file, "base_url")
@@ -1308,4 +1309,31 @@ func runStoredGroups(_ url: URL) throws {
         try checkWritten(written, collection, c)
     }
     print("Swift binding: \(queueCases.count + libraryCases.count) cases of stored-group-cases.json pass.")
+}
+
+// Runs api/cases/play-feed-cases.json (api task 058).
+func runPlayFeed(_ url: URL) throws {
+    let cases = (try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as! Object)["cases"] as! [Object]
+    precondition(!cases.isEmpty, "The case list is empty")
+    for c in cases {
+        for (index, step) in (c["steps"] as! [Object]).enumerated() {
+            let event = step["event"] as! Object
+            let actual: Any
+            switch text(event, "op") {
+            case "url":
+                actual = nullable(playFeedUrl(baseUrl: text(event, "base"), feedGuid: text(event, "feed_guid"),
+                    group: (event["group"] as? String) == "podcast" ? .podcast : .music))
+            case "read":
+                if let feed = readPlayFeed(body: Data(text(event, "bytes").utf8)) {
+                    actual = ["title": nullable(feed.title), "website_url": nullable(feed.websiteUrl),
+                              "npub": nullable(feed.npub), "feed_url": nullable(feed.feedUrl)] as Object
+                } else {
+                    actual = null
+                }
+            default: preconditionFailure("Unknown op \(text(event, "op"))")
+            }
+            precondition(equal(actual, step["expected"]!), "play-feed \(text(c, "name")) step \(index): actual \(actual)")
+        }
+    }
+    print("Swift binding: \(cases.count) cases of play-feed-cases.json pass.")
 }

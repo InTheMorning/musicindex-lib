@@ -174,6 +174,7 @@ fun main(args: Array<String>) {
     check(args.size == 16) { "Give the sixteen API case files." }
     val searchCaseFile = File(args[0])
     runStoredGroups(searchCaseFile.resolveSibling("stored-group-cases.json"))
+    runPlayFeed(searchCaseFile.resolveSibling("play-feed-cases.json"))
     val file = JSONObject(searchCaseFile.readText())
     val baseUrl = file.text("base_url")
     val cases = file.getJSONArray("cases").objects()
@@ -1189,4 +1190,27 @@ private fun runStoredGroups(file: File) {
         checkWritten(saved.json, collection, case)
     }
     println("Kotlin binding: ${queueCases.size + libraryCases.size} cases of stored-group-cases.json pass.")
+}
+
+// Runs api/cases/play-feed-cases.json (api task 058).
+private fun runPlayFeed(file: File) {
+    val cases = JSONObject(file.readText()).getJSONArray("cases").objects()
+    check(cases.isNotEmpty()) { "The case list is empty" }
+    for (c in cases) {
+        for ((index, step) in c.getJSONArray("steps").objects().withIndex()) {
+            val event = step.getJSONObject("event")
+            val actual: Any? = when (event.text("op")) {
+                "url" -> playFeedUrl(event.text("base"), event.text("feed_guid"),
+                    if (event.optString("group") == "podcast") MediumGroup.PODCAST else MediumGroup.MUSIC)
+                "read" -> readPlayFeed(event.text("bytes").toByteArray(Charsets.UTF_8))?.let {
+                    obj("title" to it.title, "website_url" to it.websiteUrl, "npub" to it.npub, "feed_url" to it.feedUrl)
+                }
+                else -> error("Unknown op ${event.text("op")}")
+            }
+            check(json(actual) == json(step.get("expected"))) {
+                "play-feed ${c.text("name")} step $index: actual $actual, expected ${step.get("expected")}"
+            }
+        }
+    }
+    println("Kotlin binding: ${cases.size} cases of play-feed-cases.json pass.")
 }

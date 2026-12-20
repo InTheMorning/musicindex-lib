@@ -1450,6 +1450,55 @@ pub fn node_options(status: u16, body: Vec<u8>) -> NodeOptions {
     api::node_options(status, &body).into()
 }
 
+/// The fields of the feed answer of the play feed read.
+///
+/// Each field is `None` when its value is absent or has a wrong type.
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+pub struct PlayFeed {
+    /// `data.title`.
+    pub title: Option<String>,
+    /// The `url` of the first `website` row of `data.source_links`, by position.
+    pub website_url: Option<String>,
+    /// The `value` of the first `nostr_npub` row of `data.source_ids`, by position.
+    pub npub: Option<String>,
+    /// `data.feed_url`, the RSS URL of the feed.
+    pub feed_url: Option<String>,
+}
+
+/// Gives the URL of the feed read of the play, in the medium group of the
+/// record, or none for a local key (musicindex ADR 0149 R-PODSEARCH-5 item 4).
+///
+/// It is for the value read of an on-demand play and the track information read.
+#[uniffi::export]
+#[must_use]
+pub fn play_feed_url(
+    base_url: &str,
+    feed_guid: &str,
+    group: crate::station::MediumGroup,
+) -> Option<String> {
+    api::play_feed_url(base_url, feed_guid, group.into())
+}
+
+/// Reads the body of the feed read of `play_feed_url`.
+///
+/// It is for the value read of an on-demand play and the track information read.
+/// `None` means that the body has no `data` object. Examples are a malformed
+/// or empty body, `data` as `null` or not an object, and an error body. The
+/// app keeps its HTTP status 200 check. The value read gives the payload of
+/// the play only when the status is 200 and the result is `Some`. The app
+/// decodes no part of the body itself (musicindex ADR 0117 R-CORE-1).
+#[uniffi::export]
+#[must_use]
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned bytes")]
+pub fn read_play_feed(body: Vec<u8>) -> Option<PlayFeed> {
+    api::read_play_feed(&body).map(|feed| PlayFeed {
+        title: feed.title,
+        website_url: feed.website_url,
+        npub: feed.npub,
+        feed_url: feed.feed_url,
+    })
+}
+
 /// The binding of `LiveSegment`
 #[derive(Clone, Debug, Eq, PartialEq, uniffi::Enum)]
 pub enum LiveSegment {

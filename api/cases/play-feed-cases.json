@@ -1,0 +1,297 @@
+{
+  "owner": "musicindex ADR 0149 R-PODSEARCH-5 item 4 and musicindex ADR 0117 R-CORE-1",
+  "source": "The feed read of the play: the value read of Rainbrook ADR 0047 and the track information read of Rainbrook",
+  "cases": [
+    {
+      "name": "A music and a podcast play read the feed in the group of the item",
+      "owner": "musicindex ADR 0149 R-PODSEARCH-5 item 4 (api task 054)",
+      "source": "Rainbrook BoostModel.feedRead and MusicIndexAPI.swift .feed; the node gave HTTP 200 for the podcast path and HTTP 404 for /v1 on 2026-12-19",
+      "steps": [
+        {
+          "event": {
+            "op": "url",
+            "base": "https://api.musicindex.org",
+            "feed_guid": "feed",
+            "group": "music"
+          },
+          "expected": "https://api.musicindex.org/v1/feeds/feed?include=tracks%2Cremote_items%2Cpublisher%2Csource_links%2Csource_ids"
+        },
+        {
+          "event": {
+            "op": "url",
+            "base": "https://api.musicindex.org",
+            "feed_guid": "8d3aa9e5-1e42-5108-a7e0-463883d35e14",
+            "group": "podcast"
+          },
+          "expected": "https://api.musicindex.org/podcast/v1/feeds/8d3aa9e5-1e42-5108-a7e0-463883d35e14?include=tracks%2Cremote_items%2Cpublisher%2Csource_links%2Csource_ids"
+        },
+        {
+          "event": {
+            "op": "url",
+            "base": "https://api.musicindex.org",
+            "feed_guid": "private:f",
+            "group": "podcast"
+          },
+          "expected": null
+        }
+      ]
+    },
+    {
+      "name": "A feed read with a data object opens the payload gate and gives the title",
+      "owner": "api task 057 (the feed read of musicindex ADR 0149 R-PODSEARCH-5 item 4)",
+      "source": "Rainbrook FeedResponse and Android c08e6d2 decode data.title; each app gives the payload only after a feed read",
+      "steps": [
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"feed_guid\": \"8d3aa9e5-1e42-5108-a7e0-463883d35e14\", \"title\": \"Mutton, Mead & Music\", \"tracks\": [], \"feed_url\": \"https://example.org/show.xml\"}, \"pagination\": {\"has_more\": false, \"cursor\": null}, \"meta\": {\"api_version\": \"v1\", \"node_pubkey\": \"test\"}}"
+          },
+          "expected": {
+            "title": "Mutton, Mead & Music",
+            "website_url": null,
+            "npub": null,
+            "feed_url": "https://example.org/show.xml"
+          }
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "﻿{\"data\": {\"title\": \"Title\"}}"
+          },
+          "expected": {
+            "title": "Title",
+            "website_url": null,
+            "npub": null,
+            "feed_url": null
+          }
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"title\": \"\"}}"
+          },
+          "expected": {
+            "title": "",
+            "website_url": null,
+            "npub": null,
+            "feed_url": null
+          }
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"feed_guid\": \"8d3aa9e5-1e42-5108-a7e0-463883d35e14\"}}"
+          },
+          "expected": {
+            "title": null,
+            "website_url": null,
+            "npub": null,
+            "feed_url": null
+          }
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"title\": 5}}"
+          },
+          "expected": {
+            "title": null,
+            "website_url": null,
+            "npub": null,
+            "feed_url": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "A feed read with no data object closes the payload gate",
+      "owner": "api task 057 (the feed read of musicindex ADR 0149 R-PODSEARCH-5 item 4)",
+      "source": "The error body of a node answer that is not 200 has no data object",
+      "steps": [
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"error\": \"feed not found\"}"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": null}"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": \"Title\"}"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": []}"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\":{\"title\":\"Title\""
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": ""
+          },
+          "expected": null
+        }
+      ]
+    },
+    {
+      "name": "A feed read gives the website URL, the npub and the RSS URL",
+      "owner": "api task 058 (the track information read, musicindex ADR 0117 R-CORE-1)",
+      "source": "Rainbrook FeedResponse websiteURL, npub and feedURL (Core/MusicIndexAPI.swift) and TrackInfoModel.nowPlayingInfo",
+      "steps": [
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"title\": \"T\", \"feed_url\": \"https://example.org/rss.xml\", \"source_links\": [{\"position\": 2, \"link_type\": \"website\", \"url\": \"https://example.org/second\", \"label\": null}, {\"position\": 0, \"link_type\": \"funding\", \"url\": \"https://example.org/fund\", \"label\": null}, {\"position\": 1, \"link_type\": \"website\", \"url\": \"https://example.org/\", \"label\": null}], \"source_ids\": [{\"position\": 1, \"scheme\": \"nostr_npub\", \"value\": \"npub1second\"}, {\"position\": 0, \"scheme\": \"podcast_guid\", \"value\": \"g\"}, {\"position\": 0, \"scheme\": \"nostr_npub\", \"value\": \"npub1first\"}]}}"
+          },
+          "expected": {
+            "title": "T",
+            "website_url": "https://example.org/",
+            "npub": "npub1first",
+            "feed_url": "https://example.org/rss.xml"
+          }
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"title\": \"T\", \"source_links\": [{\"position\": 0, \"link_type\": \"website\", \"url\": \"https://example.org/a\", \"label\": null}, {\"position\": 0, \"link_type\": \"website\", \"url\": \"https://example.org/b\", \"label\": null}], \"source_ids\": [{\"position\": 3, \"scheme\": \"nostr_npub\", \"value\": \"npub1a\"}, {\"position\": 3, \"scheme\": \"nostr_npub\", \"value\": \"npub1b\"}]}}"
+          },
+          "expected": {
+            "title": "T",
+            "website_url": "https://example.org/a",
+            "npub": "npub1a",
+            "feed_url": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "A feed read with no website URL, npub or RSS URL gives none of them",
+      "owner": "api task 058 (the track information read, musicindex ADR 0117 R-CORE-1)",
+      "source": "Rainbrook FeedResponse websiteURL, npub and feedURL (Core/MusicIndexAPI.swift) and TrackInfoModel.nowPlayingInfo",
+      "steps": [
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"title\": \"T\"}}"
+          },
+          "expected": {
+            "title": "T",
+            "website_url": null,
+            "npub": null,
+            "feed_url": null
+          }
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"title\": \"T\", \"source_links\": [], \"source_ids\": []}}"
+          },
+          "expected": {
+            "title": "T",
+            "website_url": null,
+            "npub": null,
+            "feed_url": null
+          }
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"title\": \"T\", \"source_links\": [{\"position\": 0, \"link_type\": \"funding\", \"url\": \"https://example.org/fund\", \"label\": null}], \"source_ids\": [{\"position\": 0, \"scheme\": \"podcast_guid\", \"value\": \"g\"}]}}"
+          },
+          "expected": {
+            "title": "T",
+            "website_url": null,
+            "npub": null,
+            "feed_url": null
+          }
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"title\": \"T\", \"feed_url\": null, \"source_links\": null, \"source_ids\": null}}"
+          },
+          "expected": {
+            "title": "T",
+            "website_url": null,
+            "npub": null,
+            "feed_url": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "A field of a wrong type gives no value, and the gate stays open",
+      "owner": "api task 058 (the track information read, musicindex ADR 0117 R-CORE-1)",
+      "source": "Rainbrook FeedResponse websiteURL, npub and feedURL (Core/MusicIndexAPI.swift) and TrackInfoModel.nowPlayingInfo",
+      "steps": [
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"title\": \"T\", \"feed_url\": 5, \"source_links\": \"https://example.org/\", \"source_ids\": {\"scheme\": \"nostr_npub\"}}}"
+          },
+          "expected": {
+            "title": "T",
+            "website_url": null,
+            "npub": null,
+            "feed_url": null
+          }
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"title\": \"T\", \"source_links\": [{\"position\": 0, \"link_type\": \"website\", \"url\": 7, \"label\": null}], \"source_ids\": [{\"position\": 0, \"scheme\": \"nostr_npub\", \"value\": 7}]}}"
+          },
+          "expected": {
+            "title": "T",
+            "website_url": null,
+            "npub": null,
+            "feed_url": null
+          }
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"title\": \"T\", \"source_links\": [\"https://example.org/\", {\"position\": \"0\", \"link_type\": \"website\", \"url\": \"https://example.org/text-position\"}, {\"position\": 4, \"link_type\": \"website\", \"url\": \"https://example.org/ok\", \"label\": null}], \"source_ids\": [null, {\"position\": 1.5, \"scheme\": \"nostr_npub\", \"value\": \"npub1half\"}, {\"position\": 9, \"scheme\": \"nostr_npub\", \"value\": \"npub1ok\"}]}}"
+          },
+          "expected": {
+            "title": "T",
+            "website_url": "https://example.org/ok",
+            "npub": "npub1ok",
+            "feed_url": null
+          }
+        },
+        {
+          "event": {
+            "op": "read",
+            "bytes": "{\"data\": {\"title\": \"T\", \"source_links\": [{\"position\": 0, \"link_type\": \"website\", \"url\": null, \"label\": null}, {\"position\": 1, \"link_type\": \"website\", \"url\": \"https://example.org/later\", \"label\": null}], \"source_ids\": [{\"position\": 0, \"scheme\": \"nostr_npub\", \"value\": 5}, {\"position\": 1, \"scheme\": \"nostr_npub\", \"value\": \"npub1later\"}]}}"
+          },
+          "expected": {
+            "title": "T",
+            "website_url": null,
+            "npub": null,
+            "feed_url": null
+          }
+        }
+      ]
+    }
+  ]
+}

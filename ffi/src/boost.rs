@@ -2579,47 +2579,6 @@ pub fn boost_track_value_url(
     )
 }
 
-/// Gives the URL of the feed read of an on-demand play through the crate, in
-/// the medium group of the record (musicindex ADR 0149 R-PODSEARCH-5 item 4).
-#[uniffi::export]
-#[must_use]
-#[expect(
-    clippy::needless_pass_by_value,
-    reason = "UniFFI takes owned input values"
-)]
-pub fn boost_track_value_feed_url(
-    base: String,
-    feed_guid: String,
-    group: crate::station::MediumGroup,
-) -> Option<String> {
-    musicindex_api::boost::track_value::track_value_feed_url(&base, &feed_guid, group.into())
-}
-
-/// The answer of the feed read of an on-demand play.
-#[derive(Clone, Debug, uniffi::Record)]
-pub struct BoostTrackValueFeed {
-    /// The `data.title` text, or `None` when it is not a JSON string.
-    pub title: Option<String>,
-}
-
-/// Reads the body of the feed read of `boost_track_value_feed_url`.
-///
-/// `None` means that the body has no `data` object. Examples are a malformed
-/// or empty body, `data` as `null` or not an object, and an error body.
-/// The app keeps its HTTP status 200 check. It gives the value payload of the
-/// play only when the status is 200 and the result is `Some`. The app decodes
-/// no part of the body itself (musicindex ADR 0117 R-CORE-1).
-#[uniffi::export]
-#[must_use]
-#[expect(
-    clippy::needless_pass_by_value,
-    reason = "UniFFI takes owned input values"
-)]
-pub fn boost_read_track_value_feed(bytes: Vec<u8>) -> Option<BoostTrackValueFeed> {
-    musicindex_api::boost::track_value::read_track_value_feed(&bytes)
-        .map(|feed| BoostTrackValueFeed { title: feed.title })
-}
-
 /// Reads the track value through the crate.
 ///
 /// The app gives `has_value` to the heart and `payload` to the boost decision of the play.

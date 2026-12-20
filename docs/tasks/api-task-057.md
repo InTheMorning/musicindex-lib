@@ -7,7 +7,8 @@ rule that the app does not decode the body. The feed read is [api task 054](api-
 Source: a message from the orchestrator session on 2026-12-19. The decoder of [api task 056](api-task-056.md)
 gave only the title. Thus each app had to decode the body for the gate of the value payload.
 
-Status: done.
+Status: done. [api task 058](api-task-058.md) moves the read to the module `play_feed` and replaces
+`boost_read_track_value_feed` with `read_play_feed`.
 
 ## Decisions
 

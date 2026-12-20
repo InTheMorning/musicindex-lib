@@ -540,13 +540,16 @@ The module `boost` holds the boost rules of the two phone apps (Rainbrook ADR 00
 The module gives the URL and the decode of an on-demand track value read
 (Rainbrook ADR 0047 §The value of an on-demand item). The URL is in the medium group of the record
 (musicindex ADR 0149 R-PODSEARCH-5 item 4, [api task 053](docs/tasks/api-task-053.md)).
-The module also gives the URL of the feed read before a value read, in the same group
-([api task 054](docs/tasks/api-task-054.md)). `read_track_value_feed` gives the gate of the value payload and
-the feed title of the answer of that read. The app gives the body to this decode instead of its own decode
-(musicindex ADR 0117 R-CORE-1, [api task 057](docs/tasks/api-task-057.md)). No app uses it at this time.
 `BoostRoutes` gives the routes model of the boost sheet (Rainbrook ADR 0048 and musicindex ADR 0082).
 The module gives the routing fee estimate, the manual boost preview and the sheet texts (Rainbrook ADR 0047 and ADR 0048).
 The number texts use the en_US form. `status_text::count_text` gives a count with its singular or plural word.
+
+The module `play_feed` gives the URL and the decode of the feed read of the play, in the medium group of the
+record ([api task 054](docs/tasks/api-task-054.md), [api task 058](docs/tasks/api-task-058.md)). It is for the value
+read of an on-demand play and the track information read. `read_play_feed` gives the gate of the value payload, the
+title, the website URL, the npub and the RSS URL. The app gives the body to this decode instead of its own decode
+(musicindex ADR 0117 R-CORE-1). No app uses `play_feed` at this time. The cases are in
+`api/cases/play-feed-cases.json`.
 `sheet::sats_label` gives the sats of a millisat amount with its word.
 `BoostResult::spent_sats` gives the sats that the daily limit records.
 `history::retry_spent_sats` gives the sats that the daily limit records for a retry.
