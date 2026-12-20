@@ -465,6 +465,27 @@
       "refresh_xml": "<rss xmlns:podcast=\"https://podcastindex.org/namespace/1.0\"><channel><title>Example show</title><podcast:medium>podcast</podcast:medium><item><guid>one</guid><title>Episode one</title><enclosure url=\"https://example.org/one.mp3\" type=\"audio/mpeg\" /></item><item><guid>new</guid><title>New episode</title><enclosure url=\"https://example.org/new.mp3\" type=\"audio/mpeg\" /></item></channel></rss>"
     },
     {
+      "name": "item with no author gets the channel author",
+      "owner": "Rainbrook ADR 0045",
+      "source": "api task 070",
+      "kind": "artist_rows",
+      "xml": "<rss xmlns:podcast=\"https://podcastindex.org/namespace/1.0\" xmlns:itunes=\"http://www.itunes.com/dtds/podcast-1.0.dtd\"><channel><title>Example album</title><itunes:author>Channel Artist</itunes:author><podcast:medium>music</podcast:medium><item><guid>one</guid><title>First track</title><itunes:author>Item Artist</itunes:author><enclosure url=\"https://example.org/one.mp3\" type=\"audio/mpeg\" /></item><item><guid>two</guid><title>Second track</title><enclosure url=\"https://example.org/two.mp3\" type=\"audio/mpeg\" /></item></channel></rss>",
+      "tracks": [
+        {"artist": "Item Artist", "second_line": "Item Artist · Example album"},
+        {"artist": "Channel Artist", "second_line": "Channel Artist · Example album"}
+      ]
+    },
+    {
+      "name": "no author stays empty",
+      "owner": "Rainbrook ADR 0045",
+      "source": "api task 070",
+      "kind": "artist_rows",
+      "xml": "<rss xmlns:podcast=\"https://podcastindex.org/namespace/1.0\"><channel><title>Example album</title><podcast:medium>music</podcast:medium><item><guid>one</guid><title>First track</title><enclosure url=\"https://example.org/one.mp3\" type=\"audio/mpeg\" /></item></channel></rss>",
+      "tracks": [
+        {"artist": "", "second_line": "Unknown artist · Example album"}
+      ]
+    },
+    {
       "name": "private rows and value",
       "owner": "Rainbrook ADR 0045",
       "source": "PrivateFeedLibrary.swift:70-99; PrivateFeedText.swift:22-38",

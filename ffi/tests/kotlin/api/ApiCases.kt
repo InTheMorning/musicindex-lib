@@ -1052,6 +1052,20 @@ private fun runPrivate028(path: String) {
                 check(json(expected)==json(JSONObject(String(saved.json))))
             }
             "library" -> libraryCase028(c)
+            "artist_rows" -> {
+                val feed=parsePrivateFeed(c.getString("xml"),"https://example.org/private.xml")
+                val source=PrivateFeedSource(feed.url,null,null,null,null)
+                val expected=c.getJSONArray("tracks")
+                val model=LibraryModel()
+                model.update(LibraryEvent.AddPrivateFeed(feed,source,"r",(0 until expected.length()).map { it.toString() }))
+                val tracks=model.view().releases[0].tracks
+                check(tracks.size==expected.length()) { c.getString("name") }
+                tracks.forEachIndexed { i, track ->
+                    val row=expected.getJSONObject(i)
+                    check(track.artist==row.getString("artist")) { c.getString("name") }
+                    check(privateTrackRow(track).secondLine==row.getString("second_line")) { c.getString("name") }
+                }
+            }
             "private_key" -> check(isPrivateKey(c.getString("key"))==c.getBoolean("expect")) { c.getString("name") }
             "value_rows" -> {
                 val view=library028("iphone-library-private.json").view();var track=view.allTracks[0]

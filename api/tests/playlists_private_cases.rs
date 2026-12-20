@@ -219,6 +219,45 @@ fn private_feed_cases() {
                 );
             }
             "library" => library_case(c),
+            "artist_rows" => {
+                let feed = musicindex_feed::parse_private_feed(
+                    c["xml"].as_str().unwrap(),
+                    "https://example.org/private.xml",
+                )
+                .unwrap();
+                let source = PrivateFeedSource {
+                    url: feed.url.clone(),
+                    etag: None,
+                    last_modified: None,
+                    last_fetch: None,
+                    last_result: None,
+                };
+                let mut model = LibraryModel::new();
+                let expected = c["tracks"].as_array().unwrap();
+                model.update(LibraryEvent::AddPrivateFeed {
+                    feed,
+                    source,
+                    release_id: "r".into(),
+                    track_ids: (0..expected.len()).map(|i| i.to_string()).collect(),
+                });
+                let view = model.view();
+                let tracks = &view.releases[0].tracks;
+                assert_eq!(tracks.len(), expected.len(), "{}", c["name"]);
+                for (track, expected) in tracks.iter().zip(expected) {
+                    assert_eq!(
+                        track.artist,
+                        expected["artist"].as_str().unwrap(),
+                        "{}",
+                        c["name"]
+                    );
+                    assert_eq!(
+                        private_track_row(track).second_line,
+                        expected["second_line"].as_str().unwrap(),
+                        "{}",
+                        c["name"]
+                    );
+                }
+            }
             "value_rows" => value_rows(),
             "private_key" => assert_eq!(
                 musicindex_api::is_private_key(c["key"].as_str().unwrap()),

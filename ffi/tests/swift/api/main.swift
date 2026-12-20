@@ -1162,6 +1162,18 @@ func runPrivate028(_ path: String) throws {
             expected["releases"] = releases
             try check028((expected as NSDictionary).isEqual(try JSONSerialization.jsonObject(with: written)))
         case "library": try libraryCase028(c)
+        case "artist_rows":
+            let feed = try parsePrivateFeed(text:text(c,"xml"),url:"https://example.org/private.xml")
+            let source = PrivateFeedSource(url:feed.url,etag:nil,lastModified:nil,lastFetch:nil,lastResult:nil)
+            let expected = c["tracks"] as! [Object]
+            let model = LibraryModel()
+            _ = try model.update(event:.addPrivateFeed(feed:feed,source:source,releaseId:"r",trackIds:expected.indices.map { String($0) }))
+            let tracks = model.view().releases[0].tracks
+            try check028(tracks.count == expected.count, text(c,"name"))
+            for (track, row) in zip(tracks, expected) {
+                try check028(track.artist == text(row,"artist"), text(c,"name"))
+                try check028(try privateTrackRow(track:track).secondLine == text(row,"second_line"), text(c,"name"))
+            }
         case "private_key":
             try check028(isPrivateKey(key:text(c,"key")) == flag(c,"expect"))
         case "value_rows":

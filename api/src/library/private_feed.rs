@@ -304,7 +304,11 @@ pub fn private_feed_release(
             feed_guid: key.clone(),
             track_guid: old.map_or_else(|| format!("private:{id}"), |t| t.track_guid),
             title: item.title.clone().unwrap_or_default(),
-            artist: item.author.clone().unwrap_or_default(),
+            artist: item
+                .author
+                .clone()
+                .or_else(|| feed.author.clone())
+                .unwrap_or_default(),
             artist_inputs: None,
             release_title: title.clone(),
             type_word: track_word.clone(),
