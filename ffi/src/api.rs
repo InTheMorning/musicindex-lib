@@ -1551,6 +1551,25 @@ pub fn track_song_select(
     api::track_song_select(queue.as_ref(), title, payload.as_ref()).map(Into::into)
 }
 
+/// Selects the support links of the info menu (Rainbrook ADR 0031 items 17 and 18, ADR 0048 item 49).
+///
+/// A queue play gives no links. A relay track with a value that ended gives no links (Rainbrook ADR 0028). Else the links
+/// are the funding links of the relay track that plays, in their sequence. No relay track gives no links. The app
+/// gives the result to `InfoMenuInput::support_links`.
+#[uniffi::export]
+#[must_use]
+pub fn info_menu_support_links(
+    queue_play: bool,
+    track: Option<crate::relay::RelayTrackDisplay>,
+    value_ended: bool,
+) -> Vec<crate::relay::RelaySupportLink> {
+    let track = track.map(musicindex_relay_client::track_display::TrackDisplay::from);
+    api::info_menu_support_links(queue_play, track.as_ref(), value_ended)
+        .into_iter()
+        .map(Into::into)
+        .collect()
+}
+
 /// The station that plays, for the info menu.
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct InfoMenuStation {
@@ -1573,7 +1592,7 @@ pub struct InfoMenuInput {
     pub feed_guid: Option<String>,
     /// The result of `read_play_feed` for the play.
     pub feed: Option<PlayFeed>,
-    /// The support links of the relay track, in the sequence of `funding`.
+    /// The support links of the relay track (`info_menu_support_links`).
     pub support_links: Vec<crate::relay::RelaySupportLink>,
     /// The station that plays.
     pub station: Option<InfoMenuStation>,

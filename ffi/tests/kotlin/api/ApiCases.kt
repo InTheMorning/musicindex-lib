@@ -1216,7 +1216,7 @@ private fun runPlayFeed(file: File) {
     println("Kotlin binding: ${cases.size} cases of play-feed-cases.json pass.")
 }
 
-/** Runs api/cases/info-menu-cases.json (api task 059). */
+/** Runs api/cases/info-menu-cases.json (api tasks 059 and 060). */
 private fun runInfoMenu(file: File) {
     val cases = JSONObject(file.readText()).getJSONArray("cases").objects()
     check(cases.isNotEmpty()) { "The case list is empty" }
@@ -1276,6 +1276,17 @@ private fun runInfoMenu(file: File) {
                             obj("label" to it.label, "action" to action(it.action))
                         })
                     })
+                }
+                "links" -> {
+                    val track = event.optJSONObject("track")?.let { t ->
+                        RelayTrackDisplay("", "", null, null, null, null, null,
+                            t.getJSONArray("funding").objects().map {
+                                RelaySupportLink(it.text("url"), it.optional("label"), it.text("shown_text"))
+                            }, null)
+                    }
+                    infoMenuSupportLinks(event.getBoolean("queue_play"), track, event.getBoolean("value_ended")).map {
+                        obj("url" to it.url, "label" to it.label, "shown_text" to it.shownText)
+                    }
                 }
                 else -> error("Unknown op ${event.text("op")}")
             }

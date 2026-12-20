@@ -1,11 +1,11 @@
-//! Runs the info menu cases through the Rust API (api task 059).
+//! Runs the info menu cases through the Rust API (api tasks 059 and 060).
 use musicindex_api::player::QueueItem;
 use musicindex_api::{
     InfoMenuAction, InfoMenuInput, InfoMenuStation, MediumGroup, PlayFeed, TrackSong,
-    info_menu_state, track_song_select,
+    info_menu_state, info_menu_support_links, track_song_select,
 };
 use musicindex_relay_client::live_value::LiveValuePayload;
-use musicindex_relay_client::track_display::SupportLink;
+use musicindex_relay_client::track_display::{SupportLink, TrackDisplay};
 use serde_json::{Value, json};
 
 fn text(value: &Value, key: &str) -> String {
@@ -118,6 +118,38 @@ fn menu(event: &Value) -> Value {
     json!({"active": state.active, "groups": groups})
 }
 
+fn links(event: &Value) -> Value {
+    let track = event["track"].is_object().then(|| TrackDisplay {
+        artist: String::new(),
+        title: String::new(),
+        artwork: None,
+        value: None,
+        album: None,
+        song_line: None,
+        play_id: None,
+        funding: event["track"]["funding"]
+            .as_array()
+            .expect("funding")
+            .iter()
+            .map(|link| SupportLink {
+                url: text(link, "url"),
+                label: optional(link, "label"),
+                shown_text: text(link, "shown_text"),
+            })
+            .collect(),
+        pub_date: None,
+    });
+    let links = info_menu_support_links(
+        event["queue_play"].as_bool().expect("queue_play"),
+        track.as_ref(),
+        event["value_ended"].as_bool().expect("value_ended"),
+    );
+    links
+        .into_iter()
+        .map(|link| json!({"url": link.url, "label": link.label, "shown_text": link.shown_text}))
+        .collect()
+}
+
 #[test]
 fn cases() {
     let document: Value =
@@ -130,6 +162,7 @@ fn cases() {
             let actual = match event["op"].as_str().expect("op") {
                 "song" => song(event),
                 "menu" => menu(event),
+                "links" => links(event),
                 other => panic!("Unknown op: {other}"),
             };
             assert_eq!(actual, s["expected"], "{} step {index}", case["name"]);

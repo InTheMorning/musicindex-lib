@@ -1339,7 +1339,7 @@ func runPlayFeed(_ url: URL) throws {
     print("Swift binding: \(cases.count) cases of play-feed-cases.json pass.")
 }
 
-/// Runs api/cases/info-menu-cases.json (api task 059).
+/// Runs api/cases/info-menu-cases.json (api tasks 059 and 060).
 func runInfoMenu(_ url: URL) throws {
     let cases = (try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as! Object)["cases"] as! [Object]
     precondition(!cases.isEmpty, "The case list is empty")
@@ -1407,6 +1407,18 @@ func runInfoMenu(_ url: URL) throws {
                         ["label": $0.label, "action": action($0.action)] as Object
                     }] as Object
                 }] as Object
+            case "links":
+                let track = (event["track"] as? Object).map {
+                    RelayTrackDisplay(artist: "", title: "", artwork: nil, value: nil, album: nil, songLine: nil,
+                                      playId: nil, funding: ($0["funding"] as! [Object]).map {
+                                          RelaySupportLink(url: text($0, "url"), label: $0["label"] as? String,
+                                                           shownText: text($0, "shown_text"))
+                                      }, pubDate: nil)
+                }
+                actual = infoMenuSupportLinks(queuePlay: flag(event, "queue_play"), track: track,
+                                              valueEnded: flag(event, "value_ended")).map {
+                    ["url": $0.url, "label": nullable($0.label), "shown_text": $0.shownText] as Object
+                }
             default: preconditionFailure("Unknown op \(text(event, "op"))")
             }
             precondition(equal(actual, step["expected"]!), "info-menu \(text(c, "name")) step \(index): actual \(actual)")

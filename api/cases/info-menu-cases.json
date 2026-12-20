@@ -857,6 +857,129 @@
       ],
       "owner": "Rainbrook ADR 0048 items 49 to 51",
       "source": "api task 059"
+    },
+    {
+      "name": "Support link input: a relay track gives its funding links in their sequence",
+      "steps": [
+        {
+          "event": {
+            "op": "links",
+            "queue_play": false,
+            "track": {
+              "funding": [
+                {
+                  "url": "https://fund.example/a",
+                  "label": "Tip jar",
+                  "shown_text": "Tip jar"
+                },
+                {
+                  "url": "https://B.example/b",
+                  "label": null,
+                  "shown_text": "B.example"
+                }
+              ]
+            },
+            "value_ended": false
+          },
+          "expected": [
+            {
+              "url": "https://fund.example/a",
+              "label": "Tip jar",
+              "shown_text": "Tip jar"
+            },
+            {
+              "url": "https://B.example/b",
+              "label": null,
+              "shown_text": "B.example"
+            }
+          ]
+        }
+      ],
+      "owner": "Rainbrook ADR 0031 items 17 and 18, ADR 0048 item 49",
+      "source": "api task 060"
+    },
+    {
+      "name": "Support link input, rule A: a queue play gives no links",
+      "steps": [
+        {
+          "event": {
+            "op": "links",
+            "queue_play": true,
+            "track": {
+              "funding": [
+                {
+                  "url": "https://fund.example/a",
+                  "label": "Tip jar",
+                  "shown_text": "Tip jar"
+                },
+                {
+                  "url": "https://B.example/b",
+                  "label": null,
+                  "shown_text": "B.example"
+                }
+              ]
+            },
+            "value_ended": false
+          },
+          "expected": []
+        },
+        {
+          "event": {
+            "op": "links",
+            "queue_play": true,
+            "track": null,
+            "value_ended": false
+          },
+          "expected": []
+        }
+      ],
+      "owner": "Rainbrook ADR 0031 items 17 and 18, ADR 0048 item 49",
+      "source": "api task 060"
+    },
+    {
+      "name": "Support link input, rule B: a relay track with a value that ended gives no links",
+      "steps": [
+        {
+          "event": {
+            "op": "links",
+            "queue_play": false,
+            "track": {
+              "funding": [
+                {
+                  "url": "https://fund.example/a",
+                  "label": "Tip jar",
+                  "shown_text": "Tip jar"
+                },
+                {
+                  "url": "https://B.example/b",
+                  "label": null,
+                  "shown_text": "B.example"
+                }
+              ]
+            },
+            "value_ended": true
+          },
+          "expected": []
+        }
+      ],
+      "owner": "Rainbrook ADR 0031 items 17 and 18, ADR 0048 item 49",
+      "source": "api task 060"
+    },
+    {
+      "name": "Support link input: no relay track gives no links",
+      "steps": [
+        {
+          "event": {
+            "op": "links",
+            "queue_play": false,
+            "track": null,
+            "value_ended": false
+          },
+          "expected": []
+        }
+      ],
+      "owner": "Rainbrook ADR 0031 items 17 and 18, ADR 0048 item 49",
+      "source": "api task 060"
     }
   ]
 }

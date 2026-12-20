@@ -571,13 +571,15 @@ The module `play_feed` gives the URL and the decode of the feed read of the play
 record ([api task 054](docs/tasks/api-task-054.md), [api task 058](docs/tasks/api-task-058.md)). It is for the value
 read of an on-demand play and the track information read. `read_play_feed` gives the gate of the value payload, the
 title, the website URL, the npub and the RSS URL. The app gives the body to this decode instead of its own decode
-(musicindex ADR 0117 R-CORE-1). No app uses `play_feed` at this time. The cases are in
+(musicindex ADR 0117 R-CORE-1). Rainbrook and Rainbrook for Android use `read_play_feed`. The cases are in
 `api/cases/play-feed-cases.json`.
 
 The module `info_menu` gives the groups of the player info menu and the song that plays
 (Rainbrook ADR 0048 items 49 to 51, [api task 059](docs/tasks/api-task-059.md)). `info_menu_state` gives the groups
-and the action of each entry, and `track_song_select` gives the song. The app draws the menu and does the action
-(musicindex ADR 0117 R-CORE-1). No app uses `info_menu` at this time. The cases are in
+and the action of each entry, `track_song_select` gives the song, and `info_menu_support_links` gives the support
+links (Rainbrook ADR 0031 items 17 and 18, [api task 060](docs/tasks/api-task-060.md)). The app draws the menu and does the action
+(musicindex ADR 0117 R-CORE-1). Rainbrook at 689cc77 and Rainbrook for Android at cd69949 use `info_menu_state`
+and `track_song_select`. No app uses `info_menu_support_links` at this time. The cases are in
 `api/cases/info-menu-cases.json`.
 
 The module `boost::payer` gives the payment and retry steps of a boost as a step function (Rainbrook ADR 0047 and

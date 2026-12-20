@@ -7,7 +7,7 @@ use crate::play_feed::PlayFeed;
 use crate::player::QueueItem;
 use crate::url::{is_private_key, njump_url, site_feed_url};
 use musicindex_relay_client::live_value::LiveValuePayload;
-use musicindex_relay_client::track_display::{SupportLink, support_link};
+use musicindex_relay_client::track_display::{SupportLink, TrackDisplay, support_link};
 
 /// The song that plays, with its song identity (Rainbrook ADR 0048 item 51).
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -68,6 +68,22 @@ pub fn track_song_select(
     )
 }
 
+/// Selects the support links of the info menu (Rainbrook ADR 0031 items 17 and 18, ADR 0048 item 49).
+///
+/// A queue play gives no links. A relay track with a value that ended gives no links (Rainbrook ADR 0028). Else the links
+/// are the funding links of the relay track that plays, in their sequence. No relay track gives no links.
+#[must_use]
+pub fn info_menu_support_links(
+    queue_play: bool,
+    track: Option<&TrackDisplay>,
+    value_ended: bool,
+) -> Vec<SupportLink> {
+    if queue_play || value_ended {
+        return Vec::new();
+    }
+    track.map(|track| track.funding.clone()).unwrap_or_default()
+}
+
 /// The station that plays (Rainbrook ADR 0048 item 49).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct InfoMenuStation {
@@ -90,7 +106,7 @@ pub struct InfoMenuInput {
     pub feed_guid: Option<String>,
     /// The result of the feed read of the play.
     pub feed: Option<PlayFeed>,
-    /// The support links of the relay track, in the sequence of `funding`.
+    /// The support links of the relay track (`info_menu_support_links`).
     pub support_links: Vec<SupportLink>,
     /// The station that plays.
     pub station: Option<InfoMenuStation>,
