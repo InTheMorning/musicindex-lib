@@ -12087,6 +12087,139 @@
         }
       ],
       "error": "unresolved_track"
+    },
+    {
+      "name": "A selected item with a candidate takes the candidates of the page row",
+      "target": {
+        "type": "queue"
+      },
+      "pages": [
+        {
+          "feed_guid": "r",
+          "track_guid": "t",
+          "responses": [
+            {
+              "body": {
+                "data": {
+                  "feed_guid": "r",
+                  "feed_url": "https://example.org/rss",
+                  "title": "Release",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "updated_at": 0,
+                  "explicit": false,
+                  "release_artist": "Artist",
+                  "release_kind": "ep",
+                  "release_date": 123,
+                  "image_url": "https://example.org/art.jpg",
+                  "tracks": [
+                    {
+                      "track_guid": "t",
+                      "title": "Track"
+                    }
+                  ]
+                },
+                "pagination": {
+                  "has_more": false,
+                  "cursor": null
+                },
+                "meta": {
+                  "api_version": "v1",
+                  "node_pubkey": "test"
+                }
+              },
+              "url": "https://node.example/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+            },
+            {
+              "body": {
+                "data": {
+                  "feed_guid": "r",
+                  "track_guid": "t",
+                  "title": "Track",
+                  "feed_title": "Release",
+                  "created_at": 0,
+                  "updated_at": 0,
+                  "explicit": false,
+                  "enclosure_url": "https://example.org/t.mp3",
+                  "duration_secs": 42,
+                  "source_enclosures": [
+                    {
+                      "url": "https://example.org/t.mp3.ogg",
+                      "position": 0,
+                      "extraction_path": "rss",
+                      "mime_type": "audio/ogg",
+                      "is_primary": false,
+                      "entity_id": "a",
+                      "entity_type": "track",
+                      "observed_at": 0,
+                      "source": "rss"
+                    }
+                  ]
+                },
+                "pagination": {
+                  "has_more": false,
+                  "cursor": null
+                },
+                "meta": {
+                  "api_version": "v1",
+                  "node_pubkey": "test"
+                }
+              },
+              "url": "https://node.example/v1/feeds/r/tracks/t?include=source_enclosures"
+            }
+          ]
+        }
+      ],
+      "queue": [
+        {
+          "feed_guid": "r",
+          "track_guid": "t",
+          "title": "Old title",
+          "artist": null,
+          "image_url": null,
+          "audio_url": "https://example.org/old.mp3",
+          "duration_secs": null
+        }
+      ],
+      "expected": {
+        "type": "tracks",
+        "tracks": [
+          {
+            "feedGuid": "r",
+            "trackGuid": "t",
+            "title": "Track",
+            "artist": "Artist",
+            "releaseTitle": "Release",
+            "typeWord": "EP",
+            "releaseKind": "ep",
+            "trackCount": 1,
+            "releaseDate": 123,
+            "artworkURL": "https://example.org/art.jpg",
+            "audioURL": "https://example.org/t.mp3",
+            "artistInputs": {
+              "releaseArtist": "Artist",
+              "publishers": []
+            },
+            "durationSeconds": 42,
+            "candidates": [
+              {
+                "kind": "enclosure",
+                "mimeType": null,
+                "sources": [
+                  "https://example.org/t.mp3"
+                ]
+              },
+              {
+                "kind": "alternate",
+                "mimeType": "audio/ogg",
+                "sources": [
+                  "https://example.org/t.mp3.ogg"
+                ]
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

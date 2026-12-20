@@ -2595,6 +2595,20 @@ pub fn boost_track_value_feed_url(
     musicindex_api::boost::track_value::track_value_feed_url(&base, &feed_guid, group.into())
 }
 
+/// Reads the feed title from the body of the feed read of
+/// `boost_track_value_feed_url`.
+///
+/// A body with no `data` object or no `data.title` text gives `None`.
+#[uniffi::export]
+#[must_use]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
+pub fn boost_read_track_value_feed_title(bytes: Vec<u8>) -> Option<String> {
+    musicindex_api::boost::track_value::read_track_value_feed_title(&bytes)
+}
+
 /// Reads the track value through the crate.
 ///
 /// The app gives `has_value` to the heart and `payload` to the boost decision of the play.

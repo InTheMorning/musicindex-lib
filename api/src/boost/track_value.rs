@@ -61,6 +61,20 @@ pub fn track_value_feed_url(base: &str, feed_guid: &str, group: MediumGroup) -> 
     ))
 }
 
+/// Reads the feed title from the body of the feed read of
+/// [`track_value_feed_url`] (api task 056).
+///
+/// A body with no `data` object or no `data.title` text gives `None`. The
+/// error body of a node answer that is not 200 has no `data` object.
+#[must_use]
+pub fn read_track_value_feed_title(bytes: &[u8]) -> Option<String> {
+    // Swift JSONDecoder accepts a UTF-8 byte order mark before the JSON text.
+    let bytes = bytes.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(bytes);
+    let body: Value = serde_json::from_slice(bytes).ok()?;
+    let data = body.as_object()?.get("data")?.as_object()?;
+    text(data, "title").map(str::to_owned)
+}
+
 /// Reads the track value fields with the Swift decoder rules.
 #[must_use]
 pub fn read_track_value(bytes: &[u8], play_id: &str) -> Option<TrackValue> {

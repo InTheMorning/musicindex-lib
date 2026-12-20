@@ -1595,6 +1595,76 @@
           "expected": null
         }
       ]
+    },
+    {
+      "name": "The feed read of a play gives the feed title",
+      "owner": "api task 056 (the feed read of musicindex ADR 0149 R-PODSEARCH-5 item 4)",
+      "source": "Rainbrook FeedResponse decodes data.title; Android decodes data.title in c08e6d2",
+      "steps": [
+        {
+          "event": {
+            "op": "feed_title",
+            "bytes": "{\"data\": {\"feed_guid\": \"8d3aa9e5-1e42-5108-a7e0-463883d35e14\", \"title\": \"Mutton, Mead & Music\", \"tracks\": []}, \"pagination\": {\"has_more\": false, \"cursor\": null}, \"meta\": {\"api_version\": \"v1\", \"node_pubkey\": \"test\"}}"
+          },
+          "expected": "Mutton, Mead & Music"
+        },
+        {
+          "event": {
+            "op": "feed_title",
+            "bytes": "﻿{\"data\": {\"title\": \"Title\"}}"
+          },
+          "expected": "Title"
+        }
+      ]
+    },
+    {
+      "name": "A feed read with no data object or a malformed body gives no title",
+      "owner": "api task 056 (the feed read of musicindex ADR 0149 R-PODSEARCH-5 item 4)",
+      "source": "The error body of a node answer that is not 200 has no data object",
+      "steps": [
+        {
+          "event": {
+            "op": "feed_title",
+            "bytes": "{\"error\": \"feed not found\"}"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "feed_title",
+            "bytes": "{\"data\": null}"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "feed_title",
+            "bytes": "{\"data\": {\"feed_guid\": \"8d3aa9e5-1e42-5108-a7e0-463883d35e14\"}}"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "feed_title",
+            "bytes": "{\"data\": {\"title\": 5}}"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "feed_title",
+            "bytes": "{\"data\":{\"title\":\"Title\""
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "feed_title",
+            "bytes": ""
+          },
+          "expected": null
+        }
+      ]
     }
   ]
 }

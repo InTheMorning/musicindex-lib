@@ -541,7 +541,8 @@ The module gives the URL and the decode of an on-demand track value read
 (Rainbrook ADR 0047 §The value of an on-demand item). The URL is in the medium group of the record
 (musicindex ADR 0149 R-PODSEARCH-5 item 4, [api task 053](docs/tasks/api-task-053.md)).
 The module also gives the URL of the feed read before a value read, in the same group
-([api task 054](docs/tasks/api-task-054.md)).
+([api task 054](docs/tasks/api-task-054.md)), and the feed title of its answer
+([api task 056](docs/tasks/api-task-056.md)).
 `BoostRoutes` gives the routes model of the boost sheet (Rainbrook ADR 0048 and musicindex ADR 0082).
 The module gives the routing fee estimate, the manual boost preview and the sheet texts (Rainbrook ADR 0047 and ADR 0048).
 The number texts use the en_US form. `status_text::count_text` gives a count with its singular or plural word.
