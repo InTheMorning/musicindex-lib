@@ -1,7 +1,7 @@
 //! The value read of an on-demand track (Rainbrook ADR 0047).
 use super::stored::{optional, text};
 use crate::MediumGroup;
-use crate::url::{in_group, is_private_key, track_path, url};
+use crate::url::{feed_path, in_group, is_private_key, track_path, url};
 use musicindex_relay_client::live_value::{
     LiveValueDestination, LiveValuePayload, on_demand_payload, payable_destination,
 };
@@ -42,6 +42,25 @@ pub fn track_value_url(
         base,
         &in_group(group, &track_path(feed_guid, track_guid)),
         &[("include", "payment_routes".into())],
+    ))
+}
+
+/// Gives the URL of the feed read of an on-demand play in the medium group of
+/// the record, or none for a local key (musicindex ADR 0149 R-PODSEARCH-5
+/// item 4). The play gets a value payload only when this read gives the feed.
+/// The include list is the one of the Rainbrook feed read.
+#[must_use]
+pub fn track_value_feed_url(base: &str, feed_guid: &str, group: MediumGroup) -> Option<String> {
+    if is_private_key(feed_guid) {
+        return None;
+    }
+    Some(url(
+        base,
+        &in_group(group, &feed_path(feed_guid)),
+        &[(
+            "include",
+            "tracks,remote_items,publisher,source_links,source_ids".into(),
+        )],
     ))
 }
 

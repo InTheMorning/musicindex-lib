@@ -1040,7 +1040,16 @@ fn sheet_step(e: &Value) -> Value {
 }
 
 fn track_value_step(e: &Value) -> Value {
-    use musicindex_api::boost::track_value::{read_track_value, track_value_url};
+    use musicindex_api::boost::track_value::{
+        read_track_value, track_value_feed_url, track_value_url,
+    };
+    if text(e, "op") == "feed_url" {
+        return json!(track_value_feed_url(
+            &text(e, "base"),
+            &text(e, "feed_guid"),
+            serde_json::from_value(e["group"].clone()).unwrap_or_default()
+        ));
+    }
     if text(e, "op") == "url" {
         return json!(track_value_url(
             &text(e, "base"),

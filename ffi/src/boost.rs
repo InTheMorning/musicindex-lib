@@ -2579,6 +2579,22 @@ pub fn boost_track_value_url(
     )
 }
 
+/// Gives the URL of the feed read of an on-demand play through the crate, in
+/// the medium group of the record (musicindex ADR 0149 R-PODSEARCH-5 item 4).
+#[uniffi::export]
+#[must_use]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
+pub fn boost_track_value_feed_url(
+    base: String,
+    feed_guid: String,
+    group: crate::station::MediumGroup,
+) -> Option<String> {
+    musicindex_api::boost::track_value::track_value_feed_url(&base, &feed_guid, group.into())
+}
+
 /// Reads the track value through the crate.
 ///
 /// The app gives `has_value` to the heart and `payload` to the boost decision of the play.

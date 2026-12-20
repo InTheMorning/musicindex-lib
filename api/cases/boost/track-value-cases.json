@@ -1561,6 +1561,40 @@
           "expected": "https://api.musicindex.org/podcast/v1/feeds/8d3aa9e5-1e42-5108-a7e0-463883d35e14/tracks/bc5d7fd5-ceee-449a-af07-08ad14fd072b?include=payment_routes"
         }
       ]
+    },
+    {
+      "name": "A music and a podcast play read the feed in the group of the item",
+      "owner": "musicindex ADR 0149 R-PODSEARCH-5 item 4 (api task 054)",
+      "source": "Rainbrook BoostModel.feedRead and MusicIndexAPI.swift .feed; the node gave HTTP 200 for the podcast path and HTTP 404 for /v1 on 2026-12-19",
+      "steps": [
+        {
+          "event": {
+            "op": "feed_url",
+            "base": "https://api.musicindex.org",
+            "feed_guid": "feed",
+            "group": "music"
+          },
+          "expected": "https://api.musicindex.org/v1/feeds/feed?include=tracks%2Cremote_items%2Cpublisher%2Csource_links%2Csource_ids"
+        },
+        {
+          "event": {
+            "op": "feed_url",
+            "base": "https://api.musicindex.org",
+            "feed_guid": "8d3aa9e5-1e42-5108-a7e0-463883d35e14",
+            "group": "podcast"
+          },
+          "expected": "https://api.musicindex.org/podcast/v1/feeds/8d3aa9e5-1e42-5108-a7e0-463883d35e14?include=tracks%2Cremote_items%2Cpublisher%2Csource_links%2Csource_ids"
+        },
+        {
+          "event": {
+            "op": "feed_url",
+            "base": "https://api.musicindex.org",
+            "feed_guid": "private:f",
+            "group": "podcast"
+          },
+          "expected": null
+        }
+      ]
     }
   ]
 }
