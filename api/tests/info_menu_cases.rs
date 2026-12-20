@@ -1,8 +1,8 @@
-//! Runs the info menu cases through the Rust API (api tasks 059 and 060).
+//! Runs the info menu cases through the Rust API (api tasks 059, 060, 062 and 063).
 use musicindex_api::player::QueueItem;
 use musicindex_api::{
     InfoMenuAction, InfoMenuInput, InfoMenuStation, MediumGroup, PlayFeed, TrackSong,
-    info_menu_state, info_menu_support_links, track_song_select,
+    info_menu_state, info_menu_support_links, payload_group, track_song_select,
 };
 use musicindex_relay_client::live_value::LiveValuePayload;
 use musicindex_relay_client::track_display::{SupportLink, TrackDisplay};
@@ -38,23 +38,29 @@ fn song(event: &Value) -> Value {
         candidates: Vec::new(),
         duration_seconds: None,
     });
-    let payload = event["payload"].is_object().then(|| LiveValuePayload {
-        title: String::new(),
-        event_guid: String::new(),
-        block_guid: String::new(),
-        feed_guid: optional(&event["payload"], "feed_guid"),
-        item_guid: optional(&event["payload"], "item_guid"),
-        destinations: Vec::new(),
-        podcast_name: None,
-        image: None,
-        is_dead_block: event["payload"]["is_dead_block"].as_bool().expect("dead"),
-        is_payable: true,
-        payload_type: None,
-        group: optional(&event["payload"], "group"),
-    });
+    let payload = event["payload"]
+        .is_object()
+        .then(|| payload(&event["payload"]));
     track_song_select(queue.as_ref(), &text(event, "title"), payload.as_ref())
         .as_ref()
         .map_or(Value::Null, song_json)
+}
+
+fn payload(value: &Value) -> LiveValuePayload {
+    LiveValuePayload {
+        title: String::new(),
+        event_guid: String::new(),
+        block_guid: String::new(),
+        feed_guid: optional(value, "feed_guid"),
+        item_guid: optional(value, "item_guid"),
+        destinations: Vec::new(),
+        podcast_name: None,
+        image: None,
+        is_dead_block: value["is_dead_block"].as_bool().expect("dead"),
+        is_payable: true,
+        payload_type: None,
+        group: optional(value, "group"),
+    }
 }
 
 fn action(action: InfoMenuAction) -> Value {
@@ -164,6 +170,7 @@ fn cases() {
                 "song" => song(event),
                 "menu" => menu(event),
                 "links" => links(event),
+                "payload_group" => json!(payload_group(&payload(&event["payload"]))),
                 other => panic!("Unknown op: {other}"),
             };
             assert_eq!(actual, s["expected"], "{} step {index}", case["name"]);

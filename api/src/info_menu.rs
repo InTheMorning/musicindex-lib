@@ -71,8 +71,12 @@ pub fn track_song_select(
 }
 
 /// Gives the medium group of a relay value payload (musicindex ADR 0149 R-PODSEARCH-5 item 5).
+///
+/// The key `group` with the value `podcast` gives the group podcast. No key or each other value gives the group
+/// music. The rule applies also to a dead block and to a payload with no item GUID. An example is the feed title
+/// read of a boost song (musicindex ADR 0146 R-BOOSTSONG-3 item 2).
 #[must_use]
-fn payload_group(payload: &LiveValuePayload) -> MediumGroup {
+pub fn payload_group(payload: &LiveValuePayload) -> MediumGroup {
     if payload.group.as_deref() == Some(MediumGroup::Podcast.medium()) {
         MediumGroup::Podcast
     } else {

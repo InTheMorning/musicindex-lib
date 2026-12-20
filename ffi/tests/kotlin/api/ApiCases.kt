@@ -1216,7 +1216,7 @@ private fun runPlayFeed(file: File) {
     println("Kotlin binding: ${cases.size} cases of play-feed-cases.json pass.")
 }
 
-/** Runs api/cases/info-menu-cases.json (api tasks 059 and 060). */
+/** Runs api/cases/info-menu-cases.json (api tasks 059, 060, 062 and 063). */
 private fun runInfoMenu(file: File) {
     val cases = JSONObject(file.readText()).getJSONArray("cases").objects()
     check(cases.isNotEmpty()) { "The case list is empty" }
@@ -1234,6 +1234,9 @@ private fun runInfoMenu(file: File) {
             "title" to value.title, "group" to groupText(value.group))
         is InfoMenuAction.EditStation -> obj("kind" to "edit_station")
     }
+    fun relayPayload(value: JSONObject) = RelayValuePayload("", "", "", value.optional("feed_guid"),
+        value.optional("item_guid"), emptyList(), null, null, value.getBoolean("is_dead_block"), true, null,
+        value.optional("group"))
     for (c in cases) {
         for ((index, step) in c.getJSONArray("steps").objects().withIndex()) {
             val event = step.getJSONObject("event")
@@ -1243,16 +1246,13 @@ private fun runInfoMenu(file: File) {
                         QueueItem(group(it.text("group")), "id", it.text("feed_guid"), it.text("track_guid"),
                             it.text("title"), null, null, "", emptyList(), null)
                     }
-                    val payload = event.optJSONObject("payload")?.let {
-                        RelayValuePayload("", "", "", it.optional("feed_guid"), it.optional("item_guid"),
-                            emptyList(), null, null, it.getBoolean("is_dead_block"), true, null,
-                            it.optional("group"))
-                    }
+                    val payload = event.optJSONObject("payload")?.let(::relayPayload)
                     trackSongSelect(queue, event.text("title"), payload)?.let {
                         obj("feed_guid" to it.feedGuid, "item_guid" to it.itemGuid, "title" to it.title,
                             "group" to groupText(it.group))
                     }
                 }
+                "payload_group" -> groupText(relayPayloadGroup(relayPayload(event.getJSONObject("payload"))))
                 "menu" -> {
                     val song = event.optJSONObject("song")?.let {
                         TrackSong(it.text("feed_guid"), it.text("item_guid"), it.text("title"), group(it.text("group")))

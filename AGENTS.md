@@ -584,7 +584,10 @@ links (Rainbrook ADR 0031 items 17 and 18, [api task 060](docs/tasks/api-task-06
 (musicindex ADR 0117 R-CORE-1). Rainbrook at 689cc77 and Rainbrook for Android at cd69949 use `info_menu_state`
 and `track_song_select`. No app uses `info_menu_support_links` at this time. `track_song_select` takes the group
 of a relay song from the payload key `group` (musicindex ADR 0149 R-PODSEARCH-5 item 5,
-[api task 062](docs/tasks/api-task-062.md)). The cases are in `api/cases/info-menu-cases.json`.
+[api task 062](docs/tasks/api-task-062.md)). The binding function `relay_payload_group` gives the group
+of a payload by the same rule. The rule applies also to a dead block and to a payload with no item GUID (musicindex
+ADR 0146 R-BOOSTSONG-3 item 2, [api task 063](docs/tasks/api-task-063.md)). No app uses `relay_payload_group` at
+this time. The cases are in `api/cases/info-menu-cases.json`.
 
 The module `boost::play_values` keeps the value of each on-demand play from its start to its end. The owner is
 Rainbrook ADR 0047 §Auto-boost of an on-demand item and §Manual boost ([api task 061](docs/tasks/api-task-061.md)). It gives the

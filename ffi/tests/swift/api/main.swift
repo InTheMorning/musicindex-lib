@@ -1339,7 +1339,7 @@ func runPlayFeed(_ url: URL) throws {
     print("Swift binding: \(cases.count) cases of play-feed-cases.json pass.")
 }
 
-/// Runs api/cases/info-menu-cases.json (api tasks 059 and 060).
+/// Runs api/cases/info-menu-cases.json (api tasks 059, 060, 062 and 063).
 func runInfoMenu(_ url: URL) throws {
     let cases = (try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as! Object)["cases"] as! [Object]
     precondition(!cases.isEmpty, "The case list is empty")
@@ -1360,6 +1360,11 @@ func runInfoMenu(_ url: URL) throws {
         case .editStation: ["kind": "edit_station"]
         }
     }
+    func relayPayload(_ value: Object) -> RelayValuePayload {
+        RelayValuePayload(title: "", eventGuid: "", blockGuid: "", feedGuid: value["feed_guid"] as? String,
+                          itemGuid: value["item_guid"] as? String, destinations: [], podcastName: nil, image: nil,
+                          isDeadBlock: flag(value, "is_dead_block"), isPayable: true, group: value["group"] as? String)
+    }
     for c in cases {
         for (index, step) in (c["steps"] as! [Object]).enumerated() {
             let event = step["event"] as! Object
@@ -1371,18 +1376,15 @@ func runInfoMenu(_ url: URL) throws {
                               trackGuid: text($0, "track_guid"), title: text($0, "title"), artist: nil, imageUrl: nil,
                               audioUrl: "", candidates: [], durationSeconds: nil)
                 }
-                let payload = (event["payload"] as? Object).map {
-                    RelayValuePayload(title: "", eventGuid: "", blockGuid: "", feedGuid: $0["feed_guid"] as? String,
-                                      itemGuid: $0["item_guid"] as? String, destinations: [], podcastName: nil,
-                                      image: nil, isDeadBlock: flag($0, "is_dead_block"), isPayable: true,
-                                      group: $0["group"] as? String)
-                }
+                let payload = (event["payload"] as? Object).map(relayPayload)
                 if let song = trackSongSelect(queue: queue, title: text(event, "title"), payload: payload) {
                     actual = ["feed_guid": song.feedGuid, "item_guid": song.itemGuid, "title": song.title,
                               "group": groupText(song.group)] as Object
                 } else {
                     actual = null
                 }
+            case "payload_group":
+                actual = groupText(relayPayloadGroup(payload: relayPayload(event["payload"] as! Object)))
             case "menu":
                 let song = (event["song"] as? Object).map {
                     TrackSong(feedGuid: text($0, "feed_guid"), itemGuid: text($0, "item_guid"), title: text($0, "title"),

@@ -1563,6 +1563,19 @@ pub fn track_song_select(
     api::track_song_select(queue.as_ref(), title, payload.as_ref()).map(Into::into)
 }
 
+/// Gives the medium group of a relay value payload (musicindex ADR 0149 R-PODSEARCH-5 item 5).
+///
+/// The key `group` with the value `podcast` gives the group podcast. No key or each other value gives the group
+/// music. The rule applies also to a dead block and to a payload with no item GUID. An example is the feed title
+/// read of a boost song (musicindex ADR 0146 R-BOOSTSONG-3 item 2).
+#[uniffi::export]
+#[must_use]
+pub fn relay_payload_group(
+    payload: crate::relay::RelayValuePayload,
+) -> crate::station::MediumGroup {
+    api::payload_group(&payload.into()).into()
+}
+
 /// Selects the support links of the info menu (Rainbrook ADR 0031 items 17 and 18, ADR 0048 item 49).
 ///
 /// A queue play gives no links. A relay track with a value that ended gives no links (Rainbrook ADR 0028). Else the links

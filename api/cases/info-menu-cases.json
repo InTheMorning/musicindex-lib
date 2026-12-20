@@ -356,6 +356,128 @@
       "source": "api task 062"
     },
     {
+      "name": "Rule F: the payload group is podcast only for the value podcast, also for a dead block and with no item GUID",
+      "steps": [
+        {
+          "event": {
+            "op": "payload_group",
+            "payload": {
+              "feed_guid": "pf",
+              "is_dead_block": false,
+              "item_guid": "pi",
+              "group": "podcast"
+            }
+          },
+          "expected": "podcast"
+        },
+        {
+          "event": {
+            "op": "payload_group",
+            "payload": {
+              "feed_guid": "pf",
+              "is_dead_block": false,
+              "item_guid": "pi"
+            }
+          },
+          "expected": "music"
+        },
+        {
+          "event": {
+            "op": "payload_group",
+            "payload": {
+              "feed_guid": "pf",
+              "is_dead_block": false,
+              "item_guid": "pi",
+              "group": "music"
+            }
+          },
+          "expected": "music"
+        },
+        {
+          "event": {
+            "op": "payload_group",
+            "payload": {
+              "feed_guid": "pf",
+              "is_dead_block": false,
+              "item_guid": "pi",
+              "group": "Podcast"
+            }
+          },
+          "expected": "music"
+        },
+        {
+          "event": {
+            "op": "payload_group",
+            "payload": {
+              "feed_guid": "pf",
+              "is_dead_block": true,
+              "item_guid": "pi",
+              "group": "podcast"
+            }
+          },
+          "expected": "podcast"
+        },
+        {
+          "event": {
+            "op": "payload_group",
+            "payload": {
+              "feed_guid": "pf",
+              "is_dead_block": true,
+              "item_guid": "pi"
+            }
+          },
+          "expected": "music"
+        },
+        {
+          "event": {
+            "op": "payload_group",
+            "payload": {
+              "feed_guid": "pf",
+              "is_dead_block": true,
+              "item_guid": "pi",
+              "group": "music"
+            }
+          },
+          "expected": "music"
+        },
+        {
+          "event": {
+            "op": "payload_group",
+            "payload": {
+              "feed_guid": "pf",
+              "is_dead_block": true,
+              "item_guid": "pi",
+              "group": "Podcast"
+            }
+          },
+          "expected": "music"
+        },
+        {
+          "event": {
+            "op": "payload_group",
+            "payload": {
+              "feed_guid": "pf",
+              "is_dead_block": false,
+              "group": "podcast"
+            }
+          },
+          "expected": "podcast"
+        },
+        {
+          "event": {
+            "op": "payload_group",
+            "payload": {
+              "feed_guid": "pf",
+              "is_dead_block": false
+            }
+          },
+          "expected": "music"
+        }
+      ],
+      "owner": "musicindex ADR 0149 R-PODSEARCH-5 item 5, ADR 0146 R-BOOSTSONG-3",
+      "source": "api task 063"
+    },
+    {
       "name": "Rule 2: a song needs a feed GUID and an item GUID that are not empty",
       "steps": [
         {
