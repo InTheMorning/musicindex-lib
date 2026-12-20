@@ -6,7 +6,8 @@ for the add. The feed read is [api task 054](api-task-054.md). The add is [api t
 
 Source: a message from the orchestrator session on 2026-12-19.
 
-Status: done.
+Status: done. [api task 057](api-task-057.md) replaces the decoder `boost_read_track_value_feed_title` of this task
+with `boost_read_track_value_feed`.
 
 ## Decisions
 
