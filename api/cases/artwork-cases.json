@@ -1,0 +1,257 @@
+{
+  "cases": [
+    {
+      "name": "The entity image comes first",
+      "owner": "musicindex ADR 0021 R-ART-3 item 2",
+      "source": "api task 069",
+      "own_image": "http://example.com/own.jpg",
+      "covers": [
+        "https://example.com/a.jpg",
+        "https://example.com/b.jpg"
+      ],
+      "expected": {
+        "type": "image",
+        "url": "http://example.com/own.jpg"
+      }
+    },
+    {
+      "name": "The own image has an FTP scheme",
+      "owner": "musicindex ADR 0096 R-IMAGE-1 item 3",
+      "source": "api task 069",
+      "own_image": "ftp://example.com/own.jpg",
+      "covers": [
+        "https://example.com/a.jpg",
+        "https://example.com/b.jpg"
+      ],
+      "expected": {
+        "type": "mosaic",
+        "cells": [
+          "https://example.com/a.jpg",
+          "https://example.com/b.jpg",
+          "https://example.com/b.jpg",
+          "https://example.com/a.jpg"
+        ]
+      }
+    },
+    {
+      "name": "The own image is empty",
+      "owner": "musicindex ADR 0096 R-IMAGE-1 item 3",
+      "source": "api task 069",
+      "own_image": "",
+      "covers": [
+        "https://example.com/a.jpg"
+      ],
+      "expected": {
+        "type": "image",
+        "url": "https://example.com/a.jpg"
+      }
+    },
+    {
+      "name": "The own image has no scheme",
+      "owner": "musicindex ADR 0096 R-IMAGE-1 item 3",
+      "source": "api task 069",
+      "own_image": "example.com/own.jpg",
+      "covers": [
+        "https://example.com/b.jpg"
+      ],
+      "expected": {
+        "type": "image",
+        "url": "https://example.com/b.jpg"
+      }
+    },
+    {
+      "name": "The own image has 2,049 characters",
+      "owner": "musicindex ADR 0096 R-IMAGE-1 item 3",
+      "source": "api task 069",
+      "own_image": "https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "covers": [
+        "https://example.com/a.jpg"
+      ],
+      "expected": {
+        "type": "image",
+        "url": "https://example.com/a.jpg"
+      }
+    },
+    {
+      "name": "The entity has no covers",
+      "owner": "musicindex ADR 0021 R-ART-3 item 2",
+      "source": "api task 069",
+      "own_image": null,
+      "covers": [],
+      "expected": {
+        "type": "placeholder"
+      }
+    },
+    {
+      "name": "The entity has no covers with good URLs",
+      "owner": "musicindex ADR 0040 R-ART-7 item 2",
+      "source": "api task 069",
+      "own_image": null,
+      "covers": [
+        null,
+        "",
+        "ftp://example.com/a.jpg",
+        "example.com/b.jpg"
+      ],
+      "expected": {
+        "type": "placeholder"
+      }
+    },
+    {
+      "name": "The entity has one cover with a good URL",
+      "owner": "musicindex ADR 0040 R-ART-7 item 2",
+      "source": "api task 069",
+      "own_image": null,
+      "covers": [
+        null,
+        "https://example.com/a.jpg"
+      ],
+      "expected": {
+        "type": "image",
+        "url": "https://example.com/a.jpg"
+      }
+    },
+    {
+      "name": "The entity has two different covers",
+      "owner": "musicindex ADR 0132 item 21",
+      "source": "api task 069",
+      "own_image": null,
+      "covers": [
+        "https://example.com/a.jpg",
+        "https://example.com/b.jpg"
+      ],
+      "expected": {
+        "type": "mosaic",
+        "cells": [
+          "https://example.com/a.jpg",
+          "https://example.com/b.jpg",
+          "https://example.com/b.jpg",
+          "https://example.com/a.jpg"
+        ]
+      }
+    },
+    {
+      "name": "The entity has three different covers",
+      "owner": "musicindex ADR 0132 item 21",
+      "source": "api task 069",
+      "own_image": null,
+      "covers": [
+        "https://example.com/a.jpg",
+        "https://example.com/b.jpg",
+        "https://example.com/c.jpg"
+      ],
+      "expected": {
+        "type": "mosaic",
+        "cells": [
+          "https://example.com/a.jpg",
+          "https://example.com/b.jpg",
+          "https://example.com/c.jpg",
+          "https://example.com/a.jpg"
+        ]
+      }
+    },
+    {
+      "name": "The entity has four different covers",
+      "owner": "musicindex ADR 0132 item 21",
+      "source": "api task 069",
+      "own_image": null,
+      "covers": [
+        "https://example.com/a.jpg",
+        "https://example.com/b.jpg",
+        "https://example.com/c.jpg",
+        "https://example.com/d.jpg"
+      ],
+      "expected": {
+        "type": "mosaic",
+        "cells": [
+          "https://example.com/a.jpg",
+          "https://example.com/b.jpg",
+          "https://example.com/c.jpg",
+          "https://example.com/d.jpg"
+        ]
+      }
+    },
+    {
+      "name": "The entity uses the first four of six covers",
+      "owner": "musicindex ADR 0132 item 21",
+      "source": "api task 069",
+      "own_image": null,
+      "covers": [
+        "https://example.com/f.jpg",
+        "https://example.com/e.jpg",
+        "https://example.com/d.jpg",
+        "https://example.com/c.jpg",
+        "https://example.com/b.jpg",
+        "https://example.com/a.jpg"
+      ],
+      "expected": {
+        "type": "mosaic",
+        "cells": [
+          "https://example.com/f.jpg",
+          "https://example.com/e.jpg",
+          "https://example.com/d.jpg",
+          "https://example.com/c.jpg"
+        ]
+      }
+    },
+    {
+      "name": "Two covers have the same URL",
+      "owner": "musicindex ADR 0021 R-ART-3 item 2",
+      "source": "api task 069",
+      "own_image": null,
+      "covers": [
+        "https://example.com/a.jpg",
+        "https://example.com/a.jpg",
+        "https://example.com/b.jpg"
+      ],
+      "expected": {
+        "type": "mosaic",
+        "cells": [
+          "https://example.com/a.jpg",
+          "https://example.com/b.jpg",
+          "https://example.com/b.jpg",
+          "https://example.com/a.jpg"
+        ]
+      }
+    },
+    {
+      "name": "Two covers have the same URL after parsing",
+      "owner": "musicindex ADR 0021 R-ART-3 item 2",
+      "source": "api task 069",
+      "own_image": null,
+      "covers": [
+        "https://Example.com/a.jpg",
+        "https://example.com/a.jpg",
+        "https://example.com/b.jpg"
+      ],
+      "expected": {
+        "type": "mosaic",
+        "cells": [
+          "https://example.com/a.jpg",
+          "https://example.com/b.jpg",
+          "https://example.com/b.jpg",
+          "https://example.com/a.jpg"
+        ]
+      }
+    },
+    {
+      "name": "A cover URL starts and ends with spaces",
+      "owner": "musicindex ADR 0096 R-IMAGE-1 item 3",
+      "source": "api task 069",
+      "own_image": null,
+      "covers": [
+        "  https://example.com/a.jpg  ",
+        "https://example.com/b.jpg"
+      ],
+      "expected": {
+        "type": "mosaic",
+        "cells": [
+          "https://example.com/a.jpg",
+          "https://example.com/b.jpg",
+          "https://example.com/b.jpg",
+          "https://example.com/a.jpg"
+        ]
+      }
+    }
+  ]
+}

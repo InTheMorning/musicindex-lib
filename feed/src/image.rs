@@ -62,7 +62,9 @@ fn is_artwork(purpose: Option<&str>) -> bool {
     })
 }
 
-pub(crate) fn good_image_url(url: &str) -> Option<String> {
+/// Gives the trimmed URL if it uses HTTP or HTTPS and has at most 2,048 characters.
+#[must_use]
+pub fn good_image_url(url: &str) -> Option<String> {
     let url = url.trim();
     if url.chars().count() > MAX_IMAGE_URL_CHARS {
         return None;

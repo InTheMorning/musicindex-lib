@@ -15,7 +15,7 @@ mod image;
 mod private;
 pub mod sources;
 
-pub use image::{MAX_IMAGE_URL_CHARS, image_url};
+pub use image::{MAX_IMAGE_URL_CHARS, good_image_url, image_url};
 pub use private::{
     AudioEnclosure, PrivateFeed, PrivateFeedError, PrivateItem, Recipient, ValueBlock,
     parse_private_feed,

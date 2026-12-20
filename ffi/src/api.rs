@@ -9,6 +9,43 @@ use crate::download::LibraryItemState;
 use crate::publisher::{RowDotColor, SearchRowEntity};
 use crate::search::{SearchNote, SearchPlanOptions};
 
+/// The artwork of an entity.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum EntityArtwork {
+    /// One image in a square with rounded corners.
+    Image {
+        /// The image URL.
+        url: String,
+    },
+    /// Four images in the logo shape.
+    Mosaic {
+        /// The URLs in row sequence, from left to right in each row.
+        cells: Vec<String>,
+    },
+    /// The logo shape with the entity color.
+    Placeholder,
+}
+
+impl From<api::EntityArtwork> for EntityArtwork {
+    fn from(artwork: api::EntityArtwork) -> Self {
+        match artwork {
+            api::EntityArtwork::Image { url } => Self::Image { url },
+            api::EntityArtwork::Mosaic { cells } => Self::Mosaic {
+                cells: Vec::from(cells),
+            },
+            api::EntityArtwork::Placeholder => Self::Placeholder,
+        }
+    }
+}
+
+/// Selects the artwork from the entity image and the cover URLs.
+#[uniffi::export]
+#[must_use]
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+pub fn entity_artwork(own_image: Option<String>, covers: Vec<Option<String>>) -> EntityArtwork {
+    api::entity_artwork(own_image.as_deref(), &covers).into()
+}
+
 /// The options of the node that the app gives to the list.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct SearchListOptions {

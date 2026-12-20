@@ -482,6 +482,13 @@ Search. A 404 answer gives the note `NO_PODCASTS_TEXT` (R-PODSEARCH-4). `RecentF
 word of a release row from `release_type_word`. A release row of the group podcast gets "Show" (musicindex ADR 0122
 R-CLIENT-2, [api task 064](docs/tasks/api-task-064.md)).
 
+`entity_artwork` gives the artwork of an artist, a label or a playlist: its own image, a mosaic of four cells from up
+to four different cover URLs, or the placeholder (musicindex ADR 0021 R-ART-3 item 2, ADR 0040 R-ART-7 item 2 and
+ADR 0132 item 21). Two covers give A, B, B, A, and three covers give A, B, C, A. Each URL must pass
+`good_image_url` of `musicindex-feed`. The app gives the cover URLs. A browse or search artist row has no cover URLs,
+so a mosaic there needs one more request for each row. The case file is `api/cases/artwork-cases.json`
+([api task 069](docs/tasks/api-task-069.md)). No app uses the function at this time.
+
 The crate holds the route, the paging, the 429 pause, the join of equal requests and the list state. It has no
 network call, no clock and no timer (musicindex ADR 0121 R-IO-1). The case file is
 `api/cases/search-list-cases.json`. A read that the crate continues automatically stops after 10 pages.

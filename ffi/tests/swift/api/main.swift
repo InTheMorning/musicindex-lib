@@ -168,7 +168,7 @@ func expectedView(_ step: Object, podcasts: Bool) -> Object {
             "sort": step["sort"] ?? "relevance"]
 }
 
-precondition(CommandLine.arguments.count == 17, "Give the sixteen API case files.")
+precondition(CommandLine.arguments.count == 18, "Give the seventeen API case files.")
 var differences: [String] = []
 let searchCaseURL = URL(fileURLWithPath: CommandLine.arguments[1])
 try runStoredGroups(searchCaseURL.deletingLastPathComponent().appendingPathComponent("stored-group-cases.json"))
@@ -372,6 +372,7 @@ func namesView(_ view: ArtistNamesView) -> Object {
     ] as Object }, "state": state(view.state)]
 }
 for path in CommandLine.arguments.dropFirst(2).dropLast() {
+    if path.contains("artwork-cases") { try runArtworkCases(path); continue }
     if path.contains("feed-page") { try runLibraryTracks(URL(fileURLWithPath: path).deletingLastPathComponent().appendingPathComponent("library-track-cases.json").path) }
     if path.contains("playlists-cases") { try runPlaylists028(path); continue }
     if path.contains("private-feed-cases") { try runPrivate028(path); continue }
@@ -1361,6 +1362,24 @@ func runPlayFeed(_ url: URL) throws {
         }
     }
     print("Swift binding: \(cases.count) cases of play-feed-cases.json pass.")
+}
+
+/// Runs api/cases/artwork-cases.json (api task 069).
+func runArtworkCases(_ path: String) throws {
+    let file = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: path))) as! Object
+    let cases = file["cases"] as! [Object]
+    precondition(!cases.isEmpty, "The case list is empty.")
+    for c in cases {
+        let covers = (c["covers"] as! [Any]).map { $0 as? String }
+        let actual: Object
+        switch entityArtwork(ownImage: c["own_image"] as? String, covers: covers) {
+        case .image(let url): actual = ["type": "image", "url": url]
+        case .mosaic(let cells): actual = ["type": "mosaic", "cells": cells]
+        case .placeholder: actual = ["type": "placeholder"]
+        }
+        precondition(equal(actual, c["expected"]!), "Artwork case \(text(c, "name")) gives \(actual).")
+    }
+    print("Swift binding has \(cases.count) passing artwork cases.")
 }
 
 /// Runs api/cases/info-menu-cases.json (api tasks 059, 060, 062 and 063).

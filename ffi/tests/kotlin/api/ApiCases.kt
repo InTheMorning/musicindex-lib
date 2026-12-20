@@ -171,7 +171,7 @@ private fun expectedView(step: JSONObject, podcasts: Boolean): JSONObject {
 }
 
 fun main(args: Array<String>) {
-    check(args.size == 16) { "Give the sixteen API case files." }
+    check(args.size == 17) { "Give the seventeen API case files." }
     val searchCaseFile = File(args[0])
     runStoredGroups(searchCaseFile.resolveSibling("stored-group-cases.json"))
     runPlayFeed(searchCaseFile.resolveSibling("play-feed-cases.json"))
@@ -369,6 +369,7 @@ private fun namesView(view: ArtistNamesView) = obj(
     ) }), "state" to state(view.state),
 )
 private fun runListCases(path: String) {
+    if (path.contains("artwork-cases")) { runArtworkCases(path); return }
     if (path.contains("feed-page")) runLibraryTracks(File(File(path).parentFile, "library-track-cases.json").path)
     if (path.contains("playlists-cases")) { runPlaylists028(path); return }
     if (path.contains("private-feed-cases")) { runPrivate028(path); return }
@@ -1235,6 +1236,28 @@ private fun runPlayFeed(file: File) {
         }
     }
     println("Kotlin binding: ${cases.size} cases of play-feed-cases.json pass.")
+}
+
+/** Runs api/cases/artwork-cases.json (api task 069). */
+private fun runArtworkCases(path: String) {
+    val cases = JSONObject(File(path).readText()).getJSONArray("cases").objects()
+    check(cases.isNotEmpty()) { "The case list is empty." }
+    for (c in cases) {
+        val coverValues = c.getJSONArray("covers")
+        val covers = (0 until coverValues.length()).map { index ->
+            if (coverValues.isNull(index)) null else coverValues.getString(index)
+        }
+        val ownImage = if (c.isNull("own_image")) null else c.text("own_image")
+        val actual = when (val artwork = entityArtwork(ownImage, covers)) {
+            is EntityArtwork.Image -> obj("type" to "image", "url" to artwork.url)
+            is EntityArtwork.Mosaic -> obj("type" to "mosaic", "cells" to JSONArray(artwork.cells))
+            EntityArtwork.Placeholder -> obj("type" to "placeholder")
+        }
+        check(json(actual) == json(c.getJSONObject("expected"))) {
+            "Artwork case ${c.text("name")} gives $actual."
+        }
+    }
+    println("Kotlin binding has ${cases.size} passing artwork cases.")
 }
 
 /** Runs api/cases/info-menu-cases.json (api tasks 059, 060, 062 and 063). */
