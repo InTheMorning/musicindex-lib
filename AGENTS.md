@@ -478,7 +478,9 @@ answer, the scope gives the note `NO_PODCASTS_TEXT` and the section of "All" doe
 file ([api task 047](docs/tasks/api-task-047.md), [api task 049](docs/tasks/api-task-049.md)).
 
 `RecentFeedsQuery.group` with the group podcast reads `/podcast/v1/feeds/recent` for the browse tab "Podcasts" of
-Search. A 404 answer gives the note `NO_PODCASTS_TEXT` (R-PODSEARCH-4).
+Search. A 404 answer gives the note `NO_PODCASTS_TEXT` (R-PODSEARCH-4). `RecentFeedRow.type_word` gives the type
+word of a release row from `release_type_word`. A release row of the group podcast gets "Show" (musicindex ADR 0122
+R-CLIENT-2, [api task 064](docs/tasks/api-task-064.md)).
 
 The crate holds the route, the paging, the 429 pause, the join of equal requests and the list state. It has no
 network call, no clock and no timer (musicindex ADR 0121 R-IO-1). The case file is

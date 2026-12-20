@@ -354,6 +354,7 @@ private fun recentView(view: RecentFeedsView) = obj(
         "image_url" to row.imageUrl, "release_date" to row.releaseDate,
         "subtitle" to row.subtitle, "subtitle_is_fallback" to row.subtitleIsFallback,
         "confirmed_publisher" to link(row.confirmedPublisher), "unconfirmed_publisher" to link(row.unconfirmedPublisher),
+        "type_word" to row.typeWord,
     ) }), "state" to state(view.state), "has_more" to view.hasMore, "can_load_more" to view.canLoadMore,
 ).apply {
     // A view with no note leaves out the key.

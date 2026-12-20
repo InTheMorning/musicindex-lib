@@ -672,6 +672,9 @@ pub struct RecentFeedRow {
     pub confirmed_publisher: Option<PublisherLink>,
     /// The publisher feed that this feed names with no confirmation, or `None`.
     pub unconfirmed_publisher: Option<PublisherLink>,
+    /// The type word of the release, for example "Album", or `None` (musicindex ADR 0122 R-CLIENT-2).
+    #[uniffi(default = None)]
+    pub type_word: Option<String>,
 }
 
 /// The binding form of `musicindex_api::PublisherLink`.
@@ -708,6 +711,7 @@ impl From<api::RecentFeedRow> for RecentFeedRow {
             subtitle_is_fallback: value.subtitle_is_fallback,
             confirmed_publisher: value.confirmed_publisher.map(PublisherLink::from),
             unconfirmed_publisher: value.unconfirmed_publisher.map(PublisherLink::from),
+            type_word: value.type_word,
         }
     }
 }

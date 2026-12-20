@@ -26,7 +26,7 @@ use crate::paging::PAGE_LIMIT;
 use crate::request::{PagedRequest, Requests, Response, at_edge};
 use crate::url::url;
 use crate::{ListEffect, ListState, MediumGroup, NO_PODCASTS_TEXT, UNAVAILABLE_TEXT};
-use musicindex_publisher::row_text::release_credit_line;
+use musicindex_publisher::row_text::{release_credit_line, release_type_word};
 use std::collections::HashSet;
 
 /// The parameters of a recent feeds list
@@ -63,6 +63,10 @@ pub struct RecentFeedRow {
     pub confirmed_publisher: Option<PublisherLink>,
     /// The publisher feed that this feed names with no confirmation, or `None`.
     pub unconfirmed_publisher: Option<PublisherLink>,
+    /// The type word of the release, for example "Album", or `None` (musicindex ADR 0122 R-CLIENT-2 and ADR 0080
+    /// R-WORD-1). A playlist row and a publisher row are not release rows, so they get `None`. Each other row of the
+    /// group podcast gets the word of a show (ADR 0124 R-PRIVATE-4 item 3).
+    pub type_word: Option<String>,
 }
 
 /// A link from a feed to a publisher feed (musicindex ADR 0125 R-API-2)
@@ -254,6 +258,17 @@ impl RecentFeedsQueryState {
                 let not_release = item.raw_medium.as_deref().map(str::trim).is_some_and(|m| {
                     m.eq_ignore_ascii_case("musicL") || m.eq_ignore_ascii_case("publisher")
                 });
+                let type_word = if not_release {
+                    None
+                } else {
+                    // The podcast path gives shows, also for a feed with no medium.
+                    let medium = match self.query.group {
+                        MediumGroup::Music => item.raw_medium.as_deref(),
+                        MediumGroup::Podcast => Some(MediumGroup::Podcast.medium()),
+                    };
+                    release_type_word(medium, item.release_kind.as_deref(), item.episode_count)
+                        .map(str::to_owned)
+                };
                 let credit = if not_release {
                     crate::search_list::named_artist_line(
                         item.release_artist.as_deref(),
@@ -276,6 +291,7 @@ impl RecentFeedsQueryState {
                     subtitle: credit.map(|line| line.text),
                     confirmed_publisher: item.confirmed_publisher.map(PublisherLink::from),
                     unconfirmed_publisher: item.unconfirmed_publisher.map(PublisherLink::from),
+                    type_word,
                 });
             }
         }

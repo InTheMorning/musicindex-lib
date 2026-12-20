@@ -78,6 +78,7 @@ fn cases() {
                 "release_date": row.release_date, "subtitle": row.subtitle, "subtitle_is_fallback": row.subtitle_is_fallback,
                 "confirmed_publisher": row.confirmed_publisher.as_ref().map(link),
                 "unconfirmed_publisher": row.unconfirmed_publisher.as_ref().map(link),
+                "type_word": row.type_word,
             })).collect();
             let mut actual = json!({"rows": rows, "state": state(&view.state), "has_more": view.has_more, "can_load_more": view.can_load_more});
             // A view with no note leaves out the key.

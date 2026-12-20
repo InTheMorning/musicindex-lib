@@ -355,6 +355,7 @@ func recentView(_ view: RecentFeedsView) -> Object {
         "image_url": nullable(row.imageUrl), "release_date": nullable(row.releaseDate),
         "subtitle": nullable(row.subtitle), "subtitle_is_fallback": row.subtitleIsFallback,
         "confirmed_publisher": link(row.confirmedPublisher), "unconfirmed_publisher": link(row.unconfirmedPublisher),
+        "type_word": nullable(row.typeWord),
     ] as Object }, "state": state(view.state), "has_more": view.hasMore, "can_load_more": view.canLoadMore]
     // A view with no note leaves out the key.
     if let note = view.note { result["note"] = note }

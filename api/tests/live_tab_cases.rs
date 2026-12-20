@@ -91,7 +91,8 @@ fn release(r: &RecentFeedRow) -> Value {
     json!({"id":r.id,"feed_guid":r.feed_guid,"title":r.title,"image_url":r.image_url,
         "release_date":r.release_date,"subtitle":r.subtitle,"subtitle_is_fallback":r.subtitle_is_fallback,
         "confirmed_publisher":r.confirmed_publisher.as_ref().map(link),
-        "unconfirmed_publisher":r.unconfirmed_publisher.as_ref().map(link)})
+        "unconfirmed_publisher":r.unconfirmed_publisher.as_ref().map(link),
+        "type_word":r.type_word})
 }
 fn link(link: &PublisherLink) -> Value {
     json!({"feed_guid":link.feed_guid,"title":link.title,"role":link.role,"role_agreement":link.role_agreement})
