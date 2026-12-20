@@ -3113,6 +3113,7 @@ pub enum RemovedItem {
     Download,
     Playlist,
     Station,
+    AllDownloads,
 }
 
 /// The time of an undo pill
@@ -3187,6 +3188,8 @@ pub struct Pill {
     pub text: String,
     /// The removal number, or no value for a short pill.
     pub undo: Option<u64>,
+    /// The text on the undo button, or no value for a short pill.
+    pub undo_word: Option<String>,
     /// The end time, or no value for a pill that stays until the next action.
     pub ends_at_ms: Option<u64>,
 }
@@ -3208,6 +3211,7 @@ impl From<RemovedItem> for api::RemovedItem {
             RemovedItem::Download => Self::Download,
             RemovedItem::Playlist => Self::Playlist,
             RemovedItem::Station => Self::Station,
+            RemovedItem::AllDownloads => Self::AllDownloads,
         }
     }
 }
@@ -3287,6 +3291,7 @@ impl From<api::Pill> for Pill {
             number: value.number,
             text: value.text,
             undo: value.undo,
+            undo_word: value.undo_word,
             ends_at_ms: value.ends_at_ms,
         }
     }

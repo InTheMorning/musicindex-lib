@@ -2,6 +2,7 @@
 
 use musicindex_api::{PillEvent, PillModel, PillView, UndoEnd};
 use serde::Deserialize;
+use serde_json::{Value, json};
 
 #[derive(Deserialize)]
 struct Cases {
@@ -20,7 +21,7 @@ struct Case {
 struct Step {
     event: PillEvent,
     result: Option<UndoEnd>,
-    view: PillView,
+    view: Value,
 }
 
 #[test]
@@ -35,7 +36,7 @@ fn pill_cases() {
         for (index, step) in case.steps.into_iter().enumerate() {
             let label = format!("{}: {} step {index}", case.owner, case.name);
             assert_eq!(model.update(step.event), step.result, "{label}: result");
-            assert_eq!(model.view(), step.view, "{label}: view");
+            assert_eq!(json!(model.view()), step.view, "{label}: view");
         }
     }
 }

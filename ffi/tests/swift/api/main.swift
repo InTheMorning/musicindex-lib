@@ -883,7 +883,7 @@ func pillEvent(_ value: Object) -> PillEvent {
     case "removed":
         let removal = value["removal"] as! Object
         let items: [String: RemovedItem] = ["track": .track, "release": .release, "artist": .artist,
-            "download": .download, "playlist": .playlist, "station": .station]
+            "download": .download, "playlist": .playlist, "station": .station, "all_downloads": .allDownloads]
         let time = value["time"] as! Object
         let duration: UndoPillTime
         switch text(time, "type") {
@@ -927,7 +927,7 @@ func runPillCases(_ path: String) throws {
             let view = model.view()
             let shown = view.pill.map { pill in [
                 "number": pill.number, "text": pill.text, "undo": nullable(pill.undo),
-                "ends_at_ms": nullable(pill.endsAtMs),
+                "undo_word": nullable(pill.undoWord), "ends_at_ms": nullable(pill.endsAtMs),
             ] as Object }
             let actual: Object = ["result": result, "view": ["pill": nullable(shown), "undo": nullable(view.undo)]]
             let expected: Object = ["result": step["result"]!, "view": step["view"]!]

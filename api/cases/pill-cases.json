@@ -25,6 +25,7 @@
               "number": 1,
               "text": "Removed \"Night Drive\"",
               "undo": 1,
+              "undo_word": "Undo",
               "ends_at_ms": 10100
             },
             "undo": 1
@@ -57,6 +58,7 @@
               "number": 1,
               "text": "Removed 3 tracks",
               "undo": 1,
+              "undo_word": "Undo",
               "ends_at_ms": 10100
             },
             "undo": 1
@@ -89,6 +91,7 @@
               "number": 1,
               "text": "Removed \"Night Drive\"",
               "undo": 1,
+              "undo_word": "Undo",
               "ends_at_ms": 10100
             },
             "undo": 1
@@ -121,6 +124,7 @@
               "number": 1,
               "text": "Removed 3 releases",
               "undo": 1,
+              "undo_word": "Undo",
               "ends_at_ms": 10100
             },
             "undo": 1
@@ -153,6 +157,7 @@
               "number": 1,
               "text": "Removed \"Night Drive\"",
               "undo": 1,
+              "undo_word": "Undo",
               "ends_at_ms": 10100
             },
             "undo": 1
@@ -185,6 +190,7 @@
               "number": 1,
               "text": "Removed 3 artists",
               "undo": 1,
+              "undo_word": "Undo",
               "ends_at_ms": 10100
             },
             "undo": 1
@@ -217,6 +223,7 @@
               "number": 1,
               "text": "Removed the download of \"Night Drive\"",
               "undo": 1,
+              "undo_word": "Undo",
               "ends_at_ms": 10100
             },
             "undo": 1
@@ -249,6 +256,7 @@
               "number": 1,
               "text": "Removed 3 downloads",
               "undo": 1,
+              "undo_word": "Undo",
               "ends_at_ms": 10100
             },
             "undo": 1
@@ -281,6 +289,7 @@
               "number": 1,
               "text": "Deleted \"Night Drive\"",
               "undo": 1,
+              "undo_word": "Undo",
               "ends_at_ms": 10100
             },
             "undo": 1
@@ -313,6 +322,7 @@
               "number": 1,
               "text": "Deleted 3 playlists",
               "undo": 1,
+              "undo_word": "Undo",
               "ends_at_ms": 10100
             },
             "undo": 1
@@ -345,6 +355,7 @@
               "number": 1,
               "text": "Deleted \"Night Drive\"",
               "undo": 1,
+              "undo_word": "Undo",
               "ends_at_ms": 10100
             },
             "undo": 1
@@ -377,6 +388,7 @@
               "number": 1,
               "text": "Deleted 3 stations",
               "undo": 1,
+              "undo_word": "Undo",
               "ends_at_ms": 10100
             },
             "undo": 1
@@ -402,6 +414,7 @@
               "number": 1,
               "text": "Plays next",
               "undo": null,
+              "undo_word": null,
               "ends_at_ms": 3100
             },
             "undo": null
@@ -418,6 +431,7 @@
               "number": 1,
               "text": "Plays next",
               "undo": null,
+              "undo_word": null,
               "ends_at_ms": 3100
             },
             "undo": null
@@ -454,6 +468,7 @@
               "number": 1,
               "text": "3 tracks play next",
               "undo": null,
+              "undo_word": null,
               "ends_at_ms": 3100
             },
             "undo": null
@@ -470,6 +485,7 @@
               "number": 1,
               "text": "3 tracks play next",
               "undo": null,
+              "undo_word": null,
               "ends_at_ms": 3100
             },
             "undo": null
@@ -506,6 +522,7 @@
               "number": 1,
               "text": "Added to Up Next",
               "undo": null,
+              "undo_word": null,
               "ends_at_ms": 3100
             },
             "undo": null
@@ -522,6 +539,7 @@
               "number": 1,
               "text": "Added to Up Next",
               "undo": null,
+              "undo_word": null,
               "ends_at_ms": 3100
             },
             "undo": null
@@ -558,6 +576,7 @@
               "number": 1,
               "text": "Added 3 tracks to Up Next",
               "undo": null,
+              "undo_word": null,
               "ends_at_ms": 3100
             },
             "undo": null
@@ -574,6 +593,7 @@
               "number": 1,
               "text": "Added 3 tracks to Up Next",
               "undo": null,
+              "undo_word": null,
               "ends_at_ms": 3100
             },
             "undo": null
@@ -617,6 +637,7 @@
               "number": 1,
               "text": "Removed \"Night Drive\"",
               "undo": 1,
+              "undo_word": "Undo",
               "ends_at_ms": 10100
             },
             "undo": 1
@@ -633,6 +654,7 @@
               "number": 1,
               "text": "Removed \"Night Drive\"",
               "undo": 1,
+              "undo_word": "Undo",
               "ends_at_ms": 10100
             },
             "undo": 1
@@ -712,6 +734,7 @@
               "number": 1,
               "text": "Removed \"Night Drive\"",
               "undo": 1,
+              "undo_word": "Undo",
               "ends_at_ms": 10100
             },
             "undo": 1
@@ -740,6 +763,7 @@
               "number": 2,
               "text": "Removed \"Night Drive\"",
               "undo": 2,
+              "undo_word": "Undo",
               "ends_at_ms": 10200
             },
             "undo": 2
@@ -756,6 +780,7 @@
               "number": 2,
               "text": "Removed \"Night Drive\"",
               "undo": 2,
+              "undo_word": "Undo",
               "ends_at_ms": 10200
             },
             "undo": 2
@@ -803,6 +828,7 @@
               "number": 1,
               "text": "Removed \"Night Drive\"",
               "undo": 1,
+              "undo_word": "Undo",
               "ends_at_ms": 10100
             },
             "undo": 1
@@ -836,6 +862,7 @@
               "number": 1,
               "text": "Removed \"Night Drive\"",
               "undo": 1,
+              "undo_word": "Undo",
               "ends_at_ms": 20100
             },
             "undo": 1
@@ -868,6 +895,7 @@
               "number": 1,
               "text": "Removed \"Night Drive\"",
               "undo": 1,
+              "undo_word": "Undo",
               "ends_at_ms": 10100
             },
             "undo": 1
@@ -886,6 +914,7 @@
               "number": 2,
               "text": "Plays next",
               "undo": null,
+              "undo_word": null,
               "ends_at_ms": 11100
             },
             "undo": 1
@@ -904,6 +933,7 @@
               "number": 3,
               "text": "Plays next",
               "undo": null,
+              "undo_word": null,
               "ends_at_ms": 12000
             },
             "undo": 1
@@ -920,6 +950,7 @@
               "number": 3,
               "text": "Plays next",
               "undo": null,
+              "undo_word": null,
               "ends_at_ms": 12000
             },
             "undo": 1
@@ -936,6 +967,7 @@
               "number": 1,
               "text": "Removed \"Night Drive\"",
               "undo": 1,
+              "undo_word": "Undo",
               "ends_at_ms": 14000
             },
             "undo": 1
@@ -952,6 +984,7 @@
               "number": 1,
               "text": "Removed \"Night Drive\"",
               "undo": 1,
+              "undo_word": "Undo",
               "ends_at_ms": 14000
             },
             "undo": 1
@@ -995,6 +1028,7 @@
               "number": 1,
               "text": "Removed \"Night Drive\"",
               "undo": 1,
+              "undo_word": "Undo",
               "ends_at_ms": 10100
             },
             "undo": 1
@@ -1013,6 +1047,7 @@
               "number": 2,
               "text": "Plays next",
               "undo": null,
+              "undo_word": null,
               "ends_at_ms": 11100
             },
             "undo": 1
@@ -1029,6 +1064,7 @@
               "number": 1,
               "text": "Removed \"Night Drive\"",
               "undo": 1,
+              "undo_word": "Undo",
               "ends_at_ms": 17000
             },
             "undo": 1
@@ -1061,6 +1097,7 @@
               "number": 1,
               "text": "Removed \"Night Drive\"",
               "undo": 1,
+              "undo_word": "Undo",
               "ends_at_ms": 10100
             },
             "undo": 1
@@ -1079,6 +1116,7 @@
               "number": 2,
               "text": "Plays next",
               "undo": null,
+              "undo_word": null,
               "ends_at_ms": 13100
             },
             "undo": 1
@@ -1122,6 +1160,7 @@
               "number": 1,
               "text": "Removed \"Night Drive\"",
               "undo": 1,
+              "undo_word": "Undo",
               "ends_at_ms": 10100
             },
             "undo": 1
@@ -1140,6 +1179,7 @@
               "number": 2,
               "text": "Plays next",
               "undo": null,
+              "undo_word": null,
               "ends_at_ms": 13101
             },
             "undo": 1
@@ -1183,6 +1223,7 @@
               "number": 1,
               "text": "Removed \"Night Drive\"",
               "undo": 1,
+              "undo_word": "Undo",
               "ends_at_ms": 10100
             },
             "undo": 1
@@ -1201,6 +1242,7 @@
               "number": 2,
               "text": "Plays next",
               "undo": null,
+              "undo_word": null,
               "ends_at_ms": 4000
             },
             "undo": 1
@@ -1229,6 +1271,7 @@
               "number": 3,
               "text": "Removed \"Night Drive\"",
               "undo": 2,
+              "undo_word": "Undo",
               "ends_at_ms": 12000
             },
             "undo": 2
@@ -1245,6 +1288,7 @@
               "number": 3,
               "text": "Removed \"Night Drive\"",
               "undo": 2,
+              "undo_word": "Undo",
               "ends_at_ms": 12000
             },
             "undo": 2
@@ -1270,6 +1314,7 @@
               "number": 1,
               "text": "Plays next",
               "undo": null,
+              "undo_word": null,
               "ends_at_ms": 3000
             },
             "undo": null
@@ -1295,6 +1340,7 @@
               "number": 2,
               "text": "Removed \"Night Drive\"",
               "undo": 1,
+              "undo_word": "Undo",
               "ends_at_ms": 10100
             },
             "undo": 1
@@ -1311,6 +1357,7 @@
               "number": 2,
               "text": "Removed \"Night Drive\"",
               "undo": 1,
+              "undo_word": "Undo",
               "ends_at_ms": 10100
             },
             "undo": 1
@@ -1343,6 +1390,7 @@
               "number": 1,
               "text": "Removed \"Night Drive\"",
               "undo": 1,
+              "undo_word": "Undo",
               "ends_at_ms": 10100
             },
             "undo": 1
@@ -1361,6 +1409,7 @@
               "number": 2,
               "text": "Plays next",
               "undo": null,
+              "undo_word": null,
               "ends_at_ms": 4000
             },
             "undo": 1
@@ -1377,6 +1426,7 @@
               "number": 2,
               "text": "Plays next",
               "undo": null,
+              "undo_word": null,
               "ends_at_ms": 4000
             },
             "undo": 1
@@ -1396,6 +1446,7 @@
               "number": 2,
               "text": "Plays next",
               "undo": null,
+              "undo_word": null,
               "ends_at_ms": 4000
             },
             "undo": null
@@ -1412,6 +1463,7 @@
               "number": 2,
               "text": "Plays next",
               "undo": null,
+              "undo_word": null,
               "ends_at_ms": 4000
             },
             "undo": null
@@ -1455,6 +1507,7 @@
               "number": 1,
               "text": "Removed \"Night Drive\"",
               "undo": 1,
+              "undo_word": "Undo",
               "ends_at_ms": null
             },
             "undo": 1
@@ -1471,6 +1524,7 @@
               "number": 1,
               "text": "Removed \"Night Drive\"",
               "undo": 1,
+              "undo_word": "Undo",
               "ends_at_ms": null
             },
             "undo": 1
@@ -1489,6 +1543,7 @@
               "number": 2,
               "text": "Plays next",
               "undo": null,
+              "undo_word": null,
               "ends_at_ms": 53000
             },
             "undo": 1
@@ -1504,6 +1559,7 @@
               "number": 2,
               "text": "Plays next",
               "undo": null,
+              "undo_word": null,
               "ends_at_ms": 53000
             },
             "undo": 1
@@ -1520,6 +1576,7 @@
               "number": 1,
               "text": "Removed \"Night Drive\"",
               "undo": 1,
+              "undo_word": "Undo",
               "ends_at_ms": null
             },
             "undo": 1
@@ -1576,6 +1633,7 @@
               "number": 1,
               "text": "Removed \"Night Drive\"",
               "undo": 1,
+              "undo_word": "Undo",
               "ends_at_ms": 10100
             },
             "undo": 1
@@ -1591,6 +1649,7 @@
               "number": 1,
               "text": "Removed \"Night Drive\"",
               "undo": 1,
+              "undo_word": "Undo",
               "ends_at_ms": 10100
             },
             "undo": 1
@@ -1609,6 +1668,7 @@
               "number": 2,
               "text": "Plays next",
               "undo": null,
+              "undo_word": null,
               "ends_at_ms": 11100
             },
             "undo": 1
@@ -1624,6 +1684,7 @@
               "number": 2,
               "text": "Plays next",
               "undo": null,
+              "undo_word": null,
               "ends_at_ms": 11100
             },
             "undo": 1
@@ -1640,6 +1701,7 @@
               "number": 1,
               "text": "Removed \"Night Drive\"",
               "undo": 1,
+              "undo_word": "Undo",
               "ends_at_ms": 13100
             },
             "undo": 1
@@ -1711,6 +1773,7 @@
               "number": 1,
               "text": "Removed \"Night Drive\"",
               "undo": 1,
+              "undo_word": "Undo",
               "ends_at_ms": 10100
             },
             "undo": 1
@@ -1778,6 +1841,7 @@
               "number": 1,
               "text": "Removed \"Night Drive\"",
               "undo": 1,
+              "undo_word": "Undo",
               "ends_at_ms": 10100
             },
             "undo": 1
@@ -1856,6 +1920,7 @@
               "number": 1,
               "text": "Removed \"Night Drive\"",
               "undo": 1,
+              "undo_word": "Undo",
               "ends_at_ms": 10100
             },
             "undo": 1
@@ -1874,6 +1939,7 @@
               "number": 2,
               "text": "Plays next",
               "undo": null,
+              "undo_word": null,
               "ends_at_ms": 4000
             },
             "undo": 1
@@ -1934,6 +2000,7 @@
               "number": 1,
               "text": "Plays next",
               "undo": null,
+              "undo_word": null,
               "ends_at_ms": 4000
             },
             "undo": null
@@ -1998,6 +2065,7 @@
               "number": 1,
               "text": "Removed \"Night Drive\"",
               "undo": 1,
+              "undo_word": "Undo",
               "ends_at_ms": null
             },
             "undo": 1
@@ -2016,6 +2084,7 @@
               "number": 2,
               "text": "Plays next",
               "undo": null,
+              "undo_word": null,
               "ends_at_ms": 4000
             },
             "undo": 1
@@ -2083,6 +2152,7 @@
               "number": 1,
               "text": "Removed \"Night Drive\"",
               "undo": 1,
+              "undo_word": "Undo",
               "ends_at_ms": 10100
             },
             "undo": 1
@@ -2121,6 +2191,7 @@
               "number": 2,
               "text": "Removed \"Night Drive\"",
               "undo": 2,
+              "undo_word": "Undo",
               "ends_at_ms": 10100
             },
             "undo": 2
@@ -2153,6 +2224,7 @@
               "number": 3,
               "text": "Plays next",
               "undo": null,
+              "undo_word": null,
               "ends_at_ms": 3100
             },
             "undo": null
@@ -2186,6 +2258,7 @@
               "number": 1,
               "text": "Removed \"Night Drive\"",
               "undo": 1,
+              "undo_word": "Undo",
               "ends_at_ms": 18446744073709551615
             },
             "undo": 1
@@ -2204,6 +2277,7 @@
               "number": 2,
               "text": "Plays next",
               "undo": null,
+              "undo_word": null,
               "ends_at_ms": 18446744073709551615
             },
             "undo": 1
@@ -2220,6 +2294,7 @@
               "number": 1,
               "text": "Removed \"Night Drive\"",
               "undo": 1,
+              "undo_word": "Undo",
               "ends_at_ms": 18446744073709551615
             },
             "undo": 1
@@ -2263,6 +2338,7 @@
               "number": 1,
               "text": "Removed \"Night Drive\"",
               "undo": 1,
+              "undo_word": "Undo",
               "ends_at_ms": 10100
             },
             "undo": 1
@@ -2302,6 +2378,7 @@
               "number": 2,
               "text": "Removed \"Night Drive\"",
               "undo": 2,
+              "undo_word": "Undo",
               "ends_at_ms": 21000
             },
             "undo": 2
@@ -2334,6 +2411,7 @@
               "number": 1,
               "text": "Removed \"Night Drive\"",
               "undo": 1,
+              "undo_word": "Undo",
               "ends_at_ms": 10100
             },
             "undo": 1
@@ -2363,6 +2441,7 @@
               "number": 2,
               "text": "Plays next",
               "undo": null,
+              "undo_word": null,
               "ends_at_ms": 14000
             },
             "undo": 1
@@ -2406,6 +2485,7 @@
               "number": 1,
               "text": "Removed \"Night Drive\"",
               "undo": 1,
+              "undo_word": "Undo",
               "ends_at_ms": null
             },
             "undo": 1
@@ -2434,6 +2514,7 @@
               "number": 2,
               "text": "Plays next",
               "undo": null,
+              "undo_word": null,
               "ends_at_ms": 14000
             },
             "undo": 1
@@ -2447,6 +2528,122 @@
           "result": null,
           "view": {
             "pill": null,
+            "undo": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "remove all downloads",
+      "owner": "musicindex ADR 0153 R-GROUPDL-3 item 3",
+      "source": "api task 071",
+      "steps": [
+        {
+          "event": {
+            "type": "removed",
+            "undo": 1,
+            "removal": {
+              "item": "all_downloads",
+              "title": "",
+              "count": 6
+            },
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "",
+              "undo": 1,
+              "undo_word": "Undo remove all",
+              "ends_at_ms": 10100
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "undo",
+            "undo": 1
+          },
+          "result": {
+            "type": "put_back",
+            "undo": 1
+          },
+          "view": {
+            "pill": null,
+            "undo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "Up Next covers the remove all downloads pill",
+      "owner": "musicindex ADR 0153 R-GROUPDL-3 item 3",
+      "source": "api task 071",
+      "steps": [
+        {
+          "event": {
+            "type": "removed",
+            "undo": 1,
+            "removal": {
+              "item": "all_downloads",
+              "title": "",
+              "count": 6
+            },
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "",
+              "undo": 1,
+              "undo_word": "Undo remove all",
+              "ends_at_ms": 10100
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "added_to_up_next",
+            "place": "next",
+            "tracks": 1,
+            "now_ms": 1000
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 2,
+              "text": "Plays next",
+              "undo": null,
+              "undo_word": null,
+              "ends_at_ms": 4000
+            },
+            "undo": 1
+          }
+        },
+        {
+          "event": {
+            "type": "clock",
+            "now_ms": 4000
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "",
+              "undo": 1,
+              "undo_word": "Undo remove all",
+              "ends_at_ms": 13100
+            },
             "undo": 1
           }
         }

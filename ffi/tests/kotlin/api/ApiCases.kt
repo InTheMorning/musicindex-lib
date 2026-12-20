@@ -850,7 +850,8 @@ private fun runPillCases(path: String) {
             val view = model.view()
             val actual = obj("pill" to view.pill?.let { pill -> obj(
                 "number" to pill.number.jsonNumber(), "text" to pill.text,
-                "undo" to pill.undo?.jsonNumber(), "ends_at_ms" to pill.endsAtMs?.jsonNumber(),
+                "undo" to pill.undo?.jsonNumber(), "undo_word" to pill.undoWord,
+                "ends_at_ms" to pill.endsAtMs?.jsonNumber(),
             ) }, "undo" to view.undo?.jsonNumber())
             val label = "${c.text("name")} step $index"
             check(json(result) == json(step.get("result"))) { "$label: result $result" }

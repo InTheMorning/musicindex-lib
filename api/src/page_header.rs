@@ -92,8 +92,10 @@ pub struct PageDownloads {
 ///
 /// `track_count` is the count of all tracks on the page. Reverse shows only when
 /// [`has_reverse`] is true.
-/// For a playable release or playlist, the menu gives the two download entries by default.
+/// A playable release, artist or playlist page has two download entries by default.
 /// It hides an entry only if `downloads` has a `LibraryItemState` for each track in the full list.
+/// For an artist page, count the tracks of each release that the page lists.
+/// Set `PageDownloads::complete` to `false` if the app has no full track list for a listed release.
 ///
 /// # Examples
 ///
@@ -139,26 +141,26 @@ pub fn page_actions(
     );
     if can_play && kind != PageKind::Curator {
         menu.extend([PageMenuItem::PlayNext, PageMenuItem::AddToQueue]);
+        let (show_download, show_remove) = download_entries(downloads, track_count);
+        if show_download {
+            menu.push(PageMenuItem::Download);
+            let word = if track_count == 1 {
+                "Download"
+            } else {
+                "Download All"
+            };
+            download_word = Some(word.into());
+        }
+        if show_remove {
+            menu.push(PageMenuItem::RemoveDownloads);
+            let word = if track_count == 1 {
+                "Remove Download"
+            } else {
+                "Remove All Downloads"
+            };
+            remove_downloads_word = Some(word.into());
+        }
         if track_list {
-            let (show_download, show_remove) = download_entries(downloads, track_count);
-            if show_download {
-                menu.push(PageMenuItem::Download);
-                let word = if track_count > 1 {
-                    "Download All"
-                } else {
-                    "Download"
-                };
-                download_word = Some(word.into());
-            }
-            if show_remove {
-                menu.push(PageMenuItem::RemoveDownloads);
-                let word = if track_count > 1 {
-                    "Remove All Downloads"
-                } else {
-                    "Remove Download"
-                };
-                remove_downloads_word = Some(word.into());
-            }
             menu.push(PageMenuItem::AddToPlaylist);
         }
     }

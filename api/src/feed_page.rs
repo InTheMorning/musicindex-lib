@@ -1163,7 +1163,14 @@ impl FeedPage {
                 } else {
                     can_play
                 },
-                u32::try_from(rows.len()).unwrap_or(u32::MAX),
+                if open.kind == FeedPageKind::ArtistPublisher {
+                    // The rows of the publisher feed are not the tracks of the
+                    // listed releases, so the count is not known (musicindex ADR
+                    // 0153 R-GROUPDL-1 item 7).
+                    0
+                } else {
+                    u32::try_from(rows.len()).unwrap_or(u32::MAX)
+                },
             ),
             footer: open.feed.as_ref().and_then(|feed| {
                 page_total_text(

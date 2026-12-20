@@ -17,6 +17,7 @@ pub enum RemovedItem {
     Download,
     Playlist,
     Station,
+    AllDownloads,
 }
 
 /// The removed items that the app can put back
@@ -34,9 +35,14 @@ impl Removal {
     /// Gives the removal text without a period at its end
     #[must_use]
     pub fn text(&self) -> String {
-        let verb = match self.item {
-            RemovedItem::Playlist | RemovedItem::Station => "Deleted",
-            _ => "Removed",
+        let (verb, word) = match self.item {
+            RemovedItem::Track => ("Removed", "tracks"),
+            RemovedItem::Release => ("Removed", "releases"),
+            RemovedItem::Artist => ("Removed", "artists"),
+            RemovedItem::Download => ("Removed", "downloads"),
+            RemovedItem::Playlist => ("Deleted", "playlists"),
+            RemovedItem::Station => ("Deleted", "stations"),
+            RemovedItem::AllDownloads => return String::new(),
         };
         if self.count == 1 {
             let prefix = if self.item == RemovedItem::Download {
@@ -46,14 +52,6 @@ impl Removal {
             };
             return format!("{verb} {prefix}\"{}\"", self.title);
         }
-        let word = match self.item {
-            RemovedItem::Track => "tracks",
-            RemovedItem::Release => "releases",
-            RemovedItem::Artist => "artists",
-            RemovedItem::Download => "downloads",
-            RemovedItem::Playlist => "playlists",
-            RemovedItem::Station => "stations",
-        };
         format!("{verb} {} {word}", self.count)
     }
 }
@@ -139,6 +137,8 @@ pub struct Pill {
     pub text: String,
     /// The removal number, or `None` for a short pill.
     pub undo: Option<u64>,
+    /// The text on the undo button, or `None` for a short pill.
+    pub undo_word: Option<String>,
     /// The end time, or `None` until the next action.
     pub ends_at_ms: Option<u64>,
 }
@@ -233,9 +233,14 @@ impl PillModel {
                     UndoPillTime::AtLeast { ms } => Some(ms.max(UNDO_PILL_MS)),
                     UndoPillTime::UntilNextAction => None,
                 };
+                let undo_word = match removal.item {
+                    RemovedItem::AllDownloads => "Undo remove all",
+                    _ => "Undo",
+                };
                 let pill = self.pill(
                     removal.text(),
                     Some(undo),
+                    Some(undo_word.into()),
                     duration.map(|ms| now_ms.saturating_add(ms)),
                 );
                 self.state = State::Undo {
@@ -263,6 +268,7 @@ impl PillModel {
                 };
                 let pill = self.pill(
                     place.text(tracks),
+                    None,
                     None,
                     Some(now_ms.saturating_add(SHORT_PILL_MS)),
                 );
@@ -325,12 +331,19 @@ impl PillModel {
         }
     }
 
-    fn pill(&mut self, text: String, undo: Option<u64>, ends_at_ms: Option<u64>) -> Pill {
+    fn pill(
+        &mut self,
+        text: String,
+        undo: Option<u64>,
+        undo_word: Option<String>,
+        ends_at_ms: Option<u64>,
+    ) -> Pill {
         self.number = self.number.saturating_add(1);
         Pill {
             number: self.number,
             text,
             undo,
+            undo_word,
             ends_at_ms,
         }
     }

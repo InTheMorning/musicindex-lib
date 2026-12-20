@@ -512,16 +512,20 @@ reversed sequence of all tracks, and `reverse_item` gives the accessible name of
 `page_has_reverse`, `page_track_order` and `page_reverse_item` ([api task 048](docs/tasks/api-task-048.md)).
 
 `page_actions` also takes `PageDownloads`: the download state of each track and a flag for the full track list. The menu
-of a release or a playlist then hides Download when each track downloads or is downloaded, and hides
+of a release, an artist or a playlist then hides Download when each track downloads or is downloaded, and hides
 `RemoveDownloads` when no track downloads or is downloaded. `download_word` and `remove_downloads_word` give the
 labels. With no full state list, the menu has the two entries (musicindex ADR 0153 R-GROUPDL-1 to R-GROUPDL-4,
-[api task 068](docs/tasks/api-task-068.md)). No app gives the states at this time.
+[api task 068](docs/tasks/api-task-068.md)). On an artist page, the app gives the tracks of each listed release.
+The `FeedPage` header of an artist gives the track count 0, and the count 0 gives the words for more than one track
+([api task 071](docs/tasks/api-task-071.md)). No app gives the states at this time.
 
 `PillModel` keeps one pending undo and gives the removal and Up Next pill texts (musicindex ADR 0139 R-NOTICE-2
 and R-NOTICE-4). A short pill pauses the covered undo pill and then returns it with its remaining time.
 The undo stays after its pill leaves. The app keeps the clock, the timer and the data that it puts back.
 `ffi/src/api.rs` exports the model and its types for the two phone apps. The Rust, Swift and Kotlin tests read
-`api/cases/pill-cases.json` ([api task 024](docs/tasks/api-task-024.md)).
+`api/cases/pill-cases.json` ([api task 024](docs/tasks/api-task-024.md)). `Pill.undo_word` gives the text of the
+undo button. The removal `AllDownloads` of **Remove All Downloads** gives no result text and the button "Undo remove
+all" (musicindex ADR 0153 R-GROUPDL-3 item 3, [api task 071](docs/tasks/api-task-071.md)).
 
 The module `player` holds the queue logic of the two phone apps (Rainbrook ADR 0034, ADR 0035, ADR 0047 and ADR 0022).
 `PlaybackQueue` holds the context, Up Next, the history of 50 items and the current item. `Previous` and `Next` give

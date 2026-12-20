@@ -130,10 +130,12 @@
       "menu": [
         "play_next",
         "add_to_queue",
+        "download",
+        "remove_downloads",
         "share"
       ],
-      "download_word": null,
-      "remove_downloads_word": null
+      "download_word": "Download All",
+      "remove_downloads_word": "Remove All Downloads"
     },
     {
       "name": "artist-true-true",
@@ -148,11 +150,13 @@
       "menu": [
         "play_next",
         "add_to_queue",
+        "download",
+        "remove_downloads",
         "support_links",
         "share"
       ],
-      "download_word": null,
-      "remove_downloads_word": null
+      "download_word": "Download All",
+      "remove_downloads_word": "Remove All Downloads"
     },
     {
       "name": "public_playlist-false-false",
@@ -1037,6 +1041,196 @@
       ],
       "download_word": null,
       "remove_downloads_word": null
+    },
+    {
+      "name": "artist-partly-downloaded",
+      "owner": "musicindex ADR 0153 R-GROUPDL-1 to R-GROUPDL-4",
+      "source": "api task 071",
+      "kind": "artist",
+      "can_play": true,
+      "has_funding": false,
+      "track_count": 6,
+      "downloads": {
+        "complete": true,
+        "states": [
+          {
+            "type": "downloaded"
+          },
+          {
+            "type": "downloaded"
+          },
+          {
+            "type": "downloaded"
+          },
+          {
+            "type": "in_library"
+          },
+          {
+            "type": "in_library"
+          },
+          {
+            "type": "in_library"
+          }
+        ]
+      },
+      "play": "available",
+      "right": "follow",
+      "menu": [
+        "play_next",
+        "add_to_queue",
+        "download",
+        "remove_downloads",
+        "share"
+      ],
+      "download_word": "Download All",
+      "remove_downloads_word": "Remove All Downloads"
+    },
+    {
+      "name": "artist-all-downloaded",
+      "owner": "musicindex ADR 0153 R-GROUPDL-1 to R-GROUPDL-4",
+      "source": "api task 071",
+      "kind": "artist",
+      "can_play": true,
+      "has_funding": false,
+      "track_count": 6,
+      "downloads": {
+        "complete": true,
+        "states": [
+          {
+            "type": "downloaded"
+          },
+          {
+            "type": "downloaded"
+          },
+          {
+            "type": "downloaded"
+          },
+          {
+            "type": "downloaded"
+          },
+          {
+            "type": "downloaded"
+          },
+          {
+            "type": "downloaded"
+          }
+        ]
+      },
+      "play": "available",
+      "right": "follow",
+      "menu": [
+        "play_next",
+        "add_to_queue",
+        "remove_downloads",
+        "share"
+      ],
+      "download_word": null,
+      "remove_downloads_word": "Remove All Downloads"
+    },
+    {
+      "name": "artist-none-downloaded",
+      "owner": "musicindex ADR 0153 R-GROUPDL-1 to R-GROUPDL-4",
+      "source": "api task 071",
+      "kind": "artist",
+      "can_play": true,
+      "has_funding": false,
+      "track_count": 6,
+      "downloads": {
+        "complete": true,
+        "states": [
+          {
+            "type": "in_library"
+          },
+          {
+            "type": "not_in_library"
+          },
+          {
+            "type": "in_library"
+          },
+          {
+            "type": "not_in_library"
+          },
+          {
+            "type": "in_library"
+          },
+          {
+            "type": "not_in_library"
+          }
+        ]
+      },
+      "play": "available",
+      "right": "follow",
+      "menu": [
+        "play_next",
+        "add_to_queue",
+        "download",
+        "share"
+      ],
+      "download_word": "Download All",
+      "remove_downloads_word": null
+    },
+    {
+      "name": "artist-releases-not-complete",
+      "owner": "musicindex ADR 0153 R-GROUPDL-1 to R-GROUPDL-4",
+      "source": "api task 071",
+      "kind": "artist",
+      "can_play": true,
+      "has_funding": false,
+      "track_count": 6,
+      "downloads": {
+        "complete": false,
+        "states": [
+          {
+            "type": "downloaded"
+          },
+          {
+            "type": "downloaded"
+          },
+          {
+            "type": "downloaded"
+          },
+          {
+            "type": "downloaded"
+          },
+          {
+            "type": "downloaded"
+          },
+          {
+            "type": "downloaded"
+          }
+        ]
+      },
+      "play": "available",
+      "right": "follow",
+      "menu": [
+        "play_next",
+        "add_to_queue",
+        "download",
+        "remove_downloads",
+        "share"
+      ],
+      "download_word": "Download All",
+      "remove_downloads_word": "Remove All Downloads"
+    },
+    {
+      "name": "artist-track-count-unknown",
+      "owner": "musicindex ADR 0153 R-GROUPDL-3",
+      "source": "api task 071",
+      "kind": "artist",
+      "can_play": true,
+      "has_funding": false,
+      "track_count": 0,
+      "play": "available",
+      "right": "follow",
+      "menu": [
+        "play_next",
+        "add_to_queue",
+        "download",
+        "remove_downloads",
+        "share"
+      ],
+      "download_word": "Download All",
+      "remove_downloads_word": "Remove All Downloads"
     }
   ],
   "reverse_cases": [

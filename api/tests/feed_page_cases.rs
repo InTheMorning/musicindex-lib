@@ -299,6 +299,7 @@ fn page_action_cases() {
         for key in ["owner", "source"] {
             assert_ne!(case[key].as_str().expect(key), "");
         }
+        // The artist cases give one list of track states from all releases on the page.
         let downloads = case.get("downloads").map(|downloads| PageDownloads {
             complete: downloads["complete"].as_bool().expect("complete"),
             states: serde_json::from_value(downloads["states"].clone()).expect("states"),

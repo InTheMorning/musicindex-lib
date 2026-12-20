@@ -22099,13 +22099,15 @@
                 "menu": [
                   "play_next",
                   "add_to_queue",
+                  "download",
+                  "remove_downloads",
                   "support_links",
                   "share"
                 ],
                 "play": "available",
                 "right": "follow",
-                "download_word": null,
-                "remove_downloads_word": null
+                "download_word": "Download All",
+                "remove_downloads_word": "Remove All Downloads"
               },
               "description": null,
               "funding_links": [
@@ -22293,13 +22295,15 @@
                 "menu": [
                   "play_next",
                   "add_to_queue",
+                  "download",
+                  "remove_downloads",
                   "support_links",
                   "share"
                 ],
                 "play": "available",
                 "right": "follow",
-                "download_word": null,
-                "remove_downloads_word": null
+                "download_word": "Download All",
+                "remove_downloads_word": "Remove All Downloads"
               },
               "description": null,
               "funding_links": [
@@ -22587,13 +22591,15 @@
                 "menu": [
                   "play_next",
                   "add_to_queue",
+                  "download",
+                  "remove_downloads",
                   "support_links",
                   "share"
                 ],
                 "play": "available",
                 "right": "follow",
-                "download_word": null,
-                "remove_downloads_word": null
+                "download_word": "Download All",
+                "remove_downloads_word": "Remove All Downloads"
               },
               "description": null,
               "funding_links": [
@@ -22845,13 +22851,15 @@
                 "menu": [
                   "play_next",
                   "add_to_queue",
+                  "download",
+                  "remove_downloads",
                   "support_links",
                   "share"
                 ],
                 "play": "available",
                 "right": "follow",
-                "download_word": null,
-                "remove_downloads_word": null
+                "download_word": "Download All",
+                "remove_downloads_word": "Remove All Downloads"
               },
               "description": null,
               "funding_links": [
