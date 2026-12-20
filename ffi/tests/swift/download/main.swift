@@ -62,6 +62,50 @@ func state(_ v: Object) -> LibraryItemState {
 func stateJSON(_ v: LibraryItemState) -> Object {
     switch v { case .notInLibrary:["type":"not_in_library"];case .inLibrary:["type":"in_library"];case .queued:["type":"queued"];case .downloaded:["type":"downloaded"];case .failed:["type":"failed"];case .downloading(let f):["type":"downloading","fraction":f];case .partly(let d,let n):["type":"partly","downloaded":d,"of":n] }
 }
+func trackActionName(_ action: TrackRowAction) -> String {
+    switch action {
+    case .playNext: "play_next"
+    case .addToQueue: "add_to_queue"
+    case .addToPlaylist: "add_to_playlist"
+    case .copyRssUrl: "copy_rss_url"
+    case .addToLibrary: "add_to_library"
+    case .removeFromLibrary: "remove_from_library"
+    case .download: "download"
+    case .removeDownload: "remove_download"
+    case .removeFromPlaylist: "remove_from_playlist"
+    case .removeFromUpNext: "remove_from_up_next"
+    }
+}
+func trackItemJSON(_ item: TrackRowItem) -> Object {
+    ["action": trackActionName(item.action), "label": item.label, "destructive": item.destructive]
+}
+func checkTrackActions(_ c: Object) {
+    let input = c["input"] as! Object
+    let place: TrackRowPlace = switch txt(input, "place") {
+    case "list": .list
+    case "up_next": .upNext
+    case "playlist": .playlist
+    default: fatalError("Unknown track row place.")
+    }
+    let actions = trackRowActions(input: TrackRowInput(
+        place: place,
+        state: state(input["state"] as! Object),
+        selecting: flag(input, "selecting"),
+        playable: flag(input, "playable"),
+        privateFeed: flag(input, "private_feed")
+    ))
+    check([
+        "menu": actions.menu.map(trackItemJSON),
+        "leading": actions.leading.map(trackItemJSON),
+        "leading_full": opt(actions.leadingFull.map(trackActionName)),
+        "trailing": actions.trailing.map(trackItemJSON),
+        "trailing_full": opt(actions.trailingFull.map(trackActionName))
+    ], c["expected"]!)
+    for (slide, full) in [(actions.leading, actions.leadingFull), (actions.trailing, actions.trailingFull)] {
+        precondition(slide.allSatisfy { actions.menu.contains($0) })
+        if let full { precondition(slide.first?.action == full) }
+    }
+}
 func event(_ e: Object) -> DownloadEvent {
     let now=uint(e,"now_ms")
     switch txt(e,"type") {
@@ -95,12 +139,14 @@ func libraryTrack(_ v: Object) -> LibraryTrack {
     LibraryTrack(group:.music,feedGuid:txt(v,"feedGuid"),trackGuid:txt(v,"trackGuid"),title:txt(v,"title"),artist:txt(v,"artist"),artistInputs:nil,releaseTitle:txt(v,"releaseTitle"),typeWord:txt(v,"typeWord"),releaseKind:nil,trackCount:nil,source:nil,medium:nil,podcastGuid:nil,valueBlocks:nil,releaseDate:nil,artworkUrl:nil,durationSeconds:nil,audioUrl:txt(v,"audioURL"),candidates:readCandidates(v,url:txt(v,"audioURL")),match:nil,itemGuid:nil,channelValueBlocks:nil)
 }
 let root=URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true)
-for subject in ["queue","stored","file-name","item-state","model","playback"] {
+for subject in ["queue","stored","file-name","item-state","model","playback","track-actions"] {
     let cases=json(try! Data(contentsOf:root.appendingPathComponent(subject+"-cases.json"))) as! [Object]
     for c in cases {
         print(subject+": "+txt(c,"name"))
         precondition(c["owner"] is String && c["source"] is String)
         switch subject {
+        case "track-actions":
+            checkTrackActions(c)
         case "queue":
             var queue=DownloadQueue()
             for s in c["steps"] as! [Object] {

@@ -65,6 +65,32 @@ private fun state(v:JSONObject):LibraryItemState=when(v.getString("type")) {
 private fun stateJson(v:LibraryItemState):JSONObject=when(v) {
     is LibraryItemState.NotInLibrary->obj("type" to "not_in_library");is LibraryItemState.InLibrary->obj("type" to "in_library");is LibraryItemState.Queued->obj("type" to "queued");is LibraryItemState.Downloaded->obj("type" to "downloaded");is LibraryItemState.Failed->obj("type" to "failed");is LibraryItemState.Downloading->obj("type" to "downloading","fraction" to v.fraction);is LibraryItemState.Partly->obj("type" to "partly","downloaded" to v.downloaded.toLong(),"of" to v.of.toLong())
 }
+private fun trackItemJson(item: TrackRowItem): JSONObject = obj(
+    "action" to item.action.name.lowercase(),
+    "label" to item.label,
+    "destructive" to item.destructive
+)
+private fun checkTrackActions(c: JSONObject) {
+    val input = c.getJSONObject("input")
+    val actions = trackRowActions(TrackRowInput(
+        place = TrackRowPlace.valueOf(input.getString("place").uppercase()),
+        state = state(input.getJSONObject("state")),
+        selecting = input.getBoolean("selecting"),
+        playable = input.getBoolean("playable"),
+        privateFeed = input.getBoolean("private_feed")
+    ))
+    checkValue(obj(
+        "menu" to JSONArray(actions.menu.map(::trackItemJson)),
+        "leading" to JSONArray(actions.leading.map(::trackItemJson)),
+        "leading_full" to actions.leadingFull?.name?.lowercase(),
+        "trailing" to JSONArray(actions.trailing.map(::trackItemJson)),
+        "trailing_full" to actions.trailingFull?.name?.lowercase()
+    ), c.get("expected"))
+    for ((slide, full) in listOf(actions.leading to actions.leadingFull, actions.trailing to actions.trailingFull)) {
+        check(actions.menu.containsAll(slide))
+        if (full != null) check(slide.firstOrNull()?.action == full)
+    }
+}
 private fun event(e:JSONObject):DownloadEvent {
     val now=e.u("now_ms")
     return when(e.getString("type")) {
@@ -95,13 +121,14 @@ private fun effectJson(e:DownloadEffect):JSONObject=when(e) {
 private fun libraryTrack(v:JSONObject)=LibraryTrack(group=MediumGroup.MUSIC,feedGuid=v.getString("feedGuid"),trackGuid=v.getString("trackGuid"),title=v.getString("title"),artist=v.getString("artist"),artistInputs=null,releaseTitle=v.getString("releaseTitle"),typeWord=v.getString("typeWord"),releaseKind=null,trackCount=null,source=null,medium=null,podcastGuid=null,valueBlocks=null,releaseDate=null,artworkUrl=null,durationSeconds=null,audioUrl=v.getString("audioURL"),candidates=readCandidates(v,v.getString("audioURL")),match=null,itemGuid=null,channelValueBlocks=null)
 fun main(args:Array<String>) {
     val root=File(args[0])
-    for(subject in listOf("queue","stored","file-name","item-state","model","playback")) {
+    for(subject in listOf("queue","stored","file-name","item-state","model","playback","track-actions")) {
         val cases=JSONArray(File(root,"$subject-cases.json").readText())
         for(index in 0 until cases.length()) {
             val c=cases.getJSONObject(index)
             println("$subject: ${c.getString("name")}")
             check(c.has("owner")&&c.has("source"))
             when(subject) {
+                "track-actions" -> checkTrackActions(c)
                 "queue"->{var queue=DownloadQueue();for(s in c.objects("steps")) {
                     val now=s.u("now_ms")
                     when(s.getString("op")) {

@@ -29,10 +29,23 @@ fn effects_json(effects: Vec<DownloadEffect>) -> Value {
     }
     value
 }
+fn check_track_actions(c: &Value) {
+    let actions = track_row_actions(&read(&c["input"]));
+    assert_eq!(json!(actions), c["expected"]);
+    for (slide, full) in [
+        (&actions.leading, actions.leading_full),
+        (&actions.trailing, actions.trailing_full),
+    ] {
+        assert!(slide.iter().all(|item| actions.menu.contains(item)));
+        if let Some(full) = full {
+            assert_eq!(slide.first().map(|item| item.action), Some(full));
+        }
+    }
+}
 #[test]
 #[expect(
     clippy::too_many_lines,
-    reason = "The runner dispatches the six shared case files"
+    reason = "The runner checks the seven shared case files"
 )]
 fn shared_download_cases() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("cases/download");
@@ -43,6 +56,7 @@ fn shared_download_cases() {
         "item-state",
         "model",
         "playback",
+        "track-actions",
     ] {
         let cases: Vec<Value> = serde_json::from_slice(
             &std::fs::read(root.join(format!("{subject}-cases.json"))).unwrap(),
@@ -52,6 +66,7 @@ fn shared_download_cases() {
             eprintln!("{subject}: {}", c["name"]);
             assert!(c["owner"].is_string() && c["source"].is_string());
             match subject {
+                "track-actions" => check_track_actions(c),
                 "queue" => {
                     let mut queue = DownloadQueue::new();
                     for step in c["steps"].as_array().unwrap() {

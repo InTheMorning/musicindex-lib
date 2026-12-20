@@ -10,6 +10,7 @@ mod model;
 mod playback;
 mod queue;
 mod stored;
+mod track_actions;
 
 pub use file_name::{download_file_name, download_file_stem, download_track_guid};
 pub use item_state::{
@@ -21,3 +22,6 @@ pub use playback::{
 };
 pub use queue::{DownloadJob, DownloadJobState, DownloadQueue};
 pub use stored::{read_pending_deletions, write_pending_deletions};
+pub use track_actions::{
+    TrackRowAction, TrackRowActions, TrackRowInput, TrackRowItem, TrackRowPlace, track_row_actions,
+};

@@ -1,0 +1,829 @@
+[
+  {
+    "name": "List with no Library item",
+    "owner": "musicindex ADR 0152 R-SLIDE-1 to R-SLIDE-5",
+    "source": "API task 067",
+    "input": {
+      "place": "list",
+      "state": { "type": "not_in_library" },
+      "selecting": false,
+      "playable": true,
+      "private_feed": false
+    },
+    "expected": {
+      "menu": [
+        { "action": "play_next", "label": "Play Next", "destructive": false },
+        { "action": "add_to_queue", "label": "Add to Queue", "destructive": false },
+        { "action": "add_to_playlist", "label": "Add to Playlist…", "destructive": false },
+        { "action": "download", "label": "Download", "destructive": false },
+        { "action": "add_to_library", "label": "Add to Library", "destructive": false }
+      ],
+      "leading": [
+        { "action": "play_next", "label": "Play Next", "destructive": false },
+        { "action": "add_to_queue", "label": "Add to Queue", "destructive": false }
+      ],
+      "leading_full": "play_next",
+      "trailing": [
+        { "action": "add_to_library", "label": "Add to Library", "destructive": false },
+        { "action": "download", "label": "Download", "destructive": false }
+      ],
+      "trailing_full": null
+    }
+  },
+  {
+    "name": "List with a Library item",
+    "owner": "musicindex ADR 0152 R-SLIDE-1 to R-SLIDE-5",
+    "source": "API task 067",
+    "input": {
+      "place": "list",
+      "state": { "type": "in_library" },
+      "selecting": false,
+      "playable": true,
+      "private_feed": false
+    },
+    "expected": {
+      "menu": [
+        { "action": "play_next", "label": "Play Next", "destructive": false },
+        { "action": "add_to_queue", "label": "Add to Queue", "destructive": false },
+        { "action": "add_to_playlist", "label": "Add to Playlist…", "destructive": false },
+        { "action": "download", "label": "Download", "destructive": false },
+        { "action": "remove_from_library", "label": "Remove from Library", "destructive": false }
+      ],
+      "leading": [
+        { "action": "play_next", "label": "Play Next", "destructive": false },
+        { "action": "add_to_queue", "label": "Add to Queue", "destructive": false }
+      ],
+      "leading_full": "play_next",
+      "trailing": [
+        { "action": "remove_from_library", "label": "Remove from Library", "destructive": false },
+        { "action": "download", "label": "Download", "destructive": false }
+      ],
+      "trailing_full": null
+    }
+  },
+  {
+    "name": "List with a queued download",
+    "owner": "musicindex ADR 0152 R-SLIDE-1 to R-SLIDE-5",
+    "source": "API task 067",
+    "input": {
+      "place": "list",
+      "state": { "type": "queued" },
+      "selecting": false,
+      "playable": true,
+      "private_feed": false
+    },
+    "expected": {
+      "menu": [
+        { "action": "play_next", "label": "Play Next", "destructive": false },
+        { "action": "add_to_queue", "label": "Add to Queue", "destructive": false },
+        { "action": "add_to_playlist", "label": "Add to Playlist…", "destructive": false },
+        { "action": "remove_download", "label": "Remove Download", "destructive": false },
+        { "action": "remove_from_library", "label": "Remove from Library", "destructive": false }
+      ],
+      "leading": [
+        { "action": "play_next", "label": "Play Next", "destructive": false },
+        { "action": "add_to_queue", "label": "Add to Queue", "destructive": false }
+      ],
+      "leading_full": "play_next",
+      "trailing": [
+        { "action": "remove_from_library", "label": "Remove from Library", "destructive": false },
+        { "action": "remove_download", "label": "Remove Download", "destructive": false }
+      ],
+      "trailing_full": null
+    }
+  },
+  {
+    "name": "List with a running download",
+    "owner": "musicindex ADR 0152 R-SLIDE-1 to R-SLIDE-5",
+    "source": "API task 067",
+    "input": {
+      "place": "list",
+      "state": {
+        "type": "downloading",
+        "fraction": 0.5
+      },
+      "selecting": false,
+      "playable": true,
+      "private_feed": false
+    },
+    "expected": {
+      "menu": [
+        { "action": "play_next", "label": "Play Next", "destructive": false },
+        { "action": "add_to_queue", "label": "Add to Queue", "destructive": false },
+        { "action": "add_to_playlist", "label": "Add to Playlist…", "destructive": false },
+        { "action": "remove_download", "label": "Remove Download", "destructive": false },
+        { "action": "remove_from_library", "label": "Remove from Library", "destructive": false }
+      ],
+      "leading": [
+        { "action": "play_next", "label": "Play Next", "destructive": false },
+        { "action": "add_to_queue", "label": "Add to Queue", "destructive": false }
+      ],
+      "leading_full": "play_next",
+      "trailing": [
+        { "action": "remove_from_library", "label": "Remove from Library", "destructive": false },
+        { "action": "remove_download", "label": "Remove Download", "destructive": false }
+      ],
+      "trailing_full": null
+    }
+  },
+  {
+    "name": "List with a partial download",
+    "owner": "musicindex ADR 0152 R-SLIDE-1 to R-SLIDE-5",
+    "source": "API task 067",
+    "input": {
+      "place": "list",
+      "state": {
+        "type": "partly",
+        "downloaded": 1,
+        "of": 2
+      },
+      "selecting": false,
+      "playable": true,
+      "private_feed": false
+    },
+    "expected": {
+      "menu": [
+        { "action": "play_next", "label": "Play Next", "destructive": false },
+        { "action": "add_to_queue", "label": "Add to Queue", "destructive": false },
+        { "action": "add_to_playlist", "label": "Add to Playlist…", "destructive": false },
+        { "action": "download", "label": "Download", "destructive": false },
+        { "action": "remove_from_library", "label": "Remove from Library", "destructive": false }
+      ],
+      "leading": [
+        { "action": "play_next", "label": "Play Next", "destructive": false },
+        { "action": "add_to_queue", "label": "Add to Queue", "destructive": false }
+      ],
+      "leading_full": "play_next",
+      "trailing": [
+        { "action": "remove_from_library", "label": "Remove from Library", "destructive": false },
+        { "action": "download", "label": "Download", "destructive": false }
+      ],
+      "trailing_full": null
+    }
+  },
+  {
+    "name": "List with a complete download",
+    "owner": "musicindex ADR 0152 R-SLIDE-1 to R-SLIDE-5",
+    "source": "API task 067",
+    "input": {
+      "place": "list",
+      "state": { "type": "downloaded" },
+      "selecting": false,
+      "playable": true,
+      "private_feed": false
+    },
+    "expected": {
+      "menu": [
+        { "action": "play_next", "label": "Play Next", "destructive": false },
+        { "action": "add_to_queue", "label": "Add to Queue", "destructive": false },
+        { "action": "add_to_playlist", "label": "Add to Playlist…", "destructive": false },
+        { "action": "remove_download", "label": "Remove Download", "destructive": false },
+        { "action": "remove_from_library", "label": "Remove from Library", "destructive": false }
+      ],
+      "leading": [
+        { "action": "play_next", "label": "Play Next", "destructive": false },
+        { "action": "add_to_queue", "label": "Add to Queue", "destructive": false }
+      ],
+      "leading_full": "play_next",
+      "trailing": [
+        { "action": "remove_from_library", "label": "Remove from Library", "destructive": false },
+        { "action": "remove_download", "label": "Remove Download", "destructive": false }
+      ],
+      "trailing_full": null
+    }
+  },
+  {
+    "name": "List with a failed download",
+    "owner": "musicindex ADR 0152 R-SLIDE-1 to R-SLIDE-5",
+    "source": "API task 067",
+    "input": {
+      "place": "list",
+      "state": { "type": "failed" },
+      "selecting": false,
+      "playable": true,
+      "private_feed": false
+    },
+    "expected": {
+      "menu": [
+        { "action": "play_next", "label": "Play Next", "destructive": false },
+        { "action": "add_to_queue", "label": "Add to Queue", "destructive": false },
+        { "action": "add_to_playlist", "label": "Add to Playlist…", "destructive": false },
+        { "action": "download", "label": "Download", "destructive": false },
+        { "action": "remove_from_library", "label": "Remove from Library", "destructive": false }
+      ],
+      "leading": [
+        { "action": "play_next", "label": "Play Next", "destructive": false },
+        { "action": "add_to_queue", "label": "Add to Queue", "destructive": false }
+      ],
+      "leading_full": "play_next",
+      "trailing": [
+        { "action": "remove_from_library", "label": "Remove from Library", "destructive": false },
+        { "action": "download", "label": "Download", "destructive": false }
+      ],
+      "trailing_full": null
+    }
+  },
+  {
+    "name": "Up Next with no Library item",
+    "owner": "musicindex ADR 0152 R-SLIDE-1 to R-SLIDE-5",
+    "source": "API task 067",
+    "input": {
+      "place": "up_next",
+      "state": { "type": "not_in_library" },
+      "selecting": false,
+      "playable": true,
+      "private_feed": false
+    },
+    "expected": {
+      "menu": [
+        { "action": "download", "label": "Download", "destructive": false },
+        { "action": "remove_from_up_next", "label": "Remove", "destructive": true }
+      ],
+      "leading": [],
+      "leading_full": null,
+      "trailing": [
+        { "action": "remove_from_up_next", "label": "Remove", "destructive": true },
+        { "action": "download", "label": "Download", "destructive": false }
+      ],
+      "trailing_full": "remove_from_up_next"
+    }
+  },
+  {
+    "name": "Up Next with a Library item",
+    "owner": "musicindex ADR 0152 R-SLIDE-1 to R-SLIDE-5",
+    "source": "API task 067",
+    "input": {
+      "place": "up_next",
+      "state": { "type": "in_library" },
+      "selecting": false,
+      "playable": true,
+      "private_feed": false
+    },
+    "expected": {
+      "menu": [
+        { "action": "download", "label": "Download", "destructive": false },
+        { "action": "remove_from_up_next", "label": "Remove", "destructive": true }
+      ],
+      "leading": [],
+      "leading_full": null,
+      "trailing": [
+        { "action": "remove_from_up_next", "label": "Remove", "destructive": true },
+        { "action": "download", "label": "Download", "destructive": false }
+      ],
+      "trailing_full": "remove_from_up_next"
+    }
+  },
+  {
+    "name": "Up Next with a complete download",
+    "owner": "musicindex ADR 0152 R-SLIDE-1 to R-SLIDE-5",
+    "source": "API task 067",
+    "input": {
+      "place": "up_next",
+      "state": { "type": "downloaded" },
+      "selecting": false,
+      "playable": true,
+      "private_feed": false
+    },
+    "expected": {
+      "menu": [
+        { "action": "remove_download", "label": "Remove Download", "destructive": false },
+        { "action": "remove_from_up_next", "label": "Remove", "destructive": true }
+      ],
+      "leading": [],
+      "leading_full": null,
+      "trailing": [
+        { "action": "remove_from_up_next", "label": "Remove", "destructive": true },
+        { "action": "remove_download", "label": "Remove Download", "destructive": false }
+      ],
+      "trailing_full": "remove_from_up_next"
+    }
+  },
+  {
+    "name": "Up Next with a queued download",
+    "owner": "musicindex ADR 0152 R-SLIDE-1 to R-SLIDE-5",
+    "source": "API task 067",
+    "input": {
+      "place": "up_next",
+      "state": { "type": "queued" },
+      "selecting": false,
+      "playable": true,
+      "private_feed": false
+    },
+    "expected": {
+      "menu": [
+        { "action": "remove_download", "label": "Remove Download", "destructive": false },
+        { "action": "remove_from_up_next", "label": "Remove", "destructive": true }
+      ],
+      "leading": [],
+      "leading_full": null,
+      "trailing": [
+        { "action": "remove_from_up_next", "label": "Remove", "destructive": true },
+        { "action": "remove_download", "label": "Remove Download", "destructive": false }
+      ],
+      "trailing_full": "remove_from_up_next"
+    }
+  },
+  {
+    "name": "Up Next with a running download",
+    "owner": "musicindex ADR 0152 R-SLIDE-1 to R-SLIDE-5",
+    "source": "API task 067",
+    "input": {
+      "place": "up_next",
+      "state": {
+        "type": "downloading",
+        "fraction": 0.5
+      },
+      "selecting": false,
+      "playable": true,
+      "private_feed": false
+    },
+    "expected": {
+      "menu": [
+        { "action": "remove_download", "label": "Remove Download", "destructive": false },
+        { "action": "remove_from_up_next", "label": "Remove", "destructive": true }
+      ],
+      "leading": [],
+      "leading_full": null,
+      "trailing": [
+        { "action": "remove_from_up_next", "label": "Remove", "destructive": true },
+        { "action": "remove_download", "label": "Remove Download", "destructive": false }
+      ],
+      "trailing_full": "remove_from_up_next"
+    }
+  },
+  {
+    "name": "Up Next with a partial download",
+    "owner": "musicindex ADR 0152 R-SLIDE-1 to R-SLIDE-5",
+    "source": "API task 067",
+    "input": {
+      "place": "up_next",
+      "state": {
+        "type": "partly",
+        "downloaded": 1,
+        "of": 2
+      },
+      "selecting": false,
+      "playable": true,
+      "private_feed": false
+    },
+    "expected": {
+      "menu": [
+        { "action": "download", "label": "Download", "destructive": false },
+        { "action": "remove_from_up_next", "label": "Remove", "destructive": true }
+      ],
+      "leading": [],
+      "leading_full": null,
+      "trailing": [
+        { "action": "remove_from_up_next", "label": "Remove", "destructive": true },
+        { "action": "download", "label": "Download", "destructive": false }
+      ],
+      "trailing_full": "remove_from_up_next"
+    }
+  },
+  {
+    "name": "Up Next with a failed download",
+    "owner": "musicindex ADR 0152 R-SLIDE-1 to R-SLIDE-5",
+    "source": "API task 067",
+    "input": {
+      "place": "up_next",
+      "state": { "type": "failed" },
+      "selecting": false,
+      "playable": true,
+      "private_feed": false
+    },
+    "expected": {
+      "menu": [
+        { "action": "download", "label": "Download", "destructive": false },
+        { "action": "remove_from_up_next", "label": "Remove", "destructive": true }
+      ],
+      "leading": [],
+      "leading_full": null,
+      "trailing": [
+        { "action": "remove_from_up_next", "label": "Remove", "destructive": true },
+        { "action": "download", "label": "Download", "destructive": false }
+      ],
+      "trailing_full": "remove_from_up_next"
+    }
+  },
+  {
+    "name": "Playlist with no Library item",
+    "owner": "musicindex ADR 0152 R-SLIDE-1 to R-SLIDE-5",
+    "source": "API task 067",
+    "input": {
+      "place": "playlist",
+      "state": { "type": "not_in_library" },
+      "selecting": false,
+      "playable": true,
+      "private_feed": false
+    },
+    "expected": {
+      "menu": [
+        { "action": "play_next", "label": "Play Next", "destructive": false },
+        { "action": "add_to_queue", "label": "Add to Queue", "destructive": false },
+        { "action": "add_to_playlist", "label": "Add to Playlist…", "destructive": false },
+        { "action": "download", "label": "Download", "destructive": false },
+        { "action": "remove_from_playlist", "label": "Remove from Playlist", "destructive": true }
+      ],
+      "leading": [
+        { "action": "play_next", "label": "Play Next", "destructive": false },
+        { "action": "add_to_queue", "label": "Add to Queue", "destructive": false }
+      ],
+      "leading_full": "play_next",
+      "trailing": [
+        { "action": "remove_from_playlist", "label": "Remove from Playlist", "destructive": true },
+        { "action": "download", "label": "Download", "destructive": false }
+      ],
+      "trailing_full": "remove_from_playlist"
+    }
+  },
+  {
+    "name": "Playlist with a Library item",
+    "owner": "musicindex ADR 0152 R-SLIDE-1 to R-SLIDE-5",
+    "source": "API task 067",
+    "input": {
+      "place": "playlist",
+      "state": { "type": "in_library" },
+      "selecting": false,
+      "playable": true,
+      "private_feed": false
+    },
+    "expected": {
+      "menu": [
+        { "action": "play_next", "label": "Play Next", "destructive": false },
+        { "action": "add_to_queue", "label": "Add to Queue", "destructive": false },
+        { "action": "add_to_playlist", "label": "Add to Playlist…", "destructive": false },
+        { "action": "download", "label": "Download", "destructive": false },
+        { "action": "remove_from_playlist", "label": "Remove from Playlist", "destructive": true }
+      ],
+      "leading": [
+        { "action": "play_next", "label": "Play Next", "destructive": false },
+        { "action": "add_to_queue", "label": "Add to Queue", "destructive": false }
+      ],
+      "leading_full": "play_next",
+      "trailing": [
+        { "action": "remove_from_playlist", "label": "Remove from Playlist", "destructive": true },
+        { "action": "download", "label": "Download", "destructive": false }
+      ],
+      "trailing_full": "remove_from_playlist"
+    }
+  },
+  {
+    "name": "Playlist with a complete download",
+    "owner": "musicindex ADR 0152 R-SLIDE-1 to R-SLIDE-5",
+    "source": "API task 067",
+    "input": {
+      "place": "playlist",
+      "state": { "type": "downloaded" },
+      "selecting": false,
+      "playable": true,
+      "private_feed": false
+    },
+    "expected": {
+      "menu": [
+        { "action": "play_next", "label": "Play Next", "destructive": false },
+        { "action": "add_to_queue", "label": "Add to Queue", "destructive": false },
+        { "action": "add_to_playlist", "label": "Add to Playlist…", "destructive": false },
+        { "action": "remove_download", "label": "Remove Download", "destructive": false },
+        { "action": "remove_from_playlist", "label": "Remove from Playlist", "destructive": true }
+      ],
+      "leading": [
+        { "action": "play_next", "label": "Play Next", "destructive": false },
+        { "action": "add_to_queue", "label": "Add to Queue", "destructive": false }
+      ],
+      "leading_full": "play_next",
+      "trailing": [
+        { "action": "remove_from_playlist", "label": "Remove from Playlist", "destructive": true },
+        { "action": "remove_download", "label": "Remove Download", "destructive": false }
+      ],
+      "trailing_full": "remove_from_playlist"
+    }
+  },
+  {
+    "name": "Playlist with a queued download",
+    "owner": "musicindex ADR 0152 R-SLIDE-1 to R-SLIDE-5",
+    "source": "API task 067",
+    "input": {
+      "place": "playlist",
+      "state": { "type": "queued" },
+      "selecting": false,
+      "playable": true,
+      "private_feed": false
+    },
+    "expected": {
+      "menu": [
+        { "action": "play_next", "label": "Play Next", "destructive": false },
+        { "action": "add_to_queue", "label": "Add to Queue", "destructive": false },
+        { "action": "add_to_playlist", "label": "Add to Playlist…", "destructive": false },
+        { "action": "remove_download", "label": "Remove Download", "destructive": false },
+        { "action": "remove_from_playlist", "label": "Remove from Playlist", "destructive": true }
+      ],
+      "leading": [
+        { "action": "play_next", "label": "Play Next", "destructive": false },
+        { "action": "add_to_queue", "label": "Add to Queue", "destructive": false }
+      ],
+      "leading_full": "play_next",
+      "trailing": [
+        { "action": "remove_from_playlist", "label": "Remove from Playlist", "destructive": true },
+        { "action": "remove_download", "label": "Remove Download", "destructive": false }
+      ],
+      "trailing_full": "remove_from_playlist"
+    }
+  },
+  {
+    "name": "Playlist with a running download",
+    "owner": "musicindex ADR 0152 R-SLIDE-1 to R-SLIDE-5",
+    "source": "API task 067",
+    "input": {
+      "place": "playlist",
+      "state": {
+        "type": "downloading",
+        "fraction": 0.5
+      },
+      "selecting": false,
+      "playable": true,
+      "private_feed": false
+    },
+    "expected": {
+      "menu": [
+        { "action": "play_next", "label": "Play Next", "destructive": false },
+        { "action": "add_to_queue", "label": "Add to Queue", "destructive": false },
+        { "action": "add_to_playlist", "label": "Add to Playlist…", "destructive": false },
+        { "action": "remove_download", "label": "Remove Download", "destructive": false },
+        { "action": "remove_from_playlist", "label": "Remove from Playlist", "destructive": true }
+      ],
+      "leading": [
+        { "action": "play_next", "label": "Play Next", "destructive": false },
+        { "action": "add_to_queue", "label": "Add to Queue", "destructive": false }
+      ],
+      "leading_full": "play_next",
+      "trailing": [
+        { "action": "remove_from_playlist", "label": "Remove from Playlist", "destructive": true },
+        { "action": "remove_download", "label": "Remove Download", "destructive": false }
+      ],
+      "trailing_full": "remove_from_playlist"
+    }
+  },
+  {
+    "name": "Playlist with a partial download",
+    "owner": "musicindex ADR 0152 R-SLIDE-1 to R-SLIDE-5",
+    "source": "API task 067",
+    "input": {
+      "place": "playlist",
+      "state": {
+        "type": "partly",
+        "downloaded": 1,
+        "of": 2
+      },
+      "selecting": false,
+      "playable": true,
+      "private_feed": false
+    },
+    "expected": {
+      "menu": [
+        { "action": "play_next", "label": "Play Next", "destructive": false },
+        { "action": "add_to_queue", "label": "Add to Queue", "destructive": false },
+        { "action": "add_to_playlist", "label": "Add to Playlist…", "destructive": false },
+        { "action": "download", "label": "Download", "destructive": false },
+        { "action": "remove_from_playlist", "label": "Remove from Playlist", "destructive": true }
+      ],
+      "leading": [
+        { "action": "play_next", "label": "Play Next", "destructive": false },
+        { "action": "add_to_queue", "label": "Add to Queue", "destructive": false }
+      ],
+      "leading_full": "play_next",
+      "trailing": [
+        { "action": "remove_from_playlist", "label": "Remove from Playlist", "destructive": true },
+        { "action": "download", "label": "Download", "destructive": false }
+      ],
+      "trailing_full": "remove_from_playlist"
+    }
+  },
+  {
+    "name": "Playlist with a failed download",
+    "owner": "musicindex ADR 0152 R-SLIDE-1 to R-SLIDE-5",
+    "source": "API task 067",
+    "input": {
+      "place": "playlist",
+      "state": { "type": "failed" },
+      "selecting": false,
+      "playable": true,
+      "private_feed": false
+    },
+    "expected": {
+      "menu": [
+        { "action": "play_next", "label": "Play Next", "destructive": false },
+        { "action": "add_to_queue", "label": "Add to Queue", "destructive": false },
+        { "action": "add_to_playlist", "label": "Add to Playlist…", "destructive": false },
+        { "action": "download", "label": "Download", "destructive": false },
+        { "action": "remove_from_playlist", "label": "Remove from Playlist", "destructive": true }
+      ],
+      "leading": [
+        { "action": "play_next", "label": "Play Next", "destructive": false },
+        { "action": "add_to_queue", "label": "Add to Queue", "destructive": false }
+      ],
+      "leading_full": "play_next",
+      "trailing": [
+        { "action": "remove_from_playlist", "label": "Remove from Playlist", "destructive": true },
+        { "action": "download", "label": "Download", "destructive": false }
+      ],
+      "trailing_full": "remove_from_playlist"
+    }
+  },
+  {
+    "name": "List without a playable item",
+    "owner": "musicindex ADR 0152 R-SLIDE-1 to R-SLIDE-5",
+    "source": "API task 067",
+    "input": {
+      "place": "list",
+      "state": { "type": "not_in_library" },
+      "selecting": false,
+      "playable": false,
+      "private_feed": false
+    },
+    "expected": {
+      "menu": [
+        { "action": "download", "label": "Download", "destructive": false },
+        { "action": "add_to_library", "label": "Add to Library", "destructive": false }
+      ],
+      "leading": [],
+      "leading_full": null,
+      "trailing": [
+        { "action": "add_to_library", "label": "Add to Library", "destructive": false },
+        { "action": "download", "label": "Download", "destructive": false }
+      ],
+      "trailing_full": null
+    }
+  },
+  {
+    "name": "List with a private feed",
+    "owner": "musicindex ADR 0152 R-SLIDE-1 to R-SLIDE-5",
+    "source": "API task 067",
+    "input": {
+      "place": "list",
+      "state": { "type": "in_library" },
+      "selecting": false,
+      "playable": true,
+      "private_feed": true
+    },
+    "expected": {
+      "menu": [
+        { "action": "play_next", "label": "Play Next", "destructive": false },
+        { "action": "add_to_queue", "label": "Add to Queue", "destructive": false },
+        { "action": "add_to_playlist", "label": "Add to Playlist…", "destructive": false },
+        { "action": "copy_rss_url", "label": "Copy RSS URL", "destructive": false },
+        { "action": "download", "label": "Download", "destructive": false },
+        { "action": "remove_from_library", "label": "Remove from Library", "destructive": false }
+      ],
+      "leading": [
+        { "action": "play_next", "label": "Play Next", "destructive": false },
+        { "action": "add_to_queue", "label": "Add to Queue", "destructive": false }
+      ],
+      "leading_full": "play_next",
+      "trailing": [
+        { "action": "remove_from_library", "label": "Remove from Library", "destructive": false },
+        { "action": "download", "label": "Download", "destructive": false }
+      ],
+      "trailing_full": null
+    }
+  },
+  {
+    "name": "Playlist with a private feed",
+    "owner": "musicindex ADR 0152 R-SLIDE-1 to R-SLIDE-5",
+    "source": "API task 067",
+    "input": {
+      "place": "playlist",
+      "state": { "type": "in_library" },
+      "selecting": false,
+      "playable": true,
+      "private_feed": true
+    },
+    "expected": {
+      "menu": [
+        { "action": "play_next", "label": "Play Next", "destructive": false },
+        { "action": "add_to_queue", "label": "Add to Queue", "destructive": false },
+        { "action": "add_to_playlist", "label": "Add to Playlist…", "destructive": false },
+        { "action": "copy_rss_url", "label": "Copy RSS URL", "destructive": false },
+        { "action": "download", "label": "Download", "destructive": false },
+        { "action": "remove_from_playlist", "label": "Remove from Playlist", "destructive": true }
+      ],
+      "leading": [
+        { "action": "play_next", "label": "Play Next", "destructive": false },
+        { "action": "add_to_queue", "label": "Add to Queue", "destructive": false }
+      ],
+      "leading_full": "play_next",
+      "trailing": [
+        { "action": "remove_from_playlist", "label": "Remove from Playlist", "destructive": true },
+        { "action": "download", "label": "Download", "destructive": false }
+      ],
+      "trailing_full": "remove_from_playlist"
+    }
+  },
+  {
+    "name": "Playlist with a private feed and no playable item",
+    "owner": "musicindex ADR 0152 R-SLIDE-1 to R-SLIDE-5",
+    "source": "API task 067",
+    "input": {
+      "place": "playlist",
+      "state": { "type": "in_library" },
+      "selecting": false,
+      "playable": false,
+      "private_feed": true
+    },
+    "expected": {
+      "menu": [
+        { "action": "copy_rss_url", "label": "Copy RSS URL", "destructive": false },
+        { "action": "download", "label": "Download", "destructive": false },
+        { "action": "remove_from_playlist", "label": "Remove from Playlist", "destructive": true }
+      ],
+      "leading": [],
+      "leading_full": null,
+      "trailing": [
+        { "action": "remove_from_playlist", "label": "Remove from Playlist", "destructive": true },
+        { "action": "download", "label": "Download", "destructive": false }
+      ],
+      "trailing_full": "remove_from_playlist"
+    }
+  },
+  {
+    "name": "Up Next with a private feed",
+    "owner": "musicindex ADR 0152 R-SLIDE-1 to R-SLIDE-5",
+    "source": "API task 067",
+    "input": {
+      "place": "up_next",
+      "state": { "type": "downloaded" },
+      "selecting": false,
+      "playable": true,
+      "private_feed": true
+    },
+    "expected": {
+      "menu": [
+        { "action": "remove_download", "label": "Remove Download", "destructive": false },
+        { "action": "remove_from_up_next", "label": "Remove", "destructive": true }
+      ],
+      "leading": [],
+      "leading_full": null,
+      "trailing": [
+        { "action": "remove_from_up_next", "label": "Remove", "destructive": true },
+        { "action": "remove_download", "label": "Remove Download", "destructive": false }
+      ],
+      "trailing_full": "remove_from_up_next"
+    }
+  },
+  {
+    "name": "List with Select active",
+    "owner": "musicindex ADR 0152 R-SLIDE-1 to R-SLIDE-5",
+    "source": "API task 067",
+    "input": {
+      "place": "list",
+      "state": { "type": "not_in_library" },
+      "selecting": true,
+      "playable": true,
+      "private_feed": true
+    },
+    "expected": {
+      "menu": [],
+      "leading": [],
+      "leading_full": null,
+      "trailing": [],
+      "trailing_full": null
+    }
+  },
+  {
+    "name": "Up Next with Select active",
+    "owner": "musicindex ADR 0152 R-SLIDE-1 to R-SLIDE-5",
+    "source": "API task 067",
+    "input": {
+      "place": "up_next",
+      "state": { "type": "downloaded" },
+      "selecting": true,
+      "playable": true,
+      "private_feed": false
+    },
+    "expected": {
+      "menu": [],
+      "leading": [],
+      "leading_full": null,
+      "trailing": [],
+      "trailing_full": null
+    }
+  },
+  {
+    "name": "Playlist with Select active",
+    "owner": "musicindex ADR 0152 R-SLIDE-1 to R-SLIDE-5",
+    "source": "API task 067",
+    "input": {
+      "place": "playlist",
+      "state": { "type": "in_library" },
+      "selecting": true,
+      "playable": true,
+      "private_feed": false
+    },
+    "expected": {
+      "menu": [],
+      "leading": [],
+      "leading_full": null,
+      "trailing": [],
+      "trailing_full": null
+    }
+  }
+]

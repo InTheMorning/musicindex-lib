@@ -620,6 +620,13 @@ each `StartDownload` before the next event. The app keeps the HTTP download, the
 screens. `ffi/src/download.rs` exports the module, and the case files are in `api/cases/download/`
 ([api task 030](docs/tasks/api-task-030.md)). No app uses this code at this time.
 
+`track_row_actions` gives the ⋯ menu and the two slides of a track row from one list, so each slide action is also
+a menu item with the same label (musicindex ADR 0152 R-SLIDE-5). The input is the place (a list, Up Next or a
+playlist), the `LibraryItemState`, **Select**, a playable item and a private feed. The result gives the labels of
+the Library toggle and the Download toggle, the sequence of each slide and the action of a full slide. The app shows
+the result and does each action. The case file is `api/cases/download/track-actions-cases.json`
+([api task 067](docs/tasks/api-task-067.md)). No app uses the function at this time.
+
 The module `display_session` of `stream/` holds the relay display session (Rainbrook ADR 0008, ADR 0011, ADR 0018 and
 ADR 0028 rule 13). `DisplaySession` takes the relay events and gives the waits and the shown track. The app runs each
 wait on its audio clock and sends `Fire`. A fire of a timed track removes the older timed waits, as the Swift app

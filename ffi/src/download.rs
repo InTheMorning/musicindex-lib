@@ -118,6 +118,113 @@ impl From<core::LibraryItemState> for LibraryItemState {
         }
     }
 }
+/// The binding type for `TrackRowPlace`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum TrackRowPlace {
+    List,
+    UpNext,
+    Playlist,
+}
+
+impl From<TrackRowPlace> for core::TrackRowPlace {
+    fn from(value: TrackRowPlace) -> Self {
+        match value {
+            TrackRowPlace::List => Self::List,
+            TrackRowPlace::UpNext => Self::UpNext,
+            TrackRowPlace::Playlist => Self::Playlist,
+        }
+    }
+}
+
+/// The binding type for `TrackRowInput`.
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct TrackRowInput {
+    pub place: TrackRowPlace,
+    pub state: LibraryItemState,
+    pub selecting: bool,
+    pub playable: bool,
+    pub private_feed: bool,
+}
+
+/// The binding type for `TrackRowAction`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum TrackRowAction {
+    PlayNext,
+    AddToQueue,
+    AddToPlaylist,
+    CopyRssUrl,
+    AddToLibrary,
+    RemoveFromLibrary,
+    Download,
+    RemoveDownload,
+    RemoveFromPlaylist,
+    RemoveFromUpNext,
+}
+
+impl From<core::TrackRowAction> for TrackRowAction {
+    fn from(value: core::TrackRowAction) -> Self {
+        match value {
+            core::TrackRowAction::PlayNext => Self::PlayNext,
+            core::TrackRowAction::AddToQueue => Self::AddToQueue,
+            core::TrackRowAction::AddToPlaylist => Self::AddToPlaylist,
+            core::TrackRowAction::CopyRssUrl => Self::CopyRssUrl,
+            core::TrackRowAction::AddToLibrary => Self::AddToLibrary,
+            core::TrackRowAction::RemoveFromLibrary => Self::RemoveFromLibrary,
+            core::TrackRowAction::Download => Self::Download,
+            core::TrackRowAction::RemoveDownload => Self::RemoveDownload,
+            core::TrackRowAction::RemoveFromPlaylist => Self::RemoveFromPlaylist,
+            core::TrackRowAction::RemoveFromUpNext => Self::RemoveFromUpNext,
+        }
+    }
+}
+
+/// The binding type for `TrackRowItem`.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct TrackRowItem {
+    pub action: TrackRowAction,
+    pub label: String,
+    pub destructive: bool,
+}
+
+impl From<core::TrackRowItem> for TrackRowItem {
+    fn from(value: core::TrackRowItem) -> Self {
+        Self {
+            action: value.action.into(),
+            label: value.label,
+            destructive: value.destructive,
+        }
+    }
+}
+
+/// The binding type for `TrackRowActions`.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct TrackRowActions {
+    pub menu: Vec<TrackRowItem>,
+    pub leading: Vec<TrackRowItem>,
+    pub leading_full: Option<TrackRowAction>,
+    pub trailing: Vec<TrackRowItem>,
+    pub trailing_full: Option<TrackRowAction>,
+}
+
+/// Gives the menu and slide actions for one track row.
+#[uniffi::export]
+pub fn track_row_actions(input: TrackRowInput) -> TrackRowActions {
+    let actions = core::track_row_actions(&core::TrackRowInput {
+        place: input.place.into(),
+        state: input.state.into(),
+        selecting: input.selecting,
+        playable: input.playable,
+        private_feed: input.private_feed,
+    });
+    TrackRowActions {
+        menu: actions.menu.into_iter().map(Into::into).collect(),
+        leading: actions.leading.into_iter().map(Into::into).collect(),
+        leading_full: actions.leading_full.map(Into::into),
+        trailing: actions.trailing.into_iter().map(Into::into).collect(),
+        trailing_full: actions.trailing_full.map(Into::into),
+    }
+}
+
 /// The binding type for `DownloadTap`
 #[derive(Clone, Debug, PartialEq, uniffi::Enum)]
 pub enum DownloadTap {
