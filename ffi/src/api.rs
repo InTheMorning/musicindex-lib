@@ -1465,6 +1465,17 @@ pub struct PlayFeed {
     pub feed_url: Option<String>,
 }
 
+impl From<PlayFeed> for api::PlayFeed {
+    fn from(v: PlayFeed) -> Self {
+        Self {
+            title: v.title,
+            website_url: v.website_url,
+            npub: v.npub,
+            feed_url: v.feed_url,
+        }
+    }
+}
+
 /// Gives the URL of the feed read of the play, in the medium group of the
 /// record, or none for a local key (musicindex ADR 0149 R-PODSEARCH-5 item 4).
 ///
@@ -1673,12 +1684,7 @@ pub fn info_menu_state(input: InfoMenuInput) -> InfoMenuState {
         song: input.song.map(Into::into),
         track_title: input.track_title,
         feed_guid: input.feed_guid,
-        feed: input.feed.map(|feed| api::PlayFeed {
-            title: feed.title,
-            website_url: feed.website_url,
-            npub: feed.npub,
-            feed_url: feed.feed_url,
-        }),
+        feed: input.feed.map(Into::into),
         support_links: input.support_links.into_iter().map(Into::into).collect(),
         station: input.station.map(|station| api::InfoMenuStation {
             name: station.name,

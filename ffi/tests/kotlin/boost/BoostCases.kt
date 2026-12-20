@@ -97,8 +97,9 @@ private fun lightningStep(e:JSONObject):Any? {
         }
     }
 }
+private fun playValueJson(v:BoostPlayValue) = obj("payload" to v.payload?.blockGuid,"release" to targetJson(v.release),"release_name" to v.releaseName)
 private class State {
-    val trigger=BoostTrigger();val pairing=BoostPairing();val mark=AutoBoostHeartMark();var record=DailySongRecord()
+    val trigger=BoostTrigger();val pairing=BoostPairing();val mark=AutoBoostHeartMark();var record=DailySongRecord();val values=BoostPlayValues()
     fun apply(e:JSONObject):Any? {
         val op=e.getString("op")
         return when(op) {
@@ -126,6 +127,21 @@ private class State {
             "mark_record" -> { mark.record(e.getBoolean("failed"),e.stringOrNull("boosted"),e.stringOrNull("current"));mark.isShown() }
             "mark_play" -> { mark.playStarted(e.getString("id"));mark.isShown() }
             "mark_read" -> mark.isShown()
+            "pv_start" -> values.start(e.getString("play"))
+            "pv_read_feed" -> values.readFeed(e.getString("play"),e.getString("feed_guid"),e.getString("item_title"),
+                e.optJSONObject("feed")?.let { PlayFeed(it.optString("title").takeUnless { _ -> it.isNull("title") },null,null,null) },payload(e.optJSONObject("payload")))
+            "pv_read_library" -> values.readLibrary(e.getString("play"),e.getString("feed_guid"),e.getString("item_title"),
+                e.optString("release_title").takeUnless { e.isNull("release_title") },payload(e.optJSONObject("payload")))
+            "pv_read" -> {
+                val play=e.getString("play")
+                val manual=values.manualTarget(play,e.getString("title"),e.optString("artist").takeUnless { e.isNull("artist") })?.let {
+                    it as ManualBoostTarget.OnDemand
+                    obj("title" to it.title,"artist" to it.artist,"payload" to it.payload.blockGuid)
+                }
+                obj("value" to values.value(play)?.let(::playValueJson),"has_value" to values.hasValue(play),"manual" to manual)
+            }
+            "pv_moment" -> values.moment(e.getString("play"))
+            "pv_end" -> values.end(e.getString("play"))?.let(::playValueJson) ?: JSONObject.NULL
             "result" -> {
                 val r=result(e.getJSONObject("result"))
                 obj("text" to boostStatusText(r),"retry" to boostRetryText(r),"failed" to boostResultFailed(r),"paid_sats" to wholeSats(r.paidMsat.coerceAtLeast(0).toULong()).toLong(),"unknown_sats" to wholeSats(r.unknownMsat.coerceAtLeast(0).toULong()).toLong(),"after" to autoBoostLineAfter(e.getString("title"),e.getLong("amount_sats"),strings(e.getJSONArray("recipients")),r))
@@ -366,7 +382,7 @@ private fun trackValueStep(e:JSONObject):Any? {
         "payload" to v.payload?.let(::payloadJson),"has_value" to v.hasValue)
 }
 fun main(args:Array<String>) {
-    for(subject in listOf("trigger","heart","split","plan","override","limit","song-record","pairing","status-text","record","lightning-address","settings","payer","history","routes","sheet","track-value")) {
+    for(subject in listOf("trigger","heart","split","plan","override","limit","song-record","pairing","status-text","record","lightning-address","settings","payer","history","routes","sheet","track-value","play-values")) {
         val cases=JSONObject(File(args[0],"$subject-cases.json").readText()).getJSONArray("cases").objects()
         for(c in cases) {
             val state=State()

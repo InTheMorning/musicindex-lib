@@ -1,0 +1,915 @@
+{
+  "cases": [
+    {
+      "name": "onlyTheFirstStartOfAPlayReadsTheValue",
+      "owner": "Rainbrook ADR 0047 §Auto-boost of an on-demand item items 3 and 7",
+      "source": "BoostModel.swift at Rainbrook 689cc77 and AutoBoostModel.kt at Rainbrook Android 4f48158",
+      "steps": [
+        {
+          "event": {
+            "op": "pv_start",
+            "play": "a"
+          },
+          "expected": true
+        },
+        {
+          "event": {
+            "op": "pv_start",
+            "play": "a"
+          },
+          "expected": false
+        },
+        {
+          "event": {
+            "op": "pv_start",
+            "play": "b"
+          },
+          "expected": true
+        }
+      ]
+    },
+    {
+      "name": "aPlayHasNoValueWhileTheReadRuns",
+      "owner": "Rainbrook ADR 0047 §The value of an on-demand item and §Manual boost",
+      "source": "BoostModel.swift at Rainbrook 689cc77 and AutoBoostModel.kt at Rainbrook Android 4f48158",
+      "steps": [
+        {
+          "event": {
+            "op": "pv_start",
+            "play": "a"
+          },
+          "expected": true
+        },
+        {
+          "event": {
+            "op": "pv_read",
+            "play": "a",
+            "title": "So What",
+            "artist": "Miles Davis"
+          },
+          "expected": {
+            "value": null,
+            "has_value": null,
+            "manual": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "theFeedReadGivesThePayloadAndTheReleaseName",
+      "owner": "Rainbrook ADR 0047 §The value of an on-demand item and §Manual boost",
+      "source": "BoostModel.swift at Rainbrook 689cc77 and AutoBoostModel.kt at Rainbrook Android 4f48158",
+      "steps": [
+        {
+          "event": {
+            "op": "pv_start",
+            "play": "a"
+          },
+          "expected": true
+        },
+        {
+          "event": {
+            "op": "pv_read_feed",
+            "play": "a",
+            "feed_guid": "feed-1",
+            "item_title": "So What",
+            "feed": {
+              "title": "Kind of Blue"
+            },
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": true
+        },
+        {
+          "event": {
+            "op": "pv_read",
+            "play": "a",
+            "title": "So What",
+            "artist": "Miles Davis"
+          },
+          "expected": {
+            "value": {
+              "payload": "block-1",
+              "release": {
+                "type": "release",
+                "feed_guid": "feed-1"
+              },
+              "release_name": "Kind of Blue"
+            },
+            "has_value": true,
+            "manual": {
+              "title": "So What",
+              "artist": "Miles Davis",
+              "payload": "block-1"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "noFeedResultDropsThePayload",
+      "owner": "Rainbrook ADR 0047 §The value of an on-demand item and §Manual boost",
+      "source": "BoostModel.swift at Rainbrook 689cc77 and AutoBoostModel.kt at Rainbrook Android 4f48158",
+      "steps": [
+        {
+          "event": {
+            "op": "pv_start",
+            "play": "a"
+          },
+          "expected": true
+        },
+        {
+          "event": {
+            "op": "pv_read_feed",
+            "play": "a",
+            "feed_guid": "feed-1",
+            "item_title": "So What",
+            "feed": null,
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": true
+        },
+        {
+          "event": {
+            "op": "pv_read",
+            "play": "a",
+            "title": "So What",
+            "artist": "Miles Davis"
+          },
+          "expected": {
+            "value": {
+              "payload": null,
+              "release": {
+                "type": "release",
+                "feed_guid": "feed-1"
+              },
+              "release_name": "So What"
+            },
+            "has_value": false,
+            "manual": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "aFeedWithNoTitleGivesTheItemTitle",
+      "owner": "Rainbrook ADR 0047 §The value of an on-demand item and §Manual boost",
+      "source": "BoostModel.swift at Rainbrook 689cc77 and AutoBoostModel.kt at Rainbrook Android 4f48158",
+      "steps": [
+        {
+          "event": {
+            "op": "pv_start",
+            "play": "a"
+          },
+          "expected": true
+        },
+        {
+          "event": {
+            "op": "pv_read_feed",
+            "play": "a",
+            "feed_guid": "feed-1",
+            "item_title": "So What",
+            "feed": {
+              "title": null
+            },
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": true
+        },
+        {
+          "event": {
+            "op": "pv_read",
+            "play": "a",
+            "title": "So What",
+            "artist": "Miles Davis"
+          },
+          "expected": {
+            "value": {
+              "payload": "block-1",
+              "release": {
+                "type": "release",
+                "feed_guid": "feed-1"
+              },
+              "release_name": "So What"
+            },
+            "has_value": true,
+            "manual": {
+              "title": "So What",
+              "artist": "Miles Davis",
+              "payload": "block-1"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "noPayloadGivesNoValueAndNoTarget",
+      "owner": "Rainbrook ADR 0047 §The value of an on-demand item and §Manual boost",
+      "source": "BoostModel.swift at Rainbrook 689cc77 and AutoBoostModel.kt at Rainbrook Android 4f48158",
+      "steps": [
+        {
+          "event": {
+            "op": "pv_start",
+            "play": "a"
+          },
+          "expected": true
+        },
+        {
+          "event": {
+            "op": "pv_read_feed",
+            "play": "a",
+            "feed_guid": "feed-1",
+            "item_title": "So What",
+            "feed": {
+              "title": "Kind of Blue"
+            },
+            "payload": null
+          },
+          "expected": true
+        },
+        {
+          "event": {
+            "op": "pv_read",
+            "play": "a",
+            "title": "So What",
+            "artist": "Miles Davis"
+          },
+          "expected": {
+            "value": {
+              "payload": null,
+              "release": {
+                "type": "release",
+                "feed_guid": "feed-1"
+              },
+              "release_name": "Kind of Blue"
+            },
+            "has_value": false,
+            "manual": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "aPayloadWithNoPayableDestinationHasNoManualTarget",
+      "owner": "Rainbrook ADR 0047 §The value of an on-demand item and §Manual boost",
+      "source": "BoostModel.swift at Rainbrook 689cc77 and AutoBoostModel.kt at Rainbrook Android 4f48158",
+      "steps": [
+        {
+          "event": {
+            "op": "pv_start",
+            "play": "a"
+          },
+          "expected": true
+        },
+        {
+          "event": {
+            "op": "pv_read_feed",
+            "play": "a",
+            "feed_guid": "feed-1",
+            "item_title": "So What",
+            "feed": {
+              "title": "Kind of Blue"
+            },
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-dead",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@example.com",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": true
+        },
+        {
+          "event": {
+            "op": "pv_read",
+            "play": "a",
+            "title": "So What",
+            "artist": "Miles Davis"
+          },
+          "expected": {
+            "value": {
+              "payload": "block-dead",
+              "release": {
+                "type": "release",
+                "feed_guid": "feed-1"
+              },
+              "release_name": "Kind of Blue"
+            },
+            "has_value": true,
+            "manual": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "theLibraryReadGivesTheReleaseTitle",
+      "owner": "Rainbrook ADR 0047 §The value of an on-demand item and §Manual boost",
+      "source": "BoostModel.swift at Rainbrook 689cc77 and AutoBoostModel.kt at Rainbrook Android 4f48158",
+      "steps": [
+        {
+          "event": {
+            "op": "pv_start",
+            "play": "a"
+          },
+          "expected": true
+        },
+        {
+          "event": {
+            "op": "pv_read_library",
+            "play": "a",
+            "feed_guid": "feed-1",
+            "item_title": "So What",
+            "release_title": "Home Tapes",
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": true
+        },
+        {
+          "event": {
+            "op": "pv_read",
+            "play": "a",
+            "title": "So What",
+            "artist": null
+          },
+          "expected": {
+            "value": {
+              "payload": "block-1",
+              "release": {
+                "type": "release",
+                "feed_guid": "feed-1"
+              },
+              "release_name": "Home Tapes"
+            },
+            "has_value": true,
+            "manual": {
+              "title": "So What",
+              "artist": "",
+              "payload": "block-1"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "aLibraryTrackWithNoReleaseTitleGivesTheItemTitle",
+      "owner": "Rainbrook ADR 0047 §The value of an on-demand item and §Manual boost",
+      "source": "BoostModel.swift at Rainbrook 689cc77 and AutoBoostModel.kt at Rainbrook Android 4f48158",
+      "steps": [
+        {
+          "event": {
+            "op": "pv_start",
+            "play": "a"
+          },
+          "expected": true
+        },
+        {
+          "event": {
+            "op": "pv_read_library",
+            "play": "a",
+            "feed_guid": "feed-1",
+            "item_title": "So What",
+            "release_title": null,
+            "payload": null
+          },
+          "expected": true
+        },
+        {
+          "event": {
+            "op": "pv_read",
+            "play": "a",
+            "title": "So What",
+            "artist": "Miles Davis"
+          },
+          "expected": {
+            "value": {
+              "payload": null,
+              "release": {
+                "type": "release",
+                "feed_guid": "feed-1"
+              },
+              "release_name": "So What"
+            },
+            "has_value": false,
+            "manual": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "thePlayKeepsItsTargetUntilItEnds",
+      "owner": "Rainbrook ADR 0047 §Auto-boost of an on-demand item items 3 and 7; Rainbrook ADR 0047 §The value of an on-demand item and §Manual boost",
+      "source": "BoostModel.swift at Rainbrook 689cc77 and AutoBoostModel.kt at Rainbrook Android 4f48158",
+      "steps": [
+        {
+          "event": {
+            "op": "pv_start",
+            "play": "a"
+          },
+          "expected": true
+        },
+        {
+          "event": {
+            "op": "pv_read_feed",
+            "play": "a",
+            "feed_guid": "feed-1",
+            "item_title": "So What",
+            "feed": {
+              "title": "Kind of Blue"
+            },
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": true
+        },
+        {
+          "event": {
+            "op": "pv_moment",
+            "play": "a"
+          },
+          "expected": true
+        },
+        {
+          "event": {
+            "op": "pv_moment",
+            "play": "a"
+          },
+          "expected": false
+        },
+        {
+          "event": {
+            "op": "pv_read",
+            "play": "a",
+            "title": "So What",
+            "artist": "Miles Davis"
+          },
+          "expected": {
+            "value": {
+              "payload": "block-1",
+              "release": {
+                "type": "release",
+                "feed_guid": "feed-1"
+              },
+              "release_name": "Kind of Blue"
+            },
+            "has_value": true,
+            "manual": {
+              "title": "So What",
+              "artist": "Miles Davis",
+              "payload": "block-1"
+            }
+          }
+        },
+        {
+          "event": {
+            "op": "pv_end",
+            "play": "a"
+          },
+          "expected": {
+            "payload": "block-1",
+            "release": {
+              "type": "release",
+              "feed_guid": "feed-1"
+            },
+            "release_name": "Kind of Blue"
+          }
+        },
+        {
+          "event": {
+            "op": "pv_read",
+            "play": "a",
+            "title": "So What",
+            "artist": "Miles Davis"
+          },
+          "expected": {
+            "value": null,
+            "has_value": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "pv_start",
+            "play": "a"
+          },
+          "expected": false
+        },
+        {
+          "event": {
+            "op": "pv_moment",
+            "play": "a"
+          },
+          "expected": false
+        },
+        {
+          "event": {
+            "op": "pv_end",
+            "play": "a"
+          },
+          "expected": null
+        }
+      ]
+    },
+    {
+      "name": "aReadAfterTheMomentIsKeptUntilTheEnd",
+      "owner": "Rainbrook ADR 0047 §Auto-boost of an on-demand item items 3 and 7",
+      "source": "BoostModel.swift at Rainbrook 689cc77 and AutoBoostModel.kt at Rainbrook Android 4f48158",
+      "steps": [
+        {
+          "event": {
+            "op": "pv_start",
+            "play": "a"
+          },
+          "expected": true
+        },
+        {
+          "event": {
+            "op": "pv_moment",
+            "play": "a"
+          },
+          "expected": true
+        },
+        {
+          "event": {
+            "op": "pv_read_feed",
+            "play": "a",
+            "feed_guid": "feed-1",
+            "item_title": "So What",
+            "feed": {
+              "title": "Kind of Blue"
+            },
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": true
+        },
+        {
+          "event": {
+            "op": "pv_end",
+            "play": "a"
+          },
+          "expected": {
+            "payload": "block-1",
+            "release": {
+              "type": "release",
+              "feed_guid": "feed-1"
+            },
+            "release_name": "Kind of Blue"
+          }
+        }
+      ]
+    },
+    {
+      "name": "aReadOfAnEndedOrUnknownPlayKeepsNothing",
+      "owner": "Rainbrook ADR 0047 §The value of an on-demand item and §Manual boost",
+      "source": "BoostModel.swift at Rainbrook 689cc77 and AutoBoostModel.kt at Rainbrook Android 4f48158",
+      "steps": [
+        {
+          "event": {
+            "op": "pv_start",
+            "play": "a"
+          },
+          "expected": true
+        },
+        {
+          "event": {
+            "op": "pv_end",
+            "play": "a"
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "pv_read_feed",
+            "play": "a",
+            "feed_guid": "feed-1",
+            "item_title": "So What",
+            "feed": {
+              "title": "Kind of Blue"
+            },
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": false
+        },
+        {
+          "event": {
+            "op": "pv_read",
+            "play": "a",
+            "title": "So What",
+            "artist": "Miles Davis"
+          },
+          "expected": {
+            "value": null,
+            "has_value": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "pv_read_library",
+            "play": "b",
+            "feed_guid": "feed-1",
+            "item_title": "So What",
+            "release_title": "Home Tapes",
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": false
+        },
+        {
+          "event": {
+            "op": "pv_read",
+            "play": "b",
+            "title": "So What",
+            "artist": "Miles Davis"
+          },
+          "expected": {
+            "value": null,
+            "has_value": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "pv_moment",
+            "play": "b"
+          },
+          "expected": false
+        }
+      ]
+    },
+    {
+      "name": "eachPlayKeepsItsOwnValue",
+      "owner": "Rainbrook ADR 0047 §The value of an on-demand item and §Manual boost",
+      "source": "BoostModel.swift at Rainbrook 689cc77 and AutoBoostModel.kt at Rainbrook Android 4f48158",
+      "steps": [
+        {
+          "event": {
+            "op": "pv_start",
+            "play": "a"
+          },
+          "expected": true
+        },
+        {
+          "event": {
+            "op": "pv_start",
+            "play": "b"
+          },
+          "expected": true
+        },
+        {
+          "event": {
+            "op": "pv_read_feed",
+            "play": "a",
+            "feed_guid": "feed-1",
+            "item_title": "So What",
+            "feed": {
+              "title": "Kind of Blue"
+            },
+            "payload": {
+              "title": "So What",
+              "eventGuid": "event-1",
+              "blockGuid": "block-1",
+              "feedGuid": "feed-1",
+              "itemGuid": "item-1",
+              "value": {
+                "destinations": [
+                  {
+                    "type": "lnaddress",
+                    "address": "artist@merchant.io",
+                    "name": "artist",
+                    "split": 100,
+                    "fee": false,
+                    "customKey": null,
+                    "customValue": null
+                  }
+                ]
+              }
+            }
+          },
+          "expected": true
+        },
+        {
+          "event": {
+            "op": "pv_read",
+            "play": "b",
+            "title": "So What",
+            "artist": "Miles Davis"
+          },
+          "expected": {
+            "value": null,
+            "has_value": null,
+            "manual": null
+          }
+        },
+        {
+          "event": {
+            "op": "pv_read_library",
+            "play": "b",
+            "feed_guid": "feed-1",
+            "item_title": "So What",
+            "release_title": "Home Tapes",
+            "payload": null
+          },
+          "expected": true
+        },
+        {
+          "event": {
+            "op": "pv_end",
+            "play": "a"
+          },
+          "expected": {
+            "payload": "block-1",
+            "release": {
+              "type": "release",
+              "feed_guid": "feed-1"
+            },
+            "release_name": "Kind of Blue"
+          }
+        },
+        {
+          "event": {
+            "op": "pv_read",
+            "play": "b",
+            "title": "So What",
+            "artist": "Miles Davis"
+          },
+          "expected": {
+            "value": {
+              "payload": null,
+              "release": {
+                "type": "release",
+                "feed_guid": "feed-1"
+              },
+              "release_name": "Home Tapes"
+            },
+            "has_value": false,
+            "manual": null
+          }
+        }
+      ]
+    }
+  ]
+}

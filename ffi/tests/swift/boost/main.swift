@@ -173,8 +173,11 @@ func settingsStep(_ e: Object) -> Any {
     }
 }
 
+func playValueJSON(_ v: BoostPlayValue) -> Object {
+    ["payload":nullable(v.payload?.blockGuid),"release":targetJSON(v.release),"release_name":v.releaseName]
+}
 final class State {
-    let trigger=BoostTrigger(),pairing=BoostPairing(),mark=AutoBoostHeartMark()
+    let trigger=BoostTrigger(),pairing=BoostPairing(),mark=AutoBoostHeartMark(),values=BoostPlayValues()
     var record=DailySongRecord()
     func apply(_ e: Object) -> Any {
         let op=text(e,"op")
@@ -208,6 +211,20 @@ final class State {
         case "mark_record":mark.record(failed:bool(e,"failed"),boostedPlayId:e["boosted"] as? String,currentPlayId:e["current"] as? String);return mark.isShown()
         case "mark_play":mark.playStarted(id:text(e,"id"));return mark.isShown()
         case "mark_read":return mark.isShown()
+        case "pv_start":return values.start(playId:text(e,"play"))
+        case "pv_read_feed":
+            let feed=(e["feed"] as? Object).map { PlayFeed(title:$0["title"] as? String,websiteUrl:nil,npub:nil,feedUrl:nil) }
+            return values.readFeed(playId:text(e,"play"),feedGuid:text(e,"feed_guid"),itemTitle:text(e,"item_title"),feed:feed,payload:payload(e["payload"]))
+        case "pv_read_library":return values.readLibrary(playId:text(e,"play"),feedGuid:text(e,"feed_guid"),itemTitle:text(e,"item_title"),releaseTitle:e["release_title"] as? String,payload:payload(e["payload"]))
+        case "pv_read":
+            let play=text(e,"play")
+            let manual:Any=values.manualTarget(playId:play,title:text(e,"title"),artist:e["artist"] as? String).map { t -> Object in
+                guard case .onDemand(let title,let artist,let payload)=t else { fatalError("A play gives an on-demand target") }
+                return ["title":title,"artist":artist,"payload":payload.blockGuid]
+            } ?? null
+            return ["value":values.value(playId:play).map(playValueJSON) ?? null,"has_value":nullable(values.hasValue(playId:play)),"manual":manual] as Object
+        case "pv_moment":return values.moment(playId:text(e,"play"))
+        case "pv_end":return values.end(playId:text(e,"play")).map(playValueJSON) ?? null
         case "result":
             let r=result(e["result"] as! Object)
             return ["text":boostStatusText(result:r),"retry":boostRetryText(result:r),"failed":boostResultFailed(result:r),"paid_sats":wholeSats(msat:UInt64(max(0,r.paidMsat))),"unknown_sats":wholeSats(msat:UInt64(max(0,r.unknownMsat))),"after":autoBoostLineAfter(title:text(e,"title"),amountSats:int(e,"amount_sats"),recipients:e["recipients"] as! [String],result:r)] as Object
@@ -475,7 +492,7 @@ func trackValueStep(_ e: Object) -> Any {
     return ["play":["title":p.title,"feed_guid":p.feedGuid,"item_guid":p.itemGuid,"feed_title":nullable(p.feedTitle),"play_id":p.playId,"destinations":p.destinations.map(destinationJSON)] as Object,
             "payload":nullable(v.payload.map(payloadJSON)),"has_value":v.hasValue] as Object
 }
-for subject in ["trigger","heart","split","plan","override","limit","song-record","pairing","status-text","record","lightning-address","settings","payer","history","routes","sheet","track-value"] {
+for subject in ["trigger","heart","split","plan","override","limit","song-record","pairing","status-text","record","lightning-address","settings","payer","history","routes","sheet","track-value","play-values"] {
     let file=URL(fileURLWithPath:root).appendingPathComponent(subject+"-cases.json")
     let cases=(try! JSONSerialization.jsonObject(with:Data(contentsOf:file)) as! Object)["cases"] as! [Object]
     for c in cases {

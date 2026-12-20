@@ -582,6 +582,12 @@ links (Rainbrook ADR 0031 items 17 and 18, [api task 060](docs/tasks/api-task-06
 and `track_song_select`. No app uses `info_menu_support_links` at this time. The cases are in
 `api/cases/info-menu-cases.json`.
 
+The module `boost::play_values` keeps the value of each on-demand play from its start to its end. The owner is
+Rainbrook ADR 0047 §Auto-boost of an on-demand item and §Manual boost ([api task 061](docs/tasks/api-task-061.md)). It gives the
+gate of the payload, the release target and name, `has_value` for the heart, the manual target and one boost moment
+for each play. The binding object is `BoostPlayValues`. The app reads the value, waits for the read and pays. No app
+uses this code at this time. The cases are in `api/cases/boost/play-values-cases.json`.
+
 The module `boost::payer` gives the payment and retry steps of a boost as a step function (Rainbrook ADR 0047 and
 ADR 0023). It gives the part results and the result counts. The app does each request and each wallet call, and it
 records the spending ([api task 036](docs/tasks/api-task-036.md)).

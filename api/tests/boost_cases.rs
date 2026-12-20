@@ -14,12 +14,14 @@ use musicindex_api::{
         },
         pairing::BoostPairing,
         plan::{self, BoostDecision, ManualBoostTarget},
+        play_values::{PlayValue, PlayValues},
         record::{self, BoostContext, BoostSender},
         settings,
         song_record::{self, DailySongRecord},
         status_text::{self, BoostResult},
         trigger::BoostTrigger,
     },
+    play_feed::PlayFeed,
     player::PlayMoment,
 };
 use musicindex_relay_client::{
@@ -73,6 +75,9 @@ fn payload_json(p: &LiveValuePayload) -> Value {
         "feed_guid":p.feed_guid,"item_guid":p.item_guid,"destinations":p.destinations.iter().map(destination_json).collect::<Vec<_>>(),
         "podcast_name":p.podcast_name,"image":p.image,"is_dead_block":p.is_dead_block,"is_payable":p.is_payable})
 }
+fn play_value_json(v: &PlayValue) -> Value {
+    json!({"payload":v.payload.as_ref().map(|p| &p.block_guid),"release":v.release,"release_name":v.release_name})
+}
 fn decision_json(d: BoostDecision) -> Value {
     match d {
         BoostDecision::Skip(reason) => json!({"type":"skip","reason":reason}),
@@ -87,6 +92,7 @@ struct State {
     pairing: BoostPairing,
     mark: AutoBoostHeartMark,
     record: DailySongRecord,
+    values: PlayValues,
 }
 impl State {
     fn apply(&mut self, e: &Value) -> Value {
@@ -152,6 +158,49 @@ impl State {
                 json!(self.mark.is_shown())
             }
             "mark_read" => json!(self.mark.is_shown()),
+            "pv_start" => json!(self.values.start(&text(e, "play"))),
+            "pv_read_feed" => {
+                let feed = e["feed"].as_object().map(|f| PlayFeed {
+                    title: f["title"].as_str().map(str::to_owned),
+                    ..PlayFeed::default()
+                });
+                json!(self.values.read_feed(
+                    &text(e, "play"),
+                    &text(e, "feed_guid"),
+                    &text(e, "item_title"),
+                    feed.as_ref(),
+                    payload(&e["payload"]),
+                ))
+            }
+            "pv_read_library" => json!(self.values.read_library(
+                &text(e, "play"),
+                &text(e, "feed_guid"),
+                &text(e, "item_title"),
+                e["release_title"].as_str(),
+                payload(&e["payload"]),
+            )),
+            "pv_read" => {
+                let play = text(e, "play");
+                let manual = self
+                    .values
+                    .manual_target(&play, &text(e, "title"), e["artist"].as_str())
+                    .map(|t| match t {
+                        ManualBoostTarget::OnDemand {
+                            title,
+                            artist,
+                            payload,
+                        } => json!({"title":title,"artist":artist,"payload":payload.block_guid}),
+                        ManualBoostTarget::Station(_) => panic!("a play gives an on-demand target"),
+                    });
+                json!({"value":self.values.value(&play).map(play_value_json),"has_value":self.values.has_value(&play),"manual":manual})
+            }
+            "pv_moment" => json!(self.values.moment(&text(e, "play"))),
+            "pv_end" => json!(
+                self.values
+                    .end(&text(e, "play"))
+                    .as_ref()
+                    .map(play_value_json)
+            ),
             "result" => {
                 let r: BoostResult = read(&e["result"]);
                 json!({"text":status_text::boost_status_text(&r),"retry":status_text::boost_retry_text(&r),"failed":r.failed(),"paid_sats":r.paid_sats(),"unknown_sats":r.unknown_sats(),"after":heart::auto_boost_line_after(&text(e,"title"),int(e,"amount_sats"),&read::<Vec<String>>(&e["recipients"]),&r)})
@@ -434,6 +483,7 @@ fn boost_cases() {
         "routes",
         "sheet",
         "track-value",
+        "play-values",
     ] {
         let path = format!(
             "{}/cases/boost/{subject}-cases.json",

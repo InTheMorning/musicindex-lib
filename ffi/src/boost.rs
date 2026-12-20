@@ -2,8 +2,8 @@
 use crate::player::PlayMoment;
 use crate::relay::{RelayTrackDisplay, RelayValueDestination, RelayValuePayload};
 use musicindex_api::boost::{
-    heart, history, limit, overrides, pairing, payer, plan, record, routes, settings, sheet,
-    song_record, status_text, trigger,
+    heart, history, limit, overrides, pairing, payer, plan, play_values, record, routes, settings,
+    sheet, song_record, status_text, trigger,
 };
 use std::sync::{Arc, Mutex};
 
@@ -674,6 +674,134 @@ impl AutoBoostHeartMark {
     #[must_use]
     pub fn is_shown(&self) -> bool {
         crate::lock(&self.inner).is_shown()
+    }
+}
+/// The binding value for `PlayValue`
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct BoostPlayValue {
+    /// The payload of the play, or none when the read gave no payload.
+    pub payload: Option<RelayValuePayload>,
+    /// The release override target of the play.
+    pub release: BoostOverrideTarget,
+    /// The name of the release that the override sheet shows.
+    pub release_name: String,
+}
+impl From<play_values::PlayValue> for BoostPlayValue {
+    fn from(v: play_values::PlayValue) -> Self {
+        Self {
+            payload: v.payload.map(Into::into),
+            release: v.release.into(),
+            release_name: v.release_name,
+        }
+    }
+}
+/// The play values object.
+///
+/// The app keeps one object. The app reads the value of a play and makes the
+/// payment. The object keeps the read result of each play from its start to
+/// its end (Rainbrook ADR 0047 §Auto-boost of an on-demand item and §Manual
+/// boost).
+#[derive(Debug, Default, uniffi::Object)]
+pub struct BoostPlayValues {
+    inner: Mutex<play_values::PlayValues>,
+}
+#[uniffi::export]
+impl BoostPlayValues {
+    /// Makes an empty object
+    #[uniffi::constructor]
+    #[must_use]
+    pub fn new() -> Self {
+        Self::default()
+    }
+    /// Starts a play. Only the first start of an identity gives true, and
+    /// the app reads the value only then. The app calls this only when it can
+    /// start the read at that time.
+    #[must_use]
+    pub fn start(&self, play_id: &str) -> bool {
+        crate::lock(&self.inner).start(play_id)
+    }
+    /// Keeps the musicindex read of a play. The payload stays only when the
+    /// feed read gave a result. False means that the play is not open.
+    #[must_use]
+    pub fn read_feed(
+        &self,
+        play_id: &str,
+        feed_guid: &str,
+        item_title: &str,
+        feed: Option<crate::api::PlayFeed>,
+        payload: Option<RelayValuePayload>,
+    ) -> bool {
+        let feed = feed.map(musicindex_api::PlayFeed::from);
+        crate::lock(&self.inner).read_feed(
+            play_id,
+            feed_guid,
+            item_title,
+            feed.as_ref(),
+            payload.map(Into::into),
+        )
+    }
+    /// Keeps the library read of a play with a private key. False means
+    /// that the play is not open.
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "UniFFI takes owned input values"
+    )]
+    #[must_use]
+    pub fn read_library(
+        &self,
+        play_id: &str,
+        feed_guid: &str,
+        item_title: &str,
+        release_title: Option<String>,
+        payload: Option<RelayValuePayload>,
+    ) -> bool {
+        crate::lock(&self.inner).read_library(
+            play_id,
+            feed_guid,
+            item_title,
+            release_title.as_deref(),
+            payload.map(Into::into),
+        )
+    }
+    /// Gives the value of an open play after its read
+    #[must_use]
+    pub fn value(&self, play_id: &str) -> Option<BoostPlayValue> {
+        crate::lock(&self.inner)
+            .value(play_id)
+            .cloned()
+            .map(Into::into)
+    }
+    /// Gives the `has_value` input of the heart and of the line. None means
+    /// that the read runs or that the play is not open.
+    #[must_use]
+    pub fn has_value(&self, play_id: &str) -> Option<bool> {
+        crate::lock(&self.inner).has_value(play_id)
+    }
+    /// Gives the manual target of an open play with a payable payload
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "UniFFI takes owned input values"
+    )]
+    #[must_use]
+    pub fn manual_target(
+        &self,
+        play_id: &str,
+        title: &str,
+        artist: Option<String>,
+    ) -> Option<ManualBoostTarget> {
+        crate::lock(&self.inner)
+            .manual_target(play_id, title, artist.as_deref())
+            .map(Into::into)
+    }
+    /// Records the boost moment. Only the first moment of an open play gives
+    /// true, and the app decides the auto-boost only then.
+    #[must_use]
+    pub fn moment(&self, play_id: &str) -> bool {
+        crate::lock(&self.inner).moment(play_id)
+    }
+    /// Ends a play after its read is complete, and gives its value
+    pub fn end(&self, play_id: &str) -> Option<BoostPlayValue> {
+        crate::lock(&self.inner).end(play_id).map(Into::into)
     }
 }
 /// The daily song record object

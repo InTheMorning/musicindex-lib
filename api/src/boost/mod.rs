@@ -20,6 +20,7 @@ pub mod overrides;
 pub mod pairing;
 pub mod payer;
 pub mod plan;
+pub mod play_values;
 pub mod record;
 pub mod routes;
 pub mod settings;
@@ -38,6 +39,7 @@ pub use limit::{DailyLimit, SpendingLimit};
 pub use overrides::{AutoBoostAmount, BoostOverride, BoostOverrideChoice, BoostOverrideTarget};
 pub use pairing::BoostPairing;
 pub use plan::{BoostDecision, BoostPart, BoostShare, BoostSkipReason, ManualBoostTarget};
+pub use play_values::{PlayValue, PlayValues};
 pub use record::{
     BoostAction, BoostContext, BoostSender, BoostShow, BoostShowSource, BoostTlvRecord,
     DEFAULT_APP_NAME, RECORD_TYPE, boost_record_json, boost_show, boost_tlv_records,
