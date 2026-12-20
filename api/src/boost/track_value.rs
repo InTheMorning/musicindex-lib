@@ -1,7 +1,7 @@
 //! The value read of an on-demand track (Rainbrook ADR 0047).
 use super::stored::{optional, text};
 use crate::MediumGroup;
-use crate::url::{feed_path, in_group, is_private_key, track_path, url};
+use crate::url::{FEED_INCLUDE, feed_path, in_group, is_private_key, track_path, url};
 use musicindex_relay_client::live_value::{
     LiveValueDestination, LiveValuePayload, on_demand_payload, payable_destination,
 };
@@ -57,10 +57,7 @@ pub fn track_value_feed_url(base: &str, feed_guid: &str, group: MediumGroup) -> 
     Some(url(
         base,
         &in_group(group, &feed_path(feed_guid)),
-        &[(
-            "include",
-            "tracks,remote_items,publisher,source_links,source_ids".into(),
-        )],
+        &[("include", FEED_INCLUDE.into())],
     ))
 }
 

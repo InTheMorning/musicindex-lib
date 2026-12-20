@@ -48,6 +48,9 @@ pub(crate) fn in_group(group: crate::MediumGroup, path: &str) -> String {
     )
 }
 
+/// The `include` value of a full feed read of the apps (Rainbrook `MusicIndexAPI.feed`).
+pub(crate) const FEED_INCLUDE: &str = "tracks,remote_items,publisher,source_links,source_ids";
+
 pub(crate) fn feed_path(guid: &str) -> String {
     let mut path = String::from("/v1/feeds/");
     encode_into(&mut path, guid);

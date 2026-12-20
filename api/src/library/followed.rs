@@ -5,7 +5,7 @@ use super::{Follow, FollowKind};
 use crate::generated::{FeedDetailPage, RecentFeedsPage};
 use crate::list_filter::optional_params;
 use crate::request::{PagedRequest, Requests, Response};
-use crate::url::{feed_path, is_private_key, url};
+use crate::url::{FEED_INCLUDE, feed_path, is_private_key, url};
 use crate::{ListEffect, ListState, UNAVAILABLE_TEXT};
 use musicindex_search::saved_filter::ListRoute;
 
@@ -269,10 +269,7 @@ impl Followed {
                 pairs.extend(current.params.iter().cloned());
                 "/v1/feeds/by-name".to_owned()
             } else {
-                pairs.push((
-                    "include",
-                    "tracks,remote_items,publisher,source_links,source_ids".into(),
-                ));
+                pairs.push(("include", FEED_INCLUDE.into()));
                 feed_path(&current.follow.key)
             };
             self.requests.send(

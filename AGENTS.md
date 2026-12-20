@@ -696,7 +696,9 @@ follow with a cached read ([api task 014](docs/tasks/api-task-014.md)). `library
 page, and `FeedPageView.can_add_release` tells when the page is complete
 ([api task 017](docs/tasks/api-task-017.md)). A target that names a feed has its medium group.
 `LibraryAddTarget::page_open` and `library_add_track_page_opens` give the page opens in that group, and a
-page in a different group resolves no item ([api task 051](docs/tasks/api-task-051.md)). The case file is
+page in a different group resolves no item ([api task 051](docs/tasks/api-task-051.md)).
+`library_add_tracks` uses the page row of each track, and uses the given item only when the page has no
+row ([api task 055](docs/tasks/api-task-055.md)). The case file is
 `api/cases/library-read-add-cases.json` ([api task 012](docs/tasks/api-task-012.md)). The model
 also reads the publisher facts and the public curators and playlists. `LibraryListsView.public_rows`
 gives the public follow rows, and the Playlists list has a fourth sort. The followed, facts and

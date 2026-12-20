@@ -277,6 +277,9 @@ pub fn library_add_items(
 
 /// Gives queue tracks in input sequence, with one resolved page for each feed
 ///
+/// A page row with the same group, feed GUID and track GUID replaces the item.
+/// The item applies only when the page has no such row.
+///
 /// # Errors
 /// Returns an error when a feed has no release or an item has no media candidates.
 pub fn library_add_tracks(
@@ -286,7 +289,7 @@ pub fn library_add_tracks(
     items
         .iter()
         .map(|item| {
-            let release = pages
+            let page = pages
                 .iter()
                 .find(|p| {
                     p.group == item.group
@@ -295,9 +298,24 @@ pub fn library_add_tracks(
                             .is_some_and(|r| r.feed_guid == item.feed_guid)
                 })
                 .filter(|p| !matches!(p.state, ListState::Failed { .. }))
-                .and_then(|p| p.release.as_ref())
                 .ok_or(LibraryAddError::UnplayableRelease)?;
-            LibraryTrack::from_page(item, release).ok_or(LibraryAddError::UnresolvedTrack)
+            let release = page
+                .release
+                .as_ref()
+                .ok_or(LibraryAddError::UnplayableRelease)?;
+            // The page row has the current candidates. A queue item can have old data
+            // (api task 055).
+            let row = page
+                .rows
+                .iter()
+                .filter_map(|row| row.item.as_ref())
+                .find(|row| {
+                    row.group == item.group
+                        && row.feed_guid == item.feed_guid
+                        && row.track_guid == item.track_guid
+                });
+            LibraryTrack::from_page(row.unwrap_or(item), release)
+                .ok_or(LibraryAddError::UnresolvedTrack)
         })
         .collect()
 }
