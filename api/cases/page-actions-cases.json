@@ -13,7 +13,9 @@
       "menu": [
         "auto_boost",
         "share"
-      ]
+      ],
+      "download_word": null,
+      "remove_downloads_word": null
     },
     {
       "name": "release-false-true",
@@ -29,7 +31,9 @@
         "auto_boost",
         "support_links",
         "share"
-      ]
+      ],
+      "download_word": null,
+      "remove_downloads_word": null
     },
     {
       "name": "release-true-false",
@@ -45,12 +49,15 @@
         "play_next",
         "add_to_queue",
         "download",
+        "remove_downloads",
         "add_to_playlist",
         "auto_boost",
         "select",
         "reverse_order",
         "share"
-      ]
+      ],
+      "download_word": "Download All",
+      "remove_downloads_word": "Remove All Downloads"
     },
     {
       "name": "release-true-true",
@@ -66,13 +73,16 @@
         "play_next",
         "add_to_queue",
         "download",
+        "remove_downloads",
         "add_to_playlist",
         "auto_boost",
         "support_links",
         "select",
         "reverse_order",
         "share"
-      ]
+      ],
+      "download_word": "Download All",
+      "remove_downloads_word": "Remove All Downloads"
     },
     {
       "name": "artist-false-false",
@@ -86,7 +96,9 @@
       "right": "follow",
       "menu": [
         "share"
-      ]
+      ],
+      "download_word": null,
+      "remove_downloads_word": null
     },
     {
       "name": "artist-false-true",
@@ -101,7 +113,9 @@
       "menu": [
         "support_links",
         "share"
-      ]
+      ],
+      "download_word": null,
+      "remove_downloads_word": null
     },
     {
       "name": "artist-true-false",
@@ -117,7 +131,9 @@
         "play_next",
         "add_to_queue",
         "share"
-      ]
+      ],
+      "download_word": null,
+      "remove_downloads_word": null
     },
     {
       "name": "artist-true-true",
@@ -134,7 +150,9 @@
         "add_to_queue",
         "support_links",
         "share"
-      ]
+      ],
+      "download_word": null,
+      "remove_downloads_word": null
     },
     {
       "name": "public_playlist-false-false",
@@ -148,7 +166,9 @@
       "right": "follow",
       "menu": [
         "share"
-      ]
+      ],
+      "download_word": null,
+      "remove_downloads_word": null
     },
     {
       "name": "public_playlist-false-true",
@@ -163,7 +183,9 @@
       "menu": [
         "support_links",
         "share"
-      ]
+      ],
+      "download_word": null,
+      "remove_downloads_word": null
     },
     {
       "name": "public_playlist-true-false",
@@ -179,11 +201,14 @@
         "play_next",
         "add_to_queue",
         "download",
+        "remove_downloads",
         "add_to_playlist",
         "select",
         "reverse_order",
         "share"
-      ]
+      ],
+      "download_word": "Download All",
+      "remove_downloads_word": "Remove All Downloads"
     },
     {
       "name": "public_playlist-true-true",
@@ -199,12 +224,15 @@
         "play_next",
         "add_to_queue",
         "download",
+        "remove_downloads",
         "add_to_playlist",
         "support_links",
         "select",
         "reverse_order",
         "share"
-      ]
+      ],
+      "download_word": "Download All",
+      "remove_downloads_word": "Remove All Downloads"
     },
     {
       "name": "personal_playlist-false-false",
@@ -216,7 +244,9 @@
       "track_count": 8,
       "play": "not_available",
       "right": null,
-      "menu": []
+      "menu": [],
+      "download_word": null,
+      "remove_downloads_word": null
     },
     {
       "name": "personal_playlist-false-true",
@@ -228,7 +258,9 @@
       "track_count": 8,
       "play": "not_available",
       "right": null,
-      "menu": []
+      "menu": [],
+      "download_word": null,
+      "remove_downloads_word": null
     },
     {
       "name": "personal_playlist-true-false",
@@ -244,9 +276,12 @@
         "play_next",
         "add_to_queue",
         "download",
+        "remove_downloads",
         "add_to_playlist",
         "select"
-      ]
+      ],
+      "download_word": "Download All",
+      "remove_downloads_word": "Remove All Downloads"
     },
     {
       "name": "personal_playlist-true-true",
@@ -262,9 +297,12 @@
         "play_next",
         "add_to_queue",
         "download",
+        "remove_downloads",
         "add_to_playlist",
         "select"
-      ]
+      ],
+      "download_word": "Download All",
+      "remove_downloads_word": "Remove All Downloads"
     },
     {
       "name": "curator-false-false",
@@ -278,7 +316,9 @@
       "right": "follow",
       "menu": [
         "share"
-      ]
+      ],
+      "download_word": null,
+      "remove_downloads_word": null
     },
     {
       "name": "curator-false-true",
@@ -293,7 +333,9 @@
       "menu": [
         "support_links",
         "share"
-      ]
+      ],
+      "download_word": null,
+      "remove_downloads_word": null
     },
     {
       "name": "curator-true-false",
@@ -307,7 +349,9 @@
       "right": "follow",
       "menu": [
         "share"
-      ]
+      ],
+      "download_word": null,
+      "remove_downloads_word": null
     },
     {
       "name": "curator-true-true",
@@ -322,7 +366,9 @@
       "menu": [
         "support_links",
         "share"
-      ]
+      ],
+      "download_word": null,
+      "remove_downloads_word": null
     },
     {
       "name": "release-7-tracks",
@@ -338,11 +384,14 @@
         "play_next",
         "add_to_queue",
         "download",
+        "remove_downloads",
         "add_to_playlist",
         "auto_boost",
         "select",
         "share"
-      ]
+      ],
+      "download_word": "Download All",
+      "remove_downloads_word": "Remove All Downloads"
     },
     {
       "name": "release-8-tracks",
@@ -358,12 +407,15 @@
         "play_next",
         "add_to_queue",
         "download",
+        "remove_downloads",
         "add_to_playlist",
         "auto_boost",
         "select",
         "reverse_order",
         "share"
-      ]
+      ],
+      "download_word": "Download All",
+      "remove_downloads_word": "Remove All Downloads"
     },
     {
       "name": "public_playlist-7-tracks",
@@ -379,10 +431,13 @@
         "play_next",
         "add_to_queue",
         "download",
+        "remove_downloads",
         "add_to_playlist",
         "select",
         "share"
-      ]
+      ],
+      "download_word": "Download All",
+      "remove_downloads_word": "Remove All Downloads"
     },
     {
       "name": "public_playlist-8-tracks",
@@ -398,11 +453,14 @@
         "play_next",
         "add_to_queue",
         "download",
+        "remove_downloads",
         "add_to_playlist",
         "select",
         "reverse_order",
         "share"
-      ]
+      ],
+      "download_word": "Download All",
+      "remove_downloads_word": "Remove All Downloads"
     },
     {
       "name": "personal_playlist-8-tracks",
@@ -418,9 +476,567 @@
         "play_next",
         "add_to_queue",
         "download",
+        "remove_downloads",
         "add_to_playlist",
         "select"
-      ]
+      ],
+      "download_word": "Download All",
+      "remove_downloads_word": "Remove All Downloads"
+    },
+    {
+      "name": "release-partly-downloaded",
+      "owner": "musicindex ADR 0153 R-GROUPDL-1 to R-GROUPDL-4",
+      "source": "api task 068",
+      "kind": "release",
+      "can_play": true,
+      "has_funding": false,
+      "track_count": 3,
+      "downloads": {
+        "complete": true,
+        "states": [
+          {
+            "type": "downloaded"
+          },
+          {
+            "type": "in_library"
+          },
+          {
+            "type": "downloaded"
+          }
+        ]
+      },
+      "play": "available",
+      "right": "library",
+      "menu": [
+        "play_next",
+        "add_to_queue",
+        "download",
+        "remove_downloads",
+        "add_to_playlist",
+        "auto_boost",
+        "select",
+        "share"
+      ],
+      "download_word": "Download All",
+      "remove_downloads_word": "Remove All Downloads"
+    },
+    {
+      "name": "release-all-downloaded",
+      "owner": "musicindex ADR 0153 R-GROUPDL-1 to R-GROUPDL-4",
+      "source": "api task 068",
+      "kind": "release",
+      "can_play": true,
+      "has_funding": false,
+      "track_count": 3,
+      "downloads": {
+        "complete": true,
+        "states": [
+          {
+            "type": "downloaded"
+          },
+          {
+            "type": "downloaded"
+          },
+          {
+            "type": "downloaded"
+          }
+        ]
+      },
+      "play": "available",
+      "right": "library",
+      "menu": [
+        "play_next",
+        "add_to_queue",
+        "remove_downloads",
+        "add_to_playlist",
+        "auto_boost",
+        "select",
+        "share"
+      ],
+      "download_word": null,
+      "remove_downloads_word": "Remove All Downloads"
+    },
+    {
+      "name": "release-none-downloaded",
+      "owner": "musicindex ADR 0153 R-GROUPDL-1 to R-GROUPDL-4",
+      "source": "api task 068",
+      "kind": "release",
+      "can_play": true,
+      "has_funding": false,
+      "track_count": 3,
+      "downloads": {
+        "complete": true,
+        "states": [
+          {
+            "type": "in_library"
+          },
+          {
+            "type": "not_in_library"
+          },
+          {
+            "type": "in_library"
+          }
+        ]
+      },
+      "play": "available",
+      "right": "library",
+      "menu": [
+        "play_next",
+        "add_to_queue",
+        "download",
+        "add_to_playlist",
+        "auto_boost",
+        "select",
+        "share"
+      ],
+      "download_word": "Download All",
+      "remove_downloads_word": null
+    },
+    {
+      "name": "release-one-in-library",
+      "owner": "musicindex ADR 0153 R-GROUPDL-1 to R-GROUPDL-4",
+      "source": "api task 068",
+      "kind": "release",
+      "can_play": true,
+      "has_funding": false,
+      "track_count": 1,
+      "downloads": {
+        "complete": true,
+        "states": [
+          {
+            "type": "in_library"
+          }
+        ]
+      },
+      "play": "available",
+      "right": "library",
+      "menu": [
+        "play_next",
+        "add_to_queue",
+        "download",
+        "add_to_playlist",
+        "auto_boost",
+        "select",
+        "share"
+      ],
+      "download_word": "Download",
+      "remove_downloads_word": null
+    },
+    {
+      "name": "release-one-downloaded",
+      "owner": "musicindex ADR 0153 R-GROUPDL-1 to R-GROUPDL-4",
+      "source": "api task 068",
+      "kind": "release",
+      "can_play": true,
+      "has_funding": false,
+      "track_count": 1,
+      "downloads": {
+        "complete": true,
+        "states": [
+          {
+            "type": "downloaded"
+          }
+        ]
+      },
+      "play": "available",
+      "right": "library",
+      "menu": [
+        "play_next",
+        "add_to_queue",
+        "remove_downloads",
+        "add_to_playlist",
+        "auto_boost",
+        "select",
+        "share"
+      ],
+      "download_word": null,
+      "remove_downloads_word": "Remove Download"
+    },
+    {
+      "name": "release-queued-and-downloaded",
+      "owner": "musicindex ADR 0153 R-GROUPDL-1 to R-GROUPDL-4",
+      "source": "api task 068",
+      "kind": "release",
+      "can_play": true,
+      "has_funding": false,
+      "track_count": 3,
+      "downloads": {
+        "complete": true,
+        "states": [
+          {
+            "type": "queued"
+          },
+          {
+            "type": "downloaded"
+          },
+          {
+            "type": "downloaded"
+          }
+        ]
+      },
+      "play": "available",
+      "right": "library",
+      "menu": [
+        "play_next",
+        "add_to_queue",
+        "remove_downloads",
+        "add_to_playlist",
+        "auto_boost",
+        "select",
+        "share"
+      ],
+      "download_word": null,
+      "remove_downloads_word": "Remove All Downloads"
+    },
+    {
+      "name": "release-all-queued",
+      "owner": "musicindex ADR 0153 R-GROUPDL-1 to R-GROUPDL-4",
+      "source": "api task 068",
+      "kind": "release",
+      "can_play": true,
+      "has_funding": false,
+      "track_count": 3,
+      "downloads": {
+        "complete": true,
+        "states": [
+          {
+            "type": "queued"
+          },
+          {
+            "type": "queued"
+          },
+          {
+            "type": "queued"
+          }
+        ]
+      },
+      "play": "available",
+      "right": "library",
+      "menu": [
+        "play_next",
+        "add_to_queue",
+        "remove_downloads",
+        "add_to_playlist",
+        "auto_boost",
+        "select",
+        "share"
+      ],
+      "download_word": null,
+      "remove_downloads_word": "Remove All Downloads"
+    },
+    {
+      "name": "release-one-downloading",
+      "owner": "musicindex ADR 0153 R-GROUPDL-1 to R-GROUPDL-4",
+      "source": "api task 068",
+      "kind": "release",
+      "can_play": true,
+      "has_funding": false,
+      "track_count": 3,
+      "downloads": {
+        "complete": true,
+        "states": [
+          {
+            "type": "downloading",
+            "fraction": 0.25
+          },
+          {
+            "type": "not_in_library"
+          },
+          {
+            "type": "not_in_library"
+          }
+        ]
+      },
+      "play": "available",
+      "right": "library",
+      "menu": [
+        "play_next",
+        "add_to_queue",
+        "download",
+        "remove_downloads",
+        "add_to_playlist",
+        "auto_boost",
+        "select",
+        "share"
+      ],
+      "download_word": "Download All",
+      "remove_downloads_word": "Remove All Downloads"
+    },
+    {
+      "name": "release-failed-and-downloaded",
+      "owner": "musicindex ADR 0153 R-GROUPDL-1 to R-GROUPDL-4",
+      "source": "api task 068",
+      "kind": "release",
+      "can_play": true,
+      "has_funding": false,
+      "track_count": 3,
+      "downloads": {
+        "complete": true,
+        "states": [
+          {
+            "type": "failed"
+          },
+          {
+            "type": "downloaded"
+          },
+          {
+            "type": "downloaded"
+          }
+        ]
+      },
+      "play": "available",
+      "right": "library",
+      "menu": [
+        "play_next",
+        "add_to_queue",
+        "download",
+        "remove_downloads",
+        "add_to_playlist",
+        "auto_boost",
+        "select",
+        "share"
+      ],
+      "download_word": "Download All",
+      "remove_downloads_word": "Remove All Downloads"
+    },
+    {
+      "name": "release-incomplete-list",
+      "owner": "musicindex ADR 0153 R-GROUPDL-1 to R-GROUPDL-4",
+      "source": "api task 068",
+      "kind": "release",
+      "can_play": true,
+      "has_funding": false,
+      "track_count": 3,
+      "downloads": {
+        "complete": false,
+        "states": [
+          {
+            "type": "downloaded"
+          },
+          {
+            "type": "downloaded"
+          },
+          {
+            "type": "downloaded"
+          }
+        ]
+      },
+      "play": "available",
+      "right": "library",
+      "menu": [
+        "play_next",
+        "add_to_queue",
+        "download",
+        "remove_downloads",
+        "add_to_playlist",
+        "auto_boost",
+        "select",
+        "share"
+      ],
+      "download_word": "Download All",
+      "remove_downloads_word": "Remove All Downloads"
+    },
+    {
+      "name": "release-unknown-state",
+      "owner": "musicindex ADR 0153 R-GROUPDL-1 to R-GROUPDL-4",
+      "source": "api task 068",
+      "kind": "release",
+      "can_play": true,
+      "has_funding": false,
+      "track_count": 3,
+      "downloads": {
+        "complete": true,
+        "states": [
+          {
+            "type": "downloaded"
+          },
+          null,
+          {
+            "type": "downloaded"
+          }
+        ]
+      },
+      "play": "available",
+      "right": "library",
+      "menu": [
+        "play_next",
+        "add_to_queue",
+        "download",
+        "remove_downloads",
+        "add_to_playlist",
+        "auto_boost",
+        "select",
+        "share"
+      ],
+      "download_word": "Download All",
+      "remove_downloads_word": "Remove All Downloads"
+    },
+    {
+      "name": "release-partly-state",
+      "owner": "musicindex ADR 0153 R-GROUPDL-1 to R-GROUPDL-4",
+      "source": "api task 068",
+      "kind": "release",
+      "can_play": true,
+      "has_funding": false,
+      "track_count": 1,
+      "downloads": {
+        "complete": true,
+        "states": [
+          {
+            "type": "partly",
+            "downloaded": 1,
+            "of": 2
+          }
+        ]
+      },
+      "play": "available",
+      "right": "library",
+      "menu": [
+        "play_next",
+        "add_to_queue",
+        "download",
+        "remove_downloads",
+        "add_to_playlist",
+        "auto_boost",
+        "select",
+        "share"
+      ],
+      "download_word": "Download",
+      "remove_downloads_word": "Remove Download"
+    },
+    {
+      "name": "release-state-count-mismatch",
+      "owner": "musicindex ADR 0153 R-GROUPDL-1 to R-GROUPDL-4",
+      "source": "api task 068",
+      "kind": "release",
+      "can_play": true,
+      "has_funding": false,
+      "track_count": 3,
+      "downloads": {
+        "complete": true,
+        "states": [
+          {
+            "type": "downloaded"
+          },
+          {
+            "type": "downloaded"
+          }
+        ]
+      },
+      "play": "available",
+      "right": "library",
+      "menu": [
+        "play_next",
+        "add_to_queue",
+        "download",
+        "remove_downloads",
+        "add_to_playlist",
+        "auto_boost",
+        "select",
+        "share"
+      ],
+      "download_word": "Download All",
+      "remove_downloads_word": "Remove All Downloads"
+    },
+    {
+      "name": "personal-playlist-all-downloaded",
+      "owner": "musicindex ADR 0153 R-GROUPDL-1 to R-GROUPDL-4",
+      "source": "api task 068",
+      "kind": "personal_playlist",
+      "can_play": true,
+      "has_funding": false,
+      "track_count": 3,
+      "downloads": {
+        "complete": true,
+        "states": [
+          {
+            "type": "downloaded"
+          },
+          {
+            "type": "downloaded"
+          },
+          {
+            "type": "downloaded"
+          }
+        ]
+      },
+      "play": "available",
+      "right": null,
+      "menu": [
+        "play_next",
+        "add_to_queue",
+        "remove_downloads",
+        "add_to_playlist",
+        "select"
+      ],
+      "download_word": null,
+      "remove_downloads_word": "Remove All Downloads"
+    },
+    {
+      "name": "public-playlist-all-downloaded",
+      "owner": "musicindex ADR 0153 R-GROUPDL-1 to R-GROUPDL-4",
+      "source": "api task 068",
+      "kind": "public_playlist",
+      "can_play": true,
+      "has_funding": false,
+      "track_count": 3,
+      "downloads": {
+        "complete": true,
+        "states": [
+          {
+            "type": "downloaded"
+          },
+          {
+            "type": "downloaded"
+          },
+          {
+            "type": "downloaded"
+          }
+        ]
+      },
+      "play": "available",
+      "right": "follow",
+      "menu": [
+        "play_next",
+        "add_to_queue",
+        "remove_downloads",
+        "add_to_playlist",
+        "select",
+        "share"
+      ],
+      "download_word": null,
+      "remove_downloads_word": "Remove All Downloads"
+    },
+    {
+      "name": "release-downloads-without-play",
+      "owner": "musicindex ADR 0153 R-GROUPDL-1 to R-GROUPDL-4",
+      "source": "api task 068",
+      "kind": "release",
+      "can_play": false,
+      "has_funding": false,
+      "track_count": 3,
+      "downloads": {
+        "complete": true,
+        "states": [
+          {
+            "type": "downloaded"
+          },
+          {
+            "type": "downloaded"
+          },
+          {
+            "type": "downloaded"
+          }
+        ]
+      },
+      "play": "not_available",
+      "right": "library",
+      "menu": [
+        "auto_boost",
+        "share"
+      ],
+      "download_word": null,
+      "remove_downloads_word": null
     }
   ],
   "reverse_cases": [

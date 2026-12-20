@@ -181,7 +181,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": {"label": null, "unix_secs": 1764892800, "part": "year"}},
               "description": null
             },
@@ -304,7 +304,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "support_links", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": {"label": null, "unix_secs": 1764892800, "part": "year"}},
               "description": null
             },
@@ -428,7 +428,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "support_links", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": {"label": null, "unix_secs": 1764892800, "part": "year"}},
               "description": null
             },
@@ -597,7 +597,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -679,7 +679,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -777,7 +777,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -931,7 +931,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -1017,7 +1017,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -1176,7 +1176,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "follow", "menu": ["share"]},
+              "actions": {"play": "not_available", "right": "follow", "menu": ["share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Playlist", "date": {"label": "updated", "unix_secs": 1764892800, "part": "month_year"}},
               "description": "One & two\nThree"
             },
@@ -1293,7 +1293,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "available", "right": "follow", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "select", "share"]},
+              "actions": {"play": "available", "right": "follow", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Playlist", "date": {"label": "updated", "unix_secs": 1764892800, "part": "month_year"}},
               "description": "One & two\nThree"
             },
@@ -1413,7 +1413,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "available", "right": "follow", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "select", "share"]},
+              "actions": {"play": "available", "right": "follow", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Playlist", "date": {"label": "updated", "unix_secs": 1764892800, "part": "month_year"}},
               "description": "One & two\nThree"
             },
@@ -1606,7 +1606,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "follow", "menu": ["share"]},
+              "actions": {"play": "not_available", "right": "follow", "menu": ["share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Playlist", "date": null},
               "description": null
             },
@@ -1699,7 +1699,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "available", "right": "follow", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "select", "share"]},
+              "actions": {"play": "available", "right": "follow", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Playlist", "date": null},
               "description": null
             },
@@ -1795,7 +1795,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "available", "right": "follow", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "select", "share"]},
+              "actions": {"play": "available", "right": "follow", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Playlist", "date": null},
               "description": null
             },
@@ -1930,7 +1930,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -2050,7 +2050,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -2120,7 +2120,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -2186,7 +2186,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -2253,7 +2253,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -2339,7 +2339,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "select", "share"], "download_word": "Download", "remove_downloads_word": "Remove Download"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -2514,7 +2514,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -2634,7 +2634,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -2735,7 +2735,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -2839,7 +2839,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -2946,7 +2946,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -3115,7 +3115,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -3213,7 +3213,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -3466,7 +3466,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -3601,7 +3601,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "support_links", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -3714,7 +3714,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "support_links", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -3831,7 +3831,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "support_links", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -3941,7 +3941,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "support_links", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -4058,7 +4058,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "support_links", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -4200,7 +4200,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "support_links", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -4345,7 +4345,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "support_links", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -4828,7 +4828,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -4941,7 +4941,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -5022,7 +5022,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -5103,7 +5103,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -5184,7 +5184,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -5265,7 +5265,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -5346,7 +5346,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -5427,7 +5427,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -5508,7 +5508,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -5589,7 +5589,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -5664,7 +5664,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -5784,7 +5784,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -5848,7 +5848,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -5916,7 +5916,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -6017,7 +6017,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -6090,7 +6090,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -6170,7 +6170,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -6302,7 +6302,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -6428,7 +6428,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -6500,7 +6500,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -6598,7 +6598,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -6686,7 +6686,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -6793,7 +6793,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -6956,7 +6956,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -7043,7 +7043,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -7176,7 +7176,7 @@
               },
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -7303,7 +7303,7 @@
               "subtitle": null,
               "image_url": "https://img.example/album",
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "follow", "menu": ["share"]},
+              "actions": {"play": "not_available", "right": "follow", "menu": ["share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Playlist", "date": null},
               "description": null
             },
@@ -7535,7 +7535,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": {"label": null, "unix_secs": 1700000000, "part": "year"}},
               "description": null
             },
@@ -7669,7 +7669,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "support_links", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": {"label": null, "unix_secs": 1700000000, "part": "year"}},
               "description": null
             },
@@ -7804,7 +7804,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "support_links", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": {"label": null, "unix_secs": 1700000000, "part": "year"}},
               "description": null
             },
@@ -7975,7 +7975,7 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -8110,7 +8110,7 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": null,
               "description": null
             },
@@ -8220,7 +8220,7 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "EP", "date": null},
               "description": null
             },
@@ -8335,7 +8335,7 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Single", "date": null},
               "description": null
             },
@@ -8459,7 +8459,7 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -8649,7 +8649,7 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": null,
               "description": null
             },
@@ -8772,7 +8772,7 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": null,
               "description": null
             },
@@ -8864,7 +8864,7 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "follow", "menu": ["share"]},
+              "actions": {"play": "not_available", "right": "follow", "menu": ["share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Playlist", "date": null},
               "description": null
             },
@@ -8950,7 +8950,7 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": null,
               "description": null
             },
@@ -9035,7 +9035,7 @@
               "subtitle": null,
               "image_url": null,
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "follow", "menu": ["share"]},
+              "actions": {"play": "not_available", "right": "follow", "menu": ["share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Playlist", "date": null},
               "description": null
             },
@@ -9148,7 +9148,7 @@
                   "shown_text": "example.com"
                 }
               ],
-              "actions": {"play": "not_available", "right": "follow", "menu": ["support_links", "share"]},
+              "actions": {"play": "not_available", "right": "follow", "menu": ["support_links", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Playlist", "date": null},
               "description": null
             },
@@ -9244,7 +9244,7 @@
               "subtitle": null,
               "image_url": null,
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "follow", "menu": ["share"]},
+              "actions": {"play": "not_available", "right": "follow", "menu": ["share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Playlist", "date": null},
               "description": null
             },
@@ -9308,7 +9308,7 @@
               "subtitle": null,
               "image_url": null,
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "follow", "menu": ["share"]},
+              "actions": {"play": "not_available", "right": "follow", "menu": ["share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Playlist", "date": null},
               "description": null
             },
@@ -9434,7 +9434,7 @@
               },
               "image_url": "https://example.com/release.jpg",
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "EP", "date": {"label": null, "unix_secs": 123456, "part": "year"}},
               "description": null
             },
@@ -9547,7 +9547,7 @@
               },
               "image_url": "https://example.com/release.jpg",
               "funding_links": [],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "EP", "date": {"label": null, "unix_secs": 123456, "part": "year"}},
               "description": null
             },
@@ -9669,7 +9669,7 @@
               },
               "image_url": "https://example.com/release.jpg",
               "funding_links": [],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "EP", "date": {"label": null, "unix_secs": 123456, "part": "year"}},
               "description": null
             },
@@ -9785,7 +9785,7 @@
               },
               "image_url": "https://example.com/release.jpg",
               "funding_links": [],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "EP", "date": {"label": null, "unix_secs": 123456, "part": "year"}},
               "description": null
             },
@@ -9959,7 +9959,7 @@
               "subtitle": null,
               "image_url": null,
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "follow", "menu": ["share"]},
+              "actions": {"play": "not_available", "right": "follow", "menu": ["share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Playlist", "date": null},
               "description": null
             },
@@ -10033,7 +10033,7 @@
               "subtitle": null,
               "image_url": null,
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "follow", "menu": ["share"]},
+              "actions": {"play": "not_available", "right": "follow", "menu": ["share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Playlist", "date": null},
               "description": null
             },
@@ -10101,7 +10101,7 @@
               "subtitle": null,
               "image_url": null,
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "follow", "menu": ["share"]},
+              "actions": {"play": "not_available", "right": "follow", "menu": ["share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Playlist", "date": null},
               "description": null
             },
@@ -10236,7 +10236,7 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Single", "date": null},
               "description": null
             },
@@ -10316,7 +10316,7 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "select", "share"], "download_word": "Download", "remove_downloads_word": "Remove Download"},
               "metadata_line": {"words": "Single", "date": null},
               "description": null
             },
@@ -10445,7 +10445,7 @@
               "subtitle": null,
               "image_url": null,
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "follow", "menu": ["share"]},
+              "actions": {"play": "not_available", "right": "follow", "menu": ["share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Playlist", "date": null},
               "description": null
             },
@@ -10509,7 +10509,7 @@
               "subtitle": null,
               "image_url": null,
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "follow", "menu": ["share"]},
+              "actions": {"play": "not_available", "right": "follow", "menu": ["share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Playlist", "date": null},
               "description": null
             },
@@ -10617,7 +10617,7 @@
               "subtitle": null,
               "image_url": null,
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "follow", "menu": ["share"]},
+              "actions": {"play": "not_available", "right": "follow", "menu": ["share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Playlist", "date": null},
               "description": null
             },
@@ -10687,7 +10687,7 @@
               "subtitle": null,
               "image_url": null,
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "follow", "menu": ["share"]},
+              "actions": {"play": "not_available", "right": "follow", "menu": ["share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Playlist", "date": null},
               "description": null
             },
@@ -10798,7 +10798,7 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Single", "date": null},
               "description": null
             },
@@ -10858,7 +10858,7 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Single", "date": null},
               "description": null
             },
@@ -10989,7 +10989,7 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -11074,7 +11074,7 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "select", "share"], "download_word": "Download", "remove_downloads_word": "Remove Download"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -11204,7 +11204,7 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -11322,7 +11322,7 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -11407,7 +11407,7 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -11492,7 +11492,7 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "select", "share"], "download_word": "Download", "remove_downloads_word": "Remove Download"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -11679,7 +11679,7 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -11764,7 +11764,7 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "select", "share"], "download_word": "Download", "remove_downloads_word": "Remove Download"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -12024,7 +12024,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -12168,7 +12168,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "support_links", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -12449,7 +12449,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -12579,7 +12579,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "support_links", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -12851,7 +12851,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -12943,7 +12943,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -13051,7 +13051,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -13194,7 +13194,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "support_links", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -13475,7 +13475,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -13564,7 +13564,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -13672,7 +13672,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -13815,7 +13815,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "support_links", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -14096,7 +14096,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -14188,7 +14188,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -14296,7 +14296,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -14439,7 +14439,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "support_links", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -14720,7 +14720,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -14844,7 +14844,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -14952,7 +14952,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -15095,7 +15095,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "support_links", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -15376,7 +15376,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -15519,7 +15519,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -15627,7 +15627,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -15770,7 +15770,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "support_links", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -16051,7 +16051,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -16149,7 +16149,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -16272,7 +16272,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "support_links", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -16396,7 +16396,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "support_links", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -16677,7 +16677,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -16775,7 +16775,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -16898,7 +16898,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "support_links", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -17022,7 +17022,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "support_links", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -17303,7 +17303,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -17401,7 +17401,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -17508,7 +17508,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -17651,7 +17651,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "support_links", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -17932,7 +17932,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -18255,7 +18255,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -18420,7 +18420,7 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -18505,7 +18505,7 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "select", "share"], "download_word": "Download", "remove_downloads_word": "Remove Download"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -18731,7 +18731,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -18824,7 +18824,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -18955,7 +18955,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "support_links", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -19086,7 +19086,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "support_links", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -19282,7 +19282,7 @@
               "subtitle": null,
               "image_url": null,
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "follow", "menu": ["share"]},
+              "actions": {"play": "not_available", "right": "follow", "menu": ["share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Playlist", "date": null},
               "description": null
             },
@@ -19372,7 +19372,7 @@
               "subtitle": null,
               "image_url": null,
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "follow", "menu": ["share"]},
+              "actions": {"play": "not_available", "right": "follow", "menu": ["share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Playlist", "date": null},
               "description": null
             },
@@ -19608,7 +19608,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -19743,7 +19743,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "support_links", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -19856,7 +19856,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "support_links", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -19966,7 +19966,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "support_links", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -20083,7 +20083,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "support_links", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -20225,7 +20225,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "support_links", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -20370,7 +20370,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "support_links", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -20682,7 +20682,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -20792,7 +20792,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "support_links", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -20927,7 +20927,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "support_links", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -21040,7 +21040,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "support_links", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -21157,7 +21157,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "support_links", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -21299,7 +21299,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "support_links", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -21444,7 +21444,7 @@
                   "shown_text": "Support 3"
                 }
               ],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "support_links", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "support_links", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -21626,7 +21626,7 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -21686,7 +21686,7 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -21751,7 +21751,7 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"]},
+              "actions": {"play": "not_available", "right": "library", "menu": ["auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -21836,7 +21836,7 @@
               },
               "image_url": null,
               "funding_links": [],
-              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "add_to_playlist", "auto_boost", "select", "share"]},
+              "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "auto_boost", "select", "share"], "download_word": "Download", "remove_downloads_word": "Remove Download"},
               "metadata_line": {"words": "Album", "date": null},
               "description": null
             },
@@ -22103,7 +22103,9 @@
                   "share"
                 ],
                 "play": "available",
-                "right": "follow"
+                "right": "follow",
+                "download_word": null,
+                "remove_downloads_word": null
               },
               "description": null,
               "funding_links": [
@@ -22295,7 +22297,9 @@
                   "share"
                 ],
                 "play": "available",
-                "right": "follow"
+                "right": "follow",
+                "download_word": null,
+                "remove_downloads_word": null
               },
               "description": null,
               "funding_links": [
@@ -22587,7 +22591,9 @@
                   "share"
                 ],
                 "play": "available",
-                "right": "follow"
+                "right": "follow",
+                "download_word": null,
+                "remove_downloads_word": null
               },
               "description": null,
               "funding_links": [
@@ -22843,7 +22849,9 @@
                   "share"
                 ],
                 "play": "available",
-                "right": "follow"
+                "right": "follow",
+                "download_word": null,
+                "remove_downloads_word": null
               },
               "description": null,
               "funding_links": [
@@ -23101,7 +23109,9 @@
                   "share"
                 ],
                 "play": "none",
-                "right": "follow"
+                "right": "follow",
+                "download_word": null,
+                "remove_downloads_word": null
               },
               "description": null,
               "funding_links": [
@@ -23271,7 +23281,9 @@
                   "share"
                 ],
                 "play": "not_available",
-                "right": "library"
+                "right": "library",
+                "download_word": null,
+                "remove_downloads_word": null
               },
               "description": null,
               "funding_links": [],
@@ -23413,7 +23425,9 @@
                   "share"
                 ],
                 "play": "not_available",
-                "right": "library"
+                "right": "library",
+                "download_word": null,
+                "remove_downloads_word": null
               },
               "description": null,
               "funding_links": [],
@@ -23555,7 +23569,9 @@
                   "share"
                 ],
                 "play": "not_available",
-                "right": "library"
+                "right": "library",
+                "download_word": null,
+                "remove_downloads_word": null
               },
               "description": null,
               "funding_links": [],
@@ -23697,7 +23713,9 @@
                   "share"
                 ],
                 "play": "not_available",
-                "right": "library"
+                "right": "library",
+                "download_word": null,
+                "remove_downloads_word": null
               },
               "description": null,
               "funding_links": [],
@@ -23839,7 +23857,9 @@
                   "share"
                 ],
                 "play": "not_available",
-                "right": "library"
+                "right": "library",
+                "download_word": null,
+                "remove_downloads_word": null
               },
               "description": null,
               "funding_links": [],
@@ -23977,7 +23997,9 @@
                   "share"
                 ],
                 "play": "not_available",
-                "right": "library"
+                "right": "library",
+                "download_word": null,
+                "remove_downloads_word": null
               },
               "description": null,
               "funding_links": [],
@@ -24073,13 +24095,16 @@
                   "play_next",
                   "add_to_queue",
                   "download",
+                  "remove_downloads",
                   "add_to_playlist",
                   "auto_boost",
                   "select",
                   "share"
                 ],
                 "play": "available",
-                "right": "library"
+                "right": "library",
+                "download_word": "Download",
+                "remove_downloads_word": "Remove Download"
               },
               "description": null,
               "funding_links": [],
@@ -24231,7 +24256,9 @@
                   "share"
                 ],
                 "play": "not_available",
-                "right": "library"
+                "right": "library",
+                "download_word": null,
+                "remove_downloads_word": null
               },
               "description": null,
               "funding_links": [],
@@ -24327,13 +24354,16 @@
                   "play_next",
                   "add_to_queue",
                   "download",
+                  "remove_downloads",
                   "add_to_playlist",
                   "auto_boost",
                   "select",
                   "share"
                 ],
                 "play": "available",
-                "right": "library"
+                "right": "library",
+                "download_word": "Download",
+                "remove_downloads_word": "Remove Download"
               },
               "description": null,
               "funding_links": [],
@@ -24484,7 +24514,9 @@
                   "share"
                 ],
                 "play": "not_available",
-                "right": "library"
+                "right": "library",
+                "download_word": null,
+                "remove_downloads_word": null
               },
               "description": null,
               "funding_links": [],
@@ -24580,13 +24612,16 @@
                   "play_next",
                   "add_to_queue",
                   "download",
+                  "remove_downloads",
                   "add_to_playlist",
                   "auto_boost",
                   "select",
                   "share"
                 ],
                 "play": "available",
-                "right": "library"
+                "right": "library",
+                "download_word": "Download",
+                "remove_downloads_word": "Remove Download"
               },
               "description": null,
               "funding_links": [],

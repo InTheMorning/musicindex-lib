@@ -504,6 +504,12 @@ personal playlist has none (Rainbrook ADR 0048 item 35, musicindex ADR 0054 R-LI
 reversed sequence of all tracks, and `reverse_item` gives the accessible name of the toggle. The binding names are
 `page_has_reverse`, `page_track_order` and `page_reverse_item` ([api task 048](docs/tasks/api-task-048.md)).
 
+`page_actions` also takes `PageDownloads`: the download state of each track and a flag for the full track list. The menu
+of a release or a playlist then hides Download when each track downloads or is downloaded, and hides
+`RemoveDownloads` when no track downloads or is downloaded. `download_word` and `remove_downloads_word` give the
+labels. With no full state list, the menu has the two entries (musicindex ADR 0153 R-GROUPDL-1 to R-GROUPDL-4,
+[api task 068](docs/tasks/api-task-068.md)). No app gives the states at this time.
+
 `PillModel` keeps one pending undo and gives the removal and Up Next pill texts (musicindex ADR 0139 R-NOTICE-2
 and R-NOTICE-4). A short pill pauses the covered undo pill and then returns it with its remaining time.
 The undo stays after its pill leaves. The app keeps the clock, the timer and the data that it puts back.

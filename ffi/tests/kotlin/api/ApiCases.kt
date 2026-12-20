@@ -599,13 +599,32 @@ private fun runFilterCases(path: String) {
 }
 
 
+private fun pageDownloadState(state: JSONObject): LibraryItemState = when (state.text("type")) {
+    "not_in_library" -> LibraryItemState.NotInLibrary
+    "in_library" -> LibraryItemState.InLibrary
+    "queued" -> LibraryItemState.Queued
+    "downloading" -> LibraryItemState.Downloading(state.getDouble("fraction"))
+    "partly" -> LibraryItemState.Partly(state.getLong("downloaded").toUInt(), state.getLong("of").toUInt())
+    "downloaded" -> LibraryItemState.Downloaded
+    "failed" -> LibraryItemState.Failed
+    else -> error("Unknown download state.")
+}
+
 private fun runPageActions(path: String) {
     val cases = JSONObject(File(path).readText()).getJSONArray("cases").objects()
     for (c in cases) {
         for (key in listOf("owner", "source")) check(c.text(key).isNotEmpty())
+        val downloads = c.optJSONObject("downloads")?.let {
+            val states = it.getJSONArray("states")
+            PageDownloads(it.getBoolean("complete"), (0 until states.length()).map { index ->
+                if (states.isNull(index)) null else pageDownloadState(states.getJSONObject(index))
+            })
+        }
         val actual = pageActions(PageKind.valueOf(c.text("kind").uppercase()), c.flag("can_play"), c.flag("has_funding"),
-            c.getLong("track_count").toUInt())
-        check(json(actionsJSON(actual)) == json(obj("play" to c.get("play"), "right" to c.get("right"), "menu" to c.get("menu")))) { "page actions: $c" }
+            c.getLong("track_count").toUInt(), downloads)
+        val expected = obj("play" to c.get("play"), "right" to c.get("right"), "menu" to c.get("menu"),
+            "download_word" to c.get("download_word"), "remove_downloads_word" to c.get("remove_downloads_word"))
+        check(json(actionsJSON(actual)) == json(expected)) { "page actions: $c" }
     }
     // A show and an episode open in the group podcast (musicindex ADR 0149 R-PODSEARCH-1 item 5).
     check(rowTargetPageOpen(SearchListRowTarget.Show("s", "Show"))
@@ -1078,6 +1097,7 @@ private fun JSONArray.strings() = (0 until length()).map { getString(it) }
 private fun actionsJSON(actions: PageActions): JSONObject = obj(
     "play" to actions.play.name.lowercase(), "right" to actions.right?.name?.lowercase(),
     "menu" to JSONArray(actions.menu.map { it.name.lowercase() }),
+    "download_word" to actions.downloadWord, "remove_downloads_word" to actions.removeDownloadsWord,
 )
 private fun headerItem(i: JSONObject) = FeedPageItem(
     MediumGroup.MUSIC,

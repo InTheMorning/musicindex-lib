@@ -8,10 +8,11 @@
 //!
 //! ```
 //! use musicindex_api::{MediumGroup, PageKind, PagePlay, page_actions, page_total_text};
-//! assert_eq!(page_actions(PageKind::Artist, true, false, 0).play, PagePlay::Available);
+//! assert_eq!(page_actions(PageKind::Artist, true, false, 0, None).play, PagePlay::Available);
 //! assert_eq!(page_total_text(&[Some(20)], MediumGroup::Music).as_deref(), Some("1 track, 1 min"));
 //! ```
 
+use crate::download::LibraryItemState;
 use crate::{FeedPageItem, MediumGroup, PageKind};
 use musicindex_publisher::{
     roles::KnownRole,
@@ -47,6 +48,8 @@ pub enum PageMenuItem {
     AddToQueue,
     /// Downloads the page.
     Download,
+    /// Stops downloads and removes downloaded files for the page.
+    RemoveDownloads,
     /// Adds the page to a playlist.
     AddToPlaylist,
     /// Opens the automatic boost controls.
@@ -70,25 +73,48 @@ pub struct PageActions {
     pub right: Option<PageRightIcon>,
     /// The menu items in display sequence.
     pub menu: Vec<PageMenuItem>,
+    /// The label of the download entry, if present.
+    pub download_word: Option<String>,
+    /// The label of the remove entry, if present.
+    pub remove_downloads_word: Option<String>,
+}
+
+/// The download states of the tracks on a page (musicindex ADR 0153 R-GROUPDL-4)
+#[derive(Clone, Debug, PartialEq)]
+pub struct PageDownloads {
+    /// The app has the full track list.
+    pub complete: bool,
+    /// The state of each track. Use `None` for an unknown state.
+    pub states: Vec<Option<LibraryItemState>>,
 }
 
 /// Gives the action row and menu (ADR 0142 R-PAGEHEADER-3)
 ///
+/// `track_count` is the count of all tracks on the page. Reverse shows only when
+/// [`has_reverse`] is true.
+/// For a playable release or playlist, the menu gives the two download entries by default.
+/// It hides an entry only if `downloads` has a `LibraryItemState` for each track in the full list.
+///
 /// # Examples
 ///
 /// ```
-/// use musicindex_api::{PageKind, PagePlay, page_actions};
-/// assert_eq!(page_actions(PageKind::Curator, true, false, 0).play, PagePlay::None);
+/// use musicindex_api::{PageDownloads, PageKind, page_actions};
+/// use musicindex_api::download::LibraryItemState;
+/// let downloads = PageDownloads {
+///     complete: true,
+///     states: vec![Some(LibraryItemState::Downloaded)],
+/// };
+/// let actions = page_actions(PageKind::Release, true, false, 1, Some(&downloads));
+/// assert_eq!(actions.download_word, None);
+/// assert_eq!(actions.remove_downloads_word.as_deref(), Some("Remove Download"));
 /// ```
-///
-/// `track_count` is the count of all tracks of the page. Reverse shows only when
-/// [`has_reverse`] is true.
 #[must_use]
 pub fn page_actions(
     kind: PageKind,
     can_play: bool,
     has_funding: bool,
     track_count: u32,
+    downloads: Option<&PageDownloads>,
 ) -> PageActions {
     let play = if kind == PageKind::Curator {
         PagePlay::None
@@ -105,6 +131,8 @@ pub fn page_actions(
         PageKind::PersonalPlaylist => None,
     };
     let mut menu = Vec::new();
+    let mut download_word = None;
+    let mut remove_downloads_word = None;
     let track_list = matches!(
         kind,
         PageKind::Release | PageKind::PublicPlaylist | PageKind::PersonalPlaylist
@@ -112,7 +140,26 @@ pub fn page_actions(
     if can_play && kind != PageKind::Curator {
         menu.extend([PageMenuItem::PlayNext, PageMenuItem::AddToQueue]);
         if track_list {
-            menu.extend([PageMenuItem::Download, PageMenuItem::AddToPlaylist]);
+            let (show_download, show_remove) = download_entries(downloads, track_count);
+            if show_download {
+                menu.push(PageMenuItem::Download);
+                let word = if track_count > 1 {
+                    "Download All"
+                } else {
+                    "Download"
+                };
+                download_word = Some(word.into());
+            }
+            if show_remove {
+                menu.push(PageMenuItem::RemoveDownloads);
+                let word = if track_count > 1 {
+                    "Remove All Downloads"
+                } else {
+                    "Remove Download"
+                };
+                remove_downloads_word = Some(word.into());
+            }
+            menu.push(PageMenuItem::AddToPlaylist);
         }
     }
     if kind == PageKind::Release {
@@ -130,7 +177,35 @@ pub fn page_actions(
     if kind != PageKind::PersonalPlaylist {
         menu.push(PageMenuItem::Share);
     }
-    PageActions { play, right, menu }
+    PageActions {
+        play,
+        right,
+        menu,
+        download_word,
+        remove_downloads_word,
+    }
+}
+
+fn download_entries(downloads: Option<&PageDownloads>, track_count: u32) -> (bool, bool) {
+    use LibraryItemState::{
+        Downloaded, Downloading, Failed, InLibrary, NotInLibrary, Partly, Queued,
+    };
+
+    let Some(downloads) = downloads.filter(|downloads| {
+        downloads.complete && u32::try_from(downloads.states.len()) == Ok(track_count)
+    }) else {
+        return (true, true);
+    };
+    let mut show_download = false;
+    let mut show_remove = false;
+    for state in &downloads.states {
+        match state {
+            Some(NotInLibrary | InLibrary | Failed) => show_download = true,
+            Some(Queued | Downloading { .. } | Downloaded) => show_remove = true,
+            None | Some(Partly { .. }) => return (true, true),
+        }
+    }
+    (show_download, show_remove)
 }
 
 /// The lowest track count with Reverse (Rainbrook ADR 0048 item 35)

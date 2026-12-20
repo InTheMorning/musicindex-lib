@@ -624,6 +624,7 @@ func actionsJSON(_ actions: PageActions) -> Object {
         case .playNext: return "play_next"
         case .addToQueue: return "add_to_queue"
         case .download: return "download"
+        case .removeDownloads: return "remove_downloads"
         case .addToPlaylist: return "add_to_playlist"
         case .autoBoost: return "auto_boost"
         case .supportLinks: return "support_links"
@@ -632,16 +633,38 @@ func actionsJSON(_ actions: PageActions) -> Object {
         case .share: return "share"
         }
     }
-    return ["play":play, "right":nullable(right), "menu":menu]
+    return [
+        "play":play, "right":nullable(right), "menu":menu,
+        "download_word":nullable(actions.downloadWord),
+        "remove_downloads_word":nullable(actions.removeDownloadsWord)
+    ]
+}
+func pageDownloadState(_ value: Any) -> LibraryItemState? {
+    if value is NSNull { return nil }
+    let state = value as! Object
+    switch text(state, "type") {
+    case "not_in_library": return .notInLibrary
+    case "in_library": return .inLibrary
+    case "queued": return .queued
+    case "downloading": return .downloading(fraction: state["fraction"] as! Double)
+    case "partly": return .partly(downloaded: UInt32(number(state, "downloaded")), of: UInt32(number(state, "of")))
+    case "downloaded": return .downloaded
+    case "failed": return .failed
+    default: fatalError("Unknown download state.")
+    }
 }
 func runPageActions(_ path: String) throws {
     let file = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: path))) as! Object
     let cases = file["cases"] as! [Object]
     for c in cases {
         for key in ["owner", "source"] { precondition(!text(c, key).isEmpty) }
+        let downloads = (c["downloads"] as? Object).map { downloads in
+            PageDownloads(complete: flag(downloads, "complete"), states: (downloads["states"] as! [Any]).map(pageDownloadState))
+        }
         let actual = pageActions(kind: pageKind(text(c, "kind")), canPlay: flag(c, "can_play"), hasFunding: flag(c, "has_funding"),
-            trackCount: UInt32(number(c, "track_count")))
-        precondition(equal(actionsJSON(actual), ["play":c["play"]!, "right":c["right"]!, "menu":c["menu"]!]), "page actions: \(c)")
+            trackCount: UInt32(number(c, "track_count")), downloads: downloads)
+        let expected = Object(uniqueKeysWithValues: ["play", "right", "menu", "download_word", "remove_downloads_word"].map { ($0, c[$0]!) })
+        precondition(equal(actionsJSON(actual), expected), "page actions: \(c)")
     }
     // A show and an episode open in the group podcast (musicindex ADR 0149 R-PODSEARCH-1 item 5).
     precondition(rowTargetPageOpen(target: .show(feedGuid: "s", title: "Show"))

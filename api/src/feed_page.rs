@@ -1013,7 +1013,7 @@ impl OpenPage {
             },
             subtitle,
             image_url: feed.image_url.clone(),
-            actions: page_actions(kind, can_play, !funding_links.is_empty(), track_count),
+            actions: page_actions(kind, can_play, !funding_links.is_empty(), track_count, None),
             funding_links,
         })
     }

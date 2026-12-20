@@ -5,6 +5,7 @@ use std::sync::Mutex;
 
 use musicindex_api as api;
 
+use crate::download::LibraryItemState;
 use crate::publisher::{RowDotColor, SearchRowEntity};
 use crate::search::{SearchNote, SearchPlanOptions};
 
@@ -2309,6 +2310,7 @@ pub enum PageMenuItem {
     PlayNext,
     AddToQueue,
     Download,
+    RemoveDownloads,
     AddToPlaylist,
     AutoBoost,
     SupportLinks,
@@ -2322,6 +2324,7 @@ impl From<api::PageMenuItem> for PageMenuItem {
             api::PageMenuItem::PlayNext => Self::PlayNext,
             api::PageMenuItem::AddToQueue => Self::AddToQueue,
             api::PageMenuItem::Download => Self::Download,
+            api::PageMenuItem::RemoveDownloads => Self::RemoveDownloads,
             api::PageMenuItem::AddToPlaylist => Self::AddToPlaylist,
             api::PageMenuItem::AutoBoost => Self::AutoBoost,
             api::PageMenuItem::SupportLinks => Self::SupportLinks,
@@ -2340,6 +2343,10 @@ pub struct PageActions {
     pub right: Option<PageRightIcon>,
     /// The menu items in display sequence.
     pub menu: Vec<PageMenuItem>,
+    /// The label of the download entry, if present.
+    pub download_word: Option<String>,
+    /// The label of the remove entry, if present.
+    pub remove_downloads_word: Option<String>,
 }
 impl From<api::PageActions> for PageActions {
     fn from(value: api::PageActions) -> Self {
@@ -2347,6 +2354,8 @@ impl From<api::PageActions> for PageActions {
             play: value.play.into(),
             right: value.right.map(Into::into),
             menu: value.menu.into_iter().map(Into::into).collect(),
+            download_word: value.download_word,
+            remove_downloads_word: value.remove_downloads_word,
         }
     }
 }
@@ -2932,16 +2941,46 @@ impl FeedPage {
         crate::lock(&self.page).view().into()
     }
 }
+/// The binding of the download states (musicindex ADR 0153 R-GROUPDL-4)
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct PageDownloads {
+    /// The app has the full track list.
+    pub complete: bool,
+    /// The state of each track. Use `None` for an unknown state.
+    pub states: Vec<Option<LibraryItemState>>,
+}
+impl From<PageDownloads> for api::PageDownloads {
+    fn from(value: PageDownloads) -> Self {
+        Self {
+            complete: value.complete,
+            states: value
+                .states
+                .into_iter()
+                .map(|state| state.map(Into::into))
+                .collect(),
+        }
+    }
+}
+
 /// Gives the header actions in display sequence
-#[uniffi::export]
+#[uniffi::export(default(downloads = None))]
 #[must_use]
 pub fn page_actions(
     kind: PageKind,
     can_play: bool,
     has_funding: bool,
     track_count: u32,
+    downloads: Option<PageDownloads>,
 ) -> PageActions {
-    api::page_actions(kind.into(), can_play, has_funding, track_count).into()
+    let downloads = downloads.map(Into::into);
+    api::page_actions(
+        kind.into(),
+        can_play,
+        has_funding,
+        track_count,
+        downloads.as_ref(),
+    )
+    .into()
 }
 
 /// Tells if a page has the Reverse toggle (musicindex ADR 0054 R-LIST-14, Rainbrook ADR 0048 item 35)

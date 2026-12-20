@@ -3,8 +3,8 @@ mod common;
 use common::{body, document, effect, state};
 use musicindex_api::{
     FeedPage, FeedPageEvent, FeedPageItem, FeedPageKind, FeedPageRelease, FeedPageView,
-    MediumGroup, PageActions, PageKind, PageMenuItem, PagePlay, PageRightIcon, PageWork, RowTarget,
-    library_track, page_actions, reverse_item, track_order,
+    MediumGroup, PageActions, PageDownloads, PageKind, PageMenuItem, PagePlay, PageRightIcon,
+    PageWork, RowTarget, library_track, page_actions, reverse_item, track_order,
 };
 use serde_json::{Value, json};
 fn kind(text: &str) -> PageKind {
@@ -43,6 +43,7 @@ fn actions(value: &PageActions) -> Value {
             PageMenuItem::PlayNext => "play_next",
             PageMenuItem::AddToQueue => "add_to_queue",
             PageMenuItem::Download => "download",
+            PageMenuItem::RemoveDownloads => "remove_downloads",
             PageMenuItem::AddToPlaylist => "add_to_playlist",
             PageMenuItem::AutoBoost => "auto_boost",
             PageMenuItem::SupportLinks => "support_links",
@@ -51,7 +52,13 @@ fn actions(value: &PageActions) -> Value {
             PageMenuItem::Share => "share",
         })
         .collect();
-    json!({"play":play,"right":right,"menu":menu})
+    json!({
+        "play": play,
+        "right": right,
+        "menu": menu,
+        "download_word": value.download_word,
+        "remove_downloads_word": value.remove_downloads_word,
+    })
 }
 fn event(value: &Value) -> FeedPageEvent {
     match value["type"].as_str().expect("type") {
@@ -292,15 +299,26 @@ fn page_action_cases() {
         for key in ["owner", "source"] {
             assert_ne!(case[key].as_str().expect(key), "");
         }
+        let downloads = case.get("downloads").map(|downloads| PageDownloads {
+            complete: downloads["complete"].as_bool().expect("complete"),
+            states: serde_json::from_value(downloads["states"].clone()).expect("states"),
+        });
         let actual = page_actions(
             kind(case["kind"].as_str().expect("kind")),
             case["can_play"].as_bool().expect("can_play"),
             case["has_funding"].as_bool().expect("has_funding"),
             u32::try_from(case["track_count"].as_u64().expect("track_count")).expect("count"),
+            downloads.as_ref(),
         );
         assert_eq!(
             actions(&actual),
-            json!({"play":case["play"],"right":case["right"],"menu":case["menu"]}),
+            json!({
+                "play": case["play"],
+                "right": case["right"],
+                "menu": case["menu"],
+                "download_word": case.get("download_word").expect("download_word"),
+                "remove_downloads_word": case.get("remove_downloads_word").expect("remove_downloads_word"),
+            }),
             "{}",
             case["name"]
         );
