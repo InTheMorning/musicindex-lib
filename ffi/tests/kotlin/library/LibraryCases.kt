@@ -110,6 +110,7 @@ private fun libraryTrack(v: JSONObject) = LibraryTrack(
     podcastGuid = v.optional("podcastGuid") as? String,
     valueBlocks = opaque(v.optional("valueBlocks")),
     releaseDate = (v.optional("releaseDate") as? Number)?.toLong(),
+    pubDate = (v.optional("pubDate") as? Number)?.toLong(),
     artworkUrl = v.optional("artworkURL") as? String,
     durationSeconds = (v.optional("durationSeconds") as? Number)?.toLong(),
     audioUrl = v.getString("audioURL"),
@@ -134,6 +135,7 @@ private fun obj(v: LibraryTrack): JSONObject = JSONObject().apply {
     put("podcastGuid", v.podcastGuid)
     put("valueBlocks", parsed(v.valueBlocks))
     put("releaseDate", v.releaseDate)
+    put("pubDate", v.pubDate)
     put("artworkURL", v.artworkUrl)
     put("durationSeconds", v.durationSeconds)
     put("audioURL", v.audioUrl)
@@ -215,6 +217,7 @@ private fun event(v: JSONObject, root: File): LibraryEvent = when (v.getString("
     "follow" -> LibraryEvent.Follow(follow(v.getJSONObject("follow")))
     "unfollow" -> LibraryEvent.Unfollow(kind(v.getString("kind")), v.getString("key"))
     "sort" -> LibraryEvent.Sort(libraryList(v.getString("list")), sort(v.getString("sort")))
+    "podcast_view" -> LibraryEvent.PodcastView(if (v.getString("view") == "episodes") PodcastView.EPISODES else PodcastView.SHOWS)
     "saved_filter" -> LibraryEvent.SavedFilter(v.getString("text"))
     "search" -> LibraryEvent.Search(v.getString("text"))
     "search_message" -> LibraryEvent.SearchMessage(v.getBoolean("shown"))
@@ -270,6 +273,22 @@ private fun obj(v: LibraryListsView): JSONObject = JSONObject().apply {
     put("missing", JSONArray(v.missing)); put("search", JSONArray(v.search.map(::obj))); put("search_missing", JSONArray(v.searchMissing))
     put("needs_facts", v.needsFacts); put("missing_feed_guids", JSONArray(v.missingFeedGuids))
 }
+/** Gives the compact form of the ADR 0151 lists that `library-podcast-cases.json` compares. */
+private fun podcasts(model: LibraryModel, v: LibraryView): JSONObject {
+    val p = v.lists.podcasts
+    val pages = JSONObject()
+    p.shows.forEach { pages.put(it.feedGuid, JSONArray(model.showEpisodes(it.feedGuid).map { t -> t.trackGuid })) }
+    return JSONObject().put("segments", JSONArray(v.lists.segments.map { it.name.lowercase() }))
+        .put("music", JSONObject().put("releases", JSONArray(v.lists.releases.map { it.feedGuid }))
+            .put("tracks", JSONArray(v.lists.tracks.map { it.trackGuid })).put("artists", JSONArray(v.lists.artists.map { it.title })))
+        .put("views", JSONArray(p.views.map { it.name.lowercase() })).put("view", p.view.name.lowercase())
+        .put("shows", JSONArray(p.shows.map {
+            JSONObject().put("feed_guid", it.feedGuid).put("title", it.title).put("artist", it.artist)
+                .put("artwork_url", it.artworkUrl ?: JSONObject.NULL).put("is_saved_show", it.isSavedShow).put("episode_count", it.episodeCount.toLong())
+        }))
+        .put("episodes", JSONArray(p.episodes.map { it.trackGuid })).put("shows_empty", p.showsEmpty)
+        .put("episodes_empty", p.episodesEmpty).put("show_pages", pages)
+}
 fun main(args: Array<String>) {
     check(libraryListSorts(LibraryList.ARTISTS).map(::sortText) == listOf("AToZ", "ZToA", "Newest", "Oldest"))
     for (list in listOf(LibraryList.RELEASES, LibraryList.TRACKS)) check(libraryListSorts(list).map(::sortText) == listOf("Newest", "Oldest", "AToZ", "ZToA"))
@@ -277,7 +296,8 @@ fun main(args: Array<String>) {
     val cases = JSONObject(file.readText()).getJSONArray("cases").objects() +
         JSONObject(File(file.parentFile, "library-list-cases.json").readText()).getJSONArray("cases").objects() +
         JSONObject(File(file.parentFile, "library-read-add-cases.json").readText()).getJSONArray("cases").objects() +
-        JSONObject(File(file.parentFile, "library-public-cases.json").readText()).getJSONArray("cases").objects()
+        JSONObject(File(file.parentFile, "library-public-cases.json").readText()).getJSONArray("cases").objects() +
+        JSONObject(File(file.parentFile, "library-podcast-cases.json").readText()).getJSONArray("cases").objects()
     for (c in cases) {
         LibraryModel.withBaseUrl("https://node.example").use { model ->
             for ((index, step) in c.getJSONArray("steps").objects().withIndex()) {
@@ -299,6 +319,7 @@ fun main(args: Array<String>) {
                         .put("curator_filter", filterState(v.curatorFilter)).put("public_filter", filterState(v.publicFilter))
                 }
                 if (step.getJSONObject("view").has("lists")) actual.put("lists", obj(v.lists))
+                if (step.getJSONObject("view").has("podcasts")) actual.put("podcasts", podcasts(model, v))
                 check(normalized(effects) == normalized(step.getJSONArray("effects"))) { "${c.getString("name")} step $index effects: $effects" }
                 check(normalized(actual) == normalized(step.getJSONObject("view"))) { "${c.getString("name")} step $index view: $actual" }
                 v.releases.forEach { check(model.containsFeed(it.feedGuid)) }
@@ -350,7 +371,8 @@ private fun page(script: JSONObject): FeedPageView = FeedPage("https://node.exam
     if (script.optBoolean("replace_state_with_idle")) view.copy(state = ListState.Idle) else view
 }
 private fun queueItem(v: JSONObject) = FeedPageItem(group(v), v.getString("feed_guid"), v.getString("track_guid"), v.getString("title"), v.optional("artist") as? String,
-    v.optional("image_url") as? String, v.getString("audio_url"), readCandidates(v, v.getString("audio_url")), (v.optional("duration_secs") as? Number)?.toLong())
+    v.optional("image_url") as? String, v.getString("audio_url"), readCandidates(v, v.getString("audio_url")), (v.optional("duration_secs") as? Number)?.toLong(),
+    (v.optional("pub_date") as? Number)?.toLong())
 private fun runAdds(cases: List<JSONObject>) {
     for (c in cases) {
         val pages = c.getJSONArray("pages").objects().map(::page)

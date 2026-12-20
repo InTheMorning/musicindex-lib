@@ -2452,6 +2452,9 @@ pub struct FeedPageItem {
     pub candidates: Vec<crate::feed::MediaCandidate>,
     /// The duration in seconds.
     pub duration_secs: Option<i64>,
+    /// The publish date of the item, in Unix seconds (musicindex ADR 0151 R-LIBPOD-5 item 2).
+    #[uniffi(default = None)]
+    pub pub_date: Option<i64>,
 }
 impl From<api::FeedPageItem> for FeedPageItem {
     fn from(value: api::FeedPageItem) -> Self {
@@ -2465,6 +2468,7 @@ impl From<api::FeedPageItem> for FeedPageItem {
             audio_url: value.audio_url,
             candidates: value.candidates.into_iter().map(Into::into).collect(),
             duration_secs: value.duration_secs,
+            pub_date: value.pub_date,
         }
     }
 }
@@ -2577,6 +2581,9 @@ pub struct FeedPageLibraryTrack {
     pub candidates: Vec<crate::feed::MediaCandidate>,
     /// The duration in seconds.
     pub duration_secs: Option<i64>,
+    /// The publish date of the item, in Unix seconds.
+    #[uniffi(default = None)]
+    pub pub_date: Option<i64>,
 }
 impl From<api::FeedPageLibraryTrack> for FeedPageLibraryTrack {
     fn from(value: api::FeedPageLibraryTrack) -> Self {
@@ -2590,6 +2597,7 @@ impl From<api::FeedPageLibraryTrack> for FeedPageLibraryTrack {
             audio_url: value.audio_url,
             candidates: value.candidates.into_iter().map(Into::into).collect(),
             duration_secs: value.duration_secs,
+            pub_date: value.pub_date,
         }
     }
 }
@@ -2605,6 +2613,7 @@ impl From<FeedPageItem> for api::FeedPageItem {
             audio_url: value.audio_url,
             candidates: value.candidates.into_iter().map(Into::into).collect(),
             duration_secs: value.duration_secs,
+            pub_date: value.pub_date,
         }
     }
 }

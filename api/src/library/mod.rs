@@ -29,7 +29,10 @@ pub use public::{LibraryCuratorData, LibraryFollowRoute, LibraryFollowRow};
 mod lists;
 mod stored;
 pub use artists::{LibraryArtistKind, LibraryArtistRoute, LibraryArtistRow};
-pub use lists::{LibraryList, LibraryListsView, LibrarySearchRow, LibrarySection, ListSort};
+pub use lists::{
+    LibraryList, LibraryListsView, LibraryPodcastsView, LibrarySearchRow, LibrarySection,
+    LibrarySegment, LibraryShowRow, ListSort, PodcastView,
+};
 pub use stored::{
     APPLE_EPOCH_OFFSET, Follow, FollowKind, FollowList, LibraryArtistInputs, LibraryContents,
     LibraryPublisher, LibraryRelease, LibraryTrack,
@@ -115,6 +118,8 @@ pub enum LibraryEvent {
     Unfollow { kind: FollowKind, key: String },
     /// Sets the sort of one list.
     Sort { list: LibraryList, sort: ListSort },
+    /// Selects a view of the segment Podcasts (musicindex ADR 0151 R-LIBPOD-3 item 3).
+    PodcastView { view: PodcastView },
     /// Sets the saved filter text.
     SavedFilter { text: String },
     /// Sets the Library search text.
@@ -241,6 +246,7 @@ pub struct LibraryModel {
     contents: LibraryContents,
     follows: FollowList,
     sorts: [ListSort; 4],
+    podcast_view: PodcastView,
     saved_text: String,
     search_text: String,
     message_ids: Option<HashSet<String>>,
@@ -261,6 +267,7 @@ impl Default for LibraryModel {
                 ListSort::Newest,
                 ListSort::Newest,
             ],
+            podcast_view: PodcastView::Shows,
             saved_text: String::new(),
             search_text: String::new(),
             message_ids: None,
@@ -434,6 +441,10 @@ impl LibraryModel {
                 self.sorts[list.index()] = *sort;
                 return vec![];
             }
+            LibraryEvent::PodcastView { view } => {
+                self.podcast_view = *view;
+                return vec![];
+            }
             LibraryEvent::SavedFilter { text } => {
                 self.saved_text.clone_from(text);
                 return vec![];
@@ -512,6 +523,7 @@ impl LibraryModel {
             | LibraryEvent::NetworkFailed { .. }
             | LibraryEvent::Clock { .. }
             | LibraryEvent::Sort { .. }
+            | LibraryEvent::PodcastView { .. }
             | LibraryEvent::SavedFilter { .. }
             | LibraryEvent::Search { .. }
             | LibraryEvent::SearchMessage { .. }
@@ -559,6 +571,13 @@ impl LibraryModel {
         self.followed.clock(&mut requests);
         self.followed.drive(&self.follows.follows, &mut requests);
         effects.extend(self.route_effects(0, requests));
+    }
+
+    /// Gives the saved episodes of one show for its Library page, with the newest publish date first (musicindex
+    /// ADR 0151 R-LIBPOD-4 item 3). It builds no view.
+    #[must_use]
+    pub fn show_episodes(&self, feed_guid: &str) -> Vec<LibraryTrack> {
+        lists::show_episodes(&self.contents.all_tracks(), feed_guid)
     }
 
     /// `true` when the Library has a release with this feed GUID. It builds no view.

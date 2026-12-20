@@ -2,6 +2,7 @@
 
 use super::stored::same_key;
 use super::{FollowKind, LibraryArtistInputs, LibraryView, ListSort};
+use crate::MediumGroup;
 use musicindex_publisher::kind::ArtistGroup;
 use musicindex_publisher::link_state::LinkState;
 use musicindex_publisher::release_artist::{ReleaseArtist, ReleasePublisherRow, release_artist};
@@ -240,12 +241,12 @@ pub(super) fn rows(
     let items: Vec<_> = view
         .releases
         .iter()
-        .filter(|r| !r.is_private())
+        .filter(|r| !r.is_private() && r.group == MediumGroup::Music)
         .map(|r| (&r.feed_guid, r.artist_inputs.as_ref(), r.release_date))
         .chain(
             view.single_tracks
                 .iter()
-                .filter(|t| !t.is_private())
+                .filter(|t| !t.is_private() && t.group == MediumGroup::Music)
                 .map(|t| (&t.feed_guid, t.artist_inputs.as_ref(), t.release_date)),
         )
         .collect();
@@ -354,13 +355,13 @@ fn sorted_rows(
         row.release_ids = view
             .releases
             .iter()
-            .filter(|r| row.feed_guids.contains(&r.feed_guid))
+            .filter(|r| r.group == MediumGroup::Music && row.feed_guids.contains(&r.feed_guid))
             .map(|r| r.feed_guid.clone())
             .collect();
         row.single_track_ids = view
             .single_tracks
             .iter()
-            .filter(|t| row.feed_guids.contains(&t.feed_guid))
+            .filter(|t| t.group == MediumGroup::Music && row.feed_guids.contains(&t.feed_guid))
             .map(|t| t.track_guid.clone())
             .collect();
     }

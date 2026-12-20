@@ -178,6 +178,7 @@ impl LibraryTrack {
             release_kind: release.release_kind.clone(),
             track_count: i64::try_from(release.track_count).ok(),
             release_date: release.release_date,
+            pub_date: track.pub_date,
             artwork_url: track.image_url.filter(|url| url::Url::parse(url).is_ok()),
             duration_seconds: track.duration_secs,
             audio_url: track.audio_url,

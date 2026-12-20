@@ -1,7 +1,7 @@
 //! The Library lists and search (Rainbrook ADR 0044 and ADR 0046).
 
 use super::{LibraryArtistRow, LibraryModel, LibraryRelease, LibraryTrack, LibraryView};
-use crate::SearchSort;
+use crate::{MediumGroup, SearchSort};
 use musicindex_search::{
     kind::ReleaseKind,
     library_match::{LibraryItem, library_match},
@@ -83,6 +83,81 @@ impl LibraryList {
     }
 }
 
+/// One segment of the Library, in the sequence of musicindex ADR 0151 R-LIBPOD-1 item 1
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum LibrarySegment {
+    /// The artists of the music records.
+    Artists,
+    /// The releases of the music records.
+    Releases,
+    /// The tracks of the music records.
+    Tracks,
+    /// The public follows and the playlists.
+    Playlists,
+    /// The saved shows and episodes.
+    Podcasts,
+}
+impl LibrarySegment {
+    /// The five segments in their sequence (R-LIBPOD-1 item 1)
+    pub const ALL: [Self; 5] = [
+        Self::Artists,
+        Self::Releases,
+        Self::Tracks,
+        Self::Playlists,
+        Self::Podcasts,
+    ];
+}
+
+/// One view of the segment Podcasts (musicindex ADR 0151 R-LIBPOD-3)
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PodcastView {
+    /// One row for each show. This view opens first.
+    #[default]
+    Shows,
+    /// Each saved episode, with the newest first.
+    Episodes,
+}
+impl PodcastView {
+    /// The two views in their sequence (R-LIBPOD-3 item 1)
+    pub const ALL: [Self; 2] = [Self::Shows, Self::Episodes];
+}
+
+/// One row of the view Shows (musicindex ADR 0151 R-LIBPOD-4)
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct LibraryShowRow {
+    /// The feed GUID of the show. It is the stable ID of the row.
+    pub feed_guid: String,
+    /// The title of the saved show, else the release title of its first saved episode.
+    pub title: String,
+    /// The host of the saved show, else the artist of its first saved episode.
+    pub artist: String,
+    /// The artwork of the saved show, else the artwork of its first saved episode that has one.
+    pub artwork_url: Option<String>,
+    /// `true` when the Library has the show as a release.
+    pub is_saved_show: bool,
+    /// The number of saved episodes of the show.
+    pub episode_count: u64,
+}
+
+/// The segment Podcasts (musicindex ADR 0151 R-LIBPOD-3 to R-LIBPOD-5)
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
+pub struct LibraryPodcastsView {
+    /// The two views in their sequence.
+    pub views: Vec<PodcastView>,
+    /// The view that shows: Shows at the first open, then the last view that the person selected.
+    pub view: PodcastView,
+    /// The shows from A to Z.
+    pub shows: Vec<LibraryShowRow>,
+    /// The episodes with the newest publish date first. An episode with no date is last.
+    pub episodes: Vec<LibraryTrack>,
+    /// `true` when Shows has no row. The app gives the words of the empty state.
+    pub shows_empty: bool,
+    /// `true` when Episodes has no row. The app gives the words of the empty state.
+    pub episodes_empty: bool,
+}
+
 /// One section of a sorted list
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
 pub struct LibrarySection {
@@ -118,13 +193,17 @@ impl LibrarySearchRow {
 /// The sorted Library lists and search result
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
 pub struct LibraryListsView {
+    /// The Library segments in their sequence (musicindex ADR 0151 R-LIBPOD-1 item 1).
+    pub segments: Vec<LibrarySegment>,
+    /// The segment Podcasts (musicindex ADR 0151 R-LIBPOD-3).
+    pub podcasts: LibraryPodcastsView,
     /// The sort of Artists, Releases, Tracks and Playlists, in that sequence.
     pub sorts: [ListSort; 4],
-    /// The filtered releases in the current sort.
+    /// The filtered music releases in the current sort (musicindex ADR 0151 R-LIBPOD-2 item 1).
     pub releases: Vec<LibraryRelease>,
-    /// The filtered tracks, without private show tracks.
+    /// The filtered music tracks, without private show tracks.
     pub tracks: Vec<LibraryTrack>,
-    /// The artists from the full Library.
+    /// The artists from the music records of the Library (musicindex ADR 0151 R-LIBPOD-2 item 2).
     pub artists: Vec<LibraryArtistRow>,
     /// The public follow and playlist rows.
     pub public_rows: Vec<super::LibraryFollowRow>,
@@ -263,7 +342,83 @@ fn search_rows(view: &LibraryView, matched: &HashSet<&str>) -> Vec<LibrarySearch
     search.truncate(5);
     search
 }
+/// Gives the saved episodes in their save sequence: the tracks of the saved releases, then the single tracks.
+/// The stored file has no save time, so this sequence is the save order of R-LIBPOD-5 item 2.
+fn saved_episodes(all_tracks: &[LibraryTrack]) -> Vec<&LibraryTrack> {
+    all_tracks
+        .iter()
+        .filter(|t| t.group == MediumGroup::Podcast)
+        .collect()
+}
+/// Gives the episodes with the newest publish date first (musicindex ADR 0151 R-LIBPOD-5 item 2)
+pub(super) fn newest_first(episodes: Vec<LibraryTrack>) -> Vec<LibraryTrack> {
+    ListSort::Newest.sorted(episodes, |t| &t.title, |t| t.pub_date)
+}
+fn show_rows(view: &LibraryView, episodes: &[&LibraryTrack]) -> Vec<LibraryShowRow> {
+    let mut feeds = HashSet::new();
+    let mut rows: Vec<LibraryShowRow> = view
+        .releases
+        .iter()
+        .filter(|r| r.group == MediumGroup::Podcast && feeds.insert(&r.feed_guid))
+        .map(|r| LibraryShowRow {
+            feed_guid: r.feed_guid.clone(),
+            title: r.title.clone(),
+            artist: r.artist.clone(),
+            artwork_url: r.artwork_url.clone(),
+            is_saved_show: true,
+            episode_count: 0,
+        })
+        .collect();
+    for episode in episodes {
+        if let Some(row) = rows.iter_mut().find(|r| r.feed_guid == episode.feed_guid) {
+            row.episode_count += 1;
+            if row.artwork_url.is_none() {
+                row.artwork_url.clone_from(&episode.artwork_url);
+            }
+        } else {
+            rows.push(LibraryShowRow {
+                feed_guid: episode.feed_guid.clone(),
+                title: episode.release_title.clone(),
+                artist: episode.artist.clone(),
+                artwork_url: episode.artwork_url.clone(),
+                is_saved_show: false,
+                episode_count: 1,
+            });
+        }
+    }
+    ListSort::AToZ.sorted(rows, |r| &r.title, |_| None)
+}
+impl LibraryView {
+    /// Gives the saved episodes of one show for its Library page, with the newest publish date first (musicindex
+    /// ADR 0151 R-LIBPOD-4 item 3)
+    #[must_use]
+    pub fn show_episodes(&self, feed_guid: &str) -> Vec<LibraryTrack> {
+        show_episodes(&self.all_tracks, feed_guid)
+    }
+}
+pub(super) fn show_episodes(all_tracks: &[LibraryTrack], feed_guid: &str) -> Vec<LibraryTrack> {
+    newest_first(
+        saved_episodes(all_tracks)
+            .into_iter()
+            .filter(|t| t.feed_guid == feed_guid)
+            .cloned()
+            .collect(),
+    )
+}
 impl LibraryModel {
+    fn podcasts(&self, view: &LibraryView) -> LibraryPodcastsView {
+        let episodes = saved_episodes(&view.all_tracks);
+        let shows = show_rows(view, &episodes);
+        let episodes = newest_first(episodes.into_iter().cloned().collect());
+        LibraryPodcastsView {
+            views: PodcastView::ALL.to_vec(),
+            view: self.podcast_view,
+            shows_empty: shows.is_empty(),
+            episodes_empty: episodes.is_empty(),
+            shows,
+            episodes,
+        }
+    }
     pub(super) fn lists(&self, view: &LibraryView) -> LibraryListsView {
         let filter = SavedFilter::parse(&self.saved_text).unwrap_or_default();
         let items = items(view);
@@ -275,6 +430,7 @@ impl LibraryModel {
         let releases = self.sorts[1].sorted(
             view.releases
                 .iter()
+                .filter(|r| r.group == MediumGroup::Music)
                 .filter(|r| kept.contains(format!("release:{}", r.feed_guid).as_str()))
                 .cloned()
                 .collect(),
@@ -295,6 +451,7 @@ impl LibraryModel {
                     .iter()
                     .map(|t| (format!("track:{}", t.track_guid), t)),
             )
+            .filter(|(_, t)| t.group == MediumGroup::Music)
             .filter(|(id, t)| kept.contains(id.as_str()) && seen.insert(&t.track_guid))
             .map(|(_, t)| t)
             .filter(|t| !t.is_private() || matches!(t.medium.as_deref(), Some("music" | "musicL")))
@@ -330,6 +487,8 @@ impl LibraryModel {
             ),
         ];
         LibraryListsView {
+            segments: LibrarySegment::ALL.to_vec(),
+            podcasts: self.podcasts(view),
             sorts: self.sorts,
             releases,
             tracks,

@@ -273,6 +273,14 @@
       "stored_candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://example.org/private-1.mp3"]}]
     },
     {
+      "name": "A playlist keeps an episode with its group and publish date",
+      "owner": "musicindex ADR 0151 R-LIBPOD-2 item 3",
+      "source": "api task 065",
+      "kind": "fixture",
+      "fixture": "playlist-episode.json",
+      "stored_candidates": [{"kind": "enclosure", "mimeType": "audio/mpeg", "sources": ["https://example.org/episode-1.mp3"]}]
+    },
+    {
       "name": "sections off",
       "owner": "Rainbrook ADR 0044 items 38 to 43",
       "source": "PlaylistsSections.swift:5-35",

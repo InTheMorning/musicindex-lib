@@ -363,6 +363,7 @@ fn library_track_cases() {
                     .collect()
             }),
             duration_secs: i["duration_secs"].as_i64(),
+            pub_date: i["pub_date"].as_i64(),
         };
         let release = FeedPageRelease {
             feed_guid: r["feed_guid"].as_str().expect("feed_guid").into(),
@@ -683,6 +684,7 @@ fn page_header_cases() {
                                                 .collect()
                                         }),
                                     duration_secs: i["duration_secs"].as_i64(),
+                                    pub_date: i["pub_date"].as_i64(),
                                 })
                                 .collect(),
                         })

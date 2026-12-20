@@ -144,6 +144,8 @@ pub struct FeedPageItem {
     pub candidates: Vec<MediaCandidate>,
     /// The duration in seconds.
     pub duration_secs: Option<i64>,
+    /// The publish date of the item, in Unix seconds (musicindex ADR 0151 R-LIBPOD-5 item 2).
+    pub pub_date: Option<i64>,
 }
 
 /// The release values for the Library
@@ -192,6 +194,8 @@ pub struct FeedPageLibraryTrack {
     pub candidates: Vec<MediaCandidate>,
     /// The duration in seconds.
     pub duration_secs: Option<i64>,
+    /// The publish date of the item, in Unix seconds.
+    pub pub_date: Option<i64>,
 }
 
 /// Gives the Library track with the release artist and image fallbacks
@@ -210,6 +214,7 @@ pub fn library_track(item: &FeedPageItem, release: &FeedPageRelease) -> FeedPage
         audio_url: item.audio_url.clone(),
         candidates: item.candidates.clone(),
         duration_secs: item.duration_secs,
+        pub_date: item.pub_date,
     }
 }
 
@@ -877,6 +882,7 @@ impl OpenPage {
                         audio_url,
                         candidates,
                         duration_secs,
+                        pub_date: track.pub_date,
                     })
                 });
                 let index = item.as_ref().map(|_| {

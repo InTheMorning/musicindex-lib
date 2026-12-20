@@ -1,0 +1,2534 @@
+{
+  "cases": [
+    {
+      "name": "The Library keeps podcasts in their own segment",
+      "owner": "musicindex ADR 0151 R-LIBPOD-1 to R-LIBPOD-7",
+      "source": "api task 065",
+      "steps": [
+        {
+          "event": {
+            "type": "load",
+            "library": {
+              "releases": [
+                {
+                  "feedGuid": "mr",
+                  "title": "Night Songs",
+                  "artist": "Ada",
+                  "typeWord": "Album",
+                  "tracks": [
+                    {
+                      "feedGuid": "mr",
+                      "trackGuid": "mt1",
+                      "title": "A Song",
+                      "artist": "Ada",
+                      "releaseTitle": "Night Songs",
+                      "typeWord": "Track",
+                      "audioURL": "https://example.org/mt1.mp3",
+                      "releaseDate": -978306700,
+                      "artistInputs": {
+                        "releaseArtistSource": "itunes_author",
+                        "publishers": [],
+                        "releaseArtist": "Ada"
+                      }
+                    }
+                  ],
+                  "releaseDate": -978306700,
+                  "artistInputs": {
+                    "releaseArtistSource": "itunes_author",
+                    "publishers": [],
+                    "releaseArtist": "Ada"
+                  }
+                },
+                {
+                  "feedGuid": "show-b",
+                  "title": "beta Talk",
+                  "artist": "Host B",
+                  "typeWord": "Show",
+                  "tracks": [
+                    {
+                      "feedGuid": "show-b",
+                      "trackGuid": "ep-b1",
+                      "title": "B one",
+                      "artist": "Host B",
+                      "releaseTitle": "beta Talk",
+                      "typeWord": "Episode",
+                      "audioURL": "https://example.org/ep-b1.mp3",
+                      "releaseDate": -978306600,
+                      "artistInputs": {
+                        "releaseArtistSource": "itunes_author",
+                        "publishers": [],
+                        "releaseArtist": "Host B"
+                      },
+                      "pubDate": -978307000,
+                      "artworkURL": "https://example.org/b1.jpg",
+                      "group": "podcast"
+                    }
+                  ],
+                  "releaseDate": -978306600,
+                  "artistInputs": {
+                    "releaseArtistSource": "itunes_author",
+                    "publishers": [],
+                    "releaseArtist": "Host B"
+                  },
+                  "group": "podcast"
+                },
+                {
+                  "feedGuid": "show-p",
+                  "title": "Ada's Show",
+                  "artist": "Ada",
+                  "typeWord": "Show",
+                  "tracks": [
+                    {
+                      "feedGuid": "show-p",
+                      "trackGuid": "ep-p1",
+                      "title": "P one",
+                      "artist": "Ada",
+                      "releaseTitle": "Ada's Show",
+                      "typeWord": "Episode",
+                      "audioURL": "https://example.org/ep-p1.mp3",
+                      "releaseDate": -978306600,
+                      "artistInputs": {
+                        "releaseArtistSource": "itunes_author",
+                        "publishers": [],
+                        "releaseArtist": "Ada"
+                      },
+                      "pubDate": -978306900,
+                      "group": "podcast"
+                    }
+                  ],
+                  "releaseDate": -978306600,
+                  "artistInputs": {
+                    "releaseArtistSource": "itunes_author",
+                    "publishers": [],
+                    "releaseArtist": "Ada"
+                  },
+                  "artworkURL": "https://example.org/p.jpg",
+                  "group": "podcast"
+                }
+              ],
+              "singleTracks": [
+                {
+                  "feedGuid": "show-a",
+                  "trackGuid": "ep-a1",
+                  "title": "A one",
+                  "artist": "Host A",
+                  "releaseTitle": "10 Minutes",
+                  "typeWord": "Episode",
+                  "audioURL": "https://example.org/ep-a1.mp3",
+                  "releaseDate": -978306600,
+                  "artistInputs": {
+                    "releaseArtistSource": "itunes_author",
+                    "publishers": [],
+                    "releaseArtist": "Host A"
+                  },
+                  "pubDate": -978306900,
+                  "group": "podcast"
+                },
+                {
+                  "feedGuid": "show-a",
+                  "trackGuid": "ep-a2",
+                  "title": "A two",
+                  "artist": "Host A",
+                  "releaseTitle": "10 Minutes",
+                  "typeWord": "Episode",
+                  "audioURL": "https://example.org/ep-a2.mp3",
+                  "releaseDate": -978306600,
+                  "artistInputs": {
+                    "releaseArtistSource": "itunes_author",
+                    "publishers": [],
+                    "releaseArtist": "Host A"
+                  },
+                  "pubDate": -978307100,
+                  "artworkURL": "https://example.org/a2.jpg",
+                  "group": "podcast"
+                },
+                {
+                  "feedGuid": "show-b",
+                  "trackGuid": "ep-b2",
+                  "title": "B two",
+                  "artist": "Host B",
+                  "releaseTitle": "beta Talk",
+                  "typeWord": "Episode",
+                  "audioURL": "https://example.org/ep-b2.mp3",
+                  "releaseDate": -978306600,
+                  "artistInputs": {
+                    "releaseArtistSource": "itunes_author",
+                    "publishers": [],
+                    "releaseArtist": "Host B"
+                  },
+                  "pubDate": -978306900,
+                  "group": "podcast"
+                },
+                {
+                  "feedGuid": "show-a",
+                  "trackGuid": "ep-n",
+                  "title": "A undated",
+                  "artist": "Host A",
+                  "releaseTitle": "10 Minutes",
+                  "typeWord": "Episode",
+                  "audioURL": "https://example.org/ep-n.mp3",
+                  "releaseDate": -978306600,
+                  "artistInputs": {
+                    "releaseArtistSource": "itunes_author",
+                    "publishers": [],
+                    "releaseArtist": "Host A"
+                  },
+                  "group": "podcast"
+                },
+                {
+                  "feedGuid": "show-2",
+                  "trackGuid": "ep-c",
+                  "title": "C one",
+                  "artist": "Host C",
+                  "releaseTitle": "2 Minutes",
+                  "typeWord": "Episode",
+                  "audioURL": "https://example.org/ep-c.mp3",
+                  "releaseDate": -978306600,
+                  "artistInputs": {
+                    "releaseArtistSource": "itunes_author",
+                    "publishers": [],
+                    "releaseArtist": "Host C"
+                  },
+                  "pubDate": -978307150,
+                  "group": "podcast"
+                },
+                {
+                  "feedGuid": "bea",
+                  "trackGuid": "mt2",
+                  "title": "B Song",
+                  "artist": "Bea",
+                  "releaseTitle": "Bea Single",
+                  "typeWord": "Track",
+                  "audioURL": "https://example.org/mt2.mp3",
+                  "releaseDate": -978306800,
+                  "artistInputs": {
+                    "releaseArtistSource": "itunes_author",
+                    "publishers": [],
+                    "releaseArtist": "Bea"
+                  }
+                },
+                {
+                  "feedGuid": "show-b",
+                  "trackGuid": "ep-n2",
+                  "title": "B undated",
+                  "artist": "Host B",
+                  "releaseTitle": "beta Talk",
+                  "typeWord": "Episode",
+                  "audioURL": "https://example.org/ep-n2.mp3",
+                  "releaseDate": -978306600,
+                  "artistInputs": {
+                    "releaseArtistSource": "itunes_author",
+                    "publishers": [],
+                    "releaseArtist": "Host B"
+                  },
+                  "group": "podcast"
+                }
+              ]
+            }
+          },
+          "effects": [],
+          "view": {
+            "releases": [
+              {
+                "artist": "Ada",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Ada",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "feedGuid": "mr",
+                "releaseDate": 500,
+                "title": "Night Songs",
+                "tracks": [
+                  {
+                    "artist": "Ada",
+                    "artistInputs": {
+                      "publishers": [],
+                      "releaseArtist": "Ada",
+                      "releaseArtistSource": "itunes_author"
+                    },
+                    "audioURL": "https://example.org/mt1.mp3",
+                    "candidates": [
+                      {
+                        "kind": "enclosure",
+                        "mimeType": null,
+                        "sources": [
+                          "https://example.org/mt1.mp3"
+                        ]
+                      }
+                    ],
+                    "feedGuid": "mr",
+                    "releaseDate": 500,
+                    "releaseTitle": "Night Songs",
+                    "title": "A Song",
+                    "trackGuid": "mt1",
+                    "typeWord": "Track"
+                  }
+                ],
+                "typeWord": "Album"
+              },
+              {
+                "artist": "Host B",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Host B",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "feedGuid": "show-b",
+                "group": "podcast",
+                "releaseDate": 600,
+                "title": "beta Talk",
+                "tracks": [
+                  {
+                    "artist": "Host B",
+                    "artistInputs": {
+                      "publishers": [],
+                      "releaseArtist": "Host B",
+                      "releaseArtistSource": "itunes_author"
+                    },
+                    "artworkURL": "https://example.org/b1.jpg",
+                    "audioURL": "https://example.org/ep-b1.mp3",
+                    "candidates": [
+                      {
+                        "kind": "enclosure",
+                        "mimeType": null,
+                        "sources": [
+                          "https://example.org/ep-b1.mp3"
+                        ]
+                      }
+                    ],
+                    "feedGuid": "show-b",
+                    "group": "podcast",
+                    "pubDate": 200,
+                    "releaseDate": 600,
+                    "releaseTitle": "beta Talk",
+                    "title": "B one",
+                    "trackGuid": "ep-b1",
+                    "typeWord": "Episode"
+                  }
+                ],
+                "typeWord": "Show"
+              },
+              {
+                "artist": "Ada",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Ada",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "artworkURL": "https://example.org/p.jpg",
+                "feedGuid": "show-p",
+                "group": "podcast",
+                "releaseDate": 600,
+                "title": "Ada's Show",
+                "tracks": [
+                  {
+                    "artist": "Ada",
+                    "artistInputs": {
+                      "publishers": [],
+                      "releaseArtist": "Ada",
+                      "releaseArtistSource": "itunes_author"
+                    },
+                    "audioURL": "https://example.org/ep-p1.mp3",
+                    "candidates": [
+                      {
+                        "kind": "enclosure",
+                        "mimeType": null,
+                        "sources": [
+                          "https://example.org/ep-p1.mp3"
+                        ]
+                      }
+                    ],
+                    "feedGuid": "show-p",
+                    "group": "podcast",
+                    "pubDate": 300,
+                    "releaseDate": 600,
+                    "releaseTitle": "Ada's Show",
+                    "title": "P one",
+                    "trackGuid": "ep-p1",
+                    "typeWord": "Episode"
+                  }
+                ],
+                "typeWord": "Show"
+              }
+            ],
+            "singleTracks": [
+              {
+                "artist": "Host A",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Host A",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "audioURL": "https://example.org/ep-a1.mp3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.org/ep-a1.mp3"
+                    ]
+                  }
+                ],
+                "feedGuid": "show-a",
+                "group": "podcast",
+                "pubDate": 300,
+                "releaseDate": 600,
+                "releaseTitle": "10 Minutes",
+                "title": "A one",
+                "trackGuid": "ep-a1",
+                "typeWord": "Episode"
+              },
+              {
+                "artist": "Host A",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Host A",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "artworkURL": "https://example.org/a2.jpg",
+                "audioURL": "https://example.org/ep-a2.mp3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.org/ep-a2.mp3"
+                    ]
+                  }
+                ],
+                "feedGuid": "show-a",
+                "group": "podcast",
+                "pubDate": 100,
+                "releaseDate": 600,
+                "releaseTitle": "10 Minutes",
+                "title": "A two",
+                "trackGuid": "ep-a2",
+                "typeWord": "Episode"
+              },
+              {
+                "artist": "Host B",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Host B",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "audioURL": "https://example.org/ep-b2.mp3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.org/ep-b2.mp3"
+                    ]
+                  }
+                ],
+                "feedGuid": "show-b",
+                "group": "podcast",
+                "pubDate": 300,
+                "releaseDate": 600,
+                "releaseTitle": "beta Talk",
+                "title": "B two",
+                "trackGuid": "ep-b2",
+                "typeWord": "Episode"
+              },
+              {
+                "artist": "Host A",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Host A",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "audioURL": "https://example.org/ep-n.mp3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.org/ep-n.mp3"
+                    ]
+                  }
+                ],
+                "feedGuid": "show-a",
+                "group": "podcast",
+                "releaseDate": 600,
+                "releaseTitle": "10 Minutes",
+                "title": "A undated",
+                "trackGuid": "ep-n",
+                "typeWord": "Episode"
+              },
+              {
+                "artist": "Host C",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Host C",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "audioURL": "https://example.org/ep-c.mp3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.org/ep-c.mp3"
+                    ]
+                  }
+                ],
+                "feedGuid": "show-2",
+                "group": "podcast",
+                "pubDate": 50,
+                "releaseDate": 600,
+                "releaseTitle": "2 Minutes",
+                "title": "C one",
+                "trackGuid": "ep-c",
+                "typeWord": "Episode"
+              },
+              {
+                "artist": "Bea",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Bea",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "audioURL": "https://example.org/mt2.mp3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.org/mt2.mp3"
+                    ]
+                  }
+                ],
+                "feedGuid": "bea",
+                "releaseDate": 400,
+                "releaseTitle": "Bea Single",
+                "title": "B Song",
+                "trackGuid": "mt2",
+                "typeWord": "Track"
+              },
+              {
+                "artist": "Host B",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Host B",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "audioURL": "https://example.org/ep-n2.mp3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.org/ep-n2.mp3"
+                    ]
+                  }
+                ],
+                "feedGuid": "show-b",
+                "group": "podcast",
+                "releaseDate": 600,
+                "releaseTitle": "beta Talk",
+                "title": "B undated",
+                "trackGuid": "ep-n2",
+                "typeWord": "Episode"
+              }
+            ],
+            "follows": [],
+            "allTracks": [
+              {
+                "artist": "Ada",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Ada",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "audioURL": "https://example.org/mt1.mp3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.org/mt1.mp3"
+                    ]
+                  }
+                ],
+                "feedGuid": "mr",
+                "releaseDate": 500,
+                "releaseTitle": "Night Songs",
+                "title": "A Song",
+                "trackGuid": "mt1",
+                "typeWord": "Track"
+              },
+              {
+                "artist": "Host B",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Host B",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "artworkURL": "https://example.org/b1.jpg",
+                "audioURL": "https://example.org/ep-b1.mp3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.org/ep-b1.mp3"
+                    ]
+                  }
+                ],
+                "feedGuid": "show-b",
+                "group": "podcast",
+                "pubDate": 200,
+                "releaseDate": 600,
+                "releaseTitle": "beta Talk",
+                "title": "B one",
+                "trackGuid": "ep-b1",
+                "typeWord": "Episode"
+              },
+              {
+                "artist": "Ada",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Ada",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "audioURL": "https://example.org/ep-p1.mp3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.org/ep-p1.mp3"
+                    ]
+                  }
+                ],
+                "feedGuid": "show-p",
+                "group": "podcast",
+                "pubDate": 300,
+                "releaseDate": 600,
+                "releaseTitle": "Ada's Show",
+                "title": "P one",
+                "trackGuid": "ep-p1",
+                "typeWord": "Episode"
+              },
+              {
+                "artist": "Host A",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Host A",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "audioURL": "https://example.org/ep-a1.mp3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.org/ep-a1.mp3"
+                    ]
+                  }
+                ],
+                "feedGuid": "show-a",
+                "group": "podcast",
+                "pubDate": 300,
+                "releaseDate": 600,
+                "releaseTitle": "10 Minutes",
+                "title": "A one",
+                "trackGuid": "ep-a1",
+                "typeWord": "Episode"
+              },
+              {
+                "artist": "Host A",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Host A",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "artworkURL": "https://example.org/a2.jpg",
+                "audioURL": "https://example.org/ep-a2.mp3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.org/ep-a2.mp3"
+                    ]
+                  }
+                ],
+                "feedGuid": "show-a",
+                "group": "podcast",
+                "pubDate": 100,
+                "releaseDate": 600,
+                "releaseTitle": "10 Minutes",
+                "title": "A two",
+                "trackGuid": "ep-a2",
+                "typeWord": "Episode"
+              },
+              {
+                "artist": "Host B",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Host B",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "audioURL": "https://example.org/ep-b2.mp3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.org/ep-b2.mp3"
+                    ]
+                  }
+                ],
+                "feedGuid": "show-b",
+                "group": "podcast",
+                "pubDate": 300,
+                "releaseDate": 600,
+                "releaseTitle": "beta Talk",
+                "title": "B two",
+                "trackGuid": "ep-b2",
+                "typeWord": "Episode"
+              },
+              {
+                "artist": "Host A",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Host A",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "audioURL": "https://example.org/ep-n.mp3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.org/ep-n.mp3"
+                    ]
+                  }
+                ],
+                "feedGuid": "show-a",
+                "group": "podcast",
+                "releaseDate": 600,
+                "releaseTitle": "10 Minutes",
+                "title": "A undated",
+                "trackGuid": "ep-n",
+                "typeWord": "Episode"
+              },
+              {
+                "artist": "Host C",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Host C",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "audioURL": "https://example.org/ep-c.mp3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.org/ep-c.mp3"
+                    ]
+                  }
+                ],
+                "feedGuid": "show-2",
+                "group": "podcast",
+                "pubDate": 50,
+                "releaseDate": 600,
+                "releaseTitle": "2 Minutes",
+                "title": "C one",
+                "trackGuid": "ep-c",
+                "typeWord": "Episode"
+              },
+              {
+                "artist": "Bea",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Bea",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "audioURL": "https://example.org/mt2.mp3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.org/mt2.mp3"
+                    ]
+                  }
+                ],
+                "feedGuid": "bea",
+                "releaseDate": 400,
+                "releaseTitle": "Bea Single",
+                "title": "B Song",
+                "trackGuid": "mt2",
+                "typeWord": "Track"
+              },
+              {
+                "artist": "Host B",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Host B",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "audioURL": "https://example.org/ep-n2.mp3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.org/ep-n2.mp3"
+                    ]
+                  }
+                ],
+                "feedGuid": "show-b",
+                "group": "podcast",
+                "releaseDate": 600,
+                "releaseTitle": "beta Talk",
+                "title": "B undated",
+                "trackGuid": "ep-n2",
+                "typeWord": "Episode"
+              }
+            ],
+            "podcasts": {
+              "segments": [
+                "artists",
+                "releases",
+                "tracks",
+                "playlists",
+                "podcasts"
+              ],
+              "music": {
+                "releases": [
+                  "mr"
+                ],
+                "tracks": [
+                  "mt1",
+                  "mt2"
+                ],
+                "artists": [
+                  "Ada",
+                  "Bea"
+                ]
+              },
+              "views": [
+                "shows",
+                "episodes"
+              ],
+              "view": "shows",
+              "shows": [
+                {
+                  "feed_guid": "show-2",
+                  "title": "2 Minutes",
+                  "artist": "Host C",
+                  "artwork_url": null,
+                  "is_saved_show": false,
+                  "episode_count": 1
+                },
+                {
+                  "feed_guid": "show-a",
+                  "title": "10 Minutes",
+                  "artist": "Host A",
+                  "artwork_url": "https://example.org/a2.jpg",
+                  "is_saved_show": false,
+                  "episode_count": 3
+                },
+                {
+                  "feed_guid": "show-p",
+                  "title": "Ada's Show",
+                  "artist": "Ada",
+                  "artwork_url": "https://example.org/p.jpg",
+                  "is_saved_show": true,
+                  "episode_count": 1
+                },
+                {
+                  "feed_guid": "show-b",
+                  "title": "beta Talk",
+                  "artist": "Host B",
+                  "artwork_url": "https://example.org/b1.jpg",
+                  "is_saved_show": true,
+                  "episode_count": 3
+                }
+              ],
+              "episodes": [
+                "ep-p1",
+                "ep-a1",
+                "ep-b2",
+                "ep-b1",
+                "ep-a2",
+                "ep-c",
+                "ep-n",
+                "ep-n2"
+              ],
+              "shows_empty": false,
+              "episodes_empty": false,
+              "show_pages": {
+                "show-2": [
+                  "ep-c"
+                ],
+                "show-a": [
+                  "ep-a1",
+                  "ep-a2",
+                  "ep-n"
+                ],
+                "show-p": [
+                  "ep-p1"
+                ],
+                "show-b": [
+                  "ep-b2",
+                  "ep-b1",
+                  "ep-n2"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "podcast_view",
+            "view": "episodes"
+          },
+          "effects": [],
+          "view": {
+            "releases": [
+              {
+                "artist": "Ada",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Ada",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "feedGuid": "mr",
+                "releaseDate": 500,
+                "title": "Night Songs",
+                "tracks": [
+                  {
+                    "artist": "Ada",
+                    "artistInputs": {
+                      "publishers": [],
+                      "releaseArtist": "Ada",
+                      "releaseArtistSource": "itunes_author"
+                    },
+                    "audioURL": "https://example.org/mt1.mp3",
+                    "candidates": [
+                      {
+                        "kind": "enclosure",
+                        "mimeType": null,
+                        "sources": [
+                          "https://example.org/mt1.mp3"
+                        ]
+                      }
+                    ],
+                    "feedGuid": "mr",
+                    "releaseDate": 500,
+                    "releaseTitle": "Night Songs",
+                    "title": "A Song",
+                    "trackGuid": "mt1",
+                    "typeWord": "Track"
+                  }
+                ],
+                "typeWord": "Album"
+              },
+              {
+                "artist": "Host B",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Host B",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "feedGuid": "show-b",
+                "group": "podcast",
+                "releaseDate": 600,
+                "title": "beta Talk",
+                "tracks": [
+                  {
+                    "artist": "Host B",
+                    "artistInputs": {
+                      "publishers": [],
+                      "releaseArtist": "Host B",
+                      "releaseArtistSource": "itunes_author"
+                    },
+                    "artworkURL": "https://example.org/b1.jpg",
+                    "audioURL": "https://example.org/ep-b1.mp3",
+                    "candidates": [
+                      {
+                        "kind": "enclosure",
+                        "mimeType": null,
+                        "sources": [
+                          "https://example.org/ep-b1.mp3"
+                        ]
+                      }
+                    ],
+                    "feedGuid": "show-b",
+                    "group": "podcast",
+                    "pubDate": 200,
+                    "releaseDate": 600,
+                    "releaseTitle": "beta Talk",
+                    "title": "B one",
+                    "trackGuid": "ep-b1",
+                    "typeWord": "Episode"
+                  }
+                ],
+                "typeWord": "Show"
+              },
+              {
+                "artist": "Ada",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Ada",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "artworkURL": "https://example.org/p.jpg",
+                "feedGuid": "show-p",
+                "group": "podcast",
+                "releaseDate": 600,
+                "title": "Ada's Show",
+                "tracks": [
+                  {
+                    "artist": "Ada",
+                    "artistInputs": {
+                      "publishers": [],
+                      "releaseArtist": "Ada",
+                      "releaseArtistSource": "itunes_author"
+                    },
+                    "audioURL": "https://example.org/ep-p1.mp3",
+                    "candidates": [
+                      {
+                        "kind": "enclosure",
+                        "mimeType": null,
+                        "sources": [
+                          "https://example.org/ep-p1.mp3"
+                        ]
+                      }
+                    ],
+                    "feedGuid": "show-p",
+                    "group": "podcast",
+                    "pubDate": 300,
+                    "releaseDate": 600,
+                    "releaseTitle": "Ada's Show",
+                    "title": "P one",
+                    "trackGuid": "ep-p1",
+                    "typeWord": "Episode"
+                  }
+                ],
+                "typeWord": "Show"
+              }
+            ],
+            "singleTracks": [
+              {
+                "artist": "Host A",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Host A",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "audioURL": "https://example.org/ep-a1.mp3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.org/ep-a1.mp3"
+                    ]
+                  }
+                ],
+                "feedGuid": "show-a",
+                "group": "podcast",
+                "pubDate": 300,
+                "releaseDate": 600,
+                "releaseTitle": "10 Minutes",
+                "title": "A one",
+                "trackGuid": "ep-a1",
+                "typeWord": "Episode"
+              },
+              {
+                "artist": "Host A",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Host A",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "artworkURL": "https://example.org/a2.jpg",
+                "audioURL": "https://example.org/ep-a2.mp3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.org/ep-a2.mp3"
+                    ]
+                  }
+                ],
+                "feedGuid": "show-a",
+                "group": "podcast",
+                "pubDate": 100,
+                "releaseDate": 600,
+                "releaseTitle": "10 Minutes",
+                "title": "A two",
+                "trackGuid": "ep-a2",
+                "typeWord": "Episode"
+              },
+              {
+                "artist": "Host B",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Host B",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "audioURL": "https://example.org/ep-b2.mp3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.org/ep-b2.mp3"
+                    ]
+                  }
+                ],
+                "feedGuid": "show-b",
+                "group": "podcast",
+                "pubDate": 300,
+                "releaseDate": 600,
+                "releaseTitle": "beta Talk",
+                "title": "B two",
+                "trackGuid": "ep-b2",
+                "typeWord": "Episode"
+              },
+              {
+                "artist": "Host A",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Host A",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "audioURL": "https://example.org/ep-n.mp3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.org/ep-n.mp3"
+                    ]
+                  }
+                ],
+                "feedGuid": "show-a",
+                "group": "podcast",
+                "releaseDate": 600,
+                "releaseTitle": "10 Minutes",
+                "title": "A undated",
+                "trackGuid": "ep-n",
+                "typeWord": "Episode"
+              },
+              {
+                "artist": "Host C",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Host C",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "audioURL": "https://example.org/ep-c.mp3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.org/ep-c.mp3"
+                    ]
+                  }
+                ],
+                "feedGuid": "show-2",
+                "group": "podcast",
+                "pubDate": 50,
+                "releaseDate": 600,
+                "releaseTitle": "2 Minutes",
+                "title": "C one",
+                "trackGuid": "ep-c",
+                "typeWord": "Episode"
+              },
+              {
+                "artist": "Bea",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Bea",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "audioURL": "https://example.org/mt2.mp3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.org/mt2.mp3"
+                    ]
+                  }
+                ],
+                "feedGuid": "bea",
+                "releaseDate": 400,
+                "releaseTitle": "Bea Single",
+                "title": "B Song",
+                "trackGuid": "mt2",
+                "typeWord": "Track"
+              },
+              {
+                "artist": "Host B",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Host B",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "audioURL": "https://example.org/ep-n2.mp3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.org/ep-n2.mp3"
+                    ]
+                  }
+                ],
+                "feedGuid": "show-b",
+                "group": "podcast",
+                "releaseDate": 600,
+                "releaseTitle": "beta Talk",
+                "title": "B undated",
+                "trackGuid": "ep-n2",
+                "typeWord": "Episode"
+              }
+            ],
+            "follows": [],
+            "allTracks": [
+              {
+                "artist": "Ada",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Ada",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "audioURL": "https://example.org/mt1.mp3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.org/mt1.mp3"
+                    ]
+                  }
+                ],
+                "feedGuid": "mr",
+                "releaseDate": 500,
+                "releaseTitle": "Night Songs",
+                "title": "A Song",
+                "trackGuid": "mt1",
+                "typeWord": "Track"
+              },
+              {
+                "artist": "Host B",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Host B",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "artworkURL": "https://example.org/b1.jpg",
+                "audioURL": "https://example.org/ep-b1.mp3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.org/ep-b1.mp3"
+                    ]
+                  }
+                ],
+                "feedGuid": "show-b",
+                "group": "podcast",
+                "pubDate": 200,
+                "releaseDate": 600,
+                "releaseTitle": "beta Talk",
+                "title": "B one",
+                "trackGuid": "ep-b1",
+                "typeWord": "Episode"
+              },
+              {
+                "artist": "Ada",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Ada",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "audioURL": "https://example.org/ep-p1.mp3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.org/ep-p1.mp3"
+                    ]
+                  }
+                ],
+                "feedGuid": "show-p",
+                "group": "podcast",
+                "pubDate": 300,
+                "releaseDate": 600,
+                "releaseTitle": "Ada's Show",
+                "title": "P one",
+                "trackGuid": "ep-p1",
+                "typeWord": "Episode"
+              },
+              {
+                "artist": "Host A",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Host A",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "audioURL": "https://example.org/ep-a1.mp3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.org/ep-a1.mp3"
+                    ]
+                  }
+                ],
+                "feedGuid": "show-a",
+                "group": "podcast",
+                "pubDate": 300,
+                "releaseDate": 600,
+                "releaseTitle": "10 Minutes",
+                "title": "A one",
+                "trackGuid": "ep-a1",
+                "typeWord": "Episode"
+              },
+              {
+                "artist": "Host A",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Host A",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "artworkURL": "https://example.org/a2.jpg",
+                "audioURL": "https://example.org/ep-a2.mp3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.org/ep-a2.mp3"
+                    ]
+                  }
+                ],
+                "feedGuid": "show-a",
+                "group": "podcast",
+                "pubDate": 100,
+                "releaseDate": 600,
+                "releaseTitle": "10 Minutes",
+                "title": "A two",
+                "trackGuid": "ep-a2",
+                "typeWord": "Episode"
+              },
+              {
+                "artist": "Host B",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Host B",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "audioURL": "https://example.org/ep-b2.mp3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.org/ep-b2.mp3"
+                    ]
+                  }
+                ],
+                "feedGuid": "show-b",
+                "group": "podcast",
+                "pubDate": 300,
+                "releaseDate": 600,
+                "releaseTitle": "beta Talk",
+                "title": "B two",
+                "trackGuid": "ep-b2",
+                "typeWord": "Episode"
+              },
+              {
+                "artist": "Host A",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Host A",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "audioURL": "https://example.org/ep-n.mp3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.org/ep-n.mp3"
+                    ]
+                  }
+                ],
+                "feedGuid": "show-a",
+                "group": "podcast",
+                "releaseDate": 600,
+                "releaseTitle": "10 Minutes",
+                "title": "A undated",
+                "trackGuid": "ep-n",
+                "typeWord": "Episode"
+              },
+              {
+                "artist": "Host C",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Host C",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "audioURL": "https://example.org/ep-c.mp3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.org/ep-c.mp3"
+                    ]
+                  }
+                ],
+                "feedGuid": "show-2",
+                "group": "podcast",
+                "pubDate": 50,
+                "releaseDate": 600,
+                "releaseTitle": "2 Minutes",
+                "title": "C one",
+                "trackGuid": "ep-c",
+                "typeWord": "Episode"
+              },
+              {
+                "artist": "Bea",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Bea",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "audioURL": "https://example.org/mt2.mp3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.org/mt2.mp3"
+                    ]
+                  }
+                ],
+                "feedGuid": "bea",
+                "releaseDate": 400,
+                "releaseTitle": "Bea Single",
+                "title": "B Song",
+                "trackGuid": "mt2",
+                "typeWord": "Track"
+              },
+              {
+                "artist": "Host B",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Host B",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "audioURL": "https://example.org/ep-n2.mp3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.org/ep-n2.mp3"
+                    ]
+                  }
+                ],
+                "feedGuid": "show-b",
+                "group": "podcast",
+                "releaseDate": 600,
+                "releaseTitle": "beta Talk",
+                "title": "B undated",
+                "trackGuid": "ep-n2",
+                "typeWord": "Episode"
+              }
+            ],
+            "podcasts": {
+              "segments": [
+                "artists",
+                "releases",
+                "tracks",
+                "playlists",
+                "podcasts"
+              ],
+              "music": {
+                "releases": [
+                  "mr"
+                ],
+                "tracks": [
+                  "mt1",
+                  "mt2"
+                ],
+                "artists": [
+                  "Ada",
+                  "Bea"
+                ]
+              },
+              "views": [
+                "shows",
+                "episodes"
+              ],
+              "view": "episodes",
+              "shows": [
+                {
+                  "feed_guid": "show-2",
+                  "title": "2 Minutes",
+                  "artist": "Host C",
+                  "artwork_url": null,
+                  "is_saved_show": false,
+                  "episode_count": 1
+                },
+                {
+                  "feed_guid": "show-a",
+                  "title": "10 Minutes",
+                  "artist": "Host A",
+                  "artwork_url": "https://example.org/a2.jpg",
+                  "is_saved_show": false,
+                  "episode_count": 3
+                },
+                {
+                  "feed_guid": "show-p",
+                  "title": "Ada's Show",
+                  "artist": "Ada",
+                  "artwork_url": "https://example.org/p.jpg",
+                  "is_saved_show": true,
+                  "episode_count": 1
+                },
+                {
+                  "feed_guid": "show-b",
+                  "title": "beta Talk",
+                  "artist": "Host B",
+                  "artwork_url": "https://example.org/b1.jpg",
+                  "is_saved_show": true,
+                  "episode_count": 3
+                }
+              ],
+              "episodes": [
+                "ep-p1",
+                "ep-a1",
+                "ep-b2",
+                "ep-b1",
+                "ep-a2",
+                "ep-c",
+                "ep-n",
+                "ep-n2"
+              ],
+              "shows_empty": false,
+              "episodes_empty": false,
+              "show_pages": {
+                "show-2": [
+                  "ep-c"
+                ],
+                "show-a": [
+                  "ep-a1",
+                  "ep-a2",
+                  "ep-n"
+                ],
+                "show-p": [
+                  "ep-p1"
+                ],
+                "show-b": [
+                  "ep-b2",
+                  "ep-b1",
+                  "ep-n2"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "remove_release",
+            "feed_guid": "show-b"
+          },
+          "effects": [
+            {
+              "json": {
+                "releases": [
+                  {
+                    "artist": "Ada",
+                    "artistInputs": {
+                      "publishers": [],
+                      "releaseArtist": "Ada",
+                      "releaseArtistSource": "itunes_author"
+                    },
+                    "feedGuid": "mr",
+                    "releaseDate": -978306700,
+                    "title": "Night Songs",
+                    "tracks": [
+                      {
+                        "artist": "Ada",
+                        "artistInputs": {
+                          "publishers": [],
+                          "releaseArtist": "Ada",
+                          "releaseArtistSource": "itunes_author"
+                        },
+                        "audioURL": "https://example.org/mt1.mp3",
+                        "candidates": [
+                          {
+                            "kind": "enclosure",
+                            "mimeType": null,
+                            "sources": [
+                              "https://example.org/mt1.mp3"
+                            ]
+                          }
+                        ],
+                        "feedGuid": "mr",
+                        "releaseDate": -978306700,
+                        "releaseTitle": "Night Songs",
+                        "title": "A Song",
+                        "trackGuid": "mt1",
+                        "typeWord": "Track"
+                      }
+                    ],
+                    "typeWord": "Album"
+                  },
+                  {
+                    "artist": "Ada",
+                    "artistInputs": {
+                      "publishers": [],
+                      "releaseArtist": "Ada",
+                      "releaseArtistSource": "itunes_author"
+                    },
+                    "artworkURL": "https://example.org/p.jpg",
+                    "feedGuid": "show-p",
+                    "group": "podcast",
+                    "releaseDate": -978306600,
+                    "title": "Ada's Show",
+                    "tracks": [
+                      {
+                        "artist": "Ada",
+                        "artistInputs": {
+                          "publishers": [],
+                          "releaseArtist": "Ada",
+                          "releaseArtistSource": "itunes_author"
+                        },
+                        "audioURL": "https://example.org/ep-p1.mp3",
+                        "candidates": [
+                          {
+                            "kind": "enclosure",
+                            "mimeType": null,
+                            "sources": [
+                              "https://example.org/ep-p1.mp3"
+                            ]
+                          }
+                        ],
+                        "feedGuid": "show-p",
+                        "group": "podcast",
+                        "pubDate": -978306900,
+                        "releaseDate": -978306600,
+                        "releaseTitle": "Ada's Show",
+                        "title": "P one",
+                        "trackGuid": "ep-p1",
+                        "typeWord": "Episode"
+                      }
+                    ],
+                    "typeWord": "Show"
+                  }
+                ],
+                "singleTracks": [
+                  {
+                    "artist": "Host A",
+                    "artistInputs": {
+                      "publishers": [],
+                      "releaseArtist": "Host A",
+                      "releaseArtistSource": "itunes_author"
+                    },
+                    "audioURL": "https://example.org/ep-a1.mp3",
+                    "candidates": [
+                      {
+                        "kind": "enclosure",
+                        "mimeType": null,
+                        "sources": [
+                          "https://example.org/ep-a1.mp3"
+                        ]
+                      }
+                    ],
+                    "feedGuid": "show-a",
+                    "group": "podcast",
+                    "pubDate": -978306900,
+                    "releaseDate": -978306600,
+                    "releaseTitle": "10 Minutes",
+                    "title": "A one",
+                    "trackGuid": "ep-a1",
+                    "typeWord": "Episode"
+                  },
+                  {
+                    "artist": "Host A",
+                    "artistInputs": {
+                      "publishers": [],
+                      "releaseArtist": "Host A",
+                      "releaseArtistSource": "itunes_author"
+                    },
+                    "artworkURL": "https://example.org/a2.jpg",
+                    "audioURL": "https://example.org/ep-a2.mp3",
+                    "candidates": [
+                      {
+                        "kind": "enclosure",
+                        "mimeType": null,
+                        "sources": [
+                          "https://example.org/ep-a2.mp3"
+                        ]
+                      }
+                    ],
+                    "feedGuid": "show-a",
+                    "group": "podcast",
+                    "pubDate": -978307100,
+                    "releaseDate": -978306600,
+                    "releaseTitle": "10 Minutes",
+                    "title": "A two",
+                    "trackGuid": "ep-a2",
+                    "typeWord": "Episode"
+                  },
+                  {
+                    "artist": "Host B",
+                    "artistInputs": {
+                      "publishers": [],
+                      "releaseArtist": "Host B",
+                      "releaseArtistSource": "itunes_author"
+                    },
+                    "audioURL": "https://example.org/ep-b2.mp3",
+                    "candidates": [
+                      {
+                        "kind": "enclosure",
+                        "mimeType": null,
+                        "sources": [
+                          "https://example.org/ep-b2.mp3"
+                        ]
+                      }
+                    ],
+                    "feedGuid": "show-b",
+                    "group": "podcast",
+                    "pubDate": -978306900,
+                    "releaseDate": -978306600,
+                    "releaseTitle": "beta Talk",
+                    "title": "B two",
+                    "trackGuid": "ep-b2",
+                    "typeWord": "Episode"
+                  },
+                  {
+                    "artist": "Host A",
+                    "artistInputs": {
+                      "publishers": [],
+                      "releaseArtist": "Host A",
+                      "releaseArtistSource": "itunes_author"
+                    },
+                    "audioURL": "https://example.org/ep-n.mp3",
+                    "candidates": [
+                      {
+                        "kind": "enclosure",
+                        "mimeType": null,
+                        "sources": [
+                          "https://example.org/ep-n.mp3"
+                        ]
+                      }
+                    ],
+                    "feedGuid": "show-a",
+                    "group": "podcast",
+                    "releaseDate": -978306600,
+                    "releaseTitle": "10 Minutes",
+                    "title": "A undated",
+                    "trackGuid": "ep-n",
+                    "typeWord": "Episode"
+                  },
+                  {
+                    "artist": "Host C",
+                    "artistInputs": {
+                      "publishers": [],
+                      "releaseArtist": "Host C",
+                      "releaseArtistSource": "itunes_author"
+                    },
+                    "audioURL": "https://example.org/ep-c.mp3",
+                    "candidates": [
+                      {
+                        "kind": "enclosure",
+                        "mimeType": null,
+                        "sources": [
+                          "https://example.org/ep-c.mp3"
+                        ]
+                      }
+                    ],
+                    "feedGuid": "show-2",
+                    "group": "podcast",
+                    "pubDate": -978307150,
+                    "releaseDate": -978306600,
+                    "releaseTitle": "2 Minutes",
+                    "title": "C one",
+                    "trackGuid": "ep-c",
+                    "typeWord": "Episode"
+                  },
+                  {
+                    "artist": "Bea",
+                    "artistInputs": {
+                      "publishers": [],
+                      "releaseArtist": "Bea",
+                      "releaseArtistSource": "itunes_author"
+                    },
+                    "audioURL": "https://example.org/mt2.mp3",
+                    "candidates": [
+                      {
+                        "kind": "enclosure",
+                        "mimeType": null,
+                        "sources": [
+                          "https://example.org/mt2.mp3"
+                        ]
+                      }
+                    ],
+                    "feedGuid": "bea",
+                    "releaseDate": -978306800,
+                    "releaseTitle": "Bea Single",
+                    "title": "B Song",
+                    "trackGuid": "mt2",
+                    "typeWord": "Track"
+                  },
+                  {
+                    "artist": "Host B",
+                    "artistInputs": {
+                      "publishers": [],
+                      "releaseArtist": "Host B",
+                      "releaseArtistSource": "itunes_author"
+                    },
+                    "audioURL": "https://example.org/ep-n2.mp3",
+                    "candidates": [
+                      {
+                        "kind": "enclosure",
+                        "mimeType": null,
+                        "sources": [
+                          "https://example.org/ep-n2.mp3"
+                        ]
+                      }
+                    ],
+                    "feedGuid": "show-b",
+                    "group": "podcast",
+                    "releaseDate": -978306600,
+                    "releaseTitle": "beta Talk",
+                    "title": "B undated",
+                    "trackGuid": "ep-n2",
+                    "typeWord": "Episode"
+                  }
+                ]
+              },
+              "type": "save_library"
+            }
+          ],
+          "view": {
+            "releases": [
+              {
+                "artist": "Ada",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Ada",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "feedGuid": "mr",
+                "releaseDate": 500,
+                "title": "Night Songs",
+                "tracks": [
+                  {
+                    "artist": "Ada",
+                    "artistInputs": {
+                      "publishers": [],
+                      "releaseArtist": "Ada",
+                      "releaseArtistSource": "itunes_author"
+                    },
+                    "audioURL": "https://example.org/mt1.mp3",
+                    "candidates": [
+                      {
+                        "kind": "enclosure",
+                        "mimeType": null,
+                        "sources": [
+                          "https://example.org/mt1.mp3"
+                        ]
+                      }
+                    ],
+                    "feedGuid": "mr",
+                    "releaseDate": 500,
+                    "releaseTitle": "Night Songs",
+                    "title": "A Song",
+                    "trackGuid": "mt1",
+                    "typeWord": "Track"
+                  }
+                ],
+                "typeWord": "Album"
+              },
+              {
+                "artist": "Ada",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Ada",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "artworkURL": "https://example.org/p.jpg",
+                "feedGuid": "show-p",
+                "group": "podcast",
+                "releaseDate": 600,
+                "title": "Ada's Show",
+                "tracks": [
+                  {
+                    "artist": "Ada",
+                    "artistInputs": {
+                      "publishers": [],
+                      "releaseArtist": "Ada",
+                      "releaseArtistSource": "itunes_author"
+                    },
+                    "audioURL": "https://example.org/ep-p1.mp3",
+                    "candidates": [
+                      {
+                        "kind": "enclosure",
+                        "mimeType": null,
+                        "sources": [
+                          "https://example.org/ep-p1.mp3"
+                        ]
+                      }
+                    ],
+                    "feedGuid": "show-p",
+                    "group": "podcast",
+                    "pubDate": 300,
+                    "releaseDate": 600,
+                    "releaseTitle": "Ada's Show",
+                    "title": "P one",
+                    "trackGuid": "ep-p1",
+                    "typeWord": "Episode"
+                  }
+                ],
+                "typeWord": "Show"
+              }
+            ],
+            "singleTracks": [
+              {
+                "artist": "Host A",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Host A",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "audioURL": "https://example.org/ep-a1.mp3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.org/ep-a1.mp3"
+                    ]
+                  }
+                ],
+                "feedGuid": "show-a",
+                "group": "podcast",
+                "pubDate": 300,
+                "releaseDate": 600,
+                "releaseTitle": "10 Minutes",
+                "title": "A one",
+                "trackGuid": "ep-a1",
+                "typeWord": "Episode"
+              },
+              {
+                "artist": "Host A",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Host A",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "artworkURL": "https://example.org/a2.jpg",
+                "audioURL": "https://example.org/ep-a2.mp3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.org/ep-a2.mp3"
+                    ]
+                  }
+                ],
+                "feedGuid": "show-a",
+                "group": "podcast",
+                "pubDate": 100,
+                "releaseDate": 600,
+                "releaseTitle": "10 Minutes",
+                "title": "A two",
+                "trackGuid": "ep-a2",
+                "typeWord": "Episode"
+              },
+              {
+                "artist": "Host B",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Host B",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "audioURL": "https://example.org/ep-b2.mp3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.org/ep-b2.mp3"
+                    ]
+                  }
+                ],
+                "feedGuid": "show-b",
+                "group": "podcast",
+                "pubDate": 300,
+                "releaseDate": 600,
+                "releaseTitle": "beta Talk",
+                "title": "B two",
+                "trackGuid": "ep-b2",
+                "typeWord": "Episode"
+              },
+              {
+                "artist": "Host A",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Host A",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "audioURL": "https://example.org/ep-n.mp3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.org/ep-n.mp3"
+                    ]
+                  }
+                ],
+                "feedGuid": "show-a",
+                "group": "podcast",
+                "releaseDate": 600,
+                "releaseTitle": "10 Minutes",
+                "title": "A undated",
+                "trackGuid": "ep-n",
+                "typeWord": "Episode"
+              },
+              {
+                "artist": "Host C",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Host C",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "audioURL": "https://example.org/ep-c.mp3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.org/ep-c.mp3"
+                    ]
+                  }
+                ],
+                "feedGuid": "show-2",
+                "group": "podcast",
+                "pubDate": 50,
+                "releaseDate": 600,
+                "releaseTitle": "2 Minutes",
+                "title": "C one",
+                "trackGuid": "ep-c",
+                "typeWord": "Episode"
+              },
+              {
+                "artist": "Bea",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Bea",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "audioURL": "https://example.org/mt2.mp3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.org/mt2.mp3"
+                    ]
+                  }
+                ],
+                "feedGuid": "bea",
+                "releaseDate": 400,
+                "releaseTitle": "Bea Single",
+                "title": "B Song",
+                "trackGuid": "mt2",
+                "typeWord": "Track"
+              },
+              {
+                "artist": "Host B",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Host B",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "audioURL": "https://example.org/ep-n2.mp3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.org/ep-n2.mp3"
+                    ]
+                  }
+                ],
+                "feedGuid": "show-b",
+                "group": "podcast",
+                "releaseDate": 600,
+                "releaseTitle": "beta Talk",
+                "title": "B undated",
+                "trackGuid": "ep-n2",
+                "typeWord": "Episode"
+              }
+            ],
+            "follows": [],
+            "allTracks": [
+              {
+                "artist": "Ada",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Ada",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "audioURL": "https://example.org/mt1.mp3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.org/mt1.mp3"
+                    ]
+                  }
+                ],
+                "feedGuid": "mr",
+                "releaseDate": 500,
+                "releaseTitle": "Night Songs",
+                "title": "A Song",
+                "trackGuid": "mt1",
+                "typeWord": "Track"
+              },
+              {
+                "artist": "Ada",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Ada",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "audioURL": "https://example.org/ep-p1.mp3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.org/ep-p1.mp3"
+                    ]
+                  }
+                ],
+                "feedGuid": "show-p",
+                "group": "podcast",
+                "pubDate": 300,
+                "releaseDate": 600,
+                "releaseTitle": "Ada's Show",
+                "title": "P one",
+                "trackGuid": "ep-p1",
+                "typeWord": "Episode"
+              },
+              {
+                "artist": "Host A",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Host A",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "audioURL": "https://example.org/ep-a1.mp3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.org/ep-a1.mp3"
+                    ]
+                  }
+                ],
+                "feedGuid": "show-a",
+                "group": "podcast",
+                "pubDate": 300,
+                "releaseDate": 600,
+                "releaseTitle": "10 Minutes",
+                "title": "A one",
+                "trackGuid": "ep-a1",
+                "typeWord": "Episode"
+              },
+              {
+                "artist": "Host A",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Host A",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "artworkURL": "https://example.org/a2.jpg",
+                "audioURL": "https://example.org/ep-a2.mp3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.org/ep-a2.mp3"
+                    ]
+                  }
+                ],
+                "feedGuid": "show-a",
+                "group": "podcast",
+                "pubDate": 100,
+                "releaseDate": 600,
+                "releaseTitle": "10 Minutes",
+                "title": "A two",
+                "trackGuid": "ep-a2",
+                "typeWord": "Episode"
+              },
+              {
+                "artist": "Host B",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Host B",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "audioURL": "https://example.org/ep-b2.mp3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.org/ep-b2.mp3"
+                    ]
+                  }
+                ],
+                "feedGuid": "show-b",
+                "group": "podcast",
+                "pubDate": 300,
+                "releaseDate": 600,
+                "releaseTitle": "beta Talk",
+                "title": "B two",
+                "trackGuid": "ep-b2",
+                "typeWord": "Episode"
+              },
+              {
+                "artist": "Host A",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Host A",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "audioURL": "https://example.org/ep-n.mp3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.org/ep-n.mp3"
+                    ]
+                  }
+                ],
+                "feedGuid": "show-a",
+                "group": "podcast",
+                "releaseDate": 600,
+                "releaseTitle": "10 Minutes",
+                "title": "A undated",
+                "trackGuid": "ep-n",
+                "typeWord": "Episode"
+              },
+              {
+                "artist": "Host C",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Host C",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "audioURL": "https://example.org/ep-c.mp3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.org/ep-c.mp3"
+                    ]
+                  }
+                ],
+                "feedGuid": "show-2",
+                "group": "podcast",
+                "pubDate": 50,
+                "releaseDate": 600,
+                "releaseTitle": "2 Minutes",
+                "title": "C one",
+                "trackGuid": "ep-c",
+                "typeWord": "Episode"
+              },
+              {
+                "artist": "Bea",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Bea",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "audioURL": "https://example.org/mt2.mp3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.org/mt2.mp3"
+                    ]
+                  }
+                ],
+                "feedGuid": "bea",
+                "releaseDate": 400,
+                "releaseTitle": "Bea Single",
+                "title": "B Song",
+                "trackGuid": "mt2",
+                "typeWord": "Track"
+              },
+              {
+                "artist": "Host B",
+                "artistInputs": {
+                  "publishers": [],
+                  "releaseArtist": "Host B",
+                  "releaseArtistSource": "itunes_author"
+                },
+                "audioURL": "https://example.org/ep-n2.mp3",
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": null,
+                    "sources": [
+                      "https://example.org/ep-n2.mp3"
+                    ]
+                  }
+                ],
+                "feedGuid": "show-b",
+                "group": "podcast",
+                "releaseDate": 600,
+                "releaseTitle": "beta Talk",
+                "title": "B undated",
+                "trackGuid": "ep-n2",
+                "typeWord": "Episode"
+              }
+            ],
+            "podcasts": {
+              "segments": [
+                "artists",
+                "releases",
+                "tracks",
+                "playlists",
+                "podcasts"
+              ],
+              "music": {
+                "releases": [
+                  "mr"
+                ],
+                "tracks": [
+                  "mt1",
+                  "mt2"
+                ],
+                "artists": [
+                  "Ada",
+                  "Bea"
+                ]
+              },
+              "views": [
+                "shows",
+                "episodes"
+              ],
+              "view": "episodes",
+              "shows": [
+                {
+                  "feed_guid": "show-2",
+                  "title": "2 Minutes",
+                  "artist": "Host C",
+                  "artwork_url": null,
+                  "is_saved_show": false,
+                  "episode_count": 1
+                },
+                {
+                  "feed_guid": "show-a",
+                  "title": "10 Minutes",
+                  "artist": "Host A",
+                  "artwork_url": "https://example.org/a2.jpg",
+                  "is_saved_show": false,
+                  "episode_count": 3
+                },
+                {
+                  "feed_guid": "show-p",
+                  "title": "Ada's Show",
+                  "artist": "Ada",
+                  "artwork_url": "https://example.org/p.jpg",
+                  "is_saved_show": true,
+                  "episode_count": 1
+                },
+                {
+                  "feed_guid": "show-b",
+                  "title": "beta Talk",
+                  "artist": "Host B",
+                  "artwork_url": null,
+                  "is_saved_show": false,
+                  "episode_count": 2
+                }
+              ],
+              "episodes": [
+                "ep-p1",
+                "ep-a1",
+                "ep-b2",
+                "ep-a2",
+                "ep-c",
+                "ep-n",
+                "ep-n2"
+              ],
+              "shows_empty": false,
+              "episodes_empty": false,
+              "show_pages": {
+                "show-2": [
+                  "ep-c"
+                ],
+                "show-a": [
+                  "ep-a1",
+                  "ep-a2",
+                  "ep-n"
+                ],
+                "show-p": [
+                  "ep-p1"
+                ],
+                "show-b": [
+                  "ep-b2",
+                  "ep-n2"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "An empty Library gives the two empty states and opens Shows",
+      "owner": "musicindex ADR 0151 R-LIBPOD-1 to R-LIBPOD-7",
+      "source": "api task 065",
+      "steps": [
+        {
+          "event": {
+            "type": "load"
+          },
+          "effects": [],
+          "view": {
+            "releases": [],
+            "singleTracks": [],
+            "follows": [],
+            "allTracks": [],
+            "podcasts": {
+              "segments": [
+                "artists",
+                "releases",
+                "tracks",
+                "playlists",
+                "podcasts"
+              ],
+              "music": {
+                "releases": [],
+                "tracks": [],
+                "artists": []
+              },
+              "views": [
+                "shows",
+                "episodes"
+              ],
+              "view": "shows",
+              "shows": [],
+              "episodes": [],
+              "shows_empty": true,
+              "episodes_empty": true,
+              "show_pages": {}
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "podcast_view",
+            "view": "episodes"
+          },
+          "effects": [],
+          "view": {
+            "releases": [],
+            "singleTracks": [],
+            "follows": [],
+            "allTracks": [],
+            "podcasts": {
+              "segments": [
+                "artists",
+                "releases",
+                "tracks",
+                "playlists",
+                "podcasts"
+              ],
+              "music": {
+                "releases": [],
+                "tracks": [],
+                "artists": []
+              },
+              "views": [
+                "shows",
+                "episodes"
+              ],
+              "view": "episodes",
+              "shows": [],
+              "episodes": [],
+              "shows_empty": true,
+              "episodes_empty": true,
+              "show_pages": {}
+            }
+          }
+        },
+        {
+          "event": {
+            "type": "podcast_view",
+            "view": "shows"
+          },
+          "effects": [],
+          "view": {
+            "releases": [],
+            "singleTracks": [],
+            "follows": [],
+            "allTracks": [],
+            "podcasts": {
+              "segments": [
+                "artists",
+                "releases",
+                "tracks",
+                "playlists",
+                "podcasts"
+              ],
+              "music": {
+                "releases": [],
+                "tracks": [],
+                "artists": []
+              },
+              "views": [
+                "shows",
+                "episodes"
+              ],
+              "view": "shows",
+              "shows": [],
+              "episodes": [],
+              "shows_empty": true,
+              "episodes_empty": true,
+              "show_pages": {}
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -185,6 +185,7 @@ fn queue_item_uses_page_fields_and_app_identity() {
         ]))
         .unwrap(),
         duration_secs: Some(123),
+        pub_date: None,
     };
     let first = musicindex_api::player::queue_item(&item, "one".into());
     let second = musicindex_api::player::queue_item(&item, "two".into());

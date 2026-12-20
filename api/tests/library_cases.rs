@@ -90,6 +90,9 @@ fn event(value: &Value) -> LibraryEvent {
             list: serde_json::from_value(value["list"].clone()).unwrap(),
             sort: serde_json::from_value(value["sort"].clone()).unwrap(),
         },
+        "podcast_view" => LibraryEvent::PodcastView {
+            view: serde_json::from_value(value["view"].clone()).unwrap(),
+        },
         "saved_filter" => LibraryEvent::SavedFilter { text: text("text") },
         "search" => LibraryEvent::Search { text: text("text") },
         "search_message" => LibraryEvent::SearchMessage {
@@ -111,6 +114,8 @@ fn library_cases() {
         serde_json::from_str(include_str!("../cases/library-read-add-cases.json")).unwrap();
     let public: Value =
         serde_json::from_str(include_str!("../cases/library-public-cases.json")).unwrap();
+    let podcasts: Value =
+        serde_json::from_str(include_str!("../cases/library-podcast-cases.json")).unwrap();
     for case in stored["cases"]
         .as_array()
         .unwrap()
@@ -118,6 +123,7 @@ fn library_cases() {
         .chain(lists["cases"].as_array().unwrap())
         .chain(reads["cases"].as_array().unwrap())
         .chain(public["cases"].as_array().unwrap())
+        .chain(podcasts["cases"].as_array().unwrap())
     {
         let mut model = LibraryModel::with_base_url("https://node.example");
         for (index, step) in case["steps"].as_array().unwrap().iter().enumerate() {
@@ -167,6 +173,12 @@ fn library_cases() {
             }
             if step["view"].get("lists").is_some() {
                 actual["lists"] = json!(view.lists);
+                let lists = actual["lists"].as_object_mut().unwrap();
+                lists.remove("segments");
+                lists.remove("podcasts");
+            }
+            if step["view"].get("podcasts").is_some() {
+                actual["podcasts"] = podcasts_view(&model, &view);
             }
             assert_eq!(actual, step["view"], "{} step {index} view", case["name"]);
             for release in &view.releases {
@@ -185,6 +197,39 @@ fn library_cases() {
             assert!(!view.is_followed(FollowKind::Curator, "absent-guid"));
         }
     }
+}
+
+/// Gives the compact form of the ADR 0151 lists that `library-podcast-cases.json` compares
+fn podcasts_view(model: &LibraryModel, view: &musicindex_api::library::LibraryView) -> Value {
+    let lists = &view.lists;
+    let podcasts = &lists.podcasts;
+    let guids = |tracks: &[musicindex_api::library::LibraryTrack]| -> Vec<String> {
+        tracks.iter().map(|t| t.track_guid.clone()).collect()
+    };
+    let show_pages: serde_json::Map<String, Value> = podcasts
+        .shows
+        .iter()
+        .map(|row| {
+            let episodes = model.show_episodes(&row.feed_guid);
+            assert_eq!(episodes, view.show_episodes(&row.feed_guid));
+            (row.feed_guid.clone(), json!(guids(&episodes)))
+        })
+        .collect();
+    json!({
+        "segments": lists.segments,
+        "music": {
+            "releases": lists.releases.iter().map(|r| r.feed_guid.clone()).collect::<Vec<_>>(),
+            "tracks": guids(&lists.tracks),
+            "artists": lists.artists.iter().map(|a| a.title.clone()).collect::<Vec<_>>(),
+        },
+        "views": podcasts.views,
+        "view": podcasts.view,
+        "shows": podcasts.shows,
+        "episodes": guids(&podcasts.episodes),
+        "shows_empty": podcasts.shows_empty,
+        "episodes_empty": podcasts.episodes_empty,
+        "show_pages": show_pages,
+    })
 }
 
 fn expect_legacy_track_candidate(track: &mut Value) {
@@ -289,6 +334,7 @@ fn item(value: &Value) -> musicindex_api::FeedPageItem {
                 .collect()
         }),
         duration_secs: value["duration_secs"].as_i64(),
+        pub_date: value["pub_date"].as_i64(),
     }
 }
 fn add_page(

@@ -11819,6 +11819,136 @@
       }
     },
     {
+      "name": "A saved episode keeps the publish date of its item",
+      "pages_from_target": true,
+      "target": {
+        "type": "track",
+        "feed_guid": "r",
+        "track_guid": "t",
+        "group": "podcast"
+      },
+      "pages": [
+        {
+          "feed_guid": "r",
+          "track_guid": "t",
+          "responses": [
+            {
+              "body": {
+                "data": {
+                  "feed_guid": "r",
+                  "feed_url": "https://example.org/rss",
+                  "title": "Release",
+                  "copy_count": 0,
+                  "created_at": 0,
+                  "updated_at": 0,
+                  "explicit": false,
+                  "release_artist": "Artist",
+                  "release_kind": "ep",
+                  "release_date": 123,
+                  "image_url": "https://example.org/art.jpg",
+                  "tracks": [
+                    {
+                      "track_guid": "t",
+                      "title": "Track"
+                    }
+                  ]
+                },
+                "pagination": {
+                  "has_more": false,
+                  "cursor": null
+                },
+                "meta": {
+                  "api_version": "v1",
+                  "node_pubkey": "test"
+                }
+              },
+              "url": "https://node.example/podcast/v1/feeds/r?include=tracks%2Cremote_items%2Csource_links%2Cpublisher"
+            },
+            {
+              "body": {
+                "data": {
+                  "feed_guid": "r",
+                  "track_guid": "t",
+                  "title": "Track",
+                  "feed_title": "Release",
+                  "created_at": 0,
+                  "updated_at": 0,
+                  "explicit": false,
+                  "enclosure_url": "https://example.org/t.mp3",
+                  "duration_secs": 42,
+                  "source_enclosures": [
+                    {
+                      "url": "https://example.org/t.mp3.ogg",
+                      "position": 0,
+                      "extraction_path": "rss",
+                      "mime_type": "audio/ogg",
+                      "is_primary": false,
+                      "entity_id": "a",
+                      "entity_type": "track",
+                      "observed_at": 0,
+                      "source": "rss"
+                    }
+                  ],
+                  "pub_date": 1700000000
+                },
+                "pagination": {
+                  "has_more": false,
+                  "cursor": null
+                },
+                "meta": {
+                  "api_version": "v1",
+                  "node_pubkey": "test"
+                }
+              },
+              "url": "https://node.example/podcast/v1/feeds/r/tracks/t?include=source_enclosures"
+            }
+          ],
+          "group": "podcast"
+        }
+      ],
+      "expected": {
+        "type": "tracks",
+        "tracks": [
+          {
+            "feedGuid": "r",
+            "trackGuid": "t",
+            "title": "Track",
+            "artist": "Artist",
+            "releaseTitle": "Release",
+            "typeWord": "Show",
+            "releaseKind": "ep",
+            "trackCount": 1,
+            "releaseDate": 123,
+            "artworkURL": "https://example.org/art.jpg",
+            "audioURL": "https://example.org/t.mp3",
+            "artistInputs": {
+              "releaseArtist": "Artist",
+              "publishers": []
+            },
+            "durationSeconds": 42,
+            "candidates": [
+              {
+                "kind": "enclosure",
+                "mimeType": null,
+                "sources": [
+                  "https://example.org/t.mp3"
+                ]
+              },
+              {
+                "kind": "alternate",
+                "mimeType": "audio/ogg",
+                "sources": [
+                  "https://example.org/t.mp3.ogg"
+                ]
+              }
+            ],
+            "group": "podcast",
+            "pubDate": 1700000000
+          }
+        ]
+      }
+    },
+    {
       "name": "A podcast release feed target with a music page is not resolved",
       "target": {
         "type": "release_feed",

@@ -315,6 +315,7 @@ pub fn private_feed_release(
             podcast_guid: feed.feed_guid.clone(),
             value_blocks: Some(blocks(&item.value_blocks)),
             release_date: item.pub_date,
+            pub_date: item.pub_date,
             artwork_url: valid_url(item.image_url.as_deref()),
             duration_seconds: item.duration_secs,
             audio_url,

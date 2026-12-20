@@ -734,6 +734,13 @@ public reads have one 429 pause, as the one Swift client has. The one-hour inter
 The case file is `api/cases/library-public-cases.json` ([api task 013](docs/tasks/api-task-013.md)).
 Rainbrook and Rainbrook for Android use the model.
 
+`LibraryListsView.segments` gives the five Library segments, and the Artists, Releases and Tracks lists read only the
+records of the group music (musicindex ADR 0151 R-LIBPOD-1 and R-LIBPOD-2). `LibraryListsView.podcasts` gives the views
+Shows and Episodes, the open view, the Shows rows from A to Z, the Episodes with the newest first and the empty states.
+The event `PodcastView` selects a view, and `show_episodes` gives the episodes of a show page. A stored track keeps the
+publish date of its item in the optional key `pubDate`. The case file is `api/cases/library-podcast-cases.json`
+([api task 065](docs/tasks/api-task-065.md)). No app uses the segment Podcasts at this time.
+
 `PlaylistsModel` in `api/src/library/playlists.rs` holds the personal playlists (Rainbrook ADR 0044 items 38 to 43).
 It reads and writes the iPhone file `playlists.json` as bytes, with the Swift keys. The app gives each identifier and
 the time, and it keeps the state before a removal for **Undo**. `playlists_sections` gives the sections of the

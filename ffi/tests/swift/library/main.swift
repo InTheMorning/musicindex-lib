@@ -118,6 +118,7 @@ func libraryTrack(_ v: Object) -> LibraryTrack {
         podcastGuid: v["podcastGuid"] as? String,
         valueBlocks: opaque(v["valueBlocks"]),
         releaseDate: (v["releaseDate"] as? NSNumber)?.int64Value,
+        pubDate: (v["pubDate"] as? NSNumber)?.int64Value,
         artworkUrl: v["artworkURL"] as? String,
         durationSeconds: (v["durationSeconds"] as? NSNumber)?.int64Value,
         audioUrl: text(v, "audioURL"),
@@ -144,6 +145,7 @@ func object(_ v: LibraryTrack) -> Object {
     result["podcastGuid"] = v.podcastGuid
     result["valueBlocks"] = parsed(v.valueBlocks)
     result["releaseDate"] = v.releaseDate
+    result["pubDate"] = v.pubDate
     result["artworkURL"] = v.artworkUrl
     result["durationSeconds"] = v.durationSeconds
     result["audioURL"] = v.audioUrl
@@ -223,6 +225,7 @@ func event(_ v: Object, _ root: URL) -> LibraryEvent {
     case "follow": return .follow(follow: follow(v["follow"] as! Object))
     case "unfollow": return .unfollow(kind: kind(text(v, "kind")), key: text(v, "key"))
     case "sort": return .sort(list: list(text(v, "list")), sort: sort(text(v, "sort")))
+    case "podcast_view": return .podcastView(view: text(v, "view") == "episodes" ? .episodes : .shows)
     case "saved_filter": return .savedFilter(text: text(v, "text"))
     case "search": return .search(text: text(v, "text"))
     case "search_message": return .searchMessage(shown: v["shown"] as! Bool)
@@ -276,6 +279,21 @@ func object(_ v: LibraryListsView) -> Object {
      "missing": v.missing, "search": v.search.map(object), "search_missing": v.searchMissing,
      "needs_facts": v.needsFacts, "missing_feed_guids": v.missingFeedGuids]
 }
+func segmentText(_ s: LibrarySegment) -> String {
+    switch s { case .artists: return "artists"; case .releases: return "releases"; case .tracks: return "tracks"; case .playlists: return "playlists"; case .podcasts: return "podcasts" }
+}
+func viewText(_ v: PodcastView) -> String { v == .shows ? "shows" : "episodes" }
+/// Gives the compact form of the ADR 0151 lists that `library-podcast-cases.json` compares.
+func podcasts(_ model: LibraryModel, _ v: LibraryView) -> Object {
+    let p = v.lists.podcasts
+    var pages: Object = [:]
+    for row in p.shows { pages[row.feedGuid] = model.showEpisodes(feedGuid: row.feedGuid).map(\.trackGuid) }
+    return ["segments": v.lists.segments.map(segmentText),
+            "music": ["releases": v.lists.releases.map(\.feedGuid), "tracks": v.lists.tracks.map(\.trackGuid), "artists": v.lists.artists.map(\.title)] as Object,
+            "views": p.views.map(viewText), "view": viewText(p.view),
+            "shows": p.shows.map { ["feed_guid": $0.feedGuid, "title": $0.title, "artist": $0.artist, "artwork_url": $0.artworkUrl.map { $0 as Any } ?? NSNull(), "is_saved_show": $0.isSavedShow, "episode_count": $0.episodeCount] as Object },
+            "episodes": p.episodes.map(\.trackGuid), "shows_empty": p.showsEmpty, "episodes_empty": p.episodesEmpty, "show_pages": pages]
+}
 precondition(libraryListSorts(list: .artists).map(sortText) == ["AToZ", "ZToA", "Newest", "Oldest"])
 precondition(libraryListSorts(list: .releases).map(sortText) == ["Newest", "Oldest", "AToZ", "ZToA"])
 precondition(libraryListSorts(list: .tracks).map(sortText) == ["Newest", "Oldest", "AToZ", "ZToA"])
@@ -287,7 +305,9 @@ let extraPath = path.deletingLastPathComponent().appendingPathComponent("library
 let extra = try! JSONSerialization.jsonObject(with: Data(contentsOf: extraPath)) as! Object
 let publicPath = path.deletingLastPathComponent().appendingPathComponent("library-public-cases.json")
 let publicCases = (try! JSONSerialization.jsonObject(with: Data(contentsOf: publicPath)) as! Object)["cases"] as! [Object]
-let cases = storedCases + listCases + (extra["cases"] as! [Object]) + publicCases
+let podcastPath = path.deletingLastPathComponent().appendingPathComponent("library-podcast-cases.json")
+let podcastCases = (try! JSONSerialization.jsonObject(with: Data(contentsOf: podcastPath)) as! Object)["cases"] as! [Object]
+let cases = storedCases + listCases + (extra["cases"] as! [Object]) + publicCases + podcastCases
 for c in cases {
     let model = LibraryModel.withBaseUrl(baseUrl: "https://node.example")
     for (index, step) in (c["steps"] as! [Object]).enumerated() {
@@ -313,6 +333,7 @@ for c in cases {
             actual["public_filter"] = filterState(v.publicFilter)
         }
         if (step["view"] as! Object)["lists"] != nil { actual["lists"] = object(v.lists) }
+        if (step["view"] as! Object)["podcasts"] != nil { actual["podcasts"] = podcasts(model, v) }
         guard equalJson(effects, step["effects"]!), equalJson(actual, step["view"]!) else {
             fatalError("Library case \(c["name"]!) step \(index): \(actual), effects \(effects), expected \(step)")
         }
@@ -376,7 +397,7 @@ func page(_ script: Object) -> FeedPageView {
     return view
 }
 func queueItem(_ v: Object) -> FeedPageItem {
-    FeedPageItem(group: group(v), feedGuid: text(v, "feed_guid"), trackGuid: text(v, "track_guid"), title: text(v, "title"), artist: v["artist"] as? String, imageUrl: v["image_url"] as? String, audioUrl: text(v, "audio_url"), candidates: readCandidates(v, url: text(v, "audio_url")), durationSecs: (v["duration_secs"] as? NSNumber)?.int64Value)
+    FeedPageItem(group: group(v), feedGuid: text(v, "feed_guid"), trackGuid: text(v, "track_guid"), title: text(v, "title"), artist: v["artist"] as? String, imageUrl: v["image_url"] as? String, audioUrl: text(v, "audio_url"), candidates: readCandidates(v, url: text(v, "audio_url")), durationSecs: (v["duration_secs"] as? NSNumber)?.int64Value, pubDate: (v["pub_date"] as? NSNumber)?.int64Value)
 }
 for c in extra["add_cases"] as! [Object] {
     let pages = (c["pages"] as! [Object]).map(page)

@@ -154,6 +154,9 @@ pub struct LibraryTrack {
     pub value_blocks: Option<String>,
     /// The `release_date` value.
     pub release_date: Option<i64>,
+    /// The publish date of the item in Unix seconds, or `None` for a record from before musicindex ADR 0151.
+    #[uniffi(default = None)]
+    pub pub_date: Option<i64>,
     /// The `artwork_url` value.
     pub artwork_url: Option<String>,
     /// The `duration_seconds` value.
@@ -187,6 +190,7 @@ impl From<core::LibraryTrack<i64>> for LibraryTrack {
             podcast_guid: value.podcast_guid,
             value_blocks: value.value_blocks.map(|value| value.to_string()),
             release_date: value.release_date,
+            pub_date: value.pub_date,
             artwork_url: value.artwork_url,
             duration_seconds: value.duration_seconds,
             audio_url: value.audio_url,
@@ -216,6 +220,7 @@ impl TryFrom<LibraryTrack> for core::LibraryTrack<i64> {
             podcast_guid: value.podcast_guid,
             value_blocks: read_json(value.value_blocks)?,
             release_date: value.release_date,
+            pub_date: value.pub_date,
             artwork_url: value.artwork_url,
             duration_seconds: value.duration_seconds,
             audio_url: value.audio_url,
@@ -462,6 +467,8 @@ pub enum LibraryEvent {
     Unfollow { kind: FollowKind, key: String },
     /// Sets the sort of one Library list.
     Sort { list: LibraryList, sort: ListSort },
+    /// Selects a view of the segment Podcasts (musicindex ADR 0151 R-LIBPOD-3 item 3).
+    PodcastView { view: PodcastView },
     /// Sets the saved filter text.
     SavedFilter { text: String },
     /// Sets the Library search text.
@@ -570,6 +577,7 @@ impl TryFrom<LibraryEvent> for core::LibraryEvent {
                 list: list.into(),
                 sort: sort.into(),
             },
+            LibraryEvent::PodcastView { view } => Self::PodcastView { view: view.into() },
             LibraryEvent::SavedFilter { text } => Self::SavedFilter { text },
             LibraryEvent::Search { text } => Self::Search { text },
             LibraryEvent::SearchMessage { shown } => Self::SearchMessage { shown },
@@ -728,6 +736,17 @@ impl LibraryModel {
     #[must_use]
     pub fn is_followed(&self, kind: FollowKind, key: &str) -> bool {
         crate::lock(&self.model).is_followed(kind.into(), key)
+    }
+
+    /// Gives the saved episodes of one show for its Library page, with the newest publish date first (musicindex
+    /// ADR 0151 R-LIBPOD-4 item 3)
+    #[must_use]
+    pub fn show_episodes(&self, feed_guid: &str) -> Vec<LibraryTrack> {
+        crate::lock(&self.model)
+            .show_episodes(feed_guid)
+            .into_iter()
+            .map(Into::into)
+            .collect()
     }
 }
 
@@ -993,13 +1012,17 @@ impl From<core::LibrarySection> for LibrarySection {
 /// The sorted Library lists and the search rows
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct LibraryListsView {
+    /// The Library segments in their sequence (musicindex ADR 0151 R-LIBPOD-1 item 1).
+    pub segments: Vec<LibrarySegment>,
+    /// The segment Podcasts (musicindex ADR 0151 R-LIBPOD-3).
+    pub podcasts: LibraryPodcastsView,
     /// The sort of Artists, Releases, Tracks and Playlists, in that sequence.
     pub sorts: Vec<ListSort>,
-    /// The filtered releases in the current sort.
+    /// The filtered music releases in the current sort (musicindex ADR 0151 R-LIBPOD-2 item 1).
     pub releases: Vec<LibraryRelease>,
-    /// The filtered tracks, without private show tracks.
+    /// The filtered music tracks, without private show tracks.
     pub tracks: Vec<LibraryTrack>,
-    /// The artists from the full Library.
+    /// The artists from the music records of the Library (musicindex ADR 0151 R-LIBPOD-2 item 2).
     pub artists: Vec<LibraryArtistRow>,
     /// The public follow and playlist rows.
     pub public_rows: Vec<LibraryFollowRow>,
@@ -1019,6 +1042,8 @@ pub struct LibraryListsView {
 impl From<core::LibraryListsView> for LibraryListsView {
     fn from(value: core::LibraryListsView) -> Self {
         Self {
+            segments: value.segments.into_iter().map(Into::into).collect(),
+            podcasts: value.podcasts.into(),
             sorts: value.sorts.into_iter().map(Into::into).collect(),
             releases: value.releases.into_iter().map(Into::into).collect(),
             tracks: value.tracks.into_iter().map(Into::into).collect(),
@@ -1034,6 +1059,115 @@ impl From<core::LibraryListsView> for LibraryListsView {
             search_missing: value.search_missing,
             needs_facts: value.needs_facts,
             missing_feed_guids: value.missing_feed_guids,
+        }
+    }
+}
+
+/// One segment of the Library (musicindex ADR 0151 R-LIBPOD-1 item 1)
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum LibrarySegment {
+    /// The artists of the music records.
+    Artists,
+    /// The releases of the music records.
+    Releases,
+    /// The tracks of the music records.
+    Tracks,
+    /// The public follows and the playlists.
+    Playlists,
+    /// The saved shows and episodes.
+    Podcasts,
+}
+impl From<core::LibrarySegment> for LibrarySegment {
+    fn from(value: core::LibrarySegment) -> Self {
+        match value {
+            core::LibrarySegment::Artists => Self::Artists,
+            core::LibrarySegment::Releases => Self::Releases,
+            core::LibrarySegment::Tracks => Self::Tracks,
+            core::LibrarySegment::Playlists => Self::Playlists,
+            core::LibrarySegment::Podcasts => Self::Podcasts,
+        }
+    }
+}
+
+/// One view of the segment Podcasts (musicindex ADR 0151 R-LIBPOD-3)
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum PodcastView {
+    /// One row for each show. This view opens first.
+    Shows,
+    /// Each saved episode, with the newest first.
+    Episodes,
+}
+impl From<PodcastView> for core::PodcastView {
+    fn from(value: PodcastView) -> Self {
+        match value {
+            PodcastView::Shows => Self::Shows,
+            PodcastView::Episodes => Self::Episodes,
+        }
+    }
+}
+impl From<core::PodcastView> for PodcastView {
+    fn from(value: core::PodcastView) -> Self {
+        match value {
+            core::PodcastView::Shows => Self::Shows,
+            core::PodcastView::Episodes => Self::Episodes,
+        }
+    }
+}
+
+/// The binding form of `musicindex_api::library::LibraryShowRow` (musicindex ADR 0151 R-LIBPOD-4)
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct LibraryShowRow {
+    /// The feed GUID of the show. It is the stable ID of the row.
+    pub feed_guid: String,
+    /// The title of the saved show, else the release title of its first saved episode.
+    pub title: String,
+    /// The host of the saved show, else the artist of its first saved episode.
+    pub artist: String,
+    /// The artwork of the saved show, else the artwork of its first saved episode that has one.
+    pub artwork_url: Option<String>,
+    /// `true` when the Library has the show as a release.
+    pub is_saved_show: bool,
+    /// The number of saved episodes of the show.
+    pub episode_count: u64,
+}
+impl From<core::LibraryShowRow> for LibraryShowRow {
+    fn from(value: core::LibraryShowRow) -> Self {
+        Self {
+            feed_guid: value.feed_guid,
+            title: value.title,
+            artist: value.artist,
+            artwork_url: value.artwork_url,
+            is_saved_show: value.is_saved_show,
+            episode_count: value.episode_count,
+        }
+    }
+}
+
+/// The binding form of `musicindex_api::library::LibraryPodcastsView` (musicindex ADR 0151 R-LIBPOD-3 to R-LIBPOD-5)
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct LibraryPodcastsView {
+    /// The two views in their sequence.
+    pub views: Vec<PodcastView>,
+    /// The view that shows: Shows at the first open, then the last view that the person selected.
+    pub view: PodcastView,
+    /// The shows from A to Z.
+    pub shows: Vec<LibraryShowRow>,
+    /// The episodes with the newest publish date first. An episode with no date is last.
+    pub episodes: Vec<LibraryTrack>,
+    /// `true` when Shows has no row. The app gives the words of the empty state.
+    pub shows_empty: bool,
+    /// `true` when Episodes has no row. The app gives the words of the empty state.
+    pub episodes_empty: bool,
+}
+impl From<core::LibraryPodcastsView> for LibraryPodcastsView {
+    fn from(value: core::LibraryPodcastsView) -> Self {
+        Self {
+            views: value.views.into_iter().map(Into::into).collect(),
+            view: value.view.into(),
+            shows: value.shows.into_iter().map(Into::into).collect(),
+            episodes: value.episodes.into_iter().map(Into::into).collect(),
+            shows_empty: value.shows_empty,
+            episodes_empty: value.episodes_empty,
         }
     }
 }

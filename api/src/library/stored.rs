@@ -104,6 +104,10 @@ pub struct LibraryTrack<D = i64> {
     /// The `release_date` value.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub release_date: Option<D>,
+    /// The publish date of the item in the feed, with the date form of `release_date`. A record from before
+    /// musicindex ADR 0151 has no date (R-LIBPOD-5 item 2).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pub_date: Option<D>,
     /// The `artwork_url` value.
     #[serde(rename = "artworkURL")]
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -177,6 +181,7 @@ impl<D> LibraryTrack<D> {
             podcast_guid: self.podcast_guid,
             value_blocks: self.value_blocks,
             release_date: self.release_date.map(convert),
+            pub_date: self.pub_date.map(convert),
             artwork_url: self.artwork_url,
             duration_seconds: self.duration_seconds,
             audio_url: self.audio_url,
