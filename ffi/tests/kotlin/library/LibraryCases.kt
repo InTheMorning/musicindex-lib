@@ -119,6 +119,7 @@ private fun libraryTrack(v: JSONObject) = LibraryTrack(
     channelValueBlocks = opaque(v.optional("channelValueBlocks")),
 )
 private fun obj(v: LibraryTrack): JSONObject = JSONObject().apply {
+    if (v.group == MediumGroup.PODCAST) put("group", "podcast")
     put("feedGuid", v.feedGuid)
     put("trackGuid", v.trackGuid)
     put("title", v.title)
@@ -159,6 +160,7 @@ private fun libraryRelease(v: JSONObject) = LibraryRelease(
     tracks = v.getJSONArray("tracks").objects().map(::libraryTrack),
 )
 private fun obj(v: LibraryRelease): JSONObject = JSONObject().apply {
+    if (v.group == MediumGroup.PODCAST) put("group", "podcast")
     put("feedGuid", v.feedGuid)
     put("title", v.title)
     put("artist", v.artist)
@@ -324,8 +326,11 @@ private fun obj(v: LibraryAddItems): JSONObject = when(v) {
     is LibraryAddItems.Release -> JSONObject().put("type", "release").put("release", obj(v.release))
     is LibraryAddItems.Tracks -> JSONObject().put("type", "tracks").put("tracks", JSONArray(v.tracks.map(::obj)))
 }
+private fun group(v: JSONObject) = if (v.optString("group") == "podcast") MediumGroup.PODCAST else MediumGroup.MUSIC
+private fun pageOpen(script: JSONObject): FeedPageEvent =
+    FeedPageEvent.Open(FeedPageKind.RELEASE, script.getString("feed_guid"), script.optional("track_guid") as? String, group(script))
 private fun page(script: JSONObject): FeedPageView = FeedPage("https://node.example").use { page ->
-    var effects = page.update(FeedPageEvent.Open(FeedPageKind.RELEASE, script.getString("feed_guid"), script.optional("track_guid") as? String))
+    var effects = page.update(pageOpen(script))
     for (response in script.getJSONArray("responses").objects()) {
         val request = effects.single() as ListEffect.Send
         check(request.body == null)
@@ -344,22 +349,28 @@ private fun page(script: JSONObject): FeedPageView = FeedPage("https://node.exam
     } else check(effects.isEmpty())
     if (script.optBoolean("replace_state_with_idle")) view.copy(state = ListState.Idle) else view
 }
-private fun queueItem(v: JSONObject) = FeedPageItem(MediumGroup.MUSIC, v.getString("feed_guid"), v.getString("track_guid"), v.getString("title"), v.optional("artist") as? String,
+private fun queueItem(v: JSONObject) = FeedPageItem(group(v), v.getString("feed_guid"), v.getString("track_guid"), v.getString("title"), v.optional("artist") as? String,
     v.optional("image_url") as? String, v.getString("audio_url"), readCandidates(v, v.getString("audio_url")), (v.optional("duration_secs") as? Number)?.toLong())
 private fun runAdds(cases: List<JSONObject>) {
     for (c in cases) {
         val pages = c.getJSONArray("pages").objects().map(::page)
+        val opens = c.getJSONArray("pages").objects().map(::pageOpen)
+        val fromTarget = c.optBoolean("pages_from_target")
         val v = c.getJSONObject("target")
         try {
-            val result = if (v.getString("type") == "queue") LibraryAddItems.Tracks(libraryAddTracks(c.getJSONArray("queue").objects().map(::queueItem), pages))
-            else {
+            val result = if (v.getString("type") == "queue") {
+                val items = c.getJSONArray("queue").objects().map(::queueItem)
+                if (fromTarget) check(libraryAddTrackPageOpens(items) == opens) { "Add opens: $c" }
+                LibraryAddItems.Tracks(libraryAddTracks(items, pages))
+            } else {
                 val target = when(v.getString("type")) {
                     "release" -> LibraryAddTarget.Release(libraryRelease(v.getJSONObject("release")))
                     "tracks" -> LibraryAddTarget.Tracks(v.getJSONArray("tracks").objects().map(::libraryTrack))
-                    "release_feed" -> LibraryAddTarget.ReleaseFeed(v.getString("feed_guid"))
-                    "track" -> LibraryAddTarget.Track(v.getString("feed_guid"), v.getString("track_guid"))
+                    "release_feed" -> LibraryAddTarget.ReleaseFeed(v.getString("feed_guid"), group(v))
+                    "track" -> LibraryAddTarget.Track(v.getString("feed_guid"), v.getString("track_guid"), group(v))
                     else -> error("Unknown add target")
                 }
+                if (fromTarget) check(listOfNotNull(libraryAddPageOpen(target)) == opens) { "Add open: $c" }
                 libraryAddItems(target, pages.firstOrNull())
             }
             check(!c.has("error"))

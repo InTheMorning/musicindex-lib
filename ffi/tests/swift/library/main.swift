@@ -129,6 +129,7 @@ func libraryTrack(_ v: Object) -> LibraryTrack {
 }
 func object(_ v: LibraryTrack) -> Object {
     var result: Object = [:]
+    if v.group == .podcast { result["group"] = "podcast" }
     result["feedGuid"] = v.feedGuid
     result["trackGuid"] = v.trackGuid
     result["title"] = v.title
@@ -173,6 +174,7 @@ func libraryRelease(_ v: Object) -> LibraryRelease {
 }
 func object(_ v: LibraryRelease) -> Object {
     var result: Object = [:]
+    if v.group == .podcast { result["group"] = "podcast" }
     result["feedGuid"] = v.feedGuid
     result["title"] = v.title
     result["artist"] = v.artist
@@ -342,9 +344,17 @@ func object(_ v: LibraryAddItems) -> Object {
     case .tracks(let tracks): return ["type": "tracks", "tracks": tracks.map(object)]
     }
 }
+func group(_ v: Object) -> MediumGroup { (v["group"] as? String) == "podcast" ? .podcast : .music }
+func pageOpen(_ script: Object) -> FeedPageEvent {
+    .open(kind: .release, feedGuid: text(script, "feed_guid"), trackGuid: script["track_guid"] as? String, group: group(script))
+}
+func openKey(_ event: FeedPageEvent) -> String {
+    guard case .open(let kind, let feedGuid, let trackGuid, let group) = event, kind == .release else { fatalError("Expected a release open") }
+    return "\(feedGuid)|\(trackGuid ?? "")|\(group == .podcast ? "podcast" : "music")"
+}
 func page(_ script: Object) -> FeedPageView {
     let page = FeedPage(baseUrl: "https://node.example")
-    var effects = page.update(event: .open(kind: .release, feedGuid: text(script, "feed_guid"), trackGuid: script["track_guid"] as? String))
+    var effects = page.update(event: pageOpen(script))
     for response in script["responses"] as! [Object] {
         precondition(effects.count == 1)
         guard case .send(let request, let url, let body) = effects[0] else { fatalError("Expected a request") }
@@ -366,23 +376,31 @@ func page(_ script: Object) -> FeedPageView {
     return view
 }
 func queueItem(_ v: Object) -> FeedPageItem {
-    FeedPageItem(group: .music, feedGuid: text(v, "feed_guid"), trackGuid: text(v, "track_guid"), title: text(v, "title"), artist: v["artist"] as? String, imageUrl: v["image_url"] as? String, audioUrl: text(v, "audio_url"), candidates: readCandidates(v, url: text(v, "audio_url")), durationSecs: (v["duration_secs"] as? NSNumber)?.int64Value)
+    FeedPageItem(group: group(v), feedGuid: text(v, "feed_guid"), trackGuid: text(v, "track_guid"), title: text(v, "title"), artist: v["artist"] as? String, imageUrl: v["image_url"] as? String, audioUrl: text(v, "audio_url"), candidates: readCandidates(v, url: text(v, "audio_url")), durationSecs: (v["duration_secs"] as? NSNumber)?.int64Value)
 }
 for c in extra["add_cases"] as! [Object] {
     let pages = (c["pages"] as! [Object]).map(page)
+    let opens = (c["pages"] as! [Object]).map { openKey(pageOpen($0)) }
+    let fromTarget = c["pages_from_target"] as? Bool == true
     let v = c["target"] as! Object
     do {
         let result: LibraryAddItems
         if text(v, "type") == "queue" {
-            result = .tracks(tracks: try libraryAddTracks(items: (c["queue"] as! [Object]).map(queueItem), pages: pages))
+            let items = (c["queue"] as! [Object]).map(queueItem)
+            if fromTarget { precondition(libraryAddTrackPageOpens(items: items).map(openKey) == opens, "Add opens: \(c)") }
+            result = .tracks(tracks: try libraryAddTracks(items: items, pages: pages))
         } else {
             let target: LibraryAddTarget
             switch text(v, "type") {
             case "release": target = .release(release: libraryRelease(v["release"] as! Object))
             case "tracks": target = .tracks(tracks: (v["tracks"] as! [Object]).map(libraryTrack))
-            case "release_feed": target = .releaseFeed(feedGuid: text(v, "feed_guid"))
-            case "track": target = .track(feedGuid: text(v, "feed_guid"), trackGuid: text(v, "track_guid"))
+            case "release_feed": target = .releaseFeed(feedGuid: text(v, "feed_guid"), group: group(v))
+            case "track": target = .track(feedGuid: text(v, "feed_guid"), trackGuid: text(v, "track_guid"), group: group(v))
             default: fatalError("Unknown add target")
+            }
+            if fromTarget {
+                let open = try libraryAddPageOpen(target: target)
+                precondition(open.map { [openKey($0)] } ?? [] == opens, "Add open: \(c)")
             }
             result = try libraryAddItems(target: target, page: pages.first)
         }

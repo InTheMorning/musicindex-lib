@@ -1060,12 +1060,16 @@ pub enum LibraryAddTarget {
     Release { release: LibraryRelease },
     /// Resolved tracks.
     Tracks { tracks: Vec<LibraryTrack> },
-    /// A release page.
-    ReleaseFeed { feed_guid: String },
-    /// One track of a release page.
+    /// A release page in its medium group.
+    ReleaseFeed {
+        feed_guid: String,
+        group: crate::station::MediumGroup,
+    },
+    /// One track of a release page in its medium group.
     Track {
         feed_guid: String,
         track_guid: String,
+        group: crate::station::MediumGroup,
     },
 }
 impl TryFrom<LibraryAddTarget> for core::LibraryAddTarget {
@@ -1081,13 +1085,18 @@ impl TryFrom<LibraryAddTarget> for core::LibraryAddTarget {
                     .map(TryInto::try_into)
                     .collect::<Result<_, _>>()?,
             },
-            LibraryAddTarget::ReleaseFeed { feed_guid } => Self::ReleaseFeed { feed_guid },
+            LibraryAddTarget::ReleaseFeed { feed_guid, group } => Self::ReleaseFeed {
+                feed_guid,
+                group: group.into(),
+            },
             LibraryAddTarget::Track {
                 feed_guid,
                 track_guid,
+                group,
             } => Self::Track {
                 feed_guid,
                 track_guid,
+                group: group.into(),
             },
         })
     }
@@ -1221,6 +1230,31 @@ pub fn library_add_items(
 ) -> Result<LibraryAddItems, LibraryAddError> {
     let page = page.map(add_page);
     Ok(core::library_add_items(target.try_into()?, page.as_ref())?.into())
+}
+/// Gives the open event of the page that a Library add reads, or `None` when
+/// the target needs no page (musicindex ADR 0149 R-PODSEARCH-5 items 1 and 4)
+///
+/// # Errors
+/// Returns an error for an invalid record of the target.
+#[uniffi::export]
+pub fn library_add_page_open(
+    target: LibraryAddTarget,
+) -> Result<Option<crate::api::FeedPageEvent>, LibraryBindingError> {
+    let target: core::LibraryAddTarget = target.try_into()?;
+    Ok(target.page_open().and_then(crate::api::open_event))
+}
+/// Gives the open events of the pages that `library_add_tracks` needs: one
+/// release page for each feed and group, in item sequence
+#[uniffi::export]
+#[must_use]
+pub fn library_add_track_page_opens(
+    items: Vec<crate::api::FeedPageItem>,
+) -> Vec<crate::api::FeedPageEvent> {
+    let items: Vec<musicindex_api::FeedPageItem> = items.into_iter().map(Into::into).collect();
+    core::library_add_track_page_opens(&items)
+        .into_iter()
+        .filter_map(crate::api::open_event)
+        .collect()
 }
 /// Gives queue tracks in input sequence with one page for each feed
 ///

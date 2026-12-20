@@ -2,7 +2,10 @@
 
 use super::{LibraryArtistInputs, LibraryPublisher, LibraryRelease, LibraryTrack};
 use crate::feed_page::library_track;
-use crate::{FeedPageItem, FeedPageRelease, FeedPageRow, FeedPageView, ListState};
+use crate::{
+    FeedPageEvent, FeedPageItem, FeedPageKind, FeedPageRelease, FeedPageRow, FeedPageView,
+    ListState, MediumGroup,
+};
 
 /// The source of a Library add
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -15,13 +18,70 @@ pub enum LibraryAddTarget {
     Release { release: LibraryRelease },
     /// Resolved tracks in queue sequence.
     Tracks { tracks: Vec<LibraryTrack> },
-    /// A release page.
-    ReleaseFeed { feed_guid: String },
-    /// One track of a release page.
+    /// A release page in its medium group.
+    ReleaseFeed {
+        feed_guid: String,
+        group: MediumGroup,
+    },
+    /// One track of a release page in its medium group.
     Track {
         feed_guid: String,
         track_guid: String,
+        group: MediumGroup,
     },
+}
+
+impl LibraryAddTarget {
+    /// Gives the open event of the page that the add reads, or `None` when the
+    /// target needs no page. The page reads the group of the target (musicindex
+    /// ADR 0149 R-PODSEARCH-5 items 1 and 4).
+    #[must_use]
+    pub fn page_open(&self) -> Option<FeedPageEvent> {
+        match self {
+            Self::Release { .. } | Self::Tracks { .. } => None,
+            Self::ReleaseFeed { feed_guid, group } => Some(FeedPageEvent::Open {
+                kind: FeedPageKind::Release,
+                feed_guid: feed_guid.clone(),
+                track_guid: None,
+                group: *group,
+            }),
+            Self::Track {
+                feed_guid,
+                track_guid,
+                group,
+            } => Some(FeedPageEvent::Open {
+                kind: FeedPageKind::Release,
+                feed_guid: feed_guid.clone(),
+                track_guid: Some(track_guid.clone()),
+                group: *group,
+            }),
+        }
+    }
+}
+
+/// Gives the open events of the pages that [`library_add_tracks`] needs for
+/// `items`: one release page for each feed and group, in item sequence
+/// (musicindex ADR 0149 R-PODSEARCH-5 items 1 and 4).
+#[must_use]
+pub fn library_add_track_page_opens(items: &[FeedPageItem]) -> Vec<FeedPageEvent> {
+    let mut seen: Vec<(&str, MediumGroup)> = Vec::new();
+    items
+        .iter()
+        .filter(|item| {
+            let key = (item.feed_guid.as_str(), item.group);
+            let new = !seen.contains(&key);
+            if new {
+                seen.push(key);
+            }
+            new
+        })
+        .map(|item| FeedPageEvent::Open {
+            kind: FeedPageKind::Release,
+            feed_guid: item.feed_guid.clone(),
+            track_guid: None,
+            group: item.group,
+        })
+        .collect()
 }
 
 /// The resolved items of one Library add
@@ -180,7 +240,8 @@ pub fn library_add_items(
     match target {
         LibraryAddTarget::Release { release } => Ok(LibraryAddItems::Release { release }),
         LibraryAddTarget::Tracks { tracks } => Ok(LibraryAddItems::Tracks { tracks }),
-        LibraryAddTarget::ReleaseFeed { feed_guid } => page
+        LibraryAddTarget::ReleaseFeed { feed_guid, group } => page
+            .filter(|p| p.group == group)
             .filter(|p| can_add_release(&p.state, p.release.as_ref(), &p.rows))
             .filter(|p| p.release.as_ref().is_some_and(|r| r.feed_guid == feed_guid))
             .and_then(|p| LibraryRelease::from_page(&feed_guid, p))
@@ -189,8 +250,10 @@ pub fn library_add_items(
         LibraryAddTarget::Track {
             feed_guid,
             track_guid,
+            group,
         } => {
             let page = page
+                .filter(|p| p.group == group)
                 .filter(|p| !matches!(p.state, ListState::Failed { .. }))
                 .ok_or(LibraryAddError::UnplayableRelease)?;
             let release = page
@@ -226,9 +289,10 @@ pub fn library_add_tracks(
             let release = pages
                 .iter()
                 .find(|p| {
-                    p.release
-                        .as_ref()
-                        .is_some_and(|r| r.feed_guid == item.feed_guid)
+                    p.group == item.group
+                        && p.release
+                            .as_ref()
+                            .is_some_and(|r| r.feed_guid == item.feed_guid)
                 })
                 .filter(|p| !matches!(p.state, ListState::Failed { .. }))
                 .and_then(|p| p.release.as_ref())

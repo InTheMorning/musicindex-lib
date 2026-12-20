@@ -269,9 +269,12 @@ fn add_items(value: &Value) -> musicindex_api::library::LibraryAddItems {
         }
     }
 }
+fn group(value: &Value) -> musicindex_api::MediumGroup {
+    serde_json::from_value(value["group"].clone()).unwrap_or_default()
+}
 fn item(value: &Value) -> musicindex_api::FeedPageItem {
     musicindex_api::FeedPageItem {
-        group: musicindex_api::MediumGroup::Music,
+        group: group(value),
         feed_guid: value["feed_guid"].as_str().unwrap().into(),
         track_guid: value["track_guid"].as_str().unwrap().into(),
         title: value["title"].as_str().unwrap().into(),
@@ -288,68 +291,88 @@ fn item(value: &Value) -> musicindex_api::FeedPageItem {
         duration_secs: value["duration_secs"].as_i64(),
     }
 }
+fn add_page(
+    case: &Value,
+    script: &Value,
+    open: musicindex_api::FeedPageEvent,
+) -> musicindex_api::FeedPageView {
+    use musicindex_api::{FeedPage, FeedPageEvent, ListState};
+    let mut page = FeedPage::new("https://node.example");
+    let mut effects = page.update(open);
+    for response in script["responses"].as_array().unwrap() {
+        let [musicindex_api::ListEffect::Send { request, url, .. }] = effects.as_slice() else {
+            panic!("Expected one request: {effects:?}")
+        };
+        if let Some(expected_url) = response["url"].as_str() {
+            assert_eq!(url, expected_url, "{}", case["name"]);
+        }
+        effects = page.update(FeedPageEvent::Response {
+            request: *request,
+            status: response["status"]
+                .as_u64()
+                .unwrap_or(200)
+                .try_into()
+                .unwrap(),
+            retry_after: None,
+            body: serde_json::to_vec(response.get("body").unwrap_or(response)).unwrap(),
+            now_ms: 0,
+        });
+    }
+    let mut view = page.view();
+    if let Some(state) = script["end_state"].as_str() {
+        let actual = match view.state {
+            ListState::Loading => "loading",
+            ListState::Paused { .. } => "paused",
+            ListState::Idle | ListState::Failed { .. } => "ended",
+        };
+        assert_eq!(actual, state, "{}", case["name"]);
+    } else {
+        assert_eq!(effects, [] as [musicindex_api::ListEffect; 0]);
+    }
+    if script["replace_state_with_idle"] == true {
+        view.state = ListState::Idle;
+    }
+    view
+}
 #[test]
 fn library_add_cases() {
     use musicindex_api::library::{
-        LibraryAddError, LibraryAddItems, LibraryAddTarget, library_add_items, library_add_tracks,
+        LibraryAddError, LibraryAddItems, LibraryAddTarget, library_add_items,
+        library_add_track_page_opens, library_add_tracks,
     };
-    use musicindex_api::{FeedPage, FeedPageEvent, FeedPageKind, ListState};
+    use musicindex_api::{FeedPageEvent, FeedPageKind};
     let file: Value =
         serde_json::from_str(include_str!("../cases/library-read-add-cases.json")).unwrap();
     for case in file["add_cases"].as_array().unwrap() {
+        let opens: Vec<_> = case["pages"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|script| FeedPageEvent::Open {
+                kind: FeedPageKind::Release,
+                feed_guid: script["feed_guid"].as_str().unwrap().into(),
+                track_guid: script["track_guid"].as_str().map(str::to_owned),
+                group: group(script),
+            })
+            .collect();
         let pages: Vec<_> = case["pages"]
             .as_array()
             .unwrap()
             .iter()
-            .map(|script| {
-                let mut page = FeedPage::new("https://node.example");
-                let mut effects = page.update(FeedPageEvent::Open {
-                    kind: FeedPageKind::Release,
-                    feed_guid: script["feed_guid"].as_str().unwrap().into(),
-                    track_guid: script["track_guid"].as_str().map(str::to_owned),
-                    group: musicindex_api::MediumGroup::Music,
-                });
-                for response in script["responses"].as_array().unwrap() {
-                    let [musicindex_api::ListEffect::Send { request, url, .. }] =
-                        effects.as_slice()
-                    else {
-                        panic!("Expected one request: {effects:?}")
-                    };
-                    if let Some(expected_url) = response["url"].as_str() {
-                        assert_eq!(url, expected_url, "{}", case["name"]);
-                    }
-                    effects = page.update(FeedPageEvent::Response {
-                        request: *request,
-                        status: response["status"]
-                            .as_u64()
-                            .unwrap_or(200)
-                            .try_into()
-                            .unwrap(),
-                        retry_after: None,
-                        body: serde_json::to_vec(response.get("body").unwrap_or(response)).unwrap(),
-                        now_ms: 0,
-                    });
-                }
-                let mut view = page.view();
-                if let Some(state) = script["end_state"].as_str() {
-                    let actual = match view.state {
-                        ListState::Loading => "loading",
-                        ListState::Paused { .. } => "paused",
-                        ListState::Idle | ListState::Failed { .. } => "ended",
-                    };
-                    assert_eq!(actual, state, "{}", case["name"]);
-                } else {
-                    assert_eq!(effects, [] as [musicindex_api::ListEffect; 0]);
-                }
-                if script["replace_state_with_idle"] == true {
-                    view.state = ListState::Idle;
-                }
-                view
-            })
+            .zip(opens.clone())
+            .map(|(script, open)| add_page(case, script, open))
             .collect();
         let target = &case["target"];
         let result = if target["type"] == "queue" {
             let items: Vec<_> = case["queue"].as_array().unwrap().iter().map(item).collect();
+            if case["pages_from_target"] == true {
+                assert_eq!(
+                    library_add_track_page_opens(&items),
+                    opens,
+                    "{}",
+                    case["name"]
+                );
+            }
             library_add_tracks(&items, &pages).map(|tracks| LibraryAddItems::Tracks { tracks })
         } else {
             let target = match target["type"].as_str().unwrap() {
@@ -361,13 +384,23 @@ fn library_add_cases() {
                 },
                 "release_feed" => LibraryAddTarget::ReleaseFeed {
                     feed_guid: target["feed_guid"].as_str().unwrap().into(),
+                    group: group(target),
                 },
                 "track" => LibraryAddTarget::Track {
                     feed_guid: target["feed_guid"].as_str().unwrap().into(),
                     track_guid: target["track_guid"].as_str().unwrap().into(),
+                    group: group(target),
                 },
                 other => panic!("Unknown target: {other}"),
             };
+            if case["pages_from_target"] == true {
+                assert_eq!(
+                    target.page_open().into_iter().collect::<Vec<_>>(),
+                    opens,
+                    "{}",
+                    case["name"]
+                );
+            }
             library_add_items(target, pages.first())
         };
         match result {

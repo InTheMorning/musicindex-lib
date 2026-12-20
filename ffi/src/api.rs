@@ -265,7 +265,12 @@ impl From<SearchListRowTarget> for api::RowTarget {
 #[uniffi::export]
 #[must_use]
 pub fn row_target_page_open(target: SearchListRowTarget) -> Option<FeedPageEvent> {
-    match api::RowTarget::from(target).page_open()? {
+    open_event(api::RowTarget::from(target).page_open()?)
+}
+
+/// Gives the binding form of an open event of the crate, with its group.
+pub(crate) fn open_event(event: api::FeedPageEvent) -> Option<FeedPageEvent> {
+    match event {
         api::FeedPageEvent::Open {
             kind,
             feed_guid,
