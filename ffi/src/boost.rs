@@ -2557,7 +2557,8 @@ pub struct BoostTrackValue {
     pub has_value: bool,
 }
 
-/// Gives the track value URL through the crate.
+/// Gives the track value URL through the crate, in the medium group of the
+/// record (musicindex ADR 0149 R-PODSEARCH-5 item 4).
 #[uniffi::export]
 #[must_use]
 #[expect(
@@ -2568,8 +2569,14 @@ pub fn boost_track_value_url(
     base: String,
     feed_guid: String,
     track_guid: String,
+    group: crate::station::MediumGroup,
 ) -> Option<String> {
-    musicindex_api::boost::track_value::track_value_url(&base, &feed_guid, &track_guid)
+    musicindex_api::boost::track_value::track_value_url(
+        &base,
+        &feed_guid,
+        &track_guid,
+        group.into(),
+    )
 }
 
 /// Reads the track value through the crate.

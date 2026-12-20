@@ -31,7 +31,7 @@ use crate::page_header::{
 };
 use crate::request::{PagedRequest, Requests, Response};
 use crate::station::index_item_media;
-use crate::url::{feed_path, track_path, url};
+use crate::url::{feed_path, in_group, track_path, url};
 use crate::{ListEffect, ListState, MediumGroup, NodeOptions, RowTarget, UNAVAILABLE_TEXT};
 use musicindex_feed::{MediaCandidate, PlayableTypes, media_candidates};
 use musicindex_publisher::link_state::{LinkState, entity_page_works, link_state};
@@ -449,15 +449,6 @@ impl RowTarget {
             group,
         })
     }
-}
-
-/// Moves a `/v1` path into the route group `group`
-fn in_group(group: MediumGroup, path: &str) -> String {
-    format!(
-        "{}{}",
-        group.path(),
-        path.strip_prefix("/v1").unwrap_or(path)
-    )
 }
 
 /// The maximum number of pairs in one group (stophammer ADR 0127 §2)

@@ -666,12 +666,9 @@ func feedEvent(_ value: Object) -> FeedPageEvent {
     switch text(value, "type") {
     case "node_options": return .nodeOptions(options: nodeOptions(status: 200, body: body(value)))
     case "open":
-        // An open with no group uses the default of the binding, the group music.
-        guard let group = value["group"] as? String else {
-            return .open(kind: feedKind(text(value, "kind")), feedGuid: text(value, "feed_guid"), trackGuid: value["track_guid"] as? String)
-        }
+        // An open case with no group key is in the group music.
         return .open(kind: feedKind(text(value, "kind")), feedGuid: text(value, "feed_guid"), trackGuid: value["track_guid"] as? String,
-            group: group == "podcast" ? .podcast : .music)
+            group: value["group"] as? String == "podcast" ? .podcast : .music)
     case "response": return .response(request: number(value, "request"), status: UInt16(number(value, "status")),
         retryAfter: value["retry_after"] as? String, body: body(value), nowMs: number(value, "now_ms"))
     case "network_failed": return .networkFailed(request: number(value, "request"))

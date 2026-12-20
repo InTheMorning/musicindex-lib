@@ -538,7 +538,8 @@ sets `PlaybackState::Released`. The case file is `api/cases/player/limits-cases.
 
 The module `boost` holds the boost rules of the two phone apps (Rainbrook ADR 0047, ADR 0038, ADR 0039 and ADR 0024).
 The module gives the URL and the decode of an on-demand track value read
-(Rainbrook ADR 0047 §The value of an on-demand item).
+(Rainbrook ADR 0047 §The value of an on-demand item). The URL is in the medium group of the record
+(musicindex ADR 0149 R-PODSEARCH-5 item 4, [api task 053](docs/tasks/api-task-053.md)).
 `BoostRoutes` gives the routes model of the boost sheet (Rainbrook ADR 0048 and musicindex ADR 0082).
 The module gives the routing fee estimate, the manual boost preview and the sheet texts (Rainbrook ADR 0047 and ADR 0048).
 The number texts use the en_US form. `status_text::count_text` gives a count with its singular or plural word.
@@ -654,7 +655,8 @@ page and of the curator page. The cases are in `api/cases/feed-page-cases.json`
 track batch on `/podcast/v1`, and a show page has the type word "Show" (musicindex ADR 0149 R-PODSEARCH-1 item 5).
 `page_total_text` takes the group, and a page of the group podcast counts episodes (R-PODSEARCH-1 item 6).
 `RowTarget::page_open` gives the open event of a row target: a show opens a release page in the group podcast, and an
-episode opens the same page with its track GUID. In the binding, `group` is optional and `None` is the group music.
+episode opens the same page with its track GUID. In the binding, `group` is not optional, and the app gives the group of
+the record (musicindex ADR 0149 R-PODSEARCH-5 item 2, [api task 053](docs/tasks/api-task-053.md)).
 The binding function is `row_target_page_open` ([api task 049](docs/tasks/api-task-049.md)).
 
 A row that names a person or a page has its link state (musicindex ADR 0143 R-LINKSTATE-2 item 2).

@@ -469,7 +469,7 @@ func sheetStep(_ e: Object) -> Any {
 
 let root=CommandLine.arguments[1]
 func trackValueStep(_ e: Object) -> Any {
-    if text(e,"op")=="url" { return nullable(boostTrackValueUrl(base:text(e,"base"),feedGuid:text(e,"feed_guid"),trackGuid:text(e,"track_guid"))) }
+    if text(e,"op")=="url" { return nullable(boostTrackValueUrl(base:text(e,"base"),feedGuid:text(e,"feed_guid"),trackGuid:text(e,"track_guid"),group:(e["group"] as? String)=="podcast" ? .podcast : .music)) }
     guard let v=boostReadTrackValue(bytes:Data(text(e,"bytes").utf8),playId:text(e,"play_id")) else { return null }
     let p=v.play
     return ["play":["title":p.title,"feed_guid":p.feedGuid,"item_guid":p.itemGuid,"feed_title":nullable(p.feedTitle),"play_id":p.playId,"destinations":p.destinations.map(destinationJSON)] as Object,

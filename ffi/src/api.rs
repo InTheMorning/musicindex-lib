@@ -280,7 +280,7 @@ pub(crate) fn open_event(event: api::FeedPageEvent) -> Option<FeedPageEvent> {
             kind: kind.into(),
             feed_guid,
             track_guid,
-            group: Some(group.into()),
+            group: group.into(),
         }),
         _ => None,
     }
@@ -2551,11 +2551,10 @@ pub enum FeedPageEvent {
         feed_guid: String,
         /// Selects one track, or the full page with `None`.
         track_guid: Option<String>,
-        /// The route group of the page. `None` is the group music. A show and
-        /// an episode use the group podcast (musicindex ADR 0149 R-PODSEARCH-1
-        /// item 5).
-        #[uniffi(default = None)]
-        group: Option<crate::station::MediumGroup>,
+        /// The route group of the page. A show and an episode use the group
+        /// podcast (musicindex ADR 0149 R-PODSEARCH-1 item 5). The app gives
+        /// the group of the record, with no default (R-PODSEARCH-5 item 2).
+        group: crate::station::MediumGroup,
     },
     /// The HTTP response of an open request.
     Response {
@@ -2591,7 +2590,7 @@ impl From<FeedPageEvent> for api::FeedPageEvent {
                 kind: kind.into(),
                 feed_guid,
                 track_guid,
-                group: group.map_or(api::MediumGroup::Music, Into::into),
+                group: group.into(),
             },
             FeedPageEvent::Response {
                 request,

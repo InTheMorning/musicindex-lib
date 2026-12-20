@@ -1045,7 +1045,8 @@ fn track_value_step(e: &Value) -> Value {
         return json!(track_value_url(
             &text(e, "base"),
             &text(e, "feed_guid"),
-            &text(e, "track_guid")
+            &text(e, "track_guid"),
+            serde_json::from_value(e["group"].clone()).unwrap_or_default()
         ));
     }
     read_track_value(text(e, "bytes").as_bytes(), &text(e, "play_id")).map_or(Value::Null, |v| {

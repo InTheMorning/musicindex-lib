@@ -39,6 +39,15 @@ pub(crate) fn encode_into(text: &mut String, value: &str) {
     }
 }
 
+/// Moves a `/v1` path into the route group `group`
+pub(crate) fn in_group(group: crate::MediumGroup, path: &str) -> String {
+    format!(
+        "{}{}",
+        group.path(),
+        path.strip_prefix("/v1").unwrap_or(path)
+    )
+}
+
 pub(crate) fn feed_path(guid: &str) -> String {
     let mut path = String::from("/v1/feeds/");
     encode_into(&mut path, guid);

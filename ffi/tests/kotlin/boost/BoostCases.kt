@@ -359,7 +359,7 @@ private fun sheetStep(e:JSONObject):Any? = when(e.getString("op")) {
 }
 
 private fun trackValueStep(e:JSONObject):Any? {
-    if(e.getString("op")=="url") return boostTrackValueUrl(e.getString("base"),e.getString("feed_guid"),e.getString("track_guid"))
+    if(e.getString("op")=="url") return boostTrackValueUrl(e.getString("base"),e.getString("feed_guid"),e.getString("track_guid"),if(e.optString("group")=="podcast") MediumGroup.PODCAST else MediumGroup.MUSIC)
     val v=boostReadTrackValue(e.getString("bytes").toByteArray(Charsets.UTF_8),e.getString("play_id")) ?: return null
     val p=v.play
     return obj("play" to obj("title" to p.title,"feed_guid" to p.feedGuid,"item_guid" to p.itemGuid,"feed_title" to p.feedTitle,"play_id" to p.playId,"destinations" to JSONArray(p.destinations.map(::destinationJson))),

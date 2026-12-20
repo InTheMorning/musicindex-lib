@@ -630,15 +630,10 @@ private fun runPageActions(path: String) {
 }
 private fun feedEvent(value: JSONObject): FeedPageEvent = when (value.text("type")) {
     "node_options" -> FeedPageEvent.NodeOptions(nodeOptions(200u, body(value)))
-    // An open with no group uses the default of the binding, the group music.
-    "open" -> if (!value.has("group")) {
-        FeedPageEvent.Open(feedKind(value.text("kind")), value.text("feed_guid"),
-            if (value.isNull("track_guid")) null else value.text("track_guid"))
-    } else {
-        FeedPageEvent.Open(feedKind(value.text("kind")), value.text("feed_guid"),
-            if (value.isNull("track_guid")) null else value.text("track_guid"),
-            if (value.text("group") == "podcast") MediumGroup.PODCAST else MediumGroup.MUSIC)
-    }
+    // An open case with no group key is in the group music.
+    "open" -> FeedPageEvent.Open(feedKind(value.text("kind")), value.text("feed_guid"),
+        if (value.isNull("track_guid")) null else value.text("track_guid"),
+        if (value.optString("group") == "podcast") MediumGroup.PODCAST else MediumGroup.MUSIC)
     "response" -> FeedPageEvent.Response(value.getLong("request").toULong(), value.getInt("status").toUShort(),
         if (value.isNull("retry_after")) null else value.text("retry_after"), body(value), value.getLong("now_ms").toULong())
     "network_failed" -> FeedPageEvent.NetworkFailed(value.getLong("request").toULong())
