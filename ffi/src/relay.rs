@@ -215,6 +215,9 @@ pub struct RelayValuePayload {
     /// The `type` text of the payload, for example `music` (musicindex ADR 0146 R-BOOSTSONG-1).
     #[uniffi(default = None)]
     pub payload_type: Option<String>,
+    /// The `group` text of the payload, for example `podcast` (musicindex ADR 0149 R-PODSEARCH-5 item 5).
+    #[uniffi(default = None)]
+    pub group: Option<String>,
 }
 
 impl From<live_value::LiveValuePayload> for RelayValuePayload {
@@ -231,6 +234,7 @@ impl From<live_value::LiveValuePayload> for RelayValuePayload {
             is_dead_block: value.is_dead_block,
             is_payable: value.is_payable,
             payload_type: value.payload_type,
+            group: value.group,
         }
     }
 }
@@ -248,6 +252,7 @@ impl From<RelayValuePayload> for live_value::LiveValuePayload {
             is_dead_block: value.is_dead_block,
             is_payable: value.is_payable,
             payload_type: value.payload_type,
+            group: value.group,
         }
     }
 }

@@ -25,9 +25,15 @@ pub const TRANSCRIPT_TEXT: &str = "USLT:Podcast Transcript";
 pub const TRANSCRIPT_TIMED: &str = "SYLT:Podcast Transcript";
 /// The chapter songs of an episode as a JSON array (R-TAG-4 item 4).
 pub const CHAPTERS: &str = "TXXX:Podcast Chapters";
+/// The medium group of the feed pair, only with the value `podcast`
+/// (R-TAG-2, musicindex ADR 0149 R-PODSEARCH-5 item 5). A file with no such frame is
+/// in the group `music`.
+pub const GROUP: &str = "TXXX:Podcast Group";
+/// The value of [`GROUP`] for the group `podcast`.
+pub const GROUP_PODCAST: &str = "podcast";
 
 /// Each frame name of R-TAG-2.
-pub const PODCAST_FRAMES: [&str; 11] = [
+pub const PODCAST_FRAMES: [&str; 12] = [
     FEED_GUID,
     ITEM_GUID,
     VALUE_ROUTES,
@@ -39,6 +45,7 @@ pub const PODCAST_FRAMES: [&str; 11] = [
     TRANSCRIPT_TEXT,
     TRANSCRIPT_TIMED,
     CHAPTERS,
+    GROUP,
 ];
 
 /// The start of the description of each old frame (R-TAG-2 item 5).

@@ -1245,7 +1245,8 @@ private fun runInfoMenu(file: File) {
                     }
                     val payload = event.optJSONObject("payload")?.let {
                         RelayValuePayload("", "", "", it.optional("feed_guid"), it.optional("item_guid"),
-                            emptyList(), null, null, it.getBoolean("is_dead_block"), true, null)
+                            emptyList(), null, null, it.getBoolean("is_dead_block"), true, null,
+                            it.optional("group"))
                     }
                     trackSongSelect(queue, event.text("title"), payload)?.let {
                         obj("feed_guid" to it.feedGuid, "item_guid" to it.itemGuid, "title" to it.title,

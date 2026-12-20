@@ -113,11 +113,13 @@ func destination(_ value: RelayValueDestination) -> Object {
 }
 func payload(_ value: RelayValuePayload?) -> Any {
     guard let p = value else { return null }
-    return ["title": p.title, "event_guid": p.eventGuid, "block_guid": p.blockGuid,
-            "feed_guid": nullable(p.feedGuid), "item_guid": nullable(p.itemGuid),
-            "podcast_name": nullable(p.podcastName), "image": nullable(p.image),
-            "is_dead_block": p.isDeadBlock, "is_payable": p.isPayable,
-            "destinations": p.destinations.map(destination)] as Object
+    var result: Object = ["title": p.title, "event_guid": p.eventGuid, "block_guid": p.blockGuid,
+                          "feed_guid": nullable(p.feedGuid), "item_guid": nullable(p.itemGuid),
+                          "podcast_name": nullable(p.podcastName), "image": nullable(p.image),
+                          "is_dead_block": p.isDeadBlock, "is_payable": p.isPayable,
+                          "destinations": p.destinations.map(destination)]
+    if let group = p.group { result["group"] = group }
+    return result
 }
 func streamInput(_ v: Object) -> RelayEventStreamInput {
     let token = (v["token"] as? NSNumber)?.uint64Value ?? 0

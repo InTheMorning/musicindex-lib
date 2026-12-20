@@ -22,6 +22,11 @@ pub struct SongTags {
     /// crate writes no image. A frame of the file and an image edit of the
     /// app stay.
     pub image: Option<String>,
+    /// `true` for a song of a feed in the group `podcast`. The write then
+    /// adds `TXXX:Podcast Group` with the value `podcast` (musicindex ADR
+    /// 0149 R-PODSEARCH-5 item 5). With `false`, the crate writes no group. A
+    /// frame of the file and a group edit of the app stay.
+    pub is_podcast_group: bool,
 }
 
 /// The tags of an episode file (R-TAG-4).
@@ -40,6 +45,11 @@ pub struct EpisodeTags {
     /// ADR 0096 R-IMAGE-2). With `None`, the crate writes no image. A frame
     /// of the file and an image edit of the app stay.
     pub image: Option<String>,
+    /// `true` for an episode of a feed in the group `podcast`. The write then
+    /// adds `TXXX:Podcast Group` with the value `podcast` (musicindex ADR
+    /// 0149 R-PODSEARCH-5 item 5). With `false`, the crate writes no group. A
+    /// frame of the file and a group edit of the app stay.
+    pub is_podcast_group: bool,
 }
 
 /// The podcast frames of a file, read with the new names only (R-TAG-2
@@ -66,6 +76,9 @@ pub struct PodcastTags {
     pub transcript: Option<String>,
     /// `TXXX:Podcast Chapters`. [`PodcastTags::chapters`] parses it.
     pub chapters_json: Option<String>,
+    /// `TXXX:Podcast Group`. A file with no such frame is in the group
+    /// `music` (musicindex ADR 0149 R-PODSEARCH-5 item 5).
+    pub group: Option<String>,
     /// The `CHAP` frames of an MP3 file, in the sequence of the tag.
     pub chapter_frames: Vec<ChapterFrame>,
     /// The element IDs of the top-level `CTOC` frame of an MP3 file.
@@ -92,8 +105,9 @@ impl PodcastTags {
 }
 
 impl SongTags {
-    /// The edits of the two GUID frames, and of `TXXX:Podcast Image` when
-    /// the song has an image URL.
+    /// The edits of the two GUID frames, of `TXXX:Podcast Image` when the
+    /// song has an image URL, and of `TXXX:Podcast Group` for the group
+    /// `podcast`.
     #[must_use]
     pub fn edits(&self) -> Vec<Id3v24Edit> {
         let mut edits = vec![
@@ -103,13 +117,16 @@ impl SongTags {
         if let Some(image) = &self.image {
             edits.push(edit(frames::IMAGE, image));
         }
+        if self.is_podcast_group {
+            edits.push(edit(frames::GROUP, frames::GROUP_PODCAST));
+        }
         edits
     }
 }
 
-/// Writes the GUIDs and the image URL of `song` and `edits` into `path` in
-/// one write. A value of `song` replaces an edit of `edits` with the same
-/// frame.
+/// Writes the GUIDs, the image URL and the group of `song` and `edits` into
+/// `path` in one write. A value of `song` replaces an edit of `edits` with the
+/// same frame.
 ///
 /// # Errors
 ///
@@ -154,6 +171,9 @@ pub fn write_episode_tags(
     if let Some(image) = &episode.image {
         own.push(edit(frames::IMAGE, image));
     }
+    if episode.is_podcast_group {
+        own.push(edit(frames::GROUP, frames::GROUP_PODCAST));
+    }
     let edits = merged_edits(edits, own)?;
     audio::write_tags(path, &edits, Some(&chapters), source)
 }
@@ -196,6 +216,7 @@ fn podcast_tags(audio: AudioTags) -> PodcastTags {
         feed_description: value(frames::FEED_DESCRIPTION),
         transcript: value(frames::TRANSCRIPT_TEXT),
         chapters_json: value(frames::CHAPTERS),
+        group: value(frames::GROUP),
         chapter_frames: Vec::new(),
         toc: Vec::new(),
         audio,

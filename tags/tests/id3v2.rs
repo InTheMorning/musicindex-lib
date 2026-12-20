@@ -402,6 +402,7 @@ fn a_bad_suite_frame_gets_the_frame_of_the_app_data() -> Result<()> {
         feed_guid: "feed-guid".into(),
         item_guid: "item-guid".into(),
         image: None,
+        is_podcast_group: false,
     };
     write_song_tags(&path, &song, &[], &NoReferences)?;
     let tag = strict(&path);

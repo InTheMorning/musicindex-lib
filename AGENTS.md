@@ -158,7 +158,8 @@ Each chapter entry has the field `image_url`: the image URL of the song of a rem
 or null. A reader accepts an entry with no `image_url` or with a field that it does not know
 (musicindex ADR 0099 R-IMAGE-4 and R-IMAGE-5). `write_song_tags` and `write_episode_tags`
 also write `TXXX:Podcast Image` when the app gives an image URL (musicindex ADR 0096
-R-IMAGE-2). Each write removes the frames with the "MusicIndex " names of R-TAG-2 item 5.
+R-IMAGE-2). They write `TXXX:Podcast Group` only for an item of the group podcast (musicindex ADR 0149
+R-PODSEARCH-5 item 5). Each write removes the frames with the "MusicIndex " names of R-TAG-2 item 5.
 
 Each read of an ID3v2 tag uses the frame loop of `tags/src/id3v2.rs` (musicindex ADR 0101
 R-TAG-7). The loop keeps each good frame and returns the bad frames in `TagProblems`. Each
@@ -579,8 +580,9 @@ The module `info_menu` gives the groups of the player info menu and the song tha
 and the action of each entry, `track_song_select` gives the song, and `info_menu_support_links` gives the support
 links (Rainbrook ADR 0031 items 17 and 18, [api task 060](docs/tasks/api-task-060.md)). The app draws the menu and does the action
 (musicindex ADR 0117 R-CORE-1). Rainbrook at 689cc77 and Rainbrook for Android at cd69949 use `info_menu_state`
-and `track_song_select`. No app uses `info_menu_support_links` at this time. The cases are in
-`api/cases/info-menu-cases.json`.
+and `track_song_select`. No app uses `info_menu_support_links` at this time. `track_song_select` takes the group
+of a relay song from the payload key `group` (musicindex ADR 0149 R-PODSEARCH-5 item 5,
+[api task 062](docs/tasks/api-task-062.md)). The cases are in `api/cases/info-menu-cases.json`.
 
 The module `boost::play_values` keeps the value of each on-demand play from its start to its end. The owner is
 Rainbrook ADR 0047 §Auto-boost of an on-demand item and §Manual boost ([api task 061](docs/tasks/api-task-061.md)). It gives the

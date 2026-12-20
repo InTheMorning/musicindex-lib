@@ -90,7 +90,7 @@ private fun payload(value: RelayValuePayload?): Any = value?.let { p -> obj(
     "feed_guid" to p.feedGuid, "item_guid" to p.itemGuid, "podcast_name" to p.podcastName,
     "image" to p.image, "is_dead_block" to p.isDeadBlock, "is_payable" to p.isPayable,
     "destinations" to JSONArray(p.destinations.map(::destination)),
-) } ?: JSONObject.NULL
+).also { result -> p.group?.let { result.put("group", it) } } } ?: JSONObject.NULL
 private fun streamInput(v: JSONObject): RelayEventStreamInput = when (v.text("type")) {
     "start" -> RelayEventStreamInput.Start
     "stop" -> RelayEventStreamInput.Stop

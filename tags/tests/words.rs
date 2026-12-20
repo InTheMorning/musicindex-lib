@@ -66,7 +66,7 @@ fn no_frame_name_or_chapter_field_holds_a_music_word() {
             .into_iter()
             .filter(|field| !MUSIC_DATA_FIELDS.contains(&field.as_str())),
     );
-    assert_eq!(examined.len(), 11 + 8);
+    assert_eq!(examined.len(), frames::PODCAST_FRAMES.len() + 8);
 
     let failures = examined
         .iter()

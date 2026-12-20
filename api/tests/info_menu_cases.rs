@@ -50,6 +50,7 @@ fn song(event: &Value) -> Value {
         is_dead_block: event["payload"]["is_dead_block"].as_bool().expect("dead"),
         is_payable: true,
         payload_type: None,
+        group: optional(&event["payload"], "group"),
     });
     track_song_select(queue.as_ref(), &text(event, "title"), payload.as_ref())
         .as_ref()

@@ -84,6 +84,7 @@ fn song() -> SongTags {
         feed_guid: "song-feed-guid".into(),
         item_guid: "song-item-guid".into(),
         image: None,
+        is_podcast_group: false,
     }
 }
 
@@ -156,6 +157,7 @@ fn episode() -> EpisodeTags {
         value_routes: Some(r#"[{"recipient_name":"Host","split":100}]"#.into()),
         splits: vec![local, third, first],
         image: None,
+        is_podcast_group: false,
     }
 }
 
@@ -213,6 +215,58 @@ fn song_mp3_and_flac_read_back_the_two_guids() -> Result<()> {
         assert_eq!(tags.feed_guid.as_deref(), Some("song-feed-guid"), "{name}");
         assert_eq!(tags.item_guid.as_deref(), Some("song-item-guid"), "{name}");
         assert!(tags.chapters()?.is_empty(), "{name}");
+    }
+    Ok(())
+}
+
+/// musicindex ADR 0149 R-PODSEARCH-5 item 5: a song or an episode of the
+/// group `podcast` writes `TXXX:Podcast Group` with the value `podcast`, and
+/// the read gives it. An item of the group `music` writes no such frame.
+#[test]
+fn group_frame_is_written_only_for_the_group_podcast() -> Result<()> {
+    let dir = TempDir::new()?;
+    for name in ["old-frames.mp3", "old-frames.flac"] {
+        let has_frame = |tags: &PodcastTags| {
+            tags.audio
+                .fields
+                .iter()
+                .any(|field| field.frame_id.eq_ignore_ascii_case(frames::GROUP))
+        };
+        let path = copy_fixture(&dir, name);
+        write_song_tags(&path, &song(), &[], &NoReferences)?;
+        let tags = read_podcast_tags(&path)?;
+        assert_eq!(tags.group, None, "{name}: music song");
+        assert!(!has_frame(&tags), "{name}: music song");
+
+        let path = copy_fixture(&dir, name);
+        write_episode_tags(&path, &episode(), &[], &NoReferences)?;
+        let tags = read_podcast_tags(&path)?;
+        assert_eq!(tags.group, None, "{name}: music episode");
+        assert!(!has_frame(&tags), "{name}: music episode");
+
+        let path = copy_fixture(&dir, name);
+        let podcast_song = SongTags {
+            is_podcast_group: true,
+            ..song()
+        };
+        write_song_tags(&path, &podcast_song, &[], &NoReferences)?;
+        assert_eq!(
+            read_podcast_tags(&path)?.group.as_deref(),
+            Some("podcast"),
+            "{name}: podcast song"
+        );
+
+        let path = copy_fixture(&dir, name);
+        let podcast_episode = EpisodeTags {
+            is_podcast_group: true,
+            ..episode()
+        };
+        write_episode_tags(&path, &podcast_episode, &[], &NoReferences)?;
+        assert_eq!(
+            read_podcast_tags(&path)?.group.as_deref(),
+            Some("podcast"),
+            "{name}: podcast episode"
+        );
     }
     Ok(())
 }

@@ -1374,7 +1374,8 @@ func runInfoMenu(_ url: URL) throws {
                 let payload = (event["payload"] as? Object).map {
                     RelayValuePayload(title: "", eventGuid: "", blockGuid: "", feedGuid: $0["feed_guid"] as? String,
                                       itemGuid: $0["item_guid"] as? String, destinations: [], podcastName: nil,
-                                      image: nil, isDeadBlock: flag($0, "is_dead_block"), isPayable: true)
+                                      image: nil, isDeadBlock: flag($0, "is_dead_block"), isPayable: true,
+                                      group: $0["group"] as? String)
                 }
                 if let song = trackSongSelect(queue: queue, title: text(event, "title"), payload: payload) {
                     actual = ["feed_guid": song.feedGuid, "item_guid": song.itemGuid, "title": song.title,

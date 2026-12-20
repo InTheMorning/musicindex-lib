@@ -43,8 +43,10 @@ impl TrackSong {
 /// Selects the song that plays (Rainbrook ADR 0048 item 51).
 ///
 /// The queue item applies first, with its title and its group. Without a queue item, the value payload applies
-/// when it is not a dead block, with `title` and the group music. A relay value payload names no medium group,
-/// and a station plays the items of music feeds. A song needs a feed GUID and an item GUID that are not empty.
+/// when it is not a dead block, with `title` and the group of the payload (musicindex ADR 0149 R-PODSEARCH-5
+/// item 5). The payload key `group` with the value `podcast` gives the group podcast. No key or each other value
+/// gives the group music. The crate does not try the other group after a 404 answer. A song needs a feed GUID
+/// and an item GUID that are not empty.
 #[must_use]
 pub fn track_song_select(
     queue: Option<&QueueItem>,
@@ -64,8 +66,18 @@ pub fn track_song_select(
         payload.feed_guid.as_deref(),
         payload.item_guid.as_deref(),
         title,
-        MediumGroup::Music,
+        payload_group(payload),
     )
+}
+
+/// Gives the medium group of a relay value payload (musicindex ADR 0149 R-PODSEARCH-5 item 5).
+#[must_use]
+fn payload_group(payload: &LiveValuePayload) -> MediumGroup {
+    if payload.group.as_deref() == Some(MediumGroup::Podcast.medium()) {
+        MediumGroup::Podcast
+    } else {
+        MediumGroup::Music
+    }
 }
 
 /// Selects the support links of the info menu (Rainbrook ADR 0031 items 17 and 18, ADR 0048 item 49).

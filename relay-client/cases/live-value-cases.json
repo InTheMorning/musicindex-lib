@@ -40,6 +40,46 @@
       }
     },
     {
+      "name": "the payload key group is kept as text",
+      "owner": "musicindex ADR 0149 R-PODSEARCH-5 item 5",
+      "source": "api task 062",
+      "body": "{\"title\":\"Pharaoh's Dance\",\"eventGuid\":\"event-guid-1\",\"blockGuid\":\"block-guid-1\",\"value\":{\"destinations\":[{\"name\":\"Artist\",\"type\":\"node\",\"address\":\"02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"split\":95},{\"name\":\"Producer\",\"type\":\"node\",\"address\":\"03bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"split\":\"5\",\"fee\":true,\"customKey\":\"696969\",\"customValue\":\"boost-note\"}]},\"feedGuid\":\"feed-guid-1\",\"itemGuid\":\"item-guid-1\",\"duration\":180,\"group\":\"podcast\"}",
+      "expected": {
+        "title": "Pharaoh's Dance",
+        "event_guid": "event-guid-1",
+        "block_guid": "block-guid-1",
+        "feed_guid": "feed-guid-1",
+        "item_guid": "item-guid-1",
+        "podcast_name": null,
+        "image": null,
+        "destinations": [
+          {
+            "kind": {
+              "node": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "name": "Artist",
+            "split": 95.0,
+            "fee": false,
+            "custom_key": null,
+            "custom_value": null
+          },
+          {
+            "kind": {
+              "node": "03bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            },
+            "name": "Producer",
+            "split": 5.0,
+            "fee": true,
+            "custom_key": "696969",
+            "custom_value": "boost-note"
+          }
+        ],
+        "is_dead_block": false,
+        "is_payable": true,
+        "group": "podcast"
+      }
+    },
+    {
       "name": "testPlaceholderPayloadIsNotPayable",
       "owner": "Rainbrook ADR 0012",
       "source": "testPlaceholderPayloadIsNotPayable",

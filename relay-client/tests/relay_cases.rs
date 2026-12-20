@@ -87,9 +87,20 @@ fn update(u: &EventStreamUpdate) -> Value {
         EventStreamUpdate::Status(s) => json!({"status":status(s)}),
     }
 }
+// The key `group` is in the result only when the payload has it, so the earlier cases stay the same.
 fn payload(p: Option<LiveValuePayload>) -> Value {
-    p.map_or(Value::Null, |p| json!({"title":p.title,"event_guid":p.event_guid,"block_guid":p.block_guid,"feed_guid":p.feed_guid,"item_guid":p.item_guid,"podcast_name":p.podcast_name,"image":p.image,"is_dead_block":p.is_dead_block,"is_payable":p.is_payable,
-        "destinations":p.destinations.iter().map(|d| json!({"kind":match &d.kind { DestinationKind::Node { pubkey } => json!({"node":pubkey}), DestinationKind::LightningAddress {name,host} => json!({"lnaddress":{"name":name,"host":host}})},"name":d.name,"split":d.split,"fee":d.fee,"custom_key":d.custom_key,"custom_value":d.custom_value})).collect::<Vec<_>>() }))
+    p.map_or(Value::Null, |p| {
+        let mut value = payload_fields(&p);
+        let group = p.group;
+        if let Some(group) = group {
+            value["group"] = json!(group);
+        }
+        value
+    })
+}
+fn payload_fields(p: &LiveValuePayload) -> Value {
+    json!({"title":p.title,"event_guid":p.event_guid,"block_guid":p.block_guid,"feed_guid":p.feed_guid,"item_guid":p.item_guid,"podcast_name":p.podcast_name,"image":p.image,"is_dead_block":p.is_dead_block,"is_payable":p.is_payable,
+        "destinations":p.destinations.iter().map(|d| json!({"kind":match &d.kind { DestinationKind::Node { pubkey } => json!({"node":pubkey}), DestinationKind::LightningAddress {name,host} => json!({"lnaddress":{"name":name,"host":host}})},"name":d.name,"split":d.split,"fee":d.fee,"custom_key":d.custom_key,"custom_value":d.custom_value})).collect::<Vec<_>>() })
 }
 #[test]
 fn relay_event_cases() {

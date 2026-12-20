@@ -38,6 +38,7 @@ fn retagged(dir: &Path, name: &str) -> Result<PathBuf> {
         feed_guid: "feed-guid-fixture".into(),
         item_guid: "track-guid-fixture".into(),
         image: None,
+        is_podcast_group: false,
     };
     write_song_tags(&copy, &song, &edits, &InlineText)?;
     Ok(copy)

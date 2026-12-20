@@ -1548,8 +1548,9 @@ impl From<TrackSong> for api::TrackSong {
 /// Selects the song that plays (Rainbrook ADR 0048 item 51).
 ///
 /// The queue item applies first, with its title and its group. Without a queue item, the value payload applies
-/// when it is not a dead block, with `title` and the group music. A song needs a feed GUID and an item GUID that
-/// are not empty.
+/// when it is not a dead block, with `title` and the group of the payload (musicindex ADR 0149 R-PODSEARCH-5
+/// item 5). The payload key `group` with the value `podcast` gives the group podcast. No key or each other value
+/// gives the group music. A song needs a feed GUID and an item GUID that are not empty.
 #[uniffi::export]
 #[must_use]
 pub fn track_song_select(

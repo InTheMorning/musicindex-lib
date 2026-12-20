@@ -62,6 +62,8 @@ pub struct LiveValuePayload {
     pub is_payable: bool,
     /// The `type` text of the payload, for example `music` (musicindex ADR 0146 R-BOOSTSONG-1).
     pub payload_type: Option<String>,
+    /// The `group` text of the payload, for example `podcast` (musicindex ADR 0149 R-PODSEARCH-5 item 5).
+    pub group: Option<String>,
 }
 /// The kind of a payload (musicindex ADR 0146 R-BOOSTSONG-1).
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -286,6 +288,7 @@ fn decode_object(v: &Value) -> Result<Option<LiveValuePayload>, DecodeError> {
         is_dead_block,
         is_payable,
         payload_type: text(v, "type").map(str::to_owned),
+        group: text(v, "group").map(str::to_owned),
     }))
 }
 /// Decodes a live value body, with no payload for `{}` (Rainbrook ADR 0012).
@@ -328,6 +331,7 @@ pub fn on_demand_payload(
         is_payable: title != PLACEHOLDER_TITLE,
         destinations,
         payload_type: None,
+        group: None,
     })
 }
 

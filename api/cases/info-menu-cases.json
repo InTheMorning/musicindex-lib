@@ -227,7 +227,7 @@
       "source": "api task 059"
     },
     {
-      "name": "Rule 2: without a queue item, a value payload that is not a dead block gives the song in the group music",
+      "name": "Rule 2: without a queue item, a value payload that is not a dead block and has no key group gives the song in the group music",
       "steps": [
         {
           "event": {
@@ -272,6 +272,88 @@
       ],
       "owner": "Rainbrook ADR 0048 items 49 to 51",
       "source": "api task 059"
+    },
+    {
+      "name": "Rule 2: the payload key group gives the group of the song, and no key or each other value gives music",
+      "steps": [
+        {
+          "event": {
+            "op": "song",
+            "queue": null,
+            "title": "Live title",
+            "payload": {
+              "feed_guid": "pf",
+              "item_guid": "pi",
+              "is_dead_block": false,
+              "group": "podcast"
+            }
+          },
+          "expected": {
+            "feed_guid": "pf",
+            "item_guid": "pi",
+            "title": "Live title",
+            "group": "podcast"
+          }
+        },
+        {
+          "event": {
+            "op": "song",
+            "queue": null,
+            "title": "Live title",
+            "payload": {
+              "feed_guid": "pf",
+              "item_guid": "pi",
+              "is_dead_block": false
+            }
+          },
+          "expected": {
+            "feed_guid": "pf",
+            "item_guid": "pi",
+            "title": "Live title",
+            "group": "music"
+          }
+        },
+        {
+          "event": {
+            "op": "song",
+            "queue": null,
+            "title": "Live title",
+            "payload": {
+              "feed_guid": "pf",
+              "item_guid": "pi",
+              "is_dead_block": false,
+              "group": "music"
+            }
+          },
+          "expected": {
+            "feed_guid": "pf",
+            "item_guid": "pi",
+            "title": "Live title",
+            "group": "music"
+          }
+        },
+        {
+          "event": {
+            "op": "song",
+            "queue": null,
+            "title": "Live title",
+            "payload": {
+              "feed_guid": "pf",
+              "item_guid": "pi",
+              "is_dead_block": false,
+              "group": "Podcast"
+            }
+          },
+          "expected": {
+            "feed_guid": "pf",
+            "item_guid": "pi",
+            "title": "Live title",
+            "group": "music"
+          }
+        }
+      ],
+      "owner": "musicindex ADR 0149 R-PODSEARCH-5 item 5",
+      "source": "api task 062"
     },
     {
       "name": "Rule 2: a song needs a feed GUID and an item GUID that are not empty",
