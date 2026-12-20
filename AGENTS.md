@@ -543,13 +543,6 @@ The module gives the URL and the decode of an on-demand track value read
 `BoostRoutes` gives the routes model of the boost sheet (Rainbrook ADR 0048 and musicindex ADR 0082).
 The module gives the routing fee estimate, the manual boost preview and the sheet texts (Rainbrook ADR 0047 and ADR 0048).
 The number texts use the en_US form. `status_text::count_text` gives a count with its singular or plural word.
-
-The module `play_feed` gives the URL and the decode of the feed read of the play, in the medium group of the
-record ([api task 054](docs/tasks/api-task-054.md), [api task 058](docs/tasks/api-task-058.md)). It is for the value
-read of an on-demand play and the track information read. `read_play_feed` gives the gate of the value payload, the
-title, the website URL, the npub and the RSS URL. The app gives the body to this decode instead of its own decode
-(musicindex ADR 0117 R-CORE-1). No app uses `play_feed` at this time. The cases are in
-`api/cases/play-feed-cases.json`.
 `sheet::sats_label` gives the sats of a millisat amount with its word.
 `BoostResult::spent_sats` gives the sats that the daily limit records.
 `history::retry_spent_sats` gives the sats that the daily limit records for a retry.
@@ -573,6 +566,19 @@ the comment, and `bolt11::amount_msat` gives the amount of an invoice (Rainbrook
 request and gives each answer body. The app gives each time, each play identifier and each stored value, and it
 keeps the stores, the wallet and the payment. `ffi/src/boost.rs` exports the module. The case files are in
 `api/cases/boost/` ([api task 029](docs/tasks/api-task-029.md)). No app uses this code at this time.
+
+The module `play_feed` gives the URL and the decode of the feed read of the play, in the medium group of the
+record ([api task 054](docs/tasks/api-task-054.md), [api task 058](docs/tasks/api-task-058.md)). It is for the value
+read of an on-demand play and the track information read. `read_play_feed` gives the gate of the value payload, the
+title, the website URL, the npub and the RSS URL. The app gives the body to this decode instead of its own decode
+(musicindex ADR 0117 R-CORE-1). No app uses `play_feed` at this time. The cases are in
+`api/cases/play-feed-cases.json`.
+
+The module `info_menu` gives the groups of the player info menu and the song that plays
+(Rainbrook ADR 0048 items 49 to 51, [api task 059](docs/tasks/api-task-059.md)). `info_menu_state` gives the groups
+and the action of each entry, and `track_song_select` gives the song. The app draws the menu and does the action
+(musicindex ADR 0117 R-CORE-1). No app uses `info_menu` at this time. The cases are in
+`api/cases/info-menu-cases.json`.
 
 The module `boost::payer` gives the payment and retry steps of a boost as a step function (Rainbrook ADR 0047 and
 ADR 0023). It gives the part results and the result counts. The app does each request and each wallet call, and it

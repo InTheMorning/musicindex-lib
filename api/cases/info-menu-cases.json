@@ -1,0 +1,862 @@
+{
+  "cases": [
+    {
+      "name": "Rule 1: the groups show in the sequence Song, Now playing, Support links and Station",
+      "steps": [
+        {
+          "event": {
+            "op": "menu",
+            "song": {
+              "feed_guid": "f1",
+              "item_guid": "i1",
+              "title": "Song A",
+              "group": "music"
+            },
+            "track_title": "Track",
+            "feed_guid": "0a1b2c3d-feed",
+            "feed": null,
+            "support_links": [
+              {
+                "url": "https://fund.example/x",
+                "label": "Tip jar"
+              }
+            ],
+            "station": {
+              "name": "Radio",
+              "kind": "typed",
+              "stream_url": "https://radio.example/live.mp3"
+            }
+          },
+          "expected": {
+            "active": true,
+            "groups": [
+              {
+                "title": "Song: Song A",
+                "entries": [
+                  {
+                    "label": "Open Release",
+                    "action": {
+                      "kind": "open_release",
+                      "feed_guid": "f1",
+                      "title": "Song A",
+                      "group": "music"
+                    }
+                  }
+                ]
+              },
+              {
+                "title": "Now playing: Track",
+                "entries": [
+                  {
+                    "label": "Listing on musicindex.org",
+                    "action": {
+                      "kind": "open_url",
+                      "url": "https://musicindex.org/#feed=0a1b2c3d-feed"
+                    }
+                  }
+                ]
+              },
+              {
+                "title": "Support links",
+                "entries": [
+                  {
+                    "label": "Tip jar",
+                    "action": {
+                      "kind": "open_url",
+                      "url": "https://fund.example/x"
+                    }
+                  }
+                ]
+              },
+              {
+                "title": "Station: Radio",
+                "entries": [
+                  {
+                    "label": "Copy Stream URL",
+                    "action": {
+                      "kind": "copy_text",
+                      "text": "https://radio.example/live.mp3"
+                    }
+                  },
+                  {
+                    "label": "Edit Station",
+                    "action": {
+                      "kind": "edit_station"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "owner": "Rainbrook ADR 0048 items 49 to 51",
+      "source": "api task 059"
+    },
+    {
+      "name": "Rule 1: a group with no entries does not show, and no group makes the menu not active",
+      "steps": [
+        {
+          "event": {
+            "op": "menu",
+            "song": null,
+            "track_title": "Track",
+            "feed_guid": null,
+            "feed": null,
+            "support_links": [],
+            "station": null
+          },
+          "expected": {
+            "active": false,
+            "groups": []
+          }
+        },
+        {
+          "event": {
+            "op": "menu",
+            "song": null,
+            "track_title": "Track",
+            "feed_guid": "",
+            "feed": {
+              "title": "Feed",
+              "website_url": null,
+              "npub": null,
+              "feed_url": null
+            },
+            "support_links": [
+              {
+                "url": "mailto:a@b.example",
+                "label": "Mail"
+              }
+            ],
+            "station": {
+              "name": "Radio",
+              "kind": "feed",
+              "stream_url": "https://radio.example/live.mp3"
+            }
+          },
+          "expected": {
+            "active": false,
+            "groups": []
+          }
+        },
+        {
+          "event": {
+            "op": "menu",
+            "song": null,
+            "track_title": "Track",
+            "feed_guid": null,
+            "feed": null,
+            "support_links": [
+              {
+                "url": "https://fund.example/",
+                "label": null
+              }
+            ],
+            "station": null
+          },
+          "expected": {
+            "active": true,
+            "groups": [
+              {
+                "title": "Support links",
+                "entries": [
+                  {
+                    "label": "fund.example",
+                    "action": {
+                      "kind": "open_url",
+                      "url": "https://fund.example/"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "owner": "Rainbrook ADR 0048 items 49 to 51",
+      "source": "api task 059"
+    },
+    {
+      "name": "Rule 2: the queue item gives the song with its title and its group",
+      "steps": [
+        {
+          "event": {
+            "op": "song",
+            "queue": {
+              "feed_guid": "qf",
+              "track_guid": "qt",
+              "title": "Queue title",
+              "group": "podcast"
+            },
+            "title": "Live title",
+            "payload": {
+              "feed_guid": "pf",
+              "item_guid": "pi",
+              "is_dead_block": false
+            }
+          },
+          "expected": {
+            "feed_guid": "qf",
+            "item_guid": "qt",
+            "title": "Queue title",
+            "group": "podcast"
+          }
+        },
+        {
+          "event": {
+            "op": "song",
+            "queue": {
+              "feed_guid": "qf",
+              "track_guid": "qt",
+              "title": "Queue title",
+              "group": "music"
+            },
+            "title": "Live title",
+            "payload": null
+          },
+          "expected": {
+            "feed_guid": "qf",
+            "item_guid": "qt",
+            "title": "Queue title",
+            "group": "music"
+          }
+        }
+      ],
+      "owner": "Rainbrook ADR 0048 items 49 to 51",
+      "source": "api task 059"
+    },
+    {
+      "name": "Rule 2: without a queue item, a value payload that is not a dead block gives the song in the group music",
+      "steps": [
+        {
+          "event": {
+            "op": "song",
+            "queue": null,
+            "title": "Live title",
+            "payload": {
+              "feed_guid": "pf",
+              "item_guid": "pi",
+              "is_dead_block": false
+            }
+          },
+          "expected": {
+            "feed_guid": "pf",
+            "item_guid": "pi",
+            "title": "Live title",
+            "group": "music"
+          }
+        },
+        {
+          "event": {
+            "op": "song",
+            "queue": null,
+            "title": "Live title",
+            "payload": {
+              "feed_guid": "pf",
+              "item_guid": "pi",
+              "is_dead_block": true
+            }
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "song",
+            "queue": null,
+            "title": "Live title",
+            "payload": null
+          },
+          "expected": null
+        }
+      ],
+      "owner": "Rainbrook ADR 0048 items 49 to 51",
+      "source": "api task 059"
+    },
+    {
+      "name": "Rule 2: a song needs a feed GUID and an item GUID that are not empty",
+      "steps": [
+        {
+          "event": {
+            "op": "song",
+            "queue": {
+              "feed_guid": "",
+              "track_guid": "qt",
+              "title": "Queue title",
+              "group": "music"
+            },
+            "title": "Live title",
+            "payload": null
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "song",
+            "queue": {
+              "feed_guid": "qf",
+              "track_guid": "",
+              "title": "Queue title",
+              "group": "music"
+            },
+            "title": "Live title",
+            "payload": {
+              "feed_guid": "pf",
+              "item_guid": "pi",
+              "is_dead_block": false
+            }
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "song",
+            "queue": null,
+            "title": "Live title",
+            "payload": {
+              "feed_guid": null,
+              "item_guid": "pi",
+              "is_dead_block": false
+            }
+          },
+          "expected": null
+        },
+        {
+          "event": {
+            "op": "song",
+            "queue": null,
+            "title": "Live title",
+            "payload": {
+              "feed_guid": "pf",
+              "item_guid": "",
+              "is_dead_block": false
+            }
+          },
+          "expected": null
+        }
+      ],
+      "owner": "Rainbrook ADR 0048 items 49 to 51",
+      "source": "api task 059"
+    },
+    {
+      "name": "Rule 2: the song group opens the page of the feed in the group of the song",
+      "steps": [
+        {
+          "event": {
+            "op": "menu",
+            "song": {
+              "feed_guid": "show1",
+              "item_guid": "ep1",
+              "title": "Episode",
+              "group": "podcast"
+            },
+            "track_title": "Track",
+            "feed_guid": null,
+            "feed": null,
+            "support_links": [],
+            "station": null
+          },
+          "expected": {
+            "active": true,
+            "groups": [
+              {
+                "title": "Song: Episode",
+                "entries": [
+                  {
+                    "label": "Open Release",
+                    "action": {
+                      "kind": "open_release",
+                      "feed_guid": "show1",
+                      "title": "Episode",
+                      "group": "podcast"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "owner": "Rainbrook ADR 0048 items 49 to 51",
+      "source": "api task 059"
+    },
+    {
+      "name": "Rule 3: Now playing gives its entries in sequence, with the track title",
+      "steps": [
+        {
+          "event": {
+            "op": "menu",
+            "song": null,
+            "track_title": "The Track",
+            "feed_guid": "0a1b2c3d-feed",
+            "feed": {
+              "title": "The Feed",
+              "website_url": "https://Band.example/home",
+              "npub": "npub1abc",
+              "feed_url": "https://band.example/feed.xml"
+            },
+            "support_links": [],
+            "station": null
+          },
+          "expected": {
+            "active": true,
+            "groups": [
+              {
+                "title": "Now playing: The Track",
+                "entries": [
+                  {
+                    "label": "Listing on musicindex.org",
+                    "action": {
+                      "kind": "open_url",
+                      "url": "https://musicindex.org/#feed=0a1b2c3d-feed"
+                    }
+                  },
+                  {
+                    "label": "Website: Band.example",
+                    "action": {
+                      "kind": "open_url",
+                      "url": "https://Band.example/home"
+                    }
+                  },
+                  {
+                    "label": "Nostr",
+                    "action": {
+                      "kind": "open_url",
+                      "url": "https://njump.me/npub1abc"
+                    }
+                  },
+                  {
+                    "label": "RSS feed",
+                    "action": {
+                      "kind": "open_url",
+                      "url": "https://band.example/feed.xml"
+                    }
+                  },
+                  {
+                    "label": "Copy RSS URL",
+                    "action": {
+                      "kind": "copy_text",
+                      "text": "https://band.example/feed.xml"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "owner": "Rainbrook ADR 0048 items 49 to 51",
+      "source": "api task 059"
+    },
+    {
+      "name": "Rule 3: an empty or local feed GUID gives no listing row",
+      "steps": [
+        {
+          "event": {
+            "op": "menu",
+            "song": null,
+            "track_title": "Track",
+            "feed_guid": "",
+            "feed": {
+              "title": null,
+              "website_url": null,
+              "npub": "npub1abc",
+              "feed_url": null
+            },
+            "support_links": [],
+            "station": null
+          },
+          "expected": {
+            "active": true,
+            "groups": [
+              {
+                "title": "Now playing: Track",
+                "entries": [
+                  {
+                    "label": "Nostr",
+                    "action": {
+                      "kind": "open_url",
+                      "url": "https://njump.me/npub1abc"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "event": {
+            "op": "menu",
+            "song": null,
+            "track_title": "Track",
+            "feed_guid": "private:abc",
+            "feed": {
+              "title": null,
+              "website_url": null,
+              "npub": "npub1abc",
+              "feed_url": null
+            },
+            "support_links": [],
+            "station": null
+          },
+          "expected": {
+            "active": true,
+            "groups": [
+              {
+                "title": "Now playing: Track",
+                "entries": [
+                  {
+                    "label": "Nostr",
+                    "action": {
+                      "kind": "open_url",
+                      "url": "https://njump.me/npub1abc"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "event": {
+            "op": "menu",
+            "song": null,
+            "track_title": "Track",
+            "feed_guid": "private:abc",
+            "feed": null,
+            "support_links": [],
+            "station": null
+          },
+          "expected": {
+            "active": false,
+            "groups": []
+          }
+        }
+      ],
+      "owner": "Rainbrook ADR 0048 items 49 to 51",
+      "source": "api task 059"
+    },
+    {
+      "name": "Rule 3: a field with no host, an empty npub or an RSS text that is not a URL gives no row",
+      "steps": [
+        {
+          "event": {
+            "op": "menu",
+            "song": null,
+            "track_title": "Track",
+            "feed_guid": null,
+            "feed": {
+              "title": null,
+              "website_url": "https://",
+              "npub": "",
+              "feed_url": "not a url"
+            },
+            "support_links": [],
+            "station": null
+          },
+          "expected": {
+            "active": false,
+            "groups": []
+          }
+        },
+        {
+          "event": {
+            "op": "menu",
+            "song": null,
+            "track_title": "Track",
+            "feed_guid": null,
+            "feed": {
+              "title": null,
+              "website_url": "mailto:band@example.org",
+              "npub": null,
+              "feed_url": null
+            },
+            "support_links": [],
+            "station": null
+          },
+          "expected": {
+            "active": false,
+            "groups": []
+          }
+        },
+        {
+          "event": {
+            "op": "menu",
+            "song": null,
+            "track_title": "Track",
+            "feed_guid": null,
+            "feed": {
+              "title": null,
+              "website_url": "https://band.example:8443/x",
+              "npub": null,
+              "feed_url": null
+            },
+            "support_links": [],
+            "station": null
+          },
+          "expected": {
+            "active": true,
+            "groups": [
+              {
+                "title": "Now playing: Track",
+                "entries": [
+                  {
+                    "label": "Website: band.example",
+                    "action": {
+                      "kind": "open_url",
+                      "url": "https://band.example:8443/x"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "owner": "Rainbrook ADR 0048 items 49 to 51",
+      "source": "api task 059"
+    },
+    {
+      "name": "Rule 4: a support link shows its label, else its host, and a link with no host is dropped",
+      "steps": [
+        {
+          "event": {
+            "op": "menu",
+            "song": null,
+            "track_title": "Track",
+            "feed_guid": null,
+            "feed": null,
+            "support_links": [
+              {
+                "url": "https://a.example/1",
+                "label": "First"
+              },
+              {
+                "url": "https://B.example/2",
+                "label": ""
+              },
+              {
+                "url": "not a url",
+                "label": "Bad"
+              },
+              {
+                "url": "https://c.example/3",
+                "label": null
+              }
+            ],
+            "station": null
+          },
+          "expected": {
+            "active": true,
+            "groups": [
+              {
+                "title": "Support links",
+                "entries": [
+                  {
+                    "label": "First",
+                    "action": {
+                      "kind": "open_url",
+                      "url": "https://a.example/1"
+                    }
+                  },
+                  {
+                    "label": "B.example",
+                    "action": {
+                      "kind": "open_url",
+                      "url": "https://B.example/2"
+                    }
+                  },
+                  {
+                    "label": "c.example",
+                    "action": {
+                      "kind": "open_url",
+                      "url": "https://c.example/3"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "owner": "Rainbrook ADR 0048 items 49 to 51",
+      "source": "api task 059"
+    },
+    {
+      "name": "Rule 5: only a typed station with a first stream source has the station group",
+      "steps": [
+        {
+          "event": {
+            "op": "menu",
+            "song": null,
+            "track_title": "Track",
+            "feed_guid": null,
+            "feed": null,
+            "support_links": [],
+            "station": {
+              "name": "My Radio",
+              "kind": "typed",
+              "stream_url": "https://radio.example/live.mp3"
+            }
+          },
+          "expected": {
+            "active": true,
+            "groups": [
+              {
+                "title": "Station: My Radio",
+                "entries": [
+                  {
+                    "label": "Copy Stream URL",
+                    "action": {
+                      "kind": "copy_text",
+                      "text": "https://radio.example/live.mp3"
+                    }
+                  },
+                  {
+                    "label": "Edit Station",
+                    "action": {
+                      "kind": "edit_station"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "event": {
+            "op": "menu",
+            "song": null,
+            "track_title": "Track",
+            "feed_guid": null,
+            "feed": null,
+            "support_links": [],
+            "station": {
+              "name": "Radio",
+              "kind": "feed",
+              "stream_url": "https://radio.example/live.mp3"
+            }
+          },
+          "expected": {
+            "active": false,
+            "groups": []
+          }
+        },
+        {
+          "event": {
+            "op": "menu",
+            "song": null,
+            "track_title": "Track",
+            "feed_guid": null,
+            "feed": null,
+            "support_links": [],
+            "station": {
+              "name": "Radio",
+              "kind": "typed",
+              "stream_url": null
+            }
+          },
+          "expected": {
+            "active": false,
+            "groups": []
+          }
+        },
+        {
+          "event": {
+            "op": "menu",
+            "song": null,
+            "track_title": "Track",
+            "feed_guid": null,
+            "feed": null,
+            "support_links": [],
+            "station": {
+              "name": "Radio",
+              "kind": "typed",
+              "stream_url": "not a url"
+            }
+          },
+          "expected": {
+            "active": false,
+            "groups": []
+          }
+        }
+      ],
+      "owner": "Rainbrook ADR 0048 items 49 to 51",
+      "source": "api task 059"
+    },
+    {
+      "name": "Rule 3, difference: a website URL that is not http or https gives no row, also with a host",
+      "steps": [
+        {
+          "event": {
+            "op": "menu",
+            "song": null,
+            "track_title": "Track",
+            "feed_guid": null,
+            "feed": {
+              "title": null,
+              "website_url": "ftp://band.example/x",
+              "npub": null,
+              "feed_url": null
+            },
+            "support_links": [],
+            "station": null
+          },
+          "expected": {
+            "active": false,
+            "groups": []
+          }
+        }
+      ],
+      "owner": "Rainbrook ADR 0048 items 49 to 51",
+      "source": "api task 059"
+    },
+    {
+      "name": "Rule 3, difference: the listing URL and the njump URL encode each reserved character",
+      "steps": [
+        {
+          "event": {
+            "op": "menu",
+            "song": null,
+            "track_title": "Track",
+            "feed_guid": "a b+c#d",
+            "feed": {
+              "title": null,
+              "website_url": null,
+              "npub": "npub/1",
+              "feed_url": null
+            },
+            "support_links": [],
+            "station": null
+          },
+          "expected": {
+            "active": true,
+            "groups": [
+              {
+                "title": "Now playing: Track",
+                "entries": [
+                  {
+                    "label": "Listing on musicindex.org",
+                    "action": {
+                      "kind": "open_url",
+                      "url": "https://musicindex.org/#feed=a%20b%2Bc%23d"
+                    }
+                  },
+                  {
+                    "label": "Nostr",
+                    "action": {
+                      "kind": "open_url",
+                      "url": "https://njump.me/npub%2F1"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "owner": "Rainbrook ADR 0048 items 49 to 51",
+      "source": "api task 059"
+    }
+  ]
+}

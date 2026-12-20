@@ -29,6 +29,7 @@ pub use letter_rail::{rail_letter_at, rail_letter_step, rail_letters, rail_marke
 
 pub mod artist_browse;
 pub mod artist_names;
+pub mod info_menu;
 pub mod node_options;
 pub mod play_feed;
 pub mod recent_feeds;
@@ -39,6 +40,10 @@ pub use artist_browse::{
 };
 pub use artist_names::{
     ArtistNameListRow, ArtistNamesEvent, ArtistNamesList, ArtistNamesView, NAME_ROW_LIMIT,
+};
+pub use info_menu::{
+    InfoMenuAction, InfoMenuEntry, InfoMenuGroup, InfoMenuInput, InfoMenuState, InfoMenuStation,
+    TrackSong, info_menu_state, track_song_select,
 };
 pub use node_options::{NodeOptions, node_options, node_options_url};
 pub use play_feed::{PlayFeed, play_feed_url, read_play_feed};

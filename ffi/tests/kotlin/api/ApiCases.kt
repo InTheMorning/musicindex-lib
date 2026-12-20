@@ -175,6 +175,7 @@ fun main(args: Array<String>) {
     val searchCaseFile = File(args[0])
     runStoredGroups(searchCaseFile.resolveSibling("stored-group-cases.json"))
     runPlayFeed(searchCaseFile.resolveSibling("play-feed-cases.json"))
+    runInfoMenu(searchCaseFile.resolveSibling("info-menu-cases.json"))
     val file = JSONObject(searchCaseFile.readText())
     val baseUrl = file.text("base_url")
     val cases = file.getJSONArray("cases").objects()
@@ -1213,4 +1214,75 @@ private fun runPlayFeed(file: File) {
         }
     }
     println("Kotlin binding: ${cases.size} cases of play-feed-cases.json pass.")
+}
+
+/** Runs api/cases/info-menu-cases.json (api task 059). */
+private fun runInfoMenu(file: File) {
+    val cases = JSONObject(file.readText()).getJSONArray("cases").objects()
+    check(cases.isNotEmpty()) { "The case list is empty" }
+    fun JSONObject.optional(key: String): String? = if (isNull(key)) null else getString(key)
+    fun group(value: String) = when (value) {
+        "music" -> MediumGroup.MUSIC
+        "podcast" -> MediumGroup.PODCAST
+        else -> error("Unknown group $value")
+    }
+    fun groupText(value: MediumGroup) = if (value == MediumGroup.PODCAST) "podcast" else "music"
+    fun action(value: InfoMenuAction): JSONObject = when (value) {
+        is InfoMenuAction.OpenUrl -> obj("kind" to "open_url", "url" to value.url)
+        is InfoMenuAction.CopyText -> obj("kind" to "copy_text", "text" to value.text)
+        is InfoMenuAction.OpenRelease -> obj("kind" to "open_release", "feed_guid" to value.feedGuid,
+            "title" to value.title, "group" to groupText(value.group))
+        is InfoMenuAction.EditStation -> obj("kind" to "edit_station")
+    }
+    for (c in cases) {
+        for ((index, step) in c.getJSONArray("steps").objects().withIndex()) {
+            val event = step.getJSONObject("event")
+            val actual: Any? = when (event.text("op")) {
+                "song" -> {
+                    val queue = event.optJSONObject("queue")?.let {
+                        QueueItem(group(it.text("group")), "id", it.text("feed_guid"), it.text("track_guid"),
+                            it.text("title"), null, null, "", emptyList(), null)
+                    }
+                    val payload = event.optJSONObject("payload")?.let {
+                        RelayValuePayload("", "", "", it.optional("feed_guid"), it.optional("item_guid"),
+                            emptyList(), null, null, it.getBoolean("is_dead_block"), true, null)
+                    }
+                    trackSongSelect(queue, event.text("title"), payload)?.let {
+                        obj("feed_guid" to it.feedGuid, "item_guid" to it.itemGuid, "title" to it.title,
+                            "group" to groupText(it.group))
+                    }
+                }
+                "menu" -> {
+                    val song = event.optJSONObject("song")?.let {
+                        TrackSong(it.text("feed_guid"), it.text("item_guid"), it.text("title"), group(it.text("group")))
+                    }
+                    val feed = event.optJSONObject("feed")?.let {
+                        PlayFeed(it.optional("title"), it.optional("website_url"), it.optional("npub"),
+                            it.optional("feed_url"))
+                    }
+                    val links = event.getJSONArray("support_links").objects().map {
+                        RelaySupportLink(it.text("url"), it.optional("label"), "")
+                    }
+                    val station = event.optJSONObject("station")?.let {
+                        InfoMenuStation(it.text("name"),
+                            if (it.text("kind") == "typed") StationKind.Typed
+                            else StationKind.Feed(MediumGroup.MUSIC, "station-feed"),
+                            it.optional("stream_url"))
+                    }
+                    val state = infoMenuState(InfoMenuInput(song, event.text("track_title"),
+                        event.optional("feed_guid"), feed, links, station))
+                    obj("active" to state.active, "groups" to state.groups.map { group ->
+                        obj("title" to group.title, "entries" to group.entries.map {
+                            obj("label" to it.label, "action" to action(it.action))
+                        })
+                    })
+                }
+                else -> error("Unknown op ${event.text("op")}")
+            }
+            check(json(actual) == json(step.get("expected"))) {
+                "info-menu ${c.text("name")} step $index: actual $actual, expected ${step.get("expected")}"
+            }
+        }
+    }
+    println("Kotlin binding: ${cases.size} cases of info-menu-cases.json pass.")
 }

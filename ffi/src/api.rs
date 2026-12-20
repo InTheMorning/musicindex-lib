@@ -1499,6 +1499,195 @@ pub fn read_play_feed(body: Vec<u8>) -> Option<PlayFeed> {
     })
 }
 
+/// The song that plays, with its song identity (Rainbrook ADR 0048 item 51).
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+pub struct TrackSong {
+    /// The feed GUID. It is not empty.
+    pub feed_guid: String,
+    /// The item GUID. It is not empty.
+    pub item_guid: String,
+    /// The title of the song.
+    pub title: String,
+    /// The medium group of the feed. The song opens its page in this group.
+    pub group: crate::station::MediumGroup,
+}
+
+impl From<api::TrackSong> for TrackSong {
+    fn from(value: api::TrackSong) -> Self {
+        Self {
+            feed_guid: value.feed_guid,
+            item_guid: value.item_guid,
+            title: value.title,
+            group: value.group.into(),
+        }
+    }
+}
+
+impl From<TrackSong> for api::TrackSong {
+    fn from(value: TrackSong) -> Self {
+        Self {
+            feed_guid: value.feed_guid,
+            item_guid: value.item_guid,
+            title: value.title,
+            group: value.group.into(),
+        }
+    }
+}
+
+/// Selects the song that plays (Rainbrook ADR 0048 item 51).
+///
+/// The queue item applies first, with its title and its group. Without a queue item, the value payload applies
+/// when it is not a dead block, with `title` and the group music. A song needs a feed GUID and an item GUID that
+/// are not empty.
+#[uniffi::export]
+#[must_use]
+pub fn track_song_select(
+    queue: Option<crate::player::QueueItem>,
+    title: &str,
+    payload: Option<crate::relay::RelayValuePayload>,
+) -> Option<TrackSong> {
+    let queue = queue.map(api::player::QueueItem::from);
+    let payload = payload.map(musicindex_relay_client::live_value::LiveValuePayload::from);
+    api::track_song_select(queue.as_ref(), title, payload.as_ref()).map(Into::into)
+}
+
+/// The station that plays, for the info menu.
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct InfoMenuStation {
+    /// The name of the station.
+    pub name: String,
+    /// The kind of the station row. Only a typed station has the group Station.
+    pub kind: crate::station::StationKind,
+    /// The URL text of the first stream source of the station.
+    pub stream_url: Option<String>,
+}
+
+/// The inputs of the info menu.
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct InfoMenuInput {
+    /// The song that plays (`track_song_select`).
+    pub song: Option<TrackSong>,
+    /// The title of the track that plays. The group Now playing shows it.
+    pub track_title: String,
+    /// The feed GUID of the play.
+    pub feed_guid: Option<String>,
+    /// The result of `read_play_feed` for the play.
+    pub feed: Option<PlayFeed>,
+    /// The support links of the relay track, in the sequence of `funding`.
+    pub support_links: Vec<crate::relay::RelaySupportLink>,
+    /// The station that plays.
+    pub station: Option<InfoMenuStation>,
+}
+
+/// The action of an info menu entry.
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Enum)]
+pub enum InfoMenuAction {
+    /// Opens the URL in the browser.
+    OpenUrl { url: String },
+    /// Copies the text.
+    CopyText { text: String },
+    /// Opens the page of the feed in its medium group: a release in the group music, or a show in the group
+    /// podcast.
+    OpenRelease {
+        feed_guid: String,
+        title: String,
+        group: crate::station::MediumGroup,
+    },
+    /// Opens the station editor of the station that plays.
+    EditStation,
+}
+
+/// One entry of an info menu group.
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+pub struct InfoMenuEntry {
+    /// The text of the entry.
+    pub label: String,
+    /// The action of a tap.
+    pub action: InfoMenuAction,
+}
+
+/// One group of the info menu. A group always has one or more entries.
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+pub struct InfoMenuGroup {
+    /// The title of the group.
+    pub title: String,
+    /// The entries in their sequence.
+    pub entries: Vec<InfoMenuEntry>,
+}
+
+/// The groups of the info menu, and the state of the info button.
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+pub struct InfoMenuState {
+    /// The groups in the sequence Song, Now playing, Support links and Station.
+    pub groups: Vec<InfoMenuGroup>,
+    /// `true` when one or more groups show. The info button is not active when this is `false`.
+    pub active: bool,
+}
+
+impl From<api::InfoMenuAction> for InfoMenuAction {
+    fn from(value: api::InfoMenuAction) -> Self {
+        match value {
+            api::InfoMenuAction::OpenUrl { url } => Self::OpenUrl { url },
+            api::InfoMenuAction::CopyText { text } => Self::CopyText { text },
+            api::InfoMenuAction::OpenRelease {
+                feed_guid,
+                title,
+                group,
+            } => Self::OpenRelease {
+                feed_guid,
+                title,
+                group: group.into(),
+            },
+            api::InfoMenuAction::EditStation => Self::EditStation,
+        }
+    }
+}
+
+/// Gives the groups of the player info menu (Rainbrook ADR 0048 items 49 and 50).
+///
+/// The app draws the groups and does the action of a tapped entry. It makes no URL and decodes no part of the
+/// feed body (musicindex ADR 0117 R-CORE-1).
+#[uniffi::export]
+#[must_use]
+pub fn info_menu_state(input: InfoMenuInput) -> InfoMenuState {
+    let input = api::InfoMenuInput {
+        song: input.song.map(Into::into),
+        track_title: input.track_title,
+        feed_guid: input.feed_guid,
+        feed: input.feed.map(|feed| api::PlayFeed {
+            title: feed.title,
+            website_url: feed.website_url,
+            npub: feed.npub,
+            feed_url: feed.feed_url,
+        }),
+        support_links: input.support_links.into_iter().map(Into::into).collect(),
+        station: input.station.map(|station| api::InfoMenuStation {
+            name: station.name,
+            typed: station.kind == crate::station::StationKind::Typed,
+            stream_url: station.stream_url,
+        }),
+    };
+    let state = api::info_menu_state(&input);
+    InfoMenuState {
+        groups: state
+            .groups
+            .into_iter()
+            .map(|group| InfoMenuGroup {
+                title: group.title,
+                entries: group
+                    .entries
+                    .into_iter()
+                    .map(|entry| InfoMenuEntry {
+                        label: entry.label,
+                        action: entry.action.into(),
+                    })
+                    .collect(),
+            })
+            .collect(),
+        active: state.active,
+    }
+}
+
 /// The binding of `LiveSegment`
 #[derive(Clone, Debug, Eq, PartialEq, uniffi::Enum)]
 pub enum LiveSegment {

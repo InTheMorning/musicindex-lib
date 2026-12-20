@@ -71,6 +71,21 @@ pub fn is_private_key(key: &str) -> bool {
     key.starts_with("private:")
 }
 
+/// Gives the page of a feed on the site, `https://musicindex.org/#feed=<guid>` (Rainbrook ADR 0048 item 49). The
+/// site reads the GUID with `URLSearchParams`, so the GUID is encoded as `encodeURIComponent` encodes it.
+pub(crate) fn site_feed_url(guid: &str) -> String {
+    let mut text = String::from("https://musicindex.org/#feed=");
+    encode_into(&mut text, guid);
+    text
+}
+
+/// Gives the njump page of an npub, `https://njump.me/<npub>` (Rainbrook ADR 0048 item 49).
+pub(crate) fn njump_url(npub: &str) -> String {
+    let mut text = String::from("https://njump.me/");
+    encode_into(&mut text, npub);
+    text
+}
+
 #[cfg(test)]
 mod tests {
     use super::url;

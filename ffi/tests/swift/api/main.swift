@@ -173,6 +173,7 @@ var differences: [String] = []
 let searchCaseURL = URL(fileURLWithPath: CommandLine.arguments[1])
 try runStoredGroups(searchCaseURL.deletingLastPathComponent().appendingPathComponent("stored-group-cases.json"))
 try runPlayFeed(searchCaseURL.deletingLastPathComponent().appendingPathComponent("play-feed-cases.json"))
+try runInfoMenu(searchCaseURL.deletingLastPathComponent().appendingPathComponent("info-menu-cases.json"))
 let data = try Data(contentsOf: searchCaseURL)
 let file = try JSONSerialization.jsonObject(with: data) as! Object
 let baseUrl = text(file, "base_url")
@@ -1336,4 +1337,80 @@ func runPlayFeed(_ url: URL) throws {
         }
     }
     print("Swift binding: \(cases.count) cases of play-feed-cases.json pass.")
+}
+
+/// Runs api/cases/info-menu-cases.json (api task 059).
+func runInfoMenu(_ url: URL) throws {
+    let cases = (try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as! Object)["cases"] as! [Object]
+    precondition(!cases.isEmpty, "The case list is empty")
+    func group(_ value: Any?) -> MediumGroup {
+        switch value as? String {
+        case "music": .music
+        case "podcast": .podcast
+        default: preconditionFailure("Unknown group \(String(describing: value))")
+        }
+    }
+    func groupText(_ value: MediumGroup) -> String { value == .podcast ? "podcast" : "music" }
+    func action(_ value: InfoMenuAction) -> Object {
+        switch value {
+        case .openUrl(let url): ["kind": "open_url", "url": url]
+        case .copyText(let text): ["kind": "copy_text", "text": text]
+        case .openRelease(let feedGuid, let title, let medium):
+            ["kind": "open_release", "feed_guid": feedGuid, "title": title, "group": groupText(medium)]
+        case .editStation: ["kind": "edit_station"]
+        }
+    }
+    for c in cases {
+        for (index, step) in (c["steps"] as! [Object]).enumerated() {
+            let event = step["event"] as! Object
+            let actual: Any
+            switch text(event, "op") {
+            case "song":
+                let queue = (event["queue"] as? Object).map {
+                    QueueItem(group: group($0["group"]), id: "id", feedGuid: text($0, "feed_guid"),
+                              trackGuid: text($0, "track_guid"), title: text($0, "title"), artist: nil, imageUrl: nil,
+                              audioUrl: "", candidates: [], durationSeconds: nil)
+                }
+                let payload = (event["payload"] as? Object).map {
+                    RelayValuePayload(title: "", eventGuid: "", blockGuid: "", feedGuid: $0["feed_guid"] as? String,
+                                      itemGuid: $0["item_guid"] as? String, destinations: [], podcastName: nil,
+                                      image: nil, isDeadBlock: flag($0, "is_dead_block"), isPayable: true)
+                }
+                if let song = trackSongSelect(queue: queue, title: text(event, "title"), payload: payload) {
+                    actual = ["feed_guid": song.feedGuid, "item_guid": song.itemGuid, "title": song.title,
+                              "group": groupText(song.group)] as Object
+                } else {
+                    actual = null
+                }
+            case "menu":
+                let song = (event["song"] as? Object).map {
+                    TrackSong(feedGuid: text($0, "feed_guid"), itemGuid: text($0, "item_guid"), title: text($0, "title"),
+                              group: group($0["group"]))
+                }
+                let feed = (event["feed"] as? Object).map {
+                    PlayFeed(title: $0["title"] as? String, websiteUrl: $0["website_url"] as? String,
+                             npub: $0["npub"] as? String, feedUrl: $0["feed_url"] as? String)
+                }
+                let links = (event["support_links"] as! [Object]).map {
+                    RelaySupportLink(url: text($0, "url"), label: $0["label"] as? String, shownText: "")
+                }
+                let station = (event["station"] as? Object).map {
+                    InfoMenuStation(name: text($0, "name"), kind: text($0, "kind") == "typed" ? .typed
+                                        : .feed(group: .music, feedGuid: "station-feed"),
+                                    streamUrl: $0["stream_url"] as? String)
+                }
+                let state = infoMenuState(input: InfoMenuInput(
+                    song: song, trackTitle: text(event, "track_title"), feedGuid: event["feed_guid"] as? String,
+                    feed: feed, supportLinks: links, station: station))
+                actual = ["active": state.active, "groups": state.groups.map { group in
+                    ["title": group.title, "entries": group.entries.map {
+                        ["label": $0.label, "action": action($0.action)] as Object
+                    }] as Object
+                }] as Object
+            default: preconditionFailure("Unknown op \(text(event, "op"))")
+            }
+            precondition(equal(actual, step["expected"]!), "info-menu \(text(c, "name")) step \(index): actual \(actual)")
+        }
+    }
+    print("Swift binding: \(cases.count) cases of info-menu-cases.json pass.")
 }
