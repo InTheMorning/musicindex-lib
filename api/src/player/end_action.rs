@@ -11,9 +11,9 @@ pub const THEN_PLAY_STATION_KEY: &str = "rainbrook.queue.thenPlayStation";
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum QueueEndAction {
-    /// The app stops playback.
+    /// The app stops playback and shows the first item of the context at 0:00.
     Stop,
-    /// The app plays its selected station, if one exists.
+    /// The app plays its selected station. With no station, the action is the same as `Stop`.
     PlayStation,
     /// The app starts the context again.
     RepeatContext,

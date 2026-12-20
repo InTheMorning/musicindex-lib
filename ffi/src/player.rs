@@ -260,7 +260,13 @@ pub enum QueueResult {
     Restart,
     /// The app starts its selected station.
     PlayStation,
-    /// The app stops playback at the end of the queue.
+    /// The queue ended. The app shows this item, the first item of the context, at 0:00 and paused. It does not start
+    /// it.
+    Cue {
+        /// The app receives the complete item to show.
+        item: QueueItem,
+    },
+    /// The app stops playback at the end of the queue. The context has no item.
     EndOfQueue,
 }
 
@@ -274,6 +280,7 @@ impl From<QueueResult> for api::QueueResult {
             QueueResult::Play { item } => Self::Play { item: item.into() },
             QueueResult::Restart => Self::Restart,
             QueueResult::PlayStation => Self::PlayStation,
+            QueueResult::Cue { item } => Self::Cue { item: item.into() },
             QueueResult::EndOfQueue => Self::EndOfQueue,
         }
     }
@@ -288,6 +295,7 @@ impl From<api::QueueResult> for QueueResult {
             api::QueueResult::Play { item } => Self::Play { item: item.into() },
             api::QueueResult::Restart => Self::Restart,
             api::QueueResult::PlayStation => Self::PlayStation,
+            api::QueueResult::Cue { item } => Self::Cue { item: item.into() },
             api::QueueResult::EndOfQueue => Self::EndOfQueue,
         }
     }

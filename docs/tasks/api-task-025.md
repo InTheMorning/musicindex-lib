@@ -62,10 +62,10 @@ Types:
   - `Previous { position_seconds: f64 }`: Swift `TransportModel.previous` with the threshold of 3 seconds.
   - `Next { end_action: QueueEndAction, has_station: bool }`: Swift `TransportModel.next` and `RadioPlayer.nextTrack`.
     At the end of the queue: `PlayStation` with a station gives `PlayStation` and the queue does not change.
-    `RepeatContext` restarts the context and gives `Play`, or gives `EndOfQueue` with an empty context. Each other
-    case gives `EndOfQueue`.
+    `RepeatContext` restarts the context and gives `Play`. Each other case gives `Cue` with the first item of the
+    context. An empty context gives `EndOfQueue` ([api task 066](api-task-066.md) changes this item).
   - `SetResumeSeconds { seconds: f64 }`.
-- `QueueResult`: `None`, `Removed { items }`, `Play { item }`, `Restart`, `PlayStation`, `EndOfQueue`.
+- `QueueResult`: `None`, `Removed { items }`, `Play { item }`, `Restart`, `PlayStation`, `Cue { item }`, `EndOfQueue`.
   `Previous` and `Next` with no current item give `None`, as `RadioPlayer` does.
 - `QueueView { context, context_title, context_position: Option<u32>, up_next, history, current, current_origin,
   resume_seconds }`. `history` is newest first, at most 50 items.

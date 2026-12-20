@@ -513,7 +513,9 @@ The undo stays after its pill leaves. The app keeps the clock, the timer and the
 The module `player` holds the queue logic of the two phone apps (Rainbrook ADR 0034, ADR 0035, ADR 0047 and ADR 0022).
 `PlaybackQueue` holds the context, Up Next, the history of 50 items and the current item. `Previous` and `Next` give
 the item to play, a restart, the station or the end of the queue. It reads and writes the iPhone file `queue.json`
-with the Swift key names. `queue_end_action_setting` gives the end action and moves the earlier switch value.
+with the Swift key names. At the end with Stop, or with PlayStation and no station, `Next` gives `Cue` with the first
+item of the context, at 0:00 and paused. A read sets a resume position at or after the duration of the current item to
+0 ([api task 066](docs/tasks/api-task-066.md)). `queue_end_action_setting` gives the end action and moves the earlier switch value.
 `LastSource` reads and writes the file `last-source.json` next to `queue.json`. It reads the iPhone form and the
 Android form, and a missing or bad file gives the queue. `launch_shown` gives the start state: the station, the live
 item, the queue item, nothing, or a wait for the live rows (Rainbrook ADR 0034 §Persistence).

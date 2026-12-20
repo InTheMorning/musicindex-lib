@@ -64,6 +64,7 @@ private fun itemJson(v: QueueItem) = obj(
     v.artist?.let { put("artist", it) }
     v.imageUrl?.let { put("imageURL", it) }
     v.durationSeconds?.let { put("durationSeconds", it) }
+    if (v.group == MediumGroup.PODCAST) put("group", "podcast")
 }
 private fun indexed(v: JSONObject) = IndexedQueueItem(v.getInt("index").toUInt(), item(v.getJSONObject("item")))
 private fun indexedJson(v: IndexedQueueItem) = obj("index" to v.index.toLong(), "item" to itemJson(v.item))
@@ -94,6 +95,7 @@ private fun queueResult(v: QueueResult): JSONObject = when (v) {
     is QueueResult.Play -> obj("type" to "play", "item" to itemJson(v.item))
     is QueueResult.Restart -> obj("type" to "restart")
     is QueueResult.PlayStation -> obj("type" to "play_station")
+    is QueueResult.Cue -> obj("type" to "cue", "item" to itemJson(v.item))
     is QueueResult.EndOfQueue -> obj("type" to "end_of_queue")
 }
 private fun queueView(v: QueueView) = obj(

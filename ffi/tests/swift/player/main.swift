@@ -64,6 +64,7 @@ func itemJSON(_ item: QueueItem) -> Object {
     if let v=item.artist { value["artist"]=v }
     if let v=item.imageUrl { value["imageURL"]=v }
     if let v=item.durationSeconds { value["durationSeconds"]=v }
+    if item.group == .podcast { value["group"]="podcast" }
     return value
 }
 func indexed(_ value: Object) -> IndexedQueueItem { IndexedQueueItem(index:uint(value,"index"),item:item(value["item"] as! Object)) }
@@ -94,6 +95,7 @@ func queueResult(_ value: QueueResult) -> Object {
     case .play(let item):return ["type":"play","item":itemJSON(item)]
     case .restart:return ["type":"restart"]
     case .playStation:return ["type":"play_station"]
+    case .cue(let item):return ["type":"cue","item":itemJSON(item)]
     case .endOfQueue:return ["type":"end_of_queue"]
     }
 }

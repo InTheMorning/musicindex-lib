@@ -176,7 +176,13 @@ pub enum QueueResult {
     Restart,
     /// The app starts its selected station.
     PlayStation,
-    /// The app stops playback at the end of the queue.
+    /// The queue ended. The app shows this item, the first item of the context, at 0:00 and paused. It does not start
+    /// it. Orchestrator choice of 2026-12-20, delegated by the operator.
+    Cue {
+        /// The app receives the complete item to show.
+        item: QueueItem,
+    },
+    /// The app stops playback at the end of the queue. The context has no item.
     EndOfQueue,
 }
 
@@ -262,7 +268,15 @@ impl PlaybackQueue {
     /// # Errors
     /// Gives an error for invalid JSON, missing required keys or incorrect value types.
     pub fn read(bytes: &[u8]) -> Result<Self, QueueReadError> {
-        serde_json::from_slice(bytes).map_err(QueueReadError)
+        let mut queue: Self = serde_json::from_slice(bytes).map_err(QueueReadError)?;
+        // A file from an earlier version can keep the position at the end of the last item. That item then cannot
+        // play, so the read starts it at 0:00 when the item gives its duration.
+        if let Some(duration) = queue.current.as_ref().and_then(|v| v.duration_seconds)
+            && queue.resume_seconds >= duration
+        {
+            queue.resume_seconds = 0.0;
+        }
+        Ok(queue)
     }
     /// Gives the JSON bytes that the app writes to its queue file
     #[must_use]
@@ -416,21 +430,22 @@ impl PlaybackQueue {
             self.resume_seconds = 0.0;
             return QueueResult::Play { item };
         }
-        match end_action {
-            QueueEndAction::PlayStation if has_station => return QueueResult::PlayStation,
-            QueueEndAction::RepeatContext => {
-                if let Some(item) = self.context.first().cloned() {
-                    self.record_current();
-                    self.context_position = Some(0);
-                    self.current = Some(item.clone());
-                    self.current_origin = Some(QueueOrigin::Context);
-                    self.resume_seconds = 0.0;
-                    return QueueResult::Play { item };
-                }
-            }
-            QueueEndAction::Stop | QueueEndAction::PlayStation => {}
+        if end_action == QueueEndAction::PlayStation && has_station {
+            return QueueResult::PlayStation;
         }
-        QueueResult::EndOfQueue
+        let Some(item) = self.context.first().cloned() else {
+            return QueueResult::EndOfQueue;
+        };
+        self.record_current();
+        self.context_position = Some(0);
+        self.current = Some(item.clone());
+        self.current_origin = Some(QueueOrigin::Context);
+        self.resume_seconds = 0.0;
+        if end_action == QueueEndAction::RepeatContext {
+            QueueResult::Play { item }
+        } else {
+            QueueResult::Cue { item }
+        }
     }
     fn record_current(&mut self) {
         if let (Some(item), Some(origin)) = (&self.current, self.current_origin) {
