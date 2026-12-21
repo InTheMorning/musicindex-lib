@@ -495,7 +495,14 @@ app gives an event to `SearchList::update` and does each effect that it gets: it
 or it starts a timer. `SearchList::view` gives the scopes and their rows, the scope "All" and the sort. The event
 `Sort` sets the sort of the rows.
 
-The fifth scope Podcasts sends one request `GET /podcast/v1/search` with no `type`. A show row and an episode row
+The scopes are All, Releases, Tracks, Artists, Backstage and Podcasts, and `SearchScope::title` gives the title of
+each scope. Backstage holds each publisher row with an agreed role that is not `artist`, and `is_backstage` of
+`musicindex-publisher` gives this test (musicindex ADR 0158 R-AGREED-1 to R-AGREED-3). A publisher row with the roles
+`artist` and `label` shows in Artists and in Backstage. `BrowseTab::ALL` gives the browse tabs Releases, Artists,
+Tracks, Podcasts and Backstage, and the binding functions are `browse_tabs`, `browse_tab_title` and
+`search_scope_title` ([api task 075](docs/tasks/api-task-075.md)).
+
+The sixth scope Podcasts sends one request `GET /podcast/v1/search` with no `type`. A show row and an episode row
 open in the group podcast (musicindex ADR 0149 R-PODSEARCH-3). The scope shows from the first view. After a 404
 answer, the scope gives the note `NO_PODCASTS_TEXT` and the section of "All" does not show for the life of the list
 (R-PODSEARCH-2). The fields `kind:`, `duration:` and `role:` give the note of a scope with no request.
@@ -684,7 +691,10 @@ waits, and the ICY state stays (Rainbrook ADR 0036). The case file is `stream/ca
 three artist kinds in one sequence, from A to Z or with the newest release first. `Jump` goes to a letter, and
 `LoadEarlier` reads the rows before it. After a page with no visible row, it reads the next page automatically, with
 no limit (Rainbrook ADR 0050 item 18). `ArtistNamesList` stays the list of the search field panel
-([api task 021](docs/tasks/api-task-021.md)).
+([api task 021](docs/tasks/api-task-021.md)). `ArtistBrowseList::backstage` holds the Backstage browse tab: the
+publisher rows of the same list that `is_backstage` accepts (musicindex ADR 0158 R-AGREED-3 item 4).
+`ArtistBrowseRow.link_state` is optional, because a Backstage row with no link has no state
+([api task 075](docs/tasks/api-task-075.md)).
 
 `RecentTracksList` holds the list of the Tracks browse tab (Rainbrook ADR 0050 items 16 to 20). It reads
 `GET /v1/recent-tracks`, and the node limits the tracks of each release (stophammer ADR 0128). The app opens it only

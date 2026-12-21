@@ -1,10 +1,9 @@
 //! The search list of the API client (musicindex ADR 0125 R-API-2).
 //!
-//! One [`SearchList`] holds one search screen: the feed, the track, the
-//! publisher and the podcast request of one text, the scopes Releases, Tracks,
-//! Artists, Labels and Podcasts, the scope "All" and the sort of the rows. The app gives each event
-//! to [`SearchList::update`], does each effect and shows [`SearchList::view`]
-//! (R-VIEW-1).
+//! One [`SearchList`] holds the requests and the sort of one search screen.
+//! The scopes are All, Releases, Tracks, Artists, Backstage and Podcasts.
+//! The app gives each event to [`SearchList::update`], does each effect and
+//! shows [`SearchList::view`] (R-VIEW-1).
 //!
 //! The sources are `BrowserSearch.swift` and `MusicIndexAPI.swift` of Rainbrook
 //! at `ad915ba`. The module has no I/O.
@@ -12,7 +11,7 @@
 use std::cmp::Ordering;
 use std::collections::HashSet;
 
-use musicindex_publisher::kind::{PublisherRow, publisher_scope_roles};
+use musicindex_publisher::kind::{PublisherRow, is_backstage, publisher_scope_roles};
 use musicindex_publisher::link_state::LinkState;
 use musicindex_publisher::roles::KnownRole;
 use musicindex_publisher::row_text::{
@@ -74,8 +73,8 @@ pub enum SearchScope {
     Tracks,
     /// The publisher rows with the agreed role `artist`.
     Artists,
-    /// The publisher rows with the agreed role `label`.
-    Labels,
+    /// The publisher rows with an agreed role other than `artist`.
+    Backstage,
     /// The shows and the episodes of the group `podcast` (musicindex ADR 0149
     /// R-PODSEARCH-1).
     Podcasts,
@@ -89,17 +88,29 @@ impl SearchScope {
         Self::Releases,
         Self::Tracks,
         Self::Artists,
-        Self::Labels,
+        Self::Backstage,
         Self::Podcasts,
     ];
 
-    /// The request that gives the rows of the scope. Artists and Labels use one
+    /// Gives the title of the search scope
+    #[must_use]
+    pub const fn title(self) -> &'static str {
+        match self {
+            Self::Releases => "Releases",
+            Self::Tracks => "Tracks",
+            Self::Artists => "Artists",
+            Self::Backstage => "Backstage",
+            Self::Podcasts => "Podcasts",
+        }
+    }
+
+    /// The request that gives the rows of the scope. Artists and Backstage use one
     /// publisher request.
     const fn entity(self) -> IndexEntity {
         match self {
             Self::Releases => IndexEntity::Feed,
             Self::Tracks => IndexEntity::Track,
-            Self::Artists | Self::Labels => IndexEntity::Publisher,
+            Self::Artists | Self::Backstage => IndexEntity::Publisher,
             Self::Podcasts => IndexEntity::Podcast,
         }
     }
@@ -353,6 +364,12 @@ pub struct SearchListView {
     pub sort: SearchSort,
 }
 
+#[derive(Debug)]
+struct PublisherScopes {
+    artists: bool,
+    backstage: bool,
+}
+
 /// The request of one entity type and its rows.
 #[derive(Debug)]
 struct EntityList {
@@ -362,8 +379,8 @@ struct EntityList {
     request: Option<IndexSearchRequest>,
     page: PagedRequest,
     rows: Vec<SearchListRow>,
-    /// The scope roles of each row of a publisher request, by index in `rows`.
-    roles: Vec<Vec<KnownRole>>,
+    /// The scope membership of each row of a publisher request, by index in `rows`.
+    publisher_scopes: Vec<PublisherScopes>,
     ids: HashSet<String>,
 }
 
@@ -394,7 +411,7 @@ impl EntityList {
             page: PagedRequest::new(request.is_some()).with_page_limit(None),
             request,
             rows: Vec::new(),
-            roles: Vec::new(),
+            publisher_scopes: Vec::new(),
             ids: HashSet::new(),
         }
     }
@@ -410,12 +427,14 @@ impl EntityList {
                 continue;
             };
             if self.ids.insert(row.id.clone()) {
-                // musicindex ADR 0085 R-SCOPE-1: the type word and the scope read the
-                // same facts, so an inferred artist is in Artists.
-                self.roles.push(publisher_scope_roles(
-                    &publisher_facts(&item, &row.title),
-                    options.playlist_links,
-                ));
+                if self.entity == IndexEntity::Publisher {
+                    let facts = publisher_facts(&item, &row.title);
+                    self.publisher_scopes.push(PublisherScopes {
+                        artists: publisher_scope_roles(&facts, options.playlist_links)
+                            .contains(&KnownRole::Artist),
+                        backstage: is_backstage(&facts),
+                    });
+                }
                 self.rows.push(row);
             }
         }
@@ -771,17 +790,16 @@ impl SearchList {
             };
         };
         let entity = &search.entities[scope.entity_index()];
-        let role = match scope {
-            SearchScope::Artists => Some(KnownRole::Artist),
-            SearchScope::Labels => Some(KnownRole::Label),
-            SearchScope::Releases | SearchScope::Tracks | SearchScope::Podcasts => None,
-        };
         let rows: Vec<SearchListRow> = entity
             .rows
             .iter()
-            .zip(&entity.roles)
-            .filter(|(_, roles)| role.is_none_or(|role| roles.contains(&role)))
-            .map(|(row, _)| row.clone())
+            .enumerate()
+            .filter(|(index, _)| match scope {
+                SearchScope::Artists => entity.publisher_scopes[*index].artists,
+                SearchScope::Backstage => entity.publisher_scopes[*index].backstage,
+                SearchScope::Releases | SearchScope::Tracks | SearchScope::Podcasts => true,
+            })
+            .map(|(_, row)| row.clone())
             .collect();
         let rows = self.sort.sorted(rows);
         let state = self.requests.state(&entity.page);

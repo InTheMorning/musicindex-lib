@@ -3,7 +3,7 @@ mod common;
 use common::{body, document, effect, state};
 use musicindex_api::{
     ArtistBrowseEvent, ArtistBrowseList, ArtistBrowseRow, ArtistBrowseSort, ArtistBrowseView,
-    FilterState, ListFilter, RowTarget,
+    BrowseTab, FilterState, ListFilter, RowTarget,
 };
 use musicindex_search::saved_filter::{FilterFields, SavedFilter};
 use serde_json::{Value, json};
@@ -77,7 +77,7 @@ fn row(row: &ArtistBrowseRow) -> Value {
     };
     json!({
         "id": row.id, "name": row.name, "image_url": row.image_url, "dot": row.dot.token(),
-        "hollow": row.hollow, "link_state": state_key(row.link_state), "subtitle": row.subtitle, "heading": row.heading, "target": target,
+        "hollow": row.hollow, "link_state": row.link_state.map(state_key), "subtitle": row.subtitle, "heading": row.heading, "target": target,
     })
 }
 
@@ -107,12 +107,24 @@ fn view(view: &ArtistBrowseView) -> Value {
 }
 
 #[test]
+fn browse_tabs() {
+    assert_eq!(
+        BrowseTab::ALL.map(BrowseTab::title),
+        ["Releases", "Artists", "Tracks", "Podcasts", "Backstage"]
+    );
+}
+
+#[test]
 fn cases() {
     let document = document("artist-browse");
     let base = document["base_url"].as_str().expect("base_url");
     for case in document["cases"].as_array().expect("cases") {
         let newest = case["artist_newest"].as_bool().expect("artist_newest");
-        let mut list = ArtistBrowseList::new(base, newest);
+        let mut list = match case["group"].as_str().unwrap_or("artists") {
+            "artists" => ArtistBrowseList::new(base, newest),
+            "backstage" => ArtistBrowseList::backstage(base, newest),
+            group => panic!("unknown browse group {group}"),
+        };
         for (index, step) in case["steps"].as_array().expect("steps").iter().enumerate() {
             let label = format!("{}: {} step {index}", case["owner"], case["name"]);
             let effects: Vec<_> = list

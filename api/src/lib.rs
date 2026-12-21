@@ -37,7 +37,7 @@ pub mod recent_feeds;
 pub mod recent_tracks;
 pub use artist_browse::{
     ArtistBrowseEvent, ArtistBrowseGroup, ArtistBrowseJump, ArtistBrowseList, ArtistBrowseRow,
-    ArtistBrowseSort, ArtistBrowseView,
+    ArtistBrowseSort, ArtistBrowseView, PublisherBrowseGroup,
 };
 pub use artist_names::{
     ArtistNameListRow, ArtistNamesEvent, ArtistNamesList, ArtistNamesView, NAME_ROW_LIMIT,
@@ -108,3 +108,44 @@ pub use page_header::{
     page_metadata_text, page_total_text, plain_description, playlist_metadata_line,
     release_metadata_line, reverse_item, shuffle_order, track_order,
 };
+
+/// A tab in the browse view
+///
+/// The app hides Tracks when [`NodeOptions::recent_tracks`] is `false`.
+/// The app applies its existing visibility rule for Podcasts.
+#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
+pub enum BrowseTab {
+    /// The recent releases.
+    Releases,
+    /// The artists.
+    Artists,
+    /// The recent tracks.
+    Tracks,
+    /// The podcasts.
+    Podcasts,
+    /// The Backstage publishers.
+    Backstage,
+}
+
+impl BrowseTab {
+    /// The tabs in the sequence of the browse view.
+    pub const ALL: [Self; 5] = [
+        Self::Releases,
+        Self::Artists,
+        Self::Tracks,
+        Self::Podcasts,
+        Self::Backstage,
+    ];
+
+    /// Gives the title of the browse tab
+    #[must_use]
+    pub const fn title(self) -> &'static str {
+        match self {
+            Self::Releases => "Releases",
+            Self::Artists => "Artists",
+            Self::Tracks => "Tracks",
+            Self::Podcasts => "Podcasts",
+            Self::Backstage => "Backstage",
+        }
+    }
+}

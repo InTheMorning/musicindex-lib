@@ -5,6 +5,114 @@
   "format": "Each step gives an event, effects and the complete view.",
   "cases": [
     {
+      "name": "Backstage skips a page with only artist rows",
+      "owner": "musicindex ADR 0158 R-AGREED-3",
+      "source": "docs/tasks/api-task-075.md",
+      "group": "backstage",
+      "artist_newest": false,
+      "steps": [
+        {
+          "event": {"type": "open"},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/artist-names?limit=200&include=link_facts"}],
+          "view": {
+            "filter": "off",
+            "sort": "a_to_z",
+            "sorts": ["a_to_z"],
+            "rows": [],
+            "state": "loading",
+            "has_more": false,
+            "can_load_more": false,
+            "earlier_state": "idle",
+            "has_earlier": false,
+            "can_load_earlier": false,
+            "jump": null,
+            "groups": [],
+            "shows_letter_rail": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [
+                {"kind": "name", "key": "anna", "name": "Anna", "sort_name": "anna", "release_count": 1},
+                {"kind": "publisher", "key": "artist", "feed_guid": "artist", "name": "Betsy", "sort_name": "betsy", "agreed_roles": ["artist"], "two_way_link_count": 1}
+              ],
+              "pagination": {"has_more": true, "cursor": "c1", "limit": 200},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            },
+            "now_ms": 0
+          },
+          "effects": [{"type": "send", "request": 2, "url": "https://node.example/v1/artist-names?limit=200&include=link_facts&cursor=c1"}],
+          "view": {
+            "filter": "off",
+            "sort": "a_to_z",
+            "sorts": ["a_to_z"],
+            "rows": [],
+            "state": "loading",
+            "has_more": true,
+            "can_load_more": false,
+            "earlier_state": "idle",
+            "has_earlier": false,
+            "can_load_earlier": false,
+            "jump": null,
+            "groups": [],
+            "shows_letter_rail": false
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 2,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [
+                {"kind": "publisher", "key": "both", "feed_guid": "both", "name": "Collective", "sort_name": "collective", "agreed_roles": ["artist", "label"], "two_way_link_count": 2},
+                {"kind": "publisher", "key": "curator", "feed_guid": "curator", "name": "Curator", "sort_name": "curator", "agreed_roles": ["curator"], "two_way_link_count": 1},
+                {"kind": "publisher", "key": "label", "feed_guid": "label", "name": "Label House", "sort_name": "label house", "agreed_roles": ["Label"], "two_way_link_count": 1},
+                {"kind": "publisher", "key": "studio", "feed_guid": "studio", "name": "Studio One", "sort_name": "studio one", "agreed_roles": ["studio"], "two_way_link_count": 1},
+                {"kind": "publisher", "key": "without-count", "feed_guid": "without-count", "name": "Unknown Count", "sort_name": "unknown count", "agreed_roles": ["producer"], "two_way_link_count": null}
+              ],
+              "pagination": {"has_more": false, "limit": 200},
+              "meta": {"api_version": "1", "node_pubkey": "node"}
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "filter": "off",
+            "sort": "a_to_z",
+            "sorts": ["a_to_z"],
+            "rows": [
+              {"id": "publisher:both", "name": "Collective", "image_url": null, "dot": "artist", "hollow": false, "link_state": "confirmed", "subtitle": "Artist · Label · 2 releases", "heading": "C", "target": {"kind": "artist_publisher", "feed_guid": "both", "name": "Collective"}},
+              {"id": "publisher:curator", "name": "Curator", "image_url": null, "dot": "curator", "hollow": false, "link_state": "confirmed", "subtitle": "Curator · 1 release", "heading": "C", "target": {"kind": "artist_publisher", "feed_guid": "curator", "name": "Curator"}},
+              {"id": "publisher:label", "name": "Label House", "image_url": null, "dot": "label", "hollow": false, "link_state": "confirmed", "subtitle": "Label · 1 release", "heading": "L", "target": {"kind": "artist_publisher", "feed_guid": "label", "name": "Label House"}},
+              {"id": "publisher:studio", "name": "Studio One", "image_url": null, "dot": "feed", "hollow": true, "link_state": "role_from_release", "subtitle": "Feed · role from the release · 1 release", "heading": "S", "target": {"kind": "artist_publisher", "feed_guid": "studio", "name": "Studio One"}},
+              {"id": "publisher:without-count", "name": "Unknown Count", "image_url": null, "dot": "feed", "hollow": true, "link_state": null, "subtitle": "Feed", "heading": "U", "target": {"kind": "artist_publisher", "feed_guid": "without-count", "name": "Unknown Count"}}
+            ],
+            "state": "idle",
+            "has_more": false,
+            "can_load_more": false,
+            "earlier_state": "idle",
+            "has_earlier": false,
+            "can_load_earlier": false,
+            "jump": null,
+            "groups": [
+              {"id": "C", "letter": "C", "first_row": 0, "rows": 2},
+              {"id": "L", "letter": "L", "first_row": 2, "rows": 1},
+              {"id": "S", "letter": "S", "first_row": 3, "rows": 1},
+              {"id": "U", "letter": "U", "first_row": 4, "rows": 1}
+            ],
+            "shows_letter_rail": true
+          }
+        }
+      ]
+    },
+    {
       "name": "LoadMore reads past ten pages to the last row",
       "owner": "musicindex ADR 0138 R-ARTIST-3",
       "source": "docs/tasks/api-task-021.md",

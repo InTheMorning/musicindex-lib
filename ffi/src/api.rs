@@ -84,8 +84,8 @@ pub enum SearchListScope {
     Tracks,
     /// The publisher rows with the agreed role `artist`.
     Artists,
-    /// The publisher rows with the agreed role `label`.
-    Labels,
+    /// The publisher rows with an agreed role other than `artist`.
+    Backstage,
     /// The shows and the episodes of the group `podcast` (musicindex ADR 0149).
     Podcasts,
 }
@@ -96,7 +96,7 @@ impl From<SearchListScope> for api::SearchScope {
             SearchListScope::Releases => Self::Releases,
             SearchListScope::Tracks => Self::Tracks,
             SearchListScope::Artists => Self::Artists,
-            SearchListScope::Labels => Self::Labels,
+            SearchListScope::Backstage => Self::Backstage,
             SearchListScope::Podcasts => Self::Podcasts,
         }
     }
@@ -108,10 +108,17 @@ impl From<api::SearchScope> for SearchListScope {
             api::SearchScope::Releases => Self::Releases,
             api::SearchScope::Tracks => Self::Tracks,
             api::SearchScope::Artists => Self::Artists,
-            api::SearchScope::Labels => Self::Labels,
+            api::SearchScope::Backstage => Self::Backstage,
             api::SearchScope::Podcasts => Self::Podcasts,
         }
     }
+}
+
+/// Gives the title of the search scope
+#[uniffi::export]
+#[must_use]
+pub fn search_scope_title(scope: SearchListScope) -> String {
+    api::SearchScope::from(scope).title().to_owned()
 }
 
 /// The sort of the rows of each scope.
@@ -495,8 +502,8 @@ impl From<api::SearchAllView> for SearchListAllView {
 pub struct SearchListView {
     /// The state of the saved filter.
     pub filter: FilterState,
-    /// The scopes: Releases, Tracks, Artists, Labels and Podcasts. Podcasts is
-    /// absent only when the option podcasts is false.
+    /// The scopes are Releases, Tracks, Artists, Backstage and Podcasts, in this sequence.
+    /// The view omits Podcasts when `podcasts` is `false`.
     pub scopes: Vec<SearchListScopeView>,
     /// Each publisher row in the sequence of the node.
     pub publishers: Vec<SearchListRow>,
@@ -1042,7 +1049,60 @@ impl From<ArtistBrowseSort> for api::ArtistBrowseSort {
     }
 }
 
-/// A row of the artist browse list (musicindex ADR 0138 R-ARTIST-3).
+/// A tab in the browse view
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum BrowseTab {
+    /// The recent releases.
+    Releases,
+    /// The artists.
+    Artists,
+    /// The recent tracks.
+    Tracks,
+    /// The podcasts.
+    Podcasts,
+    /// The Backstage publishers.
+    Backstage,
+}
+
+impl From<api::BrowseTab> for BrowseTab {
+    fn from(tab: api::BrowseTab) -> Self {
+        match tab {
+            api::BrowseTab::Releases => Self::Releases,
+            api::BrowseTab::Artists => Self::Artists,
+            api::BrowseTab::Tracks => Self::Tracks,
+            api::BrowseTab::Podcasts => Self::Podcasts,
+            api::BrowseTab::Backstage => Self::Backstage,
+        }
+    }
+}
+
+impl From<BrowseTab> for api::BrowseTab {
+    fn from(tab: BrowseTab) -> Self {
+        match tab {
+            BrowseTab::Releases => Self::Releases,
+            BrowseTab::Artists => Self::Artists,
+            BrowseTab::Tracks => Self::Tracks,
+            BrowseTab::Podcasts => Self::Podcasts,
+            BrowseTab::Backstage => Self::Backstage,
+        }
+    }
+}
+
+/// Gives the tabs in the sequence of the browse view
+#[uniffi::export]
+#[must_use]
+pub fn browse_tabs() -> Vec<BrowseTab> {
+    api::BrowseTab::ALL.into_iter().map(Into::into).collect()
+}
+
+/// Gives the title of the browse tab
+#[uniffi::export]
+#[must_use]
+pub fn browse_tab_title(tab: BrowseTab) -> String {
+    api::BrowseTab::from(tab).title().to_owned()
+}
+
+/// A row of the Artists or Backstage browse list
 #[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
 pub struct ArtistBrowseRow {
     /// The stable ID, in the form `kind:key`.
@@ -1056,9 +1116,9 @@ pub struct ArtistBrowseRow {
     /// `true` when the dot is a ring. A row with the link state `Name` has no
     /// dot and no ring (musicindex ADR 0143 R-LINKSTATE-3).
     pub hollow: bool,
-    /// The link state of the row (musicindex ADR 0143). The subtitle starts
-    /// with the row text of R-LINKSTATE-2 item 2.
-    pub link_state: crate::publisher::LinkState,
+    /// The link state of the row (musicindex ADR 0143).
+    /// A Backstage row can have no link state, as in publisher search.
+    pub link_state: Option<crate::publisher::LinkState>,
     /// The second line: the type word and the number of releases.
     pub subtitle: String,
     /// The heading letter, `A` to `Z` or `#`. `None` is a row of the sort
@@ -1075,7 +1135,7 @@ impl From<api::ArtistBrowseRow> for ArtistBrowseRow {
             image_url: value.image_url,
             dot: value.dot.into(),
             hollow: value.hollow,
-            link_state: value.link_state.into(),
+            link_state: value.link_state.map(Into::into),
             subtitle: value.subtitle,
             heading: value.heading,
             target: value.target.into(),
@@ -1262,6 +1322,15 @@ impl ArtistBrowseList {
             list: Mutex::new(api::ArtistBrowseList::new(base_url, artist_newest)),
         }
     }
+    /// Makes a closed Backstage list
+    #[uniffi::constructor]
+    #[must_use]
+    pub fn backstage(base_url: &str, artist_newest: bool) -> Self {
+        Self {
+            list: Mutex::new(api::ArtistBrowseList::backstage(base_url, artist_newest)),
+        }
+    }
+
     /// Applies one event and gives the effects for the app
     pub fn update(&self, event: ArtistBrowseEvent) -> Vec<ListEffect> {
         crate::lock(&self.list)

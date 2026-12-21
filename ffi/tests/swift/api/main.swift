@@ -57,7 +57,7 @@ func equal(_ actual: Any, _ expected: Any) -> Bool {
 }
 
 let scopes: [(String, SearchListScope)] = [
-    ("releases", .releases), ("tracks", .tracks), ("artists", .artists), ("labels", .labels),
+    ("releases", .releases), ("tracks", .tracks), ("artists", .artists), ("backstage", .backstage),
     ("podcasts", .podcasts),
 ]
 func scope(_ name: String) -> SearchListScope { scopes.first { $0.0 == name }!.1 }
@@ -169,6 +169,12 @@ func expectedView(_ step: Object, podcasts: Bool) -> Object {
 }
 
 precondition(CommandLine.arguments.count == 18, "Give the seventeen API case files.")
+precondition(scopes.map { searchScopeTitle(scope: $0.1) } ==
+    ["Releases", "Tracks", "Artists", "Backstage", "Podcasts"])
+let tabs = browseTabs()
+precondition(tabs == [.releases, .artists, .tracks, .podcasts, .backstage])
+precondition(tabs.map { browseTabTitle(tab: $0) } ==
+    ["Releases", "Artists", "Tracks", "Podcasts", "Backstage"])
 var differences: [String] = []
 let searchCaseURL = URL(fileURLWithPath: CommandLine.arguments[1])
 try runStoredGroups(searchCaseURL.deletingLastPathComponent().appendingPathComponent("stored-group-cases.json"))
@@ -342,7 +348,7 @@ func browseView(_ view: ArtistBrowseView) -> Object {
      "rows": view.rows.map { row in [
         "id": row.id, "name": row.name, "image_url": nullable(row.imageUrl), "dot": "\(row.dot)", "hollow": row.hollow,
         "subtitle": row.subtitle, "heading": nullable(row.heading), "target": browseTarget(row.target),
-        "link_state": linkStateText(row.linkState),
+        "link_state": row.linkState.map(linkStateText) ?? null,
      ] as Object }, "state": state(view.state), "has_more": view.hasMore, "can_load_more": view.canLoadMore,
      "earlier_state": state(view.earlierState), "has_earlier": view.hasEarlier, "can_load_earlier": view.canLoadEarlier,
      "groups": view.groups.map { ["id": $0.id, "letter": $0.letter, "first_row": Int64($0.firstRow), "rows": Int64($0.rows)] as Object },
@@ -391,7 +397,15 @@ for path in CommandLine.arguments.dropFirst(2).dropLast() {
         let tracks = RecentTracksList(baseUrl: base)
         let live = LiveTabList(baseUrl: base)
         let feed = FeedPage(baseUrl: base)
-        let browse = ArtistBrowseList(baseUrl: base, artistNewest: flag(c, "artist_newest"))
+        let browse: ArtistBrowseList
+        switch c["group"] as? String ?? "artists" {
+        case "artists":
+            browse = ArtistBrowseList(baseUrl: base, artistNewest: flag(c, "artist_newest"))
+        case "backstage":
+            browse = ArtistBrowseList.backstage(baseUrl: base, artistNewest: flag(c, "artist_newest"))
+        default:
+            fatalError("Unknown browse group.")
+        }
         for (index, step) in (c["steps"] as! [Object]).enumerated() {
             let event = step["event"] as! Object
             let actual: Object

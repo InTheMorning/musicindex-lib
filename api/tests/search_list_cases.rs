@@ -18,12 +18,20 @@ const SCOPES: [(&str, SearchScope); 5] = [
     ("releases", SearchScope::Releases),
     ("tracks", SearchScope::Tracks),
     ("artists", SearchScope::Artists),
-    ("labels", SearchScope::Labels),
+    ("backstage", SearchScope::Backstage),
     ("podcasts", SearchScope::Podcasts),
 ];
 
 /// The scope that the view leaves out when the list has no podcast request.
 const PODCASTS: &str = "podcasts";
+
+#[test]
+fn scope_titles() {
+    assert_eq!(
+        SearchScope::ALL.map(SearchScope::title),
+        ["Releases", "Tracks", "Artists", "Backstage", "Podcasts"]
+    );
+}
 
 fn flag(value: &Value, key: &str) -> bool {
     value.get(key).and_then(Value::as_bool).unwrap_or(false)

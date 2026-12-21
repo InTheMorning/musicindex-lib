@@ -11,7 +11,7 @@
 //! inferred artist (musicindex ADR 0057 R-ARTIST-1 item 1.2).
 
 use crate::names::{credit_match, publisher_names};
-use crate::roles::{KnownRole, known_roles};
+use crate::roles::{KnownRole, known_roles, rel_set};
 
 /// The link facts of one publisher feed.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -149,6 +149,18 @@ pub fn publisher_scope_roles(row: &PublisherRow, playlist_links: bool) -> Vec<Kn
         roles.insert(0, KnownRole::Artist);
     }
     roles
+}
+
+/// Checks if a publisher feed belongs to Backstage (musicindex ADR 0158 R-AGREED-3)
+///
+/// Backstage includes known and other agreed roles. The check ignores capital letters.
+#[must_use]
+pub fn is_backstage(row: &PublisherRow) -> bool {
+    row.agreed_roles
+        .iter()
+        .flatten()
+        .flat_map(|value| rel_set(value))
+        .any(|word| word != KnownRole::Artist.word())
 }
 
 /// The group of a row in an artist list (musicindex ADR 0057 R-SITE-15).

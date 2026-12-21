@@ -1,9 +1,8 @@
-//! The artist browse list (musicindex ADR 0138 R-ARTIST-3).
+//! The Artists and Backstage browse lists (musicindex ADR 0138 and ADR 0158).
 //!
-//! The list gives the stated artists, the inferred artists and the artist names
-//! with no feed in one sequence. The sequence is the sequence of the node, from A
-//! to Z or with the newest release first. A row of `GET /v1/artist-names` with no
-//! [`ArtistGroup`] is not in the list.
+//! Artists includes stated artists, inferred artists and artist names with no feed.
+//! Backstage includes publisher feeds with an agreed role other than `artist`.
+//! Each list uses `GET /v1/artist-names` and keeps the sequence of the node.
 //!
 //! The rows are always one part of the full list with no gap. A letter jump keeps
 //! the rows when they hold the position of the letter. Else it reads the list
@@ -23,9 +22,11 @@
 //! ```
 use std::collections::{HashMap, HashSet};
 
-use musicindex_publisher::kind::{ArtistGroup, ArtistRowKind, PublisherRow, artist_group};
+use musicindex_publisher::kind::{ArtistRowKind, PublisherRow, artist_group, is_backstage};
 use musicindex_publisher::link_state::LinkState;
-use musicindex_publisher::row_text::{RowDot, artist_row_line, artist_row_type_word};
+use musicindex_publisher::row_text::{
+    RowDot, SearchEntity, SearchRow, artist_row_line, artist_row_type_word, search_row_type_word,
+};
 use musicindex_search::name_order::{ORDER_KEY_OTHER_GROUP, heading_letter, order_key};
 use musicindex_search::saved_filter::ListRoute;
 
@@ -38,6 +39,15 @@ use crate::{FilterState, ListEffect, ListFilter, ListState, RowTarget, UNAVAILAB
 
 /// The number of rows of one page, which is the maximum of the node.
 const PAGE_ROWS: u32 = 200;
+
+/// The group of rows to show in the publisher browse list
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum PublisherBrowseGroup {
+    /// Stated artists, inferred artists and artist names.
+    Artists,
+    /// Publisher feeds with an agreed role other than `artist`.
+    Backstage,
+}
 
 /// The sort of the artist browse list
 #[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
@@ -101,9 +111,9 @@ pub struct ArtistBrowseRow {
     /// `true` when the dot is a ring. A row with the link state `Name` has no
     /// dot and no ring (musicindex ADR 0143 R-LINKSTATE-3).
     pub hollow: bool,
-    /// The link state of the row (musicindex ADR 0143). The second line starts
-    /// with the row text of R-LINKSTATE-2 item 2.
-    pub link_state: LinkState,
+    /// The link state of the row (musicindex ADR 0143).
+    /// A Backstage row can have no link state, as in publisher search.
+    pub link_state: Option<LinkState>,
     /// The second line: the type word and the number of releases.
     pub subtitle: String,
     /// The heading letter, `A` to `Z` or `#`. `None` is a row of
@@ -185,6 +195,7 @@ enum Side {
 /// The rows and the two requests of one open list.
 #[derive(Debug)]
 struct OpenBrowse {
+    group: PublisherBrowseGroup,
     filter: FilterState,
     filter_params: Vec<(&'static str, String)>,
     sort: ArtistBrowseSort,
@@ -204,9 +215,15 @@ struct OpenBrowse {
 }
 
 impl OpenBrowse {
-    fn new(sort: ArtistBrowseSort, start: Option<char>, saved: Option<&ListFilter>) -> Self {
+    fn new(
+        group: PublisherBrowseGroup,
+        sort: ArtistBrowseSort,
+        start: Option<char>,
+        saved: Option<&ListFilter>,
+    ) -> Self {
         let (filter, filter_params) = optional_params(saved, ListRoute::ArtistNames, None);
         Self {
+            group,
             later: PagedRequest::new(!filter.blocks()).with_page_limit(None),
             filter,
             filter_params,
@@ -385,7 +402,7 @@ impl OpenBrowse {
         let mut rows: Vec<_> = items
             .into_iter()
             .filter(|item| self.ids.insert(row_id(item)))
-            .filter_map(|item| browse_row(item, self.sort))
+            .filter_map(|item| browse_row(item, self.sort, self.group))
             .collect();
         let visible = !rows.is_empty();
         // A page with no new row stops the automatic read. A node that repeats a
@@ -451,8 +468,12 @@ fn letter_before(letter: char) -> char {
         .unwrap_or(ORDER_KEY_OTHER_GROUP)
 }
 
-/// Gives the row of `item`, or `None` for a row that is in no artist group.
-fn browse_row(item: ArtistNameRow, sort: ArtistBrowseSort) -> Option<ArtistBrowseRow> {
+/// Gives the row if the browse group includes it.
+fn browse_row(
+    item: ArtistNameRow,
+    sort: ArtistBrowseSort,
+    group: PublisherBrowseGroup,
+) -> Option<ArtistBrowseRow> {
     let id = row_id(&item);
     let kind = match item.kind.as_str() {
         "name" => ArtistRowKind::Name,
@@ -470,10 +491,28 @@ fn browse_row(item: ArtistNameRow, sort: ArtistBrowseSort) -> Option<ArtistBrows
         confirmed_release_artists: item.confirmed_release_artists,
         first_named_count: item.first_named_count,
     };
-    // A playlist link gives no artist group, so the capability does not matter.
-    let group = artist_group(kind, &facts, false)?;
-    let word = artist_row_type_word(group);
-    let (releases, target) = if group == ArtistGroup::Names {
+    let publisher_releases = facts.two_way_link_count;
+    let word = match group {
+        PublisherBrowseGroup::Artists => artist_row_type_word(artist_group(kind, &facts, false)?),
+        PublisherBrowseGroup::Backstage => {
+            if kind != ArtistRowKind::Publisher || !is_backstage(&facts) {
+                return None;
+            }
+            // The node gives the playlist count only when it supports playlist links.
+            let playlist_links = facts.two_way_playlist_link_count.is_some();
+            search_row_type_word(
+                &SearchRow {
+                    entity: SearchEntity::Publisher,
+                    medium: None,
+                    release_kind: None,
+                    episode_count: None,
+                    publisher: facts,
+                },
+                playlist_links,
+            )
+        }
+    };
+    let (releases, target) = if kind == ArtistRowKind::Name {
         (
             item.release_count,
             RowTarget::ArtistName {
@@ -483,7 +522,7 @@ fn browse_row(item: ArtistNameRow, sort: ArtistBrowseSort) -> Option<ArtistBrows
         )
     } else {
         (
-            facts.two_way_link_count,
+            publisher_releases,
             RowTarget::ArtistPublisher {
                 feed_guid: item.feed_guid.unwrap_or(item.key),
                 name: item.name.clone(),
@@ -496,7 +535,7 @@ fn browse_row(item: ArtistNameRow, sort: ArtistBrowseSort) -> Option<ArtistBrows
         image_url: item.image_url,
         dot: word.dot,
         hollow: word.hollow,
-        link_state: LinkState::of_artist_group(group),
+        link_state: word.state,
         subtitle: artist_row_line(word.word.as_deref().unwrap_or_default(), releases),
         heading: (sort == ArtistBrowseSort::AToZ)
             .then(|| heading_letter(&item.sort_name).to_string()),
@@ -507,6 +546,7 @@ fn browse_row(item: ArtistNameRow, sort: ArtistBrowseSort) -> Option<ArtistBrows
 /// One artist browse list with its own request state
 #[derive(Debug)]
 pub struct ArtistBrowseList {
+    group: PublisherBrowseGroup,
     filter: Option<ListFilter>,
     base_url: String,
     newest: bool,
@@ -517,14 +557,27 @@ pub struct ArtistBrowseList {
 }
 
 impl ArtistBrowseList {
-    /// Makes a list that is not open
+    /// Makes a closed Artists list
     ///
     /// `artist_newest` is [`crate::NodeOptions::artist_newest`]. Without it, the
     /// list does not offer [`ArtistBrowseSort::Newest`] (musicindex ADR 0050
     /// R-SITE-9).
     #[must_use]
     pub fn new(base_url: &str, artist_newest: bool) -> Self {
+        Self::with_group(base_url, artist_newest, PublisherBrowseGroup::Artists)
+    }
+
+    /// Makes a closed Backstage list
+    ///
+    /// The list uses the same sort options as [`Self::new`].
+    #[must_use]
+    pub fn backstage(base_url: &str, artist_newest: bool) -> Self {
+        Self::with_group(base_url, artist_newest, PublisherBrowseGroup::Backstage)
+    }
+
+    fn with_group(base_url: &str, artist_newest: bool, group: PublisherBrowseGroup) -> Self {
         Self {
+            group,
             filter: None,
             base_url: base_url.to_owned(),
             newest: artist_newest,
@@ -622,7 +675,12 @@ impl ArtistBrowseList {
 
     /// Opens the list at `start`. A response of the list before it has no effect.
     fn open_at(&mut self, start: Option<char>) {
-        self.open = Some(OpenBrowse::new(self.sort, start, self.filter.as_ref()));
+        self.open = Some(OpenBrowse::new(
+            self.group,
+            self.sort,
+            start,
+            self.filter.as_ref(),
+        ));
     }
 
     fn jump(&mut self, letter: char) {

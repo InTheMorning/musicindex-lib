@@ -61,7 +61,7 @@ private fun json(value: Any?): Any? = when (value) {
 
 private val scopes = listOf(
     "releases" to SearchListScope.RELEASES, "tracks" to SearchListScope.TRACKS,
-    "artists" to SearchListScope.ARTISTS, "labels" to SearchListScope.LABELS,
+    "artists" to SearchListScope.ARTISTS, "backstage" to SearchListScope.BACKSTAGE,
     "podcasts" to SearchListScope.PODCASTS,
 )
 private fun scope(name: String) = scopes.first { it.first == name }.second
@@ -172,6 +172,11 @@ private fun expectedView(step: JSONObject, podcasts: Boolean): JSONObject {
 
 fun main(args: Array<String>) {
     check(args.size == 17) { "Give the seventeen API case files." }
+    check(scopes.map { searchScopeTitle(it.second) } ==
+        listOf("Releases", "Tracks", "Artists", "Backstage", "Podcasts"))
+    val tabs = browseTabs()
+    check(tabs == listOf(BrowseTab.RELEASES, BrowseTab.ARTISTS, BrowseTab.TRACKS, BrowseTab.PODCASTS, BrowseTab.BACKSTAGE))
+    check(tabs.map(::browseTabTitle) == listOf("Releases", "Artists", "Tracks", "Podcasts", "Backstage"))
     val searchCaseFile = File(args[0])
     runStoredGroups(searchCaseFile.resolveSibling("stored-group-cases.json"))
     runPlayFeed(searchCaseFile.resolveSibling("play-feed-cases.json"))
@@ -341,7 +346,7 @@ private fun browseView(view: ArtistBrowseView) = obj(
     "rows" to JSONArray(view.rows.map { row -> obj(
         "id" to row.id, "name" to row.name, "image_url" to row.imageUrl, "dot" to row.dot.name.lowercase(),
         "hollow" to row.hollow, "subtitle" to row.subtitle, "heading" to row.heading, "target" to browseTarget(row.target),
-        "link_state" to row.linkState.name.lowercase(),
+        "link_state" to row.linkState?.name?.lowercase(),
     ) }), "state" to state(view.state), "has_more" to view.hasMore, "can_load_more" to view.canLoadMore,
     "earlier_state" to state(view.earlierState), "has_earlier" to view.hasEarlier, "can_load_earlier" to view.canLoadEarlier,
     "groups" to JSONArray(view.groups.map { obj("id" to it.id, "letter" to it.letter, "first_row" to it.firstRow.toLong(), "rows" to it.rows.toLong()) }),
@@ -388,7 +393,11 @@ private fun runListCases(path: String) {
         val tracks = RecentTracksList(base)
         val live = LiveTabList(base)
         val feed = FeedPage(base)
-        val browse = ArtistBrowseList(base, c.flag("artist_newest"))
+        val browse = when (c.optString("group", "artists")) {
+            "artists" -> ArtistBrowseList(base, c.flag("artist_newest"))
+            "backstage" -> ArtistBrowseList.backstage(base, c.flag("artist_newest"))
+            else -> error("Unknown browse group.")
+        }
         for ((index, step) in c.getJSONArray("steps").objects().withIndex()) {
             val event = step.getJSONObject("event")
             val effects: JSONArray
