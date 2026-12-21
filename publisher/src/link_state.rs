@@ -134,7 +134,7 @@ impl LinkState {
             one_way_link_count
                 .is_some_and(|count| count > 0)
                 .then_some(Self::Claim)
-        } else if kind.roles.is_empty() {
+        } else if kind.roles.is_empty() && kind.other_roles.is_empty() {
             Some(Self::RoleFromRelease)
         } else {
             Some(Self::Confirmed)

@@ -20,7 +20,9 @@ use musicindex_search::kind::ReleaseKind;
 use crate::kind::{ArtistGroup, PublisherRow, publisher_kind};
 use crate::link_state::LinkState;
 use crate::release_artist::ReleasePublisherRow;
-use crate::roles::{FEED_WORD, KnownRole, known_roles, role_label};
+use crate::roles::{
+    FEED_WORD, KnownRole, agreed_role_label, agreed_words_label, known_roles, role_label,
+};
 
 /// The credit line of a row with no artist (musicindex ADR 0122 R-CLIENT-3).
 pub const UNKNOWN_ARTIST: &str = "Unknown artist";
@@ -153,13 +155,13 @@ pub enum SearchEntity {
     Publisher,
 }
 
-/// The entity color of the dot of a row. Each value is a key of the `entity`
-/// colors in `tokens/tokens.json` of musicindex-assets (musicindex ADR 0032
-/// R-DOT-1).
+/// The color of the dot of a row (musicindex ADR 0032 R-DOT-1).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RowDot {
-    /// A release, or a publisher feed with no known role.
+    /// A release or a publisher feed with no role.
     Feed,
+    /// The muted text color for a label with only other agreed roles.
+    Neutral,
     /// A playlist feed.
     Playlist,
     /// A track.
@@ -169,12 +171,12 @@ pub enum RowDot {
 }
 
 impl RowDot {
-    /// The key of the color in `tokens/tokens.json`, for example `feed` or
-    /// `hosting`.
+    /// The color name. Entity colors use the keys in `tokens/tokens.json`.
     #[must_use]
     pub const fn token(self) -> &'static str {
         match self {
             Self::Feed => "feed",
+            Self::Neutral => "neutral",
             Self::Playlist => "playlist",
             Self::Track => "track",
             Self::Role(role) => role.word(),
@@ -310,18 +312,12 @@ pub fn release_type_word(
     kind.map(ReleaseKind::label)
 }
 
-/// The first word of the label of a publisher feed, from the kind of
-/// [`publisher_kind`] (R-CLIENT-4 item 3, musicindex ADR 0102 R-WORD-3 and
-/// R-WORD-7). The word is the [`role_label`] of the known roles, for example
-/// "Artist · Label", and the dot has the color of the first role. The source is
-/// `roleLabel` in `search.html` of the site. An inferred artist keeps the word "Artist" with a ring (R-WORD-3
-/// item 3). Each feed with no role has the word "Feed" with a ring (R-WORD-3 item
-/// 5).
+/// Gives the label and dot of a publisher feed (musicindex ADR 0158 R-AGREED-2).
+/// An inferred artist has the word "Artist" with a ring (ADR 0102 R-WORD-3 item 3).
 ///
-/// The state is [`LinkState::of_publisher`] (musicindex ADR 0143). A row with no
-/// link facts, or with no confirmed link and no one-way link, has the word "Feed"
-/// with a ring and no state. A claim has no role word, so its word is the label
-/// "Claim" (musicindex ADR 0143 R-LINKSTATE-4 item 2).
+/// A row with no link count, or with no confirmed link and no one-way link, has the word "Feed", a ring, and `None`
+/// in `TypeWord::state`.
+/// A claim has the word "Claim" (musicindex ADR 0143 R-LINKSTATE-4 item 2).
 fn publisher_type_word(facts: &PublisherRow, playlist_links: bool) -> TypeWord {
     let Some(kind) = publisher_kind(facts, playlist_links) else {
         return TypeWord::hollow(FEED_WORD, RowDot::Feed);
@@ -342,27 +338,20 @@ fn publisher_type_word(facts: &PublisherRow, playlist_links: bool) -> TypeWord {
             state,
         );
     }
-    let label = role_label(&kind.roles);
-    match label.role {
-        Some(role) => TypeWord::linked(&label.text, RowDot::Role(role), state),
-        None => TypeWord::linked(FEED_WORD, RowDot::Feed, state),
-    }
+    let label = agreed_role_label(&kind.roles, &kind.other_roles);
+    TypeWord::linked(&label.text, label.dot, state)
 }
 
-/// Gives the type word and the dot of a work on an entity page (musicindex ADR
-/// 0143 R-LINKSTATE-2 item 2 and R-LINKSTATE-3). The word is the row text. The
-/// role has the rule of a publisher search row: the [`role_label`] of the known
-/// roles, for example "Artist · Label", and the dot of the first role. A
-/// confirmed link takes its roles from the agreed roles. A link with the role
-/// from the release takes its roles from the `rel` of the release side. When the
-/// link gives no known role, the role is `page_role`, for the word and for the
-/// dot. A claim has the word "Claim" and the feed ring, as a search row
-/// (R-LINKSTATE-4 item 2). A link that does not count gives `None` (musicindex
-/// ADR 0132 item 84).
+/// Gives the type word and dot of a work on an entity page.
+/// A confirmed link uses its agreed roles (musicindex ADR 0158 R-AGREED-2).
+/// A link with the role from the release uses the known roles of the release.
+/// If the label has no role, the word and dot use `page_role`.
+/// A claim has the word "Claim" and a feed ring (ADR 0143 R-LINKSTATE-4 item 2).
+/// A link that does not count gives `None` (musicindex ADR 0132 item 84).
 #[must_use]
 pub fn work_type_word(row: &ReleasePublisherRow, page_role: KnownRole) -> Option<TypeWord> {
     let state = row.link_state()?;
-    let roles = match state {
+    let label = match state {
         LinkState::Claim => {
             return Some(TypeWord {
                 state: Some(state),
@@ -370,13 +359,16 @@ pub fn work_type_word(row: &ReleasePublisherRow, page_role: KnownRole) -> Option
             });
         }
         LinkState::Name => return None,
-        LinkState::Confirmed => known_roles(&row.agreed_roles()),
-        LinkState::RoleFromRelease => known_roles(&[row.music_rel.as_deref().unwrap_or_default()]),
+        LinkState::Confirmed => agreed_words_label(&row.agreed_roles()),
+        LinkState::RoleFromRelease => role_label(&known_roles(&[row
+            .music_rel
+            .as_deref()
+            .unwrap_or_default()])),
     };
-    let label = role_label(&roles);
-    Some(match label.role {
-        Some(role) => TypeWord::linked(&label.text, RowDot::Role(role), state),
-        None => TypeWord::linked(page_role.screen_word(), RowDot::Role(page_role), state),
+    Some(if label.dot == RowDot::Feed {
+        TypeWord::linked(page_role.screen_word(), RowDot::Role(page_role), state)
+    } else {
+        TypeWord::linked(&label.text, label.dot, state)
     })
 }
 
@@ -426,5 +418,26 @@ pub fn track_row_line(track_artist: Option<&str>) -> CreditLine {
     CreditLine {
         text: format!("{TRACK_WORD} · {}", credit.text),
         fallback: credit.fallback,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_confirmed_work_keeps_a_role_with_two_words() {
+        let row = ReleasePublisherRow {
+            feed_guid: "g".to_owned(),
+            remote_feed_title: Some("A".to_owned()),
+            two_way_validated: true,
+            role_agreement: Some("both".to_owned()),
+            publisher_rel: Some("record label, zine".to_owned()),
+            music_rel: Some("record label, zine".to_owned()),
+            ..ReleasePublisherRow::default()
+        };
+        let word = work_type_word(&row, KnownRole::Label).expect("a confirmed link");
+        assert_eq!(word.word.as_deref(), Some("Record label · Zine"));
+        assert_eq!(word.dot, RowDot::Neutral);
     }
 }

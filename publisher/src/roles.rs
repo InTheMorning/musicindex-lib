@@ -1,8 +1,9 @@
-//! The known roles of a feed and the role label.
+//! The agreed roles of a feed and the role label.
 //!
-//! musicindex ADR 0081 R-CURATOR-1 gives the sequence of the known roles. ADR 0097
-//! R-ROLE-3 and R-ROLE-4 say that a word that is not a known role is not a role.
-//! ADR 0102 R-WORD-3, R-WORD-4 and R-WORD-7 give the words of the label.
+//! musicindex ADR 0081 R-CURATOR-1 gives the sequence of the known roles.
+//! ADR 0158 R-AGREED-2 gives the label and dot for agreed roles.
+
+use crate::row_text::RowDot;
 
 /// One known role, in the sequence of musicindex ADR 0081 R-CURATOR-1.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -125,43 +126,92 @@ pub fn rel_set(value: &str) -> Vec<String> {
     words
 }
 
-/// The role label of a feed and the role of its dot (musicindex ADR 0102
-/// R-WORD-3 and R-WORD-7).
+/// The role label of a feed and the color of its dot.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct RoleLabel {
-    /// The screen words of the known roles, joined with " · ", for example
-    /// "Artist · Label". A feed with no known role has the word "Feed".
+    /// The screen words of the roles, joined with " · ".
+    /// A feed with no role has the word "Feed".
     pub text: String,
-    /// The first known role, which gives the color of the dot. `None` is a feed
-    /// with no known role. Its dot is a ring (ADR 0102 R-WORD-3 item 4).
+    /// The first known role, if the label has one.
     pub role: Option<KnownRole>,
+    /// The color of the dot.
+    pub dot: RowDot,
 }
 
-/// The word of a feed with no known role (musicindex ADR 0102 R-WORD-3 item 4).
+/// The word of a feed with no role (musicindex ADR 0102 R-WORD-3 item 4).
 pub const FEED_WORD: &str = "Feed";
 
 /// Gives the role label of a set of known roles. The label lists each role in
 /// the sequence of [`KnownRole::ALL`].
 #[must_use]
 pub fn role_label(roles: &[KnownRole]) -> RoleLabel {
-    let ordered: Vec<KnownRole> = KnownRole::ALL
-        .into_iter()
-        .filter(|role| roles.contains(role))
-        .collect();
-    match ordered.first() {
-        Some(&first) => RoleLabel {
-            text: ordered
-                .iter()
-                .map(|role| role.screen_word())
-                .collect::<Vec<_>>()
-                .join(" · "),
-            role: Some(first),
-        },
-        None => RoleLabel {
-            text: FEED_WORD.to_owned(),
-            role: None,
-        },
+    agreed_role_label(roles, &[])
+}
+
+/// Gives the known and other roles from agreed values. Each value is a `rel`
+/// value, and [`rel_set`] gives its words (Stophammer ADR 0049 §6).
+pub(crate) fn agreed_roles<S: AsRef<str>>(values: &[S]) -> (Vec<KnownRole>, Vec<String>) {
+    split_words(values.iter().flat_map(|value| rel_set(value.as_ref())))
+}
+
+/// Gives the label and dot from agreed words that [`rel_set`] already gave.
+/// The function does not divide a word again, so "record label" stays one role.
+pub(crate) fn agreed_words_label(words: &[String]) -> RoleLabel {
+    let (known, other) = split_words(words.iter().cloned());
+    agreed_role_label(&known, &other)
+}
+
+/// Divides agreed words into the known roles and the other roles.
+fn split_words(words: impl Iterator<Item = String>) -> (Vec<KnownRole>, Vec<String>) {
+    let mut known = Vec::new();
+    let mut other = Vec::new();
+    for word in words {
+        if let Some(role) = KnownRole::from_word(&word) {
+            known.push(role);
+        } else {
+            other.push(word);
+        }
     }
+    known.sort_unstable();
+    known.dedup();
+    other.sort_unstable();
+    other.dedup();
+    (known, other)
+}
+
+/// Gives the label and dot from a list of agreed `rel` values
+/// (musicindex ADR 0158 R-AGREED-1 and R-AGREED-2).
+#[must_use]
+pub fn agreed_values_label<S: AsRef<str>>(values: &[S]) -> RoleLabel {
+    let (known, other) = agreed_roles(values);
+    agreed_role_label(&known, &other)
+}
+
+/// Gives the label from known roles and the sorted other roles.
+pub(crate) fn agreed_role_label(roles: &[KnownRole], other_roles: &[String]) -> RoleLabel {
+    let ordered = KnownRole::ALL
+        .into_iter()
+        .filter(|role| roles.contains(role));
+    let role = ordered.clone().next();
+    let words: Vec<_> = ordered
+        .map(|role| role.screen_word().to_owned())
+        .chain(other_roles.iter().map(|word| {
+            let mut chars = word.chars();
+            let first = chars
+                .next()
+                .expect("An agreed word has at least one character.");
+            format!("{}{}", first.to_uppercase(), chars.as_str())
+        }))
+        .collect();
+    let (text, dot) = if words.is_empty() {
+        (FEED_WORD.to_owned(), RowDot::Feed)
+    } else {
+        (
+            words.join(" · "),
+            role.map_or(RowDot::Neutral, RowDot::Role),
+        )
+    };
+    RoleLabel { text, role, dot }
 }
 
 #[cfg(test)]
@@ -176,6 +226,13 @@ mod tests {
             ["artist", "record label"]
         );
         assert_eq!(rel_set("  "), [] as [std::string::String; 0]);
+    }
+
+    #[test]
+    fn agreed_words_are_not_divided_again() {
+        let label = agreed_values_label(&["record label, zine"]);
+        assert_eq!(label.text, "Record label · Zine");
+        assert_eq!(label.dot, RowDot::Neutral);
     }
 
     #[test]

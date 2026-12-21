@@ -148,6 +148,7 @@ struct Row: Decodable {
 struct KindExpected: Decodable {
     let kind: String?
     let roles: [String]
+    let other_roles: [String]?
     let inferred: Bool
     let group: String?
 }
@@ -179,6 +180,7 @@ struct CuratorExpected: Decodable, Equatable {
     let feed_guid: String
     let label: String
     let role: String?
+    let dot: String
     let count_text: String?
     let roles: [String]
 }
@@ -230,6 +232,7 @@ struct LabelCase: Decodable {
     let roles: [String]
     let text: String
     let role: String?
+    let dot: String
 }
 
 func word(_ role: PublisherRole) -> String {
@@ -272,6 +275,7 @@ func word(_ found: PublisherCreditMatch) -> String {
 
 func word(_ dot: RowDotColor) -> String {
     switch dot {
+    case .neutral: return "neutral"
     case .feed: return "feed"
     case .playlist: return "playlist"
     case .track: return "track"
@@ -338,10 +342,12 @@ for item in file.kinds {
     let actual = KindExpected(
         kind: kind.map { word($0.kind) },
         roles: kind?.roles.map(word) ?? [],
+        other_roles: kind?.otherRoles ?? [],
         inferred: kind?.inferred ?? false,
         group: group
     )
-    if actual.kind != item.expected.kind || actual.roles != item.expected.roles || actual.inferred != item.expected.inferred {
+    if actual.kind != item.expected.kind || actual.roles != item.expected.roles
+        || actual.other_roles != (item.expected.other_roles ?? []) || actual.inferred != item.expected.inferred {
         differences.append("\(item.owner): \(item.name): \(actual) is not \(item.expected)")
     }
 }
@@ -362,7 +368,7 @@ for item in file.curators {
     let actual = rows.map {
         CuratorExpected(
             feed_guid: $0.feedGuid, label: $0.label.text, role: $0.label.role.map(word),
-            count_text: $0.countText, roles: $0.roles.map(word)
+            dot: word($0.label.dot), count_text: $0.countText, roles: $0.roles.map(word)
         )
     }
     if actual != item.expected {
@@ -373,7 +379,7 @@ for item in file.curators {
 for item in file.role_labels {
     count += 1
     let label = publisherRoleLabel(roles: item.roles)
-    if label.text != item.text || label.role.map(word) != item.role {
+    if label.text != item.text || label.role.map(word) != item.role || word(label.dot) != item.dot {
         differences.append("\(item.owner): \(item.name): \(label) is not \(item.text)")
     }
 }

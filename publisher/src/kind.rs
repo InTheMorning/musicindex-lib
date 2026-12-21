@@ -11,7 +11,7 @@
 //! [`crate::names`] can give an inferred artist (musicindex ADR 0156 item 79).
 
 use crate::names::{credit_match, publisher_names};
-use crate::roles::{KnownRole, known_roles, rel_set};
+use crate::roles::{KnownRole, agreed_roles, known_roles, rel_set};
 
 /// The link facts of one publisher feed.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -50,8 +50,7 @@ pub enum Kind {
     Artist,
     /// The agreed roles hold `label` and no `artist`.
     Label,
-    /// A different feed: no role, or only other known roles, or only
-    /// confirmed playlist links.
+    /// A verified feed with neither the artist nor the label kind.
     Feed,
     /// The feed has no confirmed release link and no confirmed playlist link.
     Unverified,
@@ -64,6 +63,8 @@ pub struct PublisherKind {
     pub kind: Kind,
     /// The known agreed roles, in the sequence of [`KnownRole::ALL`].
     pub roles: Vec<KnownRole>,
+    /// The other agreed roles, in lowercase and in alphabetical sequence.
+    pub other_roles: Vec<String>,
     /// `true` when the name match gives the artist, and no agreed role does.
     pub inferred: bool,
     /// The count of the confirmed playlist links that the kind reads. It is 0
@@ -87,6 +88,7 @@ pub fn publisher_kind(row: &PublisherRow, playlist_links: bool) -> Option<Publis
     let plain = |kind| PublisherKind {
         kind,
         roles: Vec::new(),
+        other_roles: Vec::new(),
         inferred: false,
         playlists,
     };
@@ -97,8 +99,8 @@ pub fn publisher_kind(row: &PublisherRow, playlist_links: bool) -> Option<Publis
             Kind::Unverified
         }));
     }
-    let roles = known_roles(row.agreed_roles.as_deref().unwrap_or_default());
-    if !roles.is_empty() {
+    let (roles, other_roles) = agreed_roles(row.agreed_roles.as_deref().unwrap_or_default());
+    if !roles.is_empty() || !other_roles.is_empty() {
         let kind = if roles.contains(&KnownRole::Artist) {
             Kind::Artist
         } else if roles.contains(&KnownRole::Label) {
@@ -109,17 +111,10 @@ pub fn publisher_kind(row: &PublisherRow, playlist_links: bool) -> Option<Publis
         return Some(PublisherKind {
             kind,
             roles,
+            other_roles,
             inferred: false,
             playlists,
         });
-    }
-    if row
-        .agreed_roles
-        .iter()
-        .flatten()
-        .any(|value| !rel_set(value).is_empty())
-    {
-        return Some(plain(Kind::Feed));
     }
     let inferred = match &row.confirmed_release_artists {
         Some(artists) => {

@@ -771,8 +771,13 @@ no field, it has no state. A row with the state `Name` has
 no dot and no ring. `ArtistBrowseRow.link_state` gives the state, and the subtitle starts with the row text.
 Each `PageWork` of an artist page or a curator page has `row_text`, `dot` and `hollow` from `work_type_word`, for
 example "Artist", "Label · role from the release" or "Claim". The dot has the color of the first role, and a claim
-has the feed ring. The role word of a page work and of a publisher search row is the
-`role_label` of the known roles, for example "Artist · Label".
+has the feed ring. The role word of a page work, a publisher search row, a Backstage row and a curator row is the
+label of the agreed roles: the known roles first, then the other roles in alphabetical sequence with a capital first
+letter, for example "Label · Host · Studio" (musicindex ADR 0158 R-AGREED-2). `hosting` stays "Publisher". The dot has
+the color of the first known role. A label with only other roles has the filled dot `RowDot::Neutral`, the muted text
+color. `PublisherKind.other_roles` holds the other roles. The binding function `publisher_role_label` gives the label
+and its dot ([publisher task 007](docs/tasks/publisher-task-007.md)). A row with no link count stays "Feed" with a
+ring.
 `PageSubtitle.state` gives the state of the release credit. The crate selects the publisher row of the credit by
 its feed GUID. A credit with no feed has the target `RowTarget::Search`. `TypeWord.state` in `publisher/src/row_text.rs` gives the
 state from the same facts that set `hollow`. A conflict has no state. The open choices are in

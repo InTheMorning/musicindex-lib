@@ -199,7 +199,30 @@
             "publishers": ["publisher::label", "publisher::studio", "publisher::both", "publisher::capital", "publisher::artist"]
           }
         }
-      ]
+      ],
+      "expected_rows": {
+        "publisher::studio": {
+          "entity": "publisher",
+          "entity_id": "studio",
+          "feed_guid": null,
+          "feed_title": null,
+          "title": "Studio One",
+          "type_word": "Studio",
+          "dot": "neutral",
+          "hollow": false,
+          "link_state": "confirmed",
+          "subtitle": null,
+          "subtitle_is_fallback": false,
+          "image_url": null,
+          "pub_date": null,
+          "duration_secs": null,
+          "target": {
+            "kind": "artist_publisher",
+            "feed_guid": "studio",
+            "name": "Studio One"
+          }
+        }
+      }
     },
     {
       "name": "one page of each request gives the rows of each scope",

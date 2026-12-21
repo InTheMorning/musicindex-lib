@@ -119,6 +119,8 @@ pub struct PublisherKind {
     pub kind: PublisherKindWord,
     /// The known agreed roles.
     pub roles: Vec<PublisherRole>,
+    /// The other agreed roles, in lowercase and in alphabetical sequence.
+    pub other_roles: Vec<String>,
     /// `true` when the name match gives the artist.
     pub inferred: bool,
     /// The count of the confirmed playlist links that the kind reads.
@@ -139,6 +141,7 @@ pub fn publisher_kind(facts: PublisherFacts, playlist_links: bool) -> Option<Pub
             Kind::Unverified => PublisherKindWord::Unverified,
         },
         roles: roles_of(&found.roles),
+        other_roles: found.other_roles,
         inferred: found.inferred,
         playlists: found.playlists,
     })
@@ -191,9 +194,10 @@ pub fn artist_group(
 pub struct PublisherRoleLabel {
     /// The screen words, for example "Artist · Label", or "Feed".
     pub text: String,
-    /// The role of the dot. `None` is a feed with no known role, and its dot is
-    /// a ring.
+    /// The first known role, if the label has one.
     pub role: Option<PublisherRole>,
+    /// The color of the dot.
+    pub dot: RowDotColor,
 }
 
 impl From<roles::RoleLabel> for PublisherRoleLabel {
@@ -201,12 +205,12 @@ impl From<roles::RoleLabel> for PublisherRoleLabel {
         Self {
             text: label.text,
             role: label.role.map(PublisherRole::from),
+            dot: label.dot.into(),
         }
     }
 }
 
-/// Gives the role label of a list of role values. Each word that is not a
-/// known role is not a role.
+/// Gives the label and dot from a list of agreed role values.
 #[uniffi::export]
 #[must_use]
 #[allow(
@@ -214,7 +218,7 @@ impl From<roles::RoleLabel> for PublisherRoleLabel {
     reason = "UniFFI gives each argument that is not a text by value"
 )]
 pub fn publisher_role_label(roles: Vec<String>) -> PublisherRoleLabel {
-    roles::role_label(&roles::known_roles(&roles)).into()
+    roles::agreed_values_label(&roles).into()
 }
 
 /// One row of the route `playlist-publishers`.
@@ -674,11 +678,10 @@ impl From<SearchEntity> for SearchRowEntity {
     }
 }
 
-/// The entity color of the dot of a row. Each value has the name of a key of
-/// the `entity` colors in `tokens/tokens.json` of musicindex-assets.
+/// The color of the dot of a row.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
 pub enum RowDotColor {
-    /// `feed`: a release, or a publisher feed with no known role.
+    /// `feed`: a release or a publisher feed with no role.
     Feed,
     /// `playlist`.
     Playlist,
@@ -702,12 +705,15 @@ pub enum RowDotColor {
     Network,
     /// `sponsor`.
     Sponsor,
+    /// The muted text color for a label with only other agreed roles.
+    Neutral,
 }
 
 impl From<RowDot> for RowDotColor {
     fn from(dot: RowDot) -> Self {
         match dot {
             RowDot::Feed => Self::Feed,
+            RowDot::Neutral => Self::Neutral,
             RowDot::Playlist => Self::Playlist,
             RowDot::Track => Self::Track,
             RowDot::Role(role) => match role {

@@ -13,7 +13,7 @@ use musicindex_publisher::kind::{
     publisher_scope_roles,
 };
 use musicindex_publisher::names::{CreditMatch, credit_match, publisher_names};
-use musicindex_publisher::roles::{KnownRole, known_roles, role_label};
+use musicindex_publisher::roles::{KnownRole, agreed_values_label};
 use serde_json::Value;
 
 fn case_file() -> Value {
@@ -127,6 +127,15 @@ fn kinds_give_the_kind_and_the_artist_group_of_each_case() {
             .map(|kind| role_words(&kind.roles))
             .unwrap_or_default();
         assert_eq!(Some(roles), texts(&expected["roles"]), "{owner}: {name}");
+        let other_roles = kind
+            .as_ref()
+            .map(|kind| kind.other_roles.as_slice())
+            .unwrap_or_default();
+        assert_eq!(
+            other_roles,
+            texts(&expected["other_roles"]).unwrap_or_default(),
+            "{owner}: {name}"
+        );
         let inferred = kind.as_ref().is_some_and(|kind| kind.inferred);
         assert_eq!(
             Some(inferred),
@@ -187,6 +196,7 @@ fn curators_give_the_rows_of_each_case() {
                     "feed_guid": row.feed_guid,
                     "label": row.label.text,
                     "role": row.label.role.map(KnownRole::word),
+                    "dot": row.label.dot.token(),
                     "count_text": row.count_text,
                     "roles": role_words(&row.roles),
                 })
@@ -207,7 +217,7 @@ fn role_labels_give_the_text_and_the_dot_of_each_case() {
     for case in section(&file, "role_labels") {
         let owner = owner(case);
         let words = texts(&case["roles"]).expect("roles is a list");
-        let label = role_label(&known_roles(&words));
+        let label = agreed_values_label(&words);
         assert_eq!(
             Some(label.text),
             text(&case["text"]),
@@ -217,6 +227,12 @@ fn role_labels_give_the_text_and_the_dot_of_each_case() {
         assert_eq!(
             label.role.map(KnownRole::word),
             case["role"].as_str(),
+            "{owner}: {}",
+            case["name"]
+        );
+        assert_eq!(
+            Some(label.dot.token()),
+            case["dot"].as_str(),
             "{owner}: {}",
             case["name"]
         );

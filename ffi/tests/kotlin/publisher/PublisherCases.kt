@@ -45,6 +45,7 @@ private fun word(found: PublisherCreditMatch): String = when (found) {
 }
 
 private fun word(dot: RowDotColor): String = when (dot) {
+    RowDotColor.NEUTRAL -> "neutral"
     RowDotColor.FEED -> "feed"
     RowDotColor.PLAYLIST -> "playlist"
     RowDotColor.TRACK -> "track"
@@ -71,9 +72,12 @@ private fun facts(row: JSONObject) = PublisherFacts(
     firstNamedCount = row.longOrNull("first_named_count"),
 )
 
-private data class KindExpected(val kind: String?, val roles: List<String>, val inferred: Boolean, val group: String?)
+private data class KindExpected(
+    val kind: String?, val roles: List<String>, val otherRoles: List<String>, val inferred: Boolean, val group: String?,
+)
 private data class CuratorExpected(
-    val feedGuid: String, val label: String, val role: String?, val countText: String?, val roles: List<String>,
+    val feedGuid: String, val label: String, val role: String?, val dot: String, val countText: String?,
+    val roles: List<String>,
 )
 private data class CreditExpected(val text: String, val fallback: Boolean)
 private data class TypeWordExpected(val word: String?, val dot: String, val hollow: Boolean, val state: String?)
@@ -120,8 +124,8 @@ fun main(args: Array<String>) {
         val group = artistGroup(rowKind = rowKind, facts = rowFacts, playlistLinks = playlistLinks)?.let { word(it) }
         val json = item.getJSONObject("expected")
         val expected = KindExpected(
-            json.stringOrNull("kind"), json.getJSONArray("roles").strings(), json.getBoolean("inferred"),
-            json.stringOrNull("group"),
+            json.stringOrNull("kind"), json.getJSONArray("roles").strings(), json.stringsOrNull("other_roles").orEmpty(),
+            json.getBoolean("inferred"), json.stringOrNull("group"),
         )
         if (group != expected.group) {
             differences += "${item.getString("owner")}: ${item.getString("name")}: group $group is not ${expected.group}"
@@ -129,9 +133,10 @@ fun main(args: Array<String>) {
         if (rowKind != ArtistNameKind.PUBLISHER) continue
         val kind = publisherKind(facts = rowFacts, playlistLinks = playlistLinks)
         val actual = KindExpected(
-            kind?.kind?.let { word(it) }, kind?.roles?.map { word(it) } ?: emptyList(), kind?.inferred ?: false, group,
+            kind?.kind?.let { word(it) }, kind?.roles?.map { word(it) }.orEmpty(), kind?.otherRoles.orEmpty(),
+            kind?.inferred ?: false, group,
         )
-        if (actual.kind != expected.kind || actual.roles != expected.roles || actual.inferred != expected.inferred) {
+        if (actual != expected) {
             differences += "${item.getString("owner")}: ${item.getString("name")}: $actual is not $expected"
         }
     }
@@ -153,11 +158,11 @@ fun main(args: Array<String>) {
             reversed = item.getBoolean("reversed"),
         )
         val actual = rows.map {
-            CuratorExpected(it.feedGuid, it.label.text, it.label.role?.let { role -> word(role) }, it.countText, it.roles.map { role -> word(role) })
+            CuratorExpected(it.feedGuid, it.label.text, it.label.role?.let { role -> word(role) }, word(it.label.dot), it.countText, it.roles.map { role -> word(role) })
         }
         val expected = item.getJSONArray("expected").objects().map {
             CuratorExpected(
-                it.getString("feed_guid"), it.getString("label"), it.stringOrNull("role"),
+                it.getString("feed_guid"), it.getString("label"), it.stringOrNull("role"), it.getString("dot"),
                 it.stringOrNull("count_text"), it.getJSONArray("roles").strings(),
             )
         }
@@ -168,7 +173,9 @@ fun main(args: Array<String>) {
     for (item in file.getJSONArray("role_labels").objects()) {
         count += 1
         val label = publisherRoleLabel(roles = item.getJSONArray("roles").strings())
-        if (label.text != item.getString("text") || label.role?.let { word(it) } != item.stringOrNull("role")) {
+        if (label.text != item.getString("text") || label.role?.let { word(it) } != item.stringOrNull("role")
+            || word(label.dot) != item.getString("dot")
+        ) {
             differences += "${item.getString("owner")}: ${item.getString("name")}: $label is not ${item.getString("text")}"
         }
     }

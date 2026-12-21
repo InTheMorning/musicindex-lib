@@ -9,7 +9,7 @@ use std::cmp::Ordering;
 
 use musicindex_search::name_order::order_key;
 
-use crate::roles::{KnownRole, RoleLabel, known_roles, role_label};
+use crate::roles::{KnownRole, RoleLabel, agreed_role_label, agreed_roles};
 
 /// One row of the route `playlist-publishers`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -119,11 +119,11 @@ pub fn curator_rows(
                 })
                 .filter_map(|link| link.role.as_deref()),
         );
-        let roles = known_roles(&values);
+        let (roles, other_roles) = agreed_roles(&values);
         rows.push(CuratorRow {
             feed_guid: item.feed_guid.clone(),
             title: item.title.clone(),
-            label: role_label(&roles),
+            label: agreed_role_label(&roles, &other_roles),
             roles,
             count: item.two_way_playlist_link_count,
             count_text: item.two_way_playlist_link_count.map(playlist_count_text),

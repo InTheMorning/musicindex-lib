@@ -21885,7 +21885,7 @@
     },
     {
       "name": "artist-publisher-works",
-      "owner": "musicindex ADR 0143 R-LINKSTATE-1 item 2, musicindex ADR 0132 items 83 and 84, musicindex ADR 0142 R-PAGEHEADER-2",
+      "owner": "musicindex ADR 0143 R-LINKSTATE-1 item 2, musicindex ADR 0132 items 83 and 84, musicindex ADR 0142 R-PAGEHEADER-2, musicindex ADR 0158 R-AGREED-2",
       "source": "Rainbrook/BrowserPages.swift route .artistPublisher, orchestrator 2026-12-12",
       "steps": [
         {
@@ -21954,11 +21954,11 @@
                     "publisher_lists_music": true,
                     "reciprocal_declared": true,
                     "remote_feed_guid": "r1",
-                    "role_source": "default",
+                    "role_source": "publisher_rel",
                     "two_way_validated": true,
                     "role_agreement": "both",
-                    "publisher_rel": "artist",
-                    "music_rel": "artist",
+                    "publisher_rel": "studio",
+                    "music_rel": "studio",
                     "remote_feed_title": "One",
                     "remote_feed_image_url": "https://img.example/r1",
                     "newest_item_at": 1700000000
@@ -21972,11 +21972,11 @@
                     "publisher_lists_music": true,
                     "reciprocal_declared": true,
                     "remote_feed_guid": "r1",
-                    "role_source": "default",
+                    "role_source": "publisher_rel",
                     "two_way_validated": true,
                     "role_agreement": "both",
-                    "publisher_rel": "artist",
-                    "music_rel": "artist",
+                    "publisher_rel": "studio",
+                    "music_rel": "studio",
                     "remote_feed_title": "One",
                     "remote_feed_image_url": "https://img.example/r1",
                     "newest_item_at": 1700000000
@@ -22152,12 +22152,12 @@
               ],
               "listed": [
                 {
-                  "dot": "artist",
+                  "dot": "neutral",
                   "feed_guid": "r1",
                   "hollow": false,
                   "image_url": "https://img.example/r1",
                   "newest_item_at": 1700000000,
-                  "row_text": "Artist",
+                  "row_text": "Studio",
                   "state": "confirmed",
                   "target": {
                     "feed_guid": "r1",
@@ -22348,12 +22348,12 @@
               ],
               "listed": [
                 {
-                  "dot": "artist",
+                  "dot": "neutral",
                   "feed_guid": "r1",
                   "hollow": false,
                   "image_url": "https://img.example/r1",
                   "newest_item_at": 1700000000,
-                  "row_text": "Artist",
+                  "row_text": "Studio",
                   "state": "confirmed",
                   "target": {
                     "feed_guid": "r1",
@@ -22528,7 +22528,7 @@
                     "two_way_validated": true,
                     "role_agreement": "one_side",
                     "publisher_rel": null,
-                    "music_rel": "label",
+                    "music_rel": "label studio",
                     "remote_feed_title": "Label From Release",
                     "remote_feed_image_url": null,
                     "newest_item_at": null

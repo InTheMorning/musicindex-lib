@@ -91,7 +91,7 @@
               {"id": "publisher:both", "name": "Collective", "image_url": null, "dot": "artist", "hollow": false, "link_state": "confirmed", "subtitle": "Artist · Label · 2 releases", "heading": "C", "target": {"kind": "artist_publisher", "feed_guid": "both", "name": "Collective"}},
               {"id": "publisher:curator", "name": "Curator", "image_url": null, "dot": "curator", "hollow": false, "link_state": "confirmed", "subtitle": "Curator · 1 release", "heading": "C", "target": {"kind": "artist_publisher", "feed_guid": "curator", "name": "Curator"}},
               {"id": "publisher:label", "name": "Label House", "image_url": null, "dot": "label", "hollow": false, "link_state": "confirmed", "subtitle": "Label · 1 release", "heading": "L", "target": {"kind": "artist_publisher", "feed_guid": "label", "name": "Label House"}},
-              {"id": "publisher:studio", "name": "Studio One", "image_url": null, "dot": "feed", "hollow": true, "link_state": "role_from_release", "subtitle": "Feed · role from the release · 1 release", "heading": "S", "target": {"kind": "artist_publisher", "feed_guid": "studio", "name": "Studio One"}},
+              {"id": "publisher:studio", "name": "Studio One", "image_url": null, "dot": "neutral", "hollow": false, "link_state": "confirmed", "subtitle": "Studio · 1 release", "heading": "S", "target": {"kind": "artist_publisher", "feed_guid": "studio", "name": "Studio One"}},
               {"id": "publisher:without-count", "name": "Unknown Count", "image_url": null, "dot": "feed", "hollow": true, "link_state": null, "subtitle": "Feed", "heading": "U", "target": {"kind": "artist_publisher", "feed_guid": "without-count", "name": "Unknown Count"}}
             ],
             "state": "idle",

@@ -7,6 +7,7 @@
           "feed_guid": "n",
           "label": "Curator",
           "role": "curator",
+          "dot": "curator",
           "roles": [
             "curator"
           ]
@@ -16,6 +17,7 @@
           "feed_guid": "o",
           "label": "Feed",
           "role": null,
+          "dot": "feed",
           "roles": []
         },
         {
@@ -23,6 +25,7 @@
           "feed_guid": "u",
           "label": "Label",
           "role": "label",
+          "dot": "label",
           "roles": [
             "label"
           ]
@@ -66,6 +69,7 @@
           "feed_guid": "o",
           "label": "Feed",
           "role": null,
+          "dot": "feed",
           "roles": []
         },
         {
@@ -73,6 +77,7 @@
           "feed_guid": "n",
           "label": "Curator",
           "role": "curator",
+          "dot": "curator",
           "roles": [
             "curator"
           ]
@@ -82,6 +87,7 @@
           "feed_guid": "u",
           "label": "Label",
           "role": "label",
+          "dot": "label",
           "roles": [
             "label"
           ]
@@ -125,6 +131,7 @@
           "feed_guid": "c",
           "label": "Feed",
           "role": null,
+          "dot": "feed",
           "roles": []
         },
         {
@@ -132,6 +139,7 @@
           "feed_guid": "a",
           "label": "Feed",
           "role": null,
+          "dot": "feed",
           "roles": []
         },
         {
@@ -139,6 +147,7 @@
           "feed_guid": "b",
           "label": "Feed",
           "role": null,
+          "dot": "feed",
           "roles": []
         },
         {
@@ -146,6 +155,7 @@
           "feed_guid": "y",
           "label": "Feed",
           "role": null,
+          "dot": "feed",
           "roles": []
         },
         {
@@ -153,6 +163,7 @@
           "feed_guid": "z",
           "label": "Feed",
           "role": null,
+          "dot": "feed",
           "roles": []
         }
       ],
@@ -199,6 +210,7 @@
           "feed_guid": "s",
           "label": "Feed",
           "role": null,
+          "dot": "feed",
           "roles": []
         },
         {
@@ -206,6 +218,7 @@
           "feed_guid": "a",
           "label": "Feed",
           "role": null,
+          "dot": "feed",
           "roles": []
         },
         {
@@ -213,6 +226,7 @@
           "feed_guid": "z",
           "label": "Feed",
           "role": null,
+          "dot": "feed",
           "roles": []
         },
         {
@@ -220,6 +234,7 @@
           "feed_guid": "r",
           "label": "Feed",
           "role": null,
+          "dot": "feed",
           "roles": []
         },
         {
@@ -227,6 +242,7 @@
           "feed_guid": "t",
           "label": "Feed",
           "role": null,
+          "dot": "feed",
           "roles": []
         }
       ],
@@ -265,6 +281,7 @@
           "feed_guid": "b",
           "label": "Feed",
           "role": null,
+          "dot": "feed",
           "roles": []
         },
         {
@@ -272,6 +289,7 @@
           "feed_guid": "a",
           "label": "Feed",
           "role": null,
+          "dot": "feed",
           "roles": []
         }
       ],
@@ -301,6 +319,7 @@
           "feed_guid": "g",
           "label": "Artist · Curator",
           "role": "artist",
+          "dot": "artist",
           "roles": [
             "artist",
             "curator"
@@ -347,6 +366,7 @@
           "feed_guid": "g",
           "label": "Label · Curator",
           "role": "label",
+          "dot": "label",
           "roles": [
             "label",
             "curator"
@@ -380,6 +400,7 @@
           "feed_guid": "g",
           "label": "Artist · Label",
           "role": "artist",
+          "dot": "artist",
           "roles": [
             "artist",
             "label"
@@ -413,6 +434,7 @@
           "feed_guid": "g",
           "label": "Publisher · Network",
           "role": "hosting",
+          "dot": "hosting",
           "roles": [
             "hosting",
             "network"
@@ -444,6 +466,7 @@
           "feed_guid": "g",
           "label": "Feed",
           "role": null,
+          "dot": "feed",
           "roles": []
         }
       ],
@@ -474,6 +497,7 @@
           "feed_guid": "g",
           "label": "Curator",
           "role": "curator",
+          "dot": "curator",
           "roles": [
             "curator"
           ]
@@ -501,6 +525,7 @@
           "feed_guid": "g",
           "label": "Feed",
           "role": null,
+          "dot": "feed",
           "roles": []
         }
       ],
@@ -527,6 +552,44 @@
           "newest_playlist_at": 300,
           "title": "Blank",
           "two_way_playlist_link_count": 1
+        }
+      ]
+    },
+    {
+      "name": "a curator row lists other agreed roles",
+      "owner": "musicindex ADR 0158 R-AGREED-2",
+      "order": "title",
+      "reversed": false,
+      "route": [
+        {
+          "feed_guid": "g",
+          "title": "G",
+          "agreed_roles": [
+            "studio"
+          ],
+          "two_way_playlist_link_count": 1
+        }
+      ],
+      "links": [
+        {
+          "feed_guid": "g",
+          "role": "zine",
+          "role_agreement": "both"
+        },
+        {
+          "feed_guid": "g",
+          "role": "artist",
+          "role_agreement": "one_side"
+        }
+      ],
+      "expected": [
+        {
+          "feed_guid": "g",
+          "label": "Studio · Zine",
+          "role": null,
+          "dot": "neutral",
+          "count_text": "1 playlist",
+          "roles": []
         }
       ]
     }
@@ -663,7 +726,10 @@
         "group": null,
         "inferred": false,
         "kind": "feed",
-        "roles": []
+        "roles": [],
+        "other_roles": [
+          "band"
+        ]
       },
       "name": "an other role stops the name match",
       "owner": "musicindex ADR 0158 R-AGREED-1, ADR 0156 item 79 and Stophammer ADR 0049 §6",
@@ -685,7 +751,10 @@
         "group": null,
         "inferred": false,
         "kind": "feed",
-        "roles": []
+        "roles": [],
+        "other_roles": [
+          "studio"
+        ]
       },
       "name": "a studio role stops the name match",
       "owner": "musicindex ADR 0156 item 79",
@@ -703,7 +772,10 @@
         "group": null,
         "inferred": false,
         "kind": "feed",
-        "roles": ["hosting"]
+        "roles": ["hosting"],
+        "other_roles": [
+          "studio"
+        ]
       },
       "name": "studio and hosting roles stop the name match",
       "owner": "musicindex ADR 0156 item 79",
@@ -1048,6 +1120,83 @@
         "two_way_playlist_link_count": 4
       },
       "row_kind": "publisher"
+    },
+    {
+      "name": "the kind keeps both known and other roles",
+      "owner": "musicindex ADR 0158 R-AGREED-2",
+      "playlist_links": true,
+      "row_kind": "publisher",
+      "row": {
+        "title": "A",
+        "two_way_link_count": 1,
+        "agreed_roles": [
+          "label",
+          "studio",
+          "host"
+        ]
+      },
+      "expected": {
+        "kind": "label",
+        "roles": [
+          "label",
+          "host"
+        ],
+        "other_roles": [
+          "studio"
+        ],
+        "inferred": false,
+        "group": null
+      }
+    },
+    {
+      "name": "artist and producer are known roles",
+      "owner": "musicindex ADR 0158 R-AGREED-2",
+      "playlist_links": true,
+      "row_kind": "publisher",
+      "row": {
+        "title": "A",
+        "two_way_link_count": 1,
+        "agreed_roles": [
+          "artist",
+          "producer"
+        ]
+      },
+      "expected": {
+        "kind": "artist",
+        "roles": [
+          "artist",
+          "producer"
+        ],
+        "other_roles": [],
+        "inferred": false,
+        "group": "stated"
+      }
+    },
+    {
+      "name": "other roles in the kind are sorted and unique",
+      "owner": "musicindex ADR 0158 R-AGREED-2",
+      "playlist_links": true,
+      "row_kind": "publisher",
+      "row": {
+        "title": "A",
+        "two_way_link_count": 1,
+        "agreed_roles": [
+          "Zine studio",
+          "Studio",
+          "band"
+        ]
+      },
+      "expected": {
+        "kind": "feed",
+        "roles": [],
+        "other_roles": [
+          "band",
+          "studio",
+          "zine"
+        ],
+        "inferred": false,
+        "group": null
+      }
     }
   ],
   "names": [
@@ -1622,11 +1771,12 @@
   ],
   "role_labels": [
     {
-      "name": "no known role is Feed",
+      "name": "no role gives Feed",
       "owner": "musicindex ADR 0102 R-WORD-3, R-WORD-4 and R-WORD-7",
       "role": null,
       "roles": [],
-      "text": "Feed"
+      "text": "Feed",
+      "dot": "feed"
     },
     {
       "name": "the roles follow the sequence of ADR 0081 R-CURATOR-1",
@@ -1637,7 +1787,65 @@
         "label",
         "artist"
       ],
-      "text": "Artist · Label · Sponsor"
+      "text": "Artist · Label · Sponsor",
+      "dot": "artist"
+    },
+    {
+      "name": "studio gives Studio and a neutral dot",
+      "owner": "musicindex ADR 0158 R-AGREED-2",
+      "roles": [
+        "studio"
+      ],
+      "text": "Studio",
+      "role": null,
+      "dot": "neutral"
+    },
+    {
+      "name": "known roles come before studio",
+      "owner": "musicindex ADR 0158 R-AGREED-2",
+      "roles": [
+        "label",
+        "studio",
+        "host"
+      ],
+      "text": "Label · Host · Studio",
+      "role": "label",
+      "dot": "label"
+    },
+    {
+      "name": "hosting keeps the word Publisher before Studio",
+      "owner": "musicindex ADR 0158 R-AGREED-2",
+      "roles": [
+        "Studio",
+        "hosting"
+      ],
+      "text": "Publisher · Studio",
+      "role": "hosting",
+      "dot": "hosting"
+    },
+    {
+      "name": "artist and producer give the artist dot",
+      "owner": "musicindex ADR 0158 R-AGREED-2",
+      "roles": [
+        "artist",
+        "producer"
+      ],
+      "text": "Artist · Producer",
+      "role": "artist",
+      "dot": "artist"
+    },
+    {
+      "name": "other roles are sorted and each appears once",
+      "owner": "musicindex ADR 0158 R-AGREED-2",
+      "roles": [
+        "Studio",
+        "record label, Zine",
+        "studio",
+        "zine"
+      ],
+      "text": "Record label · Studio · Zine",
+      "role": null,
+      "dot": "neutral"
     }
   ],
   "search_row_type_words": [
@@ -2110,14 +2318,14 @@
       "entity": "publisher",
       "episode_count": null,
       "expected": {
-        "dot": "feed",
-        "hollow": true,
-        "state": "role_from_release",
-        "word": "Feed · role from the release"
+        "word": "Friend",
+        "dot": "neutral",
+        "hollow": false,
+        "state": "confirmed"
       },
       "medium": null,
-      "name": "only words that are not roles are Feed with a ring",
-      "owner": "musicindex ADR 0122 R-CLIENT-4 items 3 and 4 and musicindex ADR 0102 R-WORD-3 and R-WORD-7 and musicindex ADR 0143 R-LINKSTATE-2 item 2",
+      "name": "an agreed friend role gives Friend with a filled neutral dot",
+      "owner": "musicindex ADR 0158 R-AGREED-2",
       "playlist_links": true,
       "release_kind": null,
       "row": {
@@ -2237,6 +2445,101 @@
         "two_way_playlist_link_count": 3
       },
       "source": "musicindex search.html at 026782b publisherKindFromRow and publisherRowKind"
+    },
+    {
+      "name": "studio gives Studio and a neutral dot",
+      "owner": "musicindex ADR 0158 R-AGREED-2",
+      "entity": "publisher",
+      "playlist_links": true,
+      "row": {
+        "title": "A",
+        "agreed_roles": [
+          "studio"
+        ],
+        "two_way_link_count": 1
+      },
+      "expected": {
+        "word": "Studio",
+        "dot": "neutral",
+        "hollow": false,
+        "state": "confirmed"
+      }
+    },
+    {
+      "name": "known roles come before studio",
+      "owner": "musicindex ADR 0158 R-AGREED-2",
+      "entity": "publisher",
+      "playlist_links": true,
+      "row": {
+        "title": "A",
+        "agreed_roles": [
+          "label",
+          "studio",
+          "host"
+        ],
+        "two_way_link_count": 1
+      },
+      "expected": {
+        "word": "Label · Host · Studio",
+        "dot": "label",
+        "hollow": false,
+        "state": "confirmed"
+      }
+    },
+    {
+      "name": "hosting keeps the word Publisher before Studio",
+      "owner": "musicindex ADR 0158 R-AGREED-2",
+      "entity": "publisher",
+      "playlist_links": true,
+      "row": {
+        "title": "A",
+        "agreed_roles": [
+          "Studio",
+          "hosting"
+        ],
+        "two_way_link_count": 1
+      },
+      "expected": {
+        "word": "Publisher · Studio",
+        "dot": "hosting",
+        "hollow": false,
+        "state": "confirmed"
+      }
+    },
+    {
+      "name": "artist and producer give the artist dot",
+      "owner": "musicindex ADR 0158 R-AGREED-2",
+      "entity": "publisher",
+      "playlist_links": true,
+      "row": {
+        "title": "A",
+        "agreed_roles": [
+          "artist",
+          "producer"
+        ],
+        "two_way_link_count": 1
+      },
+      "expected": {
+        "word": "Artist · Producer",
+        "dot": "artist",
+        "hollow": false,
+        "state": "confirmed"
+      }
+    },
+    {
+      "name": "a publisher row with no link facts gives Feed",
+      "owner": "musicindex ADR 0102 R-WORD-3",
+      "entity": "publisher",
+      "playlist_links": true,
+      "row": {
+        "title": "A"
+      },
+      "expected": {
+        "word": "Feed",
+        "dot": "feed",
+        "hollow": true,
+        "state": null
+      }
     }
   ],
   "track_credit_lines": [
@@ -2957,6 +3260,25 @@
       "rows": [],
       "expected": {
         "listed": [],
+        "claims": []
+      }
+    },
+    {
+      "name": "a work with the agreed role studio is listed",
+      "owner": "musicindex ADR 0158 R-AGREED-2",
+      "rows": [
+        {
+          "feed_guid": "r1",
+          "two_way_validated": true,
+          "role_agreement": "both",
+          "publisher_rel": "studio",
+          "music_rel": "studio"
+        }
+      ],
+      "expected": {
+        "listed": [
+          "r1"
+        ],
         "claims": []
       }
     }

@@ -1600,7 +1600,9 @@ pub struct LibraryCuratorData {
     pub title: String,
     /// The role label.
     pub label: String,
-    /// The first role token, for the dot.
+    /// The color token of the dot: the first known role, or `neutral` for a
+    /// label with only other roles (musicindex ADR 0158 R-AGREED-2). `None`
+    /// gives the feed ring.
     pub role: Option<String>,
     /// The playlist count.
     pub count: Option<i64>,
