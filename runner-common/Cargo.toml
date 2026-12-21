@@ -1,0 +1,21 @@
+[package]
+name = "musicindex-runner-common"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.93"
+license = "AGPL-3.0-only"
+publish = false
+
+[features]
+feed = ["dep:musicindex-fetch"]
+
+[dependencies]
+musicindex-fetch = { path = "../fetch", optional = true }
+musicindex-fetch-guard = { path = "../fetch-guard", features = ["fetch"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt"] }
+url = "2"
+
+[lints.rust]
+unsafe_code = "forbid"

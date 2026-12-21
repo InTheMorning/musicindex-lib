@@ -1861,6 +1861,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "musicindex-runner-common"
+version = "0.1.0"
+dependencies = [
+ "musicindex-fetch",
+ "musicindex-fetch-guard",
+ "serde",
+ "serde_json",
+ "tokio",
+ "url",
+]
+
+[[package]]
 name = "musicindex-search"
 version = "0.1.0"
 dependencies = [

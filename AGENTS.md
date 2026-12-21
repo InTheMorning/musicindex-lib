@@ -292,6 +292,13 @@ network call. `musicindex-ffi` exports the subject in `ffi/src/node.rs`, with `c
 and the error as `NodeAddressError`. The case file is `node/cases/node-cases.json`
 ([node task 001](docs/tasks/node-task-001.md)). No app uses the crate at this time.
 
+`runner-common/` holds the crate `musicindex-runner-common` of musicindex ADR 0160 and ADR 0137 R-COVER-9. It is the
+shared code of the server runners: the settings from environment variables, the file write through a temporary file,
+the sequential JSON requests to the index and the blocking fetch through `musicindex-fetch-guard`. The feature `feed`
+adds the feed read of `musicindex-fetch`. The cover runner in `InTheMorning/musicindex-covers` uses it. It is not a
+client crate, so musicindex ADR 0121 R-IO-1 does not apply, and `musicindex-ffi` and `musicindex-wasm` do not export
+it. The crate has the license `AGPL-3.0-only` with no app store permission.
+
 `convert/` holds the crate `musicindex-convert` of musicindex ADR 0094. It is the one WAV to
 FLAC converter for HitIt and musicindex-live-publisher (R-CONVERT-1). It starts `flac` first
 and then `ffmpeg`, and it probes each program with a time limit and an output limit. When no
@@ -860,6 +867,7 @@ No ADR accepts `moodbar/`, and it has no folder.
 | `fetch/` | The remote item read and the enclosure download of musicindex ADR 0092 for HitIt and musicindex-live-publisher | `research_notes/music-feeds/station-import-request.md` in `../musicindex-research` |
 | `feed/` | The feed parse with no network call: the parser call, the image URL of an item and the private feed of musicindex ADR 0124 for the client apps and `fetch/` | `research_notes/client-apps/private-feed-parse-brief.md` in `../musicindex-research` |
 | `node/` | The node address check, the service list parse and the service bases of musicindex ADR 0157 for HitIt, Rainbrook and Rainbrook for Android | `research_notes/client-apps/configurable-endpoints.md` in `../musicindex-research` |
+| `runner-common/` | The shared code of the server runners of musicindex ADR 0160 for the cover runner | No research document |
 | `convert/` | The WAV to FLAC converter of musicindex ADR 0094 and the MP3 converter of musicindex ADR 0095 for HitIt and musicindex-live-publisher | No research document |
 | `publisher/` | The publisher kind, artist group, curator row and row text crate of musicindex ADR 0117 R-CORE-1 for the website, HitIt and Rainbrook | `research_notes/client-apps/row-rules-scope-brief.md` in `../musicindex-research` (row text) |
 | `relay-client/` | The live relay client crate of musicindex ADR 0117 R-CORE-1 for Rainbrook and the Android client app | `research_notes/client-apps/relay-events-move-brief.md` in `../musicindex-research` |
