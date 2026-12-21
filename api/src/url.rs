@@ -3,10 +3,11 @@
 /// Gives the URL of `path` on `base` with the parameters `pairs`. Each byte of a
 /// name or a value that is not an unreserved character of RFC 3986 is `%XX`.
 ///
-/// `path` replaces the path, the query and the fragment of `base`, as the
-/// `URLComponents` path of the Swift client does.
+/// The request keeps the path of `base` (musicindex ADR 0157 R-NODE-1 item 3).
+/// It removes the query, the fragment and trailing slashes before it appends `path`.
 pub(crate) fn url(base: &str, path: &str, pairs: &[(&str, String)]) -> String {
-    let mut text = origin(base).to_owned();
+    let end = base.find(['?', '#']).unwrap_or(base.len());
+    let mut text = base[..end].trim_end_matches('/').to_owned();
     text.push_str(path);
     for (index, (name, value)) in pairs.iter().enumerate() {
         text.push(if index == 0 { '?' } else { '&' });
@@ -15,15 +16,6 @@ pub(crate) fn url(base: &str, path: &str, pairs: &[(&str, String)]) -> String {
         encode_into(&mut text, value);
     }
     text
-}
-
-/// The scheme and the authority of `base`, with no path, query or fragment.
-fn origin(base: &str) -> &str {
-    let start = base.find("://").map_or(0, |index| index + 3);
-    let end = base[start..]
-        .find(['/', '?', '#'])
-        .map_or(base.len(), |index| start + index);
-    &base[..end]
 }
 
 pub(crate) fn encode_into(text: &mut String, value: &str) {
@@ -103,12 +95,11 @@ mod tests {
     }
 
     #[test]
-    fn replaces_the_path_and_the_query_of_the_base() {
+    fn keeps_the_path_and_removes_the_query_and_fragment() {
         for base in [
             "https://node.example",
             "https://node.example/",
             "https://node.example/?old=1",
-            "https://node.example/api/#top",
             "https://node.example?old=1",
         ] {
             assert_eq!(
@@ -117,9 +108,22 @@ mod tests {
                 "{base}"
             );
         }
+        for base in [
+            "https://node.example/api",
+            "https://node.example/api/",
+            "https://node.example/api//",
+            "https://node.example/api/#top",
+            "https://node.example/api?old=1#top",
+        ] {
+            assert_eq!(
+                url(base, "/v1/search", &[]),
+                "https://node.example/api/v1/search",
+                "{base}"
+            );
+        }
         assert_eq!(
             url("http://127.0.0.1:8080/x", "/v1/search", &[]),
-            "http://127.0.0.1:8080/v1/search"
+            "http://127.0.0.1:8080/x/v1/search"
         );
     }
 }

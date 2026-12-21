@@ -268,7 +268,10 @@ fn search_list_cases() {
         };
         let expected_rows = case.get("expected_rows").and_then(Value::as_object);
         let mut rows_seen = Vec::new();
-        let mut list = SearchList::new(base_url, options);
+        let case_base = case
+            .get("base_url")
+            .map_or(base_url, |value| value.as_str().expect("base_url"));
+        let mut list = SearchList::new(case_base, options);
         for (index, step) in case["steps"].as_array().expect("steps").iter().enumerate() {
             let effects: Vec<Value> = list
                 .update(event(&step["event"]))

@@ -25,7 +25,7 @@
           },
           "effects": [],
           "view": {
-            "url": "https://node.example/v1/node/capabilities",
+            "url": "https://node.example/old/v1/node/capabilities",
             "list": {
               "send_exclusions_only": false,
               "search_medium": false,
@@ -63,7 +63,7 @@
           },
           "effects": [],
           "view": {
-            "url": "https://node.example/v1/node/capabilities",
+            "url": "https://node.example/old/v1/node/capabilities",
             "list": {
               "send_exclusions_only": true,
               "search_medium": false,
@@ -101,7 +101,7 @@
           },
           "effects": [],
           "view": {
-            "url": "https://node.example/v1/node/capabilities",
+            "url": "https://node.example/old/v1/node/capabilities",
             "list": {
               "send_exclusions_only": false,
               "search_medium": true,
@@ -139,7 +139,7 @@
           },
           "effects": [],
           "view": {
-            "url": "https://node.example/v1/node/capabilities",
+            "url": "https://node.example/old/v1/node/capabilities",
             "list": {
               "send_exclusions_only": false,
               "search_medium": false,
@@ -177,7 +177,7 @@
           },
           "effects": [],
           "view": {
-            "url": "https://node.example/v1/node/capabilities",
+            "url": "https://node.example/old/v1/node/capabilities",
             "list": {
               "send_exclusions_only": false,
               "search_medium": false,
@@ -218,7 +218,7 @@
           },
           "effects": [],
           "view": {
-            "url": "https://node.example/v1/node/capabilities",
+            "url": "https://node.example/old/v1/node/capabilities",
             "list": {
               "send_exclusions_only": true,
               "search_medium": true,
@@ -256,7 +256,7 @@
           },
           "effects": [],
           "view": {
-            "url": "https://node.example/v1/node/capabilities",
+            "url": "https://node.example/old/v1/node/capabilities",
             "list": {
               "send_exclusions_only": false,
               "search_medium": false,
@@ -296,7 +296,7 @@
           },
           "effects": [],
           "view": {
-            "url": "https://node.example/v1/node/capabilities",
+            "url": "https://node.example/old/v1/node/capabilities",
             "list": {
               "send_exclusions_only": false,
               "search_medium": false,
@@ -336,7 +336,7 @@
           },
           "effects": [],
           "view": {
-            "url": "https://node.example/v1/node/capabilities",
+            "url": "https://node.example/old/v1/node/capabilities",
             "list": {
               "send_exclusions_only": false,
               "search_medium": false,
@@ -374,7 +374,7 @@
           },
           "effects": [],
           "view": {
-            "url": "https://node.example/v1/node/capabilities",
+            "url": "https://node.example/old/v1/node/capabilities",
             "list": {
               "send_exclusions_only": false,
               "search_medium": false,
@@ -402,7 +402,7 @@
           },
           "effects": [],
           "view": {
-            "url": "https://node.example/v1/node/capabilities",
+            "url": "https://node.example/old/v1/node/capabilities",
             "list": {
               "send_exclusions_only": false,
               "search_medium": false,
@@ -430,7 +430,7 @@
           },
           "effects": [],
           "view": {
-            "url": "https://node.example/v1/node/capabilities",
+            "url": "https://node.example/old/v1/node/capabilities",
             "list": {
               "send_exclusions_only": false,
               "search_medium": false,
@@ -463,7 +463,7 @@
           },
           "effects": [],
           "view": {
-            "url": "https://node.example/v1/node/capabilities",
+            "url": "https://node.example/old/v1/node/capabilities",
             "list": {
               "send_exclusions_only": false,
               "search_medium": true,
@@ -491,7 +491,7 @@
           },
           "effects": [],
           "view": {
-            "url": "https://node.example/v1/node/capabilities",
+            "url": "https://node.example/old/v1/node/capabilities",
             "list": {
               "send_exclusions_only": false,
               "search_medium": false,
@@ -524,7 +524,7 @@
           },
           "effects": [],
           "view": {
-            "url": "https://node.example/v1/node/capabilities",
+            "url": "https://node.example/old/v1/node/capabilities",
             "list": {
               "send_exclusions_only": false,
               "search_medium": true,
@@ -565,7 +565,7 @@
           },
           "effects": [],
           "view": {
-            "url": "https://node.example/v1/node/capabilities",
+            "url": "https://node.example/old/v1/node/capabilities",
             "list": {
               "send_exclusions_only": true,
               "search_medium": false,
@@ -603,7 +603,7 @@
           },
           "effects": [],
           "view": {
-            "url": "https://node.example/v1/node/capabilities",
+            "url": "https://node.example/old/v1/node/capabilities",
             "list": {
               "send_exclusions_only": false,
               "search_medium": false,
@@ -633,7 +633,7 @@
           },
           "effects": [],
           "view": {
-            "url": "https://node.example/v1/node/capabilities",
+            "url": "https://node.example/old/v1/node/capabilities",
             "list": {
               "send_exclusions_only": false,
               "search_medium": false,
@@ -668,7 +668,7 @@
           },
           "effects": [],
           "view": {
-            "url": "https://node.example/v1/node/capabilities",
+            "url": "https://node.example/old/v1/node/capabilities",
             "list": {
               "send_exclusions_only": false,
               "search_medium": true,
@@ -706,7 +706,7 @@
           },
           "effects": [],
           "view": {
-            "url": "https://node.example/v1/node/capabilities",
+            "url": "https://node.example/old/v1/node/capabilities",
             "list": {
               "send_exclusions_only": false,
               "search_medium": false,
@@ -746,7 +746,7 @@
           },
           "effects": [],
           "view": {
-            "url": "https://node.example/v1/node/capabilities",
+            "url": "https://node.example/old/v1/node/capabilities",
             "list": {
               "send_exclusions_only": false,
               "search_medium": false,
@@ -785,7 +785,7 @@
           },
           "effects": [],
           "view": {
-            "url": "https://node.example/v1/node/capabilities",
+            "url": "https://node.example/old/v1/node/capabilities",
             "list": {
               "send_exclusions_only": false,
               "search_medium": false,
@@ -824,7 +824,7 @@
           },
           "effects": [],
           "view": {
-            "url": "https://node.example/v1/node/capabilities",
+            "url": "https://node.example/old/v1/node/capabilities",
             "list": {
               "send_exclusions_only": false,
               "search_medium": false,
@@ -863,7 +863,7 @@
           },
           "effects": [],
           "view": {
-            "url": "https://node.example/v1/node/capabilities",
+            "url": "https://node.example/old/v1/node/capabilities",
             "list": {
               "send_exclusions_only": false,
               "search_medium": false,
@@ -901,7 +901,7 @@
           },
           "effects": [],
           "view": {
-            "url": "https://node.example/v1/node/capabilities",
+            "url": "https://node.example/old/v1/node/capabilities",
             "list": {
               "send_exclusions_only": false,
               "search_medium": false,

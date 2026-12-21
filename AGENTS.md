@@ -523,7 +523,9 @@ so a mosaic there needs one more request for each row. The case file is `api/cas
 
 The crate holds the route, the paging, the 429 pause, the join of equal requests and the list state. It has no
 network call, no clock and no timer (musicindex ADR 0121 R-IO-1). The case file is
-`api/cases/search-list-cases.json`. A read that the crate continues automatically stops after 10 pages.
+`api/cases/search-list-cases.json`. A request URL keeps the path of the base, with no query, no fragment and no
+slash at the end, and then the route path (musicindex ADR 0157 R-NODE-1 item 3,
+[api task 076](docs/tasks/api-task-076.md)). A read that the crate continues automatically stops after 10 pages.
 `SearchList`, `RecentFeedsList`, `ArtistBrowseList` and `RecentTracksList` have no limit, because the person scrolls
 them ([api task 019](docs/tasks/api-task-019.md), [api task 020](docs/tasks/api-task-020.md),
 [api task 021](docs/tasks/api-task-021.md) and [api task 022](docs/tasks/api-task-022.md)). The choices of the crate

@@ -201,7 +201,7 @@ fun main(args: Array<String>) {
         }
         val expectedRows = c.optJSONObject("expected_rows") ?: JSONObject()
         val rowsSeen = mutableSetOf<String>()
-        val list = SearchList(baseUrl, options)
+        val list = SearchList(if (c.has("base_url")) c.text("base_url") else baseUrl, options)
         for ((index, step) in c.getJSONArray("steps").objects().withIndex()) {
             stepCount += 1
             val effects = JSONArray(list.update(event(step.getJSONObject("event"))).map { effect(it) })

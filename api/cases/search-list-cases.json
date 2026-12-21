@@ -5,6 +5,150 @@
   "format": "Each step gives an event, the expected effects and the expected view. The options of a case are send_exclusions_only, search_medium, search_role_filter, playlist_links and podcasts. A missing option podcasts is true, as in SearchListOptions::default and in the binding, because musicindex ADR 0149 shows the scope Podcasts from the first view. After a 404 answer, the scope Podcasts gives the note \"This index has no podcasts.\" with an empty text, and all.podcasts is null. Each other missing option is false. The scope podcasts is in the view only with the option podcasts, and a step gives it as null when the view has no scope Podcasts. A scope that the view does not name is idle and empty with no note. A scope key that is absent has its default: rows [], state idle, has_more false, can_load_more false, note null. The state is idle, loading, paused:UNTIL_MS or failed:TEXT. publishers is the publisher row IDs in the sequence of the node, default []. all is the view of the scope All: releases, tracks and publishers are row IDs, default [], podcasts is the row IDs or null when the view has no scope Podcasts, and note defaults to null. sort is relevance, a_to_z, z_to_a, newest or oldest, default relevance. expected_rows gives the full row for an ID each time the row shows.",
   "cases": [
     {
+      "name": "base path with no trailing slash",
+      "owner": "musicindex ADR 0157 R-NODE-1 item 3",
+      "source": "docs/tasks/api-task-076.md",
+      "base_url": "https://example.org/musicindex",
+      "options": {
+        "podcasts": false
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "text": "rain"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://example.org/musicindex/v1/search?type=feed&q=rain"
+            },
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://example.org/musicindex/v1/search?type=track&q=rain"
+            },
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://example.org/musicindex/v1/search?type=publisher&q=rain&include=link_facts"
+            }
+          ],
+          "view": {
+            "releases": {
+              "state": "loading"
+            },
+            "tracks": {
+              "state": "loading"
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "backstage": {
+              "state": "loading"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "base path with one trailing slash",
+      "owner": "musicindex ADR 0157 R-NODE-1 item 3",
+      "source": "docs/tasks/api-task-076.md",
+      "base_url": "https://example.org/musicindex/",
+      "options": {
+        "podcasts": false
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "text": "rain"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://example.org/musicindex/v1/search?type=feed&q=rain"
+            },
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://example.org/musicindex/v1/search?type=track&q=rain"
+            },
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://example.org/musicindex/v1/search?type=publisher&q=rain&include=link_facts"
+            }
+          ],
+          "view": {
+            "releases": {
+              "state": "loading"
+            },
+            "tracks": {
+              "state": "loading"
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "backstage": {
+              "state": "loading"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "base path with two trailing slashes",
+      "owner": "musicindex ADR 0157 R-NODE-1 item 3",
+      "source": "docs/tasks/api-task-076.md",
+      "base_url": "https://example.org/musicindex//",
+      "options": {
+        "podcasts": false
+      },
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "text": "rain"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://example.org/musicindex/v1/search?type=feed&q=rain"
+            },
+            {
+              "type": "send",
+              "request": 2,
+              "url": "https://example.org/musicindex/v1/search?type=track&q=rain"
+            },
+            {
+              "type": "send",
+              "request": 3,
+              "url": "https://example.org/musicindex/v1/search?type=publisher&q=rain&include=link_facts"
+            }
+          ],
+          "view": {
+            "releases": {
+              "state": "loading"
+            },
+            "tracks": {
+              "state": "loading"
+            },
+            "artists": {
+              "state": "loading"
+            },
+            "backstage": {
+              "state": "loading"
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "Backstage includes known and other agreed roles",
       "owner": "musicindex ADR 0158 R-AGREED-3",
       "source": "docs/tasks/api-task-075.md",

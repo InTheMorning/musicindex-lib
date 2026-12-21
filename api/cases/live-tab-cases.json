@@ -56,12 +56,12 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/podcast/v1/live-items?view=now"
+              "url": "https://node.example/old/podcast/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/podcast/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/podcast/v1/live-items?view=upcoming"
             },
             {
               "type": "wake_at",
@@ -434,12 +434,12 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/podcast/v1/live-items?view=now"
+              "url": "https://node.example/old/podcast/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/podcast/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/podcast/v1/live-items?view=upcoming"
             },
             {
               "type": "wake_at",
@@ -602,17 +602,17 @@
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/v1/live-items?view=now"
+              "url": "https://node.example/old/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 4,
-              "url": "https://node.example/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/v1/live-items?view=upcoming"
             },
             {
               "type": "send",
               "request": 5,
-              "url": "https://node.example/v1/live-items?view=all&status=ended"
+              "url": "https://node.example/old/v1/live-items?view=all&status=ended"
             }
           ],
           "view": {
@@ -1036,12 +1036,12 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/podcast/v1/live-items?view=now"
+              "url": "https://node.example/old/podcast/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/podcast/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/podcast/v1/live-items?view=upcoming"
             },
             {
               "type": "wake_at",
@@ -1204,17 +1204,17 @@
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/v1/live-items?view=now"
+              "url": "https://node.example/old/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 4,
-              "url": "https://node.example/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/v1/live-items?view=upcoming"
             },
             {
               "type": "send",
               "request": 5,
-              "url": "https://node.example/v1/live-items?view=all&status=ended"
+              "url": "https://node.example/old/v1/live-items?view=all&status=ended"
             }
           ],
           "view": {
@@ -1778,12 +1778,12 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/podcast/v1/live-items?view=now"
+              "url": "https://node.example/old/podcast/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/podcast/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/podcast/v1/live-items?view=upcoming"
             },
             {
               "type": "wake_at",
@@ -1946,17 +1946,17 @@
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/v1/live-items?view=now"
+              "url": "https://node.example/old/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 4,
-              "url": "https://node.example/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/v1/live-items?view=upcoming"
             },
             {
               "type": "send",
               "request": 5,
-              "url": "https://node.example/v1/live-items?view=all&status=ended"
+              "url": "https://node.example/old/v1/live-items?view=all&status=ended"
             }
           ],
           "view": {
@@ -2128,7 +2128,7 @@
             {
               "type": "send",
               "request": 6,
-              "url": "https://node.example/v1/live-items?view=now&cursor=next%20%2F"
+              "url": "https://node.example/old/v1/live-items?view=now&cursor=next%20%2F"
             }
           ],
           "view": {
@@ -2198,7 +2198,7 @@
             {
               "type": "send",
               "request": 7,
-              "url": "https://node.example/v1/live-items?view=now&cursor=next%20%2F"
+              "url": "https://node.example/old/v1/live-items?view=now&cursor=next%20%2F"
             }
           ],
           "view": {
@@ -2268,7 +2268,7 @@
             {
               "type": "send",
               "request": 8,
-              "url": "https://node.example/v1/live-items?view=now&cursor=next%20%2F"
+              "url": "https://node.example/old/v1/live-items?view=now&cursor=next%20%2F"
             }
           ],
           "view": {
@@ -2338,7 +2338,7 @@
             {
               "type": "send",
               "request": 9,
-              "url": "https://node.example/v1/live-items?view=now&cursor=next%20%2F"
+              "url": "https://node.example/old/v1/live-items?view=now&cursor=next%20%2F"
             }
           ],
           "view": {
@@ -2408,7 +2408,7 @@
             {
               "type": "send",
               "request": 10,
-              "url": "https://node.example/v1/live-items?view=now&cursor=next%20%2F"
+              "url": "https://node.example/old/v1/live-items?view=now&cursor=next%20%2F"
             }
           ],
           "view": {
@@ -2478,7 +2478,7 @@
             {
               "type": "send",
               "request": 11,
-              "url": "https://node.example/v1/live-items?view=now&cursor=next%20%2F"
+              "url": "https://node.example/old/v1/live-items?view=now&cursor=next%20%2F"
             }
           ],
           "view": {
@@ -2548,7 +2548,7 @@
             {
               "type": "send",
               "request": 12,
-              "url": "https://node.example/v1/live-items?view=now&cursor=next%20%2F"
+              "url": "https://node.example/old/v1/live-items?view=now&cursor=next%20%2F"
             }
           ],
           "view": {
@@ -2618,7 +2618,7 @@
             {
               "type": "send",
               "request": 13,
-              "url": "https://node.example/v1/live-items?view=now&cursor=next%20%2F"
+              "url": "https://node.example/old/v1/live-items?view=now&cursor=next%20%2F"
             }
           ],
           "view": {
@@ -2688,7 +2688,7 @@
             {
               "type": "send",
               "request": 14,
-              "url": "https://node.example/v1/live-items?view=now&cursor=next%20%2F"
+              "url": "https://node.example/old/v1/live-items?view=now&cursor=next%20%2F"
             }
           ],
           "view": {
@@ -3026,12 +3026,12 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/podcast/v1/live-items?view=now"
+              "url": "https://node.example/old/podcast/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/podcast/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/podcast/v1/live-items?view=upcoming"
             },
             {
               "type": "wake_at",
@@ -3194,17 +3194,17 @@
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/v1/live-items?view=now"
+              "url": "https://node.example/old/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 4,
-              "url": "https://node.example/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/v1/live-items?view=upcoming"
             },
             {
               "type": "send",
               "request": 5,
-              "url": "https://node.example/v1/live-items?view=all&status=ended"
+              "url": "https://node.example/old/v1/live-items?view=all&status=ended"
             }
           ],
           "view": {
@@ -3533,17 +3533,17 @@
             {
               "type": "send",
               "request": 6,
-              "url": "https://node.example/v1/live-items?view=now"
+              "url": "https://node.example/old/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 7,
-              "url": "https://node.example/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/v1/live-items?view=upcoming"
             },
             {
               "type": "send",
               "request": 8,
-              "url": "https://node.example/v1/live-items?view=all&status=ended"
+              "url": "https://node.example/old/v1/live-items?view=all&status=ended"
             }
           ],
           "view": {
@@ -3632,7 +3632,7 @@
             {
               "type": "send",
               "request": 9,
-              "url": "https://node.example/v1/live-items?view=now&cursor=x"
+              "url": "https://node.example/old/v1/live-items?view=now&cursor=x"
             }
           ],
           "view": {
@@ -3954,12 +3954,12 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/podcast/v1/live-items?view=now"
+              "url": "https://node.example/old/podcast/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/podcast/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/podcast/v1/live-items?view=upcoming"
             },
             {
               "type": "wake_at",
@@ -4122,17 +4122,17 @@
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/v1/live-items?view=now"
+              "url": "https://node.example/old/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 4,
-              "url": "https://node.example/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/v1/live-items?view=upcoming"
             },
             {
               "type": "send",
               "request": 5,
-              "url": "https://node.example/v1/live-items?view=all&status=ended"
+              "url": "https://node.example/old/v1/live-items?view=all&status=ended"
             }
           ],
           "view": {
@@ -4409,17 +4409,17 @@
             {
               "type": "send",
               "request": 6,
-              "url": "https://node.example/v1/live-items?view=now"
+              "url": "https://node.example/old/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 7,
-              "url": "https://node.example/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/v1/live-items?view=upcoming"
             },
             {
               "type": "send",
               "request": 8,
-              "url": "https://node.example/v1/live-items?view=all&status=ended"
+              "url": "https://node.example/old/v1/live-items?view=all&status=ended"
             }
           ],
           "view": {
@@ -4735,12 +4735,12 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/podcast/v1/live-items?view=now"
+              "url": "https://node.example/old/podcast/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/podcast/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/podcast/v1/live-items?view=upcoming"
             },
             {
               "type": "wake_at",
@@ -4903,17 +4903,17 @@
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/v1/live-items?view=now"
+              "url": "https://node.example/old/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 4,
-              "url": "https://node.example/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/v1/live-items?view=upcoming"
             },
             {
               "type": "send",
               "request": 5,
-              "url": "https://node.example/v1/live-items?view=all&status=ended"
+              "url": "https://node.example/old/v1/live-items?view=all&status=ended"
             }
           ],
           "view": {
@@ -5185,17 +5185,17 @@
             {
               "type": "send",
               "request": 6,
-              "url": "https://node.example/v1/live-items?view=now"
+              "url": "https://node.example/old/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 7,
-              "url": "https://node.example/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/v1/live-items?view=upcoming"
             },
             {
               "type": "send",
               "request": 8,
-              "url": "https://node.example/v1/live-items?view=all&status=ended"
+              "url": "https://node.example/old/v1/live-items?view=all&status=ended"
             }
           ],
           "view": {
@@ -5399,17 +5399,17 @@
             {
               "type": "send",
               "request": 9,
-              "url": "https://node.example/v1/live-items?view=now"
+              "url": "https://node.example/old/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 10,
-              "url": "https://node.example/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/v1/live-items?view=upcoming"
             },
             {
               "type": "send",
               "request": 11,
-              "url": "https://node.example/v1/live-items?view=all&status=ended"
+              "url": "https://node.example/old/v1/live-items?view=all&status=ended"
             }
           ],
           "view": {
@@ -5516,12 +5516,12 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/podcast/v1/live-items?view=now"
+              "url": "https://node.example/old/podcast/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/podcast/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/podcast/v1/live-items?view=upcoming"
             },
             {
               "type": "wake_at",
@@ -5849,12 +5849,12 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/podcast/v1/live-items?view=now"
+              "url": "https://node.example/old/podcast/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/podcast/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/podcast/v1/live-items?view=upcoming"
             },
             {
               "type": "wake_at",
@@ -6017,17 +6017,17 @@
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/v1/live-items?view=now"
+              "url": "https://node.example/old/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 4,
-              "url": "https://node.example/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/v1/live-items?view=upcoming"
             },
             {
               "type": "send",
               "request": 5,
-              "url": "https://node.example/v1/live-items?view=all&status=ended"
+              "url": "https://node.example/old/v1/live-items?view=all&status=ended"
             }
           ],
           "view": {
@@ -6311,7 +6311,7 @@
             {
               "type": "send",
               "request": 6,
-              "url": "https://node.example/v1/live-items?view=now&cursor=next"
+              "url": "https://node.example/old/v1/live-items?view=now&cursor=next"
             }
           ],
           "view": {
@@ -6505,12 +6505,12 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/podcast/v1/live-items?view=now"
+              "url": "https://node.example/old/podcast/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/podcast/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/podcast/v1/live-items?view=upcoming"
             },
             {
               "type": "wake_at",
@@ -6747,17 +6747,17 @@
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/v1/live-items?view=now"
+              "url": "https://node.example/old/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 4,
-              "url": "https://node.example/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/v1/live-items?view=upcoming"
             },
             {
               "type": "send",
               "request": 5,
-              "url": "https://node.example/v1/live-items?view=all&status=ended"
+              "url": "https://node.example/old/v1/live-items?view=all&status=ended"
             }
           ],
           "view": {
@@ -6845,12 +6845,12 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/podcast/v1/live-items?view=now"
+              "url": "https://node.example/old/podcast/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/podcast/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/podcast/v1/live-items?view=upcoming"
             },
             {
               "type": "wake_at",
@@ -7013,17 +7013,17 @@
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/v1/live-items?view=now"
+              "url": "https://node.example/old/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 4,
-              "url": "https://node.example/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/v1/live-items?view=upcoming"
             },
             {
               "type": "send",
               "request": 5,
-              "url": "https://node.example/v1/live-items?view=all&status=ended"
+              "url": "https://node.example/old/v1/live-items?view=all&status=ended"
             }
           ],
           "view": {
@@ -7356,12 +7356,12 @@
             {
               "type": "send",
               "request": 6,
-              "url": "https://node.example/v1/live-items?view=now"
+              "url": "https://node.example/old/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 7,
-              "url": "https://node.example/v1/live-items?view=upcoming&cursor=x"
+              "url": "https://node.example/old/v1/live-items?view=upcoming&cursor=x"
             }
           ],
           "view": {
@@ -7657,12 +7657,12 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/podcast/v1/live-items?view=now"
+              "url": "https://node.example/old/podcast/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/podcast/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/podcast/v1/live-items?view=upcoming"
             },
             {
               "type": "wake_at",
@@ -7825,17 +7825,17 @@
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/v1/live-items?view=now"
+              "url": "https://node.example/old/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 4,
-              "url": "https://node.example/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/v1/live-items?view=upcoming"
             },
             {
               "type": "send",
               "request": 5,
-              "url": "https://node.example/v1/live-items?view=all&status=ended"
+              "url": "https://node.example/old/v1/live-items?view=all&status=ended"
             }
           ],
           "view": {
@@ -8082,17 +8082,17 @@
             {
               "type": "send",
               "request": 6,
-              "url": "https://node.example/v1/live-items?view=now"
+              "url": "https://node.example/old/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 7,
-              "url": "https://node.example/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/v1/live-items?view=upcoming"
             },
             {
               "type": "send",
               "request": 8,
-              "url": "https://node.example/v1/live-items?view=all&status=ended"
+              "url": "https://node.example/old/v1/live-items?view=all&status=ended"
             }
           ],
           "view": {
@@ -8408,12 +8408,12 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/podcast/v1/live-items?view=now"
+              "url": "https://node.example/old/podcast/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/podcast/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/podcast/v1/live-items?view=upcoming"
             },
             {
               "type": "wake_at",
@@ -8576,17 +8576,17 @@
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/v1/live-items?view=now"
+              "url": "https://node.example/old/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 4,
-              "url": "https://node.example/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/v1/live-items?view=upcoming"
             },
             {
               "type": "send",
               "request": 5,
-              "url": "https://node.example/v1/live-items?view=all&status=ended"
+              "url": "https://node.example/old/v1/live-items?view=all&status=ended"
             }
           ],
           "view": {
@@ -9191,12 +9191,12 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/podcast/v1/live-items?view=now"
+              "url": "https://node.example/old/podcast/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/podcast/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/podcast/v1/live-items?view=upcoming"
             },
             {
               "type": "wake_at",
@@ -9359,17 +9359,17 @@
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/v1/live-items?view=now"
+              "url": "https://node.example/old/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 4,
-              "url": "https://node.example/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/v1/live-items?view=upcoming"
             },
             {
               "type": "send",
               "request": 5,
-              "url": "https://node.example/v1/live-items?view=all&status=ended"
+              "url": "https://node.example/old/v1/live-items?view=all&status=ended"
             }
           ],
           "view": {
@@ -9613,12 +9613,12 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/podcast/v1/live-items?view=now"
+              "url": "https://node.example/old/podcast/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/podcast/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/podcast/v1/live-items?view=upcoming"
             },
             {
               "type": "wake_at",
@@ -9781,17 +9781,17 @@
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/v1/live-items?view=now"
+              "url": "https://node.example/old/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 4,
-              "url": "https://node.example/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/v1/live-items?view=upcoming"
             },
             {
               "type": "send",
               "request": 5,
-              "url": "https://node.example/v1/live-items?view=all&status=ended"
+              "url": "https://node.example/old/v1/live-items?view=all&status=ended"
             }
           ],
           "view": {
@@ -10035,12 +10035,12 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/podcast/v1/live-items?view=now"
+              "url": "https://node.example/old/podcast/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/podcast/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/podcast/v1/live-items?view=upcoming"
             },
             {
               "type": "wake_at",
@@ -10203,17 +10203,17 @@
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/v1/live-items?view=now"
+              "url": "https://node.example/old/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 4,
-              "url": "https://node.example/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/v1/live-items?view=upcoming"
             },
             {
               "type": "send",
               "request": 5,
-              "url": "https://node.example/v1/live-items?view=all&status=ended"
+              "url": "https://node.example/old/v1/live-items?view=all&status=ended"
             }
           ],
           "view": {
@@ -10409,22 +10409,22 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/live-items?view=now"
+              "url": "https://node.example/old/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/v1/live-items?view=upcoming"
             },
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/podcast/v1/live-items?view=now"
+              "url": "https://node.example/old/podcast/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 4,
-              "url": "https://node.example/podcast/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/podcast/v1/live-items?view=upcoming"
             }
           ],
           "expect": {
@@ -10643,12 +10643,12 @@
             {
               "type": "send",
               "request": 5,
-              "url": "https://node.example/podcast/v1/live-items?view=now"
+              "url": "https://node.example/old/podcast/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 6,
-              "url": "https://node.example/podcast/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/podcast/v1/live-items?view=upcoming"
             }
           ],
           "expect": {
@@ -10675,12 +10675,12 @@
             {
               "type": "send",
               "request": 7,
-              "url": "https://node.example/podcast/v1/live-items?view=now"
+              "url": "https://node.example/old/podcast/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 8,
-              "url": "https://node.example/podcast/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/podcast/v1/live-items?view=upcoming"
             }
           ],
           "expect": {
@@ -10704,22 +10704,22 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/live-items?view=now"
+              "url": "https://node.example/old/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/v1/live-items?view=upcoming"
             },
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/podcast/v1/live-items?view=now"
+              "url": "https://node.example/old/podcast/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 4,
-              "url": "https://node.example/podcast/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/podcast/v1/live-items?view=upcoming"
             }
           ],
           "expect": {}
@@ -10987,12 +10987,12 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/podcast/v1/live-items?view=now"
+              "url": "https://node.example/old/podcast/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/podcast/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/podcast/v1/live-items?view=upcoming"
             }
           ],
           "expect": {
@@ -11087,12 +11087,12 @@
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/v1/live-items?view=now"
+              "url": "https://node.example/old/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 4,
-              "url": "https://node.example/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/v1/live-items?view=upcoming"
             }
           ],
           "expect": {
@@ -11190,22 +11190,22 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/live-items?view=now"
+              "url": "https://node.example/old/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/v1/live-items?view=upcoming"
             },
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/podcast/v1/live-items?view=now"
+              "url": "https://node.example/old/podcast/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 4,
-              "url": "https://node.example/podcast/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/podcast/v1/live-items?view=upcoming"
             }
           ],
           "expect": {}
@@ -11323,12 +11323,12 @@
             {
               "type": "send",
               "request": 5,
-              "url": "https://node.example/v1/live-items?view=now"
+              "url": "https://node.example/old/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 6,
-              "url": "https://node.example/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/v1/live-items?view=upcoming"
             }
           ],
           "expect": {}
@@ -11391,12 +11391,12 @@
             {
               "type": "send",
               "request": 7,
-              "url": "https://node.example/podcast/v1/live-items?view=now"
+              "url": "https://node.example/old/podcast/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 8,
-              "url": "https://node.example/podcast/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/podcast/v1/live-items?view=upcoming"
             }
           ],
           "expect": {}
@@ -11458,12 +11458,12 @@
             {
               "type": "send",
               "request": 9,
-              "url": "https://node.example/podcast/v1/live-items?view=now"
+              "url": "https://node.example/old/podcast/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 10,
-              "url": "https://node.example/podcast/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/podcast/v1/live-items?view=upcoming"
             }
           ],
           "expect": {}
@@ -11695,22 +11695,22 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/live-items?view=now&not_host=wavlake.com"
+              "url": "https://node.example/old/v1/live-items?view=now&not_host=wavlake.com"
             },
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/live-items?view=upcoming&not_host=wavlake.com"
+              "url": "https://node.example/old/v1/live-items?view=upcoming&not_host=wavlake.com"
             },
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/podcast/v1/live-items?view=now"
+              "url": "https://node.example/old/podcast/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 4,
-              "url": "https://node.example/podcast/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/podcast/v1/live-items?view=upcoming"
             }
           ],
           "expect": {}
@@ -11820,12 +11820,12 @@
             {
               "type": "send",
               "request": 5,
-              "url": "https://node.example/podcast/v1/live-items?view=now"
+              "url": "https://node.example/old/podcast/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 6,
-              "url": "https://node.example/podcast/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/podcast/v1/live-items?view=upcoming"
             }
           ],
           "expect": {
@@ -11854,22 +11854,22 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/live-items?view=now"
+              "url": "https://node.example/old/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/v1/live-items?view=upcoming"
             },
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/podcast/v1/live-items?view=now"
+              "url": "https://node.example/old/podcast/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 4,
-              "url": "https://node.example/podcast/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/podcast/v1/live-items?view=upcoming"
             }
           ],
           "expect": {}
@@ -12021,22 +12021,22 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/live-items?view=now"
+              "url": "https://node.example/old/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/v1/live-items?view=upcoming"
             },
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/podcast/v1/live-items?view=now"
+              "url": "https://node.example/old/podcast/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 4,
-              "url": "https://node.example/podcast/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/podcast/v1/live-items?view=upcoming"
             }
           ],
           "expect": {}
@@ -12185,22 +12185,22 @@
             {
               "type": "send",
               "request": 5,
-              "url": "https://node.example/v1/live-items?view=now"
+              "url": "https://node.example/old/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 6,
-              "url": "https://node.example/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/v1/live-items?view=upcoming"
             },
             {
               "type": "send",
               "request": 7,
-              "url": "https://node.example/podcast/v1/live-items?view=now"
+              "url": "https://node.example/old/podcast/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 8,
-              "url": "https://node.example/podcast/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/podcast/v1/live-items?view=upcoming"
             }
           ],
           "expect": {
@@ -12228,22 +12228,22 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/live-items?view=now"
+              "url": "https://node.example/old/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/v1/live-items?view=upcoming"
             },
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/podcast/v1/live-items?view=now"
+              "url": "https://node.example/old/podcast/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 4,
-              "url": "https://node.example/podcast/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/podcast/v1/live-items?view=upcoming"
             }
           ],
           "expect": {}
@@ -12383,12 +12383,12 @@
             {
               "type": "send",
               "request": 5,
-              "url": "https://node.example/podcast/v1/live-items?view=now"
+              "url": "https://node.example/old/podcast/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 6,
-              "url": "https://node.example/podcast/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/podcast/v1/live-items?view=upcoming"
             }
           ],
           "expect": {}
@@ -12404,12 +12404,12 @@
             {
               "type": "send",
               "request": 7,
-              "url": "https://node.example/v1/live-items?view=now"
+              "url": "https://node.example/old/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 8,
-              "url": "https://node.example/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/v1/live-items?view=upcoming"
             }
           ],
           "expect": {}
@@ -12539,7 +12539,7 @@
             {
               "type": "send",
               "request": 9,
-              "url": "https://node.example/podcast/v1/live-items?view=now&cursor=c2"
+              "url": "https://node.example/old/podcast/v1/live-items?view=now&cursor=c2"
             }
           ],
           "expect": {
@@ -12618,22 +12618,22 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/live-items?view=now"
+              "url": "https://node.example/old/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/v1/live-items?view=upcoming"
             },
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/podcast/v1/live-items?view=now"
+              "url": "https://node.example/old/podcast/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 4,
-              "url": "https://node.example/podcast/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/podcast/v1/live-items?view=upcoming"
             }
           ],
           "expect": {}
@@ -12743,7 +12743,7 @@
             {
               "type": "send",
               "request": 5,
-              "url": "https://node.example/v1/live-items?view=now&cursor=c0"
+              "url": "https://node.example/old/v1/live-items?view=now&cursor=c0"
             }
           ],
           "expect": {}
@@ -12785,7 +12785,7 @@
             {
               "type": "send",
               "request": 6,
-              "url": "https://node.example/v1/live-items?view=now&cursor=c1"
+              "url": "https://node.example/old/v1/live-items?view=now&cursor=c1"
             }
           ],
           "expect": {}
@@ -12827,7 +12827,7 @@
             {
               "type": "send",
               "request": 7,
-              "url": "https://node.example/v1/live-items?view=now&cursor=c2"
+              "url": "https://node.example/old/v1/live-items?view=now&cursor=c2"
             }
           ],
           "expect": {}
@@ -12869,7 +12869,7 @@
             {
               "type": "send",
               "request": 8,
-              "url": "https://node.example/v1/live-items?view=now&cursor=c3"
+              "url": "https://node.example/old/v1/live-items?view=now&cursor=c3"
             }
           ],
           "expect": {}
@@ -12911,7 +12911,7 @@
             {
               "type": "send",
               "request": 9,
-              "url": "https://node.example/v1/live-items?view=now&cursor=c4"
+              "url": "https://node.example/old/v1/live-items?view=now&cursor=c4"
             }
           ],
           "expect": {}
@@ -12953,7 +12953,7 @@
             {
               "type": "send",
               "request": 10,
-              "url": "https://node.example/v1/live-items?view=now&cursor=c5"
+              "url": "https://node.example/old/v1/live-items?view=now&cursor=c5"
             }
           ],
           "expect": {}
@@ -12995,7 +12995,7 @@
             {
               "type": "send",
               "request": 11,
-              "url": "https://node.example/v1/live-items?view=now&cursor=c6"
+              "url": "https://node.example/old/v1/live-items?view=now&cursor=c6"
             }
           ],
           "expect": {}
@@ -13037,7 +13037,7 @@
             {
               "type": "send",
               "request": 12,
-              "url": "https://node.example/v1/live-items?view=now&cursor=c7"
+              "url": "https://node.example/old/v1/live-items?view=now&cursor=c7"
             }
           ],
           "expect": {}
@@ -13079,7 +13079,7 @@
             {
               "type": "send",
               "request": 13,
-              "url": "https://node.example/v1/live-items?view=now&cursor=c8"
+              "url": "https://node.example/old/v1/live-items?view=now&cursor=c8"
             }
           ],
           "expect": {}
@@ -13121,7 +13121,7 @@
             {
               "type": "send",
               "request": 14,
-              "url": "https://node.example/v1/live-items?view=now&cursor=c9"
+              "url": "https://node.example/old/v1/live-items?view=now&cursor=c9"
             }
           ],
           "expect": {}
@@ -13163,7 +13163,7 @@
             {
               "type": "send",
               "request": 15,
-              "url": "https://node.example/v1/live-items?view=now&cursor=c10"
+              "url": "https://node.example/old/v1/live-items?view=now&cursor=c10"
             }
           ],
           "expect": {}
@@ -13268,22 +13268,22 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/live-items?view=now"
+              "url": "https://node.example/old/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 2,
-              "url": "https://node.example/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/v1/live-items?view=upcoming"
             },
             {
               "type": "send",
               "request": 3,
-              "url": "https://node.example/podcast/v1/live-items?view=now"
+              "url": "https://node.example/old/podcast/v1/live-items?view=now"
             },
             {
               "type": "send",
               "request": 4,
-              "url": "https://node.example/podcast/v1/live-items?view=upcoming"
+              "url": "https://node.example/old/podcast/v1/live-items?view=upcoming"
             }
           ],
           "expect": {

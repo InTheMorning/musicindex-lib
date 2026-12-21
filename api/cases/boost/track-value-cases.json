@@ -270,7 +270,7 @@
             "feed_guid": " /?é",
             "track_guid": "é?/ "
           },
-          "expected": "https://api.musicindex.org/v1/feeds/%20%2F%3F%C3%A9/tracks/%C3%A9%3F%2F%20?include=payment_routes"
+          "expected": "https://api.musicindex.org/old/v1/feeds/%20%2F%3F%C3%A9/tracks/%C3%A9%3F%2F%20?include=payment_routes"
         }
       ]
     },

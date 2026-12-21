@@ -200,7 +200,7 @@ for c in cases {
         : SearchListOptions(plan: plan, playlistLinks: playlistLinks, podcasts: flag(given, "podcasts"))
     let expectedRows = (c["expected_rows"] as? Object) ?? [:]
     var rowsSeen = Set<String>()
-    let list = SearchList(baseUrl: baseUrl, options: options)
+    let list = SearchList(baseUrl: (c["base_url"] as? String) ?? baseUrl, options: options)
     for (index, step) in (c["steps"] as! [Object]).enumerated() {
         stepCount += 1
         let effects = list.update(event: event(step["event"] as! Object)).map(effect)

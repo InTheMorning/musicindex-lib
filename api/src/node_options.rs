@@ -13,7 +13,7 @@
 //!
 //! assert_eq!(node_options(0, &[]), NodeOptions::default());
 //! assert_eq!(node_options_url("https://node.example/path"),
-//!     "https://node.example/v1/node/capabilities");
+//!     "https://node.example/path/v1/node/capabilities");
 //! ```
 use serde_json::Value;
 
