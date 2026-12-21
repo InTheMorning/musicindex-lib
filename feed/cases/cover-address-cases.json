@@ -1,0 +1,138 @@
+{
+  "format": "Each case gives a name, a base URL, the original cover_url text and a side in pixels. The case gives the expected address or the error code base.",
+  "cases": [
+    {
+      "name": "Default base with side 192",
+      "base": "https://musicindex.org/art",
+      "cover_url": "https://example.com/cover.jpg",
+      "side": 192,
+      "address": "https://musicindex.org/art/v1/f8ebf6e202ed59a990ae625477c0e2d9/192.webp"
+    },
+    {
+      "name": "Default base with side 512",
+      "base": "https://musicindex.org/art",
+      "cover_url": "https://example.com/cover.jpg",
+      "side": 512,
+      "address": "https://musicindex.org/art/v1/f8ebf6e202ed59a990ae625477c0e2d9/512.webp"
+    },
+    {
+      "name": "Base with one trailing slash",
+      "base": "https://a.example/art/",
+      "cover_url": "https://example.com/cover.jpg",
+      "side": 192,
+      "address": "https://a.example/art/v1/f8ebf6e202ed59a990ae625477c0e2d9/192.webp"
+    },
+    {
+      "name": "Base with its final slash removed",
+      "base": "https://a.example/art",
+      "cover_url": "https://example.com/cover.jpg",
+      "side": 192,
+      "address": "https://a.example/art/v1/f8ebf6e202ed59a990ae625477c0e2d9/192.webp"
+    },
+    {
+      "name": "Base with two trailing slashes",
+      "base": "https://a.example/art//",
+      "cover_url": "https://example.com/cover.jpg",
+      "side": 192,
+      "address": "https://a.example/art//v1/f8ebf6e202ed59a990ae625477c0e2d9/192.webp"
+    },
+    {
+      "name": "Cover URL with a capital letter in the host and a space in the path",
+      "base": "https://musicindex.org/art",
+      "cover_url": "https://Example.com/a b.jpg",
+      "side": 192,
+      "address": "https://musicindex.org/art/v1/3c057078241b639af5818712c5e5f6f9/192.webp"
+    },
+    {
+      "name": "Cover URL with a parent path segment",
+      "base": "https://musicindex.org/art",
+      "cover_url": "https://example.com/a/../b.jpg",
+      "side": 192,
+      "address": "https://musicindex.org/art/v1/8446d2571fe3523d9e89828c791708e4/192.webp"
+    },
+    {
+      "name": "Cover URL with non-ASCII text",
+      "base": "https://musicindex.org/art",
+      "cover_url": "https://example.com/ü.jpg",
+      "side": 512,
+      "address": "https://musicindex.org/art/v1/5aa3474d93f9069f7c689be73a0b9411/512.webp"
+    },
+    {
+      "name": "Cover URL with a trailing space",
+      "base": "https://musicindex.org/art",
+      "cover_url": "https://example.com/cover.jpg ",
+      "side": 512,
+      "address": "https://musicindex.org/art/v1/0af6f21a8b6014fb579f3f66d00582c4/512.webp"
+    },
+    {
+      "name": "Empty cover URL",
+      "base": "https://musicindex.org/art",
+      "cover_url": "",
+      "side": 192,
+      "address": "https://musicindex.org/art/v1/e3b0c44298fc1c149afbf4c8996fb924/192.webp"
+    },
+    {
+      "name": "Cover URL of 55 bytes",
+      "base": "https://musicindex.org/art",
+      "cover_url": "https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.jpg",
+      "side": 192,
+      "address": "https://musicindex.org/art/v1/9af77c9c412080c31d708dc9ce0dd89c/192.webp"
+    },
+    {
+      "name": "Cover URL of 56 bytes",
+      "base": "https://musicindex.org/art",
+      "cover_url": "https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.jpg",
+      "side": 192,
+      "address": "https://musicindex.org/art/v1/1c9e5d91db12721da9dcfa458375f44d/192.webp"
+    },
+    {
+      "name": "Cover URL of 130 bytes",
+      "base": "https://musicindex.org/art",
+      "cover_url": "https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.jpg",
+      "side": 512,
+      "address": "https://musicindex.org/art/v1/3358474c146677d9f66173a2d188ed98/512.webp"
+    },
+    {
+      "name": "Base with the HTTP scheme",
+      "base": "http://musicindex.org/art",
+      "cover_url": "https://example.com/cover.jpg",
+      "side": 192,
+      "error": "base"
+    },
+    {
+      "name": "Base with no text after the HTTPS scheme",
+      "base": "https://",
+      "cover_url": "https://example.com/cover.jpg",
+      "side": 192,
+      "error": "base"
+    },
+    {
+      "name": "Base with a query",
+      "base": "https://a.example/art?x=1",
+      "cover_url": "https://example.com/cover.jpg",
+      "side": 192,
+      "error": "base"
+    },
+    {
+      "name": "Base with a fragment",
+      "base": "https://a.example/art#x",
+      "cover_url": "https://example.com/cover.jpg",
+      "side": 192,
+      "error": "base"
+    },
+    {
+      "name": "Base with an uppercase scheme",
+      "base": "HTTPS://musicindex.org/art",
+      "cover_url": "https://example.com/cover.jpg",
+      "side": 192,
+      "error": "base"
+    },
+    {
+      "name": "Base with only a slash after the HTTPS scheme",
+      "base": "https:///",
+      "cover_url": "https://example.com/cover.jpg",
+      "side": 192,
+      "error": "base"
+    }
+  ]
+}

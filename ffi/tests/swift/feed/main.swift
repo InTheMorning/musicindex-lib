@@ -171,7 +171,8 @@ func check(_ actual: Any, _ expected: Any, _ label: String, differences: inout [
     }
 }
 
-precondition(CommandLine.arguments.count == 3, "Supply `private-feed-cases.json` and `media-source-cases.json`.")
+precondition(CommandLine.arguments.count == 4,
+             "Supply `private-feed-cases.json`, `media-source-cases.json` and `cover-address-cases.json`.")
 var differences: [String] = []
 let privateFile = try readFile(CommandLine.arguments[1])
 let cases = privateFile["cases"] as! [Object]
@@ -205,9 +206,38 @@ for c in trialCases {
     }
 }
 
+let coverFile = try readFile(CommandLine.arguments[3])
+let coverCases = coverFile["cases"] as! [Object]
+precondition(!coverCases.isEmpty)
+check(defaultCoverBase(), "https://musicindex.org/art", "Default cover base", differences: &differences)
+for c in coverCases {
+    let name = text(c, "name")
+    let coverUrl = text(c, "cover_url")
+    let side: CoverSide
+    switch c["side"] as! Int {
+    case 192: side = .px192
+    case 512: side = .px512
+    default: preconditionFailure("Invalid case side.")
+    }
+    let actual: Object
+    do {
+        actual = ["address": try coverAddress(base: text(c, "base"), coverUrl: coverUrl, side: side)]
+    } catch CoverAddressError.Base {
+        actual = ["error": "base"]
+    }
+    if let address = c["address"] as? String {
+        let parts = address.components(separatedBy: "/")
+        check(actual, ["address": address], name, differences: &differences)
+        check(coverKey(coverUrl: coverUrl), parts[parts.count - 2], name, differences: &differences)
+    } else {
+        check(actual, ["error": text(c, "error")], name, differences: &differences)
+    }
+}
+
 if differences.isEmpty {
     print("Swift binding: \(cases.count) cases of private-feed-cases.json pass.")
     print("Swift binding: \(candidateCases.count + filterCases.count + trialCases.count) cases of media-source-cases.json pass.")
+    print("Swift binding has \(coverCases.count) passing cover address cases.")
 } else {
     differences.forEach { print($0) }
     exit(1)

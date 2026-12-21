@@ -136,7 +136,7 @@ private fun label(value: JSONObject): String {
 }
 
 fun main(args: Array<String>) {
-    check(args.size == 2) { "Supply `private-feed-cases.json` and `media-source-cases.json`." }
+    check(args.size == 3) { "Supply `private-feed-cases.json`, `media-source-cases.json` and `cover-address-cases.json`." }
     val cases = JSONObject(File(args[0]).readText()).getJSONArray("cases").objects()
     check(cases.isNotEmpty()) { "The case list is empty" }
     val differences = mutableListOf<String>()
@@ -201,9 +201,39 @@ fun main(args: Array<String>) {
             }
         }
     }
+    val coverCases = JSONObject(File(args[2]).readText()).getJSONArray("cases").objects()
+    check(coverCases.isNotEmpty())
+    check(defaultCoverBase() == "https://musicindex.org/art")
+    for (c in coverCases) {
+        val name = c.text("name")
+        val coverUrl = c.text("cover_url")
+        val side = when (c.getInt("side")) {
+            192 -> CoverSide.PX192
+            512 -> CoverSide.PX512
+            else -> error("Invalid case side.")
+        }
+        val actual = try {
+            obj("address" to coverAddress(c.text("base"), coverUrl, side))
+        } catch (_: CoverAddressException.Base) {
+            obj("error" to "base")
+        }
+        val address = c.optionalText("address")
+        val expected = if (address != null) {
+            val key = address.substringBeforeLast('/').substringAfterLast('/')
+            val actualKey = coverKey(coverUrl)
+            if (actualKey != key) differences += "$name. Actual key $actualKey. Expected $key."
+            obj("address" to address)
+        } else {
+            obj("error" to c.text("error"))
+        }
+        if (json(actual) != json(expected)) {
+            differences += "$name. Actual $actual. Expected $expected."
+        }
+    }
     if (differences.isEmpty()) {
         println("Kotlin binding: ${cases.size} cases of private-feed-cases.json pass.")
         println("Kotlin binding: ${candidateCases.size + filterCases.size + trialCases.size} cases of media-source-cases.json pass.")
+        println("Kotlin binding has ${coverCases.size} passing cover address cases.")
     } else {
         differences.forEach { println(it) }
         exitProcess(1)

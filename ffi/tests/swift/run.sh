@@ -47,7 +47,8 @@ done
 "$out/relay-cases" relay-client/cases
 "$out/stream-cases" stream/cases
 "$out/nwc-cases" nwc/cases/nwc-cases.json
-"$out/feed-cases" feed/cases/private-feed-cases.json feed/cases/media-source-cases.json
+"$out/feed-cases" feed/cases/private-feed-cases.json feed/cases/media-source-cases.json \
+    feed/cases/cover-address-cases.json
 "$out/api-cases" api/cases/search-list-cases.json \
     api/cases/node-options-cases.json api/cases/recent-feeds-cases.json api/cases/artist-names-cases.json \
     api/cases/live-tab-cases.json api/cases/station-cases.json api/cases/feed-page-cases.json \

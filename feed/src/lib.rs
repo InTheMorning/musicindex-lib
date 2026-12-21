@@ -11,10 +11,12 @@
 //! The crate has no network call, no timer and no store (musicindex ADR 0121
 //! R-IO-1). The app fetches the text.
 
+pub mod cover;
 mod image;
 mod private;
 pub mod sources;
 
+pub use cover::{CoverAddressError, CoverSide, DEFAULT_COVER_BASE, cover_address, cover_key};
 pub use image::{MAX_IMAGE_URL_CHARS, good_image_url, image_url};
 pub use private::{
     AudioEnclosure, PrivateFeed, PrivateFeedError, PrivateItem, Recipient, ValueBlock,

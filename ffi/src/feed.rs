@@ -12,6 +12,77 @@ use musicindex_feed::{
     ValueBlock,
 };
 
+/// The side length of a square cover copy
+#[derive(Clone, Copy, Debug, Eq, PartialEq, uniffi::Enum)]
+pub enum CoverSide {
+    /// A side of 192 pixels
+    Px192,
+    /// A side of 512 pixels
+    Px512,
+}
+
+impl From<CoverSide> for feed::CoverSide {
+    fn from(side: CoverSide) -> Self {
+        match side {
+            CoverSide::Px192 => Self::Px192,
+            CoverSide::Px512 => Self::Px512,
+        }
+    }
+}
+
+/// The cause of an invalid cover address
+#[derive(Clone, Copy, Debug, Eq, PartialEq, uniffi::Error)]
+pub enum CoverAddressError {
+    /// The base fails the text check
+    Base,
+}
+
+impl std::fmt::Display for CoverAddressError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Base => feed::CoverAddressError::Base.fmt(f),
+        }
+    }
+}
+
+impl std::error::Error for CoverAddressError {}
+
+impl From<feed::CoverAddressError> for CoverAddressError {
+    fn from(error: feed::CoverAddressError) -> Self {
+        match error {
+            feed::CoverAddressError::Base => Self::Base,
+        }
+    }
+}
+
+/// Gives the default base URL for cover copies
+#[uniffi::export]
+#[must_use]
+pub fn default_cover_base() -> String {
+    feed::DEFAULT_COVER_BASE.to_owned()
+}
+
+/// Gives the key of the original cover URL
+#[uniffi::export]
+#[must_use]
+pub fn cover_key(cover_url: &str) -> String {
+    feed::cover_key(cover_url)
+}
+
+/// Gives the address of a cover copy
+///
+/// # Errors
+///
+/// Gives [`CoverAddressError::Base`] if the base fails the text check.
+#[uniffi::export]
+pub fn cover_address(
+    base: &str,
+    cover_url: &str,
+    side: CoverSide,
+) -> Result<String, CoverAddressError> {
+    Ok(feed::cover_address(base, cover_url, side.into())?)
+}
+
 /// The values of a private feed.
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct PrivateFeed {

@@ -271,6 +271,15 @@ and the items with an audio enclosure. It gives the error `NoMedium` for a feed 
 The case file is `feed/cases/private-feed-cases.json`. The choices of the function are in
 [feed task 001](docs/tasks/feed-task-001.md). No app uses the function at this time.
 
+`cover_address` gives the address `BASE/v1/KEY/SIDE.webp` of a cover copy, and `cover_key` gives `KEY`: the first 32
+hexadecimal digits of the SHA-256 of the exact cover URL text (musicindex ADR 0137 R-COVER-1 and R-COVER-12). The
+function removes one slash at the end of `BASE`, and `BASE` is not an input of the hash. The JavaScript module
+`feed/web/cover-address.mjs` is synchronous and has its own SHA-256 code. The case file
+`feed/cases/cover-address-cases.json` runs in Rust, in the module test, and in the Swift and Kotlin runners. The
+module test runs in Node.js 22 or with `deno test -A`. `musicindex-ffi` exports `cover_address`, `cover_key`,
+`CoverSide` and `default_cover_base`, and `musicindex-wasm` does not export the function at this time
+([feed task 004](docs/tasks/feed-task-004.md)). No app uses the function at this time.
+
 `convert/` holds the crate `musicindex-convert` of musicindex ADR 0094. It is the one WAV to
 FLAC converter for HitIt and musicindex-live-publisher (R-CONVERT-1). It starts `flac` first
 and then `ffmpeg`, and it probes each program with a time limit and an output limit. When no
