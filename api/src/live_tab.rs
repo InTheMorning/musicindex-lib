@@ -14,7 +14,7 @@
 //!
 //! let mut tab = LiveTabList::new("https://node.example");
 //! let effects = tab.update(LiveTabEvent::Open {
-//!     feeds: vec!["feed-guid".into()], artist_keys: vec![],
+//!     feeds: vec!["feed-guid".into()],
 //!     now_ms: 100, unix_secs: 1_000_000,
 //! });
 //! assert_eq!(effects.len(), 4);
@@ -32,20 +32,15 @@ use crate::{FilterState, ListFilter, MediumGroup};
 use musicindex_search::saved_filter::ListRoute;
 
 use crate::generated::{LiveItemListResponse, LiveItemsPage};
-use crate::recent_feeds::RecentFeedsQueryState;
 use crate::request::{PagedRequest, Requests, Response};
 use crate::station::live_item_candidates;
 use crate::url::url;
-use crate::{
-    ListEffect, ListState, NO_PODCASTS_TEXT, RecentFeedRow, RecentFeedsQuery, UNAVAILABLE_TEXT,
-};
+use crate::{ListEffect, ListState, NO_PODCASTS_TEXT, UNAVAILABLE_TEXT};
 
 /// The time between reads, in milliseconds
 pub const READ_INTERVAL_MS: u64 = 60_000;
 /// The time that an ended item stays, in seconds
 pub const RECENTLY_LIVE_SECS: i64 = 604_800;
-/// The maximum number of new releases
-pub const NEW_RELEASE_COUNT: usize = 20;
 
 /// A segment of the Live tab
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -178,14 +173,12 @@ pub enum LiveTabEvent {
     /// Opens the tab with the current follows and the two app clocks.
     Open {
         feeds: Vec<String>,
-        artist_keys: Vec<String>,
         now_ms: u64,
         unix_secs: i64,
     },
     /// Changes the follows and gives the two app clocks.
     Follows {
         feeds: Vec<String>,
-        artist_keys: Vec<String>,
         now_ms: u64,
         unix_secs: i64,
     },
@@ -228,19 +221,12 @@ pub struct LiveTabView {
     pub starting_soon: Vec<LiveTabRow>,
     /// Items with the newest end first.
     pub recently_live: Vec<LiveTabRow>,
-    /// The newest releases from followed artists.
-    pub new_releases: Vec<RecentFeedRow>,
     /// The read state.
     pub state: ListState,
     /// The start time of the last completed read.
     pub read_at_ms: Option<u64>,
 }
 
-#[derive(Clone, Debug, Default, Eq, PartialEq)]
-struct Follows {
-    feeds: Vec<String>,
-    artist_keys: Vec<String>,
-}
 #[derive(Debug)]
 struct SectionRead {
     group: MediumGroup,
@@ -327,21 +313,18 @@ struct Read {
     probe: bool,
     start: u64,
     unix_secs: i64,
-    follows: Follows,
+    follows: Vec<String>,
     sections: Vec<SectionRead>,
-    artists: Vec<RecentFeedsQueryState>,
 }
 impl Read {
     fn states(&self, requests: &Requests) -> Vec<ListState> {
         self.sections
             .iter()
             .map(|s| requests.state(&s.page))
-            .chain(self.artists.iter().map(|a| requests.state(&a.page)))
             .collect()
     }
     fn waiting(&self) -> bool {
         self.sections.iter().any(|s| s.page.waiting())
-            || self.artists.iter().any(|a| a.page.waiting())
     }
 }
 
@@ -352,8 +335,8 @@ pub struct LiveTabList {
     base_url: String,
     requests: Requests,
     visible: bool,
-    follows: Follows,
-    last_follows: Option<Follows>,
+    follows: Vec<String>,
+    last_follows: Option<Vec<String>>,
     reads: [Option<Read>; 3],
     view: LiveTabView,
     pending: [bool; 3],
@@ -371,7 +354,7 @@ impl LiveTabList {
             base_url: base_url.to_owned(),
             requests: Requests::default(),
             visible: false,
-            follows: Follows::default(),
+            follows: Vec::new(),
             last_follows: None,
             reads: std::array::from_fn(|_| None),
             pending: [false; 3],
@@ -388,7 +371,6 @@ impl LiveTabList {
                 live_now: vec![],
                 starting_soon: vec![],
                 recently_live: vec![],
-                new_releases: vec![],
                 state: ListState::Idle,
                 read_at_ms: None,
             },
@@ -433,7 +415,6 @@ impl LiveTabList {
                 self.view.live_now.clear();
                 self.view.starting_soon.clear();
                 self.view.recently_live.clear();
-                self.view.new_releases.clear();
                 self.view.read_at_ms = None;
                 self.view.state = ListState::Idle;
                 self.view.music = LiveSegmentView::default();
@@ -445,19 +426,17 @@ impl LiveTabList {
             }
             LiveTabEvent::Open {
                 feeds,
-                artist_keys,
                 now_ms,
                 unix_secs,
             }
             | LiveTabEvent::Follows {
                 feeds,
-                artist_keys,
                 now_ms,
                 unix_secs,
             } => {
                 wake_again = opens;
                 self.visible |= opens;
-                self.follows = Follows { feeds, artist_keys };
+                self.follows = feeds;
                 self.time(now_ms, unix_secs);
                 self.pending[0] = self.last_follows.as_ref() != Some(&self.follows)
                     || (opens && self.due(LiveSegment::MyStations));
@@ -517,10 +496,6 @@ impl LiveTabList {
                         read.sections.iter_mut().find(|s| s.page.sending(request))
                     {
                         section.page.fail(UNAVAILABLE_TEXT);
-                    } else if let Some(artist) =
-                        read.artists.iter_mut().find(|a| a.page.sending(request))
-                    {
-                        artist.page.fail(UNAVAILABLE_TEXT);
                     }
                 }
             }
@@ -553,9 +528,6 @@ impl LiveTabList {
                     for section in &mut read.sections {
                         section.send(&self.base_url, &mut self.requests, &mut effects);
                     }
-                    for artist in &mut read.artists {
-                        artist.send(&self.base_url, &mut self.requests, &mut effects);
-                    }
                 }
             }
         }
@@ -566,10 +538,9 @@ impl LiveTabList {
     }
     fn response(&mut self, request: u64, response: Response<'_>, effects: &mut Vec<ListEffect>) {
         let owner = SEGMENTS.into_iter().find(|s| {
-            self.reads[s.index()].as_ref().is_some_and(|r| {
-                r.sections.iter().any(|s| s.page.sending(request))
-                    || r.artists.iter().any(|a| a.page.sending(request))
-            })
+            self.reads[s.index()]
+                .as_ref()
+                .is_some_and(|r| r.sections.iter().any(|s| s.page.sending(request)))
         });
         let Some(segment) = owner else {
             return;
@@ -587,12 +558,11 @@ impl LiveTabList {
                 self.availability = Availability::Present;
             }
         }
-        if let Some(read) = &mut self.reads[segment.index()] {
-            if let Some(section) = read.sections.iter_mut().find(|s| s.page.sending(request)) {
-                section.response(&mut self.requests, response, effects);
-            } else if let Some(artist) = read.artists.iter_mut().find(|a| a.page.sending(request)) {
-                artist.response(&mut self.requests, response, effects);
-            }
+        if let Some(section) = self.reads[segment.index()]
+            .as_mut()
+            .and_then(|read| read.sections.iter_mut().find(|s| s.page.sending(request)))
+        {
+            section.response(&mut self.requests, response, effects);
         }
     }
     /// After a `404` answer, Podcasts sends no read (musicindex ADR 0140 R-LIVETAB-1 item 3).
@@ -656,29 +626,12 @@ impl LiveTabList {
                 .map(|s| {
                     SectionRead::new(
                         s,
-                        !followed || !self.follows.feeds.is_empty(),
+                        !followed || !self.follows.is_empty(),
                         self.filter.as_ref(),
                         segment,
                     )
                 })
                 .collect(),
-            artists: if followed {
-                self.follows
-                    .artist_keys
-                    .iter()
-                    .map(|key| {
-                        RecentFeedsQueryState::with_filter(
-                            RecentFeedsQuery {
-                                artist_key: Some(key.clone()),
-                                ..RecentFeedsQuery::default()
-                            },
-                            self.filter.as_ref(),
-                        )
-                    })
-                    .collect()
-            } else {
-                vec![]
-            },
         });
         self.requests.wake(self.waiting(), effects);
     }
@@ -753,22 +706,6 @@ impl LiveTabList {
             ListState::Idle
         };
         if segment == LiveSegment::MyStations {
-            if !read
-                .artists
-                .iter()
-                .any(|a| matches!(self.requests.state(&a.page), ListState::Failed { .. }))
-            {
-                let mut ids = HashSet::new();
-                let mut rows: Vec<_> = read
-                    .artists
-                    .iter()
-                    .flat_map(|a| a.view(&self.requests).rows)
-                    .filter(|r| ids.insert(r.feed_guid.clone()))
-                    .collect();
-                rows.sort_by_key(|r| std::cmp::Reverse(r.release_date));
-                rows.truncate(NEW_RELEASE_COUNT);
-                self.view.new_releases = rows;
-            }
             self.view.state = state;
             self.view.read_at_ms = Some(read.start);
             self.pending[0] = read.follows != self.follows;
@@ -791,15 +728,11 @@ impl LiveTabList {
         view.segments = SEGMENTS.to_vec();
         view.podcasts.note =
             (!self.reads_segment(LiveSegment::Podcasts)).then(|| NO_PODCASTS_TEXT.to_owned());
-        let states = [
-            (!self.follows.feeds.is_empty(), ListRoute::LiveItems),
-            (!self.follows.artist_keys.is_empty(), ListRoute::FeedsRecent),
-        ]
-        .into_iter()
-        .filter(|(enabled, _)| *enabled)
-        .map(|(_, route)| optional_params(self.filter.as_ref(), route, None).0);
-        view.filter = FilterState::worst(states)
-            .unwrap_or_else(|| FilterState::unrequested(self.filter.as_ref()));
+        view.filter = if self.follows.is_empty() {
+            FilterState::unrequested(self.filter.as_ref())
+        } else {
+            optional_params(self.filter.as_ref(), ListRoute::LiveItems, None).0
+        };
         view.music.filter = segment_filter(self.filter.as_ref(), LiveSegment::Music).0;
         view.podcasts.filter = segment_filter(self.filter.as_ref(), LiveSegment::Podcasts).0;
         for rows in [
@@ -807,7 +740,7 @@ impl LiveTabList {
             &mut view.starting_soon,
             &mut view.recently_live,
         ] {
-            rows.retain(|r| self.follows.feeds.contains(&r.feed_guid));
+            rows.retain(|r| self.follows.contains(&r.feed_guid));
         }
         for rows in [
             &mut view.live_now,

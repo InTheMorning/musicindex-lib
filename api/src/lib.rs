@@ -59,7 +59,7 @@ pub use url::is_private_key;
 pub mod live_tab;
 pub use live_tab::{
     LiveSegment, LiveSegmentView, LiveTabEvent, LiveTabList, LiveTabRow, LiveTabSection,
-    LiveTabView, NEW_RELEASE_COUNT, READ_INTERVAL_MS, RECENTLY_LIVE_SECS,
+    LiveTabView, READ_INTERVAL_MS, RECENTLY_LIVE_SECS,
 };
 
 pub mod list_filter;

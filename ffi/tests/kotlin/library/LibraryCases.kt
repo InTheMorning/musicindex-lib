@@ -44,6 +44,7 @@ private fun kind(value: String): FollowKind = when (value) {
     "artistPublisher" -> FollowKind.ARTIST_PUBLISHER
     "playlist" -> FollowKind.PLAYLIST
     "curator" -> FollowKind.CURATOR
+    "release" -> FollowKind.RELEASE
     else -> error("Unknown follow kind: $value")
 }
 private fun kindText(value: FollowKind): String = when (value) {
@@ -51,6 +52,7 @@ private fun kindText(value: FollowKind): String = when (value) {
     FollowKind.ARTIST_PUBLISHER -> "artistPublisher"
     FollowKind.PLAYLIST -> "playlist"
     FollowKind.CURATOR -> "curator"
+    FollowKind.RELEASE -> "release"
 }
 private fun follow(v: JSONObject) = Follow(kind(v.getString("kind")), v.getString("key"), v.getString("name"))
 private fun obj(v: Follow): JSONObject = JSONObject().put("kind", kindText(v.kind)).put("key", v.key).put("name", v.name)
@@ -206,7 +208,10 @@ private fun event(v: JSONObject, root: File): LibraryEvent = when (v.getString("
     "read_followed_feeds" -> LibraryEvent.ReadFollowedFeeds(v.getLong("now_ms").toULong(), v.getLong("unix_secs"), v.getBoolean("refresh"))
     "response" -> LibraryEvent.Response(v.getLong("request").toULong(), v.getInt("status").toUShort(), v.optional("retry_after") as? String, v.getJSONObject("body").toString().toByteArray(), v.getLong("now_ms").toULong())
     "network_failed" -> LibraryEvent.NetworkFailed(v.getLong("request").toULong())
-    "clock" -> LibraryEvent.Clock(v.getLong("now_ms").toULong(), v.getLong("unix_secs"))
+    "clock" -> LibraryEvent.Clock(v.getLong("now_ms").toULong(), v.getLong("unix_secs"), v.optLong("day_start_secs"))
+    "played" -> LibraryEvent.Played(v.getString("track_guid"), v.getLong("played_ms").toULong(), (v.optional("duration_ms") as? Number)?.toLong()?.toULong())
+    "mark_heard" -> LibraryEvent.MarkHeard(v.getString("row_id"))
+    "undo_mark_heard" -> LibraryEvent.UndoMarkHeard(v.getString("row_id"))
     "add" -> LibraryEvent.Add(addItems(v.getJSONObject("items")))
     "load" -> LibraryEvent.Load(bytes(v, "library", root), bytes(v, "follows", root))
     "add_release" -> LibraryEvent.AddRelease(libraryRelease(v.getJSONObject("release")))
@@ -333,6 +338,7 @@ fun main(args: Array<String>) {
     }
     println("Library: ${cases.size} cases passed")
     runAdds(JSONObject(File(file.parentFile, "library-read-add-cases.json").readText()).getJSONArray("add_cases").objects())
+    runNewCases(File(file.parentFile, "new-items-cases.json"))
 }
 
 private fun state(s: ListState): JSONObject = when(s) {
@@ -426,4 +432,94 @@ private fun filterState(v: FilterState): JSONObject = when(v) {
     is FilterState.Partial -> JSONObject().put("type", "partial").put("missing", JSONArray(v.missing)).put("note", v.note)
     FilterState.NoRow -> JSONObject().put("type", "no_row")
     is FilterState.TooManyExclusions -> JSONObject().put("type", "too_many_exclusions").put("note", v.note)
+}
+
+private fun newRow(row: NewRow): JSONObject {
+    val open = row.pageOpen as FeedPageEvent.Open
+    return JSONObject().put("id", row.id).put("kind", row.kind.name.lowercase())
+        .put("title", row.title).put("subtitle", row.subtitle).put("image_url", row.imageUrl ?: JSONObject.NULL)
+        .put("new_count", row.newCount.toLong()).put("found_at", row.foundAt)
+        .put("accessibility_label", row.accessibilityLabel)
+        .put("menu", JSONArray(row.menu.map { it.action.name.lowercase() }))
+        .put("page_open", JSONObject().put("kind", open.kind.name.lowercase()).put("feed_guid", open.feedGuid)
+            .put("track_guid", open.trackGuid ?: JSONObject.NULL).put("group", open.group.name.lowercase()))
+}
+
+private fun checkNew(model: LibraryModel, expected: JSONObject, name: String) {
+    val v = model.view().lists.new
+    val actual = JSONObject().put("count", v.count.toLong()).put("badge_label", v.badgeLabel ?: JSONObject.NULL)
+        .put("new_track_guids", JSONArray(v.newTrackGuids))
+        .put("sections", JSONArray(v.sections.map {
+            JSONObject().put("heading", it.heading.name.lowercase()).put("heading_text", it.headingText)
+                .put("rows", JSONArray(it.rows.map(::newRow)))
+        }))
+    check(normalized(actual) == normalized(expected)) { "$name: $actual" }
+    v.newTrackGuids.forEach { check(model.isNewTrack(it)) { "$name: $it" } }
+    check(!model.isNewTrack("absent-guid")) { name }
+}
+
+private fun JSONObject.strings(key: String): List<String> {
+    val array = optJSONArray(key) ?: return emptyList()
+    return (0 until array.length()).map(array::getString)
+}
+
+private fun runNewCases(file: File) {
+    val cases = JSONObject(file.readText()).getJSONArray("cases").objects()
+    for (c in cases) {
+        val name = c.getString("name")
+        LibraryModel.withBaseUrl("https://node.example").use { model ->
+            var stored = c.getJSONObject("follows")
+            val loaded = model.update(LibraryEvent.Load(c.optJSONObject("library")?.toString()?.toByteArray(),
+                stored.toString().toByteArray()))
+            check(loaded.isEmpty()) { name }
+            val requests = mutableMapOf<String, ULong>()
+            val removed = mutableMapOf<String, LibraryRelease>()
+            var saves = 0
+            var librarySaves = 0
+            for ((index, step) in c.getJSONArray("steps").objects().withIndex()) {
+                val e = when (step.getString("type")) {
+                    "read" -> LibraryEvent.ReadFollowedFeeds(step.getLong("now_ms").toULong(),
+                        step.getLong("unix_secs"), step.optBoolean("refresh"))
+                    "response" -> {
+                        val url = step.getString("url")
+                        val request = requests.remove(url) ?: error("$name step $index has no request for $url.")
+                        LibraryEvent.Response(request, step.getInt("status").toUShort(), step.optional("retry_after") as? String,
+                            step.get("body").toString().toByteArray(), step.getLong("now_ms").toULong())
+                    }
+                    "check" -> {
+                        checkNew(model, step.getJSONObject("new"), name)
+                        continue
+                    }
+                    "remove_release" -> {
+                        val guid = step.getString("feed_guid")
+                        removed[guid] = model.view().releases.first { it.feedGuid == guid }
+                        LibraryEvent.RemoveRelease(guid)
+                    }
+                    "add_release" -> LibraryEvent.AddRelease(removed.remove(step.getString("feed_guid"))!!)
+                    else -> event(step, file.parentFile)
+                }
+                for (effect in model.update(e)) {
+                    when (effect) {
+                        is LibraryEffect.Send -> check(requests.put(effect.url, effect.request) == null) { name }
+                        is LibraryEffect.SaveLibrary -> librarySaves += 1
+                        is LibraryEffect.SaveFollows -> {
+                            stored = JSONObject(String(effect.json))
+                            saves += 1
+                        }
+                        is LibraryEffect.WakeAt -> Unit
+                    }
+                }
+            }
+            check(requests.isEmpty()) { "$name: $requests" }
+            check(saves == c.getInt("saves") && librarySaves == c.optInt("library_saves")) { name }
+            c.optJSONObject("expect")?.let { check(normalized(stored) == normalized(it)) { "$name: $stored" } }
+            val v = model.view()
+            check(v.lists.segments.first() == LibrarySegment.NEW) { name }
+            check(v.releases.map { it.feedGuid } == c.strings("library_releases")) { name }
+            check(v.allTracks.map { it.trackGuid } == c.strings("library_tracks")) { name }
+            c.optJSONObject("new")?.let { checkNew(model, it, name) }
+            if (c.has("followed_feeds")) check(v.followedFeeds == c.strings("followed_feeds")) { name }
+        }
+    }
+    println("Library New: ${cases.size} cases passed")
 }

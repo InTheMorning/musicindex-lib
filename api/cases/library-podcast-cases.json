@@ -794,6 +794,7 @@
             ],
             "podcasts": {
               "segments": [
+                "new",
                 "artists",
                 "releases",
                 "tracks",
@@ -1458,6 +1459,7 @@
             ],
             "podcasts": {
               "segments": [
+                "new",
                 "artists",
                 "releases",
                 "tracks",
@@ -2322,6 +2324,7 @@
             ],
             "podcasts": {
               "segments": [
+                "new",
                 "artists",
                 "releases",
                 "tracks",
@@ -2430,6 +2433,7 @@
             "allTracks": [],
             "podcasts": {
               "segments": [
+                "new",
                 "artists",
                 "releases",
                 "tracks",
@@ -2467,6 +2471,7 @@
             "allTracks": [],
             "podcasts": {
               "segments": [
+                "new",
                 "artists",
                 "releases",
                 "tracks",
@@ -2504,6 +2509,7 @@
             "allTracks": [],
             "podcasts": {
               "segments": [
+                "new",
                 "artists",
                 "releases",
                 "tracks",

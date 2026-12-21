@@ -1,6 +1,6 @@
 //! The Library lists and search (Rainbrook ADR 0044 and ADR 0046).
 
-use super::{LibraryArtistRow, LibraryModel, LibraryRelease, LibraryTrack, LibraryView};
+use super::{LibraryArtistRow, LibraryModel, LibraryRelease, LibraryTrack, LibraryView, NewView};
 use crate::{MediumGroup, SearchSort};
 use musicindex_search::{
     kind::ReleaseKind,
@@ -87,6 +87,8 @@ impl LibraryList {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum LibrarySegment {
+    /// The new items from follows.
+    New,
     /// The artists of the music records.
     Artists,
     /// The releases of the music records.
@@ -99,8 +101,9 @@ pub enum LibrarySegment {
     Podcasts,
 }
 impl LibrarySegment {
-    /// The five segments in their sequence (R-LIBPOD-1 item 1)
-    pub const ALL: [Self; 5] = [
+    /// The six segments in their sequence (musicindex ADR 0155 R-NEW-1)
+    pub const ALL: [Self; 6] = [
+        Self::New,
         Self::Artists,
         Self::Releases,
         Self::Tracks,
@@ -195,6 +198,8 @@ impl LibrarySearchRow {
 pub struct LibraryListsView {
     /// The Library segments in their sequence (musicindex ADR 0151 R-LIBPOD-1 item 1).
     pub segments: Vec<LibrarySegment>,
+    /// The segment New (musicindex ADR 0155).
+    pub new: NewView,
     /// The segment Podcasts (musicindex ADR 0151 R-LIBPOD-3).
     pub podcasts: LibraryPodcastsView,
     /// The sort of Artists, Releases, Tracks and Playlists, in that sequence.
@@ -486,14 +491,25 @@ impl LibraryModel {
                 self.sorts[2],
             ),
         ];
+        let public_rows = super::public::rows(&view.follows, self.sorts[3], self.remote.matching());
+        let unix_secs = self.followed.unix_secs;
+        let day_start = self
+            .day_start_secs
+            .unwrap_or_else(|| unix_secs.saturating_sub(unix_secs.rem_euclid(86_400)));
         LibraryListsView {
             segments: LibrarySegment::ALL.to_vec(),
+            new: self.follows.new_items.view(
+                &self.contents,
+                &view.follows,
+                &public_rows,
+                day_start,
+            ),
             podcasts: self.podcasts(view),
             sorts: self.sorts,
             releases,
             tracks,
             artists,
-            public_rows: super::public::rows(&view.follows, self.sorts[3], self.remote.matching()),
+            public_rows,
             sections,
             missing: filter.library_missing(),
             search,

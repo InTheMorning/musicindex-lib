@@ -1,0 +1,925 @@
+//! Stored GUIDs and the result of a followed read (musicindex ADR 0155).
+
+use super::stored::{Follow, FollowKind, same_key};
+use super::{
+    LibraryAddItems, LibraryAddTarget, LibraryContents, LibraryEvent, LibraryFollowRow,
+    library_add_items, library_add_tracks,
+};
+use crate::download::{TrackRowAction, TrackRowItem};
+use crate::{
+    FeedPage, FeedPageEvent, FeedPageKind, ListEffect, ListState, MediumGroup, request::Requests,
+};
+use musicindex_publisher::row_text::release_type_word;
+use serde::{Deserialize, Serialize};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
+
+/// The rows and badge of the Library segment New
+#[derive(Clone, Debug, Default, Eq, PartialEq, Serialize)]
+pub struct NewView {
+    pub sections: Vec<NewSection>,
+    pub count: u32,
+    pub badge_label: Option<String>,
+    pub new_track_guids: Vec<String>,
+}
+
+/// New rows in one time range
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+pub struct NewSection {
+    pub heading: NewHeading,
+    pub heading_text: String,
+    pub rows: Vec<NewRow>,
+}
+
+/// The time range of a section in New
+#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum NewHeading {
+    Today,
+    ThisWeek,
+    Earlier,
+}
+
+impl NewHeading {
+    fn for_time(found_at: i64, day_start: i64) -> Self {
+        if found_at >= day_start {
+            Self::Today
+        } else if found_at >= day_start.saturating_sub(518_400) {
+            Self::ThisWeek
+        } else {
+            Self::Earlier
+        }
+    }
+
+    fn text(self) -> &'static str {
+        match self {
+            Self::Today => "Today",
+            Self::ThisWeek => "This Week",
+            Self::Earlier => "Earlier",
+        }
+    }
+}
+
+/// The type of an item in New
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum NewRowKind {
+    Release,
+    Track,
+    Playlist,
+    Curator,
+}
+
+/// One row in the Library segment New
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+pub struct NewRow {
+    pub id: String,
+    pub kind: NewRowKind,
+    pub title: String,
+    pub subtitle: String,
+    pub image_url: Option<String>,
+    pub new_count: u32,
+    pub found_at: i64,
+    pub accessibility_label: String,
+    #[serde(serialize_with = "serialize_page_open")]
+    pub page_open: FeedPageEvent,
+    /// The menu is empty for a track
+    ///
+    /// For a track, call `track_row_actions` with `TrackRowPlace::New` and the track's download status.
+    pub menu: Vec<TrackRowItem>,
+}
+
+fn serialize_page_open<S: serde::Serializer>(
+    event: &FeedPageEvent,
+    serializer: S,
+) -> Result<S::Ok, S::Error> {
+    #[derive(Serialize)]
+    struct Open<'a> {
+        kind: FeedPageKind,
+        feed_guid: &'a str,
+        track_guid: Option<&'a str>,
+        group: MediumGroup,
+    }
+    let FeedPageEvent::Open {
+        kind,
+        feed_guid,
+        track_guid,
+        group,
+    } = event
+    else {
+        return Err(serde::ser::Error::custom(
+            "The row requires a page open event",
+        ));
+    };
+    Open {
+        kind: *kind,
+        feed_guid,
+        track_guid: track_guid.as_deref(),
+        group: *group,
+    }
+    .serialize(serializer)
+}
+
+#[derive(Clone, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub(super) struct KnownGuids {
+    pub(super) feeds: BTreeSet<String>,
+    pub(super) tracks: BTreeSet<String>,
+    pub(super) updated_at: BTreeMap<String, i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(super) full_read_at: Option<i64>,
+}
+
+impl KnownGuids {
+    pub(super) fn needs_tracks(&self, feed_guid: &str, updated_at: i64, start: i64) -> bool {
+        self.full_read_at
+            .is_none_or(|at| start.saturating_sub(at) >= 86_400)
+            || self.updated_at.get(feed_guid) != Some(&updated_at)
+    }
+}
+
+#[derive(Clone, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub(super) struct NewItems {
+    tracks: Vec<NewTrack>,
+    releases: Vec<NewRelease>,
+    curators: Vec<CuratorItem>,
+}
+
+#[derive(Clone, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+struct NewTrack {
+    #[serde(flatten)]
+    track: ReadTrack,
+    found_at: i64,
+    played_ms: u64,
+    sources: Vec<Source>,
+    release_is_new: bool,
+    added: bool,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+struct Source {
+    kind: FollowKind,
+    key: String,
+}
+
+impl Source {
+    fn matches(&self, kind: FollowKind, key: &str) -> bool {
+        self.kind == kind && same_key(&self.key, key)
+    }
+
+    fn is_release_source(&self) -> bool {
+        matches!(
+            self.kind,
+            FollowKind::ArtistName | FollowKind::ArtistPublisher | FollowKind::Release
+        )
+    }
+}
+
+#[derive(Clone, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub(super) struct ReadTrack {
+    pub(super) track_guid: String,
+    pub(super) feed_guid: String,
+    pub(super) duration_secs: Option<i64>,
+    pub(super) title: String,
+}
+
+#[derive(Clone, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub(super) struct NewRelease {
+    pub(super) feed_guid: String,
+    pub(super) title: String,
+    pub(super) artist: String,
+    pub(super) release_kind: Option<String>,
+    pub(super) track_count: Option<i64>,
+    pub(super) image_url: Option<String>,
+}
+
+#[derive(Clone, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub(super) struct CuratorItem {
+    pub(super) playlist_guid: String,
+    pub(super) title: String,
+    pub(super) curator_key: String,
+    pub(super) curator_name: String,
+    pub(super) found_at: i64,
+    pub(super) track_guids: BTreeSet<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(super) image_url: Option<String>,
+}
+
+#[derive(Debug, Default)]
+pub(super) struct FollowRead {
+    pub(super) feeds: BTreeSet<String>,
+    pub(super) tracks: Vec<ReadTrack>,
+    pub(super) updated_at: BTreeMap<String, i64>,
+    pub(super) releases: BTreeMap<String, NewRelease>,
+    pub(super) curators: Vec<CuratorItem>,
+    pub(super) skipped_tracks: bool,
+}
+
+impl NewItems {
+    pub(super) fn is_empty(&self) -> bool {
+        self.tracks.is_empty() && self.releases.is_empty() && self.curators.is_empty()
+    }
+
+    pub(super) fn record(
+        &mut self,
+        follow: &Follow,
+        previous: Option<&KnownGuids>,
+        mut read: FollowRead,
+        found_at: i64,
+    ) -> KnownGuids {
+        let mut known = previous.cloned().unwrap_or_default();
+        if let Some(previous) = previous {
+            let artist = matches!(
+                follow.kind,
+                FollowKind::ArtistName | FollowKind::ArtistPublisher
+            );
+            let mut affected = BTreeSet::new();
+            for track in &read.tracks {
+                if known.tracks.insert(track.track_guid.clone()) {
+                    let release_is_new = artist && !previous.feeds.contains(&track.feed_guid);
+                    affected.insert(track.feed_guid.as_str());
+                    self.add_track(follow, track, found_at, release_is_new);
+                }
+            }
+            for guid in affected {
+                if let Some(mut release) = read.releases.remove(guid) {
+                    if release.track_count.is_none() {
+                        let count = read
+                            .tracks
+                            .iter()
+                            .filter(|t| t.feed_guid == guid)
+                            .map(|t| &t.track_guid)
+                            .collect::<HashSet<_>>()
+                            .len();
+                        release.track_count = i64::try_from(count).ok();
+                    }
+                    if let Some(old) = self.releases.iter_mut().find(|r| r.feed_guid == guid) {
+                        *old = release;
+                    } else {
+                        self.releases.push(release);
+                    }
+                }
+            }
+            self.curators.extend(read.curators);
+        } else {
+            known
+                .tracks
+                .extend(read.tracks.into_iter().map(|track| track.track_guid));
+        }
+        known.feeds.extend(read.feeds);
+        known.updated_at.extend(read.updated_at);
+        if !read.skipped_tracks {
+            known.full_read_at = Some(found_at);
+        }
+        known
+    }
+
+    fn add_track(
+        &mut self,
+        follow: &Follow,
+        track: &ReadTrack,
+        found_at: i64,
+        release_is_new: bool,
+    ) {
+        let source = Source {
+            kind: follow.kind,
+            key: follow.key.clone(),
+        };
+        if let Some(item) = self
+            .tracks
+            .iter_mut()
+            .find(|item| item.track.track_guid == track.track_guid)
+        {
+            if source.is_release_source() {
+                item.track.clone_from(track);
+            }
+            item.release_is_new |= release_is_new;
+            if !item
+                .sources
+                .iter()
+                .any(|other| other.matches(follow.kind, &follow.key))
+            {
+                item.sources.push(source);
+            }
+        } else {
+            self.tracks.push(NewTrack {
+                track: track.clone(),
+                found_at,
+                played_ms: 0,
+                sources: vec![source],
+                release_is_new,
+                added: false,
+            });
+        }
+    }
+
+    pub(super) fn unfollow(&mut self, kind: FollowKind, key: &str) {
+        self.tracks.retain_mut(|track| {
+            track.sources.retain(|source| !source.matches(kind, key));
+            !track.sources.is_empty()
+        });
+        self.prune_releases();
+        if kind == FollowKind::Curator {
+            self.curators
+                .retain(|item| !same_key(&item.curator_key, key));
+        }
+    }
+
+    fn prune_releases(&mut self) {
+        let release_feeds: HashSet<_> = self
+            .tracks
+            .iter()
+            .filter(|track| track.sources.iter().any(Source::is_release_source))
+            .map(|track| &track.track.feed_guid)
+            .collect();
+        self.releases
+            .retain(|release| release_feeds.contains(&release.feed_guid));
+    }
+}
+
+impl NewRow {
+    fn new(
+        kind: NewRowKind,
+        page: (&str, Option<&str>),
+        title: String,
+        subtitle: String,
+        image_url: Option<String>,
+        count: usize,
+        found_at: i64,
+    ) -> Self {
+        let (feed_guid, track_guid) = page;
+        let prefix = match kind {
+            NewRowKind::Release => "release",
+            NewRowKind::Track => "track",
+            NewRowKind::Playlist => "playlist",
+            NewRowKind::Curator => "curator",
+        };
+        let menu = if kind == NewRowKind::Track {
+            Vec::new()
+        } else {
+            vec![TrackRowAction::MarkHeard.item()]
+        };
+        Self {
+            id: format!("{prefix}:{}", track_guid.unwrap_or(feed_guid)),
+            kind,
+            accessibility_label: format!("{title}, {subtitle}, New"),
+            title,
+            subtitle,
+            image_url,
+            new_count: u32::try_from(count).unwrap_or(u32::MAX),
+            found_at,
+            page_open: FeedPageEvent::Open {
+                kind: match kind {
+                    NewRowKind::Release | NewRowKind::Track => FeedPageKind::Release,
+                    NewRowKind::Playlist | NewRowKind::Curator => FeedPageKind::PublicPlaylist,
+                },
+                feed_guid: feed_guid.into(),
+                track_guid: track_guid.map(str::to_owned),
+                group: MediumGroup::Music,
+            },
+            menu,
+        }
+    }
+}
+
+fn track_count(count: usize, all_new: bool) -> String {
+    let new = if all_new { "" } else { " new" };
+    let noun = if count == 1 { "track" } else { "tracks" };
+    format!("{count}{new} {noun}")
+}
+
+impl NewTrack {
+    fn has_release_source(&self, feed_guid: &str) -> bool {
+        self.track.feed_guid == feed_guid && self.sources.iter().any(Source::is_release_source)
+    }
+
+    fn has_playlist_source(&self, key: &str) -> bool {
+        self.sources
+            .iter()
+            .any(|source| source.matches(FollowKind::Playlist, key))
+    }
+
+    fn is_heard(&self, duration_ms: Option<u64>) -> bool {
+        let duration = duration_ms
+            .or_else(|| {
+                let seconds = u64::try_from(self.track.duration_secs?).ok()?;
+                Some(seconds.saturating_mul(1000))
+            })
+            .unwrap_or(30_000);
+        self.played_ms >= duration.min(30_000)
+    }
+
+    fn merge(&mut self, restored: Self) {
+        self.played_ms = self.played_ms.max(restored.played_ms);
+        self.release_is_new |= restored.release_is_new;
+        self.added |= restored.added;
+        self.found_at = self.found_at.min(restored.found_at);
+        if !self.sources.iter().any(Source::is_release_source)
+            && restored.sources.iter().any(Source::is_release_source)
+        {
+            self.track = restored.track;
+        }
+        for source in restored.sources {
+            if !self.sources.contains(&source) {
+                self.sources.push(source);
+            }
+        }
+    }
+}
+
+impl NewRelease {
+    fn row(&self, tracks: &[&NewTrack], library: &LibraryContents) -> Option<NewRow> {
+        let count = tracks.len();
+        let found_at = tracks.iter().map(|t| t.found_at).max()?;
+        if tracks.iter().any(|track| !track.added) {
+            return None;
+        }
+        let new_release = tracks.iter().any(|track| track.release_is_new);
+        if new_release || count > 1 {
+            if tracks
+                .iter()
+                .any(|track| !library.contains_track(&track.track.track_guid))
+            {
+                return None;
+            }
+            let word = release_type_word(
+                Some("music"),
+                self.release_kind.as_deref(),
+                self.track_count,
+            )
+            .unwrap_or("Release");
+            let all_new = new_release && self.track_count == i64::try_from(count).ok();
+            Some(NewRow::new(
+                NewRowKind::Release,
+                (&self.feed_guid, None),
+                self.title.clone(),
+                format!("{} · {word} · {}", self.artist, track_count(count, all_new)),
+                self.image_url.clone(),
+                count,
+                found_at,
+            ))
+        } else {
+            let track = &tracks[0].track;
+            let saved = library
+                .releases
+                .iter()
+                .flat_map(|release| &release.tracks)
+                .chain(&library.single_tracks)
+                .find(|saved| saved.track_guid == track.track_guid)?;
+            Some(NewRow::new(
+                NewRowKind::Track,
+                (&self.feed_guid, Some(&track.track_guid)),
+                track.title.clone(),
+                format!("{} · New track in {}", self.artist, self.title),
+                saved.artwork_url.clone().or_else(|| self.image_url.clone()),
+                1,
+                found_at,
+            ))
+        }
+    }
+}
+
+impl NewItems {
+    pub(super) fn is_new_track(&self, guid: &str) -> bool {
+        self.tracks.iter().any(|item| item.track.track_guid == guid)
+    }
+
+    fn rows<'a>(
+        &'a self,
+        library: &LibraryContents,
+        follows: &[Follow],
+        public_rows: &[LibraryFollowRow],
+    ) -> Vec<(NewRow, Vec<&'a NewTrack>)> {
+        let mut rows = Vec::new();
+        for release in &self.releases {
+            let tracks: Vec<_> = self
+                .tracks
+                .iter()
+                .filter(|track| track.has_release_source(&release.feed_guid))
+                .collect();
+            if let Some(row) = release.row(&tracks, library) {
+                rows.push((row, tracks));
+            }
+        }
+        for follow in follows
+            .iter()
+            .filter(|follow| follow.kind == FollowKind::Playlist)
+        {
+            let tracks: Vec<_> = self
+                .tracks
+                .iter()
+                .filter(|track| track.has_playlist_source(&follow.key))
+                .collect();
+            if let Some(found_at) = tracks.iter().map(|t| t.found_at).max() {
+                let image_url = public_rows
+                    .iter()
+                    .find(|row| {
+                        row.follow.kind == FollowKind::Playlist
+                            && same_key(&row.follow.key, &follow.key)
+                    })
+                    .and_then(|row| row.artwork_url.clone());
+                rows.push((
+                    NewRow::new(
+                        NewRowKind::Playlist,
+                        (&follow.key, None),
+                        follow.name.clone(),
+                        format!("Playlist · {}", track_count(tracks.len(), false)),
+                        image_url,
+                        tracks.len(),
+                        found_at,
+                    ),
+                    tracks,
+                ));
+            }
+        }
+        rows.extend(
+            self.curators
+                .iter()
+                .filter(|item| {
+                    !follows.iter().any(|f| {
+                        f.kind == FollowKind::Playlist && same_key(&f.key, &item.playlist_guid)
+                    })
+                })
+                .map(|item| {
+                    (
+                        NewRow::new(
+                            NewRowKind::Curator,
+                            (&item.playlist_guid, None),
+                            item.title.clone(),
+                            format!("New playlist from {}", item.curator_name),
+                            item.image_url.clone(),
+                            1,
+                            item.found_at,
+                        ),
+                        Vec::new(),
+                    )
+                }),
+        );
+        rows.sort_by(|(a, _), (b, _)| b.found_at.cmp(&a.found_at).then_with(|| a.id.cmp(&b.id)));
+        let mut shown = HashSet::new();
+        rows.retain(|(row, _)| shown.insert(row.id.clone()));
+        rows
+    }
+
+    pub(super) fn view(
+        &self,
+        library: &LibraryContents,
+        follows: &[Follow],
+        public_rows: &[LibraryFollowRow],
+        day_start: i64,
+    ) -> NewView {
+        let mut sections = BTreeMap::<_, Vec<_>>::new();
+        let rows = self.rows(library, follows, public_rows);
+        let count = u32::try_from(rows.len()).unwrap_or(u32::MAX);
+        for (row, _) in rows {
+            sections
+                .entry(NewHeading::for_time(row.found_at, day_start))
+                .or_default()
+                .push(row);
+        }
+        NewView {
+            sections: sections
+                .into_iter()
+                .map(|(heading, rows)| NewSection {
+                    heading,
+                    heading_text: heading.text().into(),
+                    rows,
+                })
+                .collect(),
+            count,
+            badge_label: match count {
+                0 => None,
+                1 => Some("1 new item".into()),
+                _ => Some(format!("{count} new items")),
+            },
+            new_track_guids: self
+                .tracks
+                .iter()
+                .map(|item| item.track.track_guid.clone())
+                .collect(),
+        }
+    }
+
+    pub(super) fn played(&mut self, guid: &str, played_ms: u64, duration_ms: Option<u64>) -> bool {
+        let Some(i) = self
+            .tracks
+            .iter()
+            .position(|item| item.track.track_guid == guid)
+        else {
+            return false;
+        };
+        let item = &mut self.tracks[i];
+        item.played_ms = item.played_ms.saturating_add(played_ms);
+        if !item.is_heard(duration_ms) {
+            return false;
+        }
+        self.tracks.remove(i);
+        self.curators
+            .retain(|item| !item.track_guids.contains(guid));
+        self.prune_releases();
+        true
+    }
+
+    pub(super) fn follow_playlist(&mut self, key: &str) -> bool {
+        let before = self.curators.len();
+        self.curators
+            .retain(|item| !same_key(&item.playlist_guid, key));
+        before != self.curators.len()
+    }
+
+    pub(super) fn mark_heard(
+        &mut self,
+        row_id: &str,
+        library: &LibraryContents,
+        follows: &[Follow],
+    ) -> Option<Self> {
+        let (row, tracks) = self
+            .rows(library, follows, &[])
+            .into_iter()
+            .find(|(row, _)| row.id == row_id)?;
+        let mut removed = Self::default();
+        if row.kind == NewRowKind::Curator {
+            let guid = row_id.strip_prefix("curator:")?;
+            removed.curators.extend(
+                self.curators
+                    .extract_if(.., |item| item.playlist_guid == guid),
+            );
+        } else {
+            let guids: HashSet<_> = tracks
+                .into_iter()
+                .map(|item| item.track.track_guid.clone())
+                .collect();
+            removed.tracks.extend(
+                self.tracks
+                    .extract_if(.., |item| guids.contains(&item.track.track_guid)),
+            );
+            removed
+                .curators
+                .extend(self.curators.extract_if(.., |item| {
+                    item.track_guids.iter().any(|guid| guids.contains(guid))
+                }));
+            removed.releases.extend(
+                self.releases
+                    .iter()
+                    .filter(|release| {
+                        removed
+                            .tracks
+                            .iter()
+                            .any(|track| track.has_release_source(&release.feed_guid))
+                    })
+                    .cloned(),
+            );
+            self.prune_releases();
+        }
+        Some(removed)
+    }
+
+    pub(super) fn restore(&mut self, removed: Self) {
+        let mut heard = HashSet::new();
+        for track in removed.tracks {
+            if let Some(index) = self
+                .tracks
+                .iter()
+                .position(|t| t.track.track_guid == track.track.track_guid)
+            {
+                let current = &mut self.tracks[index];
+                current.merge(track);
+                if current.is_heard(None) {
+                    heard.insert(self.tracks.remove(index).track.track_guid);
+                }
+            } else if track.is_heard(None) {
+                heard.insert(track.track.track_guid);
+            } else {
+                self.tracks.push(track);
+            }
+        }
+        for release in removed.releases {
+            if !self
+                .releases
+                .iter()
+                .any(|r| r.feed_guid == release.feed_guid)
+            {
+                self.releases.push(release);
+            }
+        }
+        if !heard.is_empty() {
+            self.prune_releases();
+        }
+        let still_new =
+            |item: &CuratorItem| item.track_guids.iter().all(|guid| !heard.contains(guid));
+        self.curators.retain(still_new);
+        for item in removed.curators.into_iter().filter(still_new) {
+            if !self.curators.iter().any(|existing| {
+                existing.playlist_guid == item.playlist_guid
+                    && existing.curator_key == item.curator_key
+            }) {
+                self.curators.push(item);
+            }
+        }
+    }
+
+    pub(super) fn next_add(
+        &self,
+        library: &LibraryContents,
+        attempted: &HashSet<String>,
+    ) -> Option<(LibraryAddTarget, HashSet<String>)> {
+        let pending =
+            |track: &&NewTrack| !track.added && !attempted.contains(&track.track.track_guid);
+        for release in &self.releases {
+            let mut tracks = self
+                .tracks
+                .iter()
+                .filter(|track| track.has_release_source(&release.feed_guid));
+            let complete = library.contains_feed(&release.feed_guid)
+                || tracks.clone().any(|track| track.release_is_new);
+            let Some(first) = tracks.find(pending) else {
+                continue;
+            };
+            let feed_guid = release.feed_guid.clone();
+            let group = MediumGroup::Music;
+            if complete {
+                let guids = std::iter::once(first)
+                    .chain(tracks.filter(pending))
+                    .map(|track| track.track.track_guid.clone())
+                    .collect();
+                return Some((LibraryAddTarget::ReleaseFeed { feed_guid, group }, guids));
+            }
+            let track_guid = first.track.track_guid.clone();
+            return Some((
+                LibraryAddTarget::Track {
+                    feed_guid,
+                    track_guid: track_guid.clone(),
+                    group,
+                },
+                HashSet::from([track_guid]),
+            ));
+        }
+        None
+    }
+
+    fn added(&mut self, guids: &HashSet<String>, feed_guid: &str) {
+        for item in &mut self.tracks {
+            if item.has_release_source(feed_guid) && guids.contains(&item.track.track_guid) {
+                item.added = true;
+            }
+        }
+    }
+}
+
+pub(super) const ADD_SOURCE: u8 = 4;
+
+#[derive(Debug)]
+pub(super) struct NewAdd {
+    page: FeedPage,
+    current: Option<(LibraryAddTarget, HashSet<String>)>,
+    attempted: Option<HashSet<String>>,
+}
+
+impl NewAdd {
+    pub(super) fn new(base_url: &str) -> Self {
+        Self {
+            page: FeedPage::new(base_url),
+            current: None,
+            attempted: None,
+        }
+    }
+
+    pub(super) fn requests_mut(&mut self) -> &mut Requests {
+        self.page.requests_mut()
+    }
+
+    pub(super) fn start(&mut self) {
+        self.attempted = Some(
+            self.current
+                .iter()
+                .flat_map(|(_, guids)| guids.iter().cloned())
+                .collect(),
+        );
+    }
+
+    pub(super) fn close(&mut self) {
+        self.current = None;
+        self.attempted = None;
+        self.page.update(FeedPageEvent::Closed);
+    }
+
+    pub(super) fn cancel(&mut self, feed_guid: &str, items: &NewItems) -> bool {
+        if let Some(attempted) = &mut self.attempted {
+            attempted.extend(
+                items
+                    .tracks
+                    .iter()
+                    .filter(|track| track.has_release_source(feed_guid))
+                    .map(|track| track.track.track_guid.clone()),
+            );
+        }
+        if self.current.as_ref().is_some_and(|(target, _)| {
+            matches!(target, LibraryAddTarget::ReleaseFeed { feed_guid: current, .. }
+                | LibraryAddTarget::Track { feed_guid: current, .. } if current == feed_guid)
+        }) {
+            self.current = None;
+            self.page.update(FeedPageEvent::Closed);
+            true
+        } else {
+            false
+        }
+    }
+
+    pub(super) fn event(
+        &mut self,
+        event: &LibraryEvent,
+        request: Option<u64>,
+        now_ms: u64,
+    ) -> Vec<ListEffect> {
+        let page_event = match event {
+            LibraryEvent::Closed => {
+                self.close();
+                return Vec::new();
+            }
+            LibraryEvent::Response {
+                body,
+                retry_after,
+                status,
+                ..
+            } => request.map(|request| FeedPageEvent::Response {
+                request,
+                status: *status,
+                retry_after: retry_after.clone(),
+                body: body.clone(),
+                now_ms,
+            }),
+            LibraryEvent::NetworkFailed { .. } => {
+                request.map(|request| FeedPageEvent::NetworkFailed { request })
+            }
+            LibraryEvent::Clock { .. } => Some(FeedPageEvent::Clock { now_ms }),
+            LibraryEvent::AppPaused => Some(FeedPageEvent::AppPaused),
+            LibraryEvent::AppResumed => Some(FeedPageEvent::AppResumed { now_ms }),
+            _ => None,
+        };
+        page_event.map_or_else(Vec::new, |event| self.page.update(event))
+    }
+
+    pub(super) fn next(&mut self, items: &NewItems, library: &LibraryContents) -> Vec<ListEffect> {
+        if self.current.is_some() {
+            return Vec::new();
+        }
+        let Some(attempted) = &mut self.attempted else {
+            return Vec::new();
+        };
+        let Some((target, guids)) = items.next_add(library, attempted) else {
+            self.attempted = None;
+            return Vec::new();
+        };
+        let Some(open) = target.page_open() else {
+            return Vec::new();
+        };
+        attempted.extend(guids.iter().cloned());
+        self.current = Some((target, guids));
+        self.page.update(open)
+    }
+
+    pub(super) fn finish(&mut self, items: &mut NewItems) -> Option<LibraryAddItems> {
+        if !matches!(
+            self.page.state(),
+            ListState::Idle | ListState::Failed { .. }
+        ) {
+            return None;
+        }
+        let (target, guids) = self.current.take()?;
+        let page = self.page.view();
+        let finished: HashSet<_> = page
+            .rows
+            .iter()
+            .filter_map(|row| self.page.release_row_track_guid(row))
+            .filter_map(|guid| guids.get(guid).cloned())
+            .collect();
+        self.page.update(FeedPageEvent::Closed);
+        let feed_guid = &page.release.as_ref()?.feed_guid;
+        if page.state != ListState::Idle {
+            return None;
+        }
+        let resolved = if page.rows.iter().all(|row| row.item.is_some()) {
+            library_add_items(target, Some(&page))
+        } else {
+            if finished.is_empty() {
+                return None;
+            }
+            let playable: Vec<_> = page
+                .rows
+                .iter()
+                .filter_map(|row| row.item.as_ref())
+                .filter(|item| finished.contains(&item.track_guid))
+                .cloned()
+                .collect();
+            library_add_tracks(&playable, std::slice::from_ref(&page))
+                .map(|tracks| LibraryAddItems::Tracks { tracks })
+        }
+        .ok()?;
+        items.added(&finished, feed_guid);
+        Some(resolved)
+    }
+}

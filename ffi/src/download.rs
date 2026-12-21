@@ -122,6 +122,7 @@ impl From<core::LibraryItemState> for LibraryItemState {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
 pub enum TrackRowPlace {
     List,
+    New,
     UpNext,
     Playlist,
 }
@@ -130,6 +131,7 @@ impl From<TrackRowPlace> for core::TrackRowPlace {
     fn from(value: TrackRowPlace) -> Self {
         match value {
             TrackRowPlace::List => Self::List,
+            TrackRowPlace::New => Self::New,
             TrackRowPlace::UpNext => Self::UpNext,
             TrackRowPlace::Playlist => Self::Playlist,
         }
@@ -159,6 +161,7 @@ pub enum TrackRowAction {
     RemoveDownload,
     RemoveFromPlaylist,
     RemoveFromUpNext,
+    MarkHeard,
 }
 
 impl From<core::TrackRowAction> for TrackRowAction {
@@ -174,6 +177,7 @@ impl From<core::TrackRowAction> for TrackRowAction {
             core::TrackRowAction::RemoveDownload => Self::RemoveDownload,
             core::TrackRowAction::RemoveFromPlaylist => Self::RemoveFromPlaylist,
             core::TrackRowAction::RemoveFromUpNext => Self::RemoveFromUpNext,
+            core::TrackRowAction::MarkHeard => Self::MarkHeard,
         }
     }
 }

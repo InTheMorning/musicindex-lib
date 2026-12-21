@@ -202,7 +202,9 @@ impl Remote {
                 self.response(route, response, &mut effects, &mut recent_effects);
             }
             LibraryEvent::NetworkFailed { .. } => self.network_failed(route, &mut recent_effects),
-            LibraryEvent::Clock { now_ms, unix_secs } => {
+            LibraryEvent::Clock {
+                now_ms, unix_secs, ..
+            } => {
                 self.now_ms = *now_ms;
                 self.unix_secs = *unix_secs;
                 self.requests.clock(

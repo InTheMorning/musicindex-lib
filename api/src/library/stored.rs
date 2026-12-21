@@ -1,9 +1,12 @@
 //! The iPhone stored form (Rainbrook ADR 0044 item 4).
 
+use super::new_items::{FollowRead, KnownGuids, NewItems};
 use crate::MediumGroup;
 use musicindex_feed::MediaCandidate;
+use serde::de::DeserializeOwned;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use serde_json::{Number, Value};
+use std::collections::HashMap;
 
 /// The offset from the Apple date epoch to the Unix epoch
 pub const APPLE_EPOCH_OFFSET: i64 = 978_307_200;
@@ -302,6 +305,8 @@ pub enum FollowKind {
     Playlist,
     /// A curator feed.
     Curator,
+    /// A release feed.
+    Release,
 }
 
 /// A follow identified by its kind and key
@@ -316,10 +321,73 @@ pub struct Follow {
 }
 
 /// The follows in add sequence
-#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct FollowList {
     /// The stored follows.
     pub follows: Vec<Follow>,
+    known_guids: HashMap<(FollowKind, String), KnownGuids>,
+    pub(super) new_items: NewItems,
+}
+
+#[derive(Serialize, Deserialize)]
+struct StoredFollow<F, K> {
+    #[serde(flatten)]
+    follow: F,
+    #[serde(rename = "knownGuids", skip_serializing_if = "Option::is_none")]
+    known_guids: Option<K>,
+}
+
+#[derive(Serialize, Deserialize)]
+struct StoredFollows<F, K, N> {
+    follows: Vec<StoredFollow<F, K>>,
+    #[serde(rename = "newItems", skip_serializing_if = "Option::is_none")]
+    new_items: Option<N>,
+}
+
+fn read_object<T: DeserializeOwned>(value: Value) -> Option<T> {
+    if !value.is_object() {
+        return None;
+    }
+    serde_json::from_value(value).ok()
+}
+
+impl Serialize for FollowList {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        StoredFollows {
+            follows: self
+                .follows
+                .iter()
+                .map(|follow| StoredFollow {
+                    follow,
+                    known_guids: self.known_guids(follow),
+                })
+                .collect(),
+            new_items: (!self.new_items.is_empty()).then_some(&self.new_items),
+        }
+        .serialize(serializer)
+    }
+}
+
+impl<'de> Deserialize<'de> for FollowList {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let stored = StoredFollows::<Follow, Value, Value>::deserialize(deserializer)?;
+        let mut list = Self {
+            new_items: stored.new_items.and_then(read_object).unwrap_or_default(),
+            ..Self::default()
+        };
+        for StoredFollow {
+            follow,
+            known_guids,
+        } in stored.follows
+        {
+            if let Some(known) = known_guids.and_then(read_object) {
+                list.known_guids
+                    .insert((follow.kind, follow.key.clone()), known);
+            }
+            list.follows.push(follow);
+        }
+        Ok(list)
+    }
 }
 
 impl LibraryContents {
@@ -342,6 +410,39 @@ impl LibraryContents {
 }
 
 impl FollowList {
+    pub(super) fn known_guids(&self, follow: &Follow) -> Option<&KnownGuids> {
+        self.known_guids.get(&(follow.kind, follow.key.clone()))
+    }
+
+    pub(super) fn record(&mut self, follow: &Follow, mut read: FollowRead, start: i64) -> bool {
+        read.curators
+            .retain(|item| !self.is_followed(FollowKind::Playlist, &item.playlist_guid));
+        let key = (follow.kind, follow.key.clone());
+        let previous = self.known_guids.get(&key);
+        let known = self.new_items.record(follow, previous, read, start);
+        if previous == Some(&known) {
+            return false;
+        }
+        self.known_guids.insert(key, known);
+        true
+    }
+
+    pub(super) fn unfollow(&mut self, kind: FollowKind, key: &str) -> bool {
+        let count = self.follows.len();
+        self.follows.retain(|follow| {
+            let keep = follow.kind != kind || !same_key(&follow.key, key);
+            if !keep {
+                self.known_guids.remove(&(follow.kind, follow.key.clone()));
+            }
+            keep
+        });
+        if self.follows.len() == count {
+            return false;
+        }
+        self.new_items.unfollow(kind, key);
+        true
+    }
+
     /// Reads file bytes, with an empty value for missing or unreadable data
     #[must_use]
     pub fn read(bytes: Option<&[u8]>) -> Self {

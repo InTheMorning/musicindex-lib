@@ -68,6 +68,7 @@ fn row(follow: &Follow) -> LibraryFollowRow {
                 FollowKind::Playlist => "playlist",
                 FollowKind::ArtistName => "artistName",
                 FollowKind::ArtistPublisher => "artistPublisher",
+                FollowKind::Release => "release",
             },
             follow.key
         ),

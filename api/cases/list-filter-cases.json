@@ -710,14 +710,10 @@
             },
             {
               "request": 4,
-              "url": "https://node.example/v1/feeds/recent?artist_key=artist"
-            },
-            {
-              "request": 5,
               "url": "https://node.example/podcast/v1/live-items?view=now"
             },
             {
-              "request": 6,
+              "request": 5,
               "url": "https://node.example/podcast/v1/live-items?view=upcoming"
             }
           ],
@@ -765,20 +761,16 @@
           },
           "sends": [
             {
-              "request": 7,
+              "request": 6,
               "url": "https://node.example/v1/live-items?view=now&not_host=wavlake.com"
             },
             {
-              "request": 8,
+              "request": 7,
               "url": "https://node.example/v1/live-items?view=upcoming&not_host=wavlake.com"
             },
             {
-              "request": 9,
+              "request": 8,
               "url": "https://node.example/v1/live-items?view=all&status=ended&not_host=wavlake.com"
-            },
-            {
-              "request": 10,
-              "url": "https://node.example/v1/feeds/recent?artist_key=artist&not_host=wavlake.com"
             }
           ],
           "state": "full",

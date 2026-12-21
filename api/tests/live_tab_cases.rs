@@ -3,7 +3,6 @@ mod common;
 use common::{body, document, effect, state};
 use musicindex_api::{
     LiveSegment, LiveSegmentView, LiveTabEvent, LiveTabList, LiveTabRow, LiveTabSection,
-    PublisherLink, RecentFeedRow,
 };
 use serde_json::{Value, json};
 
@@ -37,23 +36,15 @@ fn event(value: &Value) -> LiveTabEvent {
                 .iter()
                 .map(|v| v.as_str().expect("feed").to_owned())
                 .collect();
-            let artist_keys = value["artist_keys"]
-                .as_array()
-                .expect("artist_keys")
-                .iter()
-                .map(|v| v.as_str().expect("key").to_owned())
-                .collect();
             if value["type"] == "open" {
                 LiveTabEvent::Open {
                     feeds,
-                    artist_keys,
                     now_ms,
                     unix_secs,
                 }
             } else {
                 LiveTabEvent::Follows {
                     feeds,
-                    artist_keys,
                     now_ms,
                     unix_secs,
                 }
@@ -87,16 +78,6 @@ fn row(r: &LiveTabRow) -> Value {
         "stream_url":r.stream_url,"candidates":r.candidates,"live_values":r.live_values.iter().map(|v| json!({"uri":v.uri,"protocol":v.protocol})).collect::<Vec<_>>(),
         "shows_live_dot":r.shows_live_dot,"can_play":r.can_play})
 }
-fn release(r: &RecentFeedRow) -> Value {
-    json!({"id":r.id,"feed_guid":r.feed_guid,"title":r.title,"image_url":r.image_url,
-        "release_date":r.release_date,"subtitle":r.subtitle,"subtitle_is_fallback":r.subtitle_is_fallback,
-        "confirmed_publisher":r.confirmed_publisher.as_ref().map(link),
-        "unconfirmed_publisher":r.unconfirmed_publisher.as_ref().map(link),
-        "type_word":r.type_word})
-}
-fn link(link: &PublisherLink) -> Value {
-    json!({"feed_guid":link.feed_guid,"title":link.title,"role":link.role,"role_agreement":link.role_agreement})
-}
 #[test]
 fn cases() {
     let doc = document("live-tab");
@@ -118,7 +99,6 @@ fn cases() {
             let actual = json!({"segments":v.segments.iter().copied().map(segment_text).collect::<Vec<_>>(),"segment":segment_text(v.segment),"music":catalog(&v.music),"podcasts":catalog(&v.podcasts),"filter":filter(&v.filter),"live_now":v.live_now.iter().map(row).collect::<Vec<_>>(),
                 "starting_soon":v.starting_soon.iter().map(row).collect::<Vec<_>>(),
                 "recently_live":v.recently_live.iter().map(row).collect::<Vec<_>>(),
-                "new_releases":v.new_releases.iter().map(release).collect::<Vec<_>>(),
                 "state":state(&v.state),"read_at_ms":v.read_at_ms});
             if let Some(expected) = step.get("expect") {
                 subset(&actual, expected, &format!("{} step {index}", case["name"]));

@@ -18,6 +18,7 @@ pub enum RemovedItem {
     Playlist,
     Station,
     AllDownloads,
+    Heard,
 }
 
 /// The removed items that the app can put back
@@ -43,6 +44,7 @@ impl Removal {
             RemovedItem::Playlist => ("Deleted", "playlists"),
             RemovedItem::Station => ("Deleted", "stations"),
             RemovedItem::AllDownloads => return String::new(),
+            RemovedItem::Heard => return "Marked as heard".into(),
         };
         if self.count == 1 {
             let prefix = if self.item == RemovedItem::Download {

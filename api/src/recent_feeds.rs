@@ -28,6 +28,34 @@ use crate::url::url;
 use crate::{ListEffect, ListState, MediumGroup, NO_PODCASTS_TEXT, UNAVAILABLE_TEXT};
 use musicindex_publisher::row_text::{release_credit_line, release_type_word};
 use std::collections::HashSet;
+use stophammer_parser::medium_group::{MediumClass, MediumGroup as FeedGroup, classify};
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(crate) enum FeedRowKind {
+    MusicRelease,
+    Playlist,
+    Publisher,
+    Podcast,
+    Other,
+}
+
+impl FeedRowKind {
+    pub(crate) fn of(raw_medium: Option<&str>) -> Self {
+        match classify(raw_medium) {
+            MediumClass::Group(FeedGroup::Music) => {
+                if raw_medium.is_some_and(|medium| medium.trim().eq_ignore_ascii_case("musicL")) {
+                    Self::Playlist
+                } else {
+                    Self::MusicRelease
+                }
+            }
+            MediumClass::Absent => Self::MusicRelease,
+            MediumClass::Publisher => Self::Publisher,
+            MediumClass::Group(FeedGroup::Podcast) => Self::Podcast,
+            MediumClass::NoGroup => Self::Other,
+        }
+    }
+}
 
 /// The parameters of a recent feeds list
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
@@ -255,9 +283,10 @@ impl RecentFeedsQueryState {
                 }
                 // A playlist feed or a publisher feed is not a release row
                 // (musicindex ADR 0122 R-CLIENT-3 item 2).
-                let not_release = item.raw_medium.as_deref().map(str::trim).is_some_and(|m| {
-                    m.eq_ignore_ascii_case("musicL") || m.eq_ignore_ascii_case("publisher")
-                });
+                let not_release = matches!(
+                    FeedRowKind::of(item.raw_medium.as_deref()),
+                    FeedRowKind::Playlist | FeedRowKind::Publisher
+                );
                 let type_word = if not_release {
                     None
                 } else {

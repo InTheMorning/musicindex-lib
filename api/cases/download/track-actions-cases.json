@@ -825,5 +825,74 @@
       "trailing": [],
       "trailing_full": null
     }
+  },
+  {
+    "name": "New with a Library item",
+    "owner": "musicindex ADR 0155 R-NEW-10",
+    "source": "API task 073",
+    "input": {
+      "place": "new",
+      "state": {
+        "type": "in_library"
+      },
+      "selecting": false,
+      "playable": true,
+      "private_feed": false
+    },
+    "expected": {
+      "menu": [
+        {
+          "action": "play_next",
+          "label": "Play Next",
+          "destructive": false
+        },
+        {
+          "action": "add_to_queue",
+          "label": "Add to Queue",
+          "destructive": false
+        },
+        {
+          "action": "add_to_playlist",
+          "label": "Add to Playlist…",
+          "destructive": false
+        },
+        {
+          "action": "download",
+          "label": "Download",
+          "destructive": false
+        },
+        {
+          "action": "remove_from_library",
+          "label": "Remove from Library",
+          "destructive": false
+        },
+        {
+          "action": "mark_heard",
+          "label": "Mark as Heard",
+          "destructive": false
+        }
+      ],
+      "leading": [
+        {
+          "action": "play_next",
+          "label": "Play Next",
+          "destructive": false
+        },
+        {
+          "action": "add_to_queue",
+          "label": "Add to Queue",
+          "destructive": false
+        }
+      ],
+      "leading_full": "play_next",
+      "trailing": [
+        {
+          "action": "mark_heard",
+          "label": "Mark as Heard",
+          "destructive": false
+        }
+      ],
+      "trailing_full": "mark_heard"
+    }
   }
 ]

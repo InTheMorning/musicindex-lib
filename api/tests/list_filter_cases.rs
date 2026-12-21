@@ -160,7 +160,6 @@ fn list_filter_cases() {
                     let effects = live.update(match text(event, "type") {
                         "open" => LiveTabEvent::Open {
                             feeds: vec!["feed".into()],
-                            artist_keys: vec!["artist".into()],
                             now_ms: 0,
                             unix_secs: 0,
                         },
@@ -176,10 +175,7 @@ fn list_filter_cases() {
                     });
                     let view = live.view();
                     assert_eq!(
-                        view.live_now.len()
-                            + view.starting_soon.len()
-                            + view.recently_live.len()
-                            + view.new_releases.len(),
+                        view.live_now.len() + view.starting_soon.len() + view.recently_live.len(),
                         expected_rows
                     );
                     (effects, view.filter)

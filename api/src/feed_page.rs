@@ -45,7 +45,8 @@ use musicindex_relay_client::track_display::{SupportLink, support_link};
 use std::collections::HashMap;
 
 /// A feed page that the model can open
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, serde::Serialize)]
+#[serde(rename_all = "snake_case")]
 pub enum FeedPageKind {
     /// A music release.
     Release,
@@ -1027,6 +1028,16 @@ pub struct FeedPage {
     options: NodeOptions,
 }
 impl FeedPage {
+    pub(crate) fn requests_mut(&mut self) -> &mut Requests {
+        &mut self.requests
+    }
+
+    pub(crate) fn state(&self) -> ListState {
+        self.open
+            .as_ref()
+            .map_or(ListState::Idle, |open| self.requests.state(open.active()))
+    }
+
     /// Makes a model with no open page
     #[must_use]
     pub fn new(base_url: &str) -> Self {
@@ -1128,6 +1139,13 @@ impl FeedPage {
     fn waiting(&self) -> bool {
         self.open.as_ref().is_some_and(OpenPage::waiting)
     }
+    pub(crate) fn release_row_track_guid(&self, row: &FeedPageRow) -> Option<&str> {
+        let open = self.open.as_ref()?;
+        let index = usize::try_from(row.id).ok()?;
+        let (feed_guid, track_guid) = open.entries.get(index)?.key.as_ref()?;
+        (feed_guid == &open.guid).then_some(track_guid)
+    }
+
     /// Gives the header, rows and request state
     #[must_use]
     pub fn view(&self) -> FeedPageView {
@@ -1147,7 +1165,7 @@ impl FeedPage {
         };
         let rows = open.rows();
         let can_play = rows.iter().any(|row| row.item.is_some());
-        let state = self.requests.state(open.active());
+        let state = self.state();
         let release = open.release();
         let works = open.works();
         FeedPageView {

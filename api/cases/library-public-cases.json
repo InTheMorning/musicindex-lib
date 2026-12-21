@@ -12813,7 +12813,7 @@
             {
               "type": "send",
               "request": 1,
-              "url": "https://node.example/v1/feeds/c?include=tracks%2Cremote_items%2Cpublisher%2Csource_links%2Csource_ids"
+              "url": "https://node.example/v1/feeds/c?include=publisher"
             }
           ],
           "view": {
@@ -13188,7 +13188,26 @@
               }
             }
           },
-          "effects": [],
+          "effects": [
+            {
+              "type": "save_follows",
+              "json": {
+                "follows": [
+                  {
+                    "kind": "curator",
+                    "key": "c",
+                    "name": "Curator",
+                    "knownGuids": {
+                      "feeds": [],
+                      "tracks": [],
+                      "updatedAt": {},
+                      "fullReadAt": 0
+                    }
+                  }
+                ]
+              }
+            }
+          ],
           "view": {
             "releases": [],
             "singleTracks": [],

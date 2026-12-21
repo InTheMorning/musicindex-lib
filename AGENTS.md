@@ -525,7 +525,8 @@ The undo stays after its pill leaves. The app keeps the clock, the timer and the
 `ffi/src/api.rs` exports the model and its types for the two phone apps. The Rust, Swift and Kotlin tests read
 `api/cases/pill-cases.json` ([api task 024](docs/tasks/api-task-024.md)). `Pill.undo_word` gives the text of the
 undo button. The removal `AllDownloads` of **Remove All Downloads** gives no result text and the button "Undo remove
-all" (musicindex ADR 0153 R-GROUPDL-3 item 3, [api task 071](docs/tasks/api-task-071.md)).
+all" (musicindex ADR 0153 R-GROUPDL-3 item 3, [api task 071](docs/tasks/api-task-071.md)). The removal `Heard` of
+**Mark as Heard** gives "Marked as heard" (musicindex ADR 0155 R-NEW-10).
 
 The module `player` holds the queue logic of the two phone apps (Rainbrook ADR 0034, ADR 0035, ADR 0047 and ADR 0022).
 `PlaybackQueue` holds the context, Up Next, the history of 50 items and the current item. `Previous` and `Next` give
@@ -638,11 +639,12 @@ screens. `ffi/src/download.rs` exports the module, and the case files are in `ap
 ([api task 030](docs/tasks/api-task-030.md)). No app uses this code at this time.
 
 `track_row_actions` gives the ⋯ menu and the two slides of a track row from one list, so each slide action is also
-a menu item with the same label (musicindex ADR 0152 R-SLIDE-5). The input is the place (a list, Up Next or a
-playlist), the `LibraryItemState`, **Select**, a playable item and a private feed. The result gives the labels of
+a menu item with the same label (musicindex ADR 0152 R-SLIDE-5). The input is the place (a list, Up Next, a
+playlist or the segment New), the `LibraryItemState`, **Select**, a playable item and a private feed. The result gives the labels of
 the Library toggle and the Download toggle, the sequence of each slide and the action of a full slide. The app shows
 the result and does each action. The case file is `api/cases/download/track-actions-cases.json`
-([api task 067](docs/tasks/api-task-067.md)). No app uses the function at this time.
+([api task 067](docs/tasks/api-task-067.md)). The place `New` has only **Mark as Heard** in its trailing slide
+(musicindex ADR 0155 R-NEW-10, [api task 073](docs/tasks/api-task-073.md)). No app uses the function at this time.
 
 The module `display_session` of `stream/` holds the relay display session (Rainbrook ADR 0008, ADR 0011, ADR 0018 and
 ADR 0028 rule 13). `DisplaySession` takes the relay events and gives the waits and the shown track. The app runs each
@@ -756,16 +758,29 @@ row ([api task 055](docs/tasks/api-task-055.md)). The case file is
 `api/cases/library-read-add-cases.json` ([api task 012](docs/tasks/api-task-012.md)). The model
 also reads the publisher facts and the public curators and playlists. `LibraryListsView.public_rows`
 gives the public follow rows, and the Playlists list has a fourth sort. The followed, facts and
-public reads have one 429 pause, as the one Swift client has. The one-hour intervals use `now_ms`.
+public reads have one 429 pause, as the one Swift client has. The followed read has an interval of 15 minutes
+(`FOLLOWED_READ_INTERVAL_SECS`, musicindex ADR 0155 R-NEW-8), and the facts and public reads have an interval of one
+hour. The intervals use `now_ms`.
 The case file is `api/cases/library-public-cases.json` ([api task 013](docs/tasks/api-task-013.md)).
 Rainbrook and Rainbrook for Android use the model.
 
-`LibraryListsView.segments` gives the five Library segments, and the Artists, Releases and Tracks lists read only the
+`LibraryListsView.segments` gives the six Library segments, and the Artists, Releases and Tracks lists read only the
 records of the group music (musicindex ADR 0151 R-LIBPOD-1 and R-LIBPOD-2). `LibraryListsView.podcasts` gives the views
 Shows and Episodes, the open view, the Shows rows from A to Z, the Episodes with the newest first and the empty states.
 The event `PodcastView` selects a view, and `show_episodes` gives the episodes of a show page. A stored track keeps the
 publish date of its item in the optional key `pubDate`. The case file is `api/cases/library-podcast-cases.json`
 ([api task 065](docs/tasks/api-task-065.md)). No app uses the segment Podcasts at this time.
+
+The first segment New gives the new items from the follows (musicindex ADR 0155). The follow kind `Release` follows
+one release. The followed read keeps the known GUIDs of each follow in the key `knownGuids` of `follows.json`, and
+the new items in the top-level key `newItems`. The first read of a follow marks nothing, and a GUID that comes back
+is not new. An artist follow reads the tracks of a release only when its `updated_at` changes, and all releases one
+time in 24 h ([api task 072](docs/tasks/api-task-072.md)). The model adds a new release or a new track to the Library
+with an internal `FeedPage`. `LibraryListsView.new` gives the release, track, playlist and curator rows under the
+headings Today, This Week and Earlier, the count, the badge label and the new track GUIDs. The app gives the start of
+the local day in `Clock.day_start_secs`. The events `Played`, `MarkHeard` and `UndoMarkHeard` end the new state of a
+track, and the undo data stays in memory. The case file is `api/cases/new-items-cases.json`
+([api task 073](docs/tasks/api-task-073.md)). No app uses the segment New at this time.
 
 `PlaylistsModel` in `api/src/library/playlists.rs` holds the personal playlists (Rainbrook ADR 0044 items 38 to 43).
 It reads and writes the iPhone file `playlists.json` as bytes, with the Swift keys. The app gives each identifier and

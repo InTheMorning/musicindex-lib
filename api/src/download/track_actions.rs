@@ -3,11 +3,12 @@
 use super::LibraryItemState;
 use serde::{Deserialize, Serialize};
 
-/// A list, Up Next or a personal playlist.
+/// The location of a track row
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum TrackRowPlace {
     List,
+    New,
     UpNext,
     Playlist,
 }
@@ -36,6 +37,7 @@ pub enum TrackRowAction {
     RemoveDownload,
     RemoveFromPlaylist,
     RemoveFromUpNext,
+    MarkHeard,
 }
 
 /// A menu or slide item with a label and a destructive role.
@@ -59,7 +61,7 @@ pub struct TrackRowActions {
 }
 
 impl TrackRowAction {
-    fn item(self) -> TrackRowItem {
+    pub(crate) fn item(self) -> TrackRowItem {
         let label = match self {
             Self::PlayNext => "Play Next",
             Self::AddToQueue => "Add to Queue",
@@ -71,6 +73,7 @@ impl TrackRowAction {
             Self::RemoveDownload => "Remove Download",
             Self::RemoveFromPlaylist => "Remove from Playlist",
             Self::RemoveFromUpNext => "Remove",
+            Self::MarkHeard => "Mark as Heard",
         };
         TrackRowItem {
             action: self,
@@ -84,10 +87,10 @@ impl TrackRowAction {
 #[must_use]
 pub fn track_row_actions(input: &TrackRowInput) -> TrackRowActions {
     use TrackRowAction::{
-        AddToLibrary, AddToPlaylist, AddToQueue, CopyRssUrl, Download, PlayNext, RemoveDownload,
-        RemoveFromLibrary, RemoveFromPlaylist, RemoveFromUpNext,
+        AddToLibrary, AddToPlaylist, AddToQueue, CopyRssUrl, Download, MarkHeard, PlayNext,
+        RemoveDownload, RemoveFromLibrary, RemoveFromPlaylist, RemoveFromUpNext,
     };
-    use TrackRowPlace::{List, Playlist, UpNext};
+    use TrackRowPlace::{List, New, Playlist, UpNext};
 
     if input.selecting {
         return TrackRowActions::default();
@@ -103,13 +106,11 @@ pub fn track_row_actions(input: &TrackRowInput) -> TrackRowActions {
         | LibraryItemState::Partly { .. } => Download,
     };
     let trailing_first = match input.place {
-        List if input.state == LibraryItemState::NotInLibrary => AddToLibrary,
-        List => RemoveFromLibrary,
+        List | New if input.state == LibraryItemState::NotInLibrary => AddToLibrary,
+        List | New => RemoveFromLibrary,
         UpNext => RemoveFromUpNext,
         Playlist => RemoveFromPlaylist,
     };
-    let trailing = vec![trailing_first.item(), download.item()];
-
     let has_play_actions = input.place != UpNext && input.playable;
     let leading = if has_play_actions {
         vec![PlayNext.item(), AddToQueue.item()]
@@ -124,13 +125,22 @@ pub fn track_row_actions(input: &TrackRowInput) -> TrackRowActions {
     if input.place != UpNext && input.private_feed {
         menu.push(CopyRssUrl.item());
     }
-    menu.extend(trailing.iter().rev().cloned());
+    menu.extend([download.item(), trailing_first.item()]);
+    let (trailing, trailing_full) = if input.place == New {
+        menu.push(MarkHeard.item());
+        (vec![MarkHeard.item()], Some(MarkHeard))
+    } else {
+        (
+            vec![trailing_first.item(), download.item()],
+            (input.place != List).then_some(trailing_first),
+        )
+    };
 
     TrackRowActions {
         menu,
         leading,
         leading_full: has_play_actions.then_some(PlayNext),
         trailing,
-        trailing_full: (input.place != List).then_some(trailing_first),
+        trailing_full,
     }
 }

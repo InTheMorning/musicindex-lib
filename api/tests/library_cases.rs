@@ -55,6 +55,7 @@ fn event(value: &Value) -> LibraryEvent {
         "clock" => LibraryEvent::Clock {
             now_ms: value["now_ms"].as_u64().unwrap(),
             unix_secs: value["unix_secs"].as_i64().unwrap(),
+            day_start_secs: value["day_start_secs"].as_i64().unwrap_or_default(),
         },
         "add" => LibraryEvent::Add {
             items: add_items(&value["items"]),
@@ -175,6 +176,7 @@ fn library_cases() {
                 actual["lists"] = json!(view.lists);
                 let lists = actual["lists"].as_object_mut().unwrap();
                 lists.remove("segments");
+                lists.remove("new");
                 lists.remove("podcasts");
             }
             if step["view"].get("podcasts").is_some() {

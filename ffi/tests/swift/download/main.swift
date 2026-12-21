@@ -74,6 +74,7 @@ func trackActionName(_ action: TrackRowAction) -> String {
     case .removeDownload: "remove_download"
     case .removeFromPlaylist: "remove_from_playlist"
     case .removeFromUpNext: "remove_from_up_next"
+    case .markHeard: "mark_heard"
     }
 }
 func trackItemJSON(_ item: TrackRowItem) -> Object {
@@ -83,6 +84,7 @@ func checkTrackActions(_ c: Object) {
     let input = c["input"] as! Object
     let place: TrackRowPlace = switch txt(input, "place") {
     case "list": .list
+    case "new": .new
     case "up_next": .upNext
     case "playlist": .playlist
     default: fatalError("Unknown track row place.")

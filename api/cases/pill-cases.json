@@ -1,6 +1,72 @@
 {
   "cases": [
     {
+      "name": "marked as heard",
+      "owner": "musicindex ADR 0155 R-NEW-10",
+      "source": "API task 073",
+      "steps": [
+        {
+          "event": {
+            "type": "removed",
+            "undo": 1,
+            "removal": {
+              "item": "heard",
+              "title": "Night Drive",
+              "count": 1
+            },
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Marked as heard",
+              "undo": 1,
+              "undo_word": "Undo",
+              "ends_at_ms": 10100
+            },
+            "undo": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "marked as heard for three items",
+      "owner": "musicindex ADR 0155 R-NEW-10",
+      "source": "API task 073",
+      "steps": [
+        {
+          "event": {
+            "type": "removed",
+            "undo": 1,
+            "removal": {
+              "item": "heard",
+              "title": "Night Drive",
+              "count": 3
+            },
+            "time": {
+              "type": "usual"
+            },
+            "now_ms": 100
+          },
+          "result": null,
+          "view": {
+            "pill": {
+              "number": 1,
+              "text": "Marked as heard",
+              "undo": 1,
+              "undo_word": "Undo",
+              "ends_at_ms": 10100
+            },
+            "undo": 1
+          }
+        }
+      ]
+    },
+    {
       "name": "track text for 1",
       "owner": "musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4; api task 024",
       "source": "api task 024 acceptance criteria",

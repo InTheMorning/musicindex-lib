@@ -452,8 +452,8 @@ func liveEvent(_ value: Object) -> LiveTabEvent {
     case "segment": return .segment(segment: liveSegment(text(value, "segment")), nowMs: now, unixSecs: unix)
     case "stations": return .stations(feedGuids: value["feed_guids"] as! [String])
     case "filter": return .filter(filter: (value["text"] as? String).map { ListFilter(text: $0, fields: filterFields(value["capabilities"] as? Object ?? [:])) })
-    case "open": return .open(feeds: value["feeds"] as! [String], artistKeys: value["artist_keys"] as! [String], nowMs: now, unixSecs: unix)
-    case "follows": return .follows(feeds: value["feeds"] as! [String], artistKeys: value["artist_keys"] as! [String], nowMs: now, unixSecs: unix)
+    case "open": return .open(feeds: value["feeds"] as! [String], nowMs: now, unixSecs: unix)
+    case "follows": return .follows(feeds: value["feeds"] as! [String], nowMs: now, unixSecs: unix)
     case "response": return .response(request: number(value, "request"), status: UInt16(number(value, "status")),
         retryAfter: value["retry_after"] as? String, body: body(value), nowMs: now)
     case "network_failed": return .networkFailed(request: number(value, "request"))
@@ -478,9 +478,8 @@ func liveRow(_ row: LiveTabRow) -> Object {
         "live_values": row.liveValues.map { ["uri": $0.uri, "protocol": $0.protocol] as Object }]
 }
 func liveView(_ view: LiveTabView) -> Object {
-    let releases = recentView(RecentFeedsView(filter: .off, rows: view.newReleases, state: .idle, hasMore: false, canLoadMore: false))["rows"]!
     return ["segments": view.segments.map(liveSegmentText), "segment": liveSegmentText(view.segment), "music": catalogView(view.music), "podcasts": catalogView(view.podcasts), "filter": filterState(view.filter), "live_now": view.liveNow.map(liveRow), "starting_soon": view.startingSoon.map(liveRow),
-        "recently_live": view.recentlyLive.map(liveRow), "new_releases": releases,
+        "recently_live": view.recentlyLive.map(liveRow),
         "state": state(view.state), "read_at_ms": nullable(view.readAtMs.map { Int64($0) })]
 }
 
@@ -558,11 +557,11 @@ for item in filterFile["list_cases"] as! [Object] {
             precondition(view.rows.count == expectedRows)
             applied = view.filter
         case "live":
-            let event: LiveTabEvent = kind == "open" ? .open(feeds: ["feed"], artistKeys: ["artist"], nowMs: 0, unixSecs: 0)
+            let event: LiveTabEvent = kind == "open" ? .open(feeds: ["feed"], nowMs: 0, unixSecs: 0)
                 : kind == "filter" ? .filter(filter: filter) : .response(request: request, status: status, retryAfter: nil, body: responseBody, nowMs: 0)
             effects = live.update(event: event)
             let view = live.view()
-            precondition(view.liveNow.count + view.startingSoon.count + view.recentlyLive.count + view.newReleases.count == expectedRows)
+            precondition(view.liveNow.count + view.startingSoon.count + view.recentlyLive.count == expectedRows)
             applied = view.filter
         default:
             let event: SearchListEvent = kind == "open" ? .open(text: event["text"] as? String ?? (text(item, "list") == "search_empty" ? "" : "rain"))
@@ -883,7 +882,7 @@ func pillEvent(_ value: Object) -> PillEvent {
     case "removed":
         let removal = value["removal"] as! Object
         let items: [String: RemovedItem] = ["track": .track, "release": .release, "artist": .artist,
-            "download": .download, "playlist": .playlist, "station": .station, "all_downloads": .allDownloads]
+            "download": .download, "playlist": .playlist, "station": .station, "all_downloads": .allDownloads, "heard": .heard]
         let time = value["time"] as! Object
         let duration: UndoPillTime
         switch text(time, "type") {

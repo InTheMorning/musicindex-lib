@@ -46,6 +46,7 @@ func kind(_ value: String) -> FollowKind {
     case "artistPublisher": return .artistPublisher
     case "playlist": return .playlist
     case "curator": return .curator
+    case "release": return .release
     default: fatalError("Unknown follow kind: \(value)")
     }
 }
@@ -55,6 +56,7 @@ func kindText(_ value: FollowKind) -> String {
     case .artistPublisher: return "artistPublisher"
     case .playlist: return "playlist"
     case .curator: return "curator"
+    case .release: return "release"
     }
 }
 func follow(_ v: Object) -> Follow { Follow(kind: kind(text(v, "kind")), key: text(v, "key"), name: text(v, "name")) }
@@ -214,7 +216,10 @@ func event(_ v: Object, _ root: URL) -> LibraryEvent {
     case "read_followed_feeds": return .readFollowedFeeds(nowMs: (v["now_ms"] as! NSNumber).uint64Value, unixSecs: (v["unix_secs"] as! NSNumber).int64Value, refresh: v["refresh"] as! Bool)
     case "response": return .response(request: (v["request"] as! NSNumber).uint64Value, status: (v["status"] as! NSNumber).uint16Value, retryAfter: v["retry_after"] as? String, body: try! JSONSerialization.data(withJSONObject: v["body"]!), nowMs: (v["now_ms"] as! NSNumber).uint64Value)
     case "network_failed": return .networkFailed(request: (v["request"] as! NSNumber).uint64Value)
-    case "clock": return .clock(nowMs: (v["now_ms"] as! NSNumber).uint64Value, unixSecs: (v["unix_secs"] as! NSNumber).int64Value)
+    case "clock": return .clock(nowMs: (v["now_ms"] as! NSNumber).uint64Value, unixSecs: (v["unix_secs"] as! NSNumber).int64Value, dayStartSecs: (v["day_start_secs"] as? NSNumber)?.int64Value ?? 0)
+    case "played": return .played(trackGuid: text(v, "track_guid"), playedMs: (v["played_ms"] as! NSNumber).uint64Value, durationMs: (v["duration_ms"] as? NSNumber)?.uint64Value)
+    case "mark_heard": return .markHeard(rowId: text(v, "row_id"))
+    case "undo_mark_heard": return .undoMarkHeard(rowId: text(v, "row_id"))
     case "add": return .add(items: addItems(v["items"] as! Object))
     case "load": return .load(library: bytes(v, "library", root), follows: bytes(v, "follows", root))
     case "add_release": return .addRelease(release: libraryRelease(v["release"] as! Object))
@@ -280,7 +285,7 @@ func object(_ v: LibraryListsView) -> Object {
      "needs_facts": v.needsFacts, "missing_feed_guids": v.missingFeedGuids]
 }
 func segmentText(_ s: LibrarySegment) -> String {
-    switch s { case .artists: return "artists"; case .releases: return "releases"; case .tracks: return "tracks"; case .playlists: return "playlists"; case .podcasts: return "podcasts" }
+    switch s { case .new: return "new"; case .artists: return "artists"; case .releases: return "releases"; case .tracks: return "tracks"; case .playlists: return "playlists"; case .podcasts: return "podcasts" }
 }
 func viewText(_ v: PodcastView) -> String { v == .shows ? "shows" : "episodes" }
 /// Gives the compact form of the ADR 0151 lists that `library-podcast-cases.json` compares.
@@ -459,3 +464,107 @@ func filterState(_ v: FilterState) -> Object {
     case .tooManyExclusions(let note): return ["type": "too_many_exclusions", "note": note]
     }
 }
+
+func snakeCase<T>(_ value: T) -> String {
+    String(describing: value)
+        .replacingOccurrences(of: "([a-z])([A-Z])", with: "$1_$2", options: .regularExpression)
+        .lowercased()
+}
+
+func newRow(_ row: NewRow) -> Object {
+    guard case .open(let kind, let feed, let track, let group) = row.pageOpen else {
+        preconditionFailure("Expected a page open event.")
+    }
+    return [
+        "id": row.id, "kind": snakeCase(row.kind), "title": row.title, "subtitle": row.subtitle,
+        "image_url": row.imageUrl as Any? ?? NSNull(), "new_count": row.newCount, "found_at": row.foundAt,
+        "accessibility_label": row.accessibilityLabel, "menu": row.menu.map { snakeCase($0.action) },
+        "page_open": ["kind": snakeCase(kind), "feed_guid": feed, "track_guid": track as Any? ?? NSNull(),
+                      "group": snakeCase(group)] as Object
+    ]
+}
+
+func checkNew(_ model: LibraryModel, _ expected: Object, _ name: String) {
+    let v = model.view().lists.new
+    let actual: Object = [
+        "count": v.count, "badge_label": v.badgeLabel as Any? ?? NSNull(),
+        "new_track_guids": v.newTrackGuids,
+        "sections": v.sections.map {
+            ["heading": snakeCase($0.heading), "heading_text": $0.headingText, "rows": $0.rows.map(newRow)] as Object
+        }
+    ]
+    precondition(equalJson(actual, expected), "\(name): \(actual)")
+    for guid in v.newTrackGuids { precondition(model.isNewTrack(guid: guid), name) }
+    precondition(!model.isNewTrack(guid: "absent-guid"), name)
+}
+
+func runNewCases(_ path: URL) throws {
+    let document = try JSONSerialization.jsonObject(with: Data(contentsOf: path)) as! Object
+    let cases = document["cases"] as! [Object]
+    for c in cases {
+        let name = text(c, "name")
+        let model = LibraryModel.withBaseUrl(baseUrl: "https://node.example")
+        var stored = c["follows"]!
+        let loaded = try model.update(event: .load(library: opaque(c["library"]).map { Data($0.utf8) },
+                                                   follows: Data(opaque(stored)!.utf8)))
+        precondition(loaded.isEmpty, name)
+        var requests: [String: UInt64] = [:]
+        var removed: [String: LibraryRelease] = [:]
+        var saves = 0
+        var librarySaves = 0
+        for (index, step) in (c["steps"] as! [Object]).enumerated() {
+            let e: LibraryEvent
+            switch text(step, "type") {
+            case "read":
+                e = .readFollowedFeeds(nowMs: (step["now_ms"] as! NSNumber).uint64Value,
+                                       unixSecs: (step["unix_secs"] as! NSNumber).int64Value,
+                                       refresh: step["refresh"] as? Bool ?? false)
+            case "response":
+                let url = text(step, "url")
+                guard let id = requests.removeValue(forKey: url) else {
+                    preconditionFailure("\(name) step \(index) has no request for \(url).")
+                }
+                e = .response(request: id, status: (step["status"] as! NSNumber).uint16Value,
+                              retryAfter: step["retry_after"] as? String, body: Data(opaque(step["body"])!.utf8),
+                              nowMs: (step["now_ms"] as! NSNumber).uint64Value)
+            case "check":
+                checkNew(model, step["new"] as! Object, name)
+                continue
+            case "remove_release":
+                let guid = text(step, "feed_guid")
+                removed[guid] = model.view().releases.first { $0.feedGuid == guid }!
+                e = .removeRelease(feedGuid: guid)
+            case "add_release":
+                e = .addRelease(release: removed.removeValue(forKey: text(step, "feed_guid"))!)
+            default:
+                e = event(step, path.deletingLastPathComponent())
+            }
+            for effect in try model.update(event: e) {
+                switch effect {
+                case .send(let request, let url):
+                    let previous = requests.updateValue(request, forKey: url)
+                    precondition(previous == nil, name)
+                case .saveLibrary:
+                    librarySaves += 1
+                case .saveFollows(let data):
+                    stored = try JSONSerialization.jsonObject(with: data)
+                    saves += 1
+                case .wakeAt:
+                    break
+                }
+            }
+        }
+        precondition(requests.isEmpty, "\(name): \(requests)")
+        precondition(saves == c["saves"] as! Int && librarySaves == (c["library_saves"] as? Int ?? 0), name)
+        if let expected = c["expect"] { precondition(equalJson(stored, expected), "\(name): \(stored)") }
+        let v = model.view()
+        precondition(v.lists.segments.first == .new, name)
+        precondition(v.releases.map(\.feedGuid) == (c["library_releases"] as? [String] ?? []), name)
+        precondition(v.allTracks.map(\.trackGuid) == (c["library_tracks"] as? [String] ?? []), name)
+        if let expected = c["new"] as? Object { checkNew(model, expected, name) }
+        if let feeds = c["followed_feeds"] as? [String] { precondition(v.followedFeeds == feeds, name) }
+    }
+    print("Library New: \(cases.count) cases passed")
+}
+
+try runNewCases(path.deletingLastPathComponent().appendingPathComponent("new-items-cases.json"))

@@ -453,8 +453,8 @@ private fun liveEvent(value: JSONObject): LiveTabEvent {
         "segment" -> LiveTabEvent.Segment(liveSegment(value.text("segment")), now, unix)
         "stations" -> LiveTabEvent.Stations(strings("feed_guids"))
         "filter" -> LiveTabEvent.Filter(if (value.isNull("text")) null else ListFilter(value.text("text"), filterFields(value.optJSONObject("capabilities") ?: JSONObject())))
-        "open" -> LiveTabEvent.Open(strings("feeds"), strings("artist_keys"), now, unix)
-        "follows" -> LiveTabEvent.Follows(strings("feeds"), strings("artist_keys"), now, unix)
+        "open" -> LiveTabEvent.Open(strings("feeds"), now, unix)
+        "follows" -> LiveTabEvent.Follows(strings("feeds"), now, unix)
         "response" -> LiveTabEvent.Response(value.getLong("request").toULong(), value.getInt("status").toUShort(),
             if (value.isNull("retry_after")) null else value.text("retry_after"), body(value), now)
         "network_failed" -> LiveTabEvent.NetworkFailed(value.getLong("request").toULong())
@@ -482,7 +482,6 @@ private fun liveView(view: LiveTabView) = obj(
     "live_now" to JSONArray(view.liveNow.map { liveRow(it) }),
     "starting_soon" to JSONArray(view.startingSoon.map { liveRow(it) }),
     "recently_live" to JSONArray(view.recentlyLive.map { liveRow(it) }),
-    "new_releases" to recentView(RecentFeedsView(FilterState.Off, view.newReleases, ListState.Idle, false, false)).getJSONArray("rows"),
     "state" to state(view.state), "read_at_ms" to view.readAtMs?.toLong(),
 )
 
@@ -561,13 +560,13 @@ private fun runFilterCases(path: String) {
                 }
                 "live" -> {
                     val action = when (kind) {
-                        "open" -> LiveTabEvent.Open(listOf("feed"), listOf("artist"), 0u, 0)
+                        "open" -> LiveTabEvent.Open(listOf("feed"), 0u, 0)
                         "filter" -> LiveTabEvent.Filter(filter)
                         else -> LiveTabEvent.Response(request, status, null, responseBody, 0u)
                     }
                     effects = live.update(action)
                     val view = live.view()
-                    check(view.liveNow.size + view.startingSoon.size + view.recentlyLive.size + view.newReleases.size == expectedRows)
+                    check(view.liveNow.size + view.startingSoon.size + view.recentlyLive.size == expectedRows)
                     applied = view.filter
                 }
                 else -> {

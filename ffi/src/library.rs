@@ -325,6 +325,8 @@ pub enum FollowKind {
     Playlist,
     /// A curator feed.
     Curator,
+    /// A release feed.
+    Release,
 }
 impl From<FollowKind> for core::FollowKind {
     fn from(value: FollowKind) -> Self {
@@ -333,6 +335,7 @@ impl From<FollowKind> for core::FollowKind {
             FollowKind::ArtistPublisher => Self::ArtistPublisher,
             FollowKind::Playlist => Self::Playlist,
             FollowKind::Curator => Self::Curator,
+            FollowKind::Release => Self::Release,
         }
     }
 }
@@ -343,6 +346,7 @@ impl From<core::FollowKind> for FollowKind {
             core::FollowKind::ArtistPublisher => Self::ArtistPublisher,
             core::FollowKind::Playlist => Self::Playlist,
             core::FollowKind::Curator => Self::Curator,
+            core::FollowKind::Release => Self::Release,
         }
     }
 }
@@ -439,8 +443,22 @@ pub enum LibraryEvent {
     },
     /// The request gave no HTTP response.
     NetworkFailed { request: u64 },
-    /// Gives the two app clocks.
-    Clock { now_ms: u64, unix_secs: i64 },
+    /// Gives the two app clocks and the start of the local day.
+    Clock {
+        now_ms: u64,
+        unix_secs: i64,
+        day_start_secs: i64,
+    },
+    /// Adds the play time since the last event for this track.
+    Played {
+        track_guid: String,
+        played_ms: u64,
+        duration_ms: Option<u64>,
+    },
+    /// Marks the new items of a row as heard.
+    MarkHeard { row_id: String },
+    /// Restores the new items of a row after Mark as Heard.
+    UndoMarkHeard { row_id: String },
     /// Adds the resolved items.
     Add { items: LibraryAddItems },
     /// Loads the stored file bytes.
@@ -484,6 +502,10 @@ pub enum LibraryEvent {
 }
 impl TryFrom<LibraryEvent> for core::LibraryEvent {
     type Error = LibraryBindingError;
+    #[expect(
+        clippy::too_many_lines,
+        reason = "One match converts each Library event."
+    )]
     fn try_from(event: LibraryEvent) -> Result<Self, Self::Error> {
         Ok(match event {
             LibraryEvent::AddPrivateFeed {
@@ -549,7 +571,26 @@ impl TryFrom<LibraryEvent> for core::LibraryEvent {
                 now_ms,
             },
             LibraryEvent::NetworkFailed { request } => Self::NetworkFailed { request },
-            LibraryEvent::Clock { now_ms, unix_secs } => Self::Clock { now_ms, unix_secs },
+            LibraryEvent::Clock {
+                now_ms,
+                unix_secs,
+                day_start_secs,
+            } => Self::Clock {
+                now_ms,
+                unix_secs,
+                day_start_secs,
+            },
+            LibraryEvent::Played {
+                track_guid,
+                played_ms,
+                duration_ms,
+            } => Self::Played {
+                track_guid,
+                played_ms,
+                duration_ms,
+            },
+            LibraryEvent::MarkHeard { row_id } => Self::MarkHeard { row_id },
+            LibraryEvent::UndoMarkHeard { row_id } => Self::UndoMarkHeard { row_id },
             LibraryEvent::Add { items } => Self::Add {
                 items: items.try_into()?,
             },
@@ -730,6 +771,12 @@ impl LibraryModel {
     #[must_use]
     pub fn contains_track(&self, track_guid: &str) -> bool {
         crate::lock(&self.model).contains_track(track_guid)
+    }
+
+    /// Tells if the track has the New dot
+    #[must_use]
+    pub fn is_new_track(&self, guid: &str) -> bool {
+        crate::lock(&self.model).is_new_track(guid)
     }
 
     /// `true` when a follow has this kind and key
@@ -1009,11 +1056,122 @@ impl From<core::LibrarySection> for LibrarySection {
         }
     }
 }
+/// The rows and badge of the Library segment New
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct NewView {
+    pub sections: Vec<NewSection>,
+    pub count: u32,
+    pub badge_label: Option<String>,
+    pub new_track_guids: Vec<String>,
+}
+
+impl From<core::NewView> for NewView {
+    fn from(value: core::NewView) -> Self {
+        Self {
+            sections: value.sections.into_iter().map(Into::into).collect(),
+            count: value.count,
+            badge_label: value.badge_label,
+            new_track_guids: value.new_track_guids,
+        }
+    }
+}
+
+/// New rows in one time range
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct NewSection {
+    pub heading: NewHeading,
+    pub heading_text: String,
+    pub rows: Vec<NewRow>,
+}
+
+impl From<core::NewSection> for NewSection {
+    fn from(value: core::NewSection) -> Self {
+        Self {
+            heading: value.heading.into(),
+            heading_text: value.heading_text,
+            rows: value.rows.into_iter().map(Into::into).collect(),
+        }
+    }
+}
+
+/// The time range of a section in New
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum NewHeading {
+    Today,
+    ThisWeek,
+    Earlier,
+}
+
+impl From<core::NewHeading> for NewHeading {
+    fn from(value: core::NewHeading) -> Self {
+        match value {
+            core::NewHeading::Today => Self::Today,
+            core::NewHeading::ThisWeek => Self::ThisWeek,
+            core::NewHeading::Earlier => Self::Earlier,
+        }
+    }
+}
+
+/// The type of an item in New
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum NewRowKind {
+    Release,
+    Track,
+    Playlist,
+    Curator,
+}
+
+impl From<core::NewRowKind> for NewRowKind {
+    fn from(value: core::NewRowKind) -> Self {
+        match value {
+            core::NewRowKind::Release => Self::Release,
+            core::NewRowKind::Track => Self::Track,
+            core::NewRowKind::Playlist => Self::Playlist,
+            core::NewRowKind::Curator => Self::Curator,
+        }
+    }
+}
+
+/// One row in the Library segment New
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct NewRow {
+    pub id: String,
+    pub kind: NewRowKind,
+    pub title: String,
+    pub subtitle: String,
+    pub image_url: Option<String>,
+    pub new_count: u32,
+    pub found_at: i64,
+    pub accessibility_label: String,
+    pub page_open: crate::api::FeedPageEvent,
+    pub menu: Vec<crate::download::TrackRowItem>,
+}
+
+impl From<core::NewRow> for NewRow {
+    fn from(value: core::NewRow) -> Self {
+        Self {
+            id: value.id,
+            kind: value.kind.into(),
+            title: value.title,
+            subtitle: value.subtitle,
+            image_url: value.image_url,
+            new_count: value.new_count,
+            found_at: value.found_at,
+            accessibility_label: value.accessibility_label,
+            page_open: crate::api::open_event(value.page_open)
+                .expect("Each New row opens a feed page"),
+            menu: value.menu.into_iter().map(Into::into).collect(),
+        }
+    }
+}
+
 /// The sorted Library lists and the search rows
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct LibraryListsView {
     /// The Library segments in their sequence (musicindex ADR 0151 R-LIBPOD-1 item 1).
     pub segments: Vec<LibrarySegment>,
+    /// The segment New (musicindex ADR 0155).
+    pub new: NewView,
     /// The segment Podcasts (musicindex ADR 0151 R-LIBPOD-3).
     pub podcasts: LibraryPodcastsView,
     /// The sort of Artists, Releases, Tracks and Playlists, in that sequence.
@@ -1043,6 +1201,7 @@ impl From<core::LibraryListsView> for LibraryListsView {
     fn from(value: core::LibraryListsView) -> Self {
         Self {
             segments: value.segments.into_iter().map(Into::into).collect(),
+            new: value.new.into(),
             podcasts: value.podcasts.into(),
             sorts: value.sorts.into_iter().map(Into::into).collect(),
             releases: value.releases.into_iter().map(Into::into).collect(),
@@ -1066,6 +1225,8 @@ impl From<core::LibraryListsView> for LibraryListsView {
 /// One segment of the Library (musicindex ADR 0151 R-LIBPOD-1 item 1)
 #[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
 pub enum LibrarySegment {
+    /// The new items from follows.
+    New,
     /// The artists of the music records.
     Artists,
     /// The releases of the music records.
@@ -1080,6 +1241,7 @@ pub enum LibrarySegment {
 impl From<core::LibrarySegment> for LibrarySegment {
     fn from(value: core::LibrarySegment) -> Self {
         match value {
+            core::LibrarySegment::New => Self::New,
             core::LibrarySegment::Artists => Self::Artists,
             core::LibrarySegment::Releases => Self::Releases,
             core::LibrarySegment::Tracks => Self::Tracks,

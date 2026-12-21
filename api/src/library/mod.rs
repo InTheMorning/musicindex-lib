@@ -17,6 +17,7 @@ pub use private_feed::{
 mod add;
 mod artists;
 mod followed;
+mod new_items;
 mod public;
 mod remote;
 pub(crate) use add::can_add_release;
@@ -25,6 +26,7 @@ pub use add::{
     library_add_track_page_opens, library_add_tracks,
 };
 pub use followed::FOLLOWED_READ_INTERVAL_SECS;
+pub use new_items::{NewHeading, NewRow, NewRowKind, NewSection, NewView};
 pub use public::{LibraryCuratorData, LibraryFollowRoute, LibraryFollowRow};
 mod lists;
 mod stored;
@@ -40,7 +42,7 @@ pub use stored::{
 
 use musicindex_publisher::row_text::release_type_word;
 use serde_json::Number;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use stored::{same_key, stored_date, unix_date};
 
 /// An input to the Library step function
@@ -90,8 +92,22 @@ pub enum LibraryEvent {
     },
     /// The request gave no HTTP response.
     NetworkFailed { request: u64 },
-    /// Gives the two app clocks.
-    Clock { now_ms: u64, unix_secs: i64 },
+    /// Gives the two app clocks and the start of the local day.
+    Clock {
+        now_ms: u64,
+        unix_secs: i64,
+        day_start_secs: i64,
+    },
+    /// Adds the play time since the last event for this track.
+    Played {
+        track_guid: String,
+        played_ms: u64,
+        duration_ms: Option<u64>,
+    },
+    /// Marks the new items of a row as heard.
+    MarkHeard { row_id: String },
+    /// Restores the new items of a row after Mark as Heard.
+    UndoMarkHeard { row_id: String },
     /// Adds the resolved items.
     Add { items: LibraryAddItems },
     /// Loads the two files, or their empty values.
@@ -240,11 +256,14 @@ impl LibraryView {
 #[derive(Debug)]
 pub struct LibraryModel {
     followed: followed::Followed,
+    new_add: new_items::NewAdd,
     remote: remote::Remote,
     routes: Vec<(u64, u8, u64)>,
     next_request: u64,
     contents: LibraryContents,
     follows: FollowList,
+    heard: HashMap<String, new_items::NewItems>,
+    day_start_secs: Option<i64>,
     sorts: [ListSort; 4],
     podcast_view: PodcastView,
     saved_text: String,
@@ -256,11 +275,14 @@ impl Default for LibraryModel {
     fn default() -> Self {
         Self {
             followed: followed::Followed::default(),
+            new_add: new_items::NewAdd::new(""),
             remote: remote::Remote::default(),
             routes: Vec::new(),
             next_request: 1,
             contents: LibraryContents::default(),
             follows: FollowList::default(),
+            heard: HashMap::new(),
+            day_start_secs: None,
             sorts: [
                 ListSort::AToZ,
                 ListSort::Newest,
@@ -287,6 +309,7 @@ impl LibraryModel {
     pub fn with_base_url(base_url: &str) -> Self {
         let mut model = Self::new();
         base_url.clone_into(&mut model.followed.base_url);
+        model.new_add = new_items::NewAdd::new(base_url);
         model.remote = remote::Remote::new(base_url);
         model
     }
@@ -328,8 +351,13 @@ impl LibraryModel {
             .collect()
     }
 
+    #[expect(
+        clippy::too_many_lines,
+        reason = "This match routes the Library read events."
+    )]
     fn read_event(&mut self, event: &LibraryEvent) -> Option<Vec<LibraryEffect>> {
         let mut requests = Vec::new();
+        let mut saved = false;
         let route = match event {
             LibraryEvent::Response { request, .. } | LibraryEvent::NetworkFailed { request } => {
                 let index = self.routes.iter().position(|r| r.0 == *request)?;
@@ -349,9 +377,10 @@ impl LibraryModel {
             }),
             _ => {}
         }
-        let remote_effects = self
-            .remote
-            .event(event, route.filter(|r| r.1 != 0).map(|r| (r.1, r.2)));
+        let remote_effects = self.remote.event(
+            event,
+            route.filter(|r| (1..=3).contains(&r.1)).map(|r| (r.1, r.2)),
+        );
         match event {
             LibraryEvent::NodeOptions { .. } => {}
             LibraryEvent::ReadArtistFacts {
@@ -370,7 +399,9 @@ impl LibraryModel {
                 self.followed.now_ms = *now_ms;
                 self.followed.unix_secs = *unix_secs;
                 self.followed.clock(&mut requests);
-                self.followed.start(*refresh, &mut requests);
+                if self.followed.start(*refresh, &mut requests) {
+                    self.new_add.start();
+                }
             }
             LibraryEvent::Response {
                 request: _,
@@ -380,7 +411,7 @@ impl LibraryModel {
                 now_ms,
             } => {
                 self.followed.now_ms = *now_ms;
-                self.followed.response(
+                saved = self.followed.response(
                     route.filter(|r| r.1 == 0).map_or(0, |r| r.2),
                     crate::request::Response {
                         status: *status,
@@ -388,15 +419,21 @@ impl LibraryModel {
                         body,
                         now_ms: *now_ms,
                     },
+                    &mut self.follows,
                     &mut requests,
                 );
             }
             LibraryEvent::NetworkFailed { .. } => self
                 .followed
                 .network_failed(route.filter(|r| r.1 == 0).map_or(0, |r| r.2)),
-            LibraryEvent::Clock { now_ms, unix_secs } => {
+            LibraryEvent::Clock {
+                now_ms,
+                unix_secs,
+                day_start_secs,
+            } => {
                 self.followed.now_ms = *now_ms;
                 self.followed.unix_secs = *unix_secs;
+                self.day_start_secs = Some(*day_start_secs);
                 self.followed.clock(&mut requests);
             }
             LibraryEvent::Closed => {
@@ -408,10 +445,20 @@ impl LibraryModel {
             _ => return None,
         }
         self.followed.drive(&self.follows.follows, &mut requests);
-        let mut effects = self.route_effects(0, requests);
+        let mut effects = Vec::new();
+        if saved {
+            effects.push(LibraryEffect::SaveFollows {
+                json: self.follows.write(),
+            });
+        }
+        effects.extend(self.route_effects(0, requests));
         for (source, requests) in remote_effects {
             effects.extend(self.route_effects(source, requests));
         }
+        let request = route.filter(|r| r.1 == new_items::ADD_SOURCE).map(|r| r.2);
+        let requests = self.new_add.event(event, request, self.followed.now_ms);
+        effects.extend(self.route_effects(new_items::ADD_SOURCE, requests));
+        self.drive_new_add(&mut effects);
         Some(effects)
     }
 
@@ -425,7 +472,48 @@ impl LibraryModel {
 
     fn share_pause(&mut self) {
         let [remote, recent] = self.remote.requests_mut();
-        crate::request::Requests::share_pause(&mut [self.followed.requests_mut(), remote, recent]);
+        crate::request::Requests::share_pause(&mut [
+            self.followed.requests_mut(),
+            remote,
+            recent,
+            self.new_add.requests_mut(),
+        ]);
+    }
+
+    fn heard_event(&mut self, event: &LibraryEvent) -> Option<Vec<LibraryEffect>> {
+        let changed = match event {
+            LibraryEvent::Played {
+                track_guid,
+                played_ms,
+                duration_ms,
+            } => self
+                .follows
+                .new_items
+                .played(track_guid, *played_ms, *duration_ms),
+            LibraryEvent::MarkHeard { row_id } => self
+                .follows
+                .new_items
+                .mark_heard(row_id, &self.contents, &self.follows.follows)
+                .is_some_and(|items| {
+                    self.heard.insert(row_id.clone(), items);
+                    true
+                }),
+            LibraryEvent::UndoMarkHeard { row_id } => {
+                self.heard.remove(row_id).is_some_and(|items| {
+                    self.follows.new_items.restore(items);
+                    true
+                })
+            }
+            _ => return None,
+        };
+        Some(
+            changed
+                .then(|| LibraryEffect::SaveFollows {
+                    json: self.follows.write(),
+                })
+                .into_iter()
+                .collect(),
+        )
     }
 
     #[expect(
@@ -433,6 +521,9 @@ impl LibraryModel {
         reason = "One match keeps the Library event transitions together."
     )]
     fn apply(&mut self, event: LibraryEvent) -> Vec<LibraryEffect> {
+        if let Some(effects) = self.heard_event(&event) {
+            return effects;
+        }
         if let Some(effects) = self.read_event(&event) {
             return effects;
         }
@@ -474,7 +565,7 @@ impl LibraryModel {
             return self.load(library.as_deref(), follows.as_deref());
         }
         let before = self.contents.clone();
-        let follows_before = self.follows.clone();
+        let mut follows_changed = false;
         match event {
             LibraryEvent::AddPrivateFeed {
                 feed,
@@ -497,23 +588,49 @@ impl LibraryModel {
             LibraryEvent::AddTrack { track } => {
                 self.contents.add_track(track.map_date(stored_date));
             }
-            LibraryEvent::RemoveRelease { feed_guid } => self
-                .contents
-                .releases
-                .retain(|release| release.feed_guid != feed_guid),
-            LibraryEvent::RemoveTrack { track_guid } => self.contents.remove_track(&track_guid),
+            LibraryEvent::RemoveRelease { feed_guid } => {
+                self.cancel_new_add(&feed_guid);
+                self.contents
+                    .releases
+                    .retain(|release| release.feed_guid != feed_guid);
+            }
+            LibraryEvent::RemoveTrack { track_guid } => {
+                let feed_guid = self
+                    .contents
+                    .releases
+                    .iter()
+                    .flat_map(|r| &r.tracks)
+                    .chain(&self.contents.single_tracks)
+                    .find(|track| track.track_guid == track_guid)
+                    .map(|track| track.feed_guid.clone());
+                if let Some(feed_guid) = feed_guid {
+                    self.cancel_new_add(&feed_guid);
+                }
+                self.contents.remove_track(&track_guid);
+            }
             LibraryEvent::SetArtistInputs { feed_guid, inputs } => {
                 self.contents.set_artist_inputs(&feed_guid, &inputs);
             }
             LibraryEvent::Follow { follow } => {
+                if follow.kind == FollowKind::Playlist {
+                    follows_changed = self.follows.new_items.follow_playlist(&follow.key);
+                    self.heard.retain(|_, items| {
+                        items.follow_playlist(&follow.key);
+                        !items.is_empty()
+                    });
+                }
                 if !self.follows.is_followed(follow.kind, &follow.key) {
                     self.follows.follows.push(follow);
+                    follows_changed = true;
                 }
             }
-            LibraryEvent::Unfollow { kind, key } => self
-                .follows
-                .follows
-                .retain(|follow| follow.kind != kind || !same_key(&follow.key, &key)),
+            LibraryEvent::Unfollow { kind, key } => {
+                follows_changed = self.follows.unfollow(kind, &key);
+                self.heard.retain(|_, items| {
+                    items.unfollow(kind, &key);
+                    !items.is_empty()
+                });
+            }
             LibraryEvent::NodeOptions { .. }
             | LibraryEvent::ReadArtistFacts { .. }
             | LibraryEvent::ReadPublicData { .. }
@@ -522,6 +639,9 @@ impl LibraryModel {
             | LibraryEvent::Response { .. }
             | LibraryEvent::NetworkFailed { .. }
             | LibraryEvent::Clock { .. }
+            | LibraryEvent::Played { .. }
+            | LibraryEvent::MarkHeard { .. }
+            | LibraryEvent::UndoMarkHeard { .. }
             | LibraryEvent::Sort { .. }
             | LibraryEvent::PodcastView { .. }
             | LibraryEvent::SavedFilter { .. }
@@ -539,18 +659,27 @@ impl LibraryModel {
                 json: self.contents.write(),
             });
         }
-        if follows_before != self.follows {
+        if follows_changed {
             effects.push(LibraryEffect::SaveFollows {
                 json: self.follows.write(),
             });
-        }
-        if follows_before != self.follows {
             self.drive_follows(&mut effects);
+        } else {
+            self.drive_new_add(&mut effects);
         }
         effects
     }
 
+    fn cancel_new_add(&mut self, feed_guid: &str) {
+        if self.new_add.cancel(feed_guid, &self.follows.new_items) {
+            self.routes.retain(|route| route.1 != new_items::ADD_SOURCE);
+        }
+    }
+
     fn load(&mut self, library: Option<&[u8]>, follows: Option<&[u8]>) -> Vec<LibraryEffect> {
+        self.heard.clear();
+        self.new_add.close();
+        self.routes.retain(|route| route.1 != new_items::ADD_SOURCE);
         self.contents = LibraryContents::read(library);
         self.follows = FollowList::read(follows);
         self.followed.retain(&self.follows.follows);
@@ -571,6 +700,29 @@ impl LibraryModel {
         self.followed.clock(&mut requests);
         self.followed.drive(&self.follows.follows, &mut requests);
         effects.extend(self.route_effects(0, requests));
+        self.drive_new_add(effects);
+    }
+
+    fn drive_new_add(&mut self, effects: &mut Vec<LibraryEffect>) {
+        if let Some(items) = self.new_add.finish(&mut self.follows.new_items) {
+            self.add(items);
+            effects.push(LibraryEffect::SaveLibrary {
+                json: self.contents.write(),
+            });
+            effects.push(LibraryEffect::SaveFollows {
+                json: self.follows.write(),
+            });
+        }
+        if !self.followed.is_active() {
+            let requests = self.new_add.next(&self.follows.new_items, &self.contents);
+            effects.extend(self.route_effects(new_items::ADD_SOURCE, requests));
+        }
+    }
+
+    /// Tells if the track has the New dot
+    #[must_use]
+    pub fn is_new_track(&self, guid: &str) -> bool {
+        self.follows.new_items.is_new_track(guid)
     }
 
     /// Gives the saved episodes of one show for its Library page, with the newest publish date first (musicindex
@@ -946,6 +1098,7 @@ mod tests {
             FollowKind::ArtistPublisher,
             FollowKind::Playlist,
             FollowKind::Curator,
+            FollowKind::Release,
         ] {
             for key in ["artistName", "playlist", "curator", decomposed, "absent"] {
                 assert_eq!(
@@ -990,6 +1143,7 @@ mod tests {
         let effects = model.update(LibraryEvent::Clock {
             now_ms: 30_000,
             unix_secs: 30,
+            day_start_secs: 0,
         });
         let urls: Vec<_> = sends(&effects).into_iter().map(|s| s.1).collect();
         assert!(
@@ -1039,16 +1193,23 @@ mod tests {
             "a forward wall clock change does not expire the facts"
         );
         assert!(!model.view().followed_feeds_is_due);
+        model.update(LibraryEvent::Clock {
+            now_ms: FOLLOWED_READ_INTERVAL_SECS.unsigned_abs() * 1000 - 1,
+            unix_secs: 20_000,
+            day_start_secs: 0,
+        });
+        assert!(!model.view().followed_feeds_is_due);
+        model.update(LibraryEvent::Clock {
+            now_ms: FOLLOWED_READ_INTERVAL_SECS.unsigned_abs() * 1000,
+            unix_secs: 10_000,
+            day_start_secs: 0,
+        });
+        assert!(model.view().followed_feeds_is_due);
         assert_eq!(
             sends(&model.update(facts(3_600_000, 10_000))).len(),
             1,
             "a backward wall clock change does not keep the facts"
         );
-        model.update(LibraryEvent::Clock {
-            now_ms: 3_600_000,
-            unix_secs: 10_000,
-        });
-        assert!(model.view().followed_feeds_is_due);
     }
 
     #[test]

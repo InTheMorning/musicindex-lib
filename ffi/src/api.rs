@@ -1882,14 +1882,12 @@ pub enum LiveTabEvent {
     /// Opens the tab with the current follows and the two app clocks.
     Open {
         feeds: Vec<String>,
-        artist_keys: Vec<String>,
         now_ms: u64,
         unix_secs: i64,
     },
     /// Changes the follows and gives the two app clocks.
     Follows {
         feeds: Vec<String>,
-        artist_keys: Vec<String>,
         now_ms: u64,
         unix_secs: i64,
     },
@@ -1936,8 +1934,6 @@ pub struct LiveTabView {
     pub starting_soon: Vec<LiveTabRow>,
     /// Items with the newest end first.
     pub recently_live: Vec<LiveTabRow>,
-    /// The newest releases from followed artists.
-    pub new_releases: Vec<RecentFeedRow>,
     /// The read state.
     pub state: ListState,
     /// The start time of the last completed read.
@@ -1971,23 +1967,19 @@ impl From<LiveTabEvent> for api::LiveTabEvent {
             },
             LiveTabEvent::Open {
                 feeds,
-                artist_keys,
                 now_ms,
                 unix_secs,
             } => Self::Open {
                 feeds,
-                artist_keys,
                 now_ms,
                 unix_secs,
             },
             LiveTabEvent::Follows {
                 feeds,
-                artist_keys,
                 now_ms,
                 unix_secs,
             } => Self::Follows {
                 feeds,
-                artist_keys,
                 now_ms,
                 unix_secs,
             },
@@ -2054,7 +2046,6 @@ impl From<api::LiveTabView> for LiveTabView {
             live_now: value.live_now.into_iter().map(Into::into).collect(),
             starting_soon: value.starting_soon.into_iter().map(Into::into).collect(),
             recently_live: value.recently_live.into_iter().map(Into::into).collect(),
-            new_releases: value.new_releases.into_iter().map(Into::into).collect(),
             state: value.state.into(),
             read_at_ms: value.read_at_ms,
         }
@@ -3114,6 +3105,7 @@ pub enum RemovedItem {
     Playlist,
     Station,
     AllDownloads,
+    Heard,
 }
 
 /// The time of an undo pill
@@ -3212,6 +3204,7 @@ impl From<RemovedItem> for api::RemovedItem {
             RemovedItem::Playlist => Self::Playlist,
             RemovedItem::Station => Self::Station,
             RemovedItem::AllDownloads => Self::AllDownloads,
+            RemovedItem::Heard => Self::Heard,
         }
     }
 }

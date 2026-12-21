@@ -1,24 +1,221 @@
-//! The followed feed read (Rainbrook ADR 0037).
+//! The followed feed read (Rainbrook ADR 0037 and musicindex ADR 0155).
 
+use super::new_items::{CuratorItem, FollowRead, KnownGuids, NewRelease, ReadTrack};
 use super::stored::same_key;
-use super::{Follow, FollowKind};
-use crate::generated::{FeedDetailPage, RecentFeedsPage};
+use super::{Follow, FollowKind, FollowList};
+use crate::generated::{FeedDetailPage, FeedResponse, RecentFeedsPage};
 use crate::list_filter::optional_params;
+use crate::recent_feeds::FeedRowKind;
 use crate::request::{PagedRequest, Requests, Response};
-use crate::url::{FEED_INCLUDE, feed_path, is_private_key, url};
+use crate::url::{feed_path, is_private_key, url};
 use crate::{ListEffect, ListState, UNAVAILABLE_TEXT};
 use musicindex_search::saved_filter::ListRoute;
+use std::collections::{BTreeSet, VecDeque};
 
 /// The time between full reads, in seconds
-pub const FOLLOWED_READ_INTERVAL_SECS: i64 = 3600;
+pub const FOLLOWED_READ_INTERVAL_SECS: i64 = 900;
+
+#[derive(Debug)]
+enum Read {
+    ArtistName(Vec<(&'static str, String)>),
+    Publisher,
+    Tracks {
+        guid: String,
+        updated_at: Option<i64>,
+    },
+    Playlist(String),
+}
+
+impl Read {
+    fn path_and_params(&self, key: &str) -> (String, Vec<(&'static str, String)>) {
+        let (guid, include) = match self {
+            Self::ArtistName(params) => {
+                let mut pairs = vec![("artist_key", key.to_owned())];
+                pairs.extend(params.iter().cloned());
+                return ("/v1/feeds/by-name".into(), pairs);
+            }
+            Self::Publisher => (key, "publisher"),
+            Self::Tracks { guid, .. } => (guid.as_str(), "tracks"),
+            Self::Playlist(guid) => (guid.as_str(), "remote_items"),
+        };
+        (feed_path(guid), vec![("include", include.into())])
+    }
+}
 
 #[derive(Debug)]
 struct Current {
     follow: Follow,
     page: PagedRequest,
-    values: Vec<String>,
-    /// The filter parameters at the start of this follow read. Each page uses them.
-    params: Vec<(&'static str, String)>,
+    read: Read,
+    pending: VecDeque<Read>,
+    live_feeds: Vec<String>,
+    result: FollowRead,
+}
+
+impl Current {
+    fn new(follow: Follow, read: Read) -> Self {
+        let live_feeds = if follow.kind == FollowKind::ArtistName {
+            Vec::new()
+        } else {
+            vec![follow.key.clone()]
+        };
+        Self {
+            follow,
+            page: PagedRequest::new(true).with_page_limit(None),
+            read,
+            pending: VecDeque::new(),
+            live_feeds,
+            result: FollowRead::default(),
+        }
+    }
+
+    fn add_live_feed(&mut self, guid: &str) {
+        if !self.live_feeds.iter().any(|feed| feed == guid) {
+            self.live_feeds.push(guid.to_owned());
+        }
+    }
+
+    fn read_row(&mut self, row: FeedResponse, known: Option<&KnownGuids>, start: i64) {
+        let kind = FeedRowKind::of(row.raw_medium.as_deref());
+        match &self.read {
+            Read::ArtistName(_) => {
+                self.add_live_feed(&row.feed_guid);
+                if kind == FeedRowKind::MusicRelease
+                    && self.result.feeds.insert(row.feed_guid.clone())
+                {
+                    if known.is_none_or(|known| {
+                        known.needs_tracks(&row.feed_guid, row.updated_at, start)
+                    }) {
+                        self.pending.push_back(Read::Tracks {
+                            guid: row.feed_guid,
+                            updated_at: Some(row.updated_at),
+                        });
+                    } else {
+                        self.result.skipped_tracks = true;
+                    }
+                }
+            }
+            Read::Publisher => self.read_links(row, known),
+            Read::Tracks { guid, updated_at } => {
+                if kind == FeedRowKind::MusicRelease {
+                    self.result
+                        .updated_at
+                        .insert(guid.clone(), updated_at.unwrap_or(row.updated_at));
+                    self.result
+                        .releases
+                        .entry(guid.clone())
+                        .or_insert_with(|| NewRelease {
+                            feed_guid: guid.clone(),
+                            title: row.title,
+                            artist: row
+                                .release_artist
+                                .unwrap_or_else(|| self.follow.name.clone()),
+                            release_kind: row.release_kind,
+                            track_count: row.episode_count,
+                            image_url: row.image_url,
+                        });
+                    self.result
+                        .tracks
+                        .extend(row.tracks.unwrap_or_default().into_iter().map(|track| {
+                            ReadTrack {
+                                track_guid: track.track_guid,
+                                feed_guid: guid.clone(),
+                                duration_secs: track.duration_secs,
+                                title: track.title,
+                            }
+                        }));
+                } else {
+                    self.result.feeds.remove(guid);
+                }
+            }
+            Read::Playlist(_) => {
+                if matches!(kind, FeedRowKind::Playlist | FeedRowKind::MusicRelease) {
+                    self.read_playlist(row, start);
+                } else {
+                    self.result.feeds.remove(&row.feed_guid);
+                }
+            }
+        }
+    }
+
+    fn read_links(&mut self, row: FeedResponse, known: Option<&KnownGuids>) {
+        for link in row.publisher.unwrap_or_default() {
+            let guid = link.music_feed_guid;
+            if matches!(
+                link.direction.as_str(),
+                "publisher_to_music" | "publisher_to_playlist"
+            ) {
+                self.add_live_feed(&guid);
+            }
+            let kind = FeedRowKind::of(link.remote_feed_medium.as_deref());
+            match (self.follow.kind, link.direction.as_str()) {
+                (FollowKind::ArtistPublisher, "publisher_to_music")
+                    if kind == FeedRowKind::MusicRelease
+                        && self.result.feeds.insert(guid.clone()) =>
+                {
+                    self.pending.push_back(Read::Tracks {
+                        guid,
+                        updated_at: None,
+                    });
+                }
+                (FollowKind::Curator, "publisher_to_playlist")
+                    if matches!(kind, FeedRowKind::Playlist | FeedRowKind::MusicRelease)
+                        && self.result.feeds.insert(guid.clone())
+                        && known.is_some_and(|known| !known.feeds.contains(&guid)) =>
+                {
+                    self.pending.push_back(Read::Playlist(guid));
+                }
+                _ => {}
+            }
+        }
+    }
+
+    fn read_playlist(&mut self, row: FeedResponse, start: i64) {
+        let tracks = row
+            .remote_items
+            .unwrap_or_default()
+            .into_iter()
+            .filter_map(|item| {
+                if item.source == "podcast_publisher"
+                    || FeedRowKind::of(item.medium.as_deref()) == FeedRowKind::Podcast
+                {
+                    return None;
+                }
+                Some(ReadTrack {
+                    track_guid: item.remote_track_guid?,
+                    feed_guid: item.remote_feed_guid,
+                    duration_secs: item.remote_track_duration_secs,
+                    title: item
+                        .remote_track_title
+                        .or(item.remote_item_title)
+                        .unwrap_or_default(),
+                })
+            });
+        if self.follow.kind == FollowKind::Curator {
+            if self
+                .result
+                .curators
+                .last()
+                .is_none_or(|item| item.playlist_guid != row.feed_guid)
+            {
+                self.result.curators.push(CuratorItem {
+                    playlist_guid: row.feed_guid,
+                    title: row.title,
+                    curator_key: self.follow.key.clone(),
+                    curator_name: self.follow.name.clone(),
+                    found_at: start,
+                    track_guids: BTreeSet::new(),
+                    image_url: row.image_url,
+                });
+            }
+            if let Some(item) = self.result.curators.last_mut() {
+                item.track_guids
+                    .extend(tracks.map(|track| track.track_guid));
+            }
+        } else {
+            self.result.tracks.extend(tracks);
+        }
+    }
 }
 
 #[derive(Debug, Default)]
@@ -42,16 +239,18 @@ pub(super) struct Followed {
 fn same(a: &Follow, b: &Follow) -> bool {
     a.kind == b.kind && same_key(&a.key, &b.key)
 }
+
 impl Followed {
     pub fn requests_mut(&mut self) -> &mut Requests {
         &mut self.requests
     }
-    /// Swift measures the interval with `systemUptime`, so a wall clock change has no effect.
+
     pub fn due(&self) -> bool {
         self.read_at_ms.is_none_or(|at| {
             self.now_ms.saturating_sub(at) >= FOLLOWED_READ_INTERVAL_SECS.unsigned_abs() * 1000
         })
     }
+
     pub fn state(&self) -> ListState {
         self.current.as_ref().map_or_else(
             || {
@@ -68,6 +267,7 @@ impl Followed {
             |current| self.requests.state(&current.page),
         )
     }
+
     pub fn feeds(&self, follows: &[Follow]) -> Vec<String> {
         let mut result = Vec::new();
         for follow in follows {
@@ -81,6 +281,7 @@ impl Followed {
         }
         result
     }
+
     /// Gives the GUIDs of each follow with a cached read, in the sequence of `follows`.
     pub fn feeds_by_follow(&self, follows: &[Follow]) -> Vec<super::LibraryFollowFeeds> {
         follows
@@ -97,6 +298,7 @@ impl Followed {
             })
             .collect()
     }
+
     pub fn retain(&mut self, follows: &[Follow]) {
         self.values
             .retain(|(f, _)| follows.iter().any(|other| same(f, other)));
@@ -112,7 +314,12 @@ impl Followed {
             self.current = None;
         }
     }
-    pub fn start(&mut self, refresh: bool, effects: &mut Vec<ListEffect>) {
+
+    pub fn is_active(&self) -> bool {
+        self.active
+    }
+
+    pub fn start(&mut self, refresh: bool, effects: &mut Vec<ListEffect>) -> bool {
         if !self.active && (refresh || self.due()) {
             self.done.clear();
             self.current = None;
@@ -121,40 +328,49 @@ impl Followed {
             self.start = self.unix_secs;
             self.start_ms = self.now_ms;
             self.requests.wake(true, effects);
+            return true;
         }
+        false
     }
+
     pub fn closed(&mut self) {
         self.current = None;
         self.active = false;
     }
+
     pub fn pause(&mut self) {
         self.requests.pause_app();
     }
+
     pub fn resume(&mut self, effects: &mut Vec<ListEffect>) {
         self.requests.resume(self.now_ms, self.active, effects);
     }
+
     pub fn clock(&mut self, effects: &mut Vec<ListEffect>) {
         self.requests.clock(self.now_ms, self.active, effects);
     }
+
     pub fn network_failed(&mut self, request: u64) {
         if self
             .current
             .as_ref()
             .is_some_and(|c| c.page.sending(request))
         {
-            self.finish(false);
+            self.fail();
         }
     }
+
     pub fn response(
         &mut self,
         request: u64,
         response: Response<'_>,
+        follows: &mut FollowList,
         effects: &mut Vec<ListEffect>,
-    ) {
+    ) -> bool {
         let Some(current) = self.current.as_mut().filter(|c| c.page.sending(request)) else {
-            return;
+            return false;
         };
-        let rows = if current.follow.kind == FollowKind::ArtistName {
+        let rows = if matches!(current.read, Read::ArtistName(_)) {
             self.requests.response::<RecentFeedsPage>(
                 &mut current.page,
                 response,
@@ -169,53 +385,48 @@ impl Followed {
                 effects,
             )
         };
-        if let Some(rows) = rows {
-            for row in rows {
-                let values = if current.follow.kind == FollowKind::ArtistName {
-                    vec![row.feed_guid]
-                } else {
-                    let mut values = vec![current.follow.key.clone()];
-                    values.extend(
-                        row.publisher
-                            .unwrap_or_default()
-                            .into_iter()
-                            .filter(|p| {
-                                matches!(
-                                    p.direction.as_str(),
-                                    "publisher_to_music" | "publisher_to_playlist"
-                                )
-                            })
-                            .map(|p| p.music_feed_guid),
-                    );
-                    values
-                };
-                for value in values {
-                    if !current.values.contains(&value) {
-                        current.values.push(value);
-                    }
-                }
+        let Some(rows) = rows else {
+            if matches!(self.requests.state(&current.page), ListState::Failed { .. }) {
+                self.fail();
             }
-            if current.page.has_next_page() && current.follow.kind == FollowKind::ArtistName {
-                current.page.load_more();
-            } else {
-                self.finish(true);
-            }
-        } else if matches!(self.requests.state(&current.page), ListState::Failed { .. }) {
-            self.finish(false);
-        }
-    }
-    fn finish(&mut self, success: bool) {
-        let Some(current) = self.current.take() else {
-            return;
+            return false;
         };
-        if success {
-            self.values.retain(|(f, _)| !same(f, &current.follow));
-            self.values.push((current.follow.clone(), current.values));
-        } else {
-            self.failed.push(current.follow.clone());
+        let known = follows.known_guids(&current.follow);
+        for row in rows {
+            current.read_row(row, known, self.start);
         }
+        if current.page.can_continue() {
+            current.page.load_more();
+            return false;
+        }
+        if current.page.has_more {
+            self.fail();
+            return false;
+        }
+        if let Some(next) = current.pending.pop_front() {
+            current.read = next;
+            current.page = PagedRequest::new(true).with_page_limit(None);
+            return false;
+        }
+        let current = self.current.take().expect("The follow read is complete");
+        let changed = follows.record(&current.follow, current.result, self.start);
+        self.cache(&current.follow, current.live_feeds);
         self.done.push(current.follow);
+        changed
     }
+
+    fn fail(&mut self) {
+        if let Some(current) = self.current.take() {
+            self.failed.push(current.follow.clone());
+            self.done.push(current.follow);
+        }
+    }
+
+    fn cache(&mut self, follow: &Follow, values: Vec<String>) {
+        self.values.retain(|(f, _)| !same(f, follow));
+        self.values.push((follow.clone(), values));
+    }
+
     pub fn drive(&mut self, follows: &[Follow], effects: &mut Vec<ListEffect>) {
         self.retain(follows);
         while self.active && self.current.is_none() && self.requests.app_is_active() {
@@ -231,50 +442,39 @@ impl Followed {
                 }
                 break;
             };
-            let mut params = Vec::new();
-            if follow.kind == FollowKind::ArtistName {
-                let (state, filter_params) =
-                    optional_params(self.filter.as_ref(), ListRoute::FeedsByName, None);
-                // Swift gives an empty page for a blocked filter before it examines the key.
-                if state.blocks() {
-                    self.values.retain(|(f, _)| !same(f, &follow));
-                    self.values.push((follow.clone(), Vec::new()));
-                    self.done.push(follow);
-                    continue;
+            let read = match follow.kind {
+                FollowKind::ArtistName => {
+                    let (state, params) =
+                        optional_params(self.filter.as_ref(), ListRoute::FeedsByName, None);
+                    if state.blocks() {
+                        self.cache(&follow, Vec::new());
+                        self.done.push(follow);
+                        continue;
+                    }
+                    Read::ArtistName(params)
                 }
-                params = filter_params;
-            }
-            if follow.kind == FollowKind::Playlist {
-                self.values.retain(|(f, _)| !same(f, &follow));
-                self.values.push((follow.clone(), vec![follow.key.clone()]));
-                self.done.push(follow);
-                continue;
+                FollowKind::ArtistPublisher | FollowKind::Curator => Read::Publisher,
+                FollowKind::Release => Read::Tracks {
+                    guid: follow.key.clone(),
+                    updated_at: None,
+                },
+                FollowKind::Playlist => Read::Playlist(follow.key.clone()),
+            };
+            if matches!(follow.kind, FollowKind::Playlist | FollowKind::Release) {
+                self.cache(&follow, vec![follow.key.clone()]);
             }
             if is_private_key(&follow.key) {
                 self.failed.push(follow.clone());
                 self.done.push(follow);
                 continue;
             }
-            self.current = Some(Current {
-                values: vec![],
-                follow,
-                page: PagedRequest::new(true),
-                params,
-            });
+            self.current = Some(Current::new(follow, read));
         }
         if let Some(current) = &mut self.current {
-            let mut pairs = Vec::new();
-            let path = if current.follow.kind == FollowKind::ArtistName {
-                pairs.push(("artist_key", current.follow.key.clone()));
-                pairs.extend(current.params.iter().cloned());
-                "/v1/feeds/by-name".to_owned()
-            } else {
-                pairs.push(("include", FEED_INCLUDE.into()));
-                feed_path(&current.follow.key)
-            };
             self.requests.send(
                 &mut current.page,
                 |cursor| {
+                    let (path, mut pairs) = current.read.path_and_params(&current.follow.key);
                     if let Some(cursor) = cursor {
                         pairs.push(("cursor", cursor.into()));
                     }
@@ -283,7 +483,6 @@ impl Followed {
                 effects,
             );
         }
-        self.retain(follows);
     }
 }
 
