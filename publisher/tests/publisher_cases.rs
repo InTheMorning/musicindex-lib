@@ -10,6 +10,7 @@ use std::path::Path;
 use musicindex_publisher::curators::{CuratorOrder, CuratorRouteRow, PlaylistLink, curator_rows};
 use musicindex_publisher::kind::{
     ArtistGroup, ArtistRowKind, Kind, PublisherRow, artist_group, publisher_kind,
+    publisher_scope_roles,
 };
 use musicindex_publisher::names::{CreditMatch, credit_match, publisher_names};
 use musicindex_publisher::roles::{KnownRole, known_roles, role_label};
@@ -133,6 +134,17 @@ fn kinds_give_the_kind_and_the_artist_group_of_each_case() {
             "{owner}: {name}"
         );
     }
+}
+
+#[test]
+fn studio_role_has_no_artist_scope() {
+    let file = case_file();
+    let case = section(&file, "kinds")
+        .iter()
+        .find(|case| case["name"] == "a studio role stops the name match")
+        .expect("studio case");
+    let row = row_of(&case["row"]);
+    assert!(!publisher_scope_roles(&row, true).contains(&KnownRole::Artist));
 }
 
 #[test]

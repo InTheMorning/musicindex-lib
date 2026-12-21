@@ -660,13 +660,13 @@
     },
     {
       "expected": {
-        "group": "inferred",
-        "inferred": true,
-        "kind": "artist",
+        "group": null,
+        "inferred": false,
+        "kind": "feed",
         "roles": []
       },
-      "name": "a word that is not a known role is no role",
-      "owner": "musicindex ADR 0097 R-ROLE-3 and Stophammer ADR 0049 §6",
+      "name": "an other role stops the name match",
+      "owner": "musicindex ADR 0158 R-AGREED-1, ADR 0156 item 79 and Stophammer ADR 0049 §6",
       "playlist_links": true,
       "row": {
         "agreed_roles": [
@@ -677,6 +677,60 @@
         ],
         "title": "Kiza G",
         "two_way_link_count": 3
+      },
+      "row_kind": "publisher"
+    },
+    {
+      "expected": {
+        "group": null,
+        "inferred": false,
+        "kind": "feed",
+        "roles": []
+      },
+      "name": "a studio role stops the name match",
+      "owner": "musicindex ADR 0156 item 79",
+      "playlist_links": true,
+      "row": {
+        "agreed_roles": ["studio"],
+        "confirmed_release_artists": ["Other", "Kiza G"],
+        "title": "Kiza G",
+        "two_way_link_count": 1
+      },
+      "row_kind": "publisher"
+    },
+    {
+      "expected": {
+        "group": null,
+        "inferred": false,
+        "kind": "feed",
+        "roles": ["hosting"]
+      },
+      "name": "studio and hosting roles stop the name match",
+      "owner": "musicindex ADR 0156 item 79",
+      "playlist_links": true,
+      "row": {
+        "agreed_roles": ["Studio", "hosting"],
+        "confirmed_release_artists": ["Other", "Kiza G"],
+        "title": "Kiza G",
+        "two_way_link_count": 1
+      },
+      "row_kind": "publisher"
+    },
+    {
+      "expected": {
+        "group": "inferred",
+        "inferred": true,
+        "kind": "artist",
+        "roles": []
+      },
+      "name": "empty agreed role values permit the name match",
+      "owner": "musicindex ADR 0156 item 79",
+      "playlist_links": true,
+      "row": {
+        "agreed_roles": ["  ", ", ,"],
+        "confirmed_release_artists": ["Kiza G"],
+        "title": "Kiza G",
+        "two_way_link_count": 1
       },
       "row_kind": "publisher"
     },

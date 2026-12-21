@@ -7,8 +7,8 @@
 //!
 //! musicindex ADR 0067 item 79 gives the sequence of the tests. A feed with no
 //! confirmed release link is an unverified link first, before its roles. Then the
-//! agreed roles give the kind. Then the name match of [`crate::names`] gives an
-//! inferred artist (musicindex ADR 0057 R-ARTIST-1 item 1.2).
+//! agreed roles give the kind. With no agreed role word, the name match of
+//! [`crate::names`] can give an inferred artist (musicindex ADR 0156 item 79).
 
 use crate::names::{credit_match, publisher_names};
 use crate::roles::{KnownRole, known_roles, rel_set};
@@ -112,6 +112,14 @@ pub fn publisher_kind(row: &PublisherRow, playlist_links: bool) -> Option<Publis
             inferred: false,
             playlists,
         });
+    }
+    if row
+        .agreed_roles
+        .iter()
+        .flatten()
+        .any(|value| !rel_set(value).is_empty())
+    {
+        return Some(plain(Kind::Feed));
     }
     let inferred = match &row.confirmed_release_artists {
         Some(artists) => {
