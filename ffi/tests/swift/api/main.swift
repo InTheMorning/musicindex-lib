@@ -126,6 +126,15 @@ func row(_ row: SearchListRow) -> Object {
             "link_state": row.linkState.map(linkStateText) ?? null]
 }
 func actualView(_ view: SearchListView) -> Object {
+    let expectedScopeTitles = view.scopes.contains { $0.scope == .podcasts }
+        ? ["All", "Releases", "Tracks", "Artists", "Backstage", "Podcasts"]
+        : ["All", "Releases", "Tracks", "Artists", "Backstage"]
+    let actualScopeTitles = ["All"] + view.scopes.map { searchScopeTitle(scope: $0.scope) }
+    if actualScopeTitles != expectedScopeTitles {
+        let message = "musicindex ADR 0158 R-AGREED-3 item 7: search scopes must be All, Releases, Tracks, Artists, Backstage, Podcasts. Change SearchScope::ALL in api/src/search_list.rs.\n"
+        FileHandle.standardError.write(Data(message.utf8))
+        exit(1)
+    }
     var result: Object = [:]
     for (key, value) in scopes {
         guard let scope = view.scopes.first(where: { $0.scope == value }) else {

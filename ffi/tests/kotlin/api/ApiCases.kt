@@ -122,6 +122,15 @@ private fun row(row: SearchListRow): JSONObject {
     )
 }
 private fun actualView(view: SearchListView): JSONObject {
+    val expectedScopeTitles = if (view.scopes.any { it.scope == SearchListScope.PODCASTS }) {
+        listOf("All", "Releases", "Tracks", "Artists", "Backstage", "Podcasts")
+    } else {
+        listOf("All", "Releases", "Tracks", "Artists", "Backstage")
+    }
+    val actualScopeTitles = listOf("All") + view.scopes.map { searchScopeTitle(it.scope) }
+    check(actualScopeTitles == expectedScopeTitles) {
+        "musicindex ADR 0158 R-AGREED-3 item 7: search scopes must be All, Releases, Tracks, Artists, Backstage, Podcasts. Change SearchScope::ALL in api/src/search_list.rs."
+    }
     val result = JSONObject()
     for ((key, value) in scopes) {
         val scope = view.scopes.firstOrNull { it.scope == value }
