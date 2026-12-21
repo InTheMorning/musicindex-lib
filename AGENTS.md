@@ -278,7 +278,19 @@ function removes one slash at the end of `BASE`, and `BASE` is not an input of t
 `feed/cases/cover-address-cases.json` runs in Rust, in the module test, and in the Swift and Kotlin runners. The
 module test runs in Node.js 22 or with `deno test -A`. `musicindex-ffi` exports `cover_address`, `cover_key`,
 `CoverSide` and `default_cover_base`, and `musicindex-wasm` does not export the function at this time
-([feed task 004](docs/tasks/feed-task-004.md)). No app uses the function at this time.
+([feed task 004](docs/tasks/feed-task-004.md)). No app uses the function at this time. `BASE` has the address
+form of musicindex ADR 0157, so the function uses `check_base` of `musicindex-node`. The module has a copy of the
+check, `checkBase`, and its test also runs the address cases of `node/cases/node-cases.json`.
+
+`node/` holds the crate `musicindex-node` of musicindex ADR 0157 R-NODE-5. `check_base` is the one check of a node
+address and of a service base: `https`, or `http` with a private IP address, with no query and no fragment
+(R-NODE-1 items 3 to 5). A host name is never private. `parse_service_list` reads the bytes of
+`NODE/.well-known/musicindex.json` (R-NODE-2), and `service_list_url` gives that address. `node_services` gives the
+bases of a client from the node address, the list response (a body, 404 or a failure) and the overrides (R-NODE-3
+and R-NODE-4). The app sends the request and keeps the last good bases after a failure (R-NODE-6). The crate has no
+network call. `musicindex-ffi` exports the subject in `ffi/src/node.rs`, with `check_base` as `check_node_address`
+and the error as `NodeAddressError`. The case file is `node/cases/node-cases.json`
+([node task 001](docs/tasks/node-task-001.md)). No app uses the crate at this time.
 
 `convert/` holds the crate `musicindex-convert` of musicindex ADR 0094. It is the one WAV to
 FLAC converter for HitIt and musicindex-live-publisher (R-CONVERT-1). It starts `flac` first
@@ -835,6 +847,7 @@ No ADR accepts `moodbar/`, and it has no folder.
 | `fetch-guard/` | The address test and the guarded fetch of musicindex ADR 0104 for stophammer and the lyrics index | `research_notes/music-feeds/timed-lyrics.md` in `../musicindex-research` |
 | `fetch/` | The remote item read and the enclosure download of musicindex ADR 0092 for HitIt and musicindex-live-publisher | `research_notes/music-feeds/station-import-request.md` in `../musicindex-research` |
 | `feed/` | The feed parse with no network call: the parser call, the image URL of an item and the private feed of musicindex ADR 0124 for the client apps and `fetch/` | `research_notes/client-apps/private-feed-parse-brief.md` in `../musicindex-research` |
+| `node/` | The node address check, the service list parse and the service bases of musicindex ADR 0157 for HitIt, Rainbrook and Rainbrook for Android | `research_notes/client-apps/configurable-endpoints.md` in `../musicindex-research` |
 | `convert/` | The WAV to FLAC converter of musicindex ADR 0094 and the MP3 converter of musicindex ADR 0095 for HitIt and musicindex-live-publisher | No research document |
 | `publisher/` | The publisher kind, artist group, curator row and row text crate of musicindex ADR 0117 R-CORE-1 for the website, HitIt and Rainbrook | `research_notes/client-apps/row-rules-scope-brief.md` in `../musicindex-research` (row text) |
 | `relay-client/` | The live relay client crate of musicindex ADR 0117 R-CORE-1 for Rainbrook and the Android client app | `research_notes/client-apps/relay-events-move-brief.md` in `../musicindex-research` |

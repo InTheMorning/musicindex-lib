@@ -13,6 +13,7 @@ pub mod api;
 pub mod download;
 pub mod feed;
 pub mod library;
+pub mod node;
 pub mod nwc;
 pub mod playlists;
 pub mod publisher;

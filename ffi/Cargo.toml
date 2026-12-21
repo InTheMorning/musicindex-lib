@@ -23,6 +23,7 @@ bindgen = ["uniffi/cli"]
 [dependencies]
 musicindex-api = { path = "../api" }
 musicindex-feed = { path = "../feed" }
+musicindex-node = { path = "../node" }
 musicindex-nwc = { path = "../nwc" }
 musicindex-publisher = { path = "../publisher" }
 musicindex-relay-client = { path = "../relay-client" }

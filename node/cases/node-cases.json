@@ -1,0 +1,552 @@
+{
+  "format": "Each entry in `address_cases` gives `text` with `base` or `error`. Each entry in `list_cases` gives `body` with `list` or `error`. Each entry in `services_cases` gives `node`, `response` and `overrides`. The response is an object with `body`, the string `not_found` or the string `failed`. The result gives `services` or `error`. An error includes `service`, `address_error` or `list_error` when applicable.",
+  "address_cases": [
+    {
+      "text": "http://10.0.0.0",
+      "base": "http://10.0.0.0"
+    },
+    {
+      "text": "http://10.255.255.255",
+      "base": "http://10.255.255.255"
+    },
+    {
+      "text": "http://172.16.0.0",
+      "base": "http://172.16.0.0"
+    },
+    {
+      "text": "http://172.31.255.255",
+      "base": "http://172.31.255.255"
+    },
+    {
+      "text": "http://192.168.0.0",
+      "base": "http://192.168.0.0"
+    },
+    {
+      "text": "http://192.168.255.255",
+      "base": "http://192.168.255.255"
+    },
+    {
+      "text": "http://127.0.0.0",
+      "base": "http://127.0.0.0"
+    },
+    {
+      "text": "http://127.255.255.255",
+      "base": "http://127.255.255.255"
+    },
+    {
+      "text": "http://[fc00::]",
+      "base": "http://[fc00::]"
+    },
+    {
+      "text": "http://[fdff:ffff::]",
+      "base": "http://[fdff:ffff::]"
+    },
+    {
+      "text": "http://[::1]",
+      "base": "http://[::1]"
+    },
+    {
+      "text": "http://[0:0:0:0:0:0:0:1]",
+      "base": "http://[0:0:0:0:0:0:0:1]"
+    },
+    {
+      "text": "http://[fd12::192.0.2.1]",
+      "base": "http://[fd12::192.0.2.1]"
+    },
+    {
+      "text": "http://9.255.255.255",
+      "error": "not_private"
+    },
+    {
+      "text": "http://11.0.0.0",
+      "error": "not_private"
+    },
+    {
+      "text": "http://172.15.255.255",
+      "error": "not_private"
+    },
+    {
+      "text": "http://172.32.0.0",
+      "error": "not_private"
+    },
+    {
+      "text": "http://192.167.255.255",
+      "error": "not_private"
+    },
+    {
+      "text": "http://192.169.0.0",
+      "error": "not_private"
+    },
+    {
+      "text": "http://126.255.255.255",
+      "error": "not_private"
+    },
+    {
+      "text": "http://128.0.0.0",
+      "error": "not_private"
+    },
+    {
+      "text": "http://[fbff::1]",
+      "error": "not_private"
+    },
+    {
+      "text": "http://[fe00::1]",
+      "error": "not_private"
+    },
+    {
+      "text": "http://[::2]",
+      "error": "not_private"
+    },
+    {
+      "text": "http://localhost",
+      "error": "not_private"
+    },
+    {
+      "text": "http://nas.local",
+      "error": "not_private"
+    },
+    {
+      "text": "http://[::ffff:192.168.1.20]",
+      "error": "not_private"
+    },
+    {
+      "text": "http://[::ffff:c0a8:114]",
+      "error": "not_private"
+    },
+    {
+      "text": "http://127.1",
+      "error": "not_private"
+    },
+    {
+      "text": "http://127.00.0.1",
+      "error": "not_private"
+    },
+    {
+      "text": "http://2130706433",
+      "error": "not_private"
+    },
+    {
+      "text": "http://[fe80::1]",
+      "error": "not_private"
+    },
+    {
+      "text": "http://192.168.1.20:8080/art",
+      "base": "http://192.168.1.20:8080/art"
+    },
+    {
+      "text": "http://[fd12::5]:8008",
+      "base": "http://[fd12::5]:8008"
+    },
+    {
+      "text": "https://public.example:00001",
+      "base": "https://public.example:00001"
+    },
+    {
+      "text": "https://public.example:65535",
+      "base": "https://public.example:65535"
+    },
+    {
+      "text": "https://a.example/path",
+      "base": "https://a.example/path"
+    },
+    {
+      "text": "https://a.example/path/@music",
+      "base": "https://a.example/path/@music"
+    },
+    {
+      "text": "https://a.example/café",
+      "base": "https://a.example/café"
+    },
+    {
+      "text": "https://[2001:db8::1]",
+      "base": "https://[2001:db8::1]"
+    },
+    {
+      "text": "https://a.example/path/",
+      "base": "https://a.example/path"
+    },
+    {
+      "text": "https://a.example/path//",
+      "base": "https://a.example/path/"
+    },
+    {
+      "text": "https://",
+      "error": "form"
+    },
+    {
+      "text": "https:///path",
+      "error": "form"
+    },
+    {
+      "text": "https://:80",
+      "error": "form"
+    },
+    {
+      "text": "https://a.example?x=1",
+      "error": "form"
+    },
+    {
+      "text": "https://a.example/#a",
+      "error": "form"
+    },
+    {
+      "text": "https://name@a.example",
+      "error": "form"
+    },
+    {
+      "text": "http://[fd12::5%eth0]",
+      "error": "form"
+    },
+    {
+      "text": "https://[fd12::5%25eth0]",
+      "error": "form"
+    },
+    {
+      "text": "https://[fd12::5",
+      "error": "form"
+    },
+    {
+      "text": "https://[fd12::5]extra",
+      "error": "form"
+    },
+    {
+      "text": "https://[127.0.0.1]",
+      "error": "form"
+    },
+    {
+      "text": "https://a.example:",
+      "error": "form"
+    },
+    {
+      "text": "https://a.example:0",
+      "error": "form"
+    },
+    {
+      "text": "https://a.example:65536",
+      "error": "form"
+    },
+    {
+      "text": "https://a.example:000001",
+      "error": "form"
+    },
+    {
+      "text": "https://a.example:+1",
+      "error": "form"
+    },
+    {
+      "text": "https://a.example:１２",
+      "error": "form"
+    },
+    {
+      "text": "https://a.example:123:456",
+      "error": "form"
+    },
+    {
+      "text": "https://a.example/ ",
+      "error": "form"
+    },
+    {
+      "text": "https://a.example/\t",
+      "error": "form"
+    },
+    {
+      "text": "https://a.example/",
+      "error": "form"
+    },
+    {
+      "text": "https://a.example\\server",
+      "error": "form"
+    },
+    {
+      "text": "HTTP://10.0.0.1",
+      "error": "scheme"
+    },
+    {
+      "text": "ftp://a.example",
+      "error": "scheme"
+    },
+    {
+      "text": " https://a.example",
+      "error": "scheme"
+    },
+    {
+      "text": "https://bad|host",
+      "error": "form"
+    },
+    {
+      "text": "https://a\"b.example",
+      "error": "form"
+    },
+    {
+      "text": "https://a_b.example/art",
+      "base": "https://a_b.example/art"
+    },
+    {
+      "text": "https://bücher.example",
+      "base": "https://bücher.example"
+    }
+  ],
+  "list_cases": [
+    {
+      "body": "{\"version\":1,\"index\":\"https://api.musicindex.org\",\"image_cache\":\"https://musicindex.org/art\"}",
+      "list": {
+        "index": "https://api.musicindex.org",
+        "image_cache": "https://musicindex.org/art",
+        "lyrics": null
+      }
+    },
+    {
+      "body": "{\"version\":1,\"index\":\"https://api.musicindex.org/\",\"image_cache\":\"https://musicindex.org/art/\",\"lyrics\":\"http://[fd00::1]/lyrics/\"}",
+      "list": {
+        "index": "https://api.musicindex.org",
+        "image_cache": "https://musicindex.org/art",
+        "lyrics": "http://[fd00::1]/lyrics"
+      }
+    },
+    {
+      "body": "{\"version\":1,\"index\":\"https://a.example//\",\"future\":{\"base\":2}}",
+      "list": {
+        "index": "https://a.example/",
+        "image_cache": null,
+        "lyrics": null
+      }
+    },
+    {
+      "body": "{\"version\":1,\"index\":\"https://api.musicindex.org\",\"image_cache\":null,\"lyrics\":null}",
+      "list": {
+        "index": "https://api.musicindex.org",
+        "image_cache": null,
+        "lyrics": null
+      }
+    },
+    {
+      "body": "{\"version\":2,\"index\":\"https://api.musicindex.org\"}",
+      "error": "version"
+    },
+    {
+      "body": "{\"version\":\"1\",\"index\":\"https://api.musicindex.org\"}",
+      "error": "version"
+    },
+    {
+      "body": "{\"version\":1.0,\"index\":\"https://api.musicindex.org\"}",
+      "error": "version"
+    },
+    {
+      "body": "{\"index\":\"https://api.musicindex.org\"}",
+      "error": "version"
+    },
+    {
+      "body": "{\"version\":1}",
+      "error": "missing_index"
+    },
+    {
+      "body": "{\"version\":1,\"index\":null}",
+      "error": "missing_index"
+    },
+    {
+      "body": "{\"version\":1,\"index\":\"ftp://index.example\"}",
+      "error": "base",
+      "service": "index",
+      "address_error": "scheme"
+    },
+    {
+      "body": "{\"version\":1,\"index\":\"https://api.musicindex.org\",\"image_cache\":\"http://example.org\"}",
+      "error": "base",
+      "service": "image_cache",
+      "address_error": "not_private"
+    },
+    {
+      "body": "{\"version\":1,\"index\":\"https://api.musicindex.org\",\"lyrics\":\"https://lyrics.example/?x\"}",
+      "error": "base",
+      "service": "lyrics",
+      "address_error": "form"
+    },
+    {
+      "body": "{\"version\":1,\"index\":3}",
+      "error": "base",
+      "service": "index",
+      "address_error": "form"
+    },
+    {
+      "body": "{\"version\":1,\"index\":\"https://api.musicindex.org\",\"lyrics\":3}",
+      "error": "base",
+      "service": "lyrics",
+      "address_error": "form"
+    },
+    {
+      "body": "{invalid",
+      "error": "json"
+    },
+    {
+      "body": "[]",
+      "error": "json"
+    },
+    {
+      "body": "null",
+      "error": "json"
+    }
+  ],
+  "services_cases": [
+    {
+      "node": "https://node.example/roots/",
+      "response": "not_found",
+      "overrides": {},
+      "services": {
+        "index": "https://node.example/roots",
+        "image_cache": null,
+        "lyrics": null
+      }
+    },
+    {
+      "node": "https://node.example/roots/",
+      "response": {
+        "body": "{\"version\":1,\"index\":\"https://api.musicindex.org/\",\"image_cache\":\"https://musicindex.org/art/\",\"lyrics\":\"http://[fd00::1]/lyrics/\"}"
+      },
+      "overrides": {},
+      "services": {
+        "index": "https://api.musicindex.org",
+        "image_cache": "https://musicindex.org/art",
+        "lyrics": "http://[fd00::1]/lyrics"
+      }
+    },
+    {
+      "node": "https://node.example/roots/",
+      "response": {
+        "body": "{\"version\":1,\"index\":\"https://api.musicindex.org/\",\"image_cache\":\"https://musicindex.org/art/\",\"lyrics\":\"http://[fd00::1]/lyrics/\"}"
+      },
+      "overrides": {
+        "index": "http://10.1.2.3:8008/index/"
+      },
+      "services": {
+        "index": "http://10.1.2.3:8008/index",
+        "image_cache": "https://musicindex.org/art",
+        "lyrics": "http://[fd00::1]/lyrics"
+      }
+    },
+    {
+      "node": "https://node.example/roots/",
+      "response": {
+        "body": "{\"version\":1,\"index\":\"https://api.musicindex.org/\",\"image_cache\":\"https://musicindex.org/art/\",\"lyrics\":\"http://[fd00::1]/lyrics/\"}"
+      },
+      "overrides": {
+        "image_cache": "https://photos.example//"
+      },
+      "services": {
+        "index": "https://api.musicindex.org",
+        "image_cache": "https://photos.example/",
+        "lyrics": "http://[fd00::1]/lyrics"
+      }
+    },
+    {
+      "node": "https://node.example/roots/",
+      "response": {
+        "body": "{\"version\":1,\"index\":\"https://api.musicindex.org\",\"image_cache\":\"https://musicindex.org/art\"}"
+      },
+      "overrides": {
+        "lyrics": "https://lyrics.example/"
+      },
+      "services": {
+        "index": "https://api.musicindex.org",
+        "image_cache": "https://musicindex.org/art",
+        "lyrics": "https://lyrics.example"
+      }
+    },
+    {
+      "node": "https://node.example/roots/",
+      "response": "not_found",
+      "overrides": {
+        "image_cache": "http://192.168.0.90/art"
+      },
+      "services": {
+        "index": "https://node.example/roots",
+        "image_cache": "http://192.168.0.90/art",
+        "lyrics": null
+      }
+    },
+    {
+      "node": "https://node.example/roots/",
+      "response": {
+        "body": "{\"version\":1,\"index\":\"https://api.musicindex.org/\",\"image_cache\":\"https://musicindex.org/art/\",\"lyrics\":\"http://[fd00::1]/lyrics/\"}"
+      },
+      "overrides": {
+        "index": "",
+        "image_cache": "   ",
+        "lyrics": null
+      },
+      "services": {
+        "index": "https://api.musicindex.org",
+        "image_cache": "https://musicindex.org/art",
+        "lyrics": "http://[fd00::1]/lyrics"
+      }
+    },
+    {
+      "node": "https://node.example/roots/",
+      "response": "not_found",
+      "overrides": {
+        "lyrics": "http://localhost"
+      },
+      "error": "override",
+      "service": "lyrics",
+      "address_error": "not_private"
+    },
+    {
+      "node": "https://node.example/roots/",
+      "response": "not_found",
+      "overrides": {
+        "index": "\t"
+      },
+      "error": "override",
+      "service": "index",
+      "address_error": "scheme"
+    },
+    {
+      "node": "https://node.example/roots/",
+      "response": "failed",
+      "overrides": {
+        "image_cache": "https://"
+      },
+      "error": "override",
+      "service": "image_cache",
+      "address_error": "form"
+    },
+    {
+      "node": "http://node.example",
+      "response": "failed",
+      "overrides": {
+        "index": "https://"
+      },
+      "error": "node",
+      "address_error": "not_private"
+    },
+    {
+      "node": "https://node.example/roots/",
+      "response": "failed",
+      "overrides": {
+        "index": "https://override.example"
+      },
+      "error": "request"
+    },
+    {
+      "node": "https://node.example/roots/",
+      "response": {
+        "body": "{"
+      },
+      "overrides": {},
+      "error": "list",
+      "list_error": "json"
+    },
+    {
+      "node": "https://node.example/roots/",
+      "response": {
+        "body": "{\"version\":1,\"index\":\"https://api.musicindex.org\",\"image_cache\":\"http://example.org\"}"
+      },
+      "overrides": {
+        "image_cache": "https://override.example"
+      },
+      "error": "list",
+      "list_error": "base",
+      "service": "image_cache",
+      "address_error": "not_private"
+    }
+  ]
+}

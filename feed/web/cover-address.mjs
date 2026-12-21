@@ -80,13 +80,72 @@ export function coverKey(coverUrl) {
   return Array.from(state.subarray(0, 4), (word) => word.toString(16).padStart(8, "0")).join("");
 }
 
-export function coverAddress(base, coverUrl, side) {
-  const prefix = "https://";
-  const normalizedBase = base.endsWith("/") ? base.slice(0, -1) : base;
-  if (!normalizedBase.startsWith(prefix) || normalizedBase.length === prefix.length ||
-      normalizedBase.includes("?") || normalizedBase.includes("#")) {
-    throw new Error("Invalid cover base.");
+function addressError(code) {
+  return Object.assign(new Error("Invalid cover base."), { code });
+}
+
+function privateIpv4(host) {
+  const parts = host.split(".");
+  if (parts.length !== 4 || parts.some((part) => !/^(0|[1-9][0-9]{0,2})$/.test(part) || Number(part) > 255)) {
+    return false;
   }
+  const [first, second] = parts.map(Number);
+  return first === 10 || first === 127 ||
+    (first === 172 && second >= 16 && second <= 31) ||
+    (first === 192 && second === 168);
+}
+
+// Applies the address check of musicindex ADR 0157.
+export function checkBase(text) {
+  const http = text.startsWith("http://");
+  if (!http && !text.startsWith("https://")) {
+    throw addressError("scheme");
+  }
+  if (/[?#\x00-\x20\x7f]/.test(text)) {
+    throw addressError("form");
+  }
+  const authority = text.slice(http ? 7 : 8).split("/", 1)[0];
+  if (authority.includes("@") || authority.includes("\\")) {
+    throw addressError("form");
+  }
+
+  let port;
+  let isPrivate;
+  if (authority.startsWith("[")) {
+    const parts = /^\[([0-9a-fA-F:.]+)\](?::(.*))?$/.exec(authority);
+    if (!parts) {
+      throw addressError("form");
+    }
+    const [, host] = parts;
+    port = parts[2];
+    let address;
+    try {
+      address = new URL(`https://[${host}]/`).hostname.slice(1, -1);
+    } catch {
+      throw addressError("form");
+    }
+    isPrivate = address === "::1" || /^f[cd][0-9a-f]{2}:/.test(address);
+  } else {
+    const parts = /^((?:[A-Za-z0-9._\-]|[^\x00-\x7f])+)(?::(.*))?$/u.exec(authority);
+    if (!parts) {
+      throw addressError("form");
+    }
+    const [, host] = parts;
+    port = parts[2];
+    isPrivate = privateIpv4(host);
+  }
+
+  if (port !== undefined && (!/^[0-9]{1,5}$/.test(port) || Number(port) < 1 || Number(port) > 65535)) {
+    throw addressError("form");
+  }
+  if (http && !isPrivate) {
+    throw addressError("not_private");
+  }
+  return text.endsWith("/") ? text.slice(0, -1) : text;
+}
+
+export function coverAddress(base, coverUrl, side) {
+  const normalizedBase = checkBase(base);
   if (side !== 192 && side !== 512) {
     throw new Error("Invalid cover side.");
   }

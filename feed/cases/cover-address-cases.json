@@ -93,11 +93,18 @@
       "address": "https://musicindex.org/art/v1/3358474c146677d9f66173a2d188ed98/512.webp"
     },
     {
-      "name": "Base with the HTTP scheme",
+      "name": "Base with a public HTTP host",
       "base": "http://musicindex.org/art",
       "cover_url": "https://example.com/cover.jpg",
       "side": 192,
       "error": "base"
+    },
+    {
+      "name": "Base with a private HTTP host",
+      "base": "http://192.168.1.20:8080/art",
+      "cover_url": "https://example.com/cover.jpg",
+      "side": 192,
+      "address": "http://192.168.1.20:8080/art/v1/f8ebf6e202ed59a990ae625477c0e2d9/192.webp"
     },
     {
       "name": "Base with no text after the HTTPS scheme",

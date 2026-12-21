@@ -1771,6 +1771,7 @@ dependencies = [
 name = "musicindex-feed"
 version = "0.1.0"
 dependencies = [
+ "musicindex-node",
  "serde",
  "serde_json",
  "sha2",
@@ -1813,6 +1814,7 @@ version = "0.1.0"
 dependencies = [
  "musicindex-api",
  "musicindex-feed",
+ "musicindex-node",
  "musicindex-nwc",
  "musicindex-publisher",
  "musicindex-relay-client",
@@ -1822,6 +1824,13 @@ dependencies = [
  "serde_json",
  "uniffi",
  "url",
+]
+
+[[package]]
+name = "musicindex-node"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
 ]
 
 [[package]]

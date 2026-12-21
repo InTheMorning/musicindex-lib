@@ -60,7 +60,7 @@ pub fn cover_key(cover_url: &str) -> String {
 
 /// Gives the address of a cover copy
 ///
-/// Removes one trailing slash from `base` before the text check.
+/// Checks `base` and removes one slash at the end.
 ///
 /// # Examples
 ///
@@ -76,20 +76,13 @@ pub fn cover_key(cover_url: &str) -> String {
 ///
 /// # Errors
 ///
-/// Gives [`CoverAddressError::Base`] if the base has no text after `https://`.
-/// The same error applies if the prefix differs or the base contains `?` or `#`.
+/// Gives [`CoverAddressError::Base`] if the base fails the node address check.
 pub fn cover_address(
     base: &str,
     cover_url: &str,
     side: CoverSide,
 ) -> Result<String, CoverAddressError> {
-    let base = base.strip_suffix('/').unwrap_or(base);
-    let Some(rest) = base.strip_prefix("https://") else {
-        return Err(CoverAddressError::Base);
-    };
-    if rest.is_empty() || rest.contains(['?', '#']) {
-        return Err(CoverAddressError::Base);
-    }
+    let base = musicindex_node::check_base(base).map_err(|_| CoverAddressError::Base)?;
     Ok(format!(
         "{base}/v1/{}/{}.webp",
         cover_key(cover_url),

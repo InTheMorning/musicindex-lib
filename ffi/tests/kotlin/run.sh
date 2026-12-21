@@ -12,6 +12,7 @@
 # stream/StreamCases.kt runs the five case files of stream/cases.
 # nwc/NwcCases.kt runs nwc/cases/nwc-cases.json.
 # `feed/FeedCases.kt` runs the tests in `feed/cases`.
+# node/NodeCases.kt runs node/cases/node-cases.json.
 # api/ApiCases.kt runs the case files in api/cases.
 #
 # The script downloads the Kotlin compiler, JNA and org.json one time into
@@ -81,7 +82,8 @@ cargo run --release -p musicindex-ffi --features bindgen --bin uniffi-bindgen --
     ffi/tests/kotlin/value/ValueCases.kt ffi/tests/kotlin/search/SearchCases.kt \
     ffi/tests/kotlin/publisher/PublisherCases.kt ffi/tests/kotlin/relay/RelayCases.kt \
     ffi/tests/kotlin/stream/StreamCases.kt ffi/tests/kotlin/nwc/NwcCases.kt \
-    ffi/tests/kotlin/feed/FeedCases.kt ffi/tests/kotlin/api/ApiCases.kt \
+    ffi/tests/kotlin/feed/FeedCases.kt ffi/tests/kotlin/node/NodeCases.kt \
+    ffi/tests/kotlin/api/ApiCases.kt \
     ffi/tests/kotlin/library/LibraryCases.kt ffi/tests/kotlin/player/PlayerCases.kt \
     ffi/tests/kotlin/boost/BoostCases.kt ffi/tests/kotlin/download/DownloadCases.kt
 
@@ -98,6 +100,7 @@ run musicindex.ffi.kotlin.stream.StreamCasesKt stream/cases
 run musicindex.ffi.kotlin.nwc.NwcCasesKt nwc/cases/nwc-cases.json
 run musicindex.ffi.kotlin.feed.FeedCasesKt feed/cases/private-feed-cases.json feed/cases/media-source-cases.json \
     feed/cases/cover-address-cases.json
+run musicindex.ffi.kotlin.node.NodeCasesKt node/cases/node-cases.json
 run musicindex.ffi.kotlin.api.ApiCasesKt api/cases/search-list-cases.json \
     api/cases/node-options-cases.json api/cases/recent-feeds-cases.json api/cases/artist-names-cases.json \
     api/cases/live-tab-cases.json api/cases/station-cases.json api/cases/feed-page-cases.json \

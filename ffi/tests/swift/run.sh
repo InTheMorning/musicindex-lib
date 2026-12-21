@@ -11,6 +11,7 @@
 # stream/main.swift runs the five case files of stream/cases.
 # nwc/main.swift runs nwc/cases/nwc-cases.json.
 # `feed/main.swift` runs the tests in `feed/cases`.
+# node/main.swift runs node/cases/node-cases.json.
 # api/main.swift runs the case files in api/cases.
 set -euo pipefail
 
@@ -34,7 +35,7 @@ module musicindex_ffiFFI {
 }
 MAP
 
-for subject in value search publisher relay stream nwc feed api library player boost download; do
+for subject in value search publisher relay stream nwc feed node api library player boost download; do
     swiftc -swift-version 6 -O -module-cache-path "$out/module-cache" -I "$out/include" \
         "$out/gen/musicindex_ffi.swift" "ffi/tests/swift/$subject/main.swift" \
         target/release/libmusicindex_ffi.a -lm -ldl -lpthread \
@@ -49,6 +50,7 @@ done
 "$out/nwc-cases" nwc/cases/nwc-cases.json
 "$out/feed-cases" feed/cases/private-feed-cases.json feed/cases/media-source-cases.json \
     feed/cases/cover-address-cases.json
+"$out/node-cases" node/cases/node-cases.json
 "$out/api-cases" api/cases/search-list-cases.json \
     api/cases/node-options-cases.json api/cases/recent-feeds-cases.json api/cases/artist-names-cases.json \
     api/cases/live-tab-cases.json api/cases/station-cases.json api/cases/feed-page-cases.json \
