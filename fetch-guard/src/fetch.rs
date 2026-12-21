@@ -2,9 +2,40 @@
 
 use std::time::{Duration, Instant};
 
+use reqwest::header::{self, HeaderMap, HeaderName};
 use url::Url;
 
 use crate::{AddressRule, CheckedHost, GuardError, Target, checked, target_of};
+
+/// The conditions and time limit for one request
+#[derive(Clone, Debug, Default)]
+pub struct HopRequest {
+    /// The value to send in `If-None-Match`.
+    pub if_none_match: Option<String>,
+    /// The value to send in `If-Modified-Since`.
+    pub if_modified_since: Option<String>,
+    /// The caller's time limit, subject to the configured hop limit.
+    pub timeout: Option<Duration>,
+}
+
+/// The response of one guarded request
+#[derive(Debug)]
+pub struct Hop {
+    /// The URL of the request.
+    pub url: Url,
+    /// The HTTP status code.
+    pub status: u16,
+    /// The response body. This is empty for a 3xx status.
+    pub body: Vec<u8>,
+    /// The text of the `ETag` header.
+    pub etag: Option<String>,
+    /// The text of the `Last-Modified` header.
+    pub last_modified: Option<String>,
+    /// The text of the `Retry-After` header.
+    pub retry_after: Option<String>,
+    /// The URL from the `Location` header, resolved against the request URL.
+    pub location: Option<Url>,
+}
 
 /// A fetch that examines each hop of a redirect chain and pins the connection
 /// of each hop to the addresses that it examined.
@@ -95,66 +126,110 @@ impl GuardedFetch {
     pub async fn fetch(&self, url: &Url) -> Result<Vec<u8>, GuardError> {
         let deadline = Instant::now().checked_add(self.chain_timeout);
         let mut current = url.clone();
-        for hop in 0..=self.max_redirects {
-            let hop_limit = deadline.map_or(self.hop_timeout, |deadline| {
-                deadline
-                    .saturating_duration_since(Instant::now())
-                    .min(self.hop_timeout)
-            });
-            if hop_limit.is_zero() {
-                return Err(GuardError::Timeout);
+        let mut redirects_followed = 0;
+        loop {
+            let request = HopRequest {
+                timeout: deadline.map(|end| end.saturating_duration_since(Instant::now())),
+                ..HopRequest::default()
+            };
+            let hop = self
+                .perform_hop(&current, &request, Some(redirects_followed))
+                .await?;
+            let Some(location) = hop.location else {
+                return Ok(hop.body);
+            };
+            current = location;
+            redirects_followed += 1;
+        }
+    }
+
+    /// Sends one guarded request and returns its response
+    ///
+    /// The guard checks the request URL and pins the connection to the checked addresses.
+    /// The caller can send a new request to the returned location.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if a check fails, the request fails, or a limit is exceeded.
+    /// Returns [`GuardError::BadLocation`] if the response contains an invalid location.
+    pub async fn hop(&self, url: &Url, request: &HopRequest) -> Result<Hop, GuardError> {
+        self.perform_hop(url, request, None).await
+    }
+
+    async fn perform_hop(
+        &self,
+        url: &Url,
+        request: &HopRequest,
+        redirects_followed: Option<usize>,
+    ) -> Result<Hop, GuardError> {
+        let hop_limit = request
+            .timeout
+            .map_or(self.hop_timeout, |limit| limit.min(self.hop_timeout));
+        if hop_limit.is_zero() {
+            return Err(GuardError::Timeout);
+        }
+        let hop_end = Instant::now().checked_add(hop_limit);
+        let pinned = tokio::time::timeout(hop_limit, self.check(url))
+            .await
+            .map_err(|_| GuardError::Timeout)??;
+        let client = self.client(&pinned)?;
+        let request_limit = hop_end.map_or(hop_limit, |end| {
+            end.saturating_duration_since(Instant::now())
+        });
+        if request_limit.is_zero() {
+            return Err(GuardError::Timeout);
+        }
+        let mut get = client.get(url.as_str()).timeout(request_limit);
+        if let Some(value) = &request.if_none_match {
+            get = get.header(header::IF_NONE_MATCH, value.as_str());
+        }
+        if let Some(value) = &request.if_modified_since {
+            get = get.header(header::IF_MODIFIED_SINCE, value.as_str());
+        }
+        let mut response = get.send().await.map_err(request_error)?;
+        let status = response.status();
+        let is_redirect = status.is_redirection();
+        if let Some(redirects_followed) = redirects_followed {
+            if !is_redirect && !status.is_success() {
+                return Err(GuardError::Status(status.as_u16()));
             }
-            let hop_end = Instant::now().checked_add(hop_limit);
-            let pinned = tokio::time::timeout(hop_limit, self.check(&current))
-                .await
-                .map_err(|_| GuardError::Timeout)??;
-            let client = self.client(&pinned)?;
-            let request_limit = hop_end.map_or(hop_limit, |end| {
-                end.saturating_duration_since(Instant::now())
-            });
-            if request_limit.is_zero() {
-                return Err(GuardError::Timeout);
+            if is_redirect && redirects_followed == self.max_redirects {
+                return Err(GuardError::TooManyRedirects(self.max_redirects));
             }
-            let mut response = client
-                .get(current.as_str())
-                .timeout(request_limit)
-                .send()
-                .await
-                .map_err(request_error)?;
-            let status = response.status();
-            if !status.is_redirection() {
-                if !status.is_success() {
-                    return Err(GuardError::Status(status.as_u16()));
-                }
-                if response
-                    .content_length()
-                    .is_some_and(|length| length > self.max_body_bytes as u64)
-                {
+        }
+        let headers = response.headers();
+        let location = if is_redirect || redirects_followed.is_none() {
+            response_location(url, headers)?
+        } else {
+            None
+        };
+        if redirects_followed.is_some() && is_redirect && location.is_none() {
+            return Err(GuardError::BadLocation("no Location header".to_owned()));
+        }
+        let mut hop = Hop {
+            url: url.clone(),
+            status: status.as_u16(),
+            body: Vec::new(),
+            etag: header_text(headers, header::ETAG),
+            last_modified: header_text(headers, header::LAST_MODIFIED),
+            retry_after: header_text(headers, header::RETRY_AFTER),
+            location,
+        };
+        if !is_redirect {
+            if response
+                .content_length()
+                .is_some_and(|length| length > self.max_body_bytes as u64)
+            {
+                return Err(GuardError::TooLarge(self.max_body_bytes));
+            }
+            while let Some(chunk) = response.chunk().await.map_err(request_error)? {
+                if chunk.len() > self.max_body_bytes - hop.body.len() {
                     return Err(GuardError::TooLarge(self.max_body_bytes));
                 }
-                let mut body = Vec::new();
-                while let Some(chunk) = response.chunk().await.map_err(request_error)? {
-                    body.extend_from_slice(&chunk);
-                    if body.len() > self.max_body_bytes {
-                        return Err(GuardError::TooLarge(self.max_body_bytes));
-                    }
-                }
-                return Ok(body);
+                hop.body.extend_from_slice(&chunk);
             }
-            if hop == self.max_redirects {
-                break;
-            }
-            let location = response
-                .headers()
-                .get(reqwest::header::LOCATION)
-                .ok_or_else(|| GuardError::BadLocation("no Location header".to_owned()))?
-                .to_str()
-                .map_err(|error| GuardError::BadLocation(error.to_string()))?;
-            current = current
-                .join(location)
-                .map_err(|error| GuardError::BadLocation(error.to_string()))?;
         }
-        Err(GuardError::TooManyRedirects(self.max_redirects))
+        Ok(hop)
     }
 
     /// The checks of [`crate::check_url`] with the rule of this fetch, and an
@@ -184,6 +259,24 @@ impl GuardedFetch {
             .build()
             .map_err(request_error)
     }
+}
+
+fn response_location(url: &Url, headers: &HeaderMap) -> Result<Option<Url>, GuardError> {
+    headers
+        .get(header::LOCATION)
+        .map(|value| {
+            let location = value
+                .to_str()
+                .map_err(|error| GuardError::BadLocation(error.to_string()))?;
+            url.join(location)
+                .map_err(|error| GuardError::BadLocation(error.to_string()))
+        })
+        .transpose()
+}
+
+fn header_text(headers: &HeaderMap, name: HeaderName) -> Option<String> {
+    let value = headers.get(name)?.to_str().ok()?;
+    (!value.contains('\t')).then(|| value.to_owned())
 }
 
 #[allow(

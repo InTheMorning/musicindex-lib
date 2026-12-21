@@ -204,6 +204,10 @@ ADR 0104 R-LYRIC-9 item 1). No app pins the crate at this time.
 scheme is not `http` or `https`. It also refuses a URL with a user name, a password or an
 address that is not public. With the feature `fetch` (on by default), `GuardedFetch::fetch` fetches a URL. It
 examines each hop of a redirect and connects only to the addresses that it examined.
+`GuardedFetch::hop` sends one request with the validators of `HopRequest` and does not follow a redirect. It gives
+the status, the body, `ETag`, `Last-Modified`, `Retry-After` and the `Location` of the hop, and the cover runner
+follows the chain (musicindex ADR 0137 R-COVER-5 item 1, [fetch-guard task 001](docs/tasks/fetch-guard-task-001.md)).
+`fetch` uses the same hop code.
 
 The feature `test-support` gives `GuardedFetch::accept_address_for_tests`. Only a
 dev-dependency turns on that feature. The crate has no dependency on a different crate of this

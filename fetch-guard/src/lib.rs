@@ -242,4 +242,5 @@ fn checked(
 mod fetch;
 
 #[cfg(feature = "fetch")]
-pub use fetch::GuardedFetch;
+#[doc(inline)]
+pub use fetch::{GuardedFetch, Hop, HopRequest};

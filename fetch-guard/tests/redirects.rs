@@ -8,11 +8,11 @@
 
 #![cfg(debug_assertions)]
 
-use std::net::SocketAddr;
+use std::{net::SocketAddr, time::Duration};
 
-use musicindex_fetch_guard::{GuardError, GuardedFetch};
+use musicindex_fetch_guard::{GuardError, GuardedFetch, HopRequest};
 use url::Url;
-use wiremock::matchers::{method, path};
+use wiremock::matchers::{header, method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
 fn server_addr(server: &MockServer) -> SocketAddr {
@@ -240,4 +240,182 @@ async fn a_host_with_no_dns_answer_is_refused() {
         fetch_redirect("https://nonexistent.invalid/events").await,
         Err(GuardError::Dns(_) | GuardError::NoAddress(_))
     ));
+}
+
+#[tokio::test]
+async fn hop_returns_the_body_and_validators() {
+    let server = MockServer::start().await;
+    let last_modified = "Mon, 21 Dec 2026 12:00:00 GMT";
+    Mock::given(method("GET"))
+        .respond_with(
+            ResponseTemplate::new(200)
+                .set_body_string("image")
+                .insert_header("ETag", "\"cover\"")
+                .insert_header("Last-Modified", last_modified)
+                .insert_header("Retry-After", b"\xFF".as_slice()),
+        )
+        .mount(&server)
+        .await;
+
+    let url = server_url(&server);
+    let hop = guarded(&server)
+        .hop(&url, &HopRequest::default())
+        .await
+        .expect("hop response");
+    assert_eq!(hop.url, url);
+    assert_eq!(hop.status, 200);
+    assert_eq!(hop.body, b"image");
+    assert_eq!(hop.etag.as_deref(), Some("\"cover\""));
+    assert_eq!(hop.last_modified.as_deref(), Some(last_modified));
+    assert_eq!(hop.retry_after, None);
+    assert_eq!(hop.location, None);
+}
+
+#[tokio::test]
+async fn hop_returns_the_relative_location_without_following_it() {
+    let server = MockServer::start().await;
+    Mock::given(method("GET"))
+        .and(path("/covers/start"))
+        .respond_with(
+            ResponseTemplate::new(301)
+                .insert_header("Location", "end")
+                .set_body_string("redirect"),
+        )
+        .expect(1)
+        .mount(&server)
+        .await;
+
+    let base = server_url(&server);
+    let hop = guarded(&server)
+        .with_max_redirects(0)
+        .with_max_body_bytes(0)
+        .hop(
+            &base.join("covers/start").expect("request URL"),
+            &HopRequest::default(),
+        )
+        .await
+        .expect("hop response");
+    assert_eq!(hop.status, 301);
+    assert_eq!(hop.body, b"");
+    assert_eq!(
+        hop.location,
+        Some(base.join("covers/end").expect("target URL"))
+    );
+    assert_eq!(
+        server.received_requests().await.expect("request log").len(),
+        1
+    );
+}
+
+#[tokio::test]
+async fn hop_sends_both_conditions_and_returns_304() {
+    let server = MockServer::start().await;
+    let etag = "\"cover\"";
+    let last_modified = "Mon, 21 Dec 2026 12:00:00 GMT";
+    Mock::given(method("GET"))
+        .and(header("If-None-Match", etag))
+        .respond_with(ResponseTemplate::new(304))
+        .expect(1)
+        .mount(&server)
+        .await;
+
+    let request = HopRequest {
+        if_none_match: Some(etag.to_owned()),
+        if_modified_since: Some(last_modified.to_owned()),
+        ..HopRequest::default()
+    };
+    let hop = guarded(&server)
+        .hop(&server_url(&server), &request)
+        .await
+        .expect("hop response");
+    assert_eq!(hop.status, 304);
+    assert_eq!(hop.body, b"");
+    assert_eq!(hop.location, None);
+    let requests = server.received_requests().await.expect("request log");
+    assert_eq!(requests[0].headers["If-Modified-Since"], last_modified);
+}
+
+#[tokio::test]
+async fn hop_returns_the_retry_after_and_body_of_a_429() {
+    let server = MockServer::start().await;
+    Mock::given(method("GET"))
+        .respond_with(
+            ResponseTemplate::new(429)
+                .insert_header("Retry-After", "120")
+                .set_body_string("rate limit"),
+        )
+        .mount(&server)
+        .await;
+
+    let url = server_url(&server);
+    let fetch = guarded(&server);
+    let hop = fetch
+        .hop(&url, &HopRequest::default())
+        .await
+        .expect("hop response");
+    assert_eq!(hop.status, 429);
+    assert_eq!(hop.body, b"rate limit");
+    assert_eq!(hop.retry_after.as_deref(), Some("120"));
+
+    let fetch = fetch.with_max_body_bytes(0);
+    assert!(matches!(
+        fetch.hop(&url, &HopRequest::default()).await,
+        Err(GuardError::TooLarge(0))
+    ));
+    assert_eq!(fetch.fetch(&url).await, Err(GuardError::Status(429)));
+}
+
+#[tokio::test]
+async fn hop_refuses_a_nonpublic_address_before_sending_a_request() {
+    let server = MockServer::start().await;
+    let result = GuardedFetch::new("musicindex-fetch-guard-test")
+        .hop(&server_url(&server), &HopRequest::default())
+        .await;
+    assert!(matches!(result, Err(GuardError::Address(ip)) if ip == server_addr(&server).ip()));
+    assert!(
+        server
+            .received_requests()
+            .await
+            .expect("request log")
+            .is_empty()
+    );
+}
+
+#[tokio::test]
+async fn hop_refuses_an_invalid_location() {
+    let server = redirect_server("http://[").await;
+    let url = server_url(&server);
+    let fetch = guarded(&server).with_max_redirects(0);
+    assert!(matches!(
+        fetch.hop(&url, &HopRequest::default()).await,
+        Err(GuardError::BadLocation(_))
+    ));
+    assert_eq!(
+        fetch.fetch(&url).await,
+        Err(GuardError::TooManyRedirects(0))
+    );
+}
+
+#[tokio::test]
+async fn hop_uses_the_shorter_timeout() {
+    let server = MockServer::start().await;
+    Mock::given(method("GET"))
+        .respond_with(ResponseTemplate::new(200).set_delay(Duration::from_millis(300)))
+        .mount(&server)
+        .await;
+
+    let url = server_url(&server);
+    let short = Duration::from_millis(50);
+    let long = Duration::from_secs(2);
+    for (hop_timeout, request_timeout) in [(long, short), (short, long)] {
+        let fetch = guarded(&server).with_timeouts(hop_timeout, long);
+        let request = HopRequest {
+            timeout: Some(request_timeout),
+            ..HopRequest::default()
+        };
+        assert!(matches!(
+            fetch.hop(&url, &request).await,
+            Err(GuardError::Timeout)
+        ));
+    }
 }
