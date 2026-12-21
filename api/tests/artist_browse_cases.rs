@@ -67,6 +67,9 @@ fn sort(sort: ArtistBrowseSort) -> &'static str {
 
 fn row(row: &ArtistBrowseRow) -> Value {
     let target = match &row.target {
+        RowTarget::Curator { feed_guid, name } => {
+            json!({"kind": "curator", "feed_guid": feed_guid, "name": name})
+        }
         RowTarget::ArtistPublisher { feed_guid, name } => {
             json!({"kind": "artist_publisher", "feed_guid": feed_guid, "name": name})
         }

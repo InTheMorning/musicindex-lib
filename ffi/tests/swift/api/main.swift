@@ -368,6 +368,7 @@ func tracksView(_ view: RecentTracksView) -> Object {
 }
 func browseTarget(_ value: SearchListRowTarget) -> Object {
     switch value {
+    case .curator(let feedGuid, let name): return ["kind": "curator", "feed_guid": feedGuid, "name": name]
     case .artistPublisher(let feedGuid, let name): return ["kind": "artist_publisher", "feed_guid": feedGuid, "name": name]
     case .artistName(let artistKey, let name): return ["kind": "artist_name", "artist_key": artistKey, "name": name]
     default: fatalError("unexpected artist target")

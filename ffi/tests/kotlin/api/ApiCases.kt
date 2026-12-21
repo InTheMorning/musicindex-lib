@@ -365,6 +365,8 @@ private fun tracksView(view: RecentTracksView) = obj(
     }), "state" to state(view.state), "has_more" to view.hasMore, "can_load_more" to view.canLoadMore,
 )
 private fun browseTarget(target: SearchListRowTarget) = when (target) {
+    is SearchListRowTarget.Curator ->
+        obj("kind" to "curator", "feed_guid" to target.feedGuid, "name" to target.name)
     is SearchListRowTarget.ArtistPublisher ->
         obj("kind" to "artist_publisher", "feed_guid" to target.feedGuid, "name" to target.name)
     is SearchListRowTarget.ArtistName ->

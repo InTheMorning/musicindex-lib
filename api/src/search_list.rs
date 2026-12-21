@@ -989,20 +989,7 @@ fn list_row(item: &SearchResponseItem, options: SearchListOptions) -> Option<Sea
             },
             track_credit_line(Some("music"), item.track_artist.as_deref()),
         ),
-        SearchEntity::Publisher if word.dot == RowDot::Role(KnownRole::Curator) => (
-            RowTarget::Curator {
-                feed_guid,
-                name: title.clone(),
-            },
-            None,
-        ),
-        SearchEntity::Publisher => (
-            RowTarget::ArtistPublisher {
-                feed_guid,
-                name: title.clone(),
-            },
-            None,
-        ),
+        SearchEntity::Publisher => (publisher_target(word.dot, feed_guid, title.clone()), None),
     };
     // A playlist row and a publisher row have no credit line of their own. They
     // are not release rows, so the "Unknown artist" fallback of musicindex ADR
@@ -1046,6 +1033,14 @@ fn list_row(item: &SearchResponseItem, options: SearchListOptions) -> Option<Sea
         duration_secs: item.duration_secs.filter(|_| is_track),
         target,
     })
+}
+
+pub(crate) fn publisher_target(dot: RowDot, feed_guid: String, name: String) -> RowTarget {
+    if dot == RowDot::Role(KnownRole::Curator) {
+        RowTarget::Curator { feed_guid, name }
+    } else {
+        RowTarget::ArtistPublisher { feed_guid, name }
+    }
 }
 
 /// The row of `item` of the podcast request: a show or an episode (musicindex

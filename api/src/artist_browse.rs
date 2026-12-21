@@ -35,6 +35,7 @@ use crate::artist_names::row_id;
 use crate::generated::{ArtistNameRow, ArtistNamesPage, FeedResponse, RecentFeedsPage};
 use crate::list_filter::optional_params;
 use crate::request::{PagedRequest, Requests, Response, at_edge};
+use crate::search_list::publisher_target;
 use crate::url::url;
 use crate::{FilterState, ListEffect, ListFilter, ListState, RowTarget, UNAVAILABLE_TEXT};
 
@@ -587,10 +588,11 @@ fn browse_row(
     } else {
         (
             publisher_releases,
-            RowTarget::ArtistPublisher {
-                feed_guid: item.feed_guid.unwrap_or(item.key),
-                name: item.name.clone(),
-            },
+            publisher_target(
+                word.dot,
+                item.feed_guid.unwrap_or(item.key),
+                item.name.clone(),
+            ),
         )
     };
     Some(ArtistBrowseRow {
