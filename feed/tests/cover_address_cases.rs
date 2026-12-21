@@ -1,4 +1,4 @@
-//! Runs the shared cover address cases (musicindex ADR 0137 R-COVER-1).
+//! Runs the shared cover address cases (musicindex ADR 0161 R-COVER-1).
 
 use musicindex_feed::{CoverAddressError, CoverSide, DEFAULT_COVER_BASE, cover_address, cover_key};
 use serde::Deserialize;

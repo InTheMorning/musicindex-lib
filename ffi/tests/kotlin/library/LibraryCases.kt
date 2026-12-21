@@ -255,6 +255,7 @@ private fun sortText(s: ListSort): String = when(s) {
 }
 private fun obj(r: LibraryArtistRow): JSONObject = JSONObject().apply {
     put("id", r.id); put("title", r.title); put("artwork_url", r.artworkUrl ?: JSONObject.NULL)
+    put("cover_image_urls", JSONArray(r.coverImageUrls))
     put("kind", when(r.kind) { LibraryArtistKind.STATED -> "Stated"; LibraryArtistKind.INFERRED -> "Inferred"; LibraryArtistKind.NAMES -> "Names"; LibraryArtistKind.OTHER -> "Other"; LibraryArtistKind.NO_ARTIST -> "NoArtist" })
     put("route", when(val route = r.route) {
         null -> JSONObject.NULL
@@ -326,7 +327,11 @@ fun main(args: Array<String>) {
                 if (step.getJSONObject("view").has("lists")) actual.put("lists", obj(v.lists))
                 if (step.getJSONObject("view").has("podcasts")) actual.put("podcasts", podcasts(model, v))
                 check(normalized(effects) == normalized(step.getJSONArray("effects"))) { "${c.getString("name")} step $index effects: $effects" }
-                check(normalized(actual) == normalized(step.getJSONObject("view"))) { "${c.getString("name")} step $index view: $actual" }
+                val expected = step.getJSONObject("view")
+                expected.optJSONObject("lists")?.getJSONArray("artists")?.objects()?.forEach { row ->
+                    if (!row.has("cover_image_urls")) row.put("cover_image_urls", JSONArray())
+                }
+                check(normalized(actual) == normalized(expected)) { "${c.getString("name")} step $index view: $actual" }
                 v.releases.forEach { check(model.containsFeed(it.feedGuid)) }
                 v.allTracks.forEach { check(model.containsTrack(it.trackGuid)) }
                 v.follows.forEach { check(model.isFollowed(it.kind, it.key)) }

@@ -42,6 +42,9 @@ pub struct LibraryArtistRow {
     pub title: String,
     /// The image URL from the publisher facts.
     pub artwork_url: Option<String>,
+    /// The cover image URLs of the publisher's releases.
+    #[serde(default)]
+    pub cover_image_urls: Vec<String>,
     /// The artist kind.
     pub kind: LibraryArtistKind,
     /// The type word of the kind: the row text of musicindex ADR 0143
@@ -138,6 +141,7 @@ fn row(
         link_state: None,
         route,
         artwork_url: None,
+        cover_image_urls: Vec::new(),
         sort_date: None,
         feed_guids: vec![],
         release_ids: vec![],
@@ -230,6 +234,7 @@ fn publisher_row(
         };
         row.set_kind(kind);
         row.artwork_url.clone_from(&fact.image_url);
+        row.cover_image_urls = fact.cover_image_urls.clone().unwrap_or_default();
     }
     row
 }

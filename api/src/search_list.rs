@@ -52,6 +52,8 @@ pub struct SearchListOptions {
     /// no capability for it. After a `404` answer, the scope stays and gives the
     /// note [`NO_PODCASTS_TEXT`] (R-PODSEARCH-2).
     pub podcasts: bool,
+    /// The node supports the agreed role filter in publisher search.
+    pub search_agreed_role_other_than: bool,
 }
 
 impl Default for SearchListOptions {
@@ -60,6 +62,7 @@ impl Default for SearchListOptions {
             plan: PlanOptions::default(),
             playlist_links: false,
             podcasts: true,
+            search_agreed_role_other_than: false,
         }
     }
 }
@@ -104,8 +107,7 @@ impl SearchScope {
         }
     }
 
-    /// The request that gives the rows of the scope. Artists and Backstage use one
-    /// publisher request.
+    /// The index entity that gives the rows of the scope.
     const fn entity(self) -> IndexEntity {
         match self {
             Self::Releases => IndexEntity::Feed,
@@ -115,8 +117,11 @@ impl SearchScope {
         }
     }
 
-    /// The index of [`SearchScope::entity`] in [`OpenSearch::entities`].
-    const fn entity_index(self) -> usize {
+    /// The index of the list for this scope.
+    const fn entity_index(self, separate_backstage: bool) -> usize {
+        if matches!(self, Self::Backstage) && separate_backstage {
+            return BACKSTAGE_INDEX;
+        }
         match self.entity() {
             IndexEntity::Feed => 0,
             IndexEntity::Track => 1,
@@ -296,6 +301,8 @@ pub struct SearchListRow {
     pub subtitle_is_fallback: bool,
     /// The track image, else the feed image.
     pub image_url: Option<String>,
+    /// The cover image URLs of the publisher's releases.
+    pub cover_image_urls: Vec<String>,
     /// The `pub_date` of the row, in Unix seconds.
     pub pub_date: Option<i64>,
     /// The duration of a track row, in seconds.
@@ -373,6 +380,7 @@ struct PublisherScopes {
 /// The request of one entity type and its rows.
 #[derive(Debug)]
 struct EntityList {
+    backstage_only: bool,
     filter: FilterState,
     entity: IndexEntity,
     /// The request of the entity, or `None` when the plan sends it no request.
@@ -405,6 +413,7 @@ impl EntityList {
                 )
             });
         Self {
+            backstage_only: false,
             filter,
             entity,
             // Only `LoadMore` of the app gets a next page, so no limit applies.
@@ -426,20 +435,31 @@ impl EntityList {
             let Some(row) = row else {
                 continue;
             };
-            if self.ids.insert(row.id.clone()) {
-                if self.entity == IndexEntity::Publisher {
-                    let facts = publisher_facts(&item, &row.title);
+            if self.ids.contains(&row.id) {
+                continue;
+            }
+            if self.entity == IndexEntity::Publisher {
+                let facts = publisher_facts(&item, &row.title);
+                let backstage = is_backstage(&facts);
+                if self.backstage_only {
+                    if !backstage {
+                        continue;
+                    }
+                } else {
                     self.publisher_scopes.push(PublisherScopes {
                         artists: publisher_scope_roles(&facts, options.playlist_links)
                             .contains(&KnownRole::Artist),
-                        backstage: is_backstage(&facts),
+                        backstage,
                     });
                 }
-                self.rows.push(row);
             }
+            self.ids.insert(row.id.clone());
+            self.rows.push(row);
         }
     }
 }
+
+const BACKSTAGE_INDEX: usize = 4;
 
 /// The open search.
 #[derive(Debug)]
@@ -449,7 +469,7 @@ struct OpenSearch {
     note: Option<SearchNote>,
     /// The note of each scope.
     notes: Vec<(SearchScope, Option<SearchNote>)>,
-    entities: [EntityList; 4],
+    entities: [EntityList; 5],
 }
 
 /// The search list of one search screen.
@@ -598,6 +618,7 @@ impl SearchList {
                 scopes
                     .iter()
                     .filter(shown)
+                    .filter(|view| view.scope != SearchScope::Backstage)
                     .map(|scope| scope.filter.clone()),
             )
             .unwrap_or_default(),
@@ -625,6 +646,15 @@ impl SearchList {
             IndexSearchPlan::Send(request) => request.for_entity(entity),
             IndexSearchPlan::Skip(_) => None,
         };
+        let publisher = request(IndexEntity::Publisher);
+        let mut backstage = EntityList::new(
+            IndexEntity::Publisher,
+            publisher
+                .clone()
+                .filter(|_| self.options.search_agreed_role_other_than),
+            self.filter.as_ref(),
+        );
+        backstage.backstage_only = true;
         let entities = [
             EntityList::new(
                 IndexEntity::Feed,
@@ -636,24 +666,22 @@ impl SearchList {
                 request(IndexEntity::Track),
                 self.filter.as_ref(),
             ),
-            EntityList::new(
-                IndexEntity::Publisher,
-                request(IndexEntity::Publisher),
-                self.filter.as_ref(),
-            ),
+            EntityList::new(IndexEntity::Publisher, publisher, self.filter.as_ref()),
             EntityList::new(
                 IndexEntity::Podcast,
                 request(IndexEntity::Podcast).filter(|_| self.shows_podcasts()),
                 self.filter.as_ref(),
             ),
+            backstage,
         ];
         let notes = SearchScope::ALL
             .into_iter()
             .map(|scope| {
                 let entity = scope.entity();
                 let sends = entities
-                    .iter()
-                    .any(|list| list.entity == entity && list.request.is_some());
+                    [scope.entity_index(self.options.search_agreed_role_other_than)]
+                .request
+                .is_some();
                 let scope_note = match &plan {
                     IndexSearchPlan::Send(_) if !sends => {
                         note.clone().or_else(|| scope_note(&query, &plan, entity))
@@ -675,7 +703,8 @@ impl SearchList {
         let Some(search) = self.search.as_mut() else {
             return;
         };
-        let entity = &mut search.entities[scope.entity_index()];
+        let entity =
+            &mut search.entities[scope.entity_index(self.options.search_agreed_role_other_than)];
         entity.page.load_more();
     }
 
@@ -734,7 +763,15 @@ impl SearchList {
             if let Some(request) = &entity.request {
                 self.requests.send(
                     &mut entity.page,
-                    |cursor| search_url(&self.base_url, entity.entity, request, cursor),
+                    |cursor| {
+                        search_url(
+                            &self.base_url,
+                            entity.entity,
+                            request,
+                            entity.backstage_only,
+                            cursor,
+                        )
+                    },
                     effects,
                 );
             }
@@ -751,11 +788,11 @@ impl SearchList {
     /// (Rainbrook ADR 0050 item 18).
     #[must_use]
     pub fn needs_more(&self, scope: SearchScope, last_row: Option<&str>, rows: u32) -> bool {
-        if !self
-            .search
-            .as_ref()
-            .is_some_and(|search| search.entities[scope.entity_index()].page.can_continue())
-        {
+        if !self.search.as_ref().is_some_and(|search| {
+            search.entities[scope.entity_index(self.options.search_agreed_role_other_than)]
+                .page
+                .can_continue()
+        }) {
             return false;
         }
         let shown = self.scope_view(scope).rows;
@@ -789,14 +826,17 @@ impl SearchList {
                 note: None,
             };
         };
-        let entity = &search.entities[scope.entity_index()];
+        let entity =
+            &search.entities[scope.entity_index(self.options.search_agreed_role_other_than)];
         let rows: Vec<SearchListRow> = entity
             .rows
             .iter()
             .enumerate()
             .filter(|(index, _)| match scope {
                 SearchScope::Artists => entity.publisher_scopes[*index].artists,
-                SearchScope::Backstage => entity.publisher_scopes[*index].backstage,
+                SearchScope::Backstage => {
+                    entity.backstage_only || entity.publisher_scopes[*index].backstage
+                }
                 SearchScope::Releases | SearchScope::Tracks | SearchScope::Podcasts => true,
             })
             .map(|(_, row)| row.clone())
@@ -828,6 +868,7 @@ fn search_url(
     base: &str,
     entity: IndexEntity,
     request: &IndexSearchRequest,
+    backstage_only: bool,
     cursor: Option<&str>,
 ) -> String {
     let kind = match entity {
@@ -848,6 +889,9 @@ fn search_url(
     // needs its link facts (Stophammer ADR 0076 §3).
     if entity == IndexEntity::Publisher {
         pairs.push(("include", "link_facts".to_owned()));
+    }
+    if backstage_only {
+        pairs.push(("agreed_role_other_than", "artist".to_owned()));
     }
     if let Some(cursor) = cursor {
         pairs.push(("cursor", cursor.to_owned()));
@@ -993,6 +1037,11 @@ fn list_row(item: &SearchResponseItem, options: SearchListOptions) -> Option<Sea
             .track_image_url
             .clone()
             .or_else(|| item.feed_image_url.clone()),
+        cover_image_urls: if entity == SearchEntity::Publisher {
+            item.cover_image_urls.clone().unwrap_or_default()
+        } else {
+            Vec::new()
+        },
         pub_date: item.pub_date,
         duration_secs: item.duration_secs.filter(|_| is_track),
         target,
@@ -1057,6 +1106,7 @@ fn podcast_row(item: &SearchResponseItem) -> Option<SearchListRow> {
             .track_image_url
             .clone()
             .or_else(|| item.feed_image_url.clone()),
+        cover_image_urls: Vec::new(),
         pub_date: item.pub_date,
         duration_secs: item.duration_secs.filter(|_| is_track),
         target,

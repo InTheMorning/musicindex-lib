@@ -3,7 +3,7 @@ mod common;
 use common::{body, document, effect, state};
 use musicindex_api::{
     ArtistBrowseEvent, ArtistBrowseList, ArtistBrowseRow, ArtistBrowseSort, ArtistBrowseView,
-    BrowseTab, FilterState, ListFilter, RowTarget,
+    BrowseTab, EntityArtwork, FilterState, ListFilter, RowTarget, entity_artwork,
 };
 use musicindex_search::saved_filter::{FilterFields, SavedFilter};
 use serde_json::{Value, json};
@@ -77,6 +77,7 @@ fn row(row: &ArtistBrowseRow) -> Value {
     };
     json!({
         "id": row.id, "name": row.name, "image_url": row.image_url, "dot": row.dot.token(),
+        "cover_image_urls": row.cover_image_urls,
         "hollow": row.hollow, "link_state": row.link_state.map(state_key), "subtitle": row.subtitle, "heading": row.heading, "target": target,
     })
 }
@@ -114,6 +115,24 @@ fn browse_tabs() {
     );
 }
 
+fn assert_cover_mosaic(row: &ArtistBrowseRow) {
+    if row.image_url.is_none()
+        && let Some((first, rest)) = row.cover_image_urls.split_first()
+        && rest.iter().any(|cover| cover != first)
+    {
+        let covers = row
+            .cover_image_urls
+            .iter()
+            .cloned()
+            .map(Some)
+            .collect::<Vec<_>>();
+        assert!(matches!(
+            entity_artwork(None, &covers),
+            EntityArtwork::Mosaic { .. }
+        ));
+    }
+}
+
 #[test]
 fn cases() {
     let document = document("artist-browse");
@@ -122,7 +141,13 @@ fn cases() {
         let newest = case["artist_newest"].as_bool().expect("artist_newest");
         let mut list = match case["group"].as_str().unwrap_or("artists") {
             "artists" => ArtistBrowseList::new(base, newest),
-            "backstage" => ArtistBrowseList::backstage(base, newest),
+            "backstage" => ArtistBrowseList::backstage(
+                base,
+                newest,
+                case["browse_agreed_role_other_than"]
+                    .as_bool()
+                    .unwrap_or_default(),
+            ),
             group => panic!("unknown browse group {group}"),
         };
         for (index, step) in case["steps"].as_array().expect("steps").iter().enumerate() {
@@ -133,7 +158,19 @@ fn cases() {
                 .map(effect)
                 .collect();
             assert_eq!(json!(effects), step["effects"], "{label} effects");
-            assert_eq!(view(&list.view()), step["view"], "{label} view");
+            let actual = list.view();
+            let mut expected = step["view"].clone();
+            for (row, expected_row) in actual
+                .rows
+                .iter()
+                .zip(expected["rows"].as_array_mut().unwrap())
+            {
+                if expected_row.get("cover_image_urls").is_none() {
+                    expected_row["cover_image_urls"] = json!([]);
+                }
+                assert_cover_mosaic(row);
+            }
+            assert_eq!(view(&actual), expected, "{label} view");
             for check in step["needs"].as_array().into_iter().flatten() {
                 let row = check["row"].as_str();
                 let actual = match check["edge"].as_str().expect("edge") {

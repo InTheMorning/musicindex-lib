@@ -48,6 +48,10 @@ private fun obj(vararg pairs: Pair<String, Any?>): JSONObject = JSONObject().app
 private fun JSONArray.objects() = (0 until length()).map { getJSONObject(it) }
 private fun JSONObject.text(key: String) = getString(key)
 private fun JSONObject.flag(key: String) = optBoolean(key, false)
+private fun JSONObject.checkKeys(vararg keys: String): JSONObject = apply {
+    val unknown = keySet() - keys.toSet()
+    check(unknown.isEmpty()) { "Unknown case fields $unknown." }
+}
 private fun json(value: Any?): Any? = when (value) {
     is JSONObject -> value.keySet().associateWith { json(value.get(it)) }
     is JSONArray -> (0 until value.length()).map { json(value.get(it)) }
@@ -70,7 +74,13 @@ private val sorts = listOf(
     "relevance" to SearchListSort.RELEVANCE, "a_to_z" to SearchListSort.A_TO_Z, "z_to_a" to SearchListSort.Z_TO_A,
     "newest" to SearchListSort.NEWEST, "oldest" to SearchListSort.OLDEST,
 )
-private fun event(value: JSONObject): SearchListEvent = when (value.text("type")) {
+private fun event(value: JSONObject): SearchListEvent = when (value.checkKeys(
+    "type", "text", "scope", "request", "status", "retry_after", "body", "body_text", "now_ms", "sort", "capabilities",
+).text("type")) {
+    "filter" -> SearchListEvent.Filter(
+        if (value.isNull("text")) null
+        else ListFilter(value.text("text"), filterFields(value.getJSONObject("capabilities"))),
+    )
     "open" -> SearchListEvent.Open(value.text("text"))
     "load_more" -> SearchListEvent.LoadMore(scope(value.text("scope")))
     "response" -> SearchListEvent.Response(
@@ -118,6 +128,7 @@ private fun row(row: SearchListRow): JSONObject {
         "dot" to row.dot.name.lowercase(), "hollow" to row.hollow, "subtitle" to row.subtitle,
         "subtitle_is_fallback" to row.subtitleIsFallback, "image_url" to row.imageUrl, "pub_date" to row.pubDate,
         "duration_secs" to row.durationSecs, "target" to target,
+        "cover_image_urls" to JSONArray(row.coverImageUrls),
         "link_state" to row.linkState?.name?.lowercase(),
     )
 }
@@ -155,7 +166,7 @@ private fun actualView(view: SearchListView): JSONObject {
 }
 private fun expectedView(step: JSONObject, podcasts: Boolean): JSONObject {
     val result = JSONObject()
-    val given = step.getJSONObject("view")
+    val given = step.getJSONObject("view").checkKeys(*scopes.map { it.first }.toTypedArray())
     val showsPodcasts = podcasts && !(given.has("podcasts") && given.isNull("podcasts"))
     for ((key, _) in scopes) {
         if (key == "podcasts" && !showsPodcasts) continue
@@ -197,27 +208,33 @@ fun main(args: Array<String>) {
     val differences = mutableListOf<String>()
     var stepCount = 0
     for (c in cases) {
+        c.checkKeys("name", "owner", "source", "base_url", "options", "steps", "expected_rows")
         for (key in listOf("name", "owner", "source")) check(c.text(key).isNotEmpty())
         val label = "${c.text("owner")}: ${c.text("name")}"
-        val given = c.optJSONObject("options") ?: JSONObject()
+        val given = (c.optJSONObject("options") ?: JSONObject()).checkKeys(
+            "send_exclusions_only", "search_medium", "search_role_filter",
+            "playlist_links", "podcasts", "search_agreed_role_other_than",
+        )
         val plan = SearchPlanOptions(given.flag("send_exclusions_only"), given.flag("search_medium"),
             given.flag("search_role_filter"))
         // A case with no option podcasts uses the default of the binding.
         val options = if (given.has("podcasts")) {
-            SearchListOptions(plan, given.flag("playlist_links"), given.flag("podcasts"))
+            SearchListOptions(plan, given.flag("playlist_links"), given.flag("podcasts"), given.flag("search_agreed_role_other_than"))
         } else {
-            SearchListOptions(plan, given.flag("playlist_links"))
+            SearchListOptions(plan, given.flag("playlist_links"), searchAgreedRoleOtherThan = given.flag("search_agreed_role_other_than"))
         }
         val expectedRows = c.optJSONObject("expected_rows") ?: JSONObject()
         val rowsSeen = mutableSetOf<String>()
         val list = SearchList(if (c.has("base_url")) c.text("base_url") else baseUrl, options)
         for ((index, step) in c.getJSONArray("steps").objects().withIndex()) {
+            step.checkKeys("event", "effects", "view", "needs", "publishers", "all", "sort")
             stepCount += 1
             val effects = JSONArray(list.update(event(step.getJSONObject("event"))).map { effect(it) })
             if (json(effects) != json(step.getJSONArray("effects"))) {
                 differences += "$label step $index: effects $effects differ from ${step.getJSONArray("effects")}"
             }
             for (check in step.optJSONArray("needs")?.objects().orEmpty()) {
+                check.checkKeys("edge", "scope", "row", "rows", "expected")
                 check(check.text("edge") == "end")
                 val actual = list.needsMore(scope(check.text("scope")), check.optString("row").takeUnless { check.isNull("row") },
                     check.getLong("rows").toUInt())
@@ -234,6 +251,7 @@ fun main(args: Array<String>) {
                 if (!expectedRows.has(shown.id)) continue
                 rowsSeen += shown.id
                 val expectedRow = expectedRows.getJSONObject(shown.id)
+                if (!expectedRow.has("cover_image_urls")) expectedRow.put("cover_image_urls", JSONArray())
                 if (json(row(shown)) != json(expectedRow)) {
                     differences += "$label step $index: row ${row(shown)} differs from $expectedRow"
                 }
@@ -262,10 +280,12 @@ private fun nodeView(value: NodeOptions, base: String) = obj(
         "send_exclusions_only" to value.list.plan.sendExclusionsOnly,
         "search_medium" to value.list.plan.searchMedium,
         "search_role_filter" to value.list.plan.searchRoleFilter,
+        "search_agreed_role_other_than" to value.list.searchAgreedRoleOtherThan,
         "playlist_links" to value.list.playlistLinks,
     ), "track_batch" to value.trackBatch, "link_facts" to value.linkFacts,
     "artist_newest" to value.artistNewest,
     "recent_tracks" to value.recentTracks,
+    "browse_agreed_role_other_than" to value.browseAgreedRoleOtherThan,
 )
 private fun recentEvent(value: JSONObject): RecentFeedsEvent = when (value.text("type")) {
     "open" -> value.getJSONObject("query").let { query -> RecentFeedsEvent.Open(RecentFeedsQuery(
@@ -296,7 +316,9 @@ private fun namesEvent(value: JSONObject): ArtistNamesEvent = when (value.text("
     else -> error("unknown event")
 }
 private val browseSorts = listOf("a_to_z" to ArtistBrowseSort.A_TO_Z, "newest" to ArtistBrowseSort.NEWEST)
-private fun browseEvent(value: JSONObject): ArtistBrowseEvent = when (value.text("type")) {
+private fun browseEvent(value: JSONObject): ArtistBrowseEvent = when (value.checkKeys(
+    "type", "text", "capabilities", "sort", "letter", "request", "status", "retry_after", "body", "body_text", "now_ms",
+).text("type")) {
     "filter" -> ArtistBrowseEvent.Filter(
         if (value.isNull("text")) null
         else ListFilter(value.text("text"), filterFields(value.getJSONObject("capabilities"))),
@@ -354,6 +376,7 @@ private fun browseView(view: ArtistBrowseView) = obj(
     "sorts" to JSONArray(view.sorts.map { sort -> browseSorts.first { it.second == sort }.first }),
     "rows" to JSONArray(view.rows.map { row -> obj(
         "id" to row.id, "name" to row.name, "image_url" to row.imageUrl, "dot" to row.dot.name.lowercase(),
+        "cover_image_urls" to JSONArray(row.coverImageUrls),
         "hollow" to row.hollow, "subtitle" to row.subtitle, "heading" to row.heading, "target" to browseTarget(row.target),
         "link_state" to row.linkState?.name?.lowercase(),
     ) }), "state" to state(view.state), "has_more" to view.hasMore, "can_load_more" to view.canLoadMore,
@@ -397,6 +420,11 @@ private fun runListCases(path: String) {
     val cases = file.getJSONArray("cases").objects()
     var count = 0
     for (c in cases) {
+        if (path.contains("artist-browse")) {
+            c.checkKeys("name", "owner", "source", "steps", "group", "artist_newest", "browse_agreed_role_other_than")
+        } else if (path.contains("node-options")) {
+            c.checkKeys("name", "owner", "source", "steps")
+        }
         val recent = RecentFeedsList(base)
         val names = ArtistNamesList(base)
         val tracks = RecentTracksList(base)
@@ -404,7 +432,7 @@ private fun runListCases(path: String) {
         val feed = FeedPage(base)
         val browse = when (c.optString("group", "artists")) {
             "artists" -> ArtistBrowseList(base, c.flag("artist_newest"))
-            "backstage" -> ArtistBrowseList.backstage(base, c.flag("artist_newest"))
+            "backstage" -> ArtistBrowseList.backstage(base, c.flag("artist_newest"), c.flag("browse_agreed_role_other_than"))
             else -> error("Unknown browse group.")
         }
         for ((index, step) in c.getJSONArray("steps").objects().withIndex()) {
@@ -415,9 +443,12 @@ private fun runListCases(path: String) {
                 effects = JSONArray(feed.update(feedEvent(event)).map { effect(it) })
                 actual = feedView(feed.view())
             } else if (path.contains("node-options")) {
+                step.checkKeys("event", "effects", "view")
+                event.checkKeys("type", "status", "body", "body_text")
                 effects = JSONArray()
                 actual = nodeView(nodeOptions(event.getInt("status").toUShort(), body(event)), base)
             } else if (path.contains("artist-browse")) {
+                step.checkKeys("event", "effects", "view", "needs")
                 effects = JSONArray(browse.update(browseEvent(event)).map { effect(it) })
                 actual = browseView(browse.view())
             } else if (path.contains("recent-tracks")) {
@@ -439,6 +470,15 @@ private fun runListCases(path: String) {
             if (step.has("expect")) { checkSubset(actual, step.get("expect")) } else {
             val expected = step.getJSONObject("view")
             if (path.contains("live-tab") && !expected.has("filter")) expected.put("filter", "off")
+            if (path.contains("artist-browse")) {
+                for (row in expected.getJSONArray("rows").objects()) {
+                    if (!row.has("cover_image_urls")) row.put("cover_image_urls", JSONArray())
+                }
+            } else if (path.contains("node-options")) {
+                val list = expected.getJSONObject("list")
+                if (!list.has("search_agreed_role_other_than")) list.put("search_agreed_role_other_than", false)
+                if (!expected.has("browse_agreed_role_other_than")) expected.put("browse_agreed_role_other_than", false)
+            }
             check(json(actual) == json(expected)) {
                 "$path ${c.text("name")} step $index: view $actual"
             }
@@ -446,6 +486,7 @@ private fun runListCases(path: String) {
             for (check in step.optJSONArray("needs")?.objects().orEmpty()) {
                 val row = check.optString("row").takeUnless { check.isNull("row") }
                 val actual = if (path.contains("artist-browse")) {
+                    check.checkKeys("edge", "row", "expected")
                     when (check.text("edge")) {
                         "start" -> browse.needsEarlier(row)
                         "end" -> browse.needsMore(row)

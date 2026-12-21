@@ -206,7 +206,7 @@ address that is not public. With the feature `fetch` (on by default), `GuardedFe
 examines each hop of a redirect and connects only to the addresses that it examined.
 `GuardedFetch::hop` sends one request with the validators of `HopRequest` and does not follow a redirect. It gives
 the status, the body, `ETag`, `Last-Modified`, `Retry-After` and the `Location` of the hop, and the cover runner
-follows the chain (musicindex ADR 0137 R-COVER-5 item 1, [fetch-guard task 001](docs/tasks/fetch-guard-task-001.md)).
+follows the chain (musicindex ADR 0161 R-COVER-5 item 1, [fetch-guard task 001](docs/tasks/fetch-guard-task-001.md)).
 `fetch` uses the same hop code.
 
 The feature `test-support` gives `GuardedFetch::accept_address_for_tests`. Only a
@@ -272,7 +272,7 @@ The case file is `feed/cases/private-feed-cases.json`. The choices of the functi
 [feed task 001](docs/tasks/feed-task-001.md). No app uses the function at this time.
 
 `cover_address` gives the address `BASE/v1/KEY/SIDE.webp` of a cover copy, and `cover_key` gives `KEY`: the first 32
-hexadecimal digits of the SHA-256 of the exact cover URL text (musicindex ADR 0137 R-COVER-1 and R-COVER-12). The
+hexadecimal digits of the SHA-256 of the exact cover URL text (musicindex ADR 0161 R-COVER-1 and R-COVER-12). The
 function removes one slash at the end of `BASE`, and `BASE` is not an input of the hash. The JavaScript module
 `feed/web/cover-address.mjs` is synchronous and has its own SHA-256 code. The case file
 `feed/cases/cover-address-cases.json` runs in Rust, in the module test, and in the Swift and Kotlin runners. The
@@ -294,7 +294,7 @@ network call. `musicindex-ffi` exports the subject in `ffi/src/node.rs`, with `c
 and the error as `NodeAddressError`. The case file is `node/cases/node-cases.json`
 ([node task 001](docs/tasks/node-task-001.md)). No app uses the crate at this time.
 
-`runner-common/` holds the crate `musicindex-runner-common` of musicindex ADR 0160 and ADR 0137 R-COVER-9. It is the
+`runner-common/` holds the crate `musicindex-runner-common` of musicindex ADR 0160 and ADR 0161 R-COVER-9. It is the
 shared code of the server runners: the settings from environment variables, the file write through a temporary file,
 the sequential JSON requests to the index and the blocking fetch through `musicindex-fetch-guard`. The feature `feed`
 adds the feed read of `musicindex-fetch`. The cover runner in `InTheMorning/musicindex-covers` uses it. It is not a
@@ -511,6 +511,12 @@ each scope. Backstage holds each publisher row with an agreed role that is not `
 Tracks, Podcasts and Backstage, and the binding functions are `browse_tabs`, `browse_tab_title` and
 `search_scope_title` ([api task 075](docs/tasks/api-task-075.md)).
 
+When `SearchListOptions::search_agreed_role_other_than` is true, the scope Backstage has its own publisher request
+with `agreed_role_other_than=artist` (Stophammer ADR 0133). `Open` sends it with the other requests. The scopes
+Artists and All keep the shared publisher request. `node_options` sets the flag when the node lists the field in
+`search_filters`. Without the flag, Backstage reads the shared request with `is_backstage`
+([api task 078](docs/tasks/api-task-078.md)).
+
 The sixth scope Podcasts sends one request `GET /podcast/v1/search` with no `type`. A show row and an episode row
 open in the group podcast (musicindex ADR 0149 R-PODSEARCH-3). The scope shows from the first view. After a 404
 answer, the scope gives the note `NO_PODCASTS_TEXT` and the section of "All" does not show for the life of the list
@@ -705,7 +711,13 @@ no limit (Rainbrook ADR 0050 item 18). `ArtistNamesList` stays the list of the s
 ([api task 021](docs/tasks/api-task-021.md)). `ArtistBrowseList::backstage` holds the Backstage browse tab: the
 publisher rows of the same list that `is_backstage` accepts (musicindex ADR 0158 R-AGREED-3 item 4).
 `ArtistBrowseRow.link_state` is optional, because a Backstage row with no link has no state
-([api task 075](docs/tasks/api-task-075.md)).
+([api task 075](docs/tasks/api-task-075.md)). With the sort A to Z, the Backstage list reads
+`GET /v1/feeds/by-name?medium=publisher`. It sends `agreed_role_other_than=artist` when its constructor gets
+`NodeOptions::browse_agreed_role_other_than`, and each row also goes through `is_backstage`. With the sort Newest, it
+reads `GET /v1/artist-names`, because only that route gives the date of the newest release. `SearchListRow`,
+`ArtistBrowseRow` and `LibraryArtistRow` have `cover_image_urls`, the covers of the releases of a publisher row or a
+name row (Stophammer ADR 0126 item 14). The app gives them to `entity_artwork`
+([api task 078](docs/tasks/api-task-078.md)).
 
 `RecentTracksList` holds the list of the Tracks browse tab (Rainbrook ADR 0050 items 16 to 20). It reads
 `GET /v1/recent-tracks`, and the node limits the tracks of each release (stophammer ADR 0128). The app opens it only

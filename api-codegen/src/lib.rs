@@ -14,7 +14,7 @@ use std::collections::BTreeMap;
 use serde_json::Value;
 
 /// The stophammer revision of `api/openapi/openapi.json`.
-pub const STOPHAMMER_REVISION: &str = "d44b07bd3ab298a90bd37f9f66b708da9ab9b1c1";
+pub const STOPHAMMER_REVISION: &str = "51fc77f8d9672230a4a55e717da620ca9b01536d";
 
 /// The path of the copy of the document, from the workspace folder.
 pub const DOCUMENT_PATH: &str = "api/openapi/openapi.json";
@@ -62,6 +62,7 @@ pub fn generate(document: &str) -> Result<String, String> {
         .iter()
         .map(|(name, schema)| (name.clone(), schema.clone()))
         .collect();
+    allow_older_responses(&mut definitions);
     for (path, method, name) in INLINE_RESPONSES {
         let pointer = format!(
             "/paths/{}/{method}/responses/200/content/application~1json/schema",
@@ -91,6 +92,27 @@ pub fn generate(document: &str) -> Result<String, String> {
          // `cargo run -p musicindex-api-codegen` (musicindex ADR 0125 R-API-3).\n\n{}",
         prettyplease::unparse(&file)
     ))
+}
+
+/// Allows fields that older v1 nodes omit.
+fn allow_older_responses(definitions: &mut BTreeMap<String, Value>) {
+    for (schema, fields) in [
+        ("CapabilitiesResponse", &["source"][..]),
+        (
+            "LiveItemAlternateEnclosureResponse",
+            &["is_default", "sources"],
+        ),
+        ("SourceItemEnclosureResponse", &["is_default", "sources"]),
+        ("SourceContributorClaimResponse", &["link_state"]),
+    ] {
+        if let Some(required) = definitions
+            .get_mut(schema)
+            .and_then(|definition| definition.get_mut("required"))
+            .and_then(Value::as_array_mut)
+        {
+            required.retain(|field| field.as_str().is_none_or(|name| !fields.contains(&name)));
+        }
+    }
 }
 
 /// Changes the `OpenAPI` references to JSON Schema references, and removes

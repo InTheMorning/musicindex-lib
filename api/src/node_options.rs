@@ -15,6 +15,7 @@
 //! assert_eq!(node_options_url("https://node.example/path"),
 //!     "https://node.example/path/v1/node/capabilities");
 //! ```
+use musicindex_search::{plan::IndexEntity, saved_filter::ListRoute};
 use serde_json::Value;
 
 #[cfg(doc)]
@@ -37,6 +38,8 @@ pub struct NodeOptions {
     /// The node gives the artist list with the newest release first
     /// (musicindex ADR 0050 R-SITE-9 item 5, Stophammer ADR 0089).
     pub artist_newest: bool,
+    /// The node supports the agreed role filter in the publisher name list.
+    pub browse_agreed_role_other_than: bool,
     /// The node gives the list of the newest tracks (Stophammer ADR 0128).
     /// Without it, the app shows no Tracks tab (Rainbrook ADR 0050 item 17).
     pub recent_tracks: bool,
@@ -60,15 +63,27 @@ pub fn node_options(status: u16, body: &[u8]) -> NodeOptions {
         return NodeOptions::default();
     };
     let filter_fields = musicindex_search::saved_filter::FilterFields::from_capabilities(&value);
+    let search_agreed_role_other_than = filter_fields
+        .search_fields(IndexEntity::Publisher)
+        .contains("agreed_role_other_than");
+    let browse_agreed_role_other_than = filter_fields
+        .list_fields(ListRoute::FeedsByName, Some("publisher"))
+        .contains("agreed_role_other_than");
     let Some(capabilities) = strings(&value["capabilities"]) else {
         return NodeOptions {
             filter_fields,
+            browse_agreed_role_other_than,
+            list: SearchListOptions {
+                search_agreed_role_other_than,
+                ..SearchListOptions::default()
+            },
             ..NodeOptions::default()
         };
     };
     let has = |name: &str| capabilities.contains(&name);
     NodeOptions {
         filter_fields,
+        browse_agreed_role_other_than,
         track_batch: has("track_batch"),
         artist_newest: has("artist_newest")
             && has("artist_role_filter")
@@ -81,6 +96,7 @@ pub fn node_options(status: u16, body: &[u8]) -> NodeOptions {
                 search_role_filter: has("search_role_filter"),
             },
             playlist_links: has("playlist_links"),
+            search_agreed_role_other_than,
             // The node states no capability for the group `podcast`. After a
             // `404` answer, the scope gives a note (musicindex ADR 0149 R-PODSEARCH-2).
             podcasts: true,

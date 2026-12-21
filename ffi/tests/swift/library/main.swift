@@ -267,7 +267,7 @@ func object(_ r: LibraryArtistRow) -> Object {
         case .publisher(let guid, let name): route = ["Publisher": ["feed_guid": guid, "name": name]]
         }
     }
-    return ["id": r.id, "title": r.title, "artwork_url": r.artworkUrl.map { $0 as Any } ?? NSNull(), "kind": kind, "route": route, "sort_date": r.sortDate.map { $0 as Any } ?? NSNull(), "feed_guids": r.feedGuids, "release_ids": r.releaseIds, "single_track_ids": r.singleTrackIds, "type_word": r.typeWord.map { $0 as Any } ?? NSNull(), "hollow": r.hollow, "link_state": r.linkState.map { linkStateText($0) as Any } ?? NSNull()]
+    return ["id": r.id, "title": r.title, "artwork_url": r.artworkUrl.map { $0 as Any } ?? NSNull(), "cover_image_urls": r.coverImageUrls, "kind": kind, "route": route, "sort_date": r.sortDate.map { $0 as Any } ?? NSNull(), "feed_guids": r.feedGuids, "release_ids": r.releaseIds, "single_track_ids": r.singleTrackIds, "type_word": r.typeWord.map { $0 as Any } ?? NSNull(), "hollow": r.hollow, "link_state": r.linkState.map { linkStateText($0) as Any } ?? NSNull()]
 }
 func linkStateText(_ state: LinkState) -> String {
     switch state { case .confirmed: return "confirmed"; case .roleFromRelease: return "role_from_release"; case .claim: return "claim"; case .name: return "name" }
@@ -339,7 +339,16 @@ for c in cases {
         }
         if (step["view"] as! Object)["lists"] != nil { actual["lists"] = object(v.lists) }
         if (step["view"] as! Object)["podcasts"] != nil { actual["podcasts"] = podcasts(model, v) }
-        guard equalJson(effects, step["effects"]!), equalJson(actual, step["view"]!) else {
+        var expected = step["view"] as! Object
+        if var lists = expected["lists"] as? Object {
+            lists["artists"] = (lists["artists"] as! [Object]).map { row in
+                var row = row
+                row["cover_image_urls"] = row["cover_image_urls"] ?? [String]()
+                return row
+            }
+            expected["lists"] = lists
+        }
+        guard equalJson(effects, step["effects"]!), equalJson(actual, expected) else {
             fatalError("Library case \(c["name"]!) step \(index): \(actual), effects \(effects), expected \(step)")
         }
         for r in v.releases { precondition(model.containsFeed(feedGuid: r.feedGuid)) }

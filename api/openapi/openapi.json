@@ -115,6 +115,24 @@
             }
           },
           {
+            "name": "npub",
+            "in": "query",
+            "description": "Exact stored `nostr_npub` value of a person feed. ADR 0130 section 5. ADR 0080 section 2. Applies to the types `person`. It cannot repeat. On this list, applies to no list row type. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "website",
+            "in": "query",
+            "description": "Stored website of a person feed. The match ignores `http` or `https` and one trailing `/`. ADR 0130 section 5. ADR 0080 section 2. Applies to the types `person`. It cannot repeat. On this list, applies to no list row type. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "artist",
             "in": "query",
             "description": "Text filter of ADR 0080. Words and phrases, as in `q`. ADR 0080 section 2. Applies to the types `feed`, `track`, `publisher`. It cannot repeat. On this list, applies to feed, publisher. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
@@ -280,6 +298,15 @@
             "name": "not_role",
             "in": "query",
             "description": "One role token, normalized as ADR 0049 section 6. The role set of a publisher feed is its `stated_rels`, plus `curator` for a confirmed playlist link whose two sides agree on `curator`. A feed with no role set does not match `role`, and `not_role` keeps it. ADR 0124. ADR 0080 section 2. Applies to the types `publisher`. It can repeat, and each value is one exclusion. On this list, applies to no list row type. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "agreed_role_other_than",
+            "in": "query",
+            "description": "One role token, normalized as ADR 0049 section 6. Keeps a publisher feed whose `agreed_roles` holds a minimum of one token that is not this value. `artist` keeps a feed with `agreed_roles` `[\"label\"]` or `[\"artist\", \"label\"]`, and removes a feed with `[\"artist\"]` or `[]`. ADR 0133. ADR 0080 section 2. Applies to the types `publisher`. It cannot repeat. On this list, applies to no list row type. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
             "required": false,
             "schema": {
               "type": "string"
@@ -678,6 +705,24 @@
             }
           },
           {
+            "name": "npub",
+            "in": "query",
+            "description": "Exact stored `nostr_npub` value of a person feed. ADR 0130 section 5. ADR 0080 section 2. Applies to the types `person`. It cannot repeat. On this list, applies to no list row type. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "website",
+            "in": "query",
+            "description": "Stored website of a person feed. The match ignores `http` or `https` and one trailing `/`. ADR 0130 section 5. ADR 0080 section 2. Applies to the types `person`. It cannot repeat. On this list, applies to no list row type. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "artist",
             "in": "query",
             "description": "Text filter of ADR 0080. Words and phrases, as in `q`. ADR 0080 section 2. Applies to the types `feed`, `track`, `publisher`. It cannot repeat. On this list, applies to feed, publisher. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
@@ -843,6 +888,15 @@
             "name": "not_role",
             "in": "query",
             "description": "One role token, normalized as ADR 0049 section 6. The role set of a publisher feed is its `stated_rels`, plus `curator` for a confirmed playlist link whose two sides agree on `curator`. A feed with no role set does not match `role`, and `not_role` keeps it. ADR 0124. ADR 0080 section 2. Applies to the types `publisher`. It can repeat, and each value is one exclusion. On this list, applies to publisher. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "agreed_role_other_than",
+            "in": "query",
+            "description": "One role token, normalized as ADR 0049 section 6. Keeps a publisher feed whose `agreed_roles` holds a minimum of one token that is not this value. `artist` keeps a feed with `agreed_roles` `[\"label\"]` or `[\"artist\", \"label\"]`, and removes a feed with `[\"artist\"]` or `[]`. ADR 0133. ADR 0080 section 2. Applies to the types `publisher`. It cannot repeat. On this list, applies to publisher. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
             "required": false,
             "schema": {
               "type": "string"
@@ -1044,6 +1098,24 @@
             }
           },
           {
+            "name": "npub",
+            "in": "query",
+            "description": "Exact stored `nostr_npub` value of a person feed. ADR 0130 section 5. ADR 0080 section 2. Applies to the types `person`. It cannot repeat. On this list, applies to no list row type. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "website",
+            "in": "query",
+            "description": "Stored website of a person feed. The match ignores `http` or `https` and one trailing `/`. ADR 0130 section 5. ADR 0080 section 2. Applies to the types `person`. It cannot repeat. On this list, applies to no list row type. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "artist",
             "in": "query",
             "description": "Text filter of ADR 0080. Words and phrases, as in `q`. ADR 0080 section 2. Applies to the types `feed`, `track`, `publisher`. It cannot repeat. On this list, applies to publisher. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
@@ -1213,6 +1285,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "agreed_role_other_than",
+            "in": "query",
+            "description": "One role token, normalized as ADR 0049 section 6. Keeps a publisher feed whose `agreed_roles` holds a minimum of one token that is not this value. `artist` keeps a feed with `agreed_roles` `[\"label\"]` or `[\"artist\", \"label\"]`, and removes a feed with `[\"artist\"]` or `[]`. ADR 0133. ADR 0080 section 2. Applies to the types `publisher`. It cannot repeat. On this list, applies to publisher. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -1375,6 +1456,24 @@
             "required": false,
             "schema": {
               "type": "boolean"
+            }
+          },
+          {
+            "name": "npub",
+            "in": "query",
+            "description": "Exact stored `nostr_npub` value of a person feed. ADR 0130 section 5. ADR 0080 section 2. Applies to the types `person`. It cannot repeat. On this list, applies to no list row type. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "website",
+            "in": "query",
+            "description": "Stored website of a person feed. The match ignores `http` or `https` and one trailing `/`. ADR 0130 section 5. ADR 0080 section 2. Applies to the types `person`. It cannot repeat. On this list, applies to no list row type. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
             }
           },
           {
@@ -1547,6 +1646,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "agreed_role_other_than",
+            "in": "query",
+            "description": "One role token, normalized as ADR 0049 section 6. Keeps a publisher feed whose `agreed_roles` holds a minimum of one token that is not this value. `artist` keeps a feed with `agreed_roles` `[\"label\"]` or `[\"artist\", \"label\"]`, and removes a feed with `[\"artist\"]` or `[]`. ADR 0133. ADR 0080 section 2. Applies to the types `publisher`. It cannot repeat. On this list, applies to publisher. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -1663,12 +1771,13 @@
           {
             "name": "include",
             "in": "query",
-            "description": "Comma-separated include list. Supports `tracks`, `payment_routes`, `value_blocks`, `source_links`, `source_ids`, `source_contributors`, `source_platforms`, `source_release_claims`, `remote_items`, `podroll`, `publisher`, `podcast_plays`. An unknown name is ignored.",
+            "description": "Comma-separated include list. Supports `credit_links`, `tracks`, `payment_routes`, `value_blocks`, `source_links`, `source_ids`, `source_contributors`, `source_platforms`, `source_release_claims`, `remote_items`, `podroll`, `publisher`, `podcast_plays`. An unknown name is ignored.",
             "required": false,
             "schema": {
               "type": "string"
             },
             "x-include-names": [
+              "credit_links",
               "tracks",
               "payment_routes",
               "value_blocks",
@@ -2411,6 +2520,24 @@
             }
           },
           {
+            "name": "npub",
+            "in": "query",
+            "description": "Exact stored `nostr_npub` value of a person feed. ADR 0130 section 5. ADR 0080 section 2. Applies to the types `person`. It cannot repeat. On this list, applies to no list row type. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "website",
+            "in": "query",
+            "description": "Stored website of a person feed. The match ignores `http` or `https` and one trailing `/`. ADR 0130 section 5. ADR 0080 section 2. Applies to the types `person`. It cannot repeat. On this list, applies to no list row type. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "artist",
             "in": "query",
             "description": "Text filter of ADR 0080. Words and phrases, as in `q`. ADR 0080 section 2. Applies to the types `feed`, `track`, `publisher`. It cannot repeat. On this list, applies to feed. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
@@ -2580,6 +2707,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "agreed_role_other_than",
+            "in": "query",
+            "description": "One role token, normalized as ADR 0049 section 6. Keeps a publisher feed whose `agreed_roles` holds a minimum of one token that is not this value. `artist` keeps a feed with `agreed_roles` `[\"label\"]` or `[\"artist\", \"label\"]`, and removes a feed with `[\"artist\"]` or `[]`. ADR 0133. ADR 0080 section 2. Applies to the types `publisher`. It cannot repeat. On this list, applies to no list row type. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -2677,7 +2813,7 @@
           "Node"
         ],
         "summary": "Read node capabilities",
-        "description": "Returns API version, capabilities, supported entity types, and valid include parameters.",
+        "description": "Returns API version, capabilities, supported entity types, and valid include parameters. `source` gives the URL of the source, the license, the `version` and the `git_revision` of the running build (ADR 0131 section 1, AGPL-3.0 section 13). An unknown `git_revision` is null.",
         "responses": {
           "200": {
             "description": "Node capability document.",
@@ -2700,6 +2836,7 @@
                   ],
                   "include_params": {
                     "feed": [
+                      "credit_links",
                       "tracks",
                       "payment_routes",
                       "value_blocks",
@@ -2780,7 +2917,8 @@
                         "host",
                         "not_host",
                         "role",
-                        "not_role"
+                        "not_role",
+                        "agreed_role_other_than"
                       ]
                     },
                     "feeds/playlist-publishers": {
@@ -2793,7 +2931,8 @@
                         "host",
                         "not_host",
                         "role",
-                        "not_role"
+                        "not_role",
+                        "agreed_role_other_than"
                       ]
                     },
                     "feeds/recent": {
@@ -2823,7 +2962,8 @@
                         "host",
                         "not_host",
                         "role",
-                        "not_role"
+                        "not_role",
+                        "agreed_role_other_than"
                       ]
                     },
                     "live-items": {
@@ -2890,6 +3030,10 @@
                       "host",
                       "not_host"
                     ],
+                    "person": [
+                      "npub",
+                      "website"
+                    ],
                     "publisher": [
                       "artist",
                       "not_artist",
@@ -2899,7 +3043,8 @@
                       "host",
                       "not_host",
                       "role",
-                      "not_role"
+                      "not_role",
+                      "agreed_role_other_than"
                     ],
                     "track": [
                       "artist",
@@ -2920,6 +3065,12 @@
                       "host",
                       "not_host"
                     ]
+                  },
+                  "source": {
+                    "git_revision": "abc1234",
+                    "license": "AGPL-3.0-only",
+                    "url": "https://github.com/InTheMorning/stophammer",
+                    "version": "0.26.0"
                   }
                 }
               }
@@ -3227,6 +3378,24 @@
             }
           },
           {
+            "name": "npub",
+            "in": "query",
+            "description": "Exact stored `nostr_npub` value of a person feed. ADR 0130 section 5. ADR 0080 section 2. Applies to the types `person`. It cannot repeat. On this list, applies to no list row type. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "website",
+            "in": "query",
+            "description": "Stored website of a person feed. The match ignores `http` or `https` and one trailing `/`. ADR 0130 section 5. ADR 0080 section 2. Applies to the types `person`. It cannot repeat. On this list, applies to no list row type. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "artist",
             "in": "query",
             "description": "Text filter of ADR 0080. Words and phrases, as in `q`. ADR 0080 section 2. Applies to the types `feed`, `track`, `publisher`. It cannot repeat. On this list, applies to track. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
@@ -3396,6 +3565,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "agreed_role_other_than",
+            "in": "query",
+            "description": "One role token, normalized as ADR 0049 section 6. Keeps a publisher feed whose `agreed_roles` holds a minimum of one token that is not this value. `artist` keeps a feed with `agreed_roles` `[\"label\"]` or `[\"artist\", \"label\"]`, and removes a feed with `[\"artist\"]` or `[]`. ADR 0133. ADR 0080 section 2. Applies to the types `publisher`. It cannot repeat. On this list, applies to no list row type. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -3484,7 +3662,7 @@
           {
             "name": "type",
             "in": "query",
-            "description": "Filter by entity type: `feed`, `track`, or `publisher`. A publisher feed matches only `type=publisher`. Without `medium`, `type=feed` and no `type` match music feeds. `medium` can also select playlist rows.",
+            "description": "Filter by entity type: `feed`, `track`, `publisher` or `person`. A publisher feed matches only `type=publisher`. Without `medium`, `type=feed` and no `type` match music feeds. `medium` can also select playlist rows.",
             "required": false,
             "schema": {
               "type": "string"
@@ -3545,6 +3723,24 @@
             "name": "medium",
             "in": "query",
             "description": "Comma-separated `music` and `musicL` feed media. With no `type`, this selects feed rows and keeps track rows. With `type=feed`, it selects feed rows. It is unsupported with `type=track` or `type=publisher` (ADR 0094 section 1).",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "npub",
+            "in": "query",
+            "description": "Exact stored `nostr_npub` value of a person feed. ADR 0130 section 5. ADR 0080 section 2. Applies to the types `person`. It cannot repeat.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "website",
+            "in": "query",
+            "description": "Stored website of a person feed. The match ignores `http` or `https` and one trailing `/`. ADR 0130 section 5. ADR 0080 section 2. Applies to the types `person`. It cannot repeat.",
             "required": false,
             "schema": {
               "type": "string"
@@ -3716,6 +3912,15 @@
             "name": "not_role",
             "in": "query",
             "description": "One role token, normalized as ADR 0049 section 6. The role set of a publisher feed is its `stated_rels`, plus `curator` for a confirmed playlist link whose two sides agree on `curator`. A feed with no role set does not match `role`, and `not_role` keeps it. ADR 0124. ADR 0080 section 2. Applies to the types `publisher`. It can repeat, and each value is one exclusion.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "agreed_role_other_than",
+            "in": "query",
+            "description": "One role token, normalized as ADR 0049 section 6. Keeps a publisher feed whose `agreed_roles` holds a minimum of one token that is not this value. `artist` keeps a feed with `agreed_roles` `[\"label\"]` or `[\"artist\", \"label\"]`, and removes a feed with `[\"artist\"]` or `[]`. ADR 0133. ADR 0080 section 2. Applies to the types `publisher`. It cannot repeat.",
             "required": false,
             "schema": {
               "type": "string"
@@ -4388,6 +4593,24 @@
             }
           },
           {
+            "name": "npub",
+            "in": "query",
+            "description": "Exact stored `nostr_npub` value of a person feed. ADR 0130 section 5. ADR 0080 section 2. Applies to the types `person`. It cannot repeat. On this list, applies to no list row type. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "website",
+            "in": "query",
+            "description": "Stored website of a person feed. The match ignores `http` or `https` and one trailing `/`. ADR 0130 section 5. ADR 0080 section 2. Applies to the types `person`. It cannot repeat. On this list, applies to no list row type. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "artist",
             "in": "query",
             "description": "Text filter of ADR 0080. Words and phrases, as in `q`. ADR 0080 section 2. Applies to the types `feed`, `track`, `publisher`. It cannot repeat. On this list, applies to feed, publisher. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
@@ -4553,6 +4776,15 @@
             "name": "not_role",
             "in": "query",
             "description": "One role token, normalized as ADR 0049 section 6. The role set of a publisher feed is its `stated_rels`, plus `curator` for a confirmed playlist link whose two sides agree on `curator`. A feed with no role set does not match `role`, and `not_role` keeps it. ADR 0124. ADR 0080 section 2. Applies to the types `publisher`. It can repeat, and each value is one exclusion. On this list, applies to no list row type. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "agreed_role_other_than",
+            "in": "query",
+            "description": "One role token, normalized as ADR 0049 section 6. Keeps a publisher feed whose `agreed_roles` holds a minimum of one token that is not this value. `artist` keeps a feed with `agreed_roles` `[\"label\"]` or `[\"artist\", \"label\"]`, and removes a feed with `[\"artist\"]` or `[]`. ADR 0133. ADR 0080 section 2. Applies to the types `publisher`. It cannot repeat. On this list, applies to no list row type. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
             "required": false,
             "schema": {
               "type": "string"
@@ -4951,6 +5183,24 @@
             }
           },
           {
+            "name": "npub",
+            "in": "query",
+            "description": "Exact stored `nostr_npub` value of a person feed. ADR 0130 section 5. ADR 0080 section 2. Applies to the types `person`. It cannot repeat. On this list, applies to no list row type. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "website",
+            "in": "query",
+            "description": "Stored website of a person feed. The match ignores `http` or `https` and one trailing `/`. ADR 0130 section 5. ADR 0080 section 2. Applies to the types `person`. It cannot repeat. On this list, applies to no list row type. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "artist",
             "in": "query",
             "description": "Text filter of ADR 0080. Words and phrases, as in `q`. ADR 0080 section 2. Applies to the types `feed`, `track`, `publisher`. It cannot repeat. On this list, applies to feed, publisher. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
@@ -5116,6 +5366,15 @@
             "name": "not_role",
             "in": "query",
             "description": "One role token, normalized as ADR 0049 section 6. The role set of a publisher feed is its `stated_rels`, plus `curator` for a confirmed playlist link whose two sides agree on `curator`. A feed with no role set does not match `role`, and `not_role` keeps it. ADR 0124. ADR 0080 section 2. Applies to the types `publisher`. It can repeat, and each value is one exclusion. On this list, applies to publisher. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "agreed_role_other_than",
+            "in": "query",
+            "description": "One role token, normalized as ADR 0049 section 6. Keeps a publisher feed whose `agreed_roles` holds a minimum of one token that is not this value. `artist` keeps a feed with `agreed_roles` `[\"label\"]` or `[\"artist\", \"label\"]`, and removes a feed with `[\"artist\"]` or `[]`. ADR 0133. ADR 0080 section 2. Applies to the types `publisher`. It cannot repeat. On this list, applies to publisher. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
             "required": false,
             "schema": {
               "type": "string"
@@ -5317,6 +5576,24 @@
             }
           },
           {
+            "name": "npub",
+            "in": "query",
+            "description": "Exact stored `nostr_npub` value of a person feed. ADR 0130 section 5. ADR 0080 section 2. Applies to the types `person`. It cannot repeat. On this list, applies to no list row type. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "website",
+            "in": "query",
+            "description": "Stored website of a person feed. The match ignores `http` or `https` and one trailing `/`. ADR 0130 section 5. ADR 0080 section 2. Applies to the types `person`. It cannot repeat. On this list, applies to no list row type. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "artist",
             "in": "query",
             "description": "Text filter of ADR 0080. Words and phrases, as in `q`. ADR 0080 section 2. Applies to the types `feed`, `track`, `publisher`. It cannot repeat. On this list, applies to publisher. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
@@ -5486,6 +5763,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "agreed_role_other_than",
+            "in": "query",
+            "description": "One role token, normalized as ADR 0049 section 6. Keeps a publisher feed whose `agreed_roles` holds a minimum of one token that is not this value. `artist` keeps a feed with `agreed_roles` `[\"label\"]` or `[\"artist\", \"label\"]`, and removes a feed with `[\"artist\"]` or `[]`. ADR 0133. ADR 0080 section 2. Applies to the types `publisher`. It cannot repeat. On this list, applies to publisher. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -5648,6 +5934,24 @@
             "required": false,
             "schema": {
               "type": "boolean"
+            }
+          },
+          {
+            "name": "npub",
+            "in": "query",
+            "description": "Exact stored `nostr_npub` value of a person feed. ADR 0130 section 5. ADR 0080 section 2. Applies to the types `person`. It cannot repeat. On this list, applies to no list row type. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "website",
+            "in": "query",
+            "description": "Stored website of a person feed. The match ignores `http` or `https` and one trailing `/`. ADR 0130 section 5. ADR 0080 section 2. Applies to the types `person`. It cannot repeat. On this list, applies to no list row type. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
             }
           },
           {
@@ -5820,6 +6124,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "agreed_role_other_than",
+            "in": "query",
+            "description": "One role token, normalized as ADR 0049 section 6. Keeps a publisher feed whose `agreed_roles` holds a minimum of one token that is not this value. `artist` keeps a feed with `agreed_roles` `[\"label\"]` or `[\"artist\", \"label\"]`, and removes a feed with `[\"artist\"]` or `[]`. ADR 0133. ADR 0080 section 2. Applies to the types `publisher`. It cannot repeat. On this list, applies to publisher. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -5936,12 +6249,13 @@
           {
             "name": "include",
             "in": "query",
-            "description": "Comma-separated include list. Supports `tracks`, `payment_routes`, `value_blocks`, `source_links`, `source_ids`, `source_contributors`, `source_platforms`, `source_release_claims`, `remote_items`, `podroll`, `publisher`, `podcast_plays`. An unknown name is ignored.",
+            "description": "Comma-separated include list. Supports `credit_links`, `tracks`, `payment_routes`, `value_blocks`, `source_links`, `source_ids`, `source_contributors`, `source_platforms`, `source_release_claims`, `remote_items`, `podroll`, `publisher`, `podcast_plays`. An unknown name is ignored.",
             "required": false,
             "schema": {
               "type": "string"
             },
             "x-include-names": [
+              "credit_links",
               "tracks",
               "payment_routes",
               "value_blocks",
@@ -6586,6 +6900,24 @@
             }
           },
           {
+            "name": "npub",
+            "in": "query",
+            "description": "Exact stored `nostr_npub` value of a person feed. ADR 0130 section 5. ADR 0080 section 2. Applies to the types `person`. It cannot repeat. On this list, applies to no list row type. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "website",
+            "in": "query",
+            "description": "Stored website of a person feed. The match ignores `http` or `https` and one trailing `/`. ADR 0130 section 5. ADR 0080 section 2. Applies to the types `person`. It cannot repeat. On this list, applies to no list row type. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "artist",
             "in": "query",
             "description": "Text filter of ADR 0080. Words and phrases, as in `q`. ADR 0080 section 2. Applies to the types `feed`, `track`, `publisher`. It cannot repeat. On this list, applies to feed. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
@@ -6755,6 +7087,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "agreed_role_other_than",
+            "in": "query",
+            "description": "One role token, normalized as ADR 0049 section 6. Keeps a publisher feed whose `agreed_roles` holds a minimum of one token that is not this value. `artist` keeps a feed with `agreed_roles` `[\"label\"]` or `[\"artist\", \"label\"]`, and removes a feed with `[\"artist\"]` or `[]`. ADR 0133. ADR 0080 section 2. Applies to the types `publisher`. It cannot repeat. On this list, applies to no list row type. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -6852,7 +7193,7 @@
           "Node"
         ],
         "summary": "Read node capabilities",
-        "description": "Returns API version, capabilities, supported entity types, and valid include parameters.",
+        "description": "Returns API version, capabilities, supported entity types, and valid include parameters. `source` gives the URL of the source, the license, the `version` and the `git_revision` of the running build (ADR 0131 section 1, AGPL-3.0 section 13). An unknown `git_revision` is null.",
         "responses": {
           "200": {
             "description": "Node capability document.",
@@ -6875,6 +7216,7 @@
                   ],
                   "include_params": {
                     "feed": [
+                      "credit_links",
                       "tracks",
                       "payment_routes",
                       "value_blocks",
@@ -6955,7 +7297,8 @@
                         "host",
                         "not_host",
                         "role",
-                        "not_role"
+                        "not_role",
+                        "agreed_role_other_than"
                       ]
                     },
                     "feeds/playlist-publishers": {
@@ -6968,7 +7311,8 @@
                         "host",
                         "not_host",
                         "role",
-                        "not_role"
+                        "not_role",
+                        "agreed_role_other_than"
                       ]
                     },
                     "feeds/recent": {
@@ -6998,7 +7342,8 @@
                         "host",
                         "not_host",
                         "role",
-                        "not_role"
+                        "not_role",
+                        "agreed_role_other_than"
                       ]
                     },
                     "live-items": {
@@ -7065,6 +7410,10 @@
                       "host",
                       "not_host"
                     ],
+                    "person": [
+                      "npub",
+                      "website"
+                    ],
                     "publisher": [
                       "artist",
                       "not_artist",
@@ -7074,7 +7423,8 @@
                       "host",
                       "not_host",
                       "role",
-                      "not_role"
+                      "not_role",
+                      "agreed_role_other_than"
                     ],
                     "track": [
                       "artist",
@@ -7095,6 +7445,12 @@
                       "host",
                       "not_host"
                     ]
+                  },
+                  "source": {
+                    "git_revision": "abc1234",
+                    "license": "AGPL-3.0-only",
+                    "url": "https://github.com/InTheMorning/stophammer",
+                    "version": "0.26.0"
                   }
                 }
               }
@@ -7402,6 +7758,24 @@
             }
           },
           {
+            "name": "npub",
+            "in": "query",
+            "description": "Exact stored `nostr_npub` value of a person feed. ADR 0130 section 5. ADR 0080 section 2. Applies to the types `person`. It cannot repeat. On this list, applies to no list row type. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "website",
+            "in": "query",
+            "description": "Stored website of a person feed. The match ignores `http` or `https` and one trailing `/`. ADR 0130 section 5. ADR 0080 section 2. Applies to the types `person`. It cannot repeat. On this list, applies to no list row type. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "artist",
             "in": "query",
             "description": "Text filter of ADR 0080. Words and phrases, as in `q`. ADR 0080 section 2. Applies to the types `feed`, `track`, `publisher`. It cannot repeat. On this list, applies to track. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
@@ -7571,6 +7945,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "agreed_role_other_than",
+            "in": "query",
+            "description": "One role token, normalized as ADR 0049 section 6. Keeps a publisher feed whose `agreed_roles` holds a minimum of one token that is not this value. `artist` keeps a feed with `agreed_roles` `[\"label\"]` or `[\"artist\", \"label\"]`, and removes a feed with `[\"artist\"]` or `[]`. ADR 0133. ADR 0080 section 2. Applies to the types `publisher`. It cannot repeat. On this list, applies to no list row type. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -7659,7 +8042,7 @@
           {
             "name": "type",
             "in": "query",
-            "description": "Filter by entity type: `feed`, `track`, or `publisher`. A publisher feed matches only `type=publisher`. Without `medium`, `type=feed` and no `type` match music feeds. `medium` can also select playlist rows.",
+            "description": "Filter by entity type: `feed`, `track`, `publisher` or `person`. A publisher feed matches only `type=publisher`. Without `medium`, `type=feed` and no `type` match music feeds. `medium` can also select playlist rows.",
             "required": false,
             "schema": {
               "type": "string"
@@ -7720,6 +8103,24 @@
             "name": "medium",
             "in": "query",
             "description": "Comma-separated `music` and `musicL` feed media. With no `type`, this selects feed rows and keeps track rows. With `type=feed`, it selects feed rows. It is unsupported with `type=track` or `type=publisher` (ADR 0094 section 1).",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "npub",
+            "in": "query",
+            "description": "Exact stored `nostr_npub` value of a person feed. ADR 0130 section 5. ADR 0080 section 2. Applies to the types `person`. It cannot repeat.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "website",
+            "in": "query",
+            "description": "Stored website of a person feed. The match ignores `http` or `https` and one trailing `/`. ADR 0130 section 5. ADR 0080 section 2. Applies to the types `person`. It cannot repeat.",
             "required": false,
             "schema": {
               "type": "string"
@@ -7891,6 +8292,15 @@
             "name": "not_role",
             "in": "query",
             "description": "One role token, normalized as ADR 0049 section 6. The role set of a publisher feed is its `stated_rels`, plus `curator` for a confirmed playlist link whose two sides agree on `curator`. A feed with no role set does not match `role`, and `not_role` keeps it. ADR 0124. ADR 0080 section 2. Applies to the types `publisher`. It can repeat, and each value is one exclusion.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "agreed_role_other_than",
+            "in": "query",
+            "description": "One role token, normalized as ADR 0049 section 6. Keeps a publisher feed whose `agreed_roles` holds a minimum of one token that is not this value. `artist` keeps a feed with `agreed_roles` `[\"label\"]` or `[\"artist\", \"label\"]`, and removes a feed with `[\"artist\"]` or `[]`. ADR 0133. ADR 0080 section 2. Applies to the types `publisher`. It cannot repeat.",
             "required": false,
             "schema": {
               "type": "string"
@@ -8585,6 +8995,24 @@
             }
           },
           {
+            "name": "npub",
+            "in": "query",
+            "description": "Exact stored `nostr_npub` value of a person feed. ADR 0130 section 5. ADR 0080 section 2. Applies to the types `person`. It cannot repeat. On this list, applies to no list row type. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "website",
+            "in": "query",
+            "description": "Stored website of a person feed. The match ignores `http` or `https` and one trailing `/`. ADR 0130 section 5. ADR 0080 section 2. Applies to the types `person`. It cannot repeat. On this list, applies to no list row type. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "artist",
             "in": "query",
             "description": "Text filter of ADR 0080. Words and phrases, as in `q`. ADR 0080 section 2. Applies to the types `feed`, `track`, `publisher`. It cannot repeat. On this list, applies to feed, publisher. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
@@ -8750,6 +9178,15 @@
             "name": "not_role",
             "in": "query",
             "description": "One role token, normalized as ADR 0049 section 6. The role set of a publisher feed is its `stated_rels`, plus `curator` for a confirmed playlist link whose two sides agree on `curator`. A feed with no role set does not match `role`, and `not_role` keeps it. ADR 0124. ADR 0080 section 2. Applies to the types `publisher`. It can repeat, and each value is one exclusion. On this list, applies to no list row type. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "agreed_role_other_than",
+            "in": "query",
+            "description": "One role token, normalized as ADR 0049 section 6. Keeps a publisher feed whose `agreed_roles` holds a minimum of one token that is not this value. `artist` keeps a feed with `agreed_roles` `[\"label\"]` or `[\"artist\", \"label\"]`, and removes a feed with `[\"artist\"]` or `[]`. ADR 0133. ADR 0080 section 2. Applies to the types `publisher`. It cannot repeat. On this list, applies to no list row type. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
             "required": false,
             "schema": {
               "type": "string"
@@ -9148,6 +9585,24 @@
             }
           },
           {
+            "name": "npub",
+            "in": "query",
+            "description": "Exact stored `nostr_npub` value of a person feed. ADR 0130 section 5. ADR 0080 section 2. Applies to the types `person`. It cannot repeat. On this list, applies to no list row type. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "website",
+            "in": "query",
+            "description": "Stored website of a person feed. The match ignores `http` or `https` and one trailing `/`. ADR 0130 section 5. ADR 0080 section 2. Applies to the types `person`. It cannot repeat. On this list, applies to no list row type. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "artist",
             "in": "query",
             "description": "Text filter of ADR 0080. Words and phrases, as in `q`. ADR 0080 section 2. Applies to the types `feed`, `track`, `publisher`. It cannot repeat. On this list, applies to feed, publisher. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
@@ -9313,6 +9768,15 @@
             "name": "not_role",
             "in": "query",
             "description": "One role token, normalized as ADR 0049 section 6. The role set of a publisher feed is its `stated_rels`, plus `curator` for a confirmed playlist link whose two sides agree on `curator`. A feed with no role set does not match `role`, and `not_role` keeps it. ADR 0124. ADR 0080 section 2. Applies to the types `publisher`. It can repeat, and each value is one exclusion. On this list, applies to publisher. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "agreed_role_other_than",
+            "in": "query",
+            "description": "One role token, normalized as ADR 0049 section 6. Keeps a publisher feed whose `agreed_roles` holds a minimum of one token that is not this value. `artist` keeps a feed with `agreed_roles` `[\"label\"]` or `[\"artist\", \"label\"]`, and removes a feed with `[\"artist\"]` or `[]`. ADR 0133. ADR 0080 section 2. Applies to the types `publisher`. It cannot repeat. On this list, applies to publisher. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
             "required": false,
             "schema": {
               "type": "string"
@@ -9514,6 +9978,24 @@
             }
           },
           {
+            "name": "npub",
+            "in": "query",
+            "description": "Exact stored `nostr_npub` value of a person feed. ADR 0130 section 5. ADR 0080 section 2. Applies to the types `person`. It cannot repeat. On this list, applies to no list row type. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "website",
+            "in": "query",
+            "description": "Stored website of a person feed. The match ignores `http` or `https` and one trailing `/`. ADR 0130 section 5. ADR 0080 section 2. Applies to the types `person`. It cannot repeat. On this list, applies to no list row type. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "artist",
             "in": "query",
             "description": "Text filter of ADR 0080. Words and phrases, as in `q`. ADR 0080 section 2. Applies to the types `feed`, `track`, `publisher`. It cannot repeat. On this list, applies to publisher. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
@@ -9683,6 +10165,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "agreed_role_other_than",
+            "in": "query",
+            "description": "One role token, normalized as ADR 0049 section 6. Keeps a publisher feed whose `agreed_roles` holds a minimum of one token that is not this value. `artist` keeps a feed with `agreed_roles` `[\"label\"]` or `[\"artist\", \"label\"]`, and removes a feed with `[\"artist\"]` or `[]`. ADR 0133. ADR 0080 section 2. Applies to the types `publisher`. It cannot repeat. On this list, applies to publisher. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -9845,6 +10336,24 @@
             "required": false,
             "schema": {
               "type": "boolean"
+            }
+          },
+          {
+            "name": "npub",
+            "in": "query",
+            "description": "Exact stored `nostr_npub` value of a person feed. ADR 0130 section 5. ADR 0080 section 2. Applies to the types `person`. It cannot repeat. On this list, applies to no list row type. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "website",
+            "in": "query",
+            "description": "Stored website of a person feed. The match ignores `http` or `https` and one trailing `/`. ADR 0130 section 5. ADR 0080 section 2. Applies to the types `person`. It cannot repeat. On this list, applies to no list row type. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
             }
           },
           {
@@ -10017,6 +10526,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "agreed_role_other_than",
+            "in": "query",
+            "description": "One role token, normalized as ADR 0049 section 6. Keeps a publisher feed whose `agreed_roles` holds a minimum of one token that is not this value. `artist` keeps a feed with `agreed_roles` `[\"label\"]` or `[\"artist\", \"label\"]`, and removes a feed with `[\"artist\"]` or `[]`. ADR 0133. ADR 0080 section 2. Applies to the types `publisher`. It cannot repeat. On this list, applies to publisher. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -10133,12 +10651,13 @@
           {
             "name": "include",
             "in": "query",
-            "description": "Comma-separated include list. Supports `tracks`, `payment_routes`, `value_blocks`, `source_links`, `source_ids`, `source_contributors`, `source_platforms`, `source_release_claims`, `remote_items`, `podroll`, `publisher`, `podcast_plays`. An unknown name is ignored.",
+            "description": "Comma-separated include list. Supports `credit_links`, `tracks`, `payment_routes`, `value_blocks`, `source_links`, `source_ids`, `source_contributors`, `source_platforms`, `source_release_claims`, `remote_items`, `podroll`, `publisher`, `podcast_plays`. An unknown name is ignored.",
             "required": false,
             "schema": {
               "type": "string"
             },
             "x-include-names": [
+              "credit_links",
               "tracks",
               "payment_routes",
               "value_blocks",
@@ -10881,6 +11400,24 @@
             }
           },
           {
+            "name": "npub",
+            "in": "query",
+            "description": "Exact stored `nostr_npub` value of a person feed. ADR 0130 section 5. ADR 0080 section 2. Applies to the types `person`. It cannot repeat. On this list, applies to no list row type. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "website",
+            "in": "query",
+            "description": "Stored website of a person feed. The match ignores `http` or `https` and one trailing `/`. ADR 0130 section 5. ADR 0080 section 2. Applies to the types `person`. It cannot repeat. On this list, applies to no list row type. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "artist",
             "in": "query",
             "description": "Text filter of ADR 0080. Words and phrases, as in `q`. ADR 0080 section 2. Applies to the types `feed`, `track`, `publisher`. It cannot repeat. On this list, applies to feed. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
@@ -11050,6 +11587,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "agreed_role_other_than",
+            "in": "query",
+            "description": "One role token, normalized as ADR 0049 section 6. Keeps a publisher feed whose `agreed_roles` holds a minimum of one token that is not this value. `artist` keeps a feed with `agreed_roles` `[\"label\"]` or `[\"artist\", \"label\"]`, and removes a feed with `[\"artist\"]` or `[]`. ADR 0133. ADR 0080 section 2. Applies to the types `publisher`. It cannot repeat. On this list, applies to no list row type. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -11147,7 +11693,7 @@
           "Node"
         ],
         "summary": "Read node capabilities",
-        "description": "Returns API version, capabilities, supported entity types, and valid include parameters.",
+        "description": "Returns API version, capabilities, supported entity types, and valid include parameters. `source` gives the URL of the source, the license, the `version` and the `git_revision` of the running build (ADR 0131 section 1, AGPL-3.0 section 13). An unknown `git_revision` is null.",
         "responses": {
           "200": {
             "description": "Node capability document.",
@@ -11170,6 +11716,7 @@
                   ],
                   "include_params": {
                     "feed": [
+                      "credit_links",
                       "tracks",
                       "payment_routes",
                       "value_blocks",
@@ -11250,7 +11797,8 @@
                         "host",
                         "not_host",
                         "role",
-                        "not_role"
+                        "not_role",
+                        "agreed_role_other_than"
                       ]
                     },
                     "feeds/playlist-publishers": {
@@ -11263,7 +11811,8 @@
                         "host",
                         "not_host",
                         "role",
-                        "not_role"
+                        "not_role",
+                        "agreed_role_other_than"
                       ]
                     },
                     "feeds/recent": {
@@ -11293,7 +11842,8 @@
                         "host",
                         "not_host",
                         "role",
-                        "not_role"
+                        "not_role",
+                        "agreed_role_other_than"
                       ]
                     },
                     "live-items": {
@@ -11360,6 +11910,10 @@
                       "host",
                       "not_host"
                     ],
+                    "person": [
+                      "npub",
+                      "website"
+                    ],
                     "publisher": [
                       "artist",
                       "not_artist",
@@ -11369,7 +11923,8 @@
                       "host",
                       "not_host",
                       "role",
-                      "not_role"
+                      "not_role",
+                      "agreed_role_other_than"
                     ],
                     "track": [
                       "artist",
@@ -11390,6 +11945,12 @@
                       "host",
                       "not_host"
                     ]
+                  },
+                  "source": {
+                    "git_revision": "abc1234",
+                    "license": "AGPL-3.0-only",
+                    "url": "https://github.com/InTheMorning/stophammer",
+                    "version": "0.26.0"
                   }
                 }
               }
@@ -11728,6 +12289,24 @@
             }
           },
           {
+            "name": "npub",
+            "in": "query",
+            "description": "Exact stored `nostr_npub` value of a person feed. ADR 0130 section 5. ADR 0080 section 2. Applies to the types `person`. It cannot repeat. On this list, applies to no list row type. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "website",
+            "in": "query",
+            "description": "Stored website of a person feed. The match ignores `http` or `https` and one trailing `/`. ADR 0130 section 5. ADR 0080 section 2. Applies to the types `person`. It cannot repeat. On this list, applies to no list row type. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "artist",
             "in": "query",
             "description": "Text filter of ADR 0080. Words and phrases, as in `q`. ADR 0080 section 2. Applies to the types `feed`, `track`, `publisher`. It cannot repeat. On this list, applies to track. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
@@ -11897,6 +12476,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "agreed_role_other_than",
+            "in": "query",
+            "description": "One role token, normalized as ADR 0049 section 6. Keeps a publisher feed whose `agreed_roles` holds a minimum of one token that is not this value. `artist` keeps a feed with `agreed_roles` `[\"label\"]` or `[\"artist\", \"label\"]`, and removes a feed with `[\"artist\"]` or `[]`. ADR 0133. ADR 0080 section 2. Applies to the types `publisher`. It cannot repeat. On this list, applies to no list row type. Unsupported fields give unsupported_filter. ADR 0126 items 54 and 55.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -11985,7 +12573,7 @@
           {
             "name": "type",
             "in": "query",
-            "description": "Filter by entity type: `feed`, `track`, or `publisher`. A publisher feed matches only `type=publisher`. Without `medium`, `type=feed` and no `type` match music feeds. `medium` can also select playlist rows.",
+            "description": "Filter by entity type: `feed`, `track`, `publisher` or `person`. A publisher feed matches only `type=publisher`. Without `medium`, `type=feed` and no `type` match music feeds. `medium` can also select playlist rows.",
             "required": false,
             "schema": {
               "type": "string"
@@ -12046,6 +12634,24 @@
             "name": "medium",
             "in": "query",
             "description": "Comma-separated `music` and `musicL` feed media. With no `type`, this selects feed rows and keeps track rows. With `type=feed`, it selects feed rows. It is unsupported with `type=track` or `type=publisher` (ADR 0094 section 1).",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "npub",
+            "in": "query",
+            "description": "Exact stored `nostr_npub` value of a person feed. ADR 0130 section 5. ADR 0080 section 2. Applies to the types `person`. It cannot repeat.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "website",
+            "in": "query",
+            "description": "Stored website of a person feed. The match ignores `http` or `https` and one trailing `/`. ADR 0130 section 5. ADR 0080 section 2. Applies to the types `person`. It cannot repeat.",
             "required": false,
             "schema": {
               "type": "string"
@@ -12217,6 +12823,15 @@
             "name": "not_role",
             "in": "query",
             "description": "One role token, normalized as ADR 0049 section 6. The role set of a publisher feed is its `stated_rels`, plus `curator` for a confirmed playlist link whose two sides agree on `curator`. A feed with no role set does not match `role`, and `not_role` keeps it. ADR 0124. ADR 0080 section 2. Applies to the types `publisher`. It can repeat, and each value is one exclusion.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "agreed_role_other_than",
+            "in": "query",
+            "description": "One role token, normalized as ADR 0049 section 6. Keeps a publisher feed whose `agreed_roles` holds a minimum of one token that is not this value. `artist` keeps a feed with `agreed_roles` `[\"label\"]` or `[\"artist\", \"label\"]`, and removes a feed with `[\"artist\"]` or `[]`. ADR 0133. ADR 0080 section 2. Applies to the types `publisher`. It cannot repeat.",
             "required": false,
             "schema": {
               "type": "string"
@@ -12783,6 +13398,16 @@
             },
             "description": "With `include=link_facts`, the ADR 0061 §1 value for a `publisher`\nrow. Absent on a `name` row. ADR 0071 §2."
           },
+          "cover_image_urls": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "The image URLs of at most 4 releases. On a `publisher` row with\n`include=link_facts`: the linked releases, confirmed albums first,\nthen confirmed playlists, then one-way albums (ADR 0126 item 14). On\na `name` row, with no include: the releases of `release_count`, newest\nfirst (ADR 0126 item 30)."
+          },
           "feed_guid": {
             "type": [
               "string",
@@ -13031,7 +13656,8 @@
           "search_filters",
           "list_filters",
           "feed_problem_kinds",
-          "medium_groups"
+          "medium_groups",
+          "source"
         ],
         "properties": {
           "api_version": {
@@ -13107,6 +13733,10 @@
             "propertyNames": {
               "type": "string"
             }
+          },
+          "source": {
+            "$ref": "#/components/schemas/SourceOffer",
+            "description": "ADR 0131 §1: the source of the running build (AGPL-3.0 section 13)."
           }
         }
       },
@@ -13293,6 +13923,109 @@
               "null"
             ],
             "description": "The indexed feed that the entry resolves to, by its GUID or its URL,\nor null when it does not resolve. ADR 0049 §3."
+          }
+        }
+      },
+      "CreditLinkResponse": {
+        "type": "object",
+        "required": [
+          "work_feed_guid",
+          "link_state"
+        ],
+        "properties": {
+          "entity_feed_guid": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "half_a": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SourceContributorClaimResponse"
+              }
+            ]
+          },
+          "half_b": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FeedRemoteItemResponse"
+              }
+            ]
+          },
+          "half_b_scope": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "item_guid": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "link_state": {
+            "type": "string"
+          },
+          "rel": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "resolved_feed_guid": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "role_agreement": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "target_medium": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "target_resolution": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "work_feed_guid": {
+            "type": "string"
+          }
+        }
+      },
+      "EnclosureSourceResponse": {
+        "type": "object",
+        "description": "One web source of an enclosure (ADR 0132 section 3).",
+        "required": [
+          "uri"
+        ],
+        "properties": {
+          "content_type": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The source content type, or null (ADR 0132 section 3)."
+          },
+          "uri": {
+            "type": "string",
+            "description": "The web URI after the URL check (ADR 0132 section 3)."
           }
         }
       },
@@ -13683,6 +14416,12 @@
           "source"
         ],
         "properties": {
+          "group_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "medium": {
             "type": [
               "string",
@@ -13788,6 +14527,12 @@
             ],
             "description": "The stored `title` of the track that `remote_track_guid` names, or\nnull when `remote_track_guid` is null. ADR 0059 §5."
           },
+          "role": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "source": {
             "type": "string"
           }
@@ -13859,9 +14604,28 @@
             "format": "int64",
             "description": "The number of open copies of this feed (ADR 0058 sections 2 to 4).\n`GET /v1/feeds/{guid}/copies` lists them."
           },
+          "cover_image_urls": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "The image URLs of at most 4 linked releases of a publisher feed, in\nthe order of the rows: confirmed albums, confirmed playlists, then\none-way albums. Present only with `two_way_link_count`. ADR 0126\nitem 14."
+          },
           "created_at": {
             "type": "integer",
             "format": "int64"
+          },
+          "credit_links": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/CreditLinkResponse"
+            }
           },
           "description": {
             "type": [
@@ -14453,9 +15217,19 @@
         "required": [
           "position",
           "url",
-          "extraction_path"
+          "extraction_path",
+          "is_default",
+          "sources"
         ],
         "properties": {
+          "bitrate": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Bits each second, or null (ADR 0132 section 3)."
+          },
           "bytes": {
             "type": [
               "integer",
@@ -14463,8 +15237,34 @@
             ],
             "format": "int64"
           },
+          "codecs": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The codecs from the feed, or null (ADR 0132 section 3)."
+          },
           "extraction_path": {
             "type": "string"
+          },
+          "height": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Height in pixels, or null (ADR 0132 section 3)."
+          },
+          "is_default": {
+            "type": "boolean",
+            "description": "The default flag from the feed (ADR 0132 section 3)."
+          },
+          "lang": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The language from the feed, or null (ADR 0132 section 3)."
           },
           "mime_type": {
             "type": [
@@ -14481,6 +15281,13 @@
               "string",
               "null"
             ]
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EnclosureSourceResponse"
+            },
+            "description": "Web sources in stored sequence (ADR 0132 section 3)."
           },
           "title": {
             "type": [
@@ -15694,6 +16501,16 @@
             },
             "description": "The confirmed release artists of the row. The field is only on the\nrow with `two_way_link_count`. ADR 0076 §3."
           },
+          "cover_image_urls": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "The image URLs of at most 4 linked releases of a publisher feed, in\nthe order of the rows: confirmed albums, confirmed playlists, then\none-way albums. Present only with `two_way_link_count`. ADR 0126\nitem 14."
+          },
           "duration_secs": {
             "type": [
               "integer",
@@ -15751,7 +16568,7 @@
               "string",
               "null"
             ],
-            "description": "The stored `raw_medium` of a `feed` or `publisher` row. ADR 0094 §2."
+            "description": "The stored `raw_medium` of a `feed`, `person` or `publisher` row. ADR 0094 §2."
           },
           "newest_item_at": {
             "type": [
@@ -15759,7 +16576,17 @@
               "null"
             ],
             "format": "int64",
-            "description": "The `newest_item_at` of a `feed` or `publisher` row. ADR 0094 §3."
+            "description": "The `newest_item_at` of a `feed`, `person` or `publisher` row. ADR 0094 §3."
+          },
+          "npubs": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "The stored `nostr_npub` values of a person feed."
           },
           "one_way_link_count": {
             "type": [
@@ -15767,7 +16594,7 @@
               "null"
             ],
             "format": "int64",
-            "description": "The count of the one-way album links of a publisher feed: the\n`publisher_to_music` rows of the `publisher` view with\n`two_way_validated` false. The field is only on the row with\n`two_way_link_count`. ADR 0126 item 14."
+            "description": "Listings with no credit on a person row, or one-way album links on a publisher row.\nPresent only with `include=link_facts` (ADR 0130 section 5)."
           },
           "pub_date": {
             "type": [
@@ -15801,7 +16628,7 @@
               "string",
               "null"
             ],
-            "description": "The `release_kind` of a `feed` or `publisher` row. ADR 0094 §3."
+            "description": "The `release_kind` of a `feed`, `person` or `publisher` row. ADR 0094 §3."
           },
           "release_track_counts": {
             "type": [
@@ -15867,7 +16694,7 @@
               "null"
             ],
             "format": "int64",
-            "description": "The count of confirmed album links of a `publisher` row. The field\nis only on a `publisher` row, with `include=link_facts`. The node\ncalculates it with [`link_facts`] over [`load_publisher`], as a list\nrow does. ADR 0076 §3."
+            "description": "Links with two halves on a person row, or confirmed album links on a publisher row.\nPresent only with `include=link_facts` (ADR 0130 section 5)."
           },
           "two_way_playlist_link_count": {
             "type": [
@@ -15876,6 +16703,16 @@
             ],
             "format": "int64",
             "description": "Confirmed playlist links. ADR 0102 §3."
+          },
+          "websites": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "The stored website links of a person feed."
           }
         }
       },
@@ -15905,6 +16742,7 @@
       "SourceContributorClaimResponse": {
         "type": "object",
         "required": [
+          "link_state",
           "entity_type",
           "entity_id",
           "position",
@@ -15929,6 +16767,12 @@
               "null"
             ]
           },
+          "half_b_scope": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "href": {
             "type": [
               "string",
@@ -15942,6 +16786,9 @@
               "null"
             ],
             "description": "Null when the raw source value's scheme is not `http` or `https`\n(ADR 0054 section 4)."
+          },
+          "link_state": {
+            "type": "string"
           },
           "name": {
             "type": "string"
@@ -15960,7 +16807,19 @@
             "type": "integer",
             "format": "int64"
           },
+          "resolved_feed_guid": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "role": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "role_agreement": {
             "type": [
               "string",
               "null"
@@ -15974,6 +16833,30 @@
           },
           "source": {
             "type": "string"
+          },
+          "target_feed_guid": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "target_feed_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "target_medium": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "target_resolution": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
@@ -16083,15 +16966,32 @@
           "is_primary",
           "source",
           "extraction_path",
-          "observed_at"
+          "observed_at",
+          "is_default",
+          "sources"
         ],
         "properties": {
+          "bitrate": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Bits each second, or null (ADR 0132 section 3)."
+          },
           "bytes": {
             "type": [
               "integer",
               "null"
             ],
             "format": "int64"
+          },
+          "codecs": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The codecs from the feed, or null (ADR 0132 section 3)."
           },
           "entity_id": {
             "type": "string"
@@ -16102,8 +17002,27 @@
           "extraction_path": {
             "type": "string"
           },
+          "height": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Height in pixels, or null (ADR 0132 section 3)."
+          },
+          "is_default": {
+            "type": "boolean",
+            "description": "The default flag from the feed (ADR 0132 section 3)."
+          },
           "is_primary": {
             "type": "boolean"
+          },
+          "lang": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The language from the feed, or null (ADR 0132 section 3)."
           },
           "mime_type": {
             "type": [
@@ -16127,6 +17046,13 @@
           },
           "source": {
             "type": "string"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EnclosureSourceResponse"
+            },
+            "description": "Web sources in stored sequence (ADR 0132 section 3)."
           },
           "title": {
             "type": [
@@ -16198,6 +17124,32 @@
               "null"
             ],
             "description": "Null when the raw source value's scheme is not `http` or `https`\n(ADR 0054 section 4)."
+          }
+        }
+      },
+      "SourceOffer": {
+        "type": "object",
+        "description": "The source URL and the build values of the running node (ADR 0131 §1).",
+        "required": [
+          "url",
+          "license",
+          "version"
+        ],
+        "properties": {
+          "git_revision": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "license": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
           }
         }
       },

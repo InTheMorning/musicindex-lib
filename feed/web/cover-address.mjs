@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only WITH AdditionRef-musicindex-app-store-permission
 //
-// Gives the address of a cover copy (musicindex ADR 0137 R-COVER-1).
+// Gives the address of a cover copy (musicindex ADR 0161 R-COVER-1).
 // Browsers run this module directly.
 
 export const DEFAULT_COVER_BASE = "https://musicindex.org/art";

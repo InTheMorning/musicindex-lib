@@ -24,8 +24,18 @@ fn cases() {
             );
             let actual = json!({"url":node_options_url(document["base_url"].as_str().expect("base_url")),
                 "list": {"send_exclusions_only": value.list.plan.send_exclusions_only, "search_medium": value.list.plan.search_medium,
-                    "search_role_filter": value.list.plan.search_role_filter, "playlist_links": value.list.playlist_links}, "track_batch": value.track_batch, "link_facts": value.link_facts, "artist_newest": value.artist_newest, "recent_tracks": value.recent_tracks});
-            assert_eq!(actual, step["view"], "{}", case["name"]);
+                    "search_role_filter": value.list.plan.search_role_filter, "search_agreed_role_other_than": value.list.search_agreed_role_other_than, "playlist_links": value.list.playlist_links}, "track_batch": value.track_batch, "link_facts": value.link_facts, "artist_newest": value.artist_newest, "recent_tracks": value.recent_tracks, "browse_agreed_role_other_than": value.browse_agreed_role_other_than});
+            let mut expected = step["view"].clone();
+            if expected["list"]
+                .get("search_agreed_role_other_than")
+                .is_none()
+            {
+                expected["list"]["search_agreed_role_other_than"] = json!(false);
+            }
+            if expected.get("browse_agreed_role_other_than").is_none() {
+                expected["browse_agreed_role_other_than"] = json!(false);
+            }
+            assert_eq!(actual, expected, "{}", case["name"]);
             assert_eq!(step["effects"], json!([]));
         }
     }

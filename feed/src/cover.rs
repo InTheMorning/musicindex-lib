@@ -1,4 +1,4 @@
-//! Gives the address of a cover copy (musicindex ADR 0137 R-COVER-1).
+//! Gives the address of a cover copy (musicindex ADR 0161 R-COVER-1).
 
 use std::fmt::{self, Write};
 

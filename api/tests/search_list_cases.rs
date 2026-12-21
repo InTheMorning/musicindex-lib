@@ -7,11 +7,14 @@ mod common;
 use common::{body, effect, state};
 
 use musicindex_api::{
-    RowTarget, SearchList, SearchListEvent, SearchListOptions, SearchListRow, SearchListView,
-    SearchScope, SearchSort,
+    EntityArtwork, ListFilter, RowTarget, SearchList, SearchListEvent, SearchListOptions,
+    SearchListRow, SearchListView, SearchScope, SearchSort, entity_artwork,
 };
 use musicindex_publisher::row_text::SearchEntity;
-use musicindex_search::plan::PlanOptions;
+use musicindex_search::{
+    plan::PlanOptions,
+    saved_filter::{FilterFields, SavedFilter},
+};
 use serde_json::{Map, Value, json};
 
 const SCOPES: [(&str, SearchScope); 5] = [
@@ -71,6 +74,12 @@ fn ids(rows: &[SearchListRow]) -> Vec<String> {
 
 fn event(value: &Value) -> SearchListEvent {
     match value["type"].as_str().expect("type") {
+        "filter" => SearchListEvent::Filter {
+            filter: value["text"].as_str().map(|text| ListFilter {
+                saved: SavedFilter::parse(text).expect("filter"),
+                fields: FilterFields::from_capabilities(&value["capabilities"]),
+            }),
+        },
         "open" => SearchListEvent::Open {
             text: value["text"].as_str().expect("text").to_owned(),
         },
@@ -155,6 +164,7 @@ fn row(row: &SearchListRow) -> Value {
         "subtitle": row.subtitle,
         "subtitle_is_fallback": row.subtitle_is_fallback,
         "image_url": row.image_url,
+        "cover_image_urls": row.cover_image_urls,
         "pub_date": row.pub_date,
         "duration_secs": row.duration_secs,
         "target": target,
@@ -240,6 +250,33 @@ fn expected_view(step: &Value, podcasts: bool) -> Value {
     json!({ "scopes": scopes, "publishers": publishers, "all": all, "sort": sort })
 }
 
+fn assert_cover_mosaic(row: &SearchListRow) {
+    if row.image_url.is_none()
+        && let Some((first, rest)) = row.cover_image_urls.split_first()
+        && rest.iter().any(|cover| cover != first)
+    {
+        let covers = row
+            .cover_image_urls
+            .iter()
+            .cloned()
+            .map(Some)
+            .collect::<Vec<_>>();
+        assert!(matches!(
+            entity_artwork(None, &covers),
+            EntityArtwork::Mosaic { .. }
+        ));
+    }
+}
+
+fn expected_search_row(expected: &Value, row: &SearchListRow) -> Value {
+    let mut expected_row = expected.clone();
+    if expected_row.get("cover_image_urls").is_none() {
+        expected_row["cover_image_urls"] = json!([]);
+    }
+    assert_cover_mosaic(row);
+    expected_row
+}
+
 #[test]
 fn search_list_cases() {
     let document = common::document("search-list");
@@ -260,6 +297,7 @@ fn search_list_cases() {
                 search_role_filter: flag(&given, "search_role_filter"),
             },
             playlist_links: flag(&given, "playlist_links"),
+            search_agreed_role_other_than: flag(&given, "search_agreed_role_other_than"),
             // A case with no option podcasts uses the default of the crate.
             podcasts: given
                 .get("podcasts")
@@ -319,7 +357,8 @@ fn search_list_cases() {
             for shown_row in shown {
                 if let Some(expected_row) = expected_rows.and_then(|rows| rows.get(&shown_row.id)) {
                     rows_seen.push(shown_row.id.clone());
-                    if &row(shown_row) != expected_row {
+                    let expected_row = expected_search_row(expected_row, shown_row);
+                    if row(shown_row) != expected_row {
                         differences.push(format!(
                             "{label} step {index}: row {} {} != {expected_row}",
                             shown_row.id,

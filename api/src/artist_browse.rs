@@ -2,7 +2,8 @@
 //!
 //! Artists includes stated artists, inferred artists and artist names with no feed.
 //! Backstage includes publisher feeds with an agreed role other than `artist`.
-//! Each list uses `GET /v1/artist-names` and keeps the sequence of the node.
+//! Backstage uses `GET /v1/feeds/by-name` for A to Z.
+//! The other lists use `GET /v1/artist-names`. Each list keeps the sequence of the node.
 //!
 //! The rows are always one part of the full list with no gap. A letter jump keeps
 //! the rows when they hold the position of the letter. Else it reads the list
@@ -31,7 +32,7 @@ use musicindex_search::name_order::{ORDER_KEY_OTHER_GROUP, heading_letter, order
 use musicindex_search::saved_filter::ListRoute;
 
 use crate::artist_names::row_id;
-use crate::generated::{ArtistNameRow, ArtistNamesPage};
+use crate::generated::{ArtistNameRow, ArtistNamesPage, FeedResponse, RecentFeedsPage};
 use crate::list_filter::optional_params;
 use crate::request::{PagedRequest, Requests, Response, at_edge};
 use crate::url::url;
@@ -106,6 +107,8 @@ pub struct ArtistBrowseRow {
     pub name: String,
     /// The image URL of the publisher feed, or `None`.
     pub image_url: Option<String>,
+    /// The cover image URLs of the releases of this row.
+    pub cover_image_urls: Vec<String>,
     /// The entity color of the dot.
     pub dot: RowDot,
     /// `true` when the dot is a ring. A row with the link state `Name` has no
@@ -196,6 +199,8 @@ enum Side {
 #[derive(Debug)]
 struct OpenBrowse {
     group: PublisherBrowseGroup,
+    route: ListRoute,
+    browse_agreed_role_other_than: bool,
     filter: FilterState,
     filter_params: Vec<(&'static str, String)>,
     sort: ArtistBrowseSort,
@@ -218,12 +223,16 @@ impl OpenBrowse {
     fn new(
         group: PublisherBrowseGroup,
         sort: ArtistBrowseSort,
+        browse_agreed_role_other_than: bool,
         start: Option<char>,
         saved: Option<&ListFilter>,
     ) -> Self {
-        let (filter, filter_params) = optional_params(saved, ListRoute::ArtistNames, None);
+        let route = browse_route(group, sort);
+        let (filter, filter_params) = optional_params(saved, route, browse_medium(route));
         Self {
             group,
+            route,
+            browse_agreed_role_other_than,
             later: PagedRequest::new(!filter.blocks()).with_page_limit(None),
             filter,
             filter_params,
@@ -316,11 +325,21 @@ impl OpenBrowse {
     }
 
     fn send(&mut self, base: &str, requests: &mut Requests, effects: &mut Vec<ListEffect>) {
+        let path = match self.route {
+            ListRoute::FeedsByName => "/v1/feeds/by-name",
+            _ => "/v1/artist-names",
+        };
         for side in [Side::Later, Side::Earlier] {
             let mut pairs = vec![
                 ("limit", PAGE_ROWS.to_string()),
                 ("include", "link_facts".to_owned()),
             ];
+            if let Some(medium) = browse_medium(self.route) {
+                pairs.push(("medium", medium.to_owned()));
+                if self.browse_agreed_role_other_than {
+                    pairs.push(("agreed_role_other_than", "artist".to_owned()));
+                }
+            }
             if self.sort == ArtistBrowseSort::Newest {
                 pairs.push(("sort", "date".to_owned()));
             }
@@ -344,7 +363,7 @@ impl OpenBrowse {
                     if let Some(cursor) = cursor {
                         pairs.push(("cursor", cursor.to_owned()));
                     }
-                    url(base, "/v1/artist-names", &pairs)
+                    url(base, path, &pairs)
                 },
                 effects,
             );
@@ -390,14 +409,21 @@ impl OpenBrowse {
         response: Response<'_>,
         effects: &mut Vec<ListEffect>,
     ) {
+        let by_name = self.route == ListRoute::FeedsByName;
         let Some(page) = self.page(side) else {
             return;
         };
-        let Some(items) =
+        let items = if by_name {
+            requests
+                .response::<RecentFeedsPage>(page, response, UNAVAILABLE_TEXT, effects)
+                .map(|feeds| feeds.into_iter().map(publisher_name_row).collect())
+        } else {
             requests.response::<ArtistNamesPage>(page, response, UNAVAILABLE_TEXT, effects)
-        else {
+        };
+        let Some(items) = items else {
             return;
         };
+        let empty_by_name_page = by_name && items.is_empty();
         let known = self.ids.len();
         let mut rows: Vec<_> = items
             .into_iter()
@@ -405,9 +431,9 @@ impl OpenBrowse {
             .filter_map(|item| browse_row(item, self.sort, self.group))
             .collect();
         let visible = !rows.is_empty();
-        // A page with no new row stops the automatic read. A node that repeats a
-        // page thus cannot keep the crate in a loop.
-        let progress = self.ids.len() > known;
+        // An empty page can give the cursor of the next page.
+        // Stop at a cursor the list read before.
+        let progress = self.ids.len() > known || empty_by_name_page;
         for row in &rows {
             self.add_group_row(row, side);
         }
@@ -426,6 +452,7 @@ impl OpenBrowse {
         if !visible
             && progress
             && let Some(page) = self.page(side)
+            && page.can_continue()
         {
             page.load_more();
         }
@@ -466,6 +493,43 @@ fn letter_before(letter: char) -> char {
         .take_while(|before| *before < letter)
         .last()
         .unwrap_or(ORDER_KEY_OTHER_GROUP)
+}
+
+fn browse_route(group: PublisherBrowseGroup, sort: ArtistBrowseSort) -> ListRoute {
+    if group == PublisherBrowseGroup::Backstage && sort == ArtistBrowseSort::AToZ {
+        ListRoute::FeedsByName
+    } else {
+        ListRoute::ArtistNames
+    }
+}
+
+fn browse_medium(route: ListRoute) -> Option<&'static str> {
+    (route == ListRoute::FeedsByName).then_some("publisher")
+}
+
+/// Maps a publisher feed to the fields of a publisher name row.
+fn publisher_name_row(feed: FeedResponse) -> ArtistNameRow {
+    ArtistNameRow {
+        kind: "publisher".to_owned(),
+        key: feed.feed_guid.clone(),
+        feed_guid: Some(feed.feed_guid),
+        sort_name: feed.sort_name.unwrap_or_else(|| order_key(&feed.title)),
+        name: feed.title,
+        image_url: feed.image_url,
+        cover_image_urls: feed.cover_image_urls,
+        release_artist: feed.release_artist,
+        release_artist_source: feed.release_artist_source,
+        two_way_link_count: feed.two_way_link_count,
+        two_way_playlist_link_count: feed.two_way_playlist_link_count,
+        one_way_link_count: feed.one_way_link_count,
+        agreed_roles: feed.agreed_roles,
+        confirmed_release_artists: feed.confirmed_release_artists,
+        first_named_count: feed.first_named_count,
+        stated_rels: feed.stated_rels,
+        release_track_counts: feed.release_track_counts,
+        newest_release_at: None,
+        release_count: None,
+    }
 }
 
 /// Gives the row if the browse group includes it.
@@ -533,6 +597,7 @@ fn browse_row(
         id,
         name: item.name,
         image_url: item.image_url,
+        cover_image_urls: item.cover_image_urls.unwrap_or_default(),
         dot: word.dot,
         hollow: word.hollow,
         link_state: word.state,
@@ -550,6 +615,7 @@ pub struct ArtistBrowseList {
     filter: Option<ListFilter>,
     base_url: String,
     newest: bool,
+    browse_agreed_role_other_than: bool,
     sort: ArtistBrowseSort,
     jumps: u64,
     open: Option<OpenBrowse>,
@@ -564,23 +630,43 @@ impl ArtistBrowseList {
     /// R-SITE-9).
     #[must_use]
     pub fn new(base_url: &str, artist_newest: bool) -> Self {
-        Self::with_group(base_url, artist_newest, PublisherBrowseGroup::Artists)
+        Self::with_group(
+            base_url,
+            artist_newest,
+            PublisherBrowseGroup::Artists,
+            false,
+        )
     }
 
     /// Makes a closed Backstage list
     ///
     /// The list uses the same sort options as [`Self::new`].
     #[must_use]
-    pub fn backstage(base_url: &str, artist_newest: bool) -> Self {
-        Self::with_group(base_url, artist_newest, PublisherBrowseGroup::Backstage)
+    pub fn backstage(
+        base_url: &str,
+        artist_newest: bool,
+        browse_agreed_role_other_than: bool,
+    ) -> Self {
+        Self::with_group(
+            base_url,
+            artist_newest,
+            PublisherBrowseGroup::Backstage,
+            browse_agreed_role_other_than,
+        )
     }
 
-    fn with_group(base_url: &str, artist_newest: bool, group: PublisherBrowseGroup) -> Self {
+    fn with_group(
+        base_url: &str,
+        artist_newest: bool,
+        group: PublisherBrowseGroup,
+        browse_agreed_role_other_than: bool,
+    ) -> Self {
         Self {
             group,
             filter: None,
             base_url: base_url.to_owned(),
             newest: artist_newest,
+            browse_agreed_role_other_than,
             sort: ArtistBrowseSort::AToZ,
             jumps: 0,
             open: None,
@@ -678,6 +764,7 @@ impl ArtistBrowseList {
         self.open = Some(OpenBrowse::new(
             self.group,
             self.sort,
+            self.browse_agreed_role_other_than,
             start,
             self.filter.as_ref(),
         ));
@@ -764,7 +851,8 @@ impl ArtistBrowseList {
             shows_letter_rail: false,
         };
         let Some(open) = &self.open else {
-            view.filter = optional_params(self.filter.as_ref(), ListRoute::ArtistNames, None).0;
+            let route = browse_route(self.group, self.sort);
+            view.filter = optional_params(self.filter.as_ref(), route, browse_medium(route)).0;
             return view;
         };
         view.filter = open.filter.clone();

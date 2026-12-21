@@ -57,6 +57,9 @@ pub struct SearchListOptions {
     /// Podcasts (musicindex ADR 0149). `node_options` gives `true`.
     #[uniffi(default = true)]
     pub podcasts: bool,
+    /// The node supports the agreed role filter in publisher search.
+    #[uniffi(default = false)]
+    pub search_agreed_role_other_than: bool,
 }
 
 impl Default for SearchListOptions {
@@ -71,6 +74,7 @@ impl From<SearchListOptions> for api::SearchListOptions {
             plan: options.plan.into(),
             playlist_links: options.playlist_links,
             podcasts: options.podcasts,
+            search_agreed_role_other_than: options.search_agreed_role_other_than,
         }
     }
 }
@@ -396,6 +400,9 @@ pub struct SearchListRow {
     pub duration_secs: Option<i64>,
     /// The screen that the row opens.
     pub target: SearchListRowTarget,
+    /// The cover image URLs of the releases of this row.
+    #[uniffi(default = [])]
+    pub cover_image_urls: Vec<String>,
 }
 
 impl From<api::SearchListRow> for SearchListRow {
@@ -414,6 +421,7 @@ impl From<api::SearchListRow> for SearchListRow {
             subtitle: row.subtitle,
             subtitle_is_fallback: row.subtitle_is_fallback,
             image_url: row.image_url,
+            cover_image_urls: row.cover_image_urls,
             pub_date: row.pub_date,
             duration_secs: row.duration_secs,
             target: row.target.into(),
@@ -612,6 +620,7 @@ impl From<api::SearchListOptions> for SearchListOptions {
             },
             playlist_links: value.playlist_links,
             podcasts: value.podcasts,
+            search_agreed_role_other_than: value.search_agreed_role_other_than,
         }
     }
 }
@@ -634,6 +643,9 @@ pub struct NodeOptions {
     /// The node gives the list of the newest tracks.
     pub recent_tracks: bool,
     pub filter_fields: FilterFields,
+    /// The node supports the agreed role filter in the publisher name list.
+    #[uniffi(default = false)]
+    pub browse_agreed_role_other_than: bool,
 }
 impl From<api::NodeOptions> for NodeOptions {
     fn from(value: api::NodeOptions) -> Self {
@@ -642,6 +654,7 @@ impl From<api::NodeOptions> for NodeOptions {
             link_facts: value.link_facts,
             track_batch: value.track_batch,
             artist_newest: value.artist_newest,
+            browse_agreed_role_other_than: value.browse_agreed_role_other_than,
             recent_tracks: value.recent_tracks,
             filter_fields: value.filter_fields.into(),
         }
@@ -655,6 +668,7 @@ impl From<NodeOptions> for api::NodeOptions {
             link_facts: value.link_facts,
             track_batch: value.track_batch,
             artist_newest: value.artist_newest,
+            browse_agreed_role_other_than: value.browse_agreed_role_other_than,
             recent_tracks: value.recent_tracks,
             filter_fields: value.filter_fields.into(),
         }
@@ -1126,6 +1140,9 @@ pub struct ArtistBrowseRow {
     pub heading: Option<String>,
     /// The screen that the row opens.
     pub target: SearchListRowTarget,
+    /// The cover image URLs of the releases of this row.
+    #[uniffi(default = [])]
+    pub cover_image_urls: Vec<String>,
 }
 impl From<api::ArtistBrowseRow> for ArtistBrowseRow {
     fn from(value: api::ArtistBrowseRow) -> Self {
@@ -1133,6 +1150,7 @@ impl From<api::ArtistBrowseRow> for ArtistBrowseRow {
             id: value.id,
             name: value.name,
             image_url: value.image_url,
+            cover_image_urls: value.cover_image_urls,
             dot: value.dot.into(),
             hollow: value.hollow,
             link_state: value.link_state.map(Into::into),
@@ -1323,11 +1341,19 @@ impl ArtistBrowseList {
         }
     }
     /// Makes a closed Backstage list
-    #[uniffi::constructor]
+    #[uniffi::constructor(default(browse_agreed_role_other_than = false))]
     #[must_use]
-    pub fn backstage(base_url: &str, artist_newest: bool) -> Self {
+    pub fn backstage(
+        base_url: &str,
+        artist_newest: bool,
+        browse_agreed_role_other_than: bool,
+    ) -> Self {
         Self {
-            list: Mutex::new(api::ArtistBrowseList::backstage(base_url, artist_newest)),
+            list: Mutex::new(api::ArtistBrowseList::backstage(
+                base_url,
+                artist_newest,
+                browse_agreed_role_other_than,
+            )),
         }
     }
 

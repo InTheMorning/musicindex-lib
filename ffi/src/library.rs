@@ -1021,6 +1021,9 @@ pub struct LibraryArtistRow {
     pub release_ids: Vec<String>,
     /// The single track IDs in Library sequence.
     pub single_track_ids: Vec<String>,
+    /// The cover image URLs of the publisher's releases.
+    #[uniffi(default = [])]
+    pub cover_image_urls: Vec<String>,
 }
 impl From<core::LibraryArtistRow> for LibraryArtistRow {
     fn from(value: core::LibraryArtistRow) -> Self {
@@ -1028,6 +1031,7 @@ impl From<core::LibraryArtistRow> for LibraryArtistRow {
             id: value.id,
             title: value.title,
             artwork_url: value.artwork_url,
+            cover_image_urls: value.cover_image_urls,
             kind: value.kind.into(),
             type_word: value.type_word,
             hollow: value.hollow,

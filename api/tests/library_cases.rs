@@ -3,6 +3,7 @@
 use musicindex_api::library::{
     FollowKind, FollowList, LibraryContents, LibraryEffect, LibraryEvent, LibraryModel,
 };
+use musicindex_api::{EntityArtwork, entity_artwork};
 use serde_json::{Value, json};
 use std::path::Path;
 
@@ -172,7 +173,9 @@ fn library_cases() {
                 actual["curator_filter"] = filter_state(&view.curator_filter);
                 actual["public_filter"] = filter_state(&view.public_filter);
             }
-            if step["view"].get("lists").is_some() {
+            let mut expected = step["view"].clone();
+            if expected.get("lists").is_some() {
+                check_artist_covers(&view.lists.artists, &mut expected["lists"]["artists"]);
                 actual["lists"] = json!(view.lists);
                 let lists = actual["lists"].as_object_mut().unwrap();
                 lists.remove("segments");
@@ -182,7 +185,7 @@ fn library_cases() {
             if step["view"].get("podcasts").is_some() {
                 actual["podcasts"] = podcasts_view(&model, &view);
             }
-            assert_eq!(actual, step["view"], "{} step {index} view", case["name"]);
+            assert_eq!(actual, expected, "{} step {index} view", case["name"]);
             for release in &view.releases {
                 assert_eq!(release.id(), release.feed_guid);
                 assert!(view.contains_feed(release.id()));
@@ -198,6 +201,33 @@ fn library_cases() {
             assert!(!view.contains_track("absent-guid"));
             assert!(!view.is_followed(FollowKind::Curator, "absent-guid"));
         }
+    }
+}
+
+fn assert_cover_mosaic(row: &musicindex_api::library::LibraryArtistRow) {
+    if row.artwork_url.is_none()
+        && let Some((first, rest)) = row.cover_image_urls.split_first()
+        && rest.iter().any(|cover| cover != first)
+    {
+        let covers = row
+            .cover_image_urls
+            .iter()
+            .cloned()
+            .map(Some)
+            .collect::<Vec<_>>();
+        assert!(matches!(
+            entity_artwork(None, &covers),
+            EntityArtwork::Mosaic { .. }
+        ));
+    }
+}
+
+fn check_artist_covers(rows: &[musicindex_api::library::LibraryArtistRow], expected: &mut Value) {
+    for (row, expected_row) in rows.iter().zip(expected.as_array_mut().unwrap()) {
+        if expected_row.get("cover_image_urls").is_none() {
+            expected_row["cover_image_urls"] = json!([]);
+        }
+        assert_cover_mosaic(row);
     }
 }
 

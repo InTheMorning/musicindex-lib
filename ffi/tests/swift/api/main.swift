@@ -38,6 +38,10 @@ func nullable<T>(_ value: T?) -> Any { value.map { $0 as Any } ?? null }
 func text(_ value: Object, _ key: String) -> String { value[key] as! String }
 func number(_ value: Object, _ key: String) -> UInt64 { (value[key] as! NSNumber).uint64Value }
 func flag(_ value: Object, _ key: String) -> Bool { (value[key] as? NSNumber)?.boolValue ?? false }
+func checkKeys(_ value: Object, _ keys: Set<String>) {
+    let unknown = Set(value.keys).subtracting(keys)
+    precondition(unknown.isEmpty, "Unknown case fields \(unknown).")
+}
 func equal(_ actual: Any, _ expected: Any) -> Bool {
     if actual is NSNull { return expected is NSNull }
     if let left = actual as? Object, let right = expected as? Object {
@@ -66,7 +70,12 @@ let sorts: [(String, SearchListSort)] = [
     ("relevance", .relevance), ("a_to_z", .aToZ), ("z_to_a", .zToA), ("newest", .newest), ("oldest", .oldest),
 ]
 func event(_ value: Object) -> SearchListEvent {
+    checkKeys(value, ["type", "text", "scope", "request", "status", "retry_after",
+                      "body", "body_text", "now_ms", "sort", "capabilities"])
     switch text(value, "type") {
+    case "filter":
+        guard let saved = value["text"] as? String else { return .filter(filter: nil) }
+        return .filter(filter: ListFilter(text: saved, fields: filterFields(value["capabilities"] as! Object)))
     case "open": return .open(text: text(value, "text"))
     case "load_more": return .loadMore(scope: scope(text(value, "scope")))
     case "response":
@@ -122,6 +131,7 @@ func row(_ row: SearchListRow) -> Object {
             "feed_title": nullable(row.feedTitle), "title": row.title, "type_word": nullable(row.typeWord),
             "dot": "\(row.dot)", "hollow": row.hollow, "subtitle": nullable(row.subtitle),
             "subtitle_is_fallback": row.subtitleIsFallback, "image_url": nullable(row.imageUrl),
+            "cover_image_urls": row.coverImageUrls,
             "pub_date": nullable(row.pubDate), "duration_secs": nullable(row.durationSecs), "target": target,
             "link_state": row.linkState.map(linkStateText) ?? null]
 }
@@ -157,6 +167,7 @@ func actualView(_ view: SearchListView) -> Object {
 func expectedView(_ step: Object, podcasts: Bool) -> Object {
     var result: Object = [:]
     let given = step["view"] as! Object
+    checkKeys(given, Set(scopes.map { $0.0 }))
     let showsPodcasts = podcasts && !(given["podcasts"] is NSNull)
     for (key, _) in scopes {
         if key == "podcasts" && !showsPodcasts { continue }
@@ -196,27 +207,34 @@ let cases = file["cases"] as! [Object]
 precondition(!cases.isEmpty, "The case list is empty")
 var stepCount = 0
 for c in cases {
+    checkKeys(c, ["name", "owner", "source", "base_url", "options", "steps", "expected_rows"])
     for key in ["name", "owner", "source"] { precondition(!text(c, key).isEmpty) }
     let label = "\(text(c, "owner")): \(text(c, "name"))"
     let given = (c["options"] as? Object) ?? [:]
+    checkKeys(given, ["send_exclusions_only", "search_medium", "search_role_filter",
+                      "playlist_links", "podcasts", "search_agreed_role_other_than"])
     let plan = SearchPlanOptions(sendExclusionsOnly: flag(given, "send_exclusions_only"),
                                  searchMedium: flag(given, "search_medium"),
                                  searchRoleFilter: flag(given, "search_role_filter"))
     let playlistLinks = flag(given, "playlist_links")
+    let searchAgreedRoleOtherThan = flag(given, "search_agreed_role_other_than")
     // A case with no option podcasts uses the default of the binding.
     let options = given["podcasts"] == nil
-        ? SearchListOptions(plan: plan, playlistLinks: playlistLinks)
-        : SearchListOptions(plan: plan, playlistLinks: playlistLinks, podcasts: flag(given, "podcasts"))
+        ? SearchListOptions(plan: plan, playlistLinks: playlistLinks, searchAgreedRoleOtherThan: searchAgreedRoleOtherThan)
+        : SearchListOptions(plan: plan, playlistLinks: playlistLinks, podcasts: flag(given, "podcasts"),
+                            searchAgreedRoleOtherThan: searchAgreedRoleOtherThan)
     let expectedRows = (c["expected_rows"] as? Object) ?? [:]
     var rowsSeen = Set<String>()
     let list = SearchList(baseUrl: (c["base_url"] as? String) ?? baseUrl, options: options)
     for (index, step) in (c["steps"] as! [Object]).enumerated() {
+        checkKeys(step, ["event", "effects", "view", "needs", "publishers", "all", "sort"])
         stepCount += 1
         let effects = list.update(event: event(step["event"] as! Object)).map(effect)
         if !equal(effects, step["effects"]!) {
             differences.append("\(label) step \(index): effects \(effects) differ from \(step["effects"]!)")
         }
         for check in (step["needs"] as? [Object]) ?? [] {
+            checkKeys(check, ["edge", "scope", "row", "rows", "expected"])
             precondition(text(check, "edge") == "end")
             let actual = list.needsMore(scope: scope(text(check, "scope")), lastRow: check["row"] as? String,
                                         rows: UInt32(number(check, "rows")))
@@ -230,7 +248,8 @@ for c in cases {
         }
         let allRows = view.all.releases + view.all.tracks + view.all.publishers + (view.all.podcasts ?? [])
         for shown in view.scopes.flatMap({ $0.rows }) + view.publishers + allRows {
-            guard let expectedRow = expectedRows[shown.id] else { continue }
+            guard var expectedRow = expectedRows[shown.id] as? Object else { continue }
+            expectedRow["cover_image_urls"] = expectedRow["cover_image_urls"] ?? [String]()
             rowsSeen.insert(shown.id)
             if !equal(row(shown), expectedRow) {
                 differences.append("\(label) step \(index): row \(row(shown)) differs from \(expectedRow)")
@@ -260,9 +279,10 @@ func nodeView(_ value: NodeOptions, _ base: String) -> Object {
         "send_exclusions_only": value.list.plan.sendExclusionsOnly,
         "search_medium": value.list.plan.searchMedium,
         "search_role_filter": value.list.plan.searchRoleFilter,
+        "search_agreed_role_other_than": value.list.searchAgreedRoleOtherThan,
         "playlist_links": value.list.playlistLinks,
     ] as Object, "track_batch": value.trackBatch, "link_facts": value.linkFacts, "artist_newest": value.artistNewest,
-     "recent_tracks": value.recentTracks]
+     "recent_tracks": value.recentTracks, "browse_agreed_role_other_than": value.browseAgreedRoleOtherThan]
 }
 func recentEvent(_ value: Object) -> RecentFeedsEvent {
     switch text(value, "type") {
@@ -297,6 +317,8 @@ func namesEvent(_ value: Object) -> ArtistNamesEvent {
 }
 let browseSorts: [(String, ArtistBrowseSort)] = [("a_to_z", .aToZ), ("newest", .newest)]
 func browseEvent(_ value: Object) -> ArtistBrowseEvent {
+    checkKeys(value, ["type", "text", "capabilities", "sort", "letter", "request", "status",
+                      "retry_after", "body", "body_text", "now_ms"])
     switch text(value, "type") {
     case "filter":
         guard let saved = value["text"] as? String else { return .filter(filter: nil) }
@@ -355,7 +377,8 @@ func browseView(_ view: ArtistBrowseView) -> Object {
     ["filter": filterState(view.filter), "sort": browseSorts.first { $0.1 == view.sort }!.0,
      "sorts": view.sorts.map { sort in browseSorts.first { $0.1 == sort }!.0 },
      "rows": view.rows.map { row in [
-        "id": row.id, "name": row.name, "image_url": nullable(row.imageUrl), "dot": "\(row.dot)", "hollow": row.hollow,
+        "id": row.id, "name": row.name, "image_url": nullable(row.imageUrl),
+        "cover_image_urls": row.coverImageUrls, "dot": "\(row.dot)", "hollow": row.hollow,
         "subtitle": row.subtitle, "heading": nullable(row.heading), "target": browseTarget(row.target),
         "link_state": row.linkState.map(linkStateText) ?? null,
      ] as Object }, "state": state(view.state), "has_more": view.hasMore, "can_load_more": view.canLoadMore,
@@ -401,6 +424,11 @@ for path in CommandLine.arguments.dropFirst(2).dropLast() {
     let cases = file["cases"] as! [Object]
     var count = 0
     for c in cases {
+        if path.contains("artist-browse") {
+            checkKeys(c, ["name", "owner", "source", "steps", "group", "artist_newest", "browse_agreed_role_other_than"])
+        } else if path.contains("node-options") {
+            checkKeys(c, ["name", "owner", "source", "steps"])
+        }
         let recent = RecentFeedsList(baseUrl: base)
         let names = ArtistNamesList(baseUrl: base)
         let tracks = RecentTracksList(baseUrl: base)
@@ -411,7 +439,8 @@ for path in CommandLine.arguments.dropFirst(2).dropLast() {
         case "artists":
             browse = ArtistBrowseList(baseUrl: base, artistNewest: flag(c, "artist_newest"))
         case "backstage":
-            browse = ArtistBrowseList.backstage(baseUrl: base, artistNewest: flag(c, "artist_newest"))
+            browse = ArtistBrowseList.backstage(baseUrl: base, artistNewest: flag(c, "artist_newest"),
+                browseAgreedRoleOtherThan: flag(c, "browse_agreed_role_other_than"))
         default:
             fatalError("Unknown browse group.")
         }
@@ -423,9 +452,12 @@ for path in CommandLine.arguments.dropFirst(2).dropLast() {
                 effects = feed.update(event: feedEvent(event)).map(effect)
                 actual = feedView(feed.view())
             } else if path.contains("node-options") {
+                checkKeys(step, ["event", "effects", "view"])
+                checkKeys(event, ["type", "status", "body", "body_text"])
                 effects = []
                 actual = nodeView(nodeOptions(status: UInt16(number(event, "status")), body: body(event)), base)
             } else if path.contains("artist-browse") {
+                checkKeys(step, ["event", "effects", "view", "needs"])
                 effects = browse.update(event: browseEvent(event)).map(effect)
                 actual = browseView(browse.view())
             } else if path.contains("recent-tracks") {
@@ -445,12 +477,25 @@ for path in CommandLine.arguments.dropFirst(2).dropLast() {
             if let expected = step["expect"] as? Object { checkSubset(actual, expected) } else {
             var expected = step["view"] as! Object
             if path.contains("live-tab") { expected["filter"] = expected["filter"] ?? "off" }
+            if path.contains("artist-browse") {
+                expected["rows"] = (expected["rows"] as! [Object]).map { row in
+                    var row = row
+                    row["cover_image_urls"] = row["cover_image_urls"] ?? [String]()
+                    return row
+                }
+            } else if path.contains("node-options") {
+                var list = expected["list"] as! Object
+                list["search_agreed_role_other_than"] = list["search_agreed_role_other_than"] ?? false
+                expected["list"] = list
+                expected["browse_agreed_role_other_than"] = expected["browse_agreed_role_other_than"] ?? false
+            }
             precondition(equal(actual, expected), "\(path) \(text(c, "name")) step \(index): view \(actual)")
             }
             for check in (step["needs"] as? [Object]) ?? [] {
                 let row = check["row"] as? String
                 let actual: Bool
                 if path.contains("artist-browse") {
+                    checkKeys(check, ["edge", "row", "expected"])
                     switch text(check, "edge") {
                     case "start": actual = browse.needsEarlier(firstRow: row)
                     case "end": actual = browse.needsMore(lastRow: row)
