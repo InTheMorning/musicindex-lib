@@ -39,6 +39,7 @@ pub enum Service {
     Index,
     ImageCache,
     Lyrics,
+    Relay,
 }
 
 impl From<node::Service> for Service {
@@ -47,6 +48,7 @@ impl From<node::Service> for Service {
             node::Service::Index => Self::Index,
             node::Service::ImageCache => Self::ImageCache,
             node::Service::Lyrics => Self::Lyrics,
+            node::Service::Relay => Self::Relay,
         }
     }
 }
@@ -56,6 +58,7 @@ pub struct ServiceList {
     pub index: String,
     pub image_cache: Option<String>,
     pub lyrics: Option<String>,
+    pub relay: Option<String>,
 }
 
 impl From<node::ServiceList> for ServiceList {
@@ -64,6 +67,7 @@ impl From<node::ServiceList> for ServiceList {
             index: list.index,
             image_cache: list.image_cache,
             lyrics: list.lyrics,
+            relay: list.relay,
         }
     }
 }
@@ -123,6 +127,7 @@ pub struct Overrides {
     pub index: Option<String>,
     pub image_cache: Option<String>,
     pub lyrics: Option<String>,
+    pub relay: Option<String>,
 }
 
 impl From<Overrides> for node::Overrides {
@@ -131,6 +136,7 @@ impl From<Overrides> for node::Overrides {
             index: overrides.index,
             image_cache: overrides.image_cache,
             lyrics: overrides.lyrics,
+            relay: overrides.relay,
         }
     }
 }
@@ -140,6 +146,7 @@ pub struct Services {
     pub index: String,
     pub image_cache: Option<String>,
     pub lyrics: Option<String>,
+    pub relay: String,
 }
 
 impl From<node::Services> for Services {
@@ -148,6 +155,7 @@ impl From<node::Services> for Services {
             index: services.index,
             image_cache: services.image_cache,
             lyrics: services.lyrics,
+            relay: services.relay,
         }
     }
 }

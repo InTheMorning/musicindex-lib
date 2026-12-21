@@ -17,6 +17,7 @@ func service(_ item: Object) -> Service {
     case "index": return .index
     case "image_cache": return .imageCache
     case "lyrics": return .lyrics
+    case "relay": return .relay
     default: preconditionFailure("Unknown service.")
     }
 }
@@ -84,7 +85,8 @@ for item in lists {
         let list = item["list"] as! Object
         expected = .success(ServiceList(index: list["index"] as! String,
                                         imageCache: list["image_cache"] as? String,
-                                        lyrics: list["lyrics"] as? String))
+                                        lyrics: list["lyrics"] as? String,
+                                        relay: list["relay"] as? String))
     }
     try check(item, expected) { try parseServiceList(bytes: Data((item["body"] as! String).utf8)) }
 }
@@ -100,7 +102,8 @@ for item in serviceCases {
     let input = item["overrides"] as! Object
     let overrides = Overrides(index: input["index"] as? String,
                               imageCache: input["image_cache"] as? String,
-                              lyrics: input["lyrics"] as? String)
+                              lyrics: input["lyrics"] as? String,
+                              relay: input["relay"] as? String)
     let expected: Result<Services, ServicesError>
     if let code = item["error"] as? String {
         expected = .failure(servicesError(item, code))
@@ -108,7 +111,8 @@ for item in serviceCases {
         let result = item["services"] as! Object
         expected = .success(Services(index: result["index"] as! String,
                                      imageCache: result["image_cache"] as? String,
-                                     lyrics: result["lyrics"] as? String))
+                                     lyrics: result["lyrics"] as? String,
+                                     relay: result["relay"] as! String))
     }
     try check(item, expected) {
         try nodeServices(node: item["node"] as! String, response: response, overrides: overrides)

@@ -12,16 +12,17 @@ private fun JSONObject.cases(key: String): List<JSONObject> {
 
 private fun JSONObject.text(key: String): String? = if (isNull(key)) null else getString(key)
 
-private fun bases(index: String, imageCache: String?, lyrics: String?) = mapOf(
-    "index" to index, "image_cache" to imageCache, "lyrics" to lyrics,
+private fun bases(index: String, imageCache: String?, lyrics: String?, relay: String?) = mapOf(
+    "index" to index, "image_cache" to imageCache, "lyrics" to lyrics, "relay" to relay,
 )
 
-private fun JSONObject.bases() = bases(getString("index"), text("image_cache"), text("lyrics"))
+private fun JSONObject.bases() = bases(getString("index"), text("image_cache"), text("lyrics"), text("relay"))
 
 private fun Service.code() = when (this) {
     Service.INDEX -> "index"
     Service.IMAGE_CACHE -> "image_cache"
     Service.LYRICS -> "lyrics"
+    Service.RELAY -> "relay"
 }
 
 private fun NodeAddressException.code() = when (this) {
@@ -77,7 +78,7 @@ fun main(args: Array<String>) {
     for (case in lists) {
         val actual = try {
             val list = parseServiceList(case.getString("body").encodeToByteArray())
-            bases(list.index, list.imageCache, list.lyrics)
+            bases(list.index, list.imageCache, list.lyrics, list.relay)
         } catch (error: ServiceListException) {
             error.details()
         }
@@ -93,10 +94,10 @@ fun main(args: Array<String>) {
             else -> error("Unknown list response $value.")
         }
         val input = case.getJSONObject("overrides")
-        val overrides = Overrides(input.text("index"), input.text("image_cache"), input.text("lyrics"))
+        val overrides = Overrides(input.text("index"), input.text("image_cache"), input.text("lyrics"), input.text("relay"))
         val actual = try {
             val services = nodeServices(case.getString("node"), response, overrides)
-            bases(services.index, services.imageCache, services.lyrics)
+            bases(services.index, services.imageCache, services.lyrics, services.relay)
         } catch (error: ServicesException) {
             error.details()
         }

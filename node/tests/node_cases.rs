@@ -27,6 +27,7 @@ fn service(case: &Value) -> Service {
         "index" => Service::Index,
         "image_cache" => Service::ImageCache,
         "lyrics" => Service::Lyrics,
+        "relay" => Service::Relay,
         code => panic!("Unknown service {code}."),
     }
 }
@@ -85,6 +86,7 @@ fn node_cases() {
                 index: text(list, "index").to_owned(),
                 image_cache: optional_base(list, "image_cache"),
                 lyrics: optional_base(list, "lyrics"),
+                relay: optional_base(list, "relay"),
             })
         };
         assert_eq!(
@@ -105,6 +107,7 @@ fn node_cases() {
             index: optional_base(overrides, "index"),
             image_cache: optional_base(overrides, "image_cache"),
             lyrics: optional_base(overrides, "lyrics"),
+            relay: optional_base(overrides, "relay"),
         };
         let expected = if let Some(code) = case["error"].as_str() {
             Err(services_error(case, code))
@@ -114,6 +117,7 @@ fn node_cases() {
                 index: text(services, "index").to_owned(),
                 image_cache: optional_base(services, "image_cache"),
                 lyrics: optional_base(services, "lyrics"),
+                relay: text(services, "relay").to_owned(),
             })
         };
         assert_eq!(

@@ -292,7 +292,8 @@
       "list": {
         "index": "https://api.musicindex.org",
         "image_cache": "https://musicindex.org/art",
-        "lyrics": null
+        "lyrics": null,
+        "relay": null
       }
     },
     {
@@ -300,7 +301,8 @@
       "list": {
         "index": "https://api.musicindex.org",
         "image_cache": "https://musicindex.org/art",
-        "lyrics": "http://[fd00::1]/lyrics"
+        "lyrics": "http://[fd00::1]/lyrics",
+        "relay": null
       }
     },
     {
@@ -308,7 +310,8 @@
       "list": {
         "index": "https://a.example/",
         "image_cache": null,
-        "lyrics": null
+        "lyrics": null,
+        "relay": null
       }
     },
     {
@@ -316,8 +319,39 @@
       "list": {
         "index": "https://api.musicindex.org",
         "image_cache": null,
-        "lyrics": null
+        "lyrics": null,
+        "relay": null
       }
+    },
+    {
+      "body": "{\"version\":1,\"index\":\"https://api.musicindex.org\",\"relay\":\"http://[fd00::1]/relay/\"}",
+      "list": {
+        "index": "https://api.musicindex.org",
+        "image_cache": null,
+        "lyrics": null,
+        "relay": "http://[fd00::1]/relay"
+      }
+    },
+    {
+      "body": "{\"version\":1,\"index\":\"https://api.musicindex.org\",\"relay\":null}",
+      "list": {
+        "index": "https://api.musicindex.org",
+        "image_cache": null,
+        "lyrics": null,
+        "relay": null
+      }
+    },
+    {
+      "body": "{\"version\":1,\"index\":\"https://api.musicindex.org\",\"relay\":\"http://relay.example\"}",
+      "error": "base",
+      "service": "relay",
+      "address_error": "not_private"
+    },
+    {
+      "body": "{\"version\":1,\"index\":\"https://api.musicindex.org\",\"relay\":3}",
+      "error": "base",
+      "service": "relay",
+      "address_error": "form"
     },
     {
       "body": "{\"version\":2,\"index\":\"https://api.musicindex.org\"}",
@@ -394,7 +428,8 @@
       "services": {
         "index": "https://node.example/roots",
         "image_cache": null,
-        "lyrics": null
+        "lyrics": null,
+        "relay": "https://node.example/roots"
       }
     },
     {
@@ -406,7 +441,8 @@
       "services": {
         "index": "https://api.musicindex.org",
         "image_cache": "https://musicindex.org/art",
-        "lyrics": "http://[fd00::1]/lyrics"
+        "lyrics": "http://[fd00::1]/lyrics",
+        "relay": "https://api.musicindex.org"
       }
     },
     {
@@ -420,7 +456,8 @@
       "services": {
         "index": "http://10.1.2.3:8008/index",
         "image_cache": "https://musicindex.org/art",
-        "lyrics": "http://[fd00::1]/lyrics"
+        "lyrics": "http://[fd00::1]/lyrics",
+        "relay": "http://10.1.2.3:8008/index"
       }
     },
     {
@@ -434,7 +471,8 @@
       "services": {
         "index": "https://api.musicindex.org",
         "image_cache": "https://photos.example/",
-        "lyrics": "http://[fd00::1]/lyrics"
+        "lyrics": "http://[fd00::1]/lyrics",
+        "relay": "https://api.musicindex.org"
       }
     },
     {
@@ -448,7 +486,8 @@
       "services": {
         "index": "https://api.musicindex.org",
         "image_cache": "https://musicindex.org/art",
-        "lyrics": "https://lyrics.example"
+        "lyrics": "https://lyrics.example",
+        "relay": "https://api.musicindex.org"
       }
     },
     {
@@ -460,7 +499,8 @@
       "services": {
         "index": "https://node.example/roots",
         "image_cache": "http://192.168.0.90/art",
-        "lyrics": null
+        "lyrics": null,
+        "relay": "https://node.example/roots"
       }
     },
     {
@@ -476,7 +516,8 @@
       "services": {
         "index": "https://api.musicindex.org",
         "image_cache": "https://musicindex.org/art",
-        "lyrics": "http://[fd00::1]/lyrics"
+        "lyrics": "http://[fd00::1]/lyrics",
+        "relay": "https://api.musicindex.org"
       }
     },
     {
@@ -546,6 +587,127 @@
       "error": "list",
       "list_error": "base",
       "service": "image_cache",
+      "address_error": "not_private"
+    },
+    {
+      "node": "https://node.example/roots/",
+      "response": {
+        "body": "{\"version\":1,\"index\":\"https://api.musicindex.org\",\"relay\":\"http://[fd00::1]/relay/\"}"
+      },
+      "overrides": {
+        "index": "https://index.example/"
+      },
+      "services": {
+        "index": "https://index.example",
+        "image_cache": null,
+        "lyrics": null,
+        "relay": "http://[fd00::1]/relay"
+      }
+    },
+    {
+      "node": "https://node.example/roots/",
+      "response": {
+        "body": "{\"version\":1,\"index\":\"https://api.musicindex.org\",\"relay\":\"http://[fd00::1]/relay/\"}"
+      },
+      "overrides": {
+        "relay": "https://relay.example/live/"
+      },
+      "services": {
+        "index": "https://api.musicindex.org",
+        "image_cache": null,
+        "lyrics": null,
+        "relay": "https://relay.example/live"
+      }
+    },
+    {
+      "node": "https://node.example/roots/",
+      "response": "not_found",
+      "overrides": {
+        "relay": "https://relay.example/live/"
+      },
+      "services": {
+        "index": "https://node.example/roots",
+        "image_cache": null,
+        "lyrics": null,
+        "relay": "https://relay.example/live"
+      }
+    },
+    {
+      "node": "https://node.example/roots/",
+      "response": {
+        "body": "{\"version\":1,\"index\":\"https://api.musicindex.org\",\"relay\":\"http://relay.example\"}"
+      },
+      "overrides": {
+        "relay": "https://relay.example/live/"
+      },
+      "error": "list",
+      "list_error": "base",
+      "service": "relay",
+      "address_error": "not_private"
+    },
+    {
+      "node": "https://node.example/roots/",
+      "response": {
+        "body": "{\"version\":1,\"index\":\"https://api.musicindex.org\",\"image_cache\":\"https://img.example/\",\"lyrics\":\"https://lyrics.example\",\"relay\":\"https://list-relay.example\"}"
+      },
+      "overrides": {
+        "index": "https://index.example/",
+        "relay": "https://relay.example/live/"
+      },
+      "services": {
+        "index": "https://index.example",
+        "image_cache": "https://img.example",
+        "lyrics": "https://lyrics.example",
+        "relay": "https://relay.example/live"
+      }
+    },
+    {
+      "node": "https://node.example/roots/",
+      "response": "not_found",
+      "overrides": {
+        "index": "https://index.example/"
+      },
+      "services": {
+        "index": "https://index.example",
+        "image_cache": null,
+        "lyrics": null,
+        "relay": "https://index.example"
+      }
+    },
+    {
+      "node": "https://node.example/roots/",
+      "response": {
+        "body": "{\"version\":1,\"index\":\"https://api.musicindex.org\",\"relay\":\"http://[fd00::1]/relay/\"}"
+      },
+      "overrides": {
+        "relay": ""
+      },
+      "services": {
+        "index": "https://api.musicindex.org",
+        "image_cache": null,
+        "lyrics": null,
+        "relay": "http://[fd00::1]/relay"
+      }
+    },
+    {
+      "node": "https://node.example/roots/",
+      "response": "failed",
+      "overrides": {
+        "relay": "https://relay.example/?x"
+      },
+      "error": "override",
+      "service": "relay",
+      "address_error": "form"
+    },
+    {
+      "node": "https://node.example/roots/",
+      "response": "not_found",
+      "overrides": {
+        "lyrics": "http://localhost",
+        "relay": "https://relay.example/?x"
+      },
+      "error": "override",
+      "service": "lyrics",
       "address_error": "not_private"
     }
   ]

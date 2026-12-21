@@ -104,6 +104,7 @@ pub enum Service {
     Index,
     ImageCache,
     Lyrics,
+    Relay,
 }
 
 /// The checked bases of a service list (R-NODE-2).
@@ -112,6 +113,7 @@ pub struct ServiceList {
     pub index: String,
     pub image_cache: Option<String>,
     pub lyrics: Option<String>,
+    pub relay: Option<String>,
 }
 
 /// The cause of a bad service list (R-NODE-2 item 5).
@@ -154,6 +156,7 @@ pub fn parse_service_list(bytes: &[u8]) -> Result<ServiceList, ServiceListError>
         index: base("index", Service::Index)?.ok_or(ServiceListError::MissingIndex)?,
         image_cache: base("image_cache", Service::ImageCache)?,
         lyrics: base("lyrics", Service::Lyrics)?,
+        relay: base("relay", Service::Relay)?,
     })
 }
 
@@ -172,6 +175,7 @@ pub struct Overrides {
     pub index: Option<String>,
     pub image_cache: Option<String>,
     pub lyrics: Option<String>,
+    pub relay: Option<String>,
 }
 
 /// The bases that a client uses.
@@ -180,6 +184,7 @@ pub struct Services {
     pub index: String,
     pub image_cache: Option<String>,
     pub lyrics: Option<String>,
+    pub relay: String,
 }
 
 /// The cause when the function gives no bases. With `Request`, the app keeps its last good bases.
@@ -214,18 +219,23 @@ pub fn node_services(
     let index = check_override(overrides.index.as_deref(), Service::Index)?;
     let image_cache = check_override(overrides.image_cache.as_deref(), Service::ImageCache)?;
     let lyrics = check_override(overrides.lyrics.as_deref(), Service::Lyrics)?;
+    let relay = check_override(overrides.relay.as_deref(), Service::Relay)?;
     let list = match response {
         ListResponse::Body(bytes) => parse_service_list(bytes).map_err(ServicesError::List)?,
         ListResponse::NotFound => ServiceList {
             index: node,
             image_cache: None,
             lyrics: None,
+            relay: None,
         },
         ListResponse::Failed => return Err(ServicesError::Request),
     };
+    let index = index.unwrap_or(list.index);
+    let relay = relay.or(list.relay).unwrap_or_else(|| index.clone());
     Ok(Services {
-        index: index.unwrap_or(list.index),
+        index,
         image_cache: image_cache.or(list.image_cache),
         lyrics: lyrics.or(list.lyrics),
+        relay,
     })
 }

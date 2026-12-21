@@ -287,7 +287,9 @@ address and of a service base: `https`, or `http` with a private IP address, wit
 (R-NODE-1 items 3 to 5). A host name is never private. `parse_service_list` reads the bytes of
 `NODE/.well-known/musicindex.json` (R-NODE-2), and `service_list_url` gives that address. `node_services` gives the
 bases of a client from the node address, the list response (a body, 404 or a failure) and the overrides (R-NODE-3
-and R-NODE-4). The app sends the request and keeps the last good bases after a failure (R-NODE-6). The crate has no
+and R-NODE-4). `Services.relay` is the relay override, else the list field `relay`, else the index base of the result
+(R-NODE-8 item 2, [node task 002](docs/tasks/node-task-002.md)). The app sends the request and keeps the last good bases
+after a failure (R-NODE-6). The crate has no
 network call. `musicindex-ffi` exports the subject in `ffi/src/node.rs`, with `check_base` as `check_node_address`
 and the error as `NodeAddressError`. The case file is `node/cases/node-cases.json`
 ([node task 001](docs/tasks/node-task-001.md)). No app uses the crate at this time.
