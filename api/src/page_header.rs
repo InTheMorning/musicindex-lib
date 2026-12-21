@@ -62,6 +62,8 @@ pub enum PageMenuItem {
     ReverseOrder,
     /// Shares the page.
     Share,
+    /// Starts or stops a follow for the release (musicindex ADR 0155 R-NEW-2).
+    Follow,
 }
 
 /// The action row and menu (ADR 0142 R-PAGEHEADER-3)
@@ -165,6 +167,7 @@ pub fn page_actions(
         }
     }
     if kind == PageKind::Release {
+        menu.push(PageMenuItem::Follow);
         menu.push(PageMenuItem::AutoBoost);
     }
     if has_funding && kind != PageKind::PersonalPlaylist {
@@ -186,6 +189,20 @@ pub fn page_actions(
         download_word,
         remove_downloads_word,
     }
+}
+
+/// Gives the label of the follow item (musicindex ADR 0155 R-NEW-2)
+///
+/// # Examples
+///
+/// ```
+/// use musicindex_api::page_follow_word;
+/// assert_eq!(page_follow_word(false), "Follow");
+/// assert_eq!(page_follow_word(true), "Following");
+/// ```
+#[must_use]
+pub fn page_follow_word(following: bool) -> &'static str {
+    if following { "Following" } else { "Follow" }
 }
 
 fn download_entries(downloads: Option<&PageDownloads>, track_count: u32) -> (bool, bool) {

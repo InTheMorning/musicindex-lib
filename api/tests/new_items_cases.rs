@@ -59,6 +59,8 @@ enum Step {
         played_ms: u64,
         duration_ms: Option<u64>,
     },
+    AppPaused,
+    AppResumed,
     MarkHeard {
         row_id: String,
     },
@@ -73,6 +75,9 @@ enum Step {
     },
     Check {
         new: Value,
+    },
+    CheckSaves {
+        saves: usize,
     },
 }
 
@@ -174,6 +179,8 @@ fn cases() {
                     played_ms,
                     duration_ms,
                 },
+                Step::AppPaused => LibraryEvent::AppPaused,
+                Step::AppResumed => LibraryEvent::AppResumed,
                 Step::MarkHeard { row_id } => LibraryEvent::MarkHeard { row_id },
                 Step::UndoMarkHeard { row_id } => LibraryEvent::UndoMarkHeard { row_id },
                 Step::RemoveRelease { feed_guid } => {
@@ -191,6 +198,10 @@ fn cases() {
                 },
                 Step::Check { new } => {
                     check_view(&model, &model.view().lists.new, &new, &case.name);
+                    continue;
+                }
+                Step::CheckSaves { saves: expected } => {
+                    assert_eq!(saves, expected, "{} step {index}", case.name);
                     continue;
                 }
             };

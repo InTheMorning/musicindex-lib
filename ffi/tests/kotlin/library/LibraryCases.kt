@@ -490,6 +490,10 @@ private fun runNewCases(file: File) {
                         checkNew(model, step.getJSONObject("new"), name)
                         continue
                     }
+                    "check_saves" -> {
+                        check(saves == step.getInt("saves")) { "$name step $index" }
+                        continue
+                    }
                     "remove_release" -> {
                         val guid = step.getString("feed_guid")
                         removed[guid] = model.view().releases.first { it.feedGuid == guid }

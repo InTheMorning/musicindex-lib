@@ -626,6 +626,7 @@ func actionsJSON(_ actions: PageActions) -> Object {
         case .download: return "download"
         case .removeDownloads: return "remove_downloads"
         case .addToPlaylist: return "add_to_playlist"
+        case .follow: return "follow"
         case .autoBoost: return "auto_boost"
         case .supportLinks: return "support_links"
         case .select: return "select"
@@ -665,6 +666,9 @@ func runPageActions(_ path: String) throws {
             trackCount: UInt32(number(c, "track_count")), downloads: downloads)
         let expected = Object(uniqueKeysWithValues: ["play", "right", "menu", "download_word", "remove_downloads_word"].map { ($0, c[$0]!) })
         precondition(equal(actionsJSON(actual), expected), "page actions: \(c)")
+    }
+    for c in file["follow_word_cases"] as! [Object] {
+        precondition(pageFollowWord(following: flag(c, "following")) == text(c, "word"), "follow word: \(c)")
     }
     // A show and an episode open in the group podcast (musicindex ADR 0149 R-PODSEARCH-1 item 5).
     precondition(rowTargetPageOpen(target: .show(feedGuid: "s", title: "Show"))

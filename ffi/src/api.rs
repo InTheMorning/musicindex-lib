@@ -2345,6 +2345,7 @@ pub enum PageMenuItem {
     Select,
     ReverseOrder,
     Share,
+    Follow,
 }
 impl From<api::PageMenuItem> for PageMenuItem {
     fn from(value: api::PageMenuItem) -> Self {
@@ -2359,6 +2360,7 @@ impl From<api::PageMenuItem> for PageMenuItem {
             api::PageMenuItem::Select => Self::Select,
             api::PageMenuItem::ReverseOrder => Self::ReverseOrder,
             api::PageMenuItem::Share => Self::Share,
+            api::PageMenuItem::Follow => Self::Follow,
         }
     }
 }
@@ -3009,6 +3011,13 @@ pub fn page_actions(
         downloads.as_ref(),
     )
     .into()
+}
+
+/// Gives the label of the follow item (musicindex ADR 0155 R-NEW-2)
+#[uniffi::export]
+#[must_use]
+pub fn page_follow_word(following: bool) -> String {
+    api::page_follow_word(following).into()
 }
 
 /// Tells if a page has the Reverse toggle (musicindex ADR 0054 R-LIST-14, Rainbrook ADR 0048 item 35)

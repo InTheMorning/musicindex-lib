@@ -262,6 +262,7 @@ pub struct LibraryModel {
     next_request: u64,
     contents: LibraryContents,
     follows: FollowList,
+    saved_follows: Vec<u8>,
     heard: HashMap<String, new_items::NewItems>,
     day_start_secs: Option<i64>,
     sorts: [ListSort; 4],
@@ -273,6 +274,7 @@ pub struct LibraryModel {
 
 impl Default for LibraryModel {
     fn default() -> Self {
+        let follows = FollowList::default();
         Self {
             followed: followed::Followed::default(),
             new_add: new_items::NewAdd::new(""),
@@ -280,7 +282,8 @@ impl Default for LibraryModel {
             routes: Vec::new(),
             next_request: 1,
             contents: LibraryContents::default(),
-            follows: FollowList::default(),
+            saved_follows: follows.write(),
+            follows,
             heard: HashMap::new(),
             day_start_secs: None,
             sorts: [
@@ -464,9 +467,22 @@ impl LibraryModel {
 
     /// Applies one event and gives the effects for the app
     pub fn update(&mut self, event: LibraryEvent) -> Vec<LibraryEffect> {
+        let paused = matches!(event, LibraryEvent::AppPaused);
         self.share_pause();
-        let effects = self.apply(event);
+        let mut effects = self.apply(event);
         self.share_pause();
+        if let Some(json) = effects.iter().rev().find_map(|effect| match effect {
+            LibraryEffect::SaveFollows { json } => Some(json),
+            _ => None,
+        }) {
+            self.saved_follows.clone_from(json);
+        } else if paused {
+            let json = self.follows.write();
+            if json != self.saved_follows {
+                self.saved_follows.clone_from(&json);
+                effects.push(LibraryEffect::SaveFollows { json });
+            }
+        }
         effects
     }
 
@@ -682,6 +698,7 @@ impl LibraryModel {
         self.routes.retain(|route| route.1 != new_items::ADD_SOURCE);
         self.contents = LibraryContents::read(library);
         self.follows = FollowList::read(follows);
+        self.saved_follows = self.follows.write();
         self.followed.retain(&self.follows.follows);
         let before = self.contents.clone();
         self.contents.with_type_words_again();

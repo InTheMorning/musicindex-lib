@@ -1,6 +1,24 @@
 {
   "cases": [
     {
+      "name": "release-with-no-tracks",
+      "owner": "musicindex ADR 0155 R-NEW-2 item 3",
+      "source": "api task 074",
+      "kind": "release",
+      "can_play": false,
+      "has_funding": false,
+      "track_count": 0,
+      "play": "not_available",
+      "right": "library",
+      "menu": [
+        "follow",
+        "auto_boost",
+        "share"
+      ],
+      "download_word": null,
+      "remove_downloads_word": null
+    },
+    {
       "name": "release-false-false",
       "owner": "musicindex ADR 0142 R-PAGEHEADER-3",
       "source": "api task 031",
@@ -11,6 +29,7 @@
       "play": "not_available",
       "right": "library",
       "menu": [
+        "follow",
         "auto_boost",
         "share"
       ],
@@ -28,6 +47,7 @@
       "play": "not_available",
       "right": "library",
       "menu": [
+        "follow",
         "auto_boost",
         "support_links",
         "share"
@@ -51,6 +71,7 @@
         "download",
         "remove_downloads",
         "add_to_playlist",
+        "follow",
         "auto_boost",
         "select",
         "reverse_order",
@@ -75,6 +96,7 @@
         "download",
         "remove_downloads",
         "add_to_playlist",
+        "follow",
         "auto_boost",
         "support_links",
         "select",
@@ -390,6 +412,7 @@
         "download",
         "remove_downloads",
         "add_to_playlist",
+        "follow",
         "auto_boost",
         "select",
         "share"
@@ -413,6 +436,7 @@
         "download",
         "remove_downloads",
         "add_to_playlist",
+        "follow",
         "auto_boost",
         "select",
         "reverse_order",
@@ -517,6 +541,7 @@
         "download",
         "remove_downloads",
         "add_to_playlist",
+        "follow",
         "auto_boost",
         "select",
         "share"
@@ -553,6 +578,7 @@
         "add_to_queue",
         "remove_downloads",
         "add_to_playlist",
+        "follow",
         "auto_boost",
         "select",
         "share"
@@ -589,6 +615,7 @@
         "add_to_queue",
         "download",
         "add_to_playlist",
+        "follow",
         "auto_boost",
         "select",
         "share"
@@ -619,6 +646,7 @@
         "add_to_queue",
         "download",
         "add_to_playlist",
+        "follow",
         "auto_boost",
         "select",
         "share"
@@ -649,6 +677,7 @@
         "add_to_queue",
         "remove_downloads",
         "add_to_playlist",
+        "follow",
         "auto_boost",
         "select",
         "share"
@@ -685,6 +714,7 @@
         "add_to_queue",
         "remove_downloads",
         "add_to_playlist",
+        "follow",
         "auto_boost",
         "select",
         "share"
@@ -721,6 +751,7 @@
         "add_to_queue",
         "remove_downloads",
         "add_to_playlist",
+        "follow",
         "auto_boost",
         "select",
         "share"
@@ -759,6 +790,7 @@
         "download",
         "remove_downloads",
         "add_to_playlist",
+        "follow",
         "auto_boost",
         "select",
         "share"
@@ -796,6 +828,7 @@
         "download",
         "remove_downloads",
         "add_to_playlist",
+        "follow",
         "auto_boost",
         "select",
         "share"
@@ -833,6 +866,7 @@
         "download",
         "remove_downloads",
         "add_to_playlist",
+        "follow",
         "auto_boost",
         "select",
         "share"
@@ -868,6 +902,7 @@
         "download",
         "remove_downloads",
         "add_to_playlist",
+        "follow",
         "auto_boost",
         "select",
         "share"
@@ -901,6 +936,7 @@
         "download",
         "remove_downloads",
         "add_to_playlist",
+        "follow",
         "auto_boost",
         "select",
         "share"
@@ -935,6 +971,7 @@
         "download",
         "remove_downloads",
         "add_to_playlist",
+        "follow",
         "auto_boost",
         "select",
         "share"
@@ -1036,6 +1073,7 @@
       "play": "not_available",
       "right": "library",
       "menu": [
+        "follow",
         "auto_boost",
         "share"
       ],
@@ -1232,6 +1270,10 @@
       "download_word": "Download All",
       "remove_downloads_word": "Remove All Downloads"
     }
+  ],
+  "follow_word_cases": [
+    {"following": false, "word": "Follow"},
+    {"following": true, "word": "Following"}
   ],
   "reverse_cases": [
     {

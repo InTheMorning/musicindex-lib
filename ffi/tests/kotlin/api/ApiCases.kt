@@ -611,7 +611,8 @@ private fun pageDownloadState(state: JSONObject): LibraryItemState = when (state
 }
 
 private fun runPageActions(path: String) {
-    val cases = JSONObject(File(path).readText()).getJSONArray("cases").objects()
+    val file = JSONObject(File(path).readText())
+    val cases = file.getJSONArray("cases").objects()
     for (c in cases) {
         for (key in listOf("owner", "source")) check(c.text(key).isNotEmpty())
         val downloads = c.optJSONObject("downloads")?.let {
@@ -626,6 +627,9 @@ private fun runPageActions(path: String) {
             "download_word" to c.get("download_word"), "remove_downloads_word" to c.get("remove_downloads_word"))
         check(json(actionsJSON(actual)) == json(expected)) { "page actions: $c" }
     }
+    for (c in file.getJSONArray("follow_word_cases").objects()) {
+        check(pageFollowWord(c.flag("following")) == c.text("word")) { "follow word: $c" }
+    }
     // A show and an episode open in the group podcast (musicindex ADR 0149 R-PODSEARCH-1 item 5).
     check(rowTargetPageOpen(SearchListRowTarget.Show("s", "Show"))
         == FeedPageEvent.Open(FeedPageKind.RELEASE, "s", null, MediumGroup.PODCAST))
@@ -634,7 +638,7 @@ private fun runPageActions(path: String) {
     check(rowTargetPageOpen(SearchListRowTarget.Release("r", "Album"))
         == FeedPageEvent.Open(FeedPageKind.RELEASE, "r", null, MediumGroup.MUSIC))
     check(rowTargetPageOpen(SearchListRowTarget.Search("Band")) == null)
-    val reverseCases = JSONObject(File(path).readText()).getJSONArray("reverse_cases").objects()
+    val reverseCases = file.getJSONArray("reverse_cases").objects()
     check(reverseCases.isNotEmpty())
     for (c in reverseCases) {
         for (key in listOf("owner", "source")) check(c.text(key).isNotEmpty())

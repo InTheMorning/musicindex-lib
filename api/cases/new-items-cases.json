@@ -2,6 +2,32 @@
   "format": "The `follows` and `library` fields give the initial files. The `steps` field gives the events in sequence. Each response uses the URL from its `Send` effect. The `expect` field gives the last saved follow file.\n\nThe `saves` and `library_saves` fields give the counts of the two save effects. The `library_releases` and `library_tracks` fields give the Library GUIDs at the end. The `new` field gives the New view for a `check` step or for the end of the test. The `menu` field lists the row actions.\n\nToday starts at `day_start_secs`. This Week covers the 518,400 seconds before that time. Earlier covers all older rows. Until the first `Clock`, the model uses the start of the UTC day of `unix_secs`.",
   "cases": [
     {
+      "name": "pause saves the play time",
+      "follows": {"follows": [{"kind": "release", "key": "r", "name": "Release"}], "newItems": {"tracks": [{"trackGuid": "t1", "feedGuid": "r", "foundAt": 2200, "playedMs": 0, "durationSecs": 180, "title": "T1", "sources": [{"kind": "release", "key": "r"}], "releaseIsNew": false, "added": false}], "releases": [], "curators": []}},
+      "steps": [
+        {"type": "played", "track_guid": "t1", "played_ms": 10000},
+        {"type": "check_saves", "saves": 0},
+        {"type": "app_paused"}
+      ],
+      "expect": {"follows": [{"kind": "release", "key": "r", "name": "Release"}], "newItems": {"tracks": [{"trackGuid": "t1", "feedGuid": "r", "foundAt": 2200, "playedMs": 10000, "durationSecs": 180, "title": "T1", "sources": [{"kind": "release", "key": "r"}], "releaseIsNew": false, "added": false}], "releases": [], "curators": []}},
+      "saves": 1
+    },
+    {
+      "name": "pause with no change",
+      "follows": {"follows": [{"kind": "release", "key": "r", "name": "Release"}], "newItems": {"tracks": [{"trackGuid": "t1", "feedGuid": "r", "foundAt": 2200, "playedMs": 0, "durationSecs": 180, "title": "T1", "sources": [{"kind": "release", "key": "r"}], "releaseIsNew": false, "added": false}], "releases": [], "curators": []}},
+      "steps": [
+        {"type": "app_paused"},
+        {"type": "check_saves", "saves": 0},
+        {"type": "app_resumed"},
+        {"type": "played", "track_guid": "t1", "played_ms": 10000},
+        {"type": "app_paused"},
+        {"type": "check_saves", "saves": 1},
+        {"type": "app_paused"}
+      ],
+      "expect": {"follows": [{"kind": "release", "key": "r", "name": "Release"}], "newItems": {"tracks": [{"trackGuid": "t1", "feedGuid": "r", "foundAt": 2200, "playedMs": 10000, "durationSecs": 180, "title": "T1", "sources": [{"kind": "release", "key": "r"}], "releaseIsNew": false, "added": false}], "releases": [], "curators": []}},
+      "saves": 1
+    },
+    {
       "name": "first read gives no row",
       "follows": {"follows": [{"kind": "artistName", "key": "a", "name": "Artist"}]},
       "steps": [

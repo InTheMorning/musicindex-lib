@@ -4,7 +4,7 @@ use common::{body, document, effect, state};
 use musicindex_api::{
     FeedPage, FeedPageEvent, FeedPageItem, FeedPageKind, FeedPageRelease, FeedPageView,
     MediumGroup, PageActions, PageDownloads, PageKind, PageMenuItem, PagePlay, PageRightIcon,
-    PageWork, RowTarget, library_track, page_actions, reverse_item, track_order,
+    PageWork, RowTarget, library_track, page_actions, page_follow_word, reverse_item, track_order,
 };
 use serde_json::{Value, json};
 fn kind(text: &str) -> PageKind {
@@ -45,6 +45,7 @@ fn actions(value: &PageActions) -> Value {
             PageMenuItem::Download => "download",
             PageMenuItem::RemoveDownloads => "remove_downloads",
             PageMenuItem::AddToPlaylist => "add_to_playlist",
+            PageMenuItem::Follow => "follow",
             PageMenuItem::AutoBoost => "auto_boost",
             PageMenuItem::SupportLinks => "support_links",
             PageMenuItem::Select => "select",
@@ -322,6 +323,20 @@ fn page_action_cases() {
             }),
             "{}",
             case["name"]
+        );
+    }
+}
+#[test]
+fn page_follow_word_cases() {
+    let document = document("page-actions");
+    for case in document["follow_word_cases"]
+        .as_array()
+        .expect("follow_word_cases")
+    {
+        let following = case["following"].as_bool().expect("following");
+        assert_eq!(
+            page_follow_word(following),
+            case["word"].as_str().expect("word")
         );
     }
 }

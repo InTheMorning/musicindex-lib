@@ -530,6 +530,9 @@ func runNewCases(_ path: URL) throws {
             case "check":
                 checkNew(model, step["new"] as! Object, name)
                 continue
+            case "check_saves":
+                precondition(saves == step["saves"] as! Int, "\(name) step \(index)")
+                continue
             case "remove_release":
                 let guid = text(step, "feed_guid")
                 removed[guid] = model.view().releases.first { $0.feedGuid == guid }!

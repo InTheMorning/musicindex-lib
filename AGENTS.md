@@ -779,7 +779,9 @@ time in 24 h ([api task 072](docs/tasks/api-task-072.md)). The model adds a new 
 with an internal `FeedPage`. `LibraryListsView.new` gives the release, track, playlist and curator rows under the
 headings Today, This Week and Earlier, the count, the badge label and the new track GUIDs. The app gives the start of
 the local day in `Clock.day_start_secs`. The events `Played`, `MarkHeard` and `UndoMarkHeard` end the new state of a
-track, and the undo data stays in memory. The case file is `api/cases/new-items-cases.json`
+track, and the undo data stays in memory. `AppPaused` gives `SaveFollows` when the follows changed after the last
+save. The menu of a release page has the item `Follow` after Add to Playlist, and `page_follow_word` gives "Follow" or
+"Following" ([api task 074](docs/tasks/api-task-074.md)). The case file is `api/cases/new-items-cases.json`
 ([api task 073](docs/tasks/api-task-073.md)). No app uses the segment New at this time.
 
 `PlaylistsModel` in `api/src/library/playlists.rs` holds the personal playlists (Rainbrook ADR 0044 items 38 to 43).
