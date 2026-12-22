@@ -43,6 +43,9 @@ pub struct NodeOptions {
     /// The node gives the list of the newest tracks (Stophammer ADR 0128).
     /// Without it, the app shows no Tracks tab (Rainbrook ADR 0050 item 17).
     pub recent_tracks: bool,
+    /// The node gives the hosts of its feeds (Stophammer ADR 0123 §2). Without it,
+    /// the app shows no value rows after `host:` (musicindex ADR 0112 R-QUERY-20).
+    pub host_list: bool,
     /// The filter parameters of each route and row type.
     pub filter_fields: musicindex_search::saved_filter::FilterFields,
 }
@@ -89,6 +92,7 @@ pub fn node_options(status: u16, body: &[u8]) -> NodeOptions {
             && has("artist_role_filter")
             && has("artist_row_release_artist"),
         recent_tracks: has("recent_tracks"),
+        host_list: has("host_list"),
         list: SearchListOptions {
             plan: musicindex_search::plan::PlanOptions {
                 send_exclusions_only: has("search_exclusion_only"),

@@ -1,8 +1,13 @@
-//! The artist names list (musicindex ADR 0125 R-VIEW-1).
+//! The names lists of the search field panel (musicindex ADR 0125 R-VIEW-1).
+//!
+//! [`ArtistNamesList::new`] gives the artist names after `artist:`,
+//! [`ArtistNamesList::releases`] gives the release titles after `release:`, and
+//! [`ArtistNamesList::hosts`] gives the host values after `host:` (musicindex
+//! ADR 0112 R-QUERY-19 and R-QUERY-20).
 //!
 //! The panel reads one page. The list filters names with [`sort_key`] and keeps
 //! the first eight different IDs in the sequence of the node. It sends the
-//! prefix through [`order_key`]. Each time is in milliseconds on the app clock.
+//! prefix of a name or a title through [`order_key`]. Each time is in milliseconds on the app clock.
 //!
 //! # Examples
 //!
@@ -18,7 +23,7 @@ use crate::list_filter::optional_params;
 use crate::{FilterState, ListFilter};
 use musicindex_search::saved_filter::ListRoute;
 
-use crate::generated::{ArtistNameRow, ArtistNamesPage};
+use crate::generated::{ArtistNameRow, ArtistNamesPage, HostListResponse, RecentFeedsPage};
 use crate::request::{PagedRequest, Requests, Response};
 use crate::url::url;
 use crate::{ListEffect, ListState, UNAVAILABLE_TEXT};
@@ -33,16 +38,50 @@ pub(crate) fn row_id(row: &ArtistNameRow) -> String {
     format!("{}:{}", row.kind, row.key)
 }
 
-/// An artist name row for the search field panel
+/// The route of a names list
+#[derive(Clone, Copy, Debug)]
+enum NameSource {
+    Artists,
+    Releases,
+    Hosts,
+}
+impl NameSource {
+    fn path(self) -> &'static str {
+        match self {
+            Self::Artists => "/v1/artist-names",
+            Self::Releases => "/v1/feeds/by-name",
+            Self::Hosts => "/v1/hosts",
+        }
+    }
+    /// The parameters of the saved filter. A read of the hosts is not a catalog
+    /// request, so it gets no filter (musicindex ADR 0128, open point 3).
+    fn filter(self, saved: Option<&ListFilter>) -> (FilterState, Vec<(&'static str, String)>) {
+        match self {
+            Self::Artists => optional_params(saved, ListRoute::ArtistNames, None),
+            Self::Releases => optional_params(saved, ListRoute::FeedsByName, None),
+            Self::Hosts => (FilterState::Off, Vec::new()),
+        }
+    }
+    /// The value of the parameter `from`.
+    fn start(self, prefix: &str) -> String {
+        match self {
+            Self::Artists | Self::Releases => order_key(prefix),
+            Self::Hosts => sort_key(prefix),
+        }
+    }
+}
+
+/// A row of a names list for the search field panel
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ArtistNameListRow {
-    /// The stable ID, in the form `kind:key`.
+    /// The stable ID. An artist name has the form `kind:key`. A release title
+    /// has its sort key, and a host has its value.
     pub id: String,
-    /// The artist name.
+    /// The artist name, the release title or the host.
     pub name: String,
-    /// The publisher feed GUID, or `None`.
+    /// The publisher feed GUID of an artist name, or `None`.
     pub feed_guid: Option<String>,
-    /// The publisher image URL, or `None`.
+    /// The publisher image URL of an artist name, or `None`.
     pub image_url: Option<String>,
 }
 
@@ -86,18 +125,20 @@ pub struct ArtistNamesView {
 
 /// The rows and request of one open artist names query.
 #[derive(Debug)]
-pub(crate) struct ArtistNamesQueryState {
+struct ArtistNamesQueryState {
+    source: NameSource,
     filter: FilterState,
     filter_params: Vec<(&'static str, String)>,
     prefix: String,
-    pub(crate) page: PagedRequest,
+    page: PagedRequest,
     rows: Vec<ArtistNameListRow>,
     ids: HashSet<String>,
 }
 impl ArtistNamesQueryState {
-    pub(crate) fn with_filter(prefix: String, saved: Option<&ListFilter>) -> Self {
-        let (filter, filter_params) = optional_params(saved, ListRoute::ArtistNames, None);
+    fn with_filter(source: NameSource, prefix: String, saved: Option<&ListFilter>) -> Self {
+        let (filter, filter_params) = source.filter(saved);
         Self {
+            source,
             filter: filter.clone(),
             filter_params,
             prefix,
@@ -106,53 +147,45 @@ impl ArtistNamesQueryState {
             ids: HashSet::new(),
         }
     }
-    pub(crate) fn send(
-        &mut self,
-        base: &str,
-        requests: &mut Requests,
-        effects: &mut Vec<ListEffect>,
-    ) {
-        let mut pairs = vec![("from", order_key(&self.prefix))];
+    fn send(&mut self, base: &str, requests: &mut Requests, effects: &mut Vec<ListEffect>) {
+        let mut pairs = vec![("from", self.source.start(&self.prefix))];
         pairs.extend(self.filter_params.clone());
         requests.send(
             &mut self.page,
-            |_| url(base, "/v1/artist-names", &pairs),
+            |_| url(base, self.source.path(), &pairs),
             effects,
         );
     }
-    pub(crate) fn response(
+    fn response(
         &mut self,
         requests: &mut Requests,
         response: Response<'_>,
         effects: &mut Vec<ListEffect>,
     ) {
-        if let Some(rows) = requests.response::<ArtistNamesPage>(
-            &mut self.page,
-            response,
-            UNAVAILABLE_TEXT,
-            effects,
-        ) {
-            let prefix = sort_key(&self.prefix);
-            for item in rows {
-                if self.rows.len() == NAME_ROW_LIMIT {
-                    break;
-                }
-                if !item.sort_name.starts_with(&prefix) {
-                    continue;
-                }
-                let id = row_id(&item);
-                if self.ids.insert(id.clone()) {
-                    self.rows.push(ArtistNameListRow {
-                        id,
-                        name: item.name,
-                        feed_guid: item.feed_guid,
-                        image_url: item.image_url,
-                    });
-                }
+        let page = &mut self.page;
+        // Each row comes with the key that must start with the prefix.
+        let rows: Option<Vec<(String, ArtistNameListRow)>> = match self.source {
+            NameSource::Artists => requests
+                .response::<ArtistNamesPage>(page, response, UNAVAILABLE_TEXT, effects)
+                .map(|rows| rows.into_iter().map(artist_row).collect()),
+            NameSource::Releases => requests
+                .response::<RecentFeedsPage>(page, response, UNAVAILABLE_TEXT, effects)
+                .map(|rows| rows.into_iter().map(|feed| text_row(feed.title)).collect()),
+            NameSource::Hosts => requests
+                .response::<HostListResponse>(page, response, UNAVAILABLE_TEXT, effects)
+                .map(|rows| rows.into_iter().map(|row| text_row(row.host)).collect()),
+        };
+        let prefix = sort_key(&self.prefix);
+        for (key, row) in rows.into_iter().flatten() {
+            if self.rows.len() == NAME_ROW_LIMIT {
+                break;
+            }
+            if key.starts_with(&prefix) && self.ids.insert(row.id.clone()) {
+                self.rows.push(row);
             }
         }
     }
-    pub(crate) fn view(&self, requests: &Requests) -> ArtistNamesView {
+    fn view(&self, requests: &Requests) -> ArtistNamesView {
         ArtistNamesView {
             filter: self.filter.clone(),
             rows: self.rows.clone(),
@@ -161,19 +194,67 @@ impl ArtistNamesQueryState {
     }
 }
 
-/// One artist names list with its own request state
+fn artist_row(item: ArtistNameRow) -> (String, ArtistNameListRow) {
+    let id = row_id(&item);
+    (
+        item.sort_name,
+        ArtistNameListRow {
+            id,
+            name: item.name,
+            feed_guid: item.feed_guid,
+            image_url: item.image_url,
+        },
+    )
+}
+
+/// A row with only a text. Two texts with the same sort key are one row, so a
+/// title shows one time (musicindex ADR 0112 R-QUERY-19 item 2).
+fn text_row(name: String) -> (String, ArtistNameListRow) {
+    let key = sort_key(&name);
+    (
+        key.clone(),
+        ArtistNameListRow {
+            id: key,
+            name,
+            feed_guid: None,
+            image_url: None,
+        },
+    )
+}
+
+/// One names list with its own request state
 #[derive(Debug)]
 pub struct ArtistNamesList {
+    source: NameSource,
     filter: Option<ListFilter>,
     base_url: String,
     open: Option<ArtistNamesQueryState>,
     requests: Requests,
 }
 impl ArtistNamesList {
-    /// Makes a list with no open query
+    /// Makes a list of the artist names with no open query
     #[must_use]
     pub fn new(base_url: &str) -> Self {
+        Self::with_source(base_url, NameSource::Artists)
+    }
+
+    /// Makes a list of the release titles after `release:` (musicindex ADR 0112
+    /// R-QUERY-19)
+    #[must_use]
+    pub fn releases(base_url: &str) -> Self {
+        Self::with_source(base_url, NameSource::Releases)
+    }
+
+    /// Makes a list of the hosts after `host:` (musicindex ADR 0112 R-QUERY-20).
+    /// The app opens it only when [`crate::NodeOptions::host_list`] is `true`.
+    #[must_use]
+    pub fn hosts(base_url: &str) -> Self {
+        Self::with_source(base_url, NameSource::Hosts)
+    }
+
+    fn with_source(base_url: &str, source: NameSource) -> Self {
         Self {
+            source,
             filter: None,
             base_url: base_url.to_owned(),
             open: None,
@@ -189,6 +270,7 @@ impl ArtistNamesList {
                 self.filter = filter;
                 if let Some(open) = self.open.take() {
                     self.open = Some(ArtistNamesQueryState::with_filter(
+                        self.source,
                         open.prefix,
                         self.filter.as_ref(),
                     ));
@@ -200,6 +282,7 @@ impl ArtistNamesList {
                     open.page.retry();
                 } else {
                     self.open = Some(ArtistNamesQueryState::with_filter(
+                        self.source,
                         prefix,
                         self.filter.as_ref(),
                     ));
@@ -262,7 +345,7 @@ impl ArtistNamesList {
     pub fn view(&self) -> ArtistNamesView {
         self.open.as_ref().map_or_else(
             || ArtistNamesView {
-                filter: optional_params(self.filter.as_ref(), ListRoute::ArtistNames, None).0,
+                filter: self.source.filter(self.filter.as_ref()).0,
                 rows: Vec::new(),
                 state: ListState::Idle,
             },

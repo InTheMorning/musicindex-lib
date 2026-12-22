@@ -646,6 +646,9 @@ pub struct NodeOptions {
     /// The node supports the agreed role filter in the publisher name list.
     #[uniffi(default = false)]
     pub browse_agreed_role_other_than: bool,
+    /// The node gives the hosts for the rows after `host:`.
+    #[uniffi(default = false)]
+    pub host_list: bool,
 }
 impl From<api::NodeOptions> for NodeOptions {
     fn from(value: api::NodeOptions) -> Self {
@@ -656,6 +659,7 @@ impl From<api::NodeOptions> for NodeOptions {
             artist_newest: value.artist_newest,
             browse_agreed_role_other_than: value.browse_agreed_role_other_than,
             recent_tracks: value.recent_tracks,
+            host_list: value.host_list,
             filter_fields: value.filter_fields.into(),
         }
     }
@@ -670,6 +674,7 @@ impl From<NodeOptions> for api::NodeOptions {
             artist_newest: value.artist_newest,
             browse_agreed_role_other_than: value.browse_agreed_role_other_than,
             recent_tracks: value.recent_tracks,
+            host_list: value.host_list,
             filter_fields: value.filter_fields.into(),
         }
     }
@@ -1021,6 +1026,24 @@ impl ArtistNamesList {
     pub fn new(base_url: &str) -> Self {
         Self {
             list: Mutex::new(api::ArtistNamesList::new(base_url)),
+        }
+    }
+    /// Makes a list of the release titles after `release:` (musicindex ADR 0112
+    /// R-QUERY-19)
+    #[uniffi::constructor]
+    #[must_use]
+    pub fn releases(base_url: &str) -> Self {
+        Self {
+            list: Mutex::new(api::ArtistNamesList::releases(base_url)),
+        }
+    }
+    /// Makes a list of the hosts after `host:` (musicindex ADR 0112 R-QUERY-20).
+    /// The app opens it only when `NodeOptions.host_list` is `true`.
+    #[uniffi::constructor]
+    #[must_use]
+    pub fn hosts(base_url: &str) -> Self {
+        Self {
+            list: Mutex::new(api::ArtistNamesList::hosts(base_url)),
         }
     }
     /// Applies one event and gives the effects for the app

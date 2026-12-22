@@ -33,7 +33,13 @@ fn event(value: &Value) -> ArtistNamesEvent {
 fn cases() {
     let document = document("artist-names");
     for case in document["cases"].as_array().expect("cases") {
-        let mut list = ArtistNamesList::new(document["base_url"].as_str().expect("base_url"));
+        let base = document["base_url"].as_str().expect("base_url");
+        let mut list = match case["list"].as_str() {
+            None => ArtistNamesList::new(base),
+            Some("releases") => ArtistNamesList::releases(base),
+            Some("hosts") => ArtistNamesList::hosts(base),
+            Some(other) => panic!("unknown list {other}"),
+        };
         for (index, step) in case["steps"].as_array().expect("steps").iter().enumerate() {
             let effects: Vec<_> = list
                 .update(event(&step["event"]))

@@ -722,8 +722,11 @@ waits, and the ICY state stays (Rainbrook ADR 0036). The case file is `stream/ca
 three artist kinds in one sequence, from A to Z or with the newest release first. `Jump` goes to a letter, and
 `LoadEarlier` reads the rows before it. After a page with no visible row, it reads the next page automatically, with
 no limit (Rainbrook ADR 0050 item 18). `ArtistNamesList` stays the list of the search field panel
-([api task 021](docs/tasks/api-task-021.md)). `ArtistBrowseList::backstage` holds the Backstage browse tab: the
-publisher rows of the same list that `is_backstage` accepts (musicindex ADR 0158 R-AGREED-3 item 4).
+([api task 021](docs/tasks/api-task-021.md)). `ArtistNamesList::releases` gives the names for `release:`, and
+`ArtistNamesList::hosts` gives the hosts for `host:` when `NodeOptions.host_list` is `true` (musicindex ADR 0112
+R-QUERY-19 and R-QUERY-20, [api task 082](docs/tasks/api-task-082.md)). `ArtistBrowseList::backstage` holds the
+Backstage browse tab: the publisher rows of the same list that `is_backstage` accepts (musicindex ADR 0158 R-AGREED-3
+item 4).
 `ArtistBrowseRow.link_state` is optional, because a Backstage row with no link has no state
 ([api task 075](docs/tasks/api-task-075.md)). With the sort A to Z, the Backstage list reads
 `GET /v1/feeds/by-name?medium=publisher`. It sends `agreed_role_other_than=artist` when its constructor gets

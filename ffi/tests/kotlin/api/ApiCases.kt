@@ -284,7 +284,7 @@ private fun nodeView(value: NodeOptions, base: String) = obj(
         "playlist_links" to value.list.playlistLinks,
     ), "track_batch" to value.trackBatch, "link_facts" to value.linkFacts,
     "artist_newest" to value.artistNewest,
-    "recent_tracks" to value.recentTracks,
+    "recent_tracks" to value.recentTracks, "host_list" to value.hostList,
     "browse_agreed_role_other_than" to value.browseAgreedRoleOtherThan,
 )
 private fun recentEvent(value: JSONObject): RecentFeedsEvent = when (value.text("type")) {
@@ -428,7 +428,12 @@ private fun runListCases(path: String) {
             c.checkKeys("name", "owner", "source", "steps")
         }
         val recent = RecentFeedsList(base)
-        val names = ArtistNamesList(base)
+        val names = when (c.optString("list", "artists")) {
+            "artists" -> ArtistNamesList(base)
+            "releases" -> ArtistNamesList.releases(base)
+            "hosts" -> ArtistNamesList.hosts(base)
+            else -> error("Unknown names list.")
+        }
         val tracks = RecentTracksList(base)
         val live = LiveTabList(base)
         val feed = FeedPage(base)

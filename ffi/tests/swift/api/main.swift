@@ -282,7 +282,7 @@ func nodeView(_ value: NodeOptions, _ base: String) -> Object {
         "search_agreed_role_other_than": value.list.searchAgreedRoleOtherThan,
         "playlist_links": value.list.playlistLinks,
     ] as Object, "track_batch": value.trackBatch, "link_facts": value.linkFacts, "artist_newest": value.artistNewest,
-     "recent_tracks": value.recentTracks, "browse_agreed_role_other_than": value.browseAgreedRoleOtherThan]
+     "recent_tracks": value.recentTracks, "host_list": value.hostList, "browse_agreed_role_other_than": value.browseAgreedRoleOtherThan]
 }
 func recentEvent(_ value: Object) -> RecentFeedsEvent {
     switch text(value, "type") {
@@ -431,7 +431,13 @@ for path in CommandLine.arguments.dropFirst(2).dropLast() {
             checkKeys(c, ["name", "owner", "source", "steps"])
         }
         let recent = RecentFeedsList(baseUrl: base)
-        let names = ArtistNamesList(baseUrl: base)
+        let names: ArtistNamesList
+        switch c["list"] as? String ?? "artists" {
+        case "artists": names = ArtistNamesList(baseUrl: base)
+        case "releases": names = ArtistNamesList.releases(baseUrl: base)
+        case "hosts": names = ArtistNamesList.hosts(baseUrl: base)
+        default: fatalError("Unknown names list.")
+        }
         let tracks = RecentTracksList(baseUrl: base)
         let live = LiveTabList(baseUrl: base)
         let feed = FeedPage(baseUrl: base)

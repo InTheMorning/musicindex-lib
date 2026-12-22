@@ -79,6 +79,10 @@ page!(SearchPage, crate::generated::SearchResponseItem);
 page!(RecentFeedsPage, crate::generated::FeedResponse);
 page!(ArtistNamesPage, crate::generated::ArtistNameRow);
 page!(
+    crate::generated::HostListResponse,
+    crate::generated::HostRow
+);
+page!(
     crate::generated::LiveItemsPage,
     crate::generated::LiveItemListResponse
 );

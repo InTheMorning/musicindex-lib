@@ -35,7 +35,8 @@
             "link_facts": false,
             "track_batch": false,
             "artist_newest": false,
-            "recent_tracks": false
+            "recent_tracks": false,
+            "host_list": false
           }
         }
       ]
@@ -73,7 +74,8 @@
             "link_facts": false,
             "track_batch": false,
             "artist_newest": false,
-            "recent_tracks": false
+            "recent_tracks": false,
+            "host_list": false
           }
         }
       ]
@@ -111,7 +113,8 @@
             "link_facts": false,
             "track_batch": false,
             "artist_newest": false,
-            "recent_tracks": false
+            "recent_tracks": false,
+            "host_list": false
           }
         }
       ]
@@ -149,7 +152,8 @@
             "link_facts": false,
             "track_batch": false,
             "artist_newest": false,
-            "recent_tracks": false
+            "recent_tracks": false,
+            "host_list": false
           }
         }
       ]
@@ -187,7 +191,8 @@
             "link_facts": false,
             "track_batch": false,
             "artist_newest": false,
-            "recent_tracks": false
+            "recent_tracks": false,
+            "host_list": false
           }
         }
       ]
@@ -228,7 +233,8 @@
             "link_facts": false,
             "track_batch": false,
             "artist_newest": false,
-            "recent_tracks": false
+            "recent_tracks": false,
+            "host_list": false
           }
         }
       ]
@@ -266,7 +272,8 @@
             "link_facts": false,
             "track_batch": false,
             "artist_newest": false,
-            "recent_tracks": false
+            "recent_tracks": false,
+            "host_list": false
           }
         }
       ]
@@ -306,7 +313,8 @@
             "link_facts": true,
             "track_batch": false,
             "artist_newest": false,
-            "recent_tracks": false
+            "recent_tracks": false,
+            "host_list": false
           }
         }
       ]
@@ -346,7 +354,8 @@
             "link_facts": false,
             "track_batch": false,
             "artist_newest": false,
-            "recent_tracks": false
+            "recent_tracks": false,
+            "host_list": false
           }
         }
       ]
@@ -384,7 +393,8 @@
             "link_facts": false,
             "track_batch": false,
             "artist_newest": false,
-            "recent_tracks": false
+            "recent_tracks": false,
+            "host_list": false
           }
         }
       ]
@@ -412,7 +422,8 @@
             "link_facts": false,
             "track_batch": false,
             "artist_newest": false,
-            "recent_tracks": false
+            "recent_tracks": false,
+            "host_list": false
           }
         }
       ]
@@ -440,7 +451,8 @@
             "link_facts": false,
             "track_batch": false,
             "artist_newest": false,
-            "recent_tracks": false
+            "recent_tracks": false,
+            "host_list": false
           }
         }
       ]
@@ -473,7 +485,8 @@
             "link_facts": false,
             "track_batch": false,
             "artist_newest": false,
-            "recent_tracks": false
+            "recent_tracks": false,
+            "host_list": false
           }
         }
       ]
@@ -501,7 +514,8 @@
             "link_facts": false,
             "track_batch": false,
             "artist_newest": false,
-            "recent_tracks": false
+            "recent_tracks": false,
+            "host_list": false
           }
         }
       ]
@@ -534,7 +548,8 @@
             "link_facts": false,
             "track_batch": false,
             "artist_newest": false,
-            "recent_tracks": false
+            "recent_tracks": false,
+            "host_list": false
           }
         }
       ]
@@ -575,7 +590,8 @@
             "link_facts": true,
             "track_batch": false,
             "artist_newest": false,
-            "recent_tracks": false
+            "recent_tracks": false,
+            "host_list": false
           }
         }
       ]
@@ -613,7 +629,8 @@
             "link_facts": false,
             "track_batch": false,
             "artist_newest": false,
-            "recent_tracks": false
+            "recent_tracks": false,
+            "host_list": false
           }
         }
       ]
@@ -643,7 +660,8 @@
             "link_facts": false,
             "track_batch": false,
             "artist_newest": false,
-            "recent_tracks": false
+            "recent_tracks": false,
+            "host_list": false
           }
         }
       ]
@@ -678,7 +696,8 @@
             "link_facts": false,
             "track_batch": false,
             "artist_newest": false,
-            "recent_tracks": false
+            "recent_tracks": false,
+            "host_list": false
           }
         }
       ]
@@ -716,7 +735,8 @@
             "link_facts": false,
             "track_batch": true,
             "artist_newest": false,
-            "recent_tracks": false
+            "recent_tracks": false,
+            "host_list": false
           }
         }
       ]
@@ -756,7 +776,8 @@
             "link_facts": false,
             "track_batch": false,
             "artist_newest": true,
-            "recent_tracks": false
+            "recent_tracks": false,
+            "host_list": false
           }
         }
       ]
@@ -795,7 +816,8 @@
             "link_facts": false,
             "track_batch": false,
             "artist_newest": false,
-            "recent_tracks": false
+            "recent_tracks": false,
+            "host_list": false
           }
         }
       ]
@@ -834,7 +856,8 @@
             "link_facts": false,
             "track_batch": false,
             "artist_newest": false,
-            "recent_tracks": false
+            "recent_tracks": false,
+            "host_list": false
           }
         }
       ]
@@ -873,7 +896,8 @@
             "link_facts": false,
             "track_batch": false,
             "artist_newest": false,
-            "recent_tracks": false
+            "recent_tracks": false,
+            "host_list": false
           }
         }
       ]
@@ -911,7 +935,8 @@
             "link_facts": false,
             "track_batch": false,
             "artist_newest": false,
-            "recent_tracks": true
+            "recent_tracks": true,
+            "host_list": false
           }
         }
       ]
@@ -921,7 +946,43 @@
       "owner": "Stophammer ADR 0133",
       "source": "docs/tasks/api-task-078.md",
       "steps": [
-        {"event": {"type": "node_options", "status": 200, "body": {"search_filters": {"publisher": ["agreed_role_other_than"]}, "list_filters": {"feeds/by-name": {"publisher": ["agreed_role_other_than"]}}}}, "effects": [], "view": {"url": "https://node.example/old/v1/node/capabilities", "list": {"send_exclusions_only": false, "search_medium": false, "search_role_filter": false, "playlist_links": false, "search_agreed_role_other_than": true}, "link_facts": false, "track_batch": false, "artist_newest": false, "recent_tracks": false, "browse_agreed_role_other_than": true}}
+        {
+          "event": {
+            "type": "node_options",
+            "status": 200,
+            "body": {
+              "search_filters": {
+                "publisher": [
+                  "agreed_role_other_than"
+                ]
+              },
+              "list_filters": {
+                "feeds/by-name": {
+                  "publisher": [
+                    "agreed_role_other_than"
+                  ]
+                }
+              }
+            }
+          },
+          "effects": [],
+          "view": {
+            "url": "https://node.example/old/v1/node/capabilities",
+            "list": {
+              "send_exclusions_only": false,
+              "search_medium": false,
+              "search_role_filter": false,
+              "playlist_links": false,
+              "search_agreed_role_other_than": true
+            },
+            "link_facts": false,
+            "track_batch": false,
+            "artist_newest": false,
+            "recent_tracks": false,
+            "browse_agreed_role_other_than": true,
+            "host_list": false
+          }
+        }
       ]
     },
     {
@@ -929,7 +990,44 @@
       "owner": "Stophammer ADR 0133",
       "source": "docs/tasks/api-task-078.md",
       "steps": [
-        {"event": {"type": "node_options", "status": 200, "body": {"search_filters": {"publisher": ["agreed_role_other_than"]}, "list_filters": {"feeds/recent": {"publisher": ["agreed_role_other_than"]}}, "capabilities": []}}, "effects": [], "view": {"url": "https://node.example/old/v1/node/capabilities", "list": {"send_exclusions_only": false, "search_medium": false, "search_role_filter": false, "playlist_links": false, "search_agreed_role_other_than": true}, "link_facts": false, "track_batch": false, "artist_newest": false, "recent_tracks": false, "browse_agreed_role_other_than": false}}
+        {
+          "event": {
+            "type": "node_options",
+            "status": 200,
+            "body": {
+              "search_filters": {
+                "publisher": [
+                  "agreed_role_other_than"
+                ]
+              },
+              "list_filters": {
+                "feeds/recent": {
+                  "publisher": [
+                    "agreed_role_other_than"
+                  ]
+                }
+              },
+              "capabilities": []
+            }
+          },
+          "effects": [],
+          "view": {
+            "url": "https://node.example/old/v1/node/capabilities",
+            "list": {
+              "send_exclusions_only": false,
+              "search_medium": false,
+              "search_role_filter": false,
+              "playlist_links": false,
+              "search_agreed_role_other_than": true
+            },
+            "link_facts": false,
+            "track_batch": false,
+            "artist_newest": false,
+            "recent_tracks": false,
+            "browse_agreed_role_other_than": false,
+            "host_list": false
+          }
+        }
       ]
     },
     {
@@ -937,7 +1035,44 @@
       "owner": "Stophammer ADR 0133",
       "source": "docs/tasks/api-task-078.md",
       "steps": [
-        {"event": {"type": "node_options", "status": 200, "body": {"search_filters": {"feed": ["agreed_role_other_than"]}, "list_filters": {"feeds/by-name": {"publisher": ["agreed_role_other_than"]}}, "capabilities": []}}, "effects": [], "view": {"url": "https://node.example/old/v1/node/capabilities", "list": {"send_exclusions_only": false, "search_medium": false, "search_role_filter": false, "playlist_links": false, "search_agreed_role_other_than": false}, "link_facts": false, "track_batch": false, "artist_newest": false, "recent_tracks": false, "browse_agreed_role_other_than": true}}
+        {
+          "event": {
+            "type": "node_options",
+            "status": 200,
+            "body": {
+              "search_filters": {
+                "feed": [
+                  "agreed_role_other_than"
+                ]
+              },
+              "list_filters": {
+                "feeds/by-name": {
+                  "publisher": [
+                    "agreed_role_other_than"
+                  ]
+                }
+              },
+              "capabilities": []
+            }
+          },
+          "effects": [],
+          "view": {
+            "url": "https://node.example/old/v1/node/capabilities",
+            "list": {
+              "send_exclusions_only": false,
+              "search_medium": false,
+              "search_role_filter": false,
+              "playlist_links": false,
+              "search_agreed_role_other_than": false
+            },
+            "link_facts": false,
+            "track_batch": false,
+            "artist_newest": false,
+            "recent_tracks": false,
+            "browse_agreed_role_other_than": true,
+            "host_list": false
+          }
+        }
       ]
     },
     {
@@ -945,7 +1080,83 @@
       "owner": "Stophammer ADR 0133",
       "source": "docs/tasks/api-task-078.md",
       "steps": [
-        {"event": {"type": "node_options", "status": 200, "body": {"search_filters": {"publisher": ["role"]}, "list_filters": {"feeds/by-name": {"feed": ["agreed_role_other_than"]}}, "capabilities": []}}, "effects": [], "view": {"url": "https://node.example/old/v1/node/capabilities", "list": {"send_exclusions_only": false, "search_medium": false, "search_role_filter": false, "playlist_links": false, "search_agreed_role_other_than": false}, "link_facts": false, "track_batch": false, "artist_newest": false, "recent_tracks": false, "browse_agreed_role_other_than": false}}
+        {
+          "event": {
+            "type": "node_options",
+            "status": 200,
+            "body": {
+              "search_filters": {
+                "publisher": [
+                  "role"
+                ]
+              },
+              "list_filters": {
+                "feeds/by-name": {
+                  "feed": [
+                    "agreed_role_other_than"
+                  ]
+                }
+              },
+              "capabilities": []
+            }
+          },
+          "effects": [],
+          "view": {
+            "url": "https://node.example/old/v1/node/capabilities",
+            "list": {
+              "send_exclusions_only": false,
+              "search_medium": false,
+              "search_role_filter": false,
+              "playlist_links": false,
+              "search_agreed_role_other_than": false
+            },
+            "link_facts": false,
+            "track_batch": false,
+            "artist_newest": false,
+            "recent_tracks": false,
+            "browse_agreed_role_other_than": false,
+            "host_list": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Capabilities ['host_list']",
+      "owner": "Rainbrook ADR 0050 item 17 and Stophammer ADR 0128",
+      "source": "Stophammer 9769e37",
+      "steps": [
+        {
+          "event": {
+            "type": "node_options",
+            "status": 200,
+            "body": {
+              "api_version": "1",
+              "capabilities": [
+                "host_list"
+              ],
+              "entity_types": [],
+              "include_params": {},
+              "medium_groups": [],
+              "node_pubkey": "node",
+              "search_filters": {}
+            }
+          },
+          "effects": [],
+          "view": {
+            "url": "https://node.example/old/v1/node/capabilities",
+            "list": {
+              "send_exclusions_only": false,
+              "search_medium": false,
+              "search_role_filter": false,
+              "playlist_links": false
+            },
+            "link_facts": false,
+            "track_batch": false,
+            "artist_newest": false,
+            "host_list": true,
+            "recent_tracks": false
+          }
+        }
       ]
     }
   ]

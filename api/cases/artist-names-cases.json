@@ -1462,6 +1462,282 @@
           }
         }
       ]
+    },
+    {
+      "name": "Release titles show one time and start with the prefix",
+      "owner": "musicindex ADR 0112 R-QUERY-19 item 2",
+      "source": "The node on 2026-12-22",
+      "list": "releases",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "prefix": "ROCK "
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/old/v1/feeds/by-name?from=rock"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [
+                {
+                  "feed_guid": "feed-1",
+                  "feed_url": "https://feeds.example/1",
+                  "title": "ROCK + ROLL",
+                  "raw_medium": "music",
+                  "release_artist": "Artist",
+                  "release_artist_source": "itunes_author",
+                  "release_artist_sort": null,
+                  "release_date": 1761431288,
+                  "last_build_date": 1797869553,
+                  "release_kind": "unknown",
+                  "description": null,
+                  "image_url": null,
+                  "publisher_text": "Wavlake",
+                  "publisher_feed_title": null,
+                  "publisher_feed_guid": null,
+                  "language": null,
+                  "explicit": false,
+                  "episode_count": 1,
+                  "newest_item_at": 1761431288,
+                  "oldest_item_at": 1761431288,
+                  "copy_count": 0,
+                  "created_at": 1776628926,
+                  "updated_at": 1797869553,
+                  "pending_guid_change": null
+                },
+                {
+                  "feed_guid": "feed-2",
+                  "feed_url": "https://feeds.example/2",
+                  "title": "Rock + Roll",
+                  "raw_medium": "music",
+                  "release_artist": "Artist",
+                  "release_artist_source": "itunes_author",
+                  "release_artist_sort": null,
+                  "release_date": 1761431288,
+                  "last_build_date": 1797869553,
+                  "release_kind": "unknown",
+                  "description": null,
+                  "image_url": null,
+                  "publisher_text": "Wavlake",
+                  "publisher_feed_title": null,
+                  "publisher_feed_guid": null,
+                  "language": null,
+                  "explicit": false,
+                  "episode_count": 1,
+                  "newest_item_at": 1761431288,
+                  "oldest_item_at": 1761431288,
+                  "copy_count": 0,
+                  "created_at": 1776628926,
+                  "updated_at": 1797869553,
+                  "pending_guid_change": null
+                },
+                {
+                  "feed_guid": "feed-3",
+                  "feed_url": "https://feeds.example/3",
+                  "title": "Rock de Yate",
+                  "raw_medium": "music",
+                  "release_artist": "Artist",
+                  "release_artist_source": "itunes_author",
+                  "release_artist_sort": null,
+                  "release_date": 1761431288,
+                  "last_build_date": 1797869553,
+                  "release_kind": "unknown",
+                  "description": null,
+                  "image_url": null,
+                  "publisher_text": "Wavlake",
+                  "publisher_feed_title": null,
+                  "publisher_feed_guid": null,
+                  "language": null,
+                  "explicit": false,
+                  "episode_count": 1,
+                  "newest_item_at": 1761431288,
+                  "oldest_item_at": 1761431288,
+                  "copy_count": 0,
+                  "created_at": 1776628926,
+                  "updated_at": 1797869553,
+                  "pending_guid_change": null
+                },
+                {
+                  "feed_guid": "feed-4",
+                  "feed_url": "https://feeds.example/4",
+                  "title": "Rocket",
+                  "raw_medium": "music",
+                  "release_artist": "Artist",
+                  "release_artist_source": "itunes_author",
+                  "release_artist_sort": null,
+                  "release_date": 1761431288,
+                  "last_build_date": 1797869553,
+                  "release_kind": "unknown",
+                  "description": null,
+                  "image_url": null,
+                  "publisher_text": "Wavlake",
+                  "publisher_feed_title": null,
+                  "publisher_feed_guid": null,
+                  "language": null,
+                  "explicit": false,
+                  "episode_count": 1,
+                  "newest_item_at": 1761431288,
+                  "oldest_item_at": 1761431288,
+                  "copy_count": 0,
+                  "created_at": 1776628926,
+                  "updated_at": 1797869553,
+                  "pending_guid_change": null
+                },
+                {
+                  "feed_guid": "feed-5",
+                  "feed_url": "https://feeds.example/5",
+                  "title": "Rod",
+                  "raw_medium": "music",
+                  "release_artist": "Artist",
+                  "release_artist_source": "itunes_author",
+                  "release_artist_sort": null,
+                  "release_date": 1761431288,
+                  "last_build_date": 1797869553,
+                  "release_kind": "unknown",
+                  "description": null,
+                  "image_url": null,
+                  "publisher_text": "Wavlake",
+                  "publisher_feed_title": null,
+                  "publisher_feed_guid": null,
+                  "language": null,
+                  "explicit": false,
+                  "episode_count": 1,
+                  "newest_item_at": 1761431288,
+                  "oldest_item_at": 1761431288,
+                  "copy_count": 0,
+                  "created_at": 1776628926,
+                  "updated_at": 1797869553,
+                  "pending_guid_change": null
+                }
+              ],
+              "pagination": {
+                "has_more": true,
+                "cursor": "next"
+              },
+              "meta": {
+                "api_version": "v1",
+                "node_pubkey": "node"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "rows": [
+              {
+                "id": "rock + roll",
+                "name": "ROCK + ROLL",
+                "feed_guid": null,
+                "image_url": null
+              },
+              {
+                "id": "rock de yate",
+                "name": "Rock de Yate",
+                "feed_guid": null,
+                "image_url": null
+              },
+              {
+                "id": "rocket",
+                "name": "Rocket",
+                "feed_guid": null,
+                "image_url": null
+              }
+            ],
+            "state": "idle"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hosts start with the prefix",
+      "owner": "musicindex ADR 0112 R-QUERY-20",
+      "source": "The node on 2026-12-22",
+      "list": "hosts",
+      "steps": [
+        {
+          "event": {
+            "type": "open",
+            "prefix": " WAV"
+          },
+          "effects": [
+            {
+              "type": "send",
+              "request": 1,
+              "url": "https://node.example/old/v1/hosts?from=wav"
+            }
+          ],
+          "view": {
+            "rows": [],
+            "state": "loading"
+          }
+        },
+        {
+          "event": {
+            "type": "response",
+            "request": 1,
+            "status": 200,
+            "retry_after": null,
+            "body": {
+              "data": [
+                {
+                  "host": "wavlake.com",
+                  "feed_count": 8458
+                },
+                {
+                  "host": "wavlake.example",
+                  "feed_count": 1
+                },
+                {
+                  "host": "willshare.com",
+                  "feed_count": 6
+                }
+              ],
+              "pagination": {
+                "has_more": true,
+                "cursor": "next"
+              },
+              "meta": {
+                "api_version": "v1",
+                "node_pubkey": "node"
+              }
+            },
+            "now_ms": 0
+          },
+          "effects": [],
+          "view": {
+            "rows": [
+              {
+                "id": "wavlake.com",
+                "name": "wavlake.com",
+                "feed_guid": null,
+                "image_url": null
+              },
+              {
+                "id": "wavlake.example",
+                "name": "wavlake.example",
+                "feed_guid": null,
+                "image_url": null
+              }
+            ],
+            "state": "idle"
+          }
+        }
+      ]
     }
   ]
 }
