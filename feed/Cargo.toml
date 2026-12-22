@@ -9,6 +9,9 @@ description = "The feed parse of the suite with no network call: the parser call
 
 [dependencies]
 musicindex-node = { path = "../node" }
+# The crate does not call roxmltree. The line sets the lowest version for the lock file of each app, because
+# `stophammer-parser` also accepts 0.21.1. That version overflows the stack on a feed with very deep elements.
+roxmltree = "0.21.2"
 serde = { version = "1", features = ["derive"] }
 sha2 = "0.10"
 stophammer-parser = { git = "https://github.com/InTheMorning/stophammer-parser", rev = "7c4898dc14bb6ad342ce5549916209e0a983ebbb", default-features = false }

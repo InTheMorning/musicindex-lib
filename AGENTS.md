@@ -184,7 +184,8 @@ measures, and else no `TLEN`.
 `involved_people_value` gives the edit value of a `TIPL` or `TMCL` frame from (role, name)
 pairs. The crate owns the separators of that value (musicindex ADR 0101 R-TAG-1 item 4).
 
-`read_podcast_tags` and `track::read_tags` read only the new names.
+`read_podcast_tags` and `track::read_tags` read only the new names. `track::canonical_musicindex_key` gives the field
+name of a tag key.
 `write_id3v24_edits` writes the field edits of HitIt, and the trait `ReferenceSource` gives it
 the pictures and the transcripts, because the app owns the network.
 
@@ -253,8 +254,9 @@ item 2).
 `feed/` holds the crate `musicindex-feed`. It is the feed parse with no network call
 (musicindex ADR 0121 R-IO-1). `read_values` reads the text of a feed with
 `stophammer-parser` and the profile `stophammer` (musicindex ADR 0101 R-FEED-1). `image_url`
-gives the image URL of an item (musicindex ADR 0096 R-IMAGE-1). `funding_url` gives the funding link of an item, else
-of its channel (musicindex ADR 0101 R-TAG-12).
+gives the image URL of an item (musicindex ADR 0096 R-IMAGE-1). A feed with very deep elements does not overflow the
+stack, because the crate needs `roxmltree` 0.21.2 or later ([feed task 006](docs/tasks/feed-task-006.md)).
+`funding_url` gives the funding link of an item, else of its channel (musicindex ADR 0101 R-TAG-12).
 
 `media_candidates` gives the media candidates of an item in order. `SourceTrial` gives the
 next source after a failure (musicindex ADR 0150 R-SOURCEORDER-1 and R-SOURCEORDER-2,

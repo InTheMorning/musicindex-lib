@@ -1773,6 +1773,7 @@ name = "musicindex-feed"
 version = "0.1.0"
 dependencies = [
  "musicindex-node",
+ "roxmltree",
  "serde",
  "serde_json",
  "sha2",

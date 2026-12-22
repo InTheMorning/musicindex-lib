@@ -388,7 +388,21 @@ fn push_tag_text(track_tags: &mut TrackTags, key: String, value: String) {
     }
 }
 
-fn canonical_musicindex_key(key: &str) -> Option<&'static str> {
+/// Gives the field name of [`MUSICINDEX_VOCABULARY`] for the tag key `key`.
+///
+/// The key is a frame label with no frame ID, for example `Podcast Feed Guid`.
+/// The compare ignores the letter case and repeated spaces.
+///
+/// # Examples
+///
+/// ```
+/// use musicindex_tags::track::canonical_musicindex_key;
+///
+/// assert_eq!(canonical_musicindex_key("PODCAST FEED GUID"), Some("Feed Guid"));
+/// assert_eq!(canonical_musicindex_key("TITLE"), None);
+/// ```
+#[must_use]
+pub fn canonical_musicindex_key(key: &str) -> Option<&'static str> {
     let normalized = normalize_key(key);
     MUSICINDEX_VOCABULARY
         .iter()
