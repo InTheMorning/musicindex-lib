@@ -2,11 +2,13 @@
 //!
 //! musicindex ADR 0067 items 79 and 80 own the rule. A confirmed release artist
 //! has the name of the feed when it is the title of the feed or its own
-//! `itunes:author`. The match ignores capitals and punctuation, and "&" is "and".
+//! `itunes:author`. The match ignores capitals, diacritics and punctuation.
+//! The match treats "&" as "and".
 //! A credit that holds the name as full words also matches.
 
 use std::sync::LazyLock;
 
+use musicindex_search::name_order::fold_marks;
 use regex::Regex;
 
 /// A run of characters that are not a letter or a number. It is the same class
@@ -15,14 +17,16 @@ static NOT_LETTER_OR_NUMBER: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"[^\p{L}\p{N}]+").expect("the pattern of a name separator is valid")
 });
 
-/// Gives the match form of a name. The function changes the text to lowercase,
-/// changes each "&" to " and ", changes each run of characters that are not a
-/// letter or a number to one space, and removes the spaces at the two ends.
+/// Normalizes a name for a match
+///
+/// The function applies [`fold_marks`] and changes each "&" to " and ".
+/// It changes each group of characters other than letters or numbers to one space.
+/// It removes spaces at the start and end.
 #[must_use]
 pub fn norm_name(name: &str) -> String {
-    let lower = name.to_lowercase().replace('&', " and ");
+    let folded = fold_marks(name).replace('&', " and ");
     NOT_LETTER_OR_NUMBER
-        .replace_all(&lower, " ")
+        .replace_all(&folded, " ")
         .trim()
         .to_owned()
 }
