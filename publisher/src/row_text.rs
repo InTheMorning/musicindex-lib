@@ -21,7 +21,7 @@ use crate::kind::{ArtistGroup, PublisherRow, publisher_kind};
 use crate::link_state::LinkState;
 use crate::release_artist::ReleasePublisherRow;
 use crate::roles::{
-    FEED_WORD, KnownRole, agreed_role_label, agreed_words_label, known_roles, role_label,
+    FEED_WORD, KnownRole, agreed_role_label, agreed_values_label, known_roles, rel_set, role_label,
 };
 
 /// The credit line of a row with no artist (musicindex ADR 0122 R-CLIENT-3).
@@ -359,11 +359,11 @@ pub fn work_type_word(row: &ReleasePublisherRow, page_role: KnownRole) -> Option
             });
         }
         LinkState::Name => return None,
-        LinkState::Confirmed => agreed_words_label(&row.agreed_roles()),
-        LinkState::RoleFromRelease => role_label(&known_roles(&[row
-            .music_rel
-            .as_deref()
-            .unwrap_or_default()])),
+        LinkState::Confirmed => agreed_values_label(&row.agreed_roles()),
+        LinkState::RoleFromRelease => {
+            let roles = rel_set(row.music_rel.as_deref().unwrap_or_default());
+            role_label(&known_roles(&roles))
+        }
     };
     Some(if label.dot == RowDot::Feed {
         TypeWord::linked(page_role.screen_word(), RowDot::Role(page_role), state)

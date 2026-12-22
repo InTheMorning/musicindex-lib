@@ -74,7 +74,7 @@ pub struct PublisherFacts {
     /// give the field.
     #[uniffi(default = None)]
     pub one_way_link_count: Option<i64>,
-    /// The roles of the confirmed links.
+    /// The role tokens of the confirmed links.
     pub agreed_roles: Option<Vec<String>>,
     /// The artist names of the confirmed release links. `None` is a row that
     /// does not give the field.
@@ -210,7 +210,7 @@ impl From<roles::RoleLabel> for PublisherRoleLabel {
     }
 }
 
-/// Gives the label and dot from a list of agreed role values.
+/// Gives the label and dot from a list of agreed role tokens.
 #[uniffi::export]
 #[must_use]
 #[allow(
@@ -228,7 +228,7 @@ pub struct CuratorRouteItem {
     pub feed_guid: String,
     /// The title of the publisher feed.
     pub title: String,
-    /// The roles of the confirmed release links of the feed.
+    /// The role tokens of the confirmed release links of the feed.
     pub agreed_roles: Option<Vec<String>>,
     /// The count of the confirmed playlist links of the feed.
     pub two_way_playlist_link_count: Option<i64>,

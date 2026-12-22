@@ -796,10 +796,10 @@
         "roles": []
       },
       "name": "empty agreed role values permit the name match",
-      "owner": "musicindex ADR 0156 item 79",
+      "owner": "Stophammer ADR 0126 item 14, Stophammer ADR 0049 §6 and musicindex ADR 0158 R-AGREED-1",
       "playlist_links": true,
       "row": {
-        "agreed_roles": ["  ", ", ,"],
+        "agreed_roles": ["", "  "],
         "confirmed_release_artists": ["Kiza G"],
         "title": "Kiza G",
         "two_way_link_count": 1
@@ -808,16 +808,16 @@
     },
     {
       "expected": {
-        "group": "stated",
+        "group": null,
         "inferred": false,
-        "kind": "artist",
-        "roles": [
-          "artist",
-          "label"
+        "kind": "feed",
+        "roles": [],
+        "other_roles": [
+          "artist label"
         ]
       },
-      "name": "a role value with two words gives two roles",
-      "owner": "musicindex ADR 0097 R-ROLE-3 and Stophammer ADR 0049 §6",
+      "name": "a role value with two words gives one other role",
+      "owner": "Stophammer ADR 0126 item 14, Stophammer ADR 0049 §6 and musicindex ADR 0158 R-AGREED-1",
       "playlist_links": true,
       "row": {
         "agreed_roles": [
@@ -830,20 +830,22 @@
     },
     {
       "expected": {
-        "group": "stated",
+        "group": null,
         "inferred": false,
-        "kind": "artist",
-        "roles": [
-          "artist",
-          "label"
+        "kind": "feed",
+        "roles": [],
+        "other_roles": [
+          "record label",
+          "zine"
         ]
       },
-      "name": "a role value with a comma gives two roles",
-      "owner": "musicindex ADR 0097 R-ROLE-3 and Stophammer ADR 0049 §6",
+      "name": "record label and zine give a feed with two other roles",
+      "owner": "Stophammer ADR 0126 item 14, Stophammer ADR 0049 §6 and musicindex ADR 0158 R-AGREED-1",
       "playlist_links": true,
       "row": {
         "agreed_roles": [
-          "label,artist"
+          "record label",
+          "zine"
         ],
         "title": "Kiza G",
         "two_way_link_count": 3
@@ -1174,7 +1176,7 @@
     },
     {
       "name": "other roles in the kind are sorted and unique",
-      "owner": "musicindex ADR 0158 R-AGREED-2",
+      "owner": "Stophammer ADR 0126 item 14, Stophammer ADR 0049 §6 and musicindex ADR 0158 R-AGREED-1",
       "playlist_links": true,
       "row_kind": "publisher",
       "row": {
@@ -1183,7 +1185,8 @@
         "agreed_roles": [
           "Zine studio",
           "Studio",
-          "band"
+          "band",
+          "zine studio"
         ]
       },
       "expected": {
@@ -1192,7 +1195,7 @@
         "other_roles": [
           "band",
           "studio",
-          "zine"
+          "zine studio"
         ],
         "inferred": false,
         "group": null
@@ -1836,14 +1839,25 @@
     },
     {
       "name": "other roles are sorted and each appears once",
-      "owner": "musicindex ADR 0158 R-AGREED-2",
+      "owner": "Stophammer ADR 0126 item 14, Stophammer ADR 0049 §6 and musicindex ADR 0158 R-AGREED-1",
       "roles": [
         "Studio",
-        "record label, Zine",
+        "record label",
         "studio",
         "zine"
       ],
       "text": "Record label · Studio · Zine",
+      "role": null,
+      "dot": "neutral"
+    },
+    {
+      "name": "record label and zine give a neutral dot",
+      "owner": "Stophammer ADR 0126 item 14, Stophammer ADR 0049 §6 and musicindex ADR 0158 R-AGREED-1",
+      "roles": [
+        "record label",
+        "zine"
+      ],
+      "text": "Record label · Zine",
       "role": null,
       "dot": "neutral"
     }
@@ -2218,6 +2232,29 @@
         "two_way_link_count": 2
       },
       "source": "musicindex search.html at 026782b publisherKindFromRow and publisherRowKind"
+    },
+    {
+      "entity": "publisher",
+      "episode_count": null,
+      "expected": {
+        "word": "Record label · Zine",
+        "dot": "neutral",
+        "hollow": false,
+        "state": "confirmed"
+      },
+      "medium": null,
+      "name": "record label and zine give one label with a neutral dot",
+      "owner": "Stophammer ADR 0126 item 14, Stophammer ADR 0049 §6 and musicindex ADR 0158 R-AGREED-1",
+      "playlist_links": true,
+      "release_kind": null,
+      "row": {
+        "agreed_roles": [
+          "record label",
+          "zine"
+        ],
+        "title": "A",
+        "two_way_link_count": 1
+      }
     },
     {
       "entity": "publisher",

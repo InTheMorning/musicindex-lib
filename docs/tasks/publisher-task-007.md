@@ -12,10 +12,12 @@ Main session choice, 2026-12-21: a publisher row with no `two_way_link_count` ke
 state, also when it has agreed roles. The task did not ask for a change of that rule.
 
 Main session choice, 2026-12-21, after the Astra review: `work_type_word` gives the label from the words of
-`rel_set` and does not divide a word again, so `rel="record label, zine"` gives "Record label · Zine". Each
-`agreed_roles` value of the node stays a `rel` value that the crate divides (musicindex ADR 0097 R-ROLE-3 and
-Stophammer ADR 0049 §6, case "a role value with two words gives two roles"). Thus a node value "record label" gives
-two roles. Open: if the node gives each agreed word as one value, this rule needs a change in its owning ADR.
+`rel_set` and does not divide a word again, so `rel="record label, zine"` gives "Record label · Zine".
+
+Operator choice, 2026-12-21, a defect correction relayed by the orchestrator session: each `agreed_roles` value of
+the node is one role token, so the node value "record label" gives one role (Stophammer ADR 0126 item 14 and
+Stophammer ADR 0049 §6). [Publisher task 008](publisher-task-008.md) has the correction. It replaces the split of the
+agreed values in decision 1 and the example `"label studio host"` in decision 2.
 
 ## Defect
 

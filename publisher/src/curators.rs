@@ -9,7 +9,7 @@ use std::cmp::Ordering;
 
 use musicindex_search::name_order::order_key;
 
-use crate::roles::{KnownRole, RoleLabel, agreed_role_label, agreed_roles};
+use crate::roles::{KnownRole, RoleLabel, agreed_role_label, agreed_roles, rel_set};
 
 /// One row of the route `playlist-publishers`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -18,7 +18,7 @@ pub struct CuratorRouteRow {
     pub feed_guid: String,
     /// The title of the publisher feed.
     pub title: String,
-    /// The roles of the confirmed release links of the feed.
+    /// The role tokens of the confirmed release links of the feed.
     pub agreed_roles: Option<Vec<String>>,
     /// The count of the confirmed playlist links of the feed.
     pub two_way_playlist_link_count: Option<i64>,
@@ -104,12 +104,7 @@ pub fn curator_rows(
         {
             continue;
         }
-        let mut values: Vec<&str> = item
-            .agreed_roles
-            .iter()
-            .flatten()
-            .map(String::as_str)
-            .collect();
+        let mut values = item.agreed_roles.clone().unwrap_or_default();
         values.extend(
             links
                 .iter()
@@ -117,7 +112,8 @@ pub fn curator_rows(
                     link.feed_guid == item.feed_guid
                         && link.role_agreement.as_deref() == Some("both")
                 })
-                .filter_map(|link| link.role.as_deref()),
+                .filter_map(|link| link.role.as_deref())
+                .flat_map(rel_set),
         );
         let (roles, other_roles) = agreed_roles(&values);
         rows.push(CuratorRow {

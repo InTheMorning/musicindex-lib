@@ -84,15 +84,13 @@ impl KnownRole {
     }
 }
 
-/// The known roles of a list of role values, in the sequence of
-/// [`KnownRole::ALL`], with no role two times. The function reads each value
-/// with [`rel_set`], so a value can hold more than one word. It ignores each
-/// word that is not a known role (musicindex ADR 0097 R-ROLE-3 and R-ROLE-6).
+/// Gives the known roles in the sequence of [`KnownRole::ALL`], without duplicates.
+/// Each agreed value is one role token (musicindex ADR 0158 R-AGREED-1).
 #[must_use]
 pub fn known_roles<S: AsRef<str>>(values: &[S]) -> Vec<KnownRole> {
     let given: Vec<KnownRole> = values
         .iter()
-        .flat_map(|value| rel_set(value.as_ref()))
+        .filter_map(|value| agreed_role_token(value.as_ref()))
         .filter_map(|word| KnownRole::from_word(&word))
         .collect();
     KnownRole::ALL
@@ -148,17 +146,20 @@ pub fn role_label(roles: &[KnownRole]) -> RoleLabel {
     agreed_role_label(roles, &[])
 }
 
-/// Gives the known and other roles from agreed values. Each value is a `rel`
-/// value, and [`rel_set`] gives its words (Stophammer ADR 0049 §6).
+/// Gives the known and other roles from agreed role tokens.
 pub(crate) fn agreed_roles<S: AsRef<str>>(values: &[S]) -> (Vec<KnownRole>, Vec<String>) {
-    split_words(values.iter().flat_map(|value| rel_set(value.as_ref())))
+    split_words(
+        values
+            .iter()
+            .filter_map(|value| agreed_role_token(value.as_ref())),
+    )
 }
 
-/// Gives the label and dot from agreed words that [`rel_set`] already gave.
-/// The function does not divide a word again, so "record label" stays one role.
-pub(crate) fn agreed_words_label(words: &[String]) -> RoleLabel {
-    let (known, other) = split_words(words.iter().cloned());
-    agreed_role_label(&known, &other)
+/// Removes leading and trailing white space and changes the role token to lowercase.
+/// An empty role token gives `None`.
+pub(crate) fn agreed_role_token(value: &str) -> Option<String> {
+    let token = value.trim();
+    (!token.is_empty()).then(|| token.to_lowercase())
 }
 
 /// Divides agreed words into the known roles and the other roles.
@@ -179,7 +180,7 @@ fn split_words(words: impl Iterator<Item = String>) -> (Vec<KnownRole>, Vec<Stri
     (known, other)
 }
 
-/// Gives the label and dot from a list of agreed `rel` values
+/// Gives the label and dot from a list of agreed role tokens
 /// (musicindex ADR 0158 R-AGREED-1 and R-AGREED-2).
 #[must_use]
 pub fn agreed_values_label<S: AsRef<str>>(values: &[S]) -> RoleLabel {
@@ -230,8 +231,9 @@ mod tests {
 
     #[test]
     fn agreed_words_are_not_divided_again() {
-        let label = agreed_values_label(&["record label, zine"]);
+        let label = agreed_values_label(&[" Record label ", "Zine", "", "  "]);
         assert_eq!(label.text, "Record label · Zine");
+        assert_eq!(label.role, None);
         assert_eq!(label.dot, RowDot::Neutral);
     }
 
@@ -242,8 +244,8 @@ mod tests {
             [KnownRole::Artist, KnownRole::Label]
         );
         assert_eq!(
-            known_roles(&[" curator ", "artist,label"]),
-            [KnownRole::Artist, KnownRole::Label, KnownRole::Curator]
+            known_roles(&[" curator ", "Artist label", " "]),
+            [KnownRole::Curator]
         );
     }
 }

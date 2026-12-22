@@ -11,7 +11,7 @@
 //! [`crate::names`] can give an inferred artist (musicindex ADR 0156 item 79).
 
 use crate::names::{credit_match, publisher_names};
-use crate::roles::{KnownRole, agreed_roles, known_roles, rel_set};
+use crate::roles::{KnownRole, agreed_role_token, agreed_roles, known_roles};
 
 /// The link facts of one publisher feed.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -32,7 +32,7 @@ pub struct PublisherRow {
     /// The count of the one-way release links (Stophammer ADR 0126 item 14).
     /// `None` is a node that does not give the field.
     pub one_way_link_count: Option<i64>,
-    /// The roles of the confirmed links.
+    /// The role tokens of the confirmed links.
     pub agreed_roles: Option<Vec<String>>,
     /// The artist names of the confirmed release links (Stophammer ADR 0061).
     /// `None` is a row that does not give the field.
@@ -162,7 +162,7 @@ pub fn is_backstage(row: &PublisherRow) -> bool {
     row.agreed_roles
         .iter()
         .flatten()
-        .flat_map(|value| rel_set(value))
+        .filter_map(|value| agreed_role_token(value))
         .any(|word| word != KnownRole::Artist.word())
 }
 
@@ -206,5 +206,19 @@ pub fn artist_group(
                 _ => None,
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{PublisherRow, is_backstage};
+
+    #[test]
+    fn artist_label_role_belongs_to_backstage() {
+        let row = PublisherRow {
+            agreed_roles: Some(vec!["artist label".to_owned()]),
+            ..PublisherRow::default()
+        };
+        assert!(is_backstage(&row));
     }
 }
