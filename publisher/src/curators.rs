@@ -9,7 +9,7 @@ use std::cmp::Ordering;
 
 use musicindex_search::name_order::order_key;
 
-use crate::roles::{KnownRole, RoleLabel, agreed_role_label, agreed_roles, rel_set};
+use crate::roles::{KnownRole, RoleLabel, agreed_role_label, agreed_roles, normalized_role_values};
 
 /// One row of the route `playlist-publishers`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -31,7 +31,7 @@ pub struct CuratorRouteRow {
 pub struct PlaylistLink {
     /// The GUID of the publisher feed that the link names.
     pub feed_guid: String,
-    /// The `rel` value of the link.
+    /// The normalized role value of the link.
     pub role: Option<String>,
     /// The role agreement of the link (Stophammer ADR 0049 §6a). Only `both`
     /// gives a role.
@@ -113,7 +113,7 @@ pub fn curator_rows(
                         && link.role_agreement.as_deref() == Some("both")
                 })
                 .filter_map(|link| link.role.as_deref())
-                .flat_map(rel_set),
+                .flat_map(normalized_role_values),
         );
         let (roles, other_roles) = agreed_roles(&values);
         rows.push(CuratorRow {

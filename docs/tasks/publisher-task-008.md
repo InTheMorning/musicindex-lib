@@ -5,9 +5,7 @@ session confirmed the defect on 2026-12-21. The correction needs no decision rec
 
 Status: done.
 
-Main session choice, 2026-12-21: the `role` of a playlist link keeps `rel_set`, because its documentation says that it
-is a `rel` value. Open: the node joins the roles of this field with ", ". A link with only the role "record label" has
-no comma, so the crate still divides it.
+The `role` of a playlist link has its own correction in [publisher task 009](publisher-task-009.md).
 
 ## Defect
 

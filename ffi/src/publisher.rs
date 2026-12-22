@@ -241,7 +241,7 @@ pub struct CuratorRouteItem {
 pub struct CuratorPlaylistLink {
     /// The GUID of the publisher feed that the link names.
     pub feed_guid: String,
-    /// The `rel` value of the link.
+    /// The normalized role value of the link.
     pub role: Option<String>,
     /// The role agreement of the link. Only `both` gives a role.
     pub role_agreement: Option<String>,

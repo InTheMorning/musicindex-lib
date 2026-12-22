@@ -124,6 +124,13 @@ pub fn rel_set(value: &str) -> Vec<String> {
     words
 }
 
+/// Splits a normalized role value at commas.
+/// The node normalizes the input (Stophammer ADR 0049 §6).
+/// Use [`rel_set`] for a raw `rel` value from a feed.
+pub(crate) fn normalized_role_values(value: &str) -> Vec<String> {
+    value.split(',').filter_map(agreed_role_token).collect()
+}
+
 /// The role label of a feed and the color of its dot.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct RoleLabel {
@@ -227,6 +234,16 @@ mod tests {
             ["artist", "record label"]
         );
         assert_eq!(rel_set("  "), [] as [std::string::String; 0]);
+    }
+
+    #[test]
+    fn normalized_role_values_split_only_at_commas() {
+        assert_eq!(normalized_role_values("record label"), ["record label"]);
+        assert_eq!(
+            normalized_role_values("label, record label"),
+            ["label", "record label"]
+        );
+        assert_eq!(normalized_role_values(""), [] as [String; 0]);
     }
 
     #[test]

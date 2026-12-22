@@ -364,25 +364,53 @@
         {
           "count_text": "1 playlist",
           "feed_guid": "g",
-          "label": "Label · Curator",
-          "role": "label",
-          "dot": "label",
-          "roles": [
-            "label",
-            "curator"
-          ]
+          "label": "Curator label",
+          "role": null,
+          "dot": "neutral",
+          "roles": []
         }
       ],
       "links": [
         {
           "feed_guid": "g",
-          "role": "Curator label",
+          "role": "curator label",
           "role_agreement": "both"
         }
       ],
-      "name": "a link role with two words gives two roles",
+      "name": "a link role with two words gives one role",
       "order": "newest",
-      "owner": "musicindex ADR 0081 R-CURATOR-3 items 2 and 5 and musicindex ADR 0097 R-ROLE-3 and Stophammer ADR 0049 §6",
+      "owner": "Stophammer ADR 0049 §6 and Stophammer ADR 0126 item 14",
+      "reversed": false,
+      "route": [
+        {
+          "feed_guid": "g",
+          "newest_playlist_at": 100,
+          "title": "G",
+          "two_way_playlist_link_count": 1
+        }
+      ]
+    },
+    {
+      "expected": [
+        {
+          "count_text": "1 playlist",
+          "feed_guid": "g",
+          "label": "Record label",
+          "role": null,
+          "dot": "neutral",
+          "roles": []
+        }
+      ],
+      "links": [
+        {
+          "feed_guid": "g",
+          "role": "record label",
+          "role_agreement": "both"
+        }
+      ],
+      "name": "an agreed link role gives the label Record label",
+      "order": "newest",
+      "owner": "Stophammer ADR 0049 §6 and Stophammer ADR 0126 item 14",
       "reversed": false,
       "route": [
         {
