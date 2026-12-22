@@ -79,4 +79,3 @@ Visual: none in this repository.
   first Rainbrook build of the crate does this check.
 - A temporary Rust generator made the signed events of the cases with the secrets 3, 5 and 7. The generator is
   deleted. To change an event, write a new generator.
-- Rainbrook and the Android client app do not call the functions yet.

@@ -31,8 +31,7 @@ example list, run `deno run --allow-net search/scripts/examples-give-rows.mjs`. 
 each example gives rows on the live node ([search task 001](docs/tasks/search-task-001.md)).
 `apply_field_row` of the crate and the binding, and `applyFieldRow` of the module, apply a
 field list row to the text (musicindex ADR 0117 R-CORE-1,
-[search task 003](docs/tasks/search-task-003.md)). The copy of the website does not have
-`applyFieldRow` yet.
+[search task 003](docs/tasks/search-task-003.md)).
 
 The module `library_match` of the crate gives the Library rows that match a query, for the
 section "In your Library" of design B item P-9 (musicindex ADR 0117 R-CORE-1). A word or a
@@ -42,7 +41,8 @@ phrase reads the title, the artist and the release title of a row, but `title:`,
 "Guns N' Roses" ([api task 083](docs/tasks/api-task-083.md)). The app applies the other fields, and
 it sorts and groups the ids. The case file is `search/cases/library-match-cases.json`, and the JavaScript module has no
 copy
-([search task 004](docs/tasks/search-task-004.md)). No app uses the function at this time.
+([search task 004](docs/tasks/search-task-004.md)). No app calls the function by its own binding name. The Library
+search of `LibraryModel` uses it.
 
 The module `saved_filter` of the crate applies one saved filter, for example
 `-host:wavlake.com`, to each catalog request (musicindex ADR 0128 R-QUERY-24 to R-QUERY-27,
@@ -53,8 +53,7 @@ lists for the route. A field that does not go gives the state "not fully filtere
 token. `keeps_library_row` applies the saved filter to a Library row. The four lists of
 `musicindex-api` take the event `Filter` and give the state `filter` in their view. The case
 files are `search/cases/saved-filter-cases.json` and `api/cases/list-filter-cases.json`, with a
-recorded capabilities answer, because the Stophammer code is not deployed. No app uses the
-saved filter at this time.
+recorded capabilities answer.
 
 The crate and the module also read the field `host:` of musicindex ADR 0062. They give the
 host match function of its rule R-QUERY-16. HitIt pins a commit with this change, and the
@@ -78,8 +77,7 @@ R-QUERY-22). `medium` is not a positive term, so `kind:playlist` also needs a wo
 filter or an exclusion (Stophammer ADR 0123 §1). Alone, it gives the note that asks for a
 word. With no option, `kind:playlist` sends no request. `kind:playlist` with
 `album` or `single` also sends no request. The track count filter removes each playlist
-([search task 001](docs/tasks/search-task-001.md)). The website adds `medium` in its page at
-this time, and its copy of the module does not have the option.
+([search task 001](docs/tasks/search-task-001.md)).
 
 The field `role:` of musicindex ADR 0118 R-QUERY-23 has the values `artist`, `label` and
 `curator`. Its row shows only with the option `PlanOptions::search_role_filter` in the crate and
@@ -114,8 +112,8 @@ script on the result of a protocol call. `unnamedControls` reads `Accessibility.
 reads the axe rule `color-contrast`, and `axeFindings` gives each other axe violation: the impacts critical and serious
 are faults, and the other impacts are report lines. `termListFaults` checks the term list, and `labelFindings` checks
 the names that `controlNames` gives. The format of the term list is in the module. `axeRun` runs in the page after
-the walk injects `fit/vendor/axe-core/axe.min.js`, axe-core 4.14.1 with its MPL-2.0 license. No app uses the checks
-at this time ([fit-check task 002](docs/tasks/fit-check-task-002.md)).
+the walk injects `fit/vendor/axe-core/axe.min.js`, axe-core 4.14.1 with its MPL-2.0 license. The website and
+Studio use the checks ([fit-check task 002](docs/tasks/fit-check-task-002.md)).
 
 The gate of ADR 0148 R-UICHECK-4 is a ratchet with a baseline list in each app. `findingKey` gives the key of a
 finding: its check, its rule and its element, with no width. The axe selector can hold page data, so the walk gives
@@ -142,8 +140,7 @@ The function `amount::split_amount` gives the part of each recipient entry of on
 millisats (musicindex ADR 0114 R-AMOUNT-1 to R-AMOUNT-5). It uses the same shares function as
 `percentages`. The case file `value/cases/amounts.json` holds each example of ADR 0114, and
 `value/tests/amounts.rs` runs each case. Rainbrook keeps a copy of that file with the same
-bytes (musicindex ADR 0114 R-VALUE-4 item 9). No app pins a commit with this function at this
-time.
+bytes (musicindex ADR 0114 R-VALUE-4 item 9).
 
 `build-info/` holds the crate `musicindex-build-info` of musicindex ADR 0083 R-VERSION-8. It gives the version, the git revision and
 the build time of a Rust app. The build script of the app calls `build::emit`, and the app
@@ -216,8 +213,7 @@ follows the chain (musicindex ADR 0161 R-COVER-5 item 1, [fetch-guard task 001](
 
 The feature `test-support` gives `GuardedFetch::accept_address_for_tests`. Only a
 dev-dependency turns on that feature. The crate has no dependency on a different crate of this
-repository. No app pins the crate at this time. stophammer keeps its own guard until it uses
-the crate.
+repository. stophammer uses `check_url`, and musicindex-covers uses the fetch.
 
 `fetch/` holds the crate `musicindex-fetch` of musicindex ADR 0092 R-STATION-1 and
 R-STATION-2. HitIt and musicindex-live-publisher use it. `FeedReader` reads a feed with
@@ -272,7 +268,7 @@ and the items with an audio enclosure. It gives the error `NoMedium` for a feed 
 (R-PRIVATE-5). A text that the parser cannot read gives `Unreadable`.
 
 The case file is `feed/cases/private-feed-cases.json`. The choices of the function are in
-[feed task 001](docs/tasks/feed-task-001.md). No app uses the function at this time.
+[feed task 001](docs/tasks/feed-task-001.md).
 
 `cover_address` gives the address `BASE/v1/KEY/SIDE.webp` of a cover copy, and `cover_key` gives `KEY`: the first 32
 hexadecimal digits of the SHA-256 of the exact cover URL text (musicindex ADR 0161 R-COVER-1 and R-COVER-12). The
@@ -281,7 +277,7 @@ function removes one slash at the end of `BASE`, and `BASE` is not an input of t
 `feed/cases/cover-address-cases.json` runs in Rust, in the module test, and in the Swift and Kotlin runners. The
 module test runs in Node.js 22 or with `deno test -A`. `musicindex-ffi` exports `cover_address`, `cover_key`,
 `CoverSide` and `default_cover_base`, and `musicindex-wasm` does not export the function at this time
-([feed task 004](docs/tasks/feed-task-004.md)). No app uses the function at this time. `BASE` has the address
+([feed task 004](docs/tasks/feed-task-004.md)). `BASE` has the address
 form of musicindex ADR 0157, so the function uses `check_base` of `musicindex-node`. The module has a copy of the
 check, `checkBase`, and its test also runs the address cases of `node/cases/node-cases.json`.
 
@@ -295,7 +291,7 @@ and R-NODE-4). `Services.relay` is the relay override, else the list field `rela
 after a failure (R-NODE-6). The crate has no
 network call. `musicindex-ffi` exports the subject in `ffi/src/node.rs`, with `check_base` as `check_node_address`
 and the error as `NodeAddressError`. The case file is `node/cases/node-cases.json`
-([node task 001](docs/tasks/node-task-001.md)). No app uses the crate at this time.
+([node task 001](docs/tasks/node-task-001.md)).
 
 `runner-common/` holds the crate `musicindex-runner-common` of musicindex ADR 0160 and ADR 0161 R-COVER-9. It is the
 shared code of the server runners: the settings from environment variables, the file write through a temporary file,
@@ -541,7 +537,7 @@ to four different cover URLs, or the placeholder (musicindex ADR 0021 R-ART-3 it
 ADR 0132 item 21). Two covers give A, B, B, A, and three covers give A, B, C, A. Each URL must pass
 `good_image_url` of `musicindex-feed`. The app gives the cover URLs. A browse or search artist row has no cover URLs,
 so a mosaic there needs one more request for each row. The case file is `api/cases/artwork-cases.json`
-([api task 069](docs/tasks/api-task-069.md)). No app uses the function at this time.
+([api task 069](docs/tasks/api-task-069.md)).
 
 The crate holds the route, the paging, the 429 pause, the join of equal requests and the list state. It has no
 network call, no clock and no timer (musicindex ADR 0121 R-IO-1). The case file is
@@ -574,7 +570,7 @@ labels. With no full state list, the menu has the two entries (musicindex ADR 01
 [api task 068](docs/tasks/api-task-068.md)). `RemoveDownloads` also shows when
 no track can play. On an artist page, the app gives the tracks of each listed release.
 The `FeedPage` header of an artist gives the track count 0, and the count 0 gives the words for more than one track
-([api task 071](docs/tasks/api-task-071.md)). No app gives the states at this time.
+([api task 071](docs/tasks/api-task-071.md)).
 
 `PillModel` keeps one pending undo and gives the removal and Up Next pill texts (musicindex ADR 0139 R-NOTICE-2
 and R-NOTICE-4). A short pill pauses the covered undo pill and then returns it with its remaining time.
@@ -621,7 +617,7 @@ the song list of an episode.
 delay and the stall budget of Rainbrook ADR 0021. The app gives each event with its time. The model gives the actions of each deadline
 that the time reached, and the view gives the next deadline for the timer of the app. After the pause limit, the app
 sets `PlaybackState::Released`. The case file is `api/cases/player/limits-cases.json`
-([api task 041](docs/tasks/api-task-041.md)). No app uses the model at this time.
+([api task 041](docs/tasks/api-task-041.md)).
 
 The module `boost` holds the boost rules of the two phone apps (Rainbrook ADR 0047, ADR 0038, ADR 0039 and ADR 0024).
 The module gives the URL and the decode of an on-demand track value read
@@ -654,7 +650,7 @@ app keeps the kept title and the feed title ([api task 046](docs/tasks/api-task-
 the comment, and `bolt11::amount_msat` gives the amount of an invoice (Rainbrook ADR 0023). The app makes each
 request and gives each answer body. The app gives each time, each play identifier and each stored value, and it
 keeps the stores, the wallet and the payment. `ffi/src/boost.rs` exports the module. The case files are in
-`api/cases/boost/` ([api task 029](docs/tasks/api-task-029.md)). No app uses this code at this time.
+`api/cases/boost/` ([api task 029](docs/tasks/api-task-029.md)).
 
 The module `play_feed` gives the URL and the decode of the feed read of the play, in the medium group of the
 record ([api task 054](docs/tasks/api-task-054.md), [api task 058](docs/tasks/api-task-058.md)). It is for the value
@@ -667,19 +663,18 @@ The module `info_menu` gives the groups of the player info menu and the song tha
 (Rainbrook ADR 0048 items 49 to 51, [api task 059](docs/tasks/api-task-059.md)). `info_menu_state` gives the groups
 and the action of each entry, `track_song_select` gives the song, and `info_menu_support_links` gives the support
 links (Rainbrook ADR 0031 items 17 and 18, [api task 060](docs/tasks/api-task-060.md)). The app draws the menu and does the action
-(musicindex ADR 0117 R-CORE-1). Rainbrook at 689cc77 and Rainbrook for Android at cd69949 use `info_menu_state`
-and `track_song_select`. No app uses `info_menu_support_links` at this time. `track_song_select` takes the group
+(musicindex ADR 0117 R-CORE-1). `track_song_select` takes the group
 of a relay song from the payload key `group` (musicindex ADR 0149 R-PODSEARCH-5 item 5,
 [api task 062](docs/tasks/api-task-062.md)). The binding function `relay_payload_group` gives the group
 of a payload by the same rule. The rule applies also to a dead block and to a payload with no item GUID (musicindex
-ADR 0146 R-BOOSTSONG-3 item 2, [api task 063](docs/tasks/api-task-063.md)). No app uses `relay_payload_group` at
-this time. The cases are in `api/cases/info-menu-cases.json`.
+ADR 0146 R-BOOSTSONG-3 item 2, [api task 063](docs/tasks/api-task-063.md)). The cases are in
+`api/cases/info-menu-cases.json`.
 
 The module `boost::play_values` keeps the value of each on-demand play from its start to its end. The owner is
 Rainbrook ADR 0047 §Auto-boost of an on-demand item and §Manual boost ([api task 061](docs/tasks/api-task-061.md)). It gives the
 gate of the payload, the release target and name, `has_value` for the heart, the manual target and one boost moment
-for each play. The binding object is `BoostPlayValues`. The app reads the value, waits for the read and pays. No app
-uses this code at this time. The cases are in `api/cases/boost/play-values-cases.json`.
+for each play. The binding object is `BoostPlayValues`. The app reads the value, waits for the read and pays. The cases
+are in `api/cases/boost/play-values-cases.json`.
 
 The module `boost::payer` gives the payment and retry steps of a boost as a step function (Rainbrook ADR 0047 and
 ADR 0023). It gives the part results and the result counts. The app does each request and each wallet call, and it
@@ -700,7 +695,7 @@ and the words of a Library item, and the playback source.
 restart, the task match, the progress step and the file store decision `may_store`. The app sends `TaskStarted` for
 each `StartDownload` before the next event. The app keeps the HTTP download, the files, the setting store and the
 screens. `ffi/src/download.rs` exports the module, and the case files are in `api/cases/download/`
-([api task 030](docs/tasks/api-task-030.md)). No app uses this code at this time.
+([api task 030](docs/tasks/api-task-030.md)).
 
 `track_row_actions` gives the ⋯ menu and the two slides of a track row from one list, so each slide action is also
 a menu item with the same label (musicindex ADR 0152 R-SLIDE-5). The input is the place (a list, Up Next, a
@@ -708,7 +703,7 @@ playlist or the segment New), the `LibraryItemState`, **Select**, a playable ite
 the Library toggle and the Download toggle, the sequence of each slide and the action of a full slide. The app shows
 the result and does each action. The case file is `api/cases/download/track-actions-cases.json`
 ([api task 067](docs/tasks/api-task-067.md)). The place `New` has only **Mark as Heard** in its trailing slide
-(musicindex ADR 0155 R-NEW-10, [api task 073](docs/tasks/api-task-073.md)). No app uses the function at this time.
+(musicindex ADR 0155 R-NEW-10, [api task 073](docs/tasks/api-task-073.md)).
 
 The module `display_session` of `stream/` holds the relay display session (Rainbrook ADR 0008, ADR 0011, ADR 0018 and
 ADR 0028 rule 13). `DisplaySession` takes the relay events and gives the waits and the shown track. The app runs each
@@ -739,7 +734,7 @@ name row (Stophammer ADR 0126 item 14). The app gives them to `entity_artwork`
 
 `RecentTracksList` holds the list of the Tracks browse tab (Rainbrook ADR 0050 items 16 to 20). It reads
 `GET /v1/recent-tracks`, and the node limits the tracks of each release (stophammer ADR 0128). The app opens it only
-when `NodeOptions.recent_tracks` is `true`. The node with this route is not deployed
+when `NodeOptions.recent_tracks` is `true`.
 ([api task 022](docs/tasks/api-task-022.md)).
 
 `LiveTabList` holds the Live tab with the segments My Stations, Music and Podcasts (musicindex ADR 0140 R-LIVETAB-1 to
@@ -851,7 +846,7 @@ Shows and Episodes, the open view, the Shows rows from A to Z, the Episodes with
 The event `PodcastView` selects a view, and `show_episodes` gives the episodes of a show page. A stored track keeps the
 publish date of its item in the optional key `pubDate`. The saved filter also applies to the shows and the
 episodes (musicindex ADR 0128 R-QUERY-27). The case file is `api/cases/library-podcast-cases.json`
-([api task 065](docs/tasks/api-task-065.md)). No app uses the segment Podcasts at this time.
+([api task 065](docs/tasks/api-task-065.md)).
 
 The first segment New gives the new items from the follows (musicindex ADR 0155). The follow kind `Release` follows
 one release. The followed read keeps the known GUIDs of each follow in the key `knownGuids` of `follows.json`, and
@@ -864,7 +859,7 @@ the local day in `Clock.day_start_secs`. The events `Played`, `MarkHeard` and `U
 track, and the undo data stays in memory. `AppPaused` gives `SaveFollows` when the follows changed after the last
 save. The menu of a release page has the item `Follow` after Add to Playlist, and `page_follow_word` gives "Follow" or
 "Following" ([api task 074](docs/tasks/api-task-074.md)). The case file is `api/cases/new-items-cases.json`
-([api task 073](docs/tasks/api-task-073.md)). No app uses the segment New at this time.
+([api task 073](docs/tasks/api-task-073.md)).
 
 `PlaylistsModel` in `api/src/library/playlists.rs` holds the personal playlists (Rainbrook ADR 0044 items 38 to 43).
 It reads and writes the iPhone file `playlists.json` as bytes, with the Swift keys. The app gives each identifier and
@@ -876,7 +871,7 @@ validator headers, or an outcome with no request. The app does the HTTP call and
 the error text and the value play of a private track. `is_private_key` tells if a feed or track key has the prefix
 `private:` of a private feed, and the binding exports it. The case files are `api/cases/playlists-cases.json` and
 `api/cases/private-feed-cases.json`, and `ffi/src/playlists.rs` and `ffi/src/library.rs` export the subject
-([api task 028](docs/tasks/api-task-028.md)). No app uses this code at this time.
+([api task 028](docs/tasks/api-task-028.md)).
 
 The response types in `api/src/generated.rs` come from the stophammer OpenAPI document. The copy
 of the document is `api/openapi/openapi.json`, and the first line of `generated.rs` names its

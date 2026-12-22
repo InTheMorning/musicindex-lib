@@ -10,7 +10,7 @@ the two phone apps starts in musicindex-lib, and the parse of a relay event is a
 Record: musicindex ADR 0123 at musicindex `bad5620`. R-NWC-2 items 5 and 6 add the relay messages and the
 session. R-NWC-3 gives the app only the socket, the wake timer, the URI store and the screen labels.
 
-Status: the code starts on 2026-12-12.
+Status: the code, the tests and the bindings are complete.
 
 ## Orchestrator Choices, 2026-12-12
 

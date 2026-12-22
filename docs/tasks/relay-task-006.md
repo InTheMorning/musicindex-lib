@@ -154,6 +154,5 @@ Visual: none. Rainbrook and Rainbrook for Android show the current value as they
 
 ## Open
 
-1. Rainbrook and Rainbrook for Android call `plan_live_item` and `parse_relay_event` now. They move to
-   `plan_live_values` and `LiveValueRotation` in their own tasks. An app that reads an address of the form `Server`
+1. Closed: Rainbrook and Rainbrook for Android use `LiveValueRotation`. An app that reads an address of the form `Server`
    must use the Socket.IO source, because the display URLs are empty.

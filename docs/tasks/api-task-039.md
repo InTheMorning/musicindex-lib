@@ -12,7 +12,7 @@ It needs the history form of the crate, so that it does not write a temporary `C
 `~/build/xcode/rainbrook/Tests/RainbrookCoreTests/BoostHistoryTests.swift`. The iPhone revision examined is
 `e9f4d11`.
 
-Status: the code starts on 2026-12-13.
+Status: the code, the tests and the bindings are complete.
 
 ## Goal
 

@@ -3,7 +3,7 @@
 Owner: musicindex ADR 0128 R-QUERY-24 to R-QUERY-27, in
 `../musicindex/docs/adr/0128-one-saved-filter-applies-to-each-catalog-request.md` (musicindex commit `5e747fa`).
 The orchestrator session sent this task on 2026-12-09. The server contract is Stophammer ADR 0126 items 53 to 62 at
-`d41c51e`. The Stophammer code is not deployed, so each test uses a recorded capabilities answer.
+`d41c51e`. Each test uses a recorded capabilities answer.
 
 ## Goal
 

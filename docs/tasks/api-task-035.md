@@ -12,7 +12,7 @@ and L6 on 2026-12-12, because Android slice 4 needs only L7. The iPhone sources 
 `~/build/xcode/rainbrook/Tests/RainbrookCoreTests/BoostSettingsTests.swift` and `FieldEditTests.swift`. The
 iPhone revision examined is `e9f4d11`.
 
-Status: the code starts on 2026-12-12.
+Status: the code, the tests and the bindings are complete.
 
 ## Goal
 

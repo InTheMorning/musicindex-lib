@@ -12,7 +12,7 @@ Source: the task L5 of the orchestrator session of 2026-12-12, for the Android p
 (lines 1 to 175). The iPhone test is `~/build/xcode/rainbrook/Tests/RainbrookCoreTests/BoostPayerTests.swift` (30
 tests). The iPhone revision examined is `e9f4d11`.
 
-Status: the code starts on 2026-12-12.
+Status: the code, the tests and the bindings are complete.
 
 ## Goal
 

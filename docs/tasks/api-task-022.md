@@ -87,4 +87,4 @@ Visual: none in this repository. The app sessions do the visual checks of Rainbr
 
 The main session made the change and ran the gate. All checks passed. Each binding runner passed 11 newest tracks
 cases with 89 steps. The Astra review found one defect: a page that has only known rows did not continue. Criterion 12
-now has a case for it. No test used a live node, because the node with this route is not deployed.
+now has a case for it. No test used a live node.

@@ -8,7 +8,7 @@ Source: the task L3 of the orchestrator session of 2026-12-12, for the Android p
 `docs/plans/parity-step-6-payments-plan.md` at rainbrook-android `3c7dbaf`. The iPhone source is
 `~/build/xcode/rainbrook/Rainbrook/Core/BoostRecord.swift`.
 
-Status: the code starts on 2026-12-12.
+Status: the code, the tests and the bindings are complete.
 
 ## Goal
 

@@ -9,7 +9,7 @@ iPhone source is `~/build/xcode/rainbrook/Rainbrook/Core/BoostOverride.swift` (t
 property `all`). The iPhone test is `~/build/xcode/rainbrook/Tests/RainbrookCoreTests/BoostOverrideTests.swift` (3
 tests). The iPhone revision examined is `e9f4d11`.
 
-Status: the code starts on 2026-12-13.
+Status: the code, the tests and the bindings are complete.
 
 ## Goal
 

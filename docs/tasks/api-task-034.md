@@ -10,7 +10,7 @@ Source: the task L4 of the orchestrator session of 2026-12-12, for the Android p
 `~/build/xcode/rainbrook/Rainbrook/Core/LightningAddress.swift` and `Core/Bolt11.swift`. The iPhone tests are
 `~/build/xcode/rainbrook/Tests/RainbrookCoreTests/LightningAddressTests.swift` and `Bolt11Tests.swift`.
 
-Status: the code starts on 2026-12-12.
+Status: the code, the tests and the bindings are complete.
 
 ## Goal
 

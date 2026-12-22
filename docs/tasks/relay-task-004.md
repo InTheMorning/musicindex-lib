@@ -74,4 +74,3 @@ Visual: none in this repository.
 - `Url::join` uses the WHATWG rules. A resolver of Foundation can give a different result for an unusual reference.
 - A `404` with `event_not_found` is not a document. The app does not call the parser for it, and uses the static
   `podcast:value` (R-MI-2).
-- Rainbrook and the Android client app do not call the functions yet.
