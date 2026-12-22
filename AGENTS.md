@@ -381,6 +381,10 @@ and R-CLIENT-4), and the type word of a release for a search row, a release page
 release (R-CLIENT-2). The credit line and the type word of a Library row take the medium of the feed
 (musicindex ADR 0124 R-PRIVATE-4 items 2 and 3). A feed that is not music gets "Show" and "Episode", and its
 credit line is the `itunes:author` value or no line ([feed task 001](docs/tasks/feed-task-001.md)). The case file `publisher/cases/publisher-cases.json` names the record of each case.
+Each client implementation of the role label runs that file (musicindex ADR 0158 R-AGREED-5 item 1). An `agreed_roles`
+value of the node is one role. `normalized_role_values` divides a role value that the node normalized, only at commas.
+`rel_roles` and `rel_set` divide a raw `rel`, and `rel_roles` keeps the letter case and the sequence of the feed. No
+binding exports these three functions ([publisher task 010](docs/tasks/publisher-task-010.md)).
 `musicindex-ffi` exports the subject in `ffi/src/publisher.rs` for Rainbrook. The functions are
 `publisher_kind`, `artist_group`, `publisher_credit_match`, `publisher_role_label`,
 `release_artist_row`, `curator_rows`, `track_credit_line`, `release_credit_line`,

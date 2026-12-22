@@ -9,11 +9,11 @@ use std::path::Path;
 
 use musicindex_publisher::curators::{CuratorOrder, CuratorRouteRow, PlaylistLink, curator_rows};
 use musicindex_publisher::kind::{
-    ArtistGroup, ArtistRowKind, Kind, PublisherRow, artist_group, publisher_kind,
+    ArtistGroup, ArtistRowKind, Kind, PublisherRow, artist_group, is_backstage, publisher_kind,
     publisher_scope_roles,
 };
 use musicindex_publisher::names::{CreditMatch, credit_match, publisher_names};
-use musicindex_publisher::roles::{KnownRole, agreed_values_label};
+use musicindex_publisher::roles::{KnownRole, agreed_values_label, rel_roles};
 use serde_json::Value;
 
 fn case_file() -> Value {
@@ -92,7 +92,7 @@ fn row_of(value: &Value) -> PublisherRow {
 }
 
 #[test]
-fn kinds_give_the_kind_and_the_artist_group_of_each_case() {
+fn kinds_give_the_kind_the_artist_group_and_the_backstage_result() {
     let file = case_file();
     for case in section(&file, "kinds") {
         let owner = owner(case);
@@ -114,6 +114,11 @@ fn kinds_give_the_kind_and_the_artist_group_of_each_case() {
         if row_kind != ArtistRowKind::Publisher {
             continue;
         }
+        assert_eq!(
+            Some(is_backstage(&row)),
+            expected["backstage"].as_bool(),
+            "{owner}: {name}"
+        );
         let kind = publisher_kind(&row, playlist_links);
         let word = kind.as_ref().map(|kind| match kind.kind {
             Kind::Artist => "artist",
@@ -205,6 +210,21 @@ fn curators_give_the_rows_of_each_case() {
         assert_eq!(
             &Value::from(actual),
             &case["expected"],
+            "{owner}: {}",
+            case["name"]
+        );
+    }
+}
+
+#[test]
+fn rel_roles_give_the_roles_of_each_case() {
+    let file = case_file();
+    for case in section(&file, "rel_roles") {
+        let owner = owner(case);
+        let rel = case["rel"].as_str().expect("A case has a raw role value.");
+        assert_eq!(
+            Some(rel_roles(rel)),
+            texts(&case["expected"]),
             "{owner}: {}",
             case["name"]
         );

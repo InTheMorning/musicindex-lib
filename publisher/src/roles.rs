@@ -3,6 +3,8 @@
 //! musicindex ADR 0081 R-CURATOR-1 gives the sequence of the known roles.
 //! ADR 0158 R-AGREED-2 gives the label and dot for agreed roles.
 
+use std::collections::HashSet;
+
 use crate::row_text::RowDot;
 
 /// One known role, in the sequence of musicindex ADR 0081 R-CURATOR-1.
@@ -99,14 +101,14 @@ pub fn known_roles<S: AsRef<str>>(values: &[S]) -> Vec<KnownRole> {
         .collect()
 }
 
-/// The set of words of one `rel` value (Stophammer ADR 0049 §6).
+/// Gives the roles of a raw `rel` value (Stophammer ADR 0049 §6).
 ///
-/// A value with a comma is a list separated by commas, and each part keeps one
-/// space between its words. Each other value is a list separated by white space.
-/// The words are in lowercase, sorted, and each word comes one time.
+/// A comma divides a comma list into roles. White space divides a value without commas into roles.
+/// Each role has one space between words. The list keeps the letter case and the sequence of the feed.
+/// The list omits empty roles. It keeps the first of two or more roles with the same spelling and letter case.
 #[must_use]
-pub fn rel_set(value: &str) -> Vec<String> {
-    let parts: Vec<String> = if value.contains(',') {
+pub fn rel_roles(value: &str) -> Vec<String> {
+    let mut roles: Vec<String> = if value.contains(',') {
         value
             .split(',')
             .map(|part| part.split_whitespace().collect::<Vec<_>>().join(" "))
@@ -114,10 +116,17 @@ pub fn rel_set(value: &str) -> Vec<String> {
     } else {
         value.split_whitespace().map(str::to_owned).collect()
     };
-    let mut words: Vec<String> = parts
+    let mut seen = HashSet::new();
+    roles.retain(|role| !role.is_empty() && seen.insert(role.clone()));
+    roles
+}
+
+/// Gives the sorted roles of a raw `rel` value in lowercase and without duplicates.
+#[must_use]
+pub fn rel_set(value: &str) -> Vec<String> {
+    let mut words: Vec<String> = rel_roles(value)
         .into_iter()
-        .map(|part| part.to_lowercase())
-        .filter(|part| !part.is_empty())
+        .map(|role| role.to_lowercase())
         .collect();
     words.sort();
     words.dedup();
@@ -127,7 +136,8 @@ pub fn rel_set(value: &str) -> Vec<String> {
 /// Splits a normalized role value at commas.
 /// The node normalizes the input (Stophammer ADR 0049 §6).
 /// Use [`rel_set`] for a raw `rel` value from a feed.
-pub(crate) fn normalized_role_values(value: &str) -> Vec<String> {
+#[must_use]
+pub fn normalized_role_values(value: &str) -> Vec<String> {
     value.split(',').filter_map(agreed_role_token).collect()
 }
 

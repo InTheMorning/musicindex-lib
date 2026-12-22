@@ -659,6 +659,7 @@
     },
     {
       "expected": {
+        "backstage": false,
         "group": "stated",
         "inferred": false,
         "kind": "artist",
@@ -680,6 +681,7 @@
     },
     {
       "expected": {
+        "backstage": true,
         "group": "stated",
         "inferred": false,
         "kind": "artist",
@@ -703,6 +705,7 @@
     },
     {
       "expected": {
+        "backstage": true,
         "group": null,
         "inferred": false,
         "kind": "label",
@@ -727,6 +730,7 @@
     },
     {
       "expected": {
+        "backstage": true,
         "group": null,
         "inferred": false,
         "kind": "feed",
@@ -751,6 +755,7 @@
     },
     {
       "expected": {
+        "backstage": true,
         "group": null,
         "inferred": false,
         "kind": "feed",
@@ -776,6 +781,7 @@
     },
     {
       "expected": {
+        "backstage": true,
         "group": null,
         "inferred": false,
         "kind": "feed",
@@ -797,6 +803,7 @@
     },
     {
       "expected": {
+        "backstage": true,
         "group": null,
         "inferred": false,
         "kind": "feed",
@@ -818,6 +825,7 @@
     },
     {
       "expected": {
+        "backstage": false,
         "group": "inferred",
         "inferred": true,
         "kind": "artist",
@@ -836,6 +844,7 @@
     },
     {
       "expected": {
+        "backstage": true,
         "group": null,
         "inferred": false,
         "kind": "feed",
@@ -858,6 +867,7 @@
     },
     {
       "expected": {
+        "backstage": true,
         "group": null,
         "inferred": false,
         "kind": "feed",
@@ -882,6 +892,7 @@
     },
     {
       "expected": {
+        "backstage": true,
         "group": null,
         "inferred": false,
         "kind": "label",
@@ -903,6 +914,7 @@
     },
     {
       "expected": {
+        "backstage": false,
         "group": "inferred",
         "inferred": true,
         "kind": "artist",
@@ -923,6 +935,7 @@
     },
     {
       "expected": {
+        "backstage": false,
         "group": "inferred",
         "inferred": true,
         "kind": "artist",
@@ -942,6 +955,7 @@
     },
     {
       "expected": {
+        "backstage": false,
         "group": "inferred",
         "inferred": true,
         "kind": "artist",
@@ -963,6 +977,7 @@
     },
     {
       "expected": {
+        "backstage": false,
         "group": null,
         "inferred": false,
         "kind": "feed",
@@ -985,6 +1000,7 @@
     },
     {
       "expected": {
+        "backstage": false,
         "group": null,
         "inferred": false,
         "kind": "feed",
@@ -1005,6 +1021,7 @@
     },
     {
       "expected": {
+        "backstage": false,
         "group": null,
         "inferred": false,
         "kind": "feed",
@@ -1023,6 +1040,7 @@
     },
     {
       "expected": {
+        "backstage": false,
         "group": "inferred",
         "inferred": true,
         "kind": "artist",
@@ -1040,6 +1058,7 @@
     },
     {
       "expected": {
+        "backstage": false,
         "group": null,
         "inferred": false,
         "kind": "feed",
@@ -1056,6 +1075,7 @@
     },
     {
       "expected": {
+        "backstage": false,
         "group": null,
         "inferred": false,
         "kind": null,
@@ -1077,6 +1097,7 @@
     },
     {
       "expected": {
+        "backstage": false,
         "group": null,
         "inferred": false,
         "kind": "unverified",
@@ -1097,6 +1118,7 @@
     },
     {
       "expected": {
+        "backstage": false,
         "group": null,
         "inferred": false,
         "kind": "feed",
@@ -1114,6 +1136,7 @@
     },
     {
       "expected": {
+        "backstage": false,
         "group": null,
         "inferred": false,
         "kind": "unverified",
@@ -1131,6 +1154,7 @@
     },
     {
       "expected": {
+        "backstage": false,
         "group": "stated",
         "inferred": false,
         "kind": "artist",
@@ -1166,6 +1190,7 @@
         ]
       },
       "expected": {
+        "backstage": true,
         "kind": "label",
         "roles": [
           "label",
@@ -1192,6 +1217,7 @@
         ]
       },
       "expected": {
+        "backstage": true,
         "kind": "artist",
         "roles": [
           "artist",
@@ -1218,6 +1244,7 @@
         ]
       },
       "expected": {
+        "backstage": true,
         "kind": "feed",
         "roles": [],
         "other_roles": [
@@ -1314,7 +1341,7 @@
       "title": "東京 Band"
     }
   ],
-  "note": "The case file of the publisher subject (musicindex ADR 0117 R-CORE-5). The crate musicindex-publisher and each binding give each expected value. Each case names the record that owns its rule. Change a case only with that record. A case with no medium field gives the medium null, which uses the music words.",
+  "note": "The case file of the publisher subject (musicindex ADR 0117 R-CORE-5). The crate musicindex-publisher and each binding give each expected value. Each case names the record that owns its rule. Change a case only with that record. A case with no medium field gives the medium null, which uses the music words. Each client implementation runs this file (musicindex ADR 0158 R-AGREED-5 item 1). A missing field is the same as null, and a missing expected.other_roles is an empty list. A case of kinds with a row_kind that is not publisher checks only expected.group.",
   "release_artists": [
     {
       "expected": {
@@ -1798,6 +1825,38 @@
       "release_artist": "Untitled Artist",
       "release_artist_source": "placeholder",
       "expected": null
+    }
+  ],
+  "rel_roles": [
+    {
+      "name": "white space divides roles",
+      "owner": "Stophammer ADR 0049 §6",
+      "rel": "artist label",
+      "expected": ["artist", "label"]
+    },
+    {
+      "name": "commas divide roles with more than one word",
+      "owner": "Stophammer ADR 0049 §6",
+      "rel": "record label, zine",
+      "expected": ["record label", "zine"]
+    },
+    {
+      "name": "white space preserves letter case",
+      "owner": "Stophammer ADR 0049 §6",
+      "rel": "Record Label",
+      "expected": ["Record", "Label"]
+    },
+    {
+      "name": "the first role with the same spelling and letter case stays",
+      "owner": "Stophammer ADR 0049 §6",
+      "rel": "Label artist label Label",
+      "expected": ["Label", "artist", "label"]
+    },
+    {
+      "name": "a comma list omits empty roles and uses one space between words",
+      "owner": "Stophammer ADR 0049 §6",
+      "rel": " , Record  Label ,,",
+      "expected": ["Record Label"]
     }
   ],
   "role_labels": [
