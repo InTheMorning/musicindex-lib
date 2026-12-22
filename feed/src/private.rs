@@ -10,6 +10,7 @@ use std::fmt;
 
 use stophammer_parser::{
     FeedValues, IngestPaymentRoute, IngestTrackData, IngestValueBlock, RouteType,
+    ValueTimeSplitForm,
 };
 
 use crate::image::{good_image_url, image_url};
@@ -71,6 +72,8 @@ pub struct PrivateItem {
     /// The `podcast:value` blocks of the item, in feed order. The function does
     /// not copy the blocks of the channel to the item.
     pub value_blocks: Vec<ValueBlock>,
+    /// `true` when the item has a `podcast:valueTimeSplit` with a remote item.
+    pub has_songs: bool,
 }
 
 /// The audio file of an item.
@@ -203,6 +206,10 @@ fn private_item(feed: &FeedValues, track: &IngestTrackData<Option<String>>) -> O
         enclosure: audio_enclosure(track)?,
         image_url: image_url(feed, track),
         value_blocks: value_blocks(&track.value_blocks, &track.payment_routes),
+        has_songs: track
+            .value_time_splits
+            .iter()
+            .any(|split| split.form == ValueTimeSplitForm::Remote),
     })
 }
 

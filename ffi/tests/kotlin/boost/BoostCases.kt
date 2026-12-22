@@ -375,11 +375,12 @@ private fun sheetStep(e:JSONObject):Any? = when(e.getString("op")) {
 }
 
 private fun trackValueStep(e:JSONObject):Any? {
+    if(e.getString("op")=="permitted") return boostOnDemandPermitted(e.getString("feed_guid"),if(e.optString("group")=="podcast") MediumGroup.PODCAST else MediumGroup.MUSIC,if(e.isNull("private_medium")) null else e.getString("private_medium"),if(e.isNull("has_songs")) null else e.getBoolean("has_songs"),e.getBoolean("episodes_without_songs"))
     if(e.getString("op")=="url") return boostTrackValueUrl(e.getString("base"),e.getString("feed_guid"),e.getString("track_guid"),if(e.optString("group")=="podcast") MediumGroup.PODCAST else MediumGroup.MUSIC)
     val v=boostReadTrackValue(e.getString("bytes").toByteArray(Charsets.UTF_8),e.getString("play_id")) ?: return null
     val p=v.play
     return obj("play" to obj("title" to p.title,"feed_guid" to p.feedGuid,"item_guid" to p.itemGuid,"feed_title" to p.feedTitle,"play_id" to p.playId,"destinations" to JSONArray(p.destinations.map(::destinationJson))),
-        "payload" to v.payload?.let(::payloadJson),"has_value" to v.hasValue)
+        "payload" to v.payload?.let(::payloadJson),"has_value" to v.hasValue,"has_songs" to v.hasSongs)
 }
 fun main(args:Array<String>) {
     for(subject in listOf("trigger","heart","split","plan","override","limit","song-record","pairing","status-text","record","lightning-address","settings","payer","history","routes","sheet","track-value","play-values")) {

@@ -618,6 +618,8 @@ The module `boost` holds the boost rules of the two phone apps (Rainbrook ADR 00
 The module gives the URL and the decode of an on-demand track value read
 (Rainbrook ADR 0047 §The value of an on-demand item). The URL is in the medium group of the record
 (musicindex ADR 0149 R-PODSEARCH-5 item 4, [api task 053](docs/tasks/api-task-053.md)).
+`on_demand_permitted` tells whether an on-demand item can get an auto-boost (Rainbrook ADR 0047 §Where auto-boost
+applies, [api task 080](docs/tasks/api-task-080.md)). No app uses it at this time.
 `BoostRoutes` gives the routes model of the boost sheet (Rainbrook ADR 0048 and musicindex ADR 0082).
 The module gives the routing fee estimate, the manual boost preview and the sheet texts (Rainbrook ADR 0047 and ADR 0048).
 The number texts use the en_US form. `status_text::count_text` gives a count with its singular or plural word.

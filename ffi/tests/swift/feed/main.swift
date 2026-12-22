@@ -51,7 +51,7 @@ func item(_ item: PrivateFeedItem) -> Object {
     ["guid": nullable(item.guid), "title": nullable(item.title), "author": nullable(item.author),
      "description": nullable(item.description), "pub_date": nullable(item.pubDate),
      "duration_secs": nullable(item.durationSecs), "track_number": nullable(item.trackNumber),
-     "season": nullable(item.season),
+     "season": nullable(item.season), "has_songs": item.hasSongs,
      "enclosure": ["url": item.enclosure.url, "mime_type": nullable(item.enclosure.mimeType), "candidates": item.enclosure.candidates.map(candidateJSON),
                    "bytes": nullable(item.enclosure.bytes)] as Object,
      "image_url": nullable(item.imageUrl), "value_blocks": blocks(item.valueBlocks)]

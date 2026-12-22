@@ -52,11 +52,27 @@
               "duration_secs": 185,
               "track_number": 1,
               "season": null,
+              "has_songs": false,
               "enclosure": {
                 "url": "https://example.com/1.mp3",
                 "mime_type": "audio/mpeg",
                 "bytes": 1234,
-                "candidates": [{"kind": "enclosure", "mimeType": "audio/mpeg", "sources": ["https://example.com/1.mp3"]}, {"kind": "alternate", "mimeType": "Audio/Ogg", "sources": ["https://example.com/1.ogg"]}]
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": "audio/mpeg",
+                    "sources": [
+                      "https://example.com/1.mp3"
+                    ]
+                  },
+                  {
+                    "kind": "alternate",
+                    "mimeType": "Audio/Ogg",
+                    "sources": [
+                      "https://example.com/1.ogg"
+                    ]
+                  }
+                ]
               },
               "image_url": "https://example.com/1.jpg",
               "value_blocks": []
@@ -70,11 +86,20 @@
               "duration_secs": null,
               "track_number": 2,
               "season": null,
+              "has_songs": false,
               "enclosure": {
                 "url": "https://example.com/2.mp3",
                 "mime_type": "audio/mpeg",
                 "bytes": 5678,
-                "candidates": [{"kind": "enclosure", "mimeType": "audio/mpeg", "sources": ["https://example.com/2.mp3"]}]
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": "audio/mpeg",
+                    "sources": [
+                      "https://example.com/2.mp3"
+                    ]
+                  }
+                ]
               },
               "image_url": "https://example.com/cover.jpg",
               "value_blocks": []
@@ -109,11 +134,20 @@
               "duration_secs": null,
               "track_number": null,
               "season": null,
+              "has_songs": false,
               "enclosure": {
                 "url": "https://example.com/e1.mp3",
                 "mime_type": "audio/mpeg",
                 "bytes": 1000,
-                "candidates": [{"kind": "enclosure", "mimeType": "audio/mpeg", "sources": ["https://example.com/e1.mp3"]}]
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": "audio/mpeg",
+                    "sources": [
+                      "https://example.com/e1.mp3"
+                    ]
+                  }
+                ]
               },
               "image_url": null,
               "value_blocks": []
@@ -127,11 +161,20 @@
               "duration_secs": null,
               "track_number": null,
               "season": null,
+              "has_songs": false,
               "enclosure": {
                 "url": "https://example.com/e2.m4a",
                 "mime_type": "audio/x-m4a",
                 "bytes": 2000,
-                "candidates": [{"kind": "enclosure", "mimeType": "audio/x-m4a", "sources": ["https://example.com/e2.m4a"]}]
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": "audio/x-m4a",
+                    "sources": [
+                      "https://example.com/e2.m4a"
+                    ]
+                  }
+                ]
               },
               "image_url": null,
               "value_blocks": []
@@ -166,11 +209,20 @@
               "duration_secs": null,
               "track_number": null,
               "season": null,
+              "has_songs": false,
               "enclosure": {
                 "url": "https://example.com/e1.mp3",
                 "mime_type": "audio/mpeg",
                 "bytes": 1000,
-                "candidates": [{"kind": "enclosure", "mimeType": "audio/mpeg", "sources": ["https://example.com/e1.mp3"]}]
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": "audio/mpeg",
+                    "sources": [
+                      "https://example.com/e1.mp3"
+                    ]
+                  }
+                ]
               },
               "image_url": null,
               "value_blocks": []
@@ -184,11 +236,20 @@
               "duration_secs": null,
               "track_number": null,
               "season": null,
+              "has_songs": false,
               "enclosure": {
                 "url": "https://example.com/e2.mp3",
                 "mime_type": "audio/mpeg",
                 "bytes": 2000,
-                "candidates": [{"kind": "enclosure", "mimeType": "audio/mpeg", "sources": ["https://example.com/e2.mp3"]}]
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": "audio/mpeg",
+                    "sources": [
+                      "https://example.com/e2.mp3"
+                    ]
+                  }
+                ]
               },
               "image_url": null,
               "value_blocks": []
@@ -243,11 +304,20 @@
               "duration_secs": null,
               "track_number": null,
               "season": null,
+              "has_songs": false,
               "enclosure": {
                 "url": "https://example.com/g1.mp3",
                 "mime_type": "audio/mpeg",
                 "bytes": 1000,
-                "candidates": [{"kind": "enclosure", "mimeType": "audio/mpeg", "sources": ["https://example.com/g1.mp3"]}]
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": "audio/mpeg",
+                    "sources": [
+                      "https://example.com/g1.mp3"
+                    ]
+                  }
+                ]
               },
               "image_url": null,
               "value_blocks": []
@@ -282,11 +352,20 @@
               "duration_secs": null,
               "track_number": null,
               "season": null,
+              "has_songs": false,
               "enclosure": {
                 "url": "https://example.com/v1.mp3",
                 "mime_type": "audio/mpeg",
                 "bytes": 1000,
-                "candidates": [{"kind": "enclosure", "mimeType": "audio/mpeg", "sources": ["https://example.com/v1.mp3"]}]
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": "audio/mpeg",
+                    "sources": [
+                      "https://example.com/v1.mp3"
+                    ]
+                  }
+                ]
               },
               "image_url": null,
               "value_blocks": []
@@ -346,11 +425,20 @@
               "duration_secs": null,
               "track_number": null,
               "season": null,
+              "has_songs": false,
               "enclosure": {
                 "url": "https://example.com/i1.mp3",
                 "mime_type": "audio/mpeg",
                 "bytes": 1000,
-                "candidates": [{"kind": "enclosure", "mimeType": "audio/mpeg", "sources": ["https://example.com/i1.mp3"]}]
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": "audio/mpeg",
+                    "sources": [
+                      "https://example.com/i1.mp3"
+                    ]
+                  }
+                ]
               },
               "image_url": null,
               "value_blocks": [
@@ -389,11 +477,20 @@
               "duration_secs": null,
               "track_number": null,
               "season": null,
+              "has_songs": false,
               "enclosure": {
                 "url": "https://example.com/i2.mp3",
                 "mime_type": "audio/mpeg",
                 "bytes": 1000,
-                "candidates": [{"kind": "enclosure", "mimeType": "audio/mpeg", "sources": ["https://example.com/i2.mp3"]}]
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": "audio/mpeg",
+                    "sources": [
+                      "https://example.com/i2.mp3"
+                    ]
+                  }
+                ]
               },
               "image_url": null,
               "value_blocks": []
@@ -448,11 +545,20 @@
               "duration_secs": null,
               "track_number": null,
               "season": null,
+              "has_songs": false,
               "enclosure": {
                 "url": "https://example.com/a2.mp3",
                 "mime_type": "audio/mpeg",
                 "bytes": null,
-                "candidates": [{"kind": "alternate", "mimeType": "audio/mpeg", "sources": ["https://example.com/a2.mp3"]}]
+                "candidates": [
+                  {
+                    "kind": "alternate",
+                    "mimeType": "audio/mpeg",
+                    "sources": [
+                      "https://example.com/a2.mp3"
+                    ]
+                  }
+                ]
               },
               "image_url": null,
               "value_blocks": []
@@ -466,11 +572,20 @@
               "duration_secs": null,
               "track_number": null,
               "season": null,
+              "has_songs": false,
               "enclosure": {
                 "url": "https://example.com/a3.ogg",
                 "mime_type": "Audio/Ogg",
                 "bytes": 5,
-                "candidates": [{"kind": "enclosure", "mimeType": "Audio/Ogg", "sources": ["https://example.com/a3.ogg"]}]
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": "Audio/Ogg",
+                    "sources": [
+                      "https://example.com/a3.ogg"
+                    ]
+                  }
+                ]
               },
               "image_url": null,
               "value_blocks": []
@@ -535,6 +650,7 @@
               "duration_secs": null,
               "track_number": null,
               "season": null,
+              "has_songs": false,
               "enclosure": {
                 "url": "https://example.com/v1.mp3",
                 "mime_type": null,
@@ -572,28 +688,131 @@
           "description": null,
           "image_url": null,
           "value_blocks": [],
-          "items": [{
-            "guid": "default-1",
-            "title": "Track",
-            "author": null,
-            "description": null,
-            "pub_date": null,
-            "duration_secs": null,
-            "track_number": null,
-            "season": null,
-            "enclosure": {
-              "url": "https://example.com/default.flac",
-              "mime_type": "audio/flac",
-              "bytes": null,
-              "candidates": [
-                {"kind": "defaultAlternate", "mimeType": "audio/flac", "sources": ["https://example.com/default.flac", "https://mirror.example/default.flac"]},
-                {"kind": "enclosure", "mimeType": "audio/mpeg", "sources": ["https://example.com/main.mp3"]},
-                {"kind": "alternate", "mimeType": "audio/ogg", "sources": ["https://example.com/alt.ogg"]}
+          "items": [
+            {
+              "guid": "default-1",
+              "title": "Track",
+              "author": null,
+              "description": null,
+              "pub_date": null,
+              "duration_secs": null,
+              "track_number": null,
+              "season": null,
+              "has_songs": false,
+              "enclosure": {
+                "url": "https://example.com/default.flac",
+                "mime_type": "audio/flac",
+                "bytes": null,
+                "candidates": [
+                  {
+                    "kind": "defaultAlternate",
+                    "mimeType": "audio/flac",
+                    "sources": [
+                      "https://example.com/default.flac",
+                      "https://mirror.example/default.flac"
+                    ]
+                  },
+                  {
+                    "kind": "enclosure",
+                    "mimeType": "audio/mpeg",
+                    "sources": [
+                      "https://example.com/main.mp3"
+                    ]
+                  },
+                  {
+                    "kind": "alternate",
+                    "mimeType": "audio/ogg",
+                    "sources": [
+                      "https://example.com/alt.ogg"
+                    ]
+                  }
+                ]
+              },
+              "image_url": null,
+              "value_blocks": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "only a value time split with a remote item gives an episode songs",
+      "owner": "Rainbrook ADR 0047 §Where auto-boost applies, ADR 0035 §The sources",
+      "source": "Composed for api task 080",
+      "url": "https://example.com/talk.xml",
+      "feed": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<rss version=\"2.0\" xmlns:podcast=\"https://podcastindex.org/namespace/1.0\" xmlns:itunes=\"http://www.itunes.com/dtds/podcast-1.0.dtd\">\n<channel>\n<title>Talk Show</title><podcast:guid>22222222-2222-4222-8222-222222222222</podcast:guid><podcast:medium>podcast</podcast:medium><itunes:author>Host Name</itunes:author><item><guid isPermaLink=\"false\">e1</guid><title>Episode One</title><enclosure url=\"https://example.com/e1.mp3\" type=\"audio/mpeg\" length=\"1000\"/><itunes:author>Host Name</itunes:author><podcast:value type=\"lightning\" method=\"keysend\"><podcast:valueTimeSplit startTime=\"10\" duration=\"20\" remotePercentage=\"90\"><podcast:remoteItem feedGuid=\"aaaaaaaa-1111-4111-8111-111111111111\" itemGuid=\"song\"/></podcast:valueTimeSplit></podcast:value></item><item><guid isPermaLink=\"false\">e2</guid><title>Episode Two</title><enclosure url=\"https://example.com/e2.m4a\" type=\"audio/x-m4a\" length=\"2000\"/></item>\n</channel>\n</rss>\n",
+      "expected": {
+        "feed": {
+          "url": "https://example.com/talk.xml",
+          "feed_guid": "22222222-2222-4222-8222-222222222222",
+          "title": "Talk Show",
+          "medium": "podcast",
+          "author": "Host Name",
+          "description": null,
+          "image_url": null,
+          "value_blocks": [],
+          "items": [
+            {
+              "guid": "e1",
+              "title": "Episode One",
+              "author": "Host Name",
+              "description": null,
+              "pub_date": null,
+              "duration_secs": null,
+              "track_number": null,
+              "season": null,
+              "has_songs": true,
+              "enclosure": {
+                "url": "https://example.com/e1.mp3",
+                "mime_type": "audio/mpeg",
+                "bytes": 1000,
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": "audio/mpeg",
+                    "sources": [
+                      "https://example.com/e1.mp3"
+                    ]
+                  }
+                ]
+              },
+              "image_url": null,
+              "value_blocks": [
+                {
+                  "value_type": "lightning",
+                  "method": "keysend",
+                  "recipients": []
+                }
               ]
             },
-            "image_url": null,
-            "value_blocks": []
-          }]
+            {
+              "guid": "e2",
+              "title": "Episode Two",
+              "author": null,
+              "description": null,
+              "pub_date": null,
+              "duration_secs": null,
+              "track_number": null,
+              "season": null,
+              "has_songs": false,
+              "enclosure": {
+                "url": "https://example.com/e2.m4a",
+                "mime_type": "audio/x-m4a",
+                "bytes": 2000,
+                "candidates": [
+                  {
+                    "kind": "enclosure",
+                    "mimeType": "audio/x-m4a",
+                    "sources": [
+                      "https://example.com/e2.m4a"
+                    ]
+                  }
+                ]
+              },
+              "image_url": null,
+              "value_blocks": []
+            }
+          ]
         }
       }
     }

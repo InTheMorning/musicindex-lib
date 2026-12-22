@@ -327,6 +327,7 @@ pub fn private_feed_release(
             r#match: Some(identity.clone()),
             item_guid: item.guid.clone(),
             channel_value_blocks: Some(channel.clone()),
+            has_songs: Some(item.has_songs),
         });
     }
     tracks.extend(

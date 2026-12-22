@@ -190,6 +190,7 @@ impl LibraryTrack {
             r#match: None,
             item_guid: None,
             channel_value_blocks: None,
+            has_songs: None,
         })
     }
 }

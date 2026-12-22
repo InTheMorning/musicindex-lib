@@ -1,5 +1,7 @@
 //! Override choices and edits (Rainbrook ADR 0047).
 use super::stored::{stored_integer, uuid_text};
+use crate::MediumGroup;
+use crate::url::is_private_key;
 use serde::{Deserialize, Serialize};
 use std::ops::RangeInclusive;
 
@@ -184,6 +186,35 @@ pub fn set_override(
     }
     Some(values)
 }
+/// Gives `true` when an on-demand item can get an auto-boost (Rainbrook ADR 0047
+/// §Where auto-boost applies). The app gives the result to [`override_amount`].
+///
+/// 1. A track of an album or a playlist gives `true`.
+/// 2. An episode with no songs gives `episodes_without_songs`, the switch of the
+///    listener.
+/// 3. An episode with songs, or with an unknown `has_songs`, gives `false`. The
+///    payment of an episode song has no code.
+///
+/// A private feed has the group `music` (musicindex ADR 0149 R-PODSEARCH-5), so
+/// its `private_medium` tells a track from an episode. Without a medium, a
+/// private item is an episode. An item of the node does not read
+/// `private_medium`.
+#[must_use]
+pub fn on_demand_permitted(
+    feed_guid: &str,
+    group: MediumGroup,
+    private_medium: Option<&str>,
+    has_songs: Option<bool>,
+    episodes_without_songs: bool,
+) -> bool {
+    let is_track = group.is_music()
+        && (!is_private_key(feed_guid)
+            || private_medium.map(str::trim).is_some_and(|medium| {
+                medium.eq_ignore_ascii_case("music") || medium.eq_ignore_ascii_case("musicL")
+            }));
+    is_track || (has_songs == Some(false) && episodes_without_songs)
+}
+
 /// Selects the release override, station override, or default amount
 #[must_use]
 pub fn override_amount(

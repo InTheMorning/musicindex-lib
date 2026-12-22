@@ -486,11 +486,12 @@ func sheetStep(_ e: Object) -> Any {
 
 let root=CommandLine.arguments[1]
 func trackValueStep(_ e: Object) -> Any {
+    if text(e,"op")=="permitted" { return boostOnDemandPermitted(feedGuid:text(e,"feed_guid"),group:(e["group"] as? String)=="podcast" ? .podcast : .music,privateMedium:e["private_medium"] as? String,hasSongs:e["has_songs"] as? Bool,episodesWithoutSongs:bool(e,"episodes_without_songs")) }
     if text(e,"op")=="url" { return nullable(boostTrackValueUrl(base:text(e,"base"),feedGuid:text(e,"feed_guid"),trackGuid:text(e,"track_guid"),group:(e["group"] as? String)=="podcast" ? .podcast : .music)) }
     guard let v=boostReadTrackValue(bytes:Data(text(e,"bytes").utf8),playId:text(e,"play_id")) else { return null }
     let p=v.play
     return ["play":["title":p.title,"feed_guid":p.feedGuid,"item_guid":p.itemGuid,"feed_title":nullable(p.feedTitle),"play_id":p.playId,"destinations":p.destinations.map(destinationJSON)] as Object,
-            "payload":nullable(v.payload.map(payloadJSON)),"has_value":v.hasValue] as Object
+            "payload":nullable(v.payload.map(payloadJSON)),"has_value":v.hasValue,"has_songs":nullable(v.hasSongs)] as Object
 }
 for subject in ["trigger","heart","split","plan","override","limit","song-record","pairing","status-text","record","lightning-address","settings","payer","history","routes","sheet","track-value","play-values"] {
     let file=URL(fileURLWithPath:root).appendingPathComponent(subject+"-cases.json")

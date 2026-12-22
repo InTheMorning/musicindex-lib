@@ -17,6 +17,10 @@ pub struct TrackValue {
     pub play_id: String,
     pub destinations: Vec<LiveValueDestination>,
     pub payload: Option<LiveValuePayload>,
+    /// `true` when the item has a value time split with a remote item, so the
+    /// episode has songs (Rainbrook ADR 0035 §The sources). `None` when the
+    /// answer does not state the splits.
+    pub has_songs: Option<bool>,
 }
 impl TrackValue {
     /// Gives `true` when the read gives a payload.
@@ -28,6 +32,10 @@ impl TrackValue {
 
 /// Gives the request URL in the medium group of the record, or none for a
 /// local key (musicindex ADR 0149 R-PODSEARCH-5 item 4).
+///
+/// The podcast group also asks for `value_time_splits`, which tell whether an
+/// episode has songs. That field of the node has only the splits with a remote
+/// item (Stophammer ADR 0073 §4).
 #[must_use]
 pub fn track_value_url(
     base: &str,
@@ -38,10 +46,14 @@ pub fn track_value_url(
     if is_private_key(feed_guid) || is_private_key(track_guid) {
         return None;
     }
+    let include = match group {
+        MediumGroup::Music => "payment_routes",
+        MediumGroup::Podcast => "payment_routes,value_time_splits",
+    };
     Some(url(
         base,
         &in_group(group, &track_path(feed_guid, track_guid)),
-        &[("include", "payment_routes".into())],
+        &[("include", include.into())],
     ))
 }
 
@@ -57,6 +69,10 @@ pub fn read_track_value(bytes: &[u8], play_id: &str) -> Option<TrackValue> {
     let item_guid = text(data, "track_guid")?;
     let feed_title = optional(data, "feed_title", Value::as_str)?;
     let routes = optional(data, "payment_routes", Value::as_array)?;
+    let has_songs = data
+        .get("value_time_splits")
+        .and_then(Value::as_array)
+        .map(|splits| !splits.is_empty());
     let mut destinations = Vec::new();
     for route in routes.into_iter().flatten() {
         let route = route.as_object()?;
@@ -89,6 +105,7 @@ pub fn read_track_value(bytes: &[u8], play_id: &str) -> Option<TrackValue> {
         play_id: play_id.into(),
         destinations,
         payload,
+        has_songs,
     })
 }
 

@@ -571,6 +571,14 @@ pub fn order_key(text: &str) -> String {
     name_order::order_key(text)
 }
 
+/// The heading letter of the order key `sort_name`: `A` to `Z`, or `#`. The
+/// crate function `name_order::heading_letter` gives the rules.
+#[uniffi::export]
+#[must_use]
+pub fn heading_letter(sort_name: &str) -> String {
+    name_order::heading_letter(sort_name).to_string()
+}
+
 #[cfg(test)]
 mod tests {
     use super::{byte_offset, utf16_offset};

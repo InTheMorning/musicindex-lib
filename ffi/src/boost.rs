@@ -1105,6 +1105,31 @@ pub fn boost_decide_manual(
     .into()
 }
 
+/// Gives `true` when an on-demand item can get an auto-boost (Rainbrook ADR 0047
+/// §Where auto-boost applies). `private_medium` is the medium of the Library
+/// track of a private item.
+#[uniffi::export]
+#[must_use]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
+pub fn boost_on_demand_permitted(
+    feed_guid: &str,
+    group: crate::station::MediumGroup,
+    private_medium: Option<String>,
+    has_songs: Option<bool>,
+    episodes_without_songs: bool,
+) -> bool {
+    overrides::on_demand_permitted(
+        feed_guid,
+        group.into(),
+        private_medium.as_deref(),
+        has_songs,
+        episodes_without_songs,
+    )
+}
+
 /// Calls the crate rule `boost_override_amount`
 #[uniffi::export]
 #[must_use]
@@ -2683,6 +2708,8 @@ pub struct BoostTrackValue {
     pub play: crate::relay::RelayTrackPlay,
     pub payload: Option<RelayValuePayload>,
     pub has_value: bool,
+    /// `true` when the episode has songs, or `None` when the answer does not state it.
+    pub has_songs: Option<bool>,
 }
 
 /// Gives the track value URL through the crate, in the medium group of the
@@ -2721,6 +2748,7 @@ pub fn boost_read_track_value(bytes: Vec<u8>, play_id: String) -> Option<BoostTr
     let value = musicindex_api::boost::track_value::read_track_value(&bytes, &play_id)?;
     Some(BoostTrackValue {
         has_value: value.has_value(),
+        has_songs: value.has_songs,
         play: crate::relay::RelayTrackPlay {
             title: value.title,
             feed_guid: value.feed_guid,

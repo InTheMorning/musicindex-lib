@@ -49,7 +49,7 @@ private fun blocks(blocks: List<PrivateFeedValueBlock>) = JSONArray(blocks.map {
 private fun item(item: PrivateFeedItem) = obj(
     "guid" to item.guid, "title" to item.title, "author" to item.author, "description" to item.description,
     "pub_date" to item.pubDate, "duration_secs" to item.durationSecs, "track_number" to item.trackNumber,
-    "season" to item.season,
+    "season" to item.season, "has_songs" to item.hasSongs,
     "enclosure" to obj("url" to item.enclosure.url, "mime_type" to item.enclosure.mimeType, "candidates" to candidatesJson(item.enclosure.candidates),
         "bytes" to item.enclosure.bytes),
     "image_url" to item.imageUrl, "value_blocks" to blocks(item.valueBlocks),

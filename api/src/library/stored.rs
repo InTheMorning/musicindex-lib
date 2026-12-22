@@ -133,6 +133,10 @@ pub struct LibraryTrack<D = i64> {
     /// The `channel_value_blocks` value.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub channel_value_blocks: Option<Value>,
+    /// `true` when a private item has a value time split with a remote item. A
+    /// record from before 2026-12-22 and an item of the node have no value.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub has_songs: Option<bool>,
 }
 
 impl<D: Serialize> Serialize for LibraryTrack<D> {
@@ -192,6 +196,7 @@ impl<D> LibraryTrack<D> {
             r#match: self.r#match,
             item_guid: self.item_guid,
             channel_value_blocks: self.channel_value_blocks,
+            has_songs: self.has_songs,
         }
     }
 }

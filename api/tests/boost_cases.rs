@@ -1091,6 +1091,15 @@ fn sheet_step(e: &Value) -> Value {
 
 fn track_value_step(e: &Value) -> Value {
     use musicindex_api::boost::track_value::{read_track_value, track_value_url};
+    if text(e, "op") == "permitted" {
+        return json!(musicindex_api::boost::overrides::on_demand_permitted(
+            &text(e, "feed_guid"),
+            serde_json::from_value(e["group"].clone()).unwrap_or_default(),
+            e["private_medium"].as_str(),
+            e["has_songs"].as_bool(),
+            e["episodes_without_songs"].as_bool().unwrap()
+        ));
+    }
     if text(e, "op") == "url" {
         return json!(track_value_url(
             &text(e, "base"),
@@ -1102,6 +1111,6 @@ fn track_value_step(e: &Value) -> Value {
     read_track_value(text(e, "bytes").as_bytes(), &text(e, "play_id")).map_or(Value::Null, |v| {
         json!({"play":{"title":v.title,"feed_guid":v.feed_guid,"item_guid":v.item_guid,
             "feed_title":v.feed_title,"play_id":v.play_id,"destinations":v.destinations.iter().map(destination_json).collect::<Vec<_>>()},
-            "payload":v.payload.as_ref().map(payload_json),"has_value":v.has_value()})
+            "payload":v.payload.as_ref().map(payload_json),"has_value":v.has_value(),"has_songs":v.has_songs})
     })
 }

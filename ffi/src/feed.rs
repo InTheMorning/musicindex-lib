@@ -131,6 +131,8 @@ pub struct PrivateFeedItem {
     pub image_url: Option<String>,
     /// The `podcast:value` blocks of the item.
     pub value_blocks: Vec<PrivateFeedValueBlock>,
+    /// `true` when the item has a value time split with a remote item.
+    pub has_songs: bool,
 }
 
 /// The audio file of an item.
@@ -261,6 +263,7 @@ fn item(item: PrivateItem) -> PrivateFeedItem {
         },
         image_url: item.image_url,
         value_blocks: blocks(item.value_blocks),
+        has_songs: item.has_songs,
     }
 }
 
@@ -317,6 +320,7 @@ impl From<PrivateFeedItem> for PrivateItem {
             enclosure: v.enclosure.into(),
             image_url: v.image_url,
             value_blocks: v.value_blocks.into_iter().map(Into::into).collect(),
+            has_songs: v.has_songs,
         }
     }
 }

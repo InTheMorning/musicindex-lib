@@ -171,6 +171,9 @@ pub struct LibraryTrack {
     pub item_guid: Option<String>,
     /// The `channel_value_blocks` value.
     pub channel_value_blocks: Option<String>,
+    /// `true` when a private item has a value time split with a remote item, or `None` when the record does not state it.
+    #[uniffi(default = None)]
+    pub has_songs: Option<bool>,
 }
 impl From<core::LibraryTrack<i64>> for LibraryTrack {
     fn from(value: core::LibraryTrack<i64>) -> Self {
@@ -198,6 +201,7 @@ impl From<core::LibraryTrack<i64>> for LibraryTrack {
             r#match: value.r#match,
             item_guid: value.item_guid,
             channel_value_blocks: value.channel_value_blocks.map(|value| value.to_string()),
+            has_songs: value.has_songs,
         }
     }
 }
@@ -228,6 +232,7 @@ impl TryFrom<LibraryTrack> for core::LibraryTrack<i64> {
             r#match: value.r#match,
             item_guid: value.item_guid,
             channel_value_blocks: read_json(value.channel_value_blocks)?,
+            has_songs: value.has_songs,
         })
     }
 }
