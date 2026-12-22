@@ -340,8 +340,8 @@ static_assertions 1.1.0
   Source: https://crates.io/crates/static_assertions/1.1.0
 
 stophammer-parser 0.26.0
-  License: AGPL-3.0-only
-  Source: https://github.com/InTheMorning/stophammer-parser (commit af314fba95be2322ab7626c8bcd53ab4d39cc340)
+  License: AGPL-3.0-only WITH AdditionRef-musicindex-app-store-permission
+  Source: https://github.com/InTheMorning/stophammer-parser (commit 7c4898dc14bb6ad342ce5549916209e0a983ebbb)
 
 tempfile 3.27.0
   License: MIT OR Apache-2.0
@@ -5129,6 +5129,27 @@ specific requirements.
 if any, to sign a "copyright disclaimer" for the program, if necessary.
 For more information on this, and how to apply and follow the GNU AGPL, see
 <https://www.gnu.org/licenses/>.
+
+------------------------------------------------------------------------
+
+This text applies to:
+  stophammer-parser 0.26.0 (LICENSE-EXCEPTION)
+
+Additional permission under GNU AGPL version 3 section 7
+
+If you convey this Program, or a work based on it, through an
+application store or a similar distribution service, and the terms
+of that service put restrictions on recipients that section 10 of
+this License forbids, you may convey it under those terms.
+
+This permission applies only if you also make the Corresponding
+Source of the conveyed work available to each recipient, at no
+charge and under this License, by a means that the service does not
+restrict, for example a public source repository.
+
+This permission does not permit any other restriction. You may
+remove this permission from your copies or modified versions of the
+Program, as section 7 of this License permits.
 
 ------------------------------------------------------------------------
 

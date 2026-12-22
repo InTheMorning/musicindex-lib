@@ -191,6 +191,6 @@ Visual: none. Rainbrook and Rainbrook for Android own the test with a first sour
 
 ## Open
 
-1. stophammer-parser does not read `default`. When the parser reads it, `ItemMedia::from_track` sets it.
+1. Closed by [feed task 005](feed-task-005.md): `ItemMedia::from_track` sets `default`.
 2. `track_mp3_url` and `ResolvedItem::mp3_url` stay until HitIt and the publisher use `track_candidates`. Then the
    crate deletes them.

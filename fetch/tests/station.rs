@@ -1121,6 +1121,17 @@ fn a_resolved_item_gives_its_alternate_enclosures() {
         .iter()
         .map(|alternate| alternate.mime_type.as_deref())
         .collect();
+    let source_uris: Vec<Vec<_>> = resolved
+        .alternate_enclosures
+        .iter()
+        .map(|alternate| {
+            alternate
+                .sources
+                .iter()
+                .map(|source| source.uri.as_str())
+                .collect()
+        })
+        .collect();
     assert_eq!(
         types,
         [
@@ -1130,12 +1141,20 @@ fn a_resolved_item_gives_its_alternate_enclosures() {
         ]
     );
     assert_eq!(
-        resolved.alternate_enclosures[1].sources,
+        source_uris[0],
+        [server.url("/audio/m2-alternate.flac").as_str()]
+    );
+    assert_eq!(
+        source_uris[1],
         [
-            "ipfs://first-mp3".to_owned(),
-            server.url("/audio/m2-first.mp3")
+            "ipfs://first-mp3",
+            server.url("/audio/m2-first.mp3").as_str()
         ],
         "the URL of an alternate enclosure is in its podcast:source elements"
+    );
+    assert_eq!(
+        source_uris[2],
+        [server.url("/audio/m2-second.mp3").as_str()]
     );
     assert_eq!(
         resolved.mp3_url(),

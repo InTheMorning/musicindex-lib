@@ -193,5 +193,4 @@ Visual: none. Rainbrook and Rainbrook for Android own the test with a first sour
 
 ## Open
 
-1. stophammer-parser `7c4898d` reads `default`. When the operator pushes it, the pin moves and
-   `ItemMedia::from_track` sets `default`.
+1. Closed by [feed task 005](feed-task-005.md): `ItemMedia::from_track` sets `default`.

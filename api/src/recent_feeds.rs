@@ -52,7 +52,7 @@ impl FeedRowKind {
             MediumClass::Absent => Self::MusicRelease,
             MediumClass::Publisher => Self::Publisher,
             MediumClass::Group(FeedGroup::Podcast) => Self::Podcast,
-            MediumClass::NoGroup => Self::Other,
+            MediumClass::Person | MediumClass::NoGroup => Self::Other,
         }
     }
 }

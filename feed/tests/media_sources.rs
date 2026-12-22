@@ -192,8 +192,12 @@ fn parsed_track_media() {
     track.alternate_enclosures.reverse();
 
     let media = ItemMedia::from_track(&track);
-    assert_eq!(media.enclosure.unwrap().url, "https://media.example/main");
+    assert_eq!(
+        media.enclosure.as_ref().unwrap().url,
+        "https://media.example/main"
+    );
     assert_eq!(media.alternates.len(), 2);
+    assert!(media.alternates[0].default);
     assert_eq!(
         media.alternates[0].sources,
         [
@@ -201,9 +205,20 @@ fn parsed_track_media() {
             "https://media.example/mirror"
         ]
     );
-    assert!(!media.alternates[0].default);
+    assert!(!media.alternates[1].default);
     assert_eq!(
         media.alternates[1].sources,
         ["https://media.example/legacy"]
+    );
+    assert_eq!(
+        media_candidates(&media, &PlayableTypes::Any)
+            .iter()
+            .map(|candidate| candidate.kind)
+            .collect::<Vec<_>>(),
+        [
+            CandidateKind::DefaultAlternate,
+            CandidateKind::Enclosure,
+            CandidateKind::Alternate
+        ]
     );
 }

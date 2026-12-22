@@ -2865,7 +2865,7 @@ checksum = "a2eb9349b6444b326872e140eb1cf5e7c522154d69e7a0ffb0fb81c06b37543f"
 [[package]]
 name = "stophammer-parser"
 version = "0.26.0"
-source = "git+https://github.com/InTheMorning/stophammer-parser?rev=af314fba95be2322ab7626c8bcd53ab4d39cc340#af314fba95be2322ab7626c8bcd53ab4d39cc340"
+source = "git+https://github.com/InTheMorning/stophammer-parser?rev=7c4898dc14bb6ad342ce5549916209e0a983ebbb#7c4898dc14bb6ad342ce5549916209e0a983ebbb"
 dependencies = [
  "chrono",
  "regex",

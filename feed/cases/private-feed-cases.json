@@ -555,6 +555,47 @@
           ]
         }
       }
+    },
+    {
+      "name": "a default alternate enclosure comes before the enclosure",
+      "owner": "musicindex ADR 0150 R-SOURCEORDER-1 item 1",
+      "source": "feed task 005",
+      "url": "https://example.com/default.xml",
+      "feed": "<rss version=\"2.0\" xmlns:podcast=\"https://podcastindex.org/namespace/1.0\"><channel><title>Default</title><podcast:medium>music</podcast:medium><item><guid>default-1</guid><title>Track</title><enclosure url=\"https://example.com/main.mp3\" type=\"audio/mpeg\" length=\"1234\"/><podcast:alternateEnclosure type=\"audio/ogg\"><podcast:source uri=\"https://example.com/alt.ogg\"/></podcast:alternateEnclosure><podcast:alternateEnclosure type=\"audio/flac\" default=\"true\"><podcast:source uri=\"https://example.com/default.flac\"/><podcast:source uri=\"https://mirror.example/default.flac\"/></podcast:alternateEnclosure></item></channel></rss>",
+      "expected": {
+        "feed": {
+          "url": "https://example.com/default.xml",
+          "feed_guid": null,
+          "title": "Default",
+          "medium": "music",
+          "author": null,
+          "description": null,
+          "image_url": null,
+          "value_blocks": [],
+          "items": [{
+            "guid": "default-1",
+            "title": "Track",
+            "author": null,
+            "description": null,
+            "pub_date": null,
+            "duration_secs": null,
+            "track_number": null,
+            "season": null,
+            "enclosure": {
+              "url": "https://example.com/default.flac",
+              "mime_type": "audio/flac",
+              "bytes": null,
+              "candidates": [
+                {"kind": "defaultAlternate", "mimeType": "audio/flac", "sources": ["https://example.com/default.flac", "https://mirror.example/default.flac"]},
+                {"kind": "enclosure", "mimeType": "audio/mpeg", "sources": ["https://example.com/main.mp3"]},
+                {"kind": "alternate", "mimeType": "audio/ogg", "sources": ["https://example.com/alt.ogg"]}
+              ]
+            },
+            "image_url": null,
+            "value_blocks": []
+          }]
+        }
+      }
     }
   ]
 }

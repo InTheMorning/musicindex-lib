@@ -41,8 +41,6 @@ impl ItemMedia {
     }
 
     /// Reads the media fields that the parser gives.
-    ///
-    /// The parser at revision `af314fb` does not read the `default` attribute.
     #[must_use]
     pub fn from_enclosures(
         url: Option<&str>,
@@ -63,10 +61,14 @@ impl ItemMedia {
                     sources: if alternate.sources.is_empty() {
                         vec![alternate.url.clone()]
                     } else {
-                        alternate.sources.clone()
+                        alternate
+                            .sources
+                            .iter()
+                            .map(|source| source.uri.clone())
+                            .collect()
                     },
                     rel: alternate.rel.clone(),
-                    default: false,
+                    default: alternate.is_default,
                 })
                 .collect(),
         }
