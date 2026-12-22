@@ -992,6 +992,8 @@ pub enum TransportSource {
     IcecastStation,
     HlsStation,
     Track,
+    EpisodeWithSongs,
+    Episode,
 }
 impl From<TransportSource> for api::TransportSource {
     fn from(value: TransportSource) -> Self {
@@ -999,6 +1001,8 @@ impl From<TransportSource> for api::TransportSource {
             TransportSource::IcecastStation => Self::IcecastStation,
             TransportSource::HlsStation => Self::HlsStation,
             TransportSource::Track => Self::Track,
+            TransportSource::EpisodeWithSongs => Self::EpisodeWithSongs,
+            TransportSource::Episode => Self::Episode,
         }
     }
 }
@@ -1008,6 +1012,8 @@ impl From<api::TransportSource> for TransportSource {
             api::TransportSource::IcecastStation => Self::IcecastStation,
             api::TransportSource::HlsStation => Self::HlsStation,
             api::TransportSource::Track => Self::Track,
+            api::TransportSource::EpisodeWithSongs => Self::EpisodeWithSongs,
+            api::TransportSource::Episode => Self::Episode,
         }
     }
 }
@@ -1084,6 +1090,8 @@ impl From<api::LockCommand> for LockCommand {
 pub enum PreviousNext {
     QueueTracks,
     BackOnly,
+    EpisodeSongs,
+    SkipBackForward,
     None,
 }
 impl From<PreviousNext> for api::PreviousNext {
@@ -1091,6 +1099,8 @@ impl From<PreviousNext> for api::PreviousNext {
         match value {
             PreviousNext::QueueTracks => Self::QueueTracks,
             PreviousNext::BackOnly => Self::BackOnly,
+            PreviousNext::EpisodeSongs => Self::EpisodeSongs,
+            PreviousNext::SkipBackForward => Self::SkipBackForward,
             PreviousNext::None => Self::None,
         }
     }
@@ -1100,6 +1110,8 @@ impl From<api::PreviousNext> for PreviousNext {
         match value {
             api::PreviousNext::QueueTracks => Self::QueueTracks,
             api::PreviousNext::BackOnly => Self::BackOnly,
+            api::PreviousNext::EpisodeSongs => Self::EpisodeSongs,
+            api::PreviousNext::SkipBackForward => Self::SkipBackForward,
             api::PreviousNext::None => Self::None,
         }
     }
@@ -1335,6 +1347,29 @@ pub fn playback_error_message(state: PlaybackState) -> Option<String> {
         .error_message()
         .map(str::to_owned)
 }
+/// Gives the transport source of an on-demand item (Rainbrook ADR 0035 §The
+/// sources). `private_medium` is the medium of a private feed, and an item of the
+/// node does not read it. An unknown `has_songs` gives `Episode`.
+#[uniffi::export]
+#[must_use]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI takes owned input values"
+)]
+pub fn transport_on_demand_source(
+    feed_guid: &str,
+    group: crate::station::MediumGroup,
+    private_medium: Option<String>,
+    has_songs: Option<bool>,
+) -> TransportSource {
+    api::TransportSource::on_demand(
+        feed_guid,
+        group.into(),
+        private_medium.as_deref(),
+        has_songs,
+    )
+    .into()
+}
 /// Gives the `transport_lock_commands` value
 #[uniffi::export]
 #[must_use]
@@ -1406,6 +1441,12 @@ pub fn no_station_status() -> String {
 #[must_use]
 pub fn skip_backward_seconds() -> f64 {
     api::SKIP_BACKWARD_SECONDS
+}
+/// Gives the forward skip interval of an episode with no songs, in seconds
+#[uniffi::export]
+#[must_use]
+pub fn skip_forward_seconds() -> f64 {
+    api::SKIP_FORWARD_SECONDS
 }
 /// Gives the `restart_threshold_seconds` value
 #[uniffi::export]

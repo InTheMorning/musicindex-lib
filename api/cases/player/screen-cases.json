@@ -2874,6 +2874,29 @@
       }
     },
     {
+      "name": "episode stopped saved False waiting False",
+      "type": "screen",
+      "input": {
+        "state": {
+          "type": "stopped"
+        },
+        "has_saved_stream": false,
+        "waiting_for_network": false,
+        "source": "episode",
+        "window": null,
+        "position": null,
+        "duration_seconds": null
+      },
+      "expected": {
+        "status": null,
+        "control": "play",
+        "is_control_enabled": true,
+        "is_connecting": false,
+        "window_row": null,
+        "seek_row": null
+      }
+    },
+    {
       "name": "seek row 65 200",
       "type": "seek_row",
       "position": 65,

@@ -235,12 +235,12 @@ func screenNumber(_ value: Any) -> Double {
 func playbackState(_ v: Object) -> PlaybackState {
     switch text(v,"type") { case "stopped":return .stopped;case "connecting":return .connecting;case "playing":return .playing;case "paused":return .paused;case "released":return .released;case "interrupted":return .interrupted;case "failed":return .failed(message:text(v,"message"));default:fatalError("Unknown playback state") }
 }
-func transportSource(_ s: String) -> TransportSource { switch s { case "icecast_station":return .icecastStation;case "hls_station":return .hlsStation;case "track":return .track;default:fatalError(s) } }
+func transportSource(_ s: String) -> TransportSource { switch s { case "icecast_station":return .icecastStation;case "hls_station":return .hlsStation;case "track":return .track;case "episode_with_songs":return .episodeWithSongs;case "episode":return .episode;default:fatalError(s) } }
 func mainControlName(_ c: MainControl) -> String { switch c { case .play:return "play";case .pause:return "pause";case .stop:return "stop" } }
 func lockCommandName(_ c: LockCommand) -> String {
     switch c { case .play:return "play";case .pause:return "pause";case .stop:return "stop";case .togglePlayPause:return "toggle_play_pause";case .skipBackward:return "skip_backward";case .skipForward:return "skip_forward";case .nextTrack:return "next_track";case .previousTrack:return "previous_track";case .changePlaybackPosition:return "change_playback_position" }
 }
-func previousNextName(_ c: PreviousNext) -> String { switch c { case .none:return "none";case .backOnly:return "back_only";case .queueTracks:return "queue_tracks" } }
+func previousNextName(_ c: PreviousNext) -> String { switch c { case .none:return "none";case .backOnly:return "back_only";case .queueTracks:return "queue_tracks";case .episodeSongs:return "episode_songs";case .skipBackForward:return "skip_back_forward" } }
 func seekRangeName(_ c: SeekRange) -> String { switch c { case .none:return "none";case .item:return "item";case .serverWindow:return "server_window" } }
 func seekRowJSON(_ r: SeekRow) -> Object { ["elapsed":r.elapsed,"remaining":r.remaining,"spoken_value":r.spokenValue,"fraction":r.fraction] }
 func screenJSON(_ v: PlayerScreenView) -> Object {
@@ -248,6 +248,15 @@ func screenJSON(_ v: PlayerScreenView) -> Object {
      "seek_row":v.seekRow.map(seekRowJSON) ?? null,"window_row":v.windowRow.map { r in
         ["start":r.start,"latest_position":r.latestPosition,"position":r.position,"bar_position":r.barPosition,"behind_live":nullable(r.behindLive),"spoken_behind_live":nullable(r.spokenBehindLive),"shows_go_live":r.showsGoLive] as Object
      } ?? null]
+}
+do {
+    let file=URL(fileURLWithPath:root).appendingPathComponent("transport-cases.json")
+    let cases=(try! JSONSerialization.jsonObject(with:Data(contentsOf:file)) as! Object)["on_demand_cases"] as! [Object]
+    for c in cases {
+        let source=transportOnDemandSource(feedGuid:text(c,"feed_guid"),group:text(c,"group") == "podcast" ? .podcast : .music,privateMedium:c["private_medium"] as? String,hasSongs:c["has_songs"] as? Bool)
+        check(["matches":source == transportSource(text(c,"expected"))] as Object,["matches":true] as Object,text(c,"name"))
+    }
+    print("Swift player: \(cases.count) on-demand transport cases passed")
 }
 for subject in ["transport","play-time","screen"] {
     let file=URL(fileURLWithPath:root).appendingPathComponent("\(subject)-cases.json")
@@ -259,7 +268,7 @@ for subject in ["transport","play-time","screen"] {
             actual=["text":playTimeText(seconds:n),"behind_live":playTimeBehindLive(seconds:n),"spoken":playTimeSpoken(seconds:n)]
         } else if subject == "transport" {
             let source=transportSource(text(c,"source")), state=playbackState(c["state"] as! Object)
-            actual=["lock_commands":transportLockCommands(source:source).map(lockCommandName),"previous_next":previousNextName(transportPreviousNext(source:source)),"seek_range":seekRangeName(transportSeekRange(source:source)),"has_window":transportHasWindow(source:source),"main_control":mainControlName(transportMainControl(source:source,state:state)),"status_text":nullable(playbackStatusText(state:state)),"can_stop":playbackCanStop(state:state),"error_message":nullable(playbackErrorMessage(state:state)),"skip_backward_seconds":skipBackwardSeconds(),"restart_threshold_seconds":restartThresholdSeconds()] as Object
+            actual=["lock_commands":transportLockCommands(source:source).map(lockCommandName),"previous_next":previousNextName(transportPreviousNext(source:source)),"seek_range":seekRangeName(transportSeekRange(source:source)),"has_window":transportHasWindow(source:source),"main_control":mainControlName(transportMainControl(source:source,state:state)),"status_text":nullable(playbackStatusText(state:state)),"can_stop":playbackCanStop(state:state),"error_message":nullable(playbackErrorMessage(state:state)),"skip_backward_seconds":skipBackwardSeconds(),"skip_forward_seconds":skipForwardSeconds(),"restart_threshold_seconds":restartThresholdSeconds()] as Object
         } else if text(c,"type") == "seek_row" {
             actual=seekRowJSON(playerSeekRow(position:screenNumber(c["position"]!),durationSeconds:screenNumber(c["duration_seconds"]!)))
         } else if text(c,"type") == "source_name" {

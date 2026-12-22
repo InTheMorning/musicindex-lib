@@ -10,10 +10,14 @@
 //!
 //! assert_eq!(TransportSource::Track.main_control(&PlaybackState::Playing), MainControl::Pause);
 //! ```
+use crate::MediumGroup;
+use crate::url::is_private_key;
 use serde::{Deserialize, Serialize};
 
 /// The backward skip interval in seconds
 pub const SKIP_BACKWARD_SECONDS: f64 = 15.0;
+/// The forward skip interval of an episode with no songs, in seconds
+pub const SKIP_FORWARD_SECONDS: f64 = 30.0;
 /// The restart threshold in seconds
 pub const RESTART_THRESHOLD_SECONDS: f64 = 3.0;
 
@@ -74,8 +78,12 @@ pub enum TransportSource {
     IcecastStation,
     /// An HLS station
     HlsStation,
-    /// An on-demand track
+    /// A track of an album or a playlist
     Track,
+    /// An episode with a minimum of one song
+    EpisodeWithSongs,
+    /// An episode with no songs
+    Episode,
 }
 /// A command for the lock screen
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -108,6 +116,10 @@ pub enum PreviousNext {
     QueueTracks,
     /// The back control only
     BackOnly,
+    /// The previous and next songs of the episode
+    EpisodeSongs,
+    /// Back [`SKIP_BACKWARD_SECONDS`] and forward [`SKIP_FORWARD_SECONDS`]
+    SkipBackForward,
     /// No action or range
     None,
 }
@@ -134,17 +146,57 @@ pub enum MainControl {
     Stop,
 }
 impl TransportSource {
+    /// Gives the source of an on-demand item (Rainbrook ADR 0035 §The sources).
+    ///
+    /// A private feed has the group `music` (musicindex ADR 0149 R-PODSEARCH-5),
+    /// so its `private_medium` tells a track from an episode. Without a medium, a
+    /// private item is an episode. An item of the node does not read
+    /// `private_medium`. An episode with an unknown `has_songs` gives
+    /// [`Self::Episode`], because the app has no song to go to.
+    #[must_use]
+    pub fn on_demand(
+        feed_guid: &str,
+        group: MediumGroup,
+        private_medium: Option<&str>,
+        has_songs: Option<bool>,
+    ) -> Self {
+        let is_track = group.is_music()
+            && (!is_private_key(feed_guid)
+                || private_medium.map(str::trim).is_some_and(|medium| {
+                    medium.eq_ignore_ascii_case("music") || medium.eq_ignore_ascii_case("musicL")
+                }));
+        if is_track {
+            Self::Track
+        } else if has_songs == Some(true) {
+            Self::EpisodeWithSongs
+        } else {
+            Self::Episode
+        }
+    }
+    /// Gives true for an on-demand item, which needs no station
+    #[must_use]
+    pub fn is_on_demand(self) -> bool {
+        matches!(self, Self::Track | Self::EpisodeWithSongs | Self::Episode)
+    }
     /// Gives the commands in lock command order
     #[must_use]
     pub fn lock_commands(self) -> Vec<LockCommand> {
         use LockCommand::{
-            ChangePlaybackPosition, NextTrack, Pause, Play, PreviousTrack, SkipBackward, Stop,
-            TogglePlayPause,
+            ChangePlaybackPosition, NextTrack, Pause, Play, PreviousTrack, SkipBackward,
+            SkipForward, Stop, TogglePlayPause,
         };
         match self {
             Self::IcecastStation => vec![Play, Pause, Stop, TogglePlayPause],
             Self::HlsStation => vec![Play, Pause, TogglePlayPause, SkipBackward],
-            Self::Track => vec![
+            Self::Episode => vec![
+                Play,
+                Pause,
+                TogglePlayPause,
+                SkipBackward,
+                SkipForward,
+                ChangePlaybackPosition,
+            ],
+            Self::Track | Self::EpisodeWithSongs => vec![
                 Play,
                 Pause,
                 TogglePlayPause,
@@ -161,6 +213,8 @@ impl TransportSource {
             Self::IcecastStation => PreviousNext::None,
             Self::HlsStation => PreviousNext::BackOnly,
             Self::Track => PreviousNext::QueueTracks,
+            Self::EpisodeWithSongs => PreviousNext::EpisodeSongs,
+            Self::Episode => PreviousNext::SkipBackForward,
         }
     }
     /// Gives the seek range
@@ -169,7 +223,7 @@ impl TransportSource {
         match self {
             Self::IcecastStation => SeekRange::None,
             Self::HlsStation => SeekRange::ServerWindow,
-            Self::Track => SeekRange::Item,
+            Self::Track | Self::EpisodeWithSongs | Self::Episode => SeekRange::Item,
         }
     }
     /// Gives true for an HLS station

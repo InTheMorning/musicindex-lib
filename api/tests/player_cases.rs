@@ -236,7 +236,7 @@ fn transport_cases() {
     for c in cases("transport") {
         let source: TransportSource = serde_json::from_value(c["source"].clone()).unwrap();
         let state: PlaybackState = serde_json::from_value(c["state"].clone()).unwrap();
-        let actual = json!({"lock_commands":source.lock_commands(),"previous_next":source.previous_next(),"seek_range":source.seek_range(),"has_window":source.has_window(),"main_control":source.main_control(&state),"status_text":state.status_text(),"can_stop":state.can_stop(),"error_message":state.error_message(),"skip_backward_seconds":SKIP_BACKWARD_SECONDS,"restart_threshold_seconds":RESTART_THRESHOLD_SECONDS});
+        let actual = json!({"lock_commands":source.lock_commands(),"previous_next":source.previous_next(),"seek_range":source.seek_range(),"has_window":source.has_window(),"main_control":source.main_control(&state),"status_text":state.status_text(),"can_stop":state.can_stop(),"error_message":state.error_message(),"skip_backward_seconds":SKIP_BACKWARD_SECONDS,"skip_forward_seconds":SKIP_FORWARD_SECONDS,"restart_threshold_seconds":RESTART_THRESHOLD_SECONDS});
         assert_eq!(
             normalize(actual),
             normalize(c["expected"].clone()),
@@ -397,5 +397,28 @@ fn limits_cases() {
                 case["name"]
             );
         }
+    }
+}
+#[test]
+fn on_demand_transport_cases() {
+    use musicindex_api::player::TransportSource;
+    let document: Value =
+        serde_json::from_str(include_str!("../cases/player/transport-cases.json")).unwrap();
+    let cases = document["on_demand_cases"].as_array().unwrap();
+    assert_eq!(cases.len(), 9);
+    for c in cases {
+        let group = match c["group"].as_str().unwrap() {
+            "music" => musicindex_api::MediumGroup::Music,
+            "podcast" => musicindex_api::MediumGroup::Podcast,
+            other => panic!("unknown group {other}"),
+        };
+        let actual = TransportSource::on_demand(
+            c["feed_guid"].as_str().unwrap(),
+            group,
+            c["private_medium"].as_str(),
+            c["has_songs"].as_bool(),
+        );
+        let expected: TransportSource = serde_json::from_value(c["expected"].clone()).unwrap();
+        assert_eq!(actual, expected, "{}", c["name"]);
     }
 }

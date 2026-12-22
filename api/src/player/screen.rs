@@ -118,7 +118,7 @@ pub struct PlayerScreenView {
 #[must_use]
 pub fn player_screen(input: &PlayerScreenInput) -> PlayerScreenView {
     let control = input.source.main_control(&input.state);
-    let has_source = input.has_saved_stream || input.source == TransportSource::Track;
+    let has_source = input.has_saved_stream || input.source.is_on_demand();
     let status = if let Some(message) = input.state.error_message() {
         Some(message)
     } else if !has_source && !input.state.can_stop() {

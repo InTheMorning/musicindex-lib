@@ -21,6 +21,7 @@
         "can_stop": false,
         "error_message": null,
         "skip_backward_seconds": 15,
+        "skip_forward_seconds": 30,
         "restart_threshold_seconds": 3
       }
     },
@@ -45,6 +46,7 @@
         "can_stop": true,
         "error_message": null,
         "skip_backward_seconds": 15,
+        "skip_forward_seconds": 30,
         "restart_threshold_seconds": 3
       }
     },
@@ -69,6 +71,7 @@
         "can_stop": true,
         "error_message": null,
         "skip_backward_seconds": 15,
+        "skip_forward_seconds": 30,
         "restart_threshold_seconds": 3
       }
     },
@@ -93,6 +96,7 @@
         "can_stop": true,
         "error_message": null,
         "skip_backward_seconds": 15,
+        "skip_forward_seconds": 30,
         "restart_threshold_seconds": 3
       }
     },
@@ -117,6 +121,7 @@
         "can_stop": false,
         "error_message": null,
         "skip_backward_seconds": 15,
+        "skip_forward_seconds": 30,
         "restart_threshold_seconds": 3
       }
     },
@@ -141,6 +146,7 @@
         "can_stop": true,
         "error_message": null,
         "skip_backward_seconds": 15,
+        "skip_forward_seconds": 30,
         "restart_threshold_seconds": 3
       }
     },
@@ -166,6 +172,7 @@
         "can_stop": false,
         "error_message": "Error",
         "skip_backward_seconds": 15,
+        "skip_forward_seconds": 30,
         "restart_threshold_seconds": 3
       }
     },
@@ -190,6 +197,7 @@
         "can_stop": false,
         "error_message": null,
         "skip_backward_seconds": 15,
+        "skip_forward_seconds": 30,
         "restart_threshold_seconds": 3
       }
     },
@@ -214,6 +222,7 @@
         "can_stop": true,
         "error_message": null,
         "skip_backward_seconds": 15,
+        "skip_forward_seconds": 30,
         "restart_threshold_seconds": 3
       }
     },
@@ -238,6 +247,7 @@
         "can_stop": true,
         "error_message": null,
         "skip_backward_seconds": 15,
+        "skip_forward_seconds": 30,
         "restart_threshold_seconds": 3
       }
     },
@@ -262,6 +272,7 @@
         "can_stop": true,
         "error_message": null,
         "skip_backward_seconds": 15,
+        "skip_forward_seconds": 30,
         "restart_threshold_seconds": 3
       }
     },
@@ -286,6 +297,7 @@
         "can_stop": false,
         "error_message": null,
         "skip_backward_seconds": 15,
+        "skip_forward_seconds": 30,
         "restart_threshold_seconds": 3
       }
     },
@@ -310,6 +322,7 @@
         "can_stop": true,
         "error_message": null,
         "skip_backward_seconds": 15,
+        "skip_forward_seconds": 30,
         "restart_threshold_seconds": 3
       }
     },
@@ -335,6 +348,7 @@
         "can_stop": false,
         "error_message": "Error",
         "skip_backward_seconds": 15,
+        "skip_forward_seconds": 30,
         "restart_threshold_seconds": 3
       }
     },
@@ -361,6 +375,7 @@
         "can_stop": false,
         "error_message": null,
         "skip_backward_seconds": 15,
+        "skip_forward_seconds": 30,
         "restart_threshold_seconds": 3
       }
     },
@@ -387,6 +402,7 @@
         "can_stop": true,
         "error_message": null,
         "skip_backward_seconds": 15,
+        "skip_forward_seconds": 30,
         "restart_threshold_seconds": 3
       }
     },
@@ -413,6 +429,7 @@
         "can_stop": true,
         "error_message": null,
         "skip_backward_seconds": 15,
+        "skip_forward_seconds": 30,
         "restart_threshold_seconds": 3
       }
     },
@@ -439,6 +456,7 @@
         "can_stop": true,
         "error_message": null,
         "skip_backward_seconds": 15,
+        "skip_forward_seconds": 30,
         "restart_threshold_seconds": 3
       }
     },
@@ -465,6 +483,7 @@
         "can_stop": false,
         "error_message": null,
         "skip_backward_seconds": 15,
+        "skip_forward_seconds": 30,
         "restart_threshold_seconds": 3
       }
     },
@@ -491,6 +510,7 @@
         "can_stop": true,
         "error_message": null,
         "skip_backward_seconds": 15,
+        "skip_forward_seconds": 30,
         "restart_threshold_seconds": 3
       }
     },
@@ -518,8 +538,463 @@
         "can_stop": false,
         "error_message": "Error",
         "skip_backward_seconds": 15,
+        "skip_forward_seconds": 30,
         "restart_threshold_seconds": 3
       }
+    },
+    {
+      "name": "episode_with_songs stopped",
+      "source": "episode_with_songs",
+      "state": {
+        "type": "stopped"
+      },
+      "expected": {
+        "lock_commands": [
+          "play",
+          "pause",
+          "toggle_play_pause",
+          "next_track",
+          "previous_track",
+          "change_playback_position"
+        ],
+        "previous_next": "episode_songs",
+        "seek_range": "item",
+        "has_window": false,
+        "main_control": "play",
+        "status_text": null,
+        "can_stop": false,
+        "error_message": null,
+        "skip_backward_seconds": 15,
+        "skip_forward_seconds": 30,
+        "restart_threshold_seconds": 3
+      }
+    },
+    {
+      "name": "episode_with_songs connecting",
+      "source": "episode_with_songs",
+      "state": {
+        "type": "connecting"
+      },
+      "expected": {
+        "lock_commands": [
+          "play",
+          "pause",
+          "toggle_play_pause",
+          "next_track",
+          "previous_track",
+          "change_playback_position"
+        ],
+        "previous_next": "episode_songs",
+        "seek_range": "item",
+        "has_window": false,
+        "main_control": "pause",
+        "status_text": null,
+        "can_stop": true,
+        "error_message": null,
+        "skip_backward_seconds": 15,
+        "skip_forward_seconds": 30,
+        "restart_threshold_seconds": 3
+      }
+    },
+    {
+      "name": "episode_with_songs playing",
+      "source": "episode_with_songs",
+      "state": {
+        "type": "playing"
+      },
+      "expected": {
+        "lock_commands": [
+          "play",
+          "pause",
+          "toggle_play_pause",
+          "next_track",
+          "previous_track",
+          "change_playback_position"
+        ],
+        "previous_next": "episode_songs",
+        "seek_range": "item",
+        "has_window": false,
+        "main_control": "pause",
+        "status_text": null,
+        "can_stop": true,
+        "error_message": null,
+        "skip_backward_seconds": 15,
+        "skip_forward_seconds": 30,
+        "restart_threshold_seconds": 3
+      }
+    },
+    {
+      "name": "episode_with_songs paused",
+      "source": "episode_with_songs",
+      "state": {
+        "type": "paused"
+      },
+      "expected": {
+        "lock_commands": [
+          "play",
+          "pause",
+          "toggle_play_pause",
+          "next_track",
+          "previous_track",
+          "change_playback_position"
+        ],
+        "previous_next": "episode_songs",
+        "seek_range": "item",
+        "has_window": false,
+        "main_control": "play",
+        "status_text": null,
+        "can_stop": true,
+        "error_message": null,
+        "skip_backward_seconds": 15,
+        "skip_forward_seconds": 30,
+        "restart_threshold_seconds": 3
+      }
+    },
+    {
+      "name": "episode_with_songs released",
+      "source": "episode_with_songs",
+      "state": {
+        "type": "released"
+      },
+      "expected": {
+        "lock_commands": [
+          "play",
+          "pause",
+          "toggle_play_pause",
+          "next_track",
+          "previous_track",
+          "change_playback_position"
+        ],
+        "previous_next": "episode_songs",
+        "seek_range": "item",
+        "has_window": false,
+        "main_control": "play",
+        "status_text": null,
+        "can_stop": false,
+        "error_message": null,
+        "skip_backward_seconds": 15,
+        "skip_forward_seconds": 30,
+        "restart_threshold_seconds": 3
+      }
+    },
+    {
+      "name": "episode_with_songs interrupted",
+      "source": "episode_with_songs",
+      "state": {
+        "type": "interrupted"
+      },
+      "expected": {
+        "lock_commands": [
+          "play",
+          "pause",
+          "toggle_play_pause",
+          "next_track",
+          "previous_track",
+          "change_playback_position"
+        ],
+        "previous_next": "episode_songs",
+        "seek_range": "item",
+        "has_window": false,
+        "main_control": "play",
+        "status_text": "Playback interrupted",
+        "can_stop": true,
+        "error_message": null,
+        "skip_backward_seconds": 15,
+        "skip_forward_seconds": 30,
+        "restart_threshold_seconds": 3
+      }
+    },
+    {
+      "name": "episode_with_songs failed",
+      "source": "episode_with_songs",
+      "state": {
+        "type": "failed",
+        "message": "Error"
+      },
+      "expected": {
+        "lock_commands": [
+          "play",
+          "pause",
+          "toggle_play_pause",
+          "next_track",
+          "previous_track",
+          "change_playback_position"
+        ],
+        "previous_next": "episode_songs",
+        "seek_range": "item",
+        "has_window": false,
+        "main_control": "play",
+        "status_text": "Cannot play the stream",
+        "can_stop": false,
+        "error_message": "Error",
+        "skip_backward_seconds": 15,
+        "skip_forward_seconds": 30,
+        "restart_threshold_seconds": 3
+      }
+    },
+    {
+      "name": "episode stopped",
+      "source": "episode",
+      "state": {
+        "type": "stopped"
+      },
+      "expected": {
+        "lock_commands": [
+          "play",
+          "pause",
+          "toggle_play_pause",
+          "skip_backward",
+          "skip_forward",
+          "change_playback_position"
+        ],
+        "previous_next": "skip_back_forward",
+        "seek_range": "item",
+        "has_window": false,
+        "main_control": "play",
+        "status_text": null,
+        "can_stop": false,
+        "error_message": null,
+        "skip_backward_seconds": 15,
+        "skip_forward_seconds": 30,
+        "restart_threshold_seconds": 3
+      }
+    },
+    {
+      "name": "episode connecting",
+      "source": "episode",
+      "state": {
+        "type": "connecting"
+      },
+      "expected": {
+        "lock_commands": [
+          "play",
+          "pause",
+          "toggle_play_pause",
+          "skip_backward",
+          "skip_forward",
+          "change_playback_position"
+        ],
+        "previous_next": "skip_back_forward",
+        "seek_range": "item",
+        "has_window": false,
+        "main_control": "pause",
+        "status_text": null,
+        "can_stop": true,
+        "error_message": null,
+        "skip_backward_seconds": 15,
+        "skip_forward_seconds": 30,
+        "restart_threshold_seconds": 3
+      }
+    },
+    {
+      "name": "episode playing",
+      "source": "episode",
+      "state": {
+        "type": "playing"
+      },
+      "expected": {
+        "lock_commands": [
+          "play",
+          "pause",
+          "toggle_play_pause",
+          "skip_backward",
+          "skip_forward",
+          "change_playback_position"
+        ],
+        "previous_next": "skip_back_forward",
+        "seek_range": "item",
+        "has_window": false,
+        "main_control": "pause",
+        "status_text": null,
+        "can_stop": true,
+        "error_message": null,
+        "skip_backward_seconds": 15,
+        "skip_forward_seconds": 30,
+        "restart_threshold_seconds": 3
+      }
+    },
+    {
+      "name": "episode paused",
+      "source": "episode",
+      "state": {
+        "type": "paused"
+      },
+      "expected": {
+        "lock_commands": [
+          "play",
+          "pause",
+          "toggle_play_pause",
+          "skip_backward",
+          "skip_forward",
+          "change_playback_position"
+        ],
+        "previous_next": "skip_back_forward",
+        "seek_range": "item",
+        "has_window": false,
+        "main_control": "play",
+        "status_text": null,
+        "can_stop": true,
+        "error_message": null,
+        "skip_backward_seconds": 15,
+        "skip_forward_seconds": 30,
+        "restart_threshold_seconds": 3
+      }
+    },
+    {
+      "name": "episode released",
+      "source": "episode",
+      "state": {
+        "type": "released"
+      },
+      "expected": {
+        "lock_commands": [
+          "play",
+          "pause",
+          "toggle_play_pause",
+          "skip_backward",
+          "skip_forward",
+          "change_playback_position"
+        ],
+        "previous_next": "skip_back_forward",
+        "seek_range": "item",
+        "has_window": false,
+        "main_control": "play",
+        "status_text": null,
+        "can_stop": false,
+        "error_message": null,
+        "skip_backward_seconds": 15,
+        "skip_forward_seconds": 30,
+        "restart_threshold_seconds": 3
+      }
+    },
+    {
+      "name": "episode interrupted",
+      "source": "episode",
+      "state": {
+        "type": "interrupted"
+      },
+      "expected": {
+        "lock_commands": [
+          "play",
+          "pause",
+          "toggle_play_pause",
+          "skip_backward",
+          "skip_forward",
+          "change_playback_position"
+        ],
+        "previous_next": "skip_back_forward",
+        "seek_range": "item",
+        "has_window": false,
+        "main_control": "play",
+        "status_text": "Playback interrupted",
+        "can_stop": true,
+        "error_message": null,
+        "skip_backward_seconds": 15,
+        "skip_forward_seconds": 30,
+        "restart_threshold_seconds": 3
+      }
+    },
+    {
+      "name": "episode failed",
+      "source": "episode",
+      "state": {
+        "type": "failed",
+        "message": "Error"
+      },
+      "expected": {
+        "lock_commands": [
+          "play",
+          "pause",
+          "toggle_play_pause",
+          "skip_backward",
+          "skip_forward",
+          "change_playback_position"
+        ],
+        "previous_next": "skip_back_forward",
+        "seek_range": "item",
+        "has_window": false,
+        "main_control": "play",
+        "status_text": "Cannot play the stream",
+        "can_stop": false,
+        "error_message": "Error",
+        "skip_backward_seconds": 15,
+        "skip_forward_seconds": 30,
+        "restart_threshold_seconds": 3
+      }
+    }
+  ],
+  "on_demand_cases": [
+    {
+      "name": "music track",
+      "feed_guid": "f",
+      "group": "music",
+      "private_medium": null,
+      "has_songs": null,
+      "expected": "track"
+    },
+    {
+      "name": "music track with songs stays a track",
+      "feed_guid": "f",
+      "group": "music",
+      "private_medium": null,
+      "has_songs": true,
+      "expected": "track"
+    },
+    {
+      "name": "episode with songs",
+      "feed_guid": "f",
+      "group": "podcast",
+      "private_medium": null,
+      "has_songs": true,
+      "expected": "episode_with_songs"
+    },
+    {
+      "name": "episode with no songs",
+      "feed_guid": "f",
+      "group": "podcast",
+      "private_medium": null,
+      "has_songs": false,
+      "expected": "episode"
+    },
+    {
+      "name": "episode with unknown songs",
+      "feed_guid": "f",
+      "group": "podcast",
+      "private_medium": null,
+      "has_songs": null,
+      "expected": "episode"
+    },
+    {
+      "name": "private music feed",
+      "feed_guid": "private:x",
+      "group": "music",
+      "private_medium": " MusicL ",
+      "has_songs": null,
+      "expected": "track"
+    },
+    {
+      "name": "private podcast with songs",
+      "feed_guid": "private:x",
+      "group": "music",
+      "private_medium": "podcast",
+      "has_songs": true,
+      "expected": "episode_with_songs"
+    },
+    {
+      "name": "private feed with no medium",
+      "feed_guid": "private:x",
+      "group": "music",
+      "private_medium": null,
+      "has_songs": false,
+      "expected": "episode"
+    },
+    {
+      "name": "medium of a node item is not read",
+      "feed_guid": "f",
+      "group": "music",
+      "private_medium": "podcast",
+      "has_songs": true,
+      "expected": "track"
     }
   ]
 }

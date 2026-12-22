@@ -237,6 +237,12 @@ private fun transportSource(v: String) = TransportSource.valueOf(v.uppercase())
 private fun seekRowJson(v: SeekRow) = obj("elapsed" to v.elapsed,"remaining" to v.remaining,"spoken_value" to v.spokenValue,"fraction" to v.fraction)
 private fun screenJson(v: PlayerScreenView) = obj("status" to v.status,"control" to v.control.name.lowercase(),"is_control_enabled" to v.isControlEnabled,"is_connecting" to v.isConnecting,"seek_row" to v.seekRow?.let(::seekRowJson),"window_row" to v.windowRow?.let { r -> obj("start" to r.start,"latest_position" to r.latestPosition,"position" to r.position,"bar_position" to r.barPosition,"behind_live" to r.behindLive,"spoken_behind_live" to r.spokenBehindLive,"shows_go_live" to r.showsGoLive) })
 private fun screenCases(root: String) {
+    val onDemand=JSONObject(File(root,"transport-cases.json").readText()).getJSONArray("on_demand_cases").objects()
+    for (c in onDemand) {
+        val source=transportOnDemandSource(c.getString("feed_guid"),MediumGroup.valueOf(c.getString("group").uppercase()),c.optionalString("private_medium"),if(c.isNull("has_songs")) null else c.getBoolean("has_songs"))
+        check(source.name.lowercase(),c.getString("expected"),c.getString("name"))
+    }
+    println("Kotlin player: ${onDemand.size} on-demand transport cases passed")
     for (subject in listOf("transport","play-time","screen")) {
         val cases=JSONObject(File(root,"$subject-cases.json").readText()).getJSONArray("cases").objects()
         for (c in cases) {
@@ -244,7 +250,7 @@ private fun screenCases(root: String) {
                 subject=="play-time" -> { val n=screenNumber(c.get("seconds")); obj("text" to playTimeText(n),"behind_live" to playTimeBehindLive(n),"spoken" to playTimeSpoken(n)) }
                 subject=="transport" -> {
                     val source=transportSource(c.getString("source")); val state=playbackState(c.getJSONObject("state"))
-                    obj("lock_commands" to transportLockCommands(source).map { it.name.lowercase() },"previous_next" to transportPreviousNext(source).name.lowercase(),"seek_range" to transportSeekRange(source).name.lowercase(),"has_window" to transportHasWindow(source),"main_control" to transportMainControl(source,state).name.lowercase(),"status_text" to playbackStatusText(state),"can_stop" to playbackCanStop(state),"error_message" to playbackErrorMessage(state),"skip_backward_seconds" to skipBackwardSeconds(),"restart_threshold_seconds" to restartThresholdSeconds())
+                    obj("lock_commands" to transportLockCommands(source).map { it.name.lowercase() },"previous_next" to transportPreviousNext(source).name.lowercase(),"seek_range" to transportSeekRange(source).name.lowercase(),"has_window" to transportHasWindow(source),"main_control" to transportMainControl(source,state).name.lowercase(),"status_text" to playbackStatusText(state),"can_stop" to playbackCanStop(state),"error_message" to playbackErrorMessage(state),"skip_backward_seconds" to skipBackwardSeconds(),"skip_forward_seconds" to skipForwardSeconds(),"restart_threshold_seconds" to restartThresholdSeconds())
                 }
                 c.getString("type")=="seek_row" -> seekRowJson(playerSeekRow(screenNumber(c.get("position")),screenNumber(c.get("duration_seconds"))))
                 c.getString("type")=="source_name" -> {

@@ -1,7 +1,7 @@
 //! Override choices and edits (Rainbrook ADR 0047).
 use super::stored::{stored_integer, uuid_text};
 use crate::MediumGroup;
-use crate::url::is_private_key;
+use crate::player::TransportSource;
 use serde::{Deserialize, Serialize};
 use std::ops::RangeInclusive;
 
@@ -207,11 +207,8 @@ pub fn on_demand_permitted(
     has_songs: Option<bool>,
     episodes_without_songs: bool,
 ) -> bool {
-    let is_track = group.is_music()
-        && (!is_private_key(feed_guid)
-            || private_medium.map(str::trim).is_some_and(|medium| {
-                medium.eq_ignore_ascii_case("music") || medium.eq_ignore_ascii_case("musicL")
-            }));
+    let is_track = TransportSource::on_demand(feed_guid, group, private_medium, has_songs)
+        == TransportSource::Track;
     is_track || (has_songs == Some(false) && episodes_without_songs)
 }
 

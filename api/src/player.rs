@@ -35,5 +35,5 @@ pub use screen::{
 };
 pub use transport::{
     LockCommand, MainControl, PlaybackState, PreviousNext, RESTART_THRESHOLD_SECONDS,
-    SKIP_BACKWARD_SECONDS, SeekRange, TransportSource,
+    SKIP_BACKWARD_SECONDS, SKIP_FORWARD_SECONDS, SeekRange, TransportSource,
 };

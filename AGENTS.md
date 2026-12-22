@@ -611,6 +611,11 @@ of each source kind. The module `play_time` gives the time text, the time behind
 ADR 0085 R-DATE-1). The app gives its name to `source_name`. The case files are `screen-cases.json`,
 `transport-cases.json` and `play-time-cases.json` in `api/cases/player/` ([api task 026](docs/tasks/api-task-026.md)).
 
+`TransportSource::on_demand` gives the source of an on-demand item. A track is `Track`. An episode is
+`EpisodeWithSongs` or `Episode`. With songs, Previous and Next go to the songs of the episode. With no songs, they are
+the skips of 15 s back and 30 s forward (Rainbrook ADR 0035, [api task 081](docs/tasks/api-task-081.md)). No code gives
+the song list of an episode.
+
 `PlaybackLimits` gives the pause limit, the chime limit and the total drop limit of Rainbrook ADR 0053, and the chime
 delay and the stall budget of Rainbrook ADR 0021. The app gives each event with its time. The model gives the actions of each deadline
 that the time reached, and the view gives the next deadline for the timer of the app. After the pause limit, the app
