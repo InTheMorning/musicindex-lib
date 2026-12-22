@@ -66,5 +66,6 @@ An alternate enclosure with `default="true"` in a parsed feed comes before the e
 
 1. A `podcast:source` can have its own `contentType`, and the parser now gives it. `MediaCandidate` has one MIME type for
    all its sources, and musicindex ADR 0150 has no rule for a different type of one source. The crate ignores the value.
-2. `index_item_media` in `api/src/station.rs` reads neither `is_default` nor `sources` of the index. Its default flag stays
-   false, and it gives one source for each alternate. This task does not change it.
+2. Closed on 2026-12-22. `index_item_media` in `api/src/station.rs` reads `is_default` and each source of the index
+   (musicindex ADR 0150 R-SOURCEORDER-3 item 3). An index answer with no `sources` gives one source from `url`. The case
+   is in `api/cases/feed-page-cases.json`.

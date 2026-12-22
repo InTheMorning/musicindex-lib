@@ -12098,7 +12098,7 @@
                     "track_image_url": "https://img.example/track",
                     "image_url": "ignored",
                     "feed_image_url": "ignored",
-                    "source_enclosures": [{"url": "https://audio.example/a.ogg", "position": 0, "extraction_path": "rss", "mime_type": "audio/ogg", "is_primary": false, "entity_id": "a", "entity_type": "track", "observed_at": 0, "source": "rss"}]
+                    "source_enclosures": [{"url": "https://audio.example/a.ogg", "position": 0, "extraction_path": "rss", "mime_type": "audio/ogg", "is_primary": false, "entity_id": "a", "entity_type": "track", "observed_at": 0, "source": "rss"}, {"url": "https://audio.example/a.flac", "position": 1, "extraction_path": "rss", "mime_type": "audio/flac", "is_primary": false, "is_default": true, "sources": [{"uri": "https://audio.example/a.flac", "content_type": null}, {"uri": "https://mirror.example/a.flac", "content_type": null}], "entity_id": "a", "entity_type": "track", "observed_at": 0, "source": "rss"}]
                   },
                   "superseded_by": null
                 },
@@ -12188,8 +12188,8 @@
                   "artist": "Singer",
                   "duration_secs": 60,
                   "image_url": "https://img.example/track",
-                  "audio_url": "https://audio.example/a",
-                  "candidates": [{"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}, {"kind": "alternate", "mimeType": "audio/ogg", "sources": ["https://audio.example/a.ogg"]}]
+                  "audio_url": "https://audio.example/a.flac",
+                  "candidates": [{"kind": "defaultAlternate", "mimeType": "audio/flac", "sources": ["https://audio.example/a.flac", "https://mirror.example/a.flac"]}, {"kind": "enclosure", "mimeType": null, "sources": ["https://audio.example/a"]}, {"kind": "alternate", "mimeType": "audio/ogg", "sources": ["https://audio.example/a.ogg"]}]
                 },
                 "queue_index": 0,
                 "title_is_fallback": false

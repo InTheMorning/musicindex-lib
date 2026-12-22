@@ -30,10 +30,10 @@ use crate::page_header::{
     plain_description, playlist_metadata_line, release_metadata_line,
 };
 use crate::request::{PagedRequest, Requests, Response};
-use crate::station::index_item_media;
+use crate::station::{index_item_media, index_sources};
 use crate::url::{feed_path, in_group, track_path, url};
 use crate::{ListEffect, ListState, MediumGroup, NodeOptions, RowTarget, UNAVAILABLE_TEXT};
-use musicindex_feed::{MediaCandidate, PlayableTypes, media_candidates};
+use musicindex_feed::{AlternateInput, MediaCandidate, PlayableTypes, media_candidates};
 use musicindex_publisher::link_state::{LinkState, entity_page_works, link_state};
 use musicindex_publisher::release_artist::ReleasePublisherRow;
 use musicindex_publisher::roles::KnownRole;
@@ -1223,13 +1223,16 @@ fn track_media_candidates(track: &TrackResponse) -> Vec<MediaCandidate> {
             .unwrap_or_default()
             .iter()
             .filter(|alternate| !alternate.is_primary)
-            .filter_map(|alternate| {
-                Some((
+            .map(|alternate| {
+                (
                     alternate.position,
-                    alternate.url.as_deref()?,
-                    alternate.mime_type.as_deref(),
-                    alternate.rel.as_deref(),
-                ))
+                    AlternateInput {
+                        mime_type: alternate.mime_type.clone(),
+                        sources: index_sources(alternate.url.as_deref(), &alternate.sources),
+                        rel: alternate.rel.clone(),
+                        default: alternate.is_default == Some(true),
+                    },
+                )
             }),
     );
     media_candidates(&media, &PlayableTypes::Any)

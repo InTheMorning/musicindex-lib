@@ -33,7 +33,9 @@ use musicindex_relay_client::{event::parse_relay_event, live_item::LiveValueTag}
 use serde::{Deserialize, Serialize};
 use unicode_segmentation::UnicodeSegmentation;
 
-use crate::generated::{FeedDetailPage, FeedResponse, LiveItemAlternateEnclosureResponse};
+use crate::generated::{
+    EnclosureSourceResponse, FeedDetailPage, FeedResponse, LiveItemAlternateEnclosureResponse,
+};
 use crate::request::{PagedRequest, Requests, Response};
 use crate::url::{encode_into, url};
 use crate::{ListEffect, ListState, UNAVAILABLE_TEXT};
@@ -329,13 +331,18 @@ impl FeedStationState {
         }
     }
 }
-pub(crate) fn index_item_media<'a>(
+
+/// Gives the media fields of an index item (musicindex ADR 0150
+/// R-SOURCEORDER-3 item 3)
+///
+/// Each alternate has its position in the feed.
+pub(crate) fn index_item_media(
     url: Option<&str>,
     mime_type: Option<&str>,
-    alternates: impl IntoIterator<Item = (i64, &'a str, Option<&'a str>, Option<&'a str>)>,
+    alternates: impl IntoIterator<Item = (i64, AlternateInput)>,
 ) -> ItemMedia {
     let mut alternates: Vec<_> = alternates.into_iter().collect();
-    alternates.sort_by_key(|(position, ..)| *position);
+    alternates.sort_by_key(|(position, _)| *position);
     ItemMedia {
         enclosure: url.map(|url| EnclosureInput {
             url: url.to_owned(),
@@ -343,13 +350,19 @@ pub(crate) fn index_item_media<'a>(
         }),
         alternates: alternates
             .into_iter()
-            .map(|(_, url, mime_type, rel)| AlternateInput {
-                mime_type: mime_type.map(str::to_owned),
-                sources: vec![url.to_owned()],
-                rel: rel.map(str::to_owned),
-                default: false,
-            })
+            .map(|(_, alternate)| alternate)
             .collect(),
+    }
+}
+
+/// Gives the source URLs of an index alternate in their sequence
+///
+/// An answer with no `sources` gives its `url`.
+pub(crate) fn index_sources(url: Option<&str>, sources: &[EnclosureSourceResponse]) -> Vec<String> {
+    if sources.is_empty() {
+        url.map(str::to_owned).into_iter().collect()
+    } else {
+        sources.iter().map(|source| source.uri.clone()).collect()
     }
 }
 
@@ -364,9 +377,12 @@ pub(crate) fn live_item_candidates(
         alternates.iter().map(|alternate| {
             (
                 alternate.position,
-                alternate.url.as_str(),
-                alternate.mime_type.as_deref(),
-                alternate.rel.as_deref(),
+                AlternateInput {
+                    mime_type: alternate.mime_type.clone(),
+                    sources: index_sources(Some(&alternate.url), &alternate.sources),
+                    rel: alternate.rel.clone(),
+                    default: alternate.is_default == Some(true),
+                },
             )
         }),
     );
