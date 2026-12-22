@@ -41,6 +41,7 @@ pub use stored::{
 };
 
 use musicindex_publisher::row_text::release_type_word;
+use musicindex_search::saved_filter::SavedFilter;
 use serde_json::Number;
 use std::collections::{HashMap, HashSet};
 use stored::{same_key, stored_date, unix_date};
@@ -743,10 +744,12 @@ impl LibraryModel {
     }
 
     /// Gives the saved episodes of one show for its Library page, with the newest publish date first (musicindex
-    /// ADR 0151 R-LIBPOD-4 item 3). It builds no view.
+    /// ADR 0151 R-LIBPOD-4 item 3), without the episodes that the saved filter removes (musicindex ADR 0128
+    /// R-QUERY-27 item 1). It builds no view.
     #[must_use]
     pub fn show_episodes(&self, feed_guid: &str) -> Vec<LibraryTrack> {
-        lists::show_episodes(&self.contents.all_tracks(), feed_guid)
+        let filter = SavedFilter::parse(&self.saved_text).unwrap_or_default();
+        lists::show_episodes(&self.contents, &filter, feed_guid)
     }
 
     /// `true` when the Library has a release with this feed GUID. It builds no view.

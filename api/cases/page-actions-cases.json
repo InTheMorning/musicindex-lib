@@ -1073,12 +1073,13 @@
       "play": "not_available",
       "right": "library",
       "menu": [
+        "remove_downloads",
         "follow",
         "auto_boost",
         "share"
       ],
       "download_word": null,
-      "remove_downloads_word": null
+      "remove_downloads_word": "Remove All Downloads"
     },
     {
       "name": "artist-partly-downloaded",

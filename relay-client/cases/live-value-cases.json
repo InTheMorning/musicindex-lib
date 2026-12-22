@@ -40,6 +40,45 @@
       }
     },
     {
+      "name": "an empty feedGuid or itemGuid is absent",
+      "owner": "musicindex ADR 0146 R-BOOSTSONG-3",
+      "source": "api task 083",
+      "body": "{\"title\":\"Pharaoh's Dance\",\"eventGuid\":\"event-guid-1\",\"blockGuid\":\"block-guid-1\",\"value\":{\"destinations\":[{\"name\":\"Artist\",\"type\":\"node\",\"address\":\"02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"split\":95},{\"name\":\"Producer\",\"type\":\"node\",\"address\":\"03bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"split\":\"5\",\"fee\":true,\"customKey\":\"696969\",\"customValue\":\"boost-note\"}]},\"feedGuid\":\"\",\"itemGuid\":\" \",\"duration\":180}",
+      "expected": {
+        "title": "Pharaoh's Dance",
+        "event_guid": "event-guid-1",
+        "block_guid": "block-guid-1",
+        "feed_guid": null,
+        "item_guid": null,
+        "podcast_name": null,
+        "image": null,
+        "destinations": [
+          {
+            "kind": {
+              "node": "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "name": "Artist",
+            "split": 95.0,
+            "fee": false,
+            "custom_key": null,
+            "custom_value": null
+          },
+          {
+            "kind": {
+              "node": "03bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            },
+            "name": "Producer",
+            "split": 5.0,
+            "fee": true,
+            "custom_key": "696969",
+            "custom_value": "boost-note"
+          }
+        ],
+        "is_dead_block": false,
+        "is_payable": true
+      }
+    },
+    {
       "name": "the payload key group is kept as text",
       "owner": "musicindex ADR 0149 R-PODSEARCH-5 item 5",
       "source": "api task 062",

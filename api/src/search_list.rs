@@ -465,6 +465,8 @@ const BACKSTAGE_INDEX: usize = 4;
 #[derive(Debug)]
 struct OpenSearch {
     text: String,
+    /// The plan of the text. Two texts with one plan have the same requests.
+    plan: IndexSearchPlan,
     /// The note of the text.
     note: Option<SearchNote>,
     /// The note of each scope.
@@ -633,12 +635,6 @@ impl SearchList {
     }
 
     fn open(&mut self, text: String) {
-        if let Some(search) = self.search.as_mut().filter(|search| search.text == text) {
-            for entity in &mut search.entities {
-                entity.page.retry();
-            }
-            return;
-        }
         let query = SearchQuery::parse(&text);
         let plan = IndexSearchPlan::for_query_with(&query, self.options.plan);
         let note = search_note_with(&query, &plan, Library::Absent, self.options.plan);
@@ -691,8 +687,20 @@ impl SearchList {
                 (scope, scope_note)
             })
             .collect();
+        // A text with the same plan joins the open requests, for example after
+        // a second space (musicindex ADR 0125 R-API-1 item 2).
+        let entities = match self.search.take() {
+            Some(mut open) if open.plan == plan => {
+                for entity in &mut open.entities {
+                    entity.page.retry();
+                }
+                open.entities
+            }
+            _ => entities,
+        };
         self.search = Some(OpenSearch {
             text,
+            plan,
             note,
             notes,
             entities,

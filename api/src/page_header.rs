@@ -141,10 +141,15 @@ pub fn page_actions(
         kind,
         PageKind::Release | PageKind::PublicPlaylist | PageKind::PersonalPlaylist
     );
-    if can_play && kind != PageKind::Curator {
-        menu.extend([PageMenuItem::PlayNext, PageMenuItem::AddToQueue]);
-        let (show_download, show_remove) = download_entries(downloads, track_count);
-        if show_download {
+    let (show_download, show_remove) = download_entries(downloads, track_count);
+    // A file of a page with no playable track also needs its remove entry
+    // (musicindex ADR 0153 R-GROUPDL-2 item 2).
+    let show_remove = show_remove && (can_play || has_download(downloads));
+    if kind != PageKind::Curator {
+        if can_play {
+            menu.extend([PageMenuItem::PlayNext, PageMenuItem::AddToQueue]);
+        }
+        if can_play && show_download {
             menu.push(PageMenuItem::Download);
             let word = if track_count == 1 {
                 "Download"
@@ -162,7 +167,7 @@ pub fn page_actions(
             };
             remove_downloads_word = Some(word.into());
         }
-        if track_list {
+        if can_play && track_list {
             menu.push(PageMenuItem::AddToPlaylist);
         }
     }
@@ -203,6 +208,18 @@ pub fn page_actions(
 #[must_use]
 pub fn page_follow_word(following: bool) -> &'static str {
     if following { "Following" } else { "Follow" }
+}
+
+/// `true` when one track has a file or a running download.
+fn has_download(downloads: Option<&PageDownloads>) -> bool {
+    use LibraryItemState::{Downloaded, Downloading, Queued};
+
+    downloads.is_some_and(|downloads| {
+        downloads
+            .states
+            .iter()
+            .any(|state| matches!(state, Some(Queued | Downloading { .. } | Downloaded)))
+    })
 }
 
 fn download_entries(downloads: Option<&PageDownloads>, track_count: u32) -> (bool, bool) {

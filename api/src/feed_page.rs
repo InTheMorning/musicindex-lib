@@ -185,7 +185,7 @@ pub struct FeedPageLibraryTrack {
     pub track_guid: String,
     /// The track title.
     pub title: String,
-    /// The track artist or release artist.
+    /// The track artist, with no fallback.
     pub artist: Option<String>,
     /// The track image URL or release image URL.
     pub image_url: Option<String>,
@@ -199,7 +199,9 @@ pub struct FeedPageLibraryTrack {
     pub pub_date: Option<i64>,
 }
 
-/// Gives the Library track with the release artist and image fallbacks
+/// Gives the Library track with the release image as a fallback
+///
+/// A track with no artist stays with no artist (musicindex ADR 0122 R-CLIENT-3 item 1).
 #[must_use]
 pub fn library_track(item: &FeedPageItem, release: &FeedPageRelease) -> FeedPageLibraryTrack {
     FeedPageLibraryTrack {
@@ -207,10 +209,7 @@ pub fn library_track(item: &FeedPageItem, release: &FeedPageRelease) -> FeedPage
         feed_guid: item.feed_guid.clone(),
         track_guid: item.track_guid.clone(),
         title: item.title.clone(),
-        artist: item
-            .artist
-            .clone()
-            .or_else(|| release.release_artist.clone()),
+        artist: item.artist.clone(),
         image_url: item.image_url.clone().or_else(|| release.image_url.clone()),
         audio_url: item.audio_url.clone(),
         candidates: item.candidates.clone(),

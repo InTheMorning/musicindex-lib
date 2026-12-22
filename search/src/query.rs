@@ -765,14 +765,20 @@ impl SearchQuery {
     /// The terms keep their text order, with one space between them. A
     /// phrase keeps its double quotes. A quote and a backslash each give a
     /// space (musicindex ADR 0049 R-QUERY-5). A term with no text then gives
-    /// nothing. With no word or phrase, the result is `None`. The result never
+    /// nothing. With no word or phrase that can run, the result is `None`, for
+    /// example for `!!!` (musicindex ADR 0118 R-QUERY-8). The result never
     /// holds a field.
     #[must_use]
     pub fn index_q(&self) -> Option<String> {
-        let parts: Vec<String> = self
-            .terms
-            .iter()
-            .filter(|term| !term.excluded)
+        let words = || {
+            self.terms
+                .iter()
+                .filter(|term| !term.excluded && !matches!(term.kind, TermKind::Field(_)))
+        };
+        if !words().any(QueryTerm::can_run) {
+            return None;
+        }
+        let parts: Vec<String> = words()
             .filter_map(|term| match &term.kind {
                 TermKind::Word(word) => index_word(word),
                 TermKind::Phrase(phrase) => index_phrase(phrase),

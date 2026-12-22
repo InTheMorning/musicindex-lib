@@ -582,8 +582,10 @@ export function createQueryText(overrides = {}) {
   };
 
   const indexQ = (terms) => {
-    const parts = terms
-      .filter((term) => !term.excluded && term.kind !== 'field')
+    const words = terms.filter((term) => !term.excluded && term.kind !== 'field');
+    // A text with no word that can run gives no q (musicindex ADR 0118 R-QUERY-8).
+    if (!words.some((term) => rules.isAlphanumeric(term.text))) return null;
+    const parts = words
       .map(indexTerm)
       .filter((part) => part !== null);
     return parts.length === 0 ? null : parts.join(' ');
@@ -663,7 +665,8 @@ export function createQueryText(overrides = {}) {
     const filters = emptyFilters();
     for (const term of terms) {
       if (term.kind !== 'field') {
-        const text = term.excluded ? indexTerm(term) : null;
+        // An excluded term with no alphanumeric character cannot run.
+        const text = term.excluded && rules.isAlphanumeric(term.text) ? indexTerm(term) : null;
         if (text !== null) filters.not_q.push(text);
         continue;
       }

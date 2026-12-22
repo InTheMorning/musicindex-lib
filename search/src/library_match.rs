@@ -34,7 +34,7 @@ pub struct LibraryItem {
     pub duration_secs: Option<u32>,
 }
 
-/// The fields of one row in the fold of [`fold_marks`].
+/// The fields of one row in the fold of [`fold_match_text`].
 pub(crate) struct FoldedItem {
     title: String,
     artist: String,
@@ -44,9 +44,9 @@ pub(crate) struct FoldedItem {
 impl FoldedItem {
     pub(crate) fn new(item: &LibraryItem) -> Self {
         Self {
-            title: fold_marks(&item.title),
-            artist: fold_marks(&item.artist),
-            release_title: fold_marks(&item.release_title),
+            title: fold_match_text(&item.title),
+            artist: fold_match_text(&item.artist),
+            release_title: fold_match_text(&item.release_title),
         }
     }
 
@@ -115,7 +115,7 @@ impl TextTerm {
         if !text.chars().any(char::is_alphanumeric) {
             return None;
         }
-        let needle = fold_marks(text);
+        let needle = fold_match_text(text);
         (!needle.is_empty()).then_some(Self {
             part,
             needle,
@@ -128,6 +128,76 @@ impl TextTerm {
     }
 }
 
+/// The match form of one text. The node reads its index and its queries with
+/// the same rules (`fold_search_text` of Stophammer):
+///
+/// 1. The fold of [`fold_marks`].
+/// 2. An apostrophe between two letters or digits goes away.
+/// 3. `&` becomes the word `and`.
+/// 4. Single letters with a full stop between them become one word.
+/// 5. The words `ft` and `featuring` become `feat`.
+/// 6. Each other run of characters that are not alphanumeric becomes one space,
+///    as the tokenizer of the node divides words.
+fn fold_match_text(text: &str) -> String {
+    let chars: Vec<char> = fold_marks(text).chars().collect();
+    let word_char = |index: usize| chars.get(index).is_some_and(|ch| ch.is_alphanumeric());
+    let mut words: Vec<String> = Vec::new();
+    let mut word = String::new();
+    let mut index = 0;
+    while let Some(&ch) = chars.get(index) {
+        if word.is_empty()
+            && let Some(end) = initials_end(&chars, index)
+        {
+            words.push(chars[index..end].iter().filter(|ch| **ch != '.').collect());
+            index = end;
+            continue;
+        }
+        let in_word = !word.is_empty() && word_char(index + 1);
+        if ch.is_alphanumeric() {
+            word.push(ch);
+        } else if !(in_word && matches!(ch, '\'' | '\u{2019}' | '\u{2018}' | '\u{02BC}')) {
+            push_word(&mut words, &mut word);
+            if ch == '&' {
+                words.push("and".to_owned());
+            }
+        }
+        index += 1;
+    }
+    push_word(&mut words, &mut word);
+    words.join(" ")
+}
+
+/// Moves `word` to `words`, with `feat` for `ft` and `featuring`.
+fn push_word(words: &mut Vec<String>, word: &mut String) {
+    let done = std::mem::take(word);
+    match done.as_str() {
+        "" => {}
+        "ft" | "featuring" => words.push("feat".to_owned()),
+        _ => words.push(done),
+    }
+}
+
+/// The end of a run of two or more single letters with a full stop after each
+/// one, such as `s.l.a.b.` or `u.s.a`, that starts at `start`.
+fn initials_end(chars: &[char], start: usize) -> Option<usize> {
+    let word_char = |index: usize| chars.get(index).is_some_and(|ch| ch.is_alphanumeric());
+    let mut letters = 0;
+    let mut end = start;
+    while chars.get(end).is_some_and(|ch| ch.is_alphabetic()) {
+        if chars.get(end + 1) == Some(&'.') {
+            letters += 1;
+            end += 2;
+        } else {
+            if !word_char(end + 1) && letters > 0 {
+                letters += 1;
+                end += 1;
+            }
+            break;
+        }
+    }
+    (letters >= 2).then_some(end)
+}
+
 /// The ids of the Library rows that match `query`, in the sequence of `items`.
 ///
 /// 1. Each word and each phrase without `-` must be in the title, the artist or
@@ -137,9 +207,9 @@ impl TextTerm {
 /// 3. `title:`, `artist:` and `release:` read only their field. `release:` reads
 ///    the title of a row with no release title. With `-`, the field removes the
 ///    row.
-/// 4. The compare ignores case and diacritics with the fold of
-///    [`crate::name_order::order_key`] step 1, so "Beyonce" matches "Beyoncé".
-///    A term matches a part of a word.
+/// 4. The compare ignores case, diacritics and punctuation, as the node search
+///    does. Thus "Beyonce" matches "Beyoncé", "cant" matches "Can’t" and
+///    "lock and key" matches "Lock & Key". A term matches a part of a word.
 /// 5. A query that [`SearchQuery::has_runnable_content`] refuses gives no id,
 ///    for example an empty query or a query with only exclusions.
 /// 6. The scopes [`QueryScope::IndexOnly`] and [`QueryScope::Conflict`] give no

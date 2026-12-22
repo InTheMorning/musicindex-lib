@@ -3922,20 +3922,9 @@
       "text": ""
     },
     {
-      "index_q": "!!!",
+      "index_q": null,
       "plan": {
-        "feed": {
-          "params": [],
-          "q": "!!!"
-        },
-        "publisher": {
-          "params": [],
-          "q": "!!!"
-        },
-        "track": {
-          "params": [],
-          "q": "!!!"
-        }
+        "skip": "no_index_part"
       },
       "runnable": false,
       "scope": "everything",
@@ -4368,20 +4357,9 @@
       "text": "é"
     },
     {
-      "index_q": "{:?}:",
+      "index_q": null,
       "plan": {
-        "feed": {
-          "params": [],
-          "q": "{:?}:"
-        },
-        "publisher": {
-          "params": [],
-          "q": "{:?}:"
-        },
-        "track": {
-          "params": [],
-          "q": "{:?}:"
-        }
+        "skip": "no_index_part"
       },
       "runnable": false,
       "scope": "everything",
@@ -4424,20 +4402,9 @@
       "text": "{info:?}"
     },
     {
-      "index_q": "{}",
+      "index_q": null,
       "plan": {
-        "feed": {
-          "params": [],
-          "q": "{}"
-        },
-        "publisher": {
-          "params": [],
-          "q": "{}"
-        },
-        "track": {
-          "params": [],
-          "q": "{}"
-        }
+        "skip": "no_index_part"
       },
       "runnable": false,
       "scope": "everything",
@@ -4452,20 +4419,9 @@
       "text": "{}"
     },
     {
-      "index_q": "{}{}",
+      "index_q": null,
       "plan": {
-        "feed": {
-          "params": [],
-          "q": "{}{}"
-        },
-        "publisher": {
-          "params": [],
-          "q": "{}{}"
-        },
-        "track": {
-          "params": [],
-          "q": "{}{}"
-        }
+        "skip": "no_index_part"
       },
       "runnable": false,
       "scope": "everything",
@@ -5541,20 +5497,9 @@
       "text": "artist:a﻿b"
     },
     {
-      "index_q": "﻿",
+      "index_q": null,
       "plan": {
-        "feed": {
-          "params": [],
-          "q": "﻿"
-        },
-        "publisher": {
-          "params": [],
-          "q": "﻿"
-        },
-        "track": {
-          "params": [],
-          "q": "﻿"
-        }
+        "skip": "no_index_part"
       },
       "runnable": false,
       "scope": "everything",
@@ -6130,7 +6075,7 @@
     {
       "index_q": null,
       "plan": {
-        "skip": "exclusions_only"
+        "skip": "no_index_part"
       },
       "runnable": false,
       "scope": "everything",
@@ -6213,7 +6158,7 @@
       "text": "---a"
     },
     {
-      "index_q": "🖖",
+      "index_q": null,
       "plan": {
         "feed": {
           "params": [
@@ -6222,7 +6167,7 @@
               "🖖"
             ]
           ],
-          "q": "🖖"
+          "q": null
         },
         "publisher": {
           "params": [
@@ -6231,7 +6176,7 @@
               "🖖"
             ]
           ],
-          "q": "🖖"
+          "q": null
         },
         "track": {
           "params": [
@@ -6240,7 +6185,7 @@
               "🖖"
             ]
           ],
-          "q": "🖖"
+          "q": null
         }
       },
       "runnable": true,
@@ -6270,30 +6215,15 @@
       "index_q": "x",
       "plan": {
         "feed": {
-          "params": [
-            [
-              "not_q",
-              "\"🖖\""
-            ]
-          ],
+          "params": [],
           "q": "x"
         },
         "publisher": {
-          "params": [
-            [
-              "not_q",
-              "\"🖖\""
-            ]
-          ],
+          "params": [],
           "q": "x"
         },
         "track": {
-          "params": [
-            [
-              "not_q",
-              "\"🖖\""
-            ]
-          ],
+          "params": [],
           "q": "x"
         }
       },
@@ -6370,20 +6300,9 @@
       "text": "café title:\"café au lait\""
     },
     {
-      "index_q": "\" 🖖\"",
+      "index_q": null,
       "plan": {
-        "feed": {
-          "params": [],
-          "q": "\" 🖖\""
-        },
-        "publisher": {
-          "params": [],
-          "q": "\" 🖖\""
-        },
-        "track": {
-          "params": [],
-          "q": "\" 🖖\""
-        }
+        "skip": "no_index_part"
       },
       "runnable": false,
       "scope": "everything",
@@ -6853,20 +6772,9 @@
       "text": "-artist:\"a b\""
     },
     {
-      "index_q": ":",
+      "index_q": null,
       "plan": {
-        "feed": {
-          "params": [],
-          "q": ":"
-        },
-        "publisher": {
-          "params": [],
-          "q": ":"
-        },
-        "track": {
-          "params": [],
-          "q": ":"
-        }
+        "skip": "no_index_part"
       },
       "runnable": false,
       "scope": "everything",
@@ -13226,33 +13134,7 @@
         "send_exclusions_only": true
       },
       "plan": {
-        "feed": {
-          "params": [
-            [
-              "not_q",
-              "!!!"
-            ]
-          ],
-          "q": null
-        },
-        "publisher": {
-          "params": [
-            [
-              "not_q",
-              "!!!"
-            ]
-          ],
-          "q": null
-        },
-        "track": {
-          "params": [
-            [
-              "not_q",
-              "!!!"
-            ]
-          ],
-          "q": null
-        }
+        "skip": "no_index_part"
       },
       "runnable": false,
       "scope": "everything",
@@ -13375,33 +13257,7 @@
         "send_exclusions_only": true
       },
       "plan": {
-        "feed": {
-          "params": [
-            [
-              "not_q",
-              "-"
-            ]
-          ],
-          "q": null
-        },
-        "publisher": {
-          "params": [
-            [
-              "not_q",
-              "-"
-            ]
-          ],
-          "q": null
-        },
-        "track": {
-          "params": [
-            [
-              "not_q",
-              "-"
-            ]
-          ],
-          "q": null
-        }
+        "skip": "no_index_part"
       },
       "runnable": false,
       "scope": "everything",

@@ -554,6 +554,11 @@ fn write_mp3_edits(
 
     for edit in edits {
         let frame = id3v24_edit_frame(edit, source)?;
+        // Musicindex ADR 0101 R-TAG-2 items 1 and 5: a write gives no frame
+        // with an old name, also when an edit has it.
+        if old_frame_label(&frame).is_some() {
+            continue;
+        }
         tag.add_frame(frame);
         applied += 1;
     }
@@ -620,21 +625,25 @@ fn is_empty_write(
 fn remove_old_id3_frames(tag: &mut Tag) -> Vec<String> {
     let mut removed = Vec::new();
     tag.frames_vec_mut().retain(|frame| {
-        let description = match frame.content() {
-            Content::ExtendedText(text) => text.description.as_str(),
-            Content::Comment(comment) => comment.description.as_str(),
-            Content::Lyrics(lyrics) => lyrics.description.as_str(),
-            Content::SynchronisedLyrics(lyrics) => lyrics.description.as_str(),
-            _ => return true,
-        };
-        if frames::is_old_frame(frame.id(), description) {
-            removed.push(format!("{}:{description}", frame.id()));
-            false
-        } else {
-            true
-        }
+        let label = old_frame_label(frame);
+        let keep = label.is_none();
+        removed.extend(label);
+        keep
     });
     removed
+}
+
+/// The label of a frame of ADR 0101 R-TAG-2 item 5, or `None` for each other
+/// frame.
+fn old_frame_label(frame: &Frame) -> Option<String> {
+    let description = match frame.content() {
+        Content::ExtendedText(text) => text.description.as_str(),
+        Content::Comment(comment) => comment.description.as_str(),
+        Content::Lyrics(lyrics) => lyrics.description.as_str(),
+        Content::SynchronisedLyrics(lyrics) => lyrics.description.as_str(),
+        _ => return None,
+    };
+    frames::is_old_frame(frame.id(), description).then(|| format!("{}:{description}", frame.id()))
 }
 
 /// HitIt ADR 0080 Decision 11, for an MP3 file. This function removes each `WCOP`

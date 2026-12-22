@@ -2883,7 +2883,7 @@
         {
           "event": {
             "type": "open",
-            "text": "rain"
+            "text": "  rain "
           },
           "effects": [],
           "view": {

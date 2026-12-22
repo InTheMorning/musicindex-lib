@@ -243,7 +243,6 @@ fn podcasts_view(model: &LibraryModel, view: &musicindex_api::library::LibraryVi
         .iter()
         .map(|row| {
             let episodes = model.show_episodes(&row.feed_guid);
-            assert_eq!(episodes, view.show_episodes(&row.feed_guid));
             (row.feed_guid.clone(), json!(guids(&episodes)))
         })
         .collect();

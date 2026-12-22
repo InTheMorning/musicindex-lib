@@ -17,7 +17,7 @@ use musicindex_fetch::{
     Download, DownloadError, EnclosureConfig, FeedDocument, FeedError, FeedReader, FetchDocument,
     HttpFetch, MAX_IMAGE_URL_CHARS, Progress, ReaderConfig, RemoteItemRef, ResolveError,
     download_enclosure_observed, download_enclosure_with, enclosure_client_with, image_url,
-    song_list, track_mp3_url,
+    song_list,
 };
 use musicindex_tags::SplitTarget;
 use serde_json::json;
@@ -1105,29 +1105,8 @@ fn mp3_feed(base: &str) -> String {
     )
 }
 
-/// musicindex ADR 0095 R-MP3-2 item 1: the MP3 selection gives the
-/// enclosure when its type is `audio/mpeg`, else the first `audio/mpeg`
-/// alternate enclosure in feed order, else none. A low bit rate does not
-/// change the selection (R-MP3-2 item 2). An alternate enclosure with only
-/// an `ipfs:` source has no HTTP URL, so it is not selected.
-#[test]
-fn the_mp3_file_of_an_item_follows_the_feed_order() {
-    let base = "https://example.com";
-    let feed = FeedDocument::parse("m.xml", mp3_feed(base).into_bytes()).expect("parse the feed");
-    let urls: Vec<_> = feed.values.tracks.iter().map(track_mp3_url).collect();
-    assert_eq!(
-        urls,
-        [
-            Some("https://example.com/audio/m1.mp3"),
-            Some("https://example.com/audio/m2-first.mp3"),
-            None,
-        ],
-        "musicindex ADR 0095 R-MP3-2 item 1"
-    );
-}
-
 /// musicindex ADR 0095 R-MP3-2 item 3: a resolved item keeps the alternate
-/// enclosures, and its MP3 selection is the same as for the parser item.
+/// enclosures.
 #[test]
 fn a_resolved_item_gives_its_alternate_enclosures() {
     let server = start_with(|base| HashMap::from([("/feeds/m.xml", ok(mp3_feed(base)))]));
@@ -1178,11 +1157,6 @@ fn a_resolved_item_gives_its_alternate_enclosures() {
     assert_eq!(
         source_uris[2],
         [server.url("/audio/m2-second.mp3").as_str()]
-    );
-    assert_eq!(
-        resolved.mp3_url(),
-        Some(server.url("/audio/m2-first.mp3").as_str()),
-        "musicindex ADR 0095 R-MP3-2 item 1"
     );
 }
 

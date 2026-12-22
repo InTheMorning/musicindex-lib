@@ -329,6 +329,8 @@ impl IndexFilters {
         let mut filters = IndexFilters::default();
         for term in query.terms() {
             match &term.kind {
+                // An excluded term with no alphanumeric character cannot run.
+                TermKind::Word(_) | TermKind::Phrase(_) if !term.can_run() => {}
                 TermKind::Word(text) if term.excluded => filters.not_q.extend(index_word(text)),
                 TermKind::Phrase(text) if term.excluded => {
                     filters.not_q.extend(index_phrase(text));

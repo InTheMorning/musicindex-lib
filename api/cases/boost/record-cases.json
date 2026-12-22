@@ -1387,8 +1387,8 @@
     },
     {
       "name": "empty_guids",
-      "owner": "Rainbrook ADR 0023 \u00a7The boost record",
-      "source": "Rainbrook/Core/BoostRecord.swift",
+      "owner": "Rainbrook ADR 0023 \u00a7The boost record and musicindex ADR 0146 R-BOOSTSONG-3",
+      "source": "api task 083",
       "steps": [
         {
           "event": {
@@ -1436,11 +1436,11 @@
             }
           },
           "expected": {
-            "json": "{\"action\":\"boost\",\"app_name\":\"Rainbrook\",\"block_guid\":\"block-1\",\"episode\":\"Song\",\"episode_guid\":\"\",\"event_guid\":\"event-1\",\"guid\":\"\",\"uuid\":\"abcdef-1234\",\"value_msat\":60000,\"value_msat_total\":100000}",
+            "json": "{\"action\":\"boost\",\"app_name\":\"Rainbrook\",\"block_guid\":\"block-1\",\"episode\":\"Song\",\"event_guid\":\"event-1\",\"uuid\":\"abcdef-1234\",\"value_msat\":60000,\"value_msat_total\":100000}",
             "tlv_records": [
               {
                 "tlv_type": "7629169",
-                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a22536f6e67222c22657069736f64655f67756964223a22222c226576656e745f67756964223a226576656e742d31222c2267756964223a22222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a36303030302c2276616c75655f6d7361745f746f74616c223a3130303030307d"
+                "value": "7b22616374696f6e223a22626f6f7374222c226170705f6e616d65223a225261696e62726f6f6b222c22626c6f636b5f67756964223a22626c6f636b2d31222c22657069736f6465223a22536f6e67222c226576656e745f67756964223a226576656e742d31222c2275756964223a226162636465662d31323334222c2276616c75655f6d736174223a36303030302c2276616c75655f6d7361745f746f74616c223a3130303030307d"
               }
             ]
           }

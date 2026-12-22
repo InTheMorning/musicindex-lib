@@ -6,12 +6,20 @@
     { "id": "t2", "title": "Halo", "artist": "Beyoncé", "release_title": "I Am... Sasha Fierce" },
     { "id": "r2", "title": "Rain", "artist": "Late Rain", "release_title": "" },
     { "id": "t3", "title": "Søndag", "artist": "Øystein Grønn", "release_title": "Nordlys" },
-    { "id": "t4", "title": "Heavy Rain", "artist": "kjell", "release_title": "Heavy Rain" }
+    { "id": "t4", "title": "Heavy Rain", "artist": "kjell", "release_title": "Heavy Rain" },
+    { "id": "t5", "title": "Can’t Stop", "artist": "Guns N' Roses", "release_title": "Lock & Key" },
+    { "id": "t6", "title": "Rock‐n‐Roll (ft. Zed)", "artist": "S.L.A.B.", "release_title": "" }
   ],
   "cases": [
     { "text": "", "ids": [], "note": "An empty query gives no id." },
     { "text": "   ", "ids": [], "note": "A query with only spaces gives no id." },
     { "text": "rain", "ids": ["t1", "r2", "t4"], "note": "The ids keep the sequence of the items. r2 has the term in two fields and shows one time." },
+    { "text": "guns n’ roses", "ids": ["t5"], "note": "A curved apostrophe matches a straight one." },
+    { "text": "cant", "ids": ["t5"], "note": "A term with no apostrophe matches a word with one." },
+    { "text": "lock and key", "ids": ["t5"], "note": "The word and matches &." },
+    { "text": "rock-n-roll", "ids": ["t6"], "note": "A hyphen matches a Unicode hyphen." },
+    { "text": "slab", "ids": ["t6"], "note": "A word matches its initials." },
+    { "text": "featuring zed", "ids": ["t6"], "note": "featuring matches ft." },
     { "text": "RAIN", "ids": ["t1", "r2", "t4"], "note": "The compare ignores case." },
     { "text": "ain", "ids": ["t1", "r2", "t4"], "note": "A term matches a part of a word." },
     { "text": "beyonce", "ids": ["t2"], "note": "The compare ignores a combining mark." },
@@ -38,7 +46,7 @@
     { "text": "artist:", "ids": [], "note": "A field with no value applies nothing, and the query cannot run." },
     { "text": "rain &", "ids": ["t1", "r2", "t4"], "note": "A word with no alphanumeric character applies nothing." },
     { "text": "rain kind:bogus", "ids": ["t1", "r2", "t4"], "note": "A field that is not correct applies nothing." },
-    { "text": "kind:album", "ids": ["r1", "t1", "t2", "r2", "t3", "t4"], "note": "The app applies kind:, host:, is: and the other fields." },
+    { "text": "kind:album", "ids": ["r1", "t1", "t2", "r2", "t3", "t4", "t5", "t6"], "note": "The app applies kind:, host:, is: and the other fields." },
     { "text": "rain in:library", "ids": ["t1", "r2", "t4"], "note": "in:library does not change the match." },
     { "text": "rain in:index", "ids": [], "note": "in:index gives no Library row." },
     { "text": "rain is:ready in:index", "ids": [], "note": "A scope conflict gives no Library row." }

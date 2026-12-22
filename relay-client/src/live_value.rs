@@ -153,6 +153,13 @@ pub fn payable_destination(
 fn text<'a>(v: &'a Value, key: &str) -> Option<&'a str> {
     v.get(key)?.as_str()
 }
+/// The text of `key`, or `None` for an empty text. A boost record leaves out a
+/// key with an empty text (musicindex ADR 0146 R-BOOSTSONG-3).
+fn nonblank_text(v: &Value, key: &str) -> Option<String> {
+    text(v, key)
+        .filter(|text| !text.trim().is_empty())
+        .map(str::to_owned)
+}
 // Swift Double accepts hexadecimal text and decimal text.
 fn split(v: &Value) -> Option<f64> {
     v.as_f64().or_else(|| {
@@ -278,8 +285,8 @@ fn decode_object(v: &Value) -> Result<Option<LiveValuePayload>, DecodeError> {
         title,
         event_guid,
         block_guid,
-        feed_guid: text(v, "feedGuid").map(str::to_owned),
-        item_guid: text(v, "itemGuid").map(str::to_owned),
+        feed_guid: nonblank_text(v, "feedGuid"),
+        item_guid: nonblank_text(v, "itemGuid"),
         destinations,
         podcast_name: text(v, "podcastName")
             .filter(|s| !s.is_empty())

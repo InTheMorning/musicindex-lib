@@ -38,8 +38,10 @@ The module `library_match` of the crate gives the Library rows that match a quer
 section "In your Library" of design B item P-9 (musicindex ADR 0117 R-CORE-1). A word or a
 phrase reads the title, the artist and the release title of a row, but `title:`, `artist:` and
 `release:` read only their field. The compare ignores case and diacritics with the fold of
-`order_key`. The app applies the other fields, and it sorts and groups the ids. The case file
-is `search/cases/library-match-cases.json`, and the JavaScript module has no copy
+`order_key`. It also ignores punctuation as the search of the node does, so `guns n’ roses` matches
+"Guns N' Roses" ([api task 083](docs/tasks/api-task-083.md)). The app applies the other fields, and
+it sorts and groups the ids. The case file is `search/cases/library-match-cases.json`, and the JavaScript module has no
+copy
 ([search task 004](docs/tasks/search-task-004.md)). No app uses the function at this time.
 
 The module `saved_filter` of the crate applies one saved filter, for example
@@ -61,7 +63,8 @@ copy of the website has it. Studio pins a commit from before this change.
 The plan of the crate and of the module takes the option of musicindex ADR 0112 R-QUERY-18.
 The option is `PlanOptions::send_exclusions_only` in the crate and `sendExclusionsOnly` in the
 module. With the option, a text with only exclusions gives a request with only the `not_`
-parameters. With no option, the plan gives the skip `exclusions_only`. No app gives the option
+parameters. With no option, the plan gives the skip `exclusions_only`. A text with no word that can run, for
+example `!!!`, sends no request (musicindex ADR 0118 R-QUERY-8). No app gives the option
 at this time. After `host:`, the field list gives the field and the typed prefix, and the app
 gives the host values (musicindex ADR 0112 R-QUERY-20).
 
@@ -220,11 +223,8 @@ the crate.
 R-STATION-2. HitIt and musicindex-live-publisher use it. `FeedReader` reads a feed with
 `stophammer-parser` and keeps the host limits. `FeedReader::resolve` gives the data of one
 `podcast:remoteItem`, and gets a missing feed URL from MusicIndex by the feed GUID.
-`ResolvedItem::mp3_url` and `track_mp3_url` select the MP3 file that the feed gives for an
-item: the `audio/mpeg` enclosure, else the first `audio/mpeg` alternate enclosure in feed
-order (musicindex ADR 0095 R-MP3-2 item 1). HitIt and the publisher move from these two
-functions to `track_candidates` and `ResolvedItem::candidates` (musicindex ADR 0150
-R-SOURCEORDER-3).
+`track_candidates` and `ResolvedItem::candidates` give the media candidates of an item
+(musicindex ADR 0150 R-SOURCEORDER-3).
 `ResolvedItem.image_url` and `image_url` give the image URL of an item from five sources in
 a fixed order, with only an `http` or `https` URL of a maximum of 2,048 characters
 (musicindex ADR 0096 R-IMAGE-1). `image_url` and the parse call of `FeedDocument::parse`
@@ -571,7 +571,8 @@ reversed sequence of all tracks, and `reverse_item` gives the accessible name of
 of a release, an artist or a playlist then hides Download when each track downloads or is downloaded, and hides
 `RemoveDownloads` when no track downloads or is downloaded. `download_word` and `remove_downloads_word` give the
 labels. With no full state list, the menu has the two entries (musicindex ADR 0153 R-GROUPDL-1 to R-GROUPDL-4,
-[api task 068](docs/tasks/api-task-068.md)). On an artist page, the app gives the tracks of each listed release.
+[api task 068](docs/tasks/api-task-068.md)). `RemoveDownloads` also shows when
+no track can play. On an artist page, the app gives the tracks of each listed release.
 The `FeedPage` header of an artist gives the track count 0, and the count 0 gives the words for more than one track
 ([api task 071](docs/tasks/api-task-071.md)). No app gives the states at this time.
 
@@ -848,7 +849,8 @@ Rainbrook and Rainbrook for Android use the model.
 records of the group music (musicindex ADR 0151 R-LIBPOD-1 and R-LIBPOD-2). `LibraryListsView.podcasts` gives the views
 Shows and Episodes, the open view, the Shows rows from A to Z, the Episodes with the newest first and the empty states.
 The event `PodcastView` selects a view, and `show_episodes` gives the episodes of a show page. A stored track keeps the
-publish date of its item in the optional key `pubDate`. The case file is `api/cases/library-podcast-cases.json`
+publish date of its item in the optional key `pubDate`. The saved filter also applies to the shows and the
+episodes (musicindex ADR 0128 R-QUERY-27). The case file is `api/cases/library-podcast-cases.json`
 ([api task 065](docs/tasks/api-task-065.md)). No app uses the segment Podcasts at this time.
 
 The first segment New gives the new items from the follows (musicindex ADR 0155). The follow kind `Release` follows

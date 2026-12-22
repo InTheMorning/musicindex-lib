@@ -618,6 +618,35 @@ fn write_removes_each_old_frame_of_an_mp3_file() -> Result<()> {
     Ok(())
 }
 
+/// R-TAG-2 items 1 and 5: an edit with an old name writes no frame.
+#[test]
+fn write_gives_no_frame_for_an_edit_with_an_old_name() -> Result<()> {
+    let dir = TempDir::new()?;
+    let path = mp3_with_each_old_frame(&dir);
+    let edits = [
+        Id3v24Edit {
+            frame_label: "TXXX:MusicIndex Feed Guid".into(),
+            value: "old".into(),
+        },
+        Id3v24Edit {
+            frame_label: "TXXX:Mood".into(),
+            value: "calm".into(),
+        },
+    ];
+
+    write_song_tags(&path, &song(), &edits, &NoReferences)?;
+
+    assert_eq!(old_id3_labels(&path), [] as [std::string::String; 0]);
+    let tags = read_podcast_tags(&path)?;
+    assert!(
+        tags.audio
+            .fields
+            .iter()
+            .any(|field| field.frame_id == "TXXX:Mood")
+    );
+    Ok(())
+}
+
 /// R-TAG-2 item 5, for a FLAC file: each Vorbis comment with an old key goes.
 #[test]
 fn write_removes_each_old_key_of_a_flac_file() -> Result<()> {

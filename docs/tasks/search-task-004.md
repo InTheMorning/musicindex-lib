@@ -34,7 +34,8 @@ The orchestrator asked this session to select the field filters. The orchestrato
   `QueryTerm::can_run`. A term matches a part of a word. A phrase matches as one text.
 - Operator choice (fold): the fold is step 1 of `order_key` (Stophammer ADR 0090 §2). It lowercases the text, removes
   each combining mark after NFKD decomposition and changes `ø`, `æ`, `œ`, `ß`, `ł`, `đ`, `ð`, `þ` and `ı`. The
-  function `fold_marks` of `search/src/name_order.rs` holds the step, and `order_key` calls it.
+  function `fold_marks` of `search/src/name_order.rs` holds the step, and `order_key` calls it. The match then applies
+  the punctuation rules of the node search in `fold_match_text` ([api task 083](api-task-083.md)).
 - Operator choice (case file): the cases are in `search/cases/library-match-cases.json`, not in
   `query-text-cases.json`. The website has no Library, so the JavaScript module test does not read them.
 - Operator choice (binding): `library_match` of the binding takes the query text, the same as each other search
@@ -54,7 +55,7 @@ The orchestrator asked this session to select the field filters. The orchestrato
 | Component | Status | Location | Reason |
 | --- | --- | --- | --- |
 | Query parse and scope | reuse | search/src/query.rs | `SearchQuery::parse`, `terms`, `scope` and `has_runnable_content` give the terms and the scope. |
-| Case and diacritic fold | extend | search/src/name_order.rs | Step 1 of `order_key` moves into `fold_marks`, and the match uses it. |
+| Case and diacritic fold | extend | search/src/name_order.rs | Step 1 of `order_key` moves into `fold_marks`, and `fold_match_text` starts with it. |
 | Library match | new | search/src/library_match.rs | Searched search/src/host.rs, search/src/query.rs, search/src/plan.rs, publisher/src and api/src. No function matches a query to Library rows. `host.rs` applies only `host:`. |
 | Search binding | extend | ffi/src/search.rs | Adds `SearchLibraryItem` and `library_match`. |
 | Swift runner | extend | ffi/tests/swift/search/main.swift | Runs the library match cases. |

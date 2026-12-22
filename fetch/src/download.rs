@@ -47,7 +47,6 @@ pub struct EnclosureClient {
     max_bytes: u64,
 }
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
-const READ_TIMEOUT: Duration = Duration::from_secs(30);
 
 /// The result of a good download.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -152,7 +151,7 @@ pub fn download_enclosure(
 
 /// Makes the download client of this crate
 ///
-/// The client has a connect timeout of 10 seconds, a read timeout of 30
+/// The client has a connect timeout of 10 seconds, a read timeout of 15
 /// seconds, a maximum of 10 HTTP or HTTPS redirects, and no decode of a
 /// compressed body. Give it to [`download_enclosure_observed`].
 ///
@@ -177,7 +176,12 @@ pub fn enclosure_client_with(config: &EnclosureConfig) -> Result<EnclosureClient
     let client = crate::client::client_builder(config.internal_addresses)
         .user_agent(&config.user_agent)
         .connect_timeout(CONNECT_TIMEOUT)
-        .timeout(READ_TIMEOUT)
+        // A download uses the limit of a player that gets no audio (musicindex
+        // ADR 0150 R-SOURCEORDER-2 items 2 and 5). The limit applies to the
+        // wait for the answer and to each read of the body.
+        .timeout(Duration::from_secs(u64::from(
+            musicindex_feed::NO_AUDIO_SECONDS,
+        )))
         // The file keeps the bytes of the answer, so the hash is the hash of
         // those bytes. The client asks for no compression and does not
         // decode a body.

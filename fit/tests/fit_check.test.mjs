@@ -515,11 +515,13 @@ test('R-UICHECK-4 item 7: an entry with no cause, an incorrect form or a second 
     { check: 'axe', rule: 'image-alt', element: 'img', cause: 'Cause again' },
     { check: 'low-contrast', rule: 'color-contrast', element: 'p.note' },
     { check: 'unnamed-control', element: 'Toolbar', cause: '  ' },
+    { rule: 'image-alt', cause: 'Cause' },
   ] };
   assert.deepEqual(baselineFindings(walk, baseline).filter((finding) => finding.fault === 'baseline-format'), [
     { fault: 'baseline-format', text: '2', detail: 'the same key as entry 1' },
     { fault: 'baseline-format', text: '3', detail: 'no cause' },
     { fault: 'baseline-format', text: '4', detail: 'no rule, no cause' },
+    { fault: 'baseline-format', text: '5', detail: 'no check, no element' },
   ]);
   assert.deepEqual(baselineFindings([], {}), [{ fault: 'baseline-format', text: 'findings', detail: 'the list has no array "findings"' }]);
 });

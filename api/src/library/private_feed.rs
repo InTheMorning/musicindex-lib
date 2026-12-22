@@ -400,19 +400,20 @@ pub fn private_release_row(release: &LibraryRelease) -> PrivateFeedRow {
 }
 #[must_use]
 pub fn private_track_row(track: &LibraryTrack) -> PrivateFeedRow {
-    let credit = track_credit_line(track.medium.as_deref(), nonempty(&track.artist))
+    // An episode with no author has no credit text. A track shows "Unknown artist"
+    // (musicindex ADR 0122 R-CLIENT-3 item 1).
+    let medium = match track.group {
+        MediumGroup::Podcast => Some("podcast"),
+        MediumGroup::Music => track.medium.as_deref(),
+    };
+    let credit = track_credit_line(medium, nonempty(&track.artist))
         .map(|c| c.text)
         .unwrap_or_default();
-    if track.is_private() {
-        row(&track.title, &[&credit, &track.release_title], true)
-    } else {
-        PrivateFeedRow {
-            title: track.title.clone(),
-            second_line: format!("{} · {}", track.artist, track.release_title),
-            is_private: false,
-            mark: None,
-        }
-    }
+    row(
+        &track.title,
+        &[&credit, &track.release_title],
+        track.is_private(),
+    )
 }
 #[derive(Clone, Debug, PartialEq)]
 pub struct PrivateValuePlay {

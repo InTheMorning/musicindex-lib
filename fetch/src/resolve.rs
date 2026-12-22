@@ -110,20 +110,6 @@ impl ResolvedItem {
             playable,
         )
     }
-
-    /// The URL of the MP3 file that the feed gives for the item, or `None`
-    /// (musicindex ADR 0095 R-MP3-2 item 1). [`track_mp3_url`] gives the
-    /// selection.
-    ///
-    /// HitIt and the publisher move to `track_candidates` (musicindex ADR 0150 R-SOURCEORDER-3).
-    #[must_use]
-    pub fn mp3_url(&self) -> Option<&str> {
-        mp3_url(
-            self.enclosure_url.as_deref(),
-            self.enclosure_type.as_deref(),
-            &self.alternate_enclosures,
-        )
-    }
 }
 
 /// Gives the playable media candidates of a track in the sequence of musicindex ADR 0150.
@@ -133,55 +119,6 @@ pub fn track_candidates<R>(
     playable: &PlayableTypes,
 ) -> Vec<MediaCandidate> {
     media_candidates(&ItemMedia::from_track(track), playable)
-}
-
-/// The URL of the MP3 file that the feed gives for `track`, or `None`
-/// (musicindex ADR 0095 R-MP3-2 item 1).
-///
-/// The function selects the enclosure when its type is `audio/mpeg`. Else,
-/// it selects the first `podcast:alternateEnclosure` with the type
-/// `audio/mpeg`, in feed order. A type matches with any letter case, with
-/// spaces around it and with parameters after a `;`. An enclosure with no
-/// URL or an empty URL is not selected.
-///
-/// HitIt and the publisher move to `track_candidates` (musicindex ADR 0150 R-SOURCEORDER-3).
-#[must_use]
-pub fn track_mp3_url<R>(track: &IngestTrackData<R>) -> Option<&str> {
-    mp3_url(
-        track.enclosure_url.as_deref(),
-        track.enclosure_type.as_deref(),
-        &track.alternate_enclosures,
-    )
-}
-
-fn mp3_url<'a>(
-    url: Option<&'a str>,
-    mime_type: Option<&str>,
-    alternates: &'a [IngestAlternateEnclosure],
-) -> Option<&'a str> {
-    let usable = |url: &'a str| Some(url.trim()).filter(|url| !url.is_empty());
-    if is_mp3(mime_type)
-        && let Some(url) = url.and_then(usable)
-    {
-        return Some(url);
-    }
-    alternates
-        .iter()
-        .filter(|alternate| is_mp3(alternate.mime_type.as_deref()))
-        .filter_map(|alternate| usable(&alternate.url).map(|url| (alternate.position, url)))
-        .min_by_key(|(position, _)| *position)
-        .map(|(_, url)| url)
-}
-
-fn is_mp3(mime_type: Option<&str>) -> bool {
-    mime_type.is_some_and(|mime_type| {
-        mime_type
-            .split(';')
-            .next()
-            .unwrap_or_default()
-            .trim()
-            .eq_ignore_ascii_case("audio/mpeg")
-    })
 }
 
 /// The error of [`FeedReader::resolve`].

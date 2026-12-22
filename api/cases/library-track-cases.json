@@ -50,7 +50,7 @@
     },
     {
       "name": "release-values-when-track-has-none",
-      "owner": "Rainbrook ADR 0044 item 45",
+      "owner": "Rainbrook ADR 0044 item 45 and musicindex ADR 0122 R-CLIENT-3 item 1",
       "source": "Rainbrook/Core/LibraryStore.swift",
       "item": {
         "feed_guid": "track-feed",
@@ -89,7 +89,7 @@
         "feed_guid": "track-feed",
         "track_guid": "track",
         "title": "Track",
-        "artist": "Release artist",
+        "artist": null,
         "image_url": "https://img.example/release",
         "audio_url": "https://audio.example/track.mp3",
         "duration_secs": 123,
@@ -193,8 +193,8 @@
       }
     },
     {
-      "name": "release-record-row-c-uses-release-artist",
-      "owner": "Rainbrook ADR 0044 item 45",
+      "name": "release-record-row-c-keeps-no-artist",
+      "owner": "Rainbrook ADR 0044 item 45 and musicindex ADR 0122 R-CLIENT-3 item 1",
       "source": "Rainbrook Tests/RainbrookCoreTests/BrowserContextTests.swift testLibraryReleaseKeepsFeedFieldsAndPlayableSequence (c156439^)",
       "item": {
         "feed_guid": "f",
@@ -222,7 +222,7 @@
         "feed_guid": "f",
         "track_guid": "c",
         "title": "C",
-        "artist": "Release artist",
+        "artist": null,
         "image_url": "https://example.com/release.jpg",
         "audio_url": "https://example.com/c.mp3",
         "duration_secs": 180,
