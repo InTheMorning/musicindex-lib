@@ -729,6 +729,40 @@ pub struct LibraryModel {
     model: Mutex<core::LibraryModel>,
 }
 
+/// The binding type for `musicindex_api::library::LibraryNameField`
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum LibraryNameField {
+    /// The artist field.
+    Artist,
+    /// The release field.
+    Release,
+}
+impl From<LibraryNameField> for core::LibraryNameField {
+    fn from(value: LibraryNameField) -> Self {
+        match value {
+            LibraryNameField::Artist => Self::Artist,
+            LibraryNameField::Release => Self::Release,
+        }
+    }
+}
+
+/// The binding type for `musicindex_api::library::LibraryNameRow`
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct LibraryNameRow {
+    /// The key with the prefix `Library:`. A key has no capital letter, so no ID of a node row is equal to it.
+    pub id: String,
+    /// The name to show.
+    pub name: String,
+}
+impl From<core::LibraryNameRow> for LibraryNameRow {
+    fn from(value: core::LibraryNameRow) -> Self {
+        Self {
+            id: value.id,
+            name: value.name,
+        }
+    }
+}
+
 #[uniffi::export]
 impl LibraryModel {
     /// Makes an empty Library
@@ -764,6 +798,16 @@ impl LibraryModel {
     #[must_use]
     pub fn view(&self) -> LibraryView {
         crate::lock(&self.model).view().into()
+    }
+
+    /// Gives Library names that start with the prefix and pass the saved filter
+    #[must_use]
+    pub fn field_names(&self, field: LibraryNameField, prefix: &str) -> Vec<LibraryNameRow> {
+        crate::lock(&self.model)
+            .field_names(field.into(), prefix)
+            .into_iter()
+            .map(Into::into)
+            .collect()
     }
 
     /// `true` when the Library has a release with this feed GUID
@@ -1506,22 +1550,7 @@ fn add_page(page: crate::api::FeedPageView) -> musicindex_api::FeedPageView {
         can_play: page.can_play,
         can_add_release: page.can_add_release,
         works: None,
-        rows: page
-            .rows
-            .into_iter()
-            .map(|row| musicindex_api::FeedPageRow {
-                id: row.id,
-                title: row.title,
-                title_is_fallback: row.title_is_fallback,
-                artist: row.artist,
-                artist_is_fallback: row.artist_is_fallback,
-                duration_secs: row.duration_secs,
-                image_url: row.image_url,
-                pending: row.pending,
-                item: row.item.map(Into::into),
-                queue_index: row.queue_index,
-            })
-            .collect(),
+        rows: page.rows.into_iter().map(Into::into).collect(),
     }
 }
 /// Gives the resolved items of a Library add

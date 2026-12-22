@@ -1,0 +1,445 @@
+{
+  "cases": [
+    {
+      "name": "The field gives one row for each name key",
+      "owner": "musicindex ADR 0118 R-QUERY-7 item 2 and ADR 0112 R-QUERY-19 item 3",
+      "source": "api task 085",
+      "library": {
+        "releases": [
+          {
+            "feedGuid": "night-lower",
+            "title": "night Songs",
+            "artist": "Ada",
+            "typeWord": "Album",
+            "tracks": []
+          },
+          {
+            "feedGuid": "night-first",
+            "title": "Night Songs",
+            "artist": "Ada",
+            "typeWord": "Album",
+            "tracks": []
+          },
+          {
+            "feedGuid": "night-second",
+            "title": "Night Songs",
+            "artist": "Ada",
+            "typeWord": "Album",
+            "tracks": []
+          },
+          {
+            "feedGuid": "cafe-nfc",
+            "title": "Café",
+            "artist": "Élan",
+            "typeWord": "Album",
+            "tracks": []
+          },
+          {
+            "feedGuid": "cafe-nfd",
+            "title": "Café",
+            "artist": "Élan",
+            "typeWord": "Album",
+            "tracks": []
+          },
+          {
+            "feedGuid": "blank",
+            "title": " ",
+            "artist": " ",
+            "typeWord": "Album",
+            "tracks": []
+          },
+          {
+            "feedGuid": "show",
+            "title": "Evening Show",
+            "artist": "Evening Host",
+            "typeWord": "Show",
+            "tracks": [],
+            "group": "podcast"
+          }
+        ],
+        "singleTracks": [
+          {
+            "feedGuid": "feed-single",
+            "trackGuid": "single",
+            "title": "A Song",
+            "artist": "Solo Artist",
+            "releaseTitle": "Single Album",
+            "typeWord": "Track",
+            "audioURL": "https://example.org/single.mp3"
+          },
+          {
+            "feedGuid": "feed-untitled-release",
+            "trackGuid": "untitled-release",
+            "title": "Only a Track Title",
+            "artist": "Solo Artist",
+            "releaseTitle": "",
+            "typeWord": "Track",
+            "audioURL": "https://example.org/untitled-release.mp3"
+          }
+        ]
+      },
+      "saved_filter": "",
+      "queries": [
+        {
+          "field": "release",
+          "prefix": "nIgHt",
+          "expected": [
+            {
+              "id": "Library:night songs",
+              "name": "Night Songs"
+            }
+          ]
+        },
+        {
+          "field": "release",
+          "prefix": "café",
+          "expected": [
+            {
+              "id": "Library:café",
+              "name": "Café"
+            }
+          ]
+        },
+        {
+          "field": "artist",
+          "prefix": "ÉL",
+          "expected": [
+            {
+              "id": "Library:élan",
+              "name": "Élan"
+            }
+          ]
+        },
+        {
+          "field": "artist",
+          "prefix": "soLO",
+          "expected": [
+            {
+              "id": "Library:solo artist",
+              "name": "Solo Artist"
+            }
+          ]
+        },
+        {
+          "field": "release",
+          "prefix": "single",
+          "expected": [
+            {
+              "id": "Library:single album",
+              "name": "Single Album"
+            }
+          ]
+        },
+        {
+          "field": "release",
+          "prefix": "only",
+          "expected": []
+        },
+        {
+          "field": "release",
+          "prefix": "evening",
+          "expected": [
+            {
+              "id": "Library:evening show",
+              "name": "Evening Show"
+            }
+          ]
+        },
+        {
+          "field": "artist",
+          "prefix": "evening",
+          "expected": [
+            {
+              "id": "Library:evening host",
+              "name": "Evening Host"
+            }
+          ]
+        },
+        {
+          "field": "release",
+          "prefix": "Songs",
+          "expected": []
+        },
+        {
+          "field": "release",
+          "prefix": "",
+          "expected": []
+        },
+        {
+          "field": "artist",
+          "prefix": " \t",
+          "expected": []
+        }
+      ]
+    },
+    {
+      "name": "The saved filter removes names from the blocked host",
+      "owner": "musicindex ADR 0118 R-QUERY-7 item 2 and ADR 0112 R-QUERY-19 item 3",
+      "source": "api task 085",
+      "library": {
+        "releases": [
+          {
+            "feedGuid": "blocked",
+            "title": "Quiet Album",
+            "artist": "Quiet Artist",
+            "typeWord": "Album",
+            "tracks": [],
+            "source": {
+              "privateFeed": {
+                "_0": {
+                  "url": "https://blocked.example/feed.xml"
+                }
+              }
+            }
+          },
+          {
+            "feedGuid": "kept",
+            "title": "Quiet Hours",
+            "artist": "Quiet Band",
+            "typeWord": "Album",
+            "tracks": []
+          }
+        ],
+        "singleTracks": []
+      },
+      "saved_filter": "-host:blocked.example",
+      "queries": [
+        {
+          "field": "artist",
+          "prefix": "quiet",
+          "expected": [
+            {
+              "id": "Library:quiet band",
+              "name": "Quiet Band"
+            }
+          ]
+        },
+        {
+          "field": "release",
+          "prefix": "quiet",
+          "expected": [
+            {
+              "id": "Library:quiet hours",
+              "name": "Quiet Hours"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "A track gives its artist, and the saved filter removes a track",
+      "owner": "musicindex ADR 0118 R-QUERY-7 item 2 and ADR 0128 R-QUERY-27",
+      "source": "api task 085",
+      "library": {
+        "releases": [
+          {
+            "feedGuid": "shared",
+            "title": "Shared Album",
+            "artist": "Various",
+            "typeWord": "Album",
+            "tracks": [
+              {
+                "feedGuid": "shared",
+                "trackGuid": "guest-kept",
+                "title": "A Song",
+                "artist": "Guest Kept",
+                "releaseTitle": "Shared Album",
+                "typeWord": "Track",
+                "audioURL": "https://example.org/guest-kept.mp3"
+              }
+            ]
+          },
+          {
+            "feedGuid": "blocked",
+            "title": "Blocked Album",
+            "artist": "Various",
+            "typeWord": "Album",
+            "source": {
+              "privateFeed": {
+                "_0": {
+                  "url": "https://blocked.example/feed.xml"
+                }
+              }
+            },
+            "tracks": [
+              {
+                "feedGuid": "blocked",
+                "trackGuid": "guest-blocked",
+                "title": "A Song",
+                "artist": "Guest Blocked",
+                "releaseTitle": "Shared Album",
+                "typeWord": "Track",
+                "audioURL": "https://example.org/guest-blocked.mp3"
+              }
+            ]
+          }
+        ],
+        "singleTracks": []
+      },
+      "saved_filter": "-host:blocked.example",
+      "queries": [
+        {
+          "field": "artist",
+          "prefix": "guest",
+          "expected": [
+            {
+              "id": "Library:guest kept",
+              "name": "Guest Kept"
+            }
+          ]
+        },
+        {
+          "field": "release",
+          "prefix": "shared",
+          "expected": [
+            {
+              "id": "Library:shared album",
+              "name": "Shared Album"
+            }
+          ]
+        },
+        {
+          "field": "release",
+          "prefix": "blocked",
+          "expected": []
+        }
+      ]
+    },
+    {
+      "name": "The limit applies after names sort by number",
+      "owner": "musicindex ADR 0118 R-QUERY-7 item 2 and ADR 0112 R-QUERY-19 item 3",
+      "source": "api task 085",
+      "library": {
+        "releases": [
+          {
+            "feedGuid": "r-11",
+            "title": "Track 11",
+            "artist": "Ada",
+            "typeWord": "Album",
+            "tracks": []
+          },
+          {
+            "feedGuid": "r-10",
+            "title": "Track 10",
+            "artist": "Ada",
+            "typeWord": "Album",
+            "tracks": []
+          },
+          {
+            "feedGuid": "r-8",
+            "title": "Track 8",
+            "artist": "Ada",
+            "typeWord": "Album",
+            "tracks": []
+          },
+          {
+            "feedGuid": "r-7",
+            "title": "Track 7",
+            "artist": "Ada",
+            "typeWord": "Album",
+            "tracks": []
+          },
+          {
+            "feedGuid": "r-6",
+            "title": "Track 6",
+            "artist": "Ada",
+            "typeWord": "Album",
+            "tracks": []
+          },
+          {
+            "feedGuid": "r-5",
+            "title": "Track 5",
+            "artist": "Ada",
+            "typeWord": "Album",
+            "tracks": []
+          },
+          {
+            "feedGuid": "r-4",
+            "title": "Track 4",
+            "artist": "Ada",
+            "typeWord": "Album",
+            "tracks": []
+          },
+          {
+            "feedGuid": "r-3",
+            "title": "Track 3",
+            "artist": "Ada",
+            "typeWord": "Album",
+            "tracks": []
+          },
+          {
+            "feedGuid": "r-2",
+            "title": "Track 2",
+            "artist": "Ada",
+            "typeWord": "Album",
+            "tracks": []
+          }
+        ],
+        "singleTracks": []
+      },
+      "saved_filter": "",
+      "queries": [
+        {
+          "field": "release",
+          "prefix": "track",
+          "expected": [
+            {
+              "id": "Library:track 2",
+              "name": "Track 2"
+            },
+            {
+              "id": "Library:track 3",
+              "name": "Track 3"
+            },
+            {
+              "id": "Library:track 4",
+              "name": "Track 4"
+            },
+            {
+              "id": "Library:track 5",
+              "name": "Track 5"
+            },
+            {
+              "id": "Library:track 6",
+              "name": "Track 6"
+            },
+            {
+              "id": "Library:track 7",
+              "name": "Track 7"
+            },
+            {
+              "id": "Library:track 8",
+              "name": "Track 8"
+            },
+            {
+              "id": "Library:track 10",
+              "name": "Track 10"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "An empty Library gives no names",
+      "owner": "musicindex ADR 0118 R-QUERY-7 item 2 and ADR 0112 R-QUERY-19 item 3",
+      "source": "api task 085",
+      "library": {
+        "releases": [],
+        "singleTracks": []
+      },
+      "saved_filter": "",
+      "queries": [
+        {
+          "field": "artist",
+          "prefix": "ada",
+          "expected": []
+        },
+        {
+          "field": "release",
+          "prefix": "night",
+          "expected": []
+        }
+      ]
+    }
+  ]
+}

@@ -4,17 +4,37 @@ use super::{
     LibraryArtistRow, LibraryContents, LibraryModel, LibraryRelease, LibraryTrack, LibraryView,
     NewView,
 };
-use crate::{MediumGroup, SearchSort};
+use crate::{MediumGroup, NAME_ROW_LIMIT, SearchSort};
 use musicindex_search::{
     kind::ReleaseKind,
     library_match::{LibraryItem, library_match},
-    name_order::order_key,
+    name_order::{order_key, sort_key},
     query::SearchQuery,
     saved_filter::SavedFilter,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Number;
 use std::collections::HashSet;
+use unicode_normalization::UnicodeNormalization;
+
+/// The search field that supplies Library names
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum LibraryNameField {
+    /// The artist field.
+    Artist,
+    /// The release field.
+    Release,
+}
+
+/// One Library name in the search field panel
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct LibraryNameRow {
+    /// The key with the prefix `Library:`. A key has no capital letter, so no ID of a node row is equal to it.
+    pub id: String,
+    /// The name to show.
+    pub name: String,
+}
 
 /// The sort of one Library list
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -285,16 +305,19 @@ fn track_item<D: UnixDate>(
             .map(|d| u32::try_from(d).unwrap_or(if d < 0 { 0 } else { u32::MAX })),
     }
 }
-fn items(view: &LibraryView) -> Vec<LibraryItem> {
+fn items<D: UnixDate>(
+    releases: &[LibraryRelease<D>],
+    single_tracks: &[LibraryTrack<D>],
+) -> Vec<LibraryItem> {
     let mut items = Vec::new();
-    for release in &view.releases {
+    for release in releases {
         items.push(LibraryItem {
             id: format!("release:{}", release.feed_guid),
             title: release.title.clone(),
             artist: release.artist.clone(),
             feed_host: host(release.source.as_ref()),
             kind: kind(release.release_kind.as_deref()),
-            release_date: release.release_date,
+            release_date: release.release_date.as_ref().map(UnixDate::unix_date),
             ..LibraryItem::default()
         });
         items.extend(release.tracks.iter().map(|track| {
@@ -306,7 +329,7 @@ fn items(view: &LibraryView) -> Vec<LibraryItem> {
         }));
     }
     items.extend(
-        view.single_tracks
+        single_tracks
             .iter()
             .map(|track| track_item(track, format!("track:{}", track.track_guid), None)),
     );
@@ -465,6 +488,56 @@ pub(super) fn show_episodes(
     )
 }
 impl LibraryModel {
+    /// Gives Library names that start with the prefix and pass the saved filter
+    ///
+    /// An empty prefix key gives no rows. Names with the same key give one row.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use musicindex_api::LibraryModel;
+    /// use musicindex_api::library::LibraryNameField;
+    ///
+    /// let library = LibraryModel::default();
+    /// assert!(library.field_names(LibraryNameField::Artist, "Ada").is_empty());
+    /// ```
+    #[must_use]
+    pub fn field_names(&self, field: LibraryNameField, prefix: &str) -> Vec<LibraryNameRow> {
+        let prefix = sort_key(&prefix.nfc().collect::<String>());
+        if prefix.is_empty() {
+            return Vec::new();
+        }
+
+        let filter = SavedFilter::parse(&self.saved_text).unwrap_or_default();
+        let mut names: Vec<_> = items(&self.contents.releases, &self.contents.single_tracks)
+            .into_iter()
+            .filter(|item| filter.keeps_library_row(item))
+            .filter_map(|item| {
+                let name = match field {
+                    LibraryNameField::Artist => item.artist,
+                    LibraryNameField::Release if item.id.starts_with("release:") => item.title,
+                    LibraryNameField::Release => item.release_title,
+                };
+                let key = sort_key(&name.nfc().collect::<String>());
+                key.starts_with(&prefix)
+                    .then(|| (order_key(&name), name, key))
+            })
+            .collect();
+        names.sort_unstable();
+
+        let mut seen = HashSet::new();
+        names
+            .into_iter()
+            .filter_map(|(_, name, key)| {
+                seen.insert(key.clone()).then(|| LibraryNameRow {
+                    id: format!("Library:{key}"),
+                    name,
+                })
+            })
+            .take(NAME_ROW_LIMIT)
+            .collect()
+    }
+
     fn podcasts(
         &self,
         view: &LibraryView,
@@ -487,7 +560,7 @@ impl LibraryModel {
     }
     pub(super) fn lists(&self, view: &LibraryView) -> LibraryListsView {
         let filter = SavedFilter::parse(&self.saved_text).unwrap_or_default();
-        let items = items(view);
+        let items = items(&view.releases, &view.single_tracks);
         let kept: HashSet<_> = items
             .iter()
             .filter(|item| filter.keeps_library_row(item))

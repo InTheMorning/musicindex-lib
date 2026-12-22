@@ -2824,6 +2824,48 @@ impl From<api::FeedPageRow> for FeedPageRow {
         }
     }
 }
+impl From<FeedPageRow> for api::FeedPageRow {
+    fn from(value: FeedPageRow) -> Self {
+        Self {
+            id: value.id,
+            title: value.title,
+            title_is_fallback: value.title_is_fallback,
+            artist: value.artist,
+            artist_is_fallback: value.artist_is_fallback,
+            duration_secs: value.duration_secs,
+            image_url: value.image_url,
+            pending: value.pending,
+            item: value.item.map(Into::into),
+            queue_index: value.queue_index,
+        }
+    }
+}
+
+/// The binding type for `musicindex_api::PageQueue`
+#[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
+pub struct PageQueue {
+    /// The playable items in row sequence.
+    pub items: Vec<FeedPageItem>,
+    /// The start position in `items`, from zero.
+    pub start: u32,
+}
+impl From<api::PageQueue> for PageQueue {
+    fn from(value: api::PageQueue) -> Self {
+        Self {
+            items: value.items.into_iter().map(Into::into).collect(),
+            start: value.start,
+        }
+    }
+}
+
+/// Gives the queue from the playable rows of a feed page
+#[uniffi::export]
+#[must_use]
+pub fn page_queue(rows: Vec<FeedPageRow>, row_id: Option<u64>) -> Option<PageQueue> {
+    let rows: Vec<_> = rows.into_iter().map(Into::into).collect();
+    api::page_queue(&rows, row_id).map(Into::into)
+}
+
 /// The binding type for `musicindex_api::PageSubtitle`
 #[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
 pub struct PageSubtitle {

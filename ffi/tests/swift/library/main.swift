@@ -299,6 +299,28 @@ func podcasts(_ model: LibraryModel, _ v: LibraryView) -> Object {
             "shows": p.shows.map { ["feed_guid": $0.feedGuid, "title": $0.title, "artist": $0.artist, "artwork_url": $0.artworkUrl.map { $0 as Any } ?? NSNull(), "is_saved_show": $0.isSavedShow, "episode_count": $0.episodeCount] as Object },
             "episodes": p.episodes.map(\.trackGuid), "shows_empty": p.showsEmpty, "episodes_empty": p.episodesEmpty, "show_pages": pages]
 }
+func runNameCases(_ path: URL) throws {
+    let file = try JSONSerialization.jsonObject(with: Data(contentsOf: path)) as! Object
+    for c in file["cases"] as! [Object] {
+        for key in ["owner", "source"] { precondition(!text(c, key).isEmpty) }
+        let model = LibraryModel()
+        let library = try JSONSerialization.data(withJSONObject: c["library"]!)
+        _ = try model.update(event: .load(library: library, follows: nil))
+        _ = try model.update(event: .savedFilter(text: text(c, "saved_filter")))
+        for query in c["queries"] as! [Object] {
+            let field: LibraryNameField
+            switch text(query, "field") {
+            case "artist": field = .artist
+            case "release": field = .release
+            default: fatalError("Unknown Library name field")
+            }
+            let prefix = text(query, "prefix")
+            let actual = model.fieldNames(field: field, prefix: prefix).map { ["id": $0.id, "name": $0.name] }
+            precondition(equalJson(actual, query["expected"]!), "\(text(c, "name")): \(field) \(prefix)")
+        }
+    }
+}
+
 precondition(libraryListSorts(list: .artists).map(sortText) == ["AToZ", "ZToA", "Newest", "Oldest"])
 precondition(libraryListSorts(list: .releases).map(sortText) == ["Newest", "Oldest", "AToZ", "ZToA"])
 precondition(libraryListSorts(list: .tracks).map(sortText) == ["Newest", "Oldest", "AToZ", "ZToA"])
@@ -312,6 +334,7 @@ let publicPath = path.deletingLastPathComponent().appendingPathComponent("librar
 let publicCases = (try! JSONSerialization.jsonObject(with: Data(contentsOf: publicPath)) as! Object)["cases"] as! [Object]
 let podcastPath = path.deletingLastPathComponent().appendingPathComponent("library-podcast-cases.json")
 let podcastCases = (try! JSONSerialization.jsonObject(with: Data(contentsOf: podcastPath)) as! Object)["cases"] as! [Object]
+try runNameCases(path.deletingLastPathComponent().appendingPathComponent("library-name-cases.json"))
 let cases = storedCases + listCases + (extra["cases"] as! [Object]) + publicCases + podcastCases
 for c in cases {
     let model = LibraryModel.withBaseUrl(baseUrl: "https://node.example")

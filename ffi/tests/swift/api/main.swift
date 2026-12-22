@@ -1353,6 +1353,20 @@ func runPageHeader(_ path: String) throws {
                 precondition(order == shuffleOrder(count: count, seed: seed))
                 precondition(order.sorted() == Array(0..<count))
                 actual = order.map(Int64.init)
+            case "page_queue":
+                let rows = (c["rows"] as! [Object]).map { row in
+                    let item = (row["track_guid"] as? String).map { guid in
+                        FeedPageItem(group: .music, feedGuid: "feed", trackGuid: guid, title: guid,
+                            artist: nil, imageUrl: nil, audioUrl: "https://example.org/audio.mp3",
+                            candidates: [], durationSecs: nil)
+                    }
+                    return FeedPageRow(id: number(row, "id"), title: "", titleIsFallback: false,
+                        artist: nil, artistIsFallback: false, durationSecs: nil, imageUrl: nil,
+                        pending: false, item: item, queueIndex: (row["queue_index"] as? NSNumber)?.uint64Value)
+                }
+                actual = nullable(pageQueue(rows: rows, rowId: (c["row_id"] as? NSNumber)?.uint64Value).map { queue in
+                    ["track_guids": queue.items.map { $0.trackGuid }, "start": Int64(queue.start)] as Object
+                })
             case "artist_play_items":
                 let releases = (c["releases"] as! [Object]).map { r in
                     ArtistRelease(releaseDate: (r["release_date"] as? NSNumber)?.int64Value, items: (r["items"] as! [Object]).map(headerItem))

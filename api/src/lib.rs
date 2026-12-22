@@ -68,8 +68,8 @@ pub use list_filter::{FilterState, ListFilter, filtered_request, list_filter_par
 pub mod feed_page;
 pub use feed_page::{
     FeedPage, FeedPageEvent, FeedPageHeader, FeedPageItem, FeedPageKind, FeedPageLibraryTrack,
-    FeedPageRelease, FeedPageRow, FeedPageView, PageKind, PageSubtitle, PageWork, PageWorks,
-    library_track,
+    FeedPageRelease, FeedPageRow, FeedPageView, PageKind, PageQueue, PageSubtitle, PageWork,
+    PageWorks, library_track, page_queue,
 };
 
 pub mod library;

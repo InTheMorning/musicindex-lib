@@ -798,6 +798,10 @@ episode opens the same page with its track GUID. In the binding, `group` is not 
 the record (musicindex ADR 0149 R-PODSEARCH-5 item 2, [api task 053](docs/tasks/api-task-053.md)).
 The binding function is `row_target_page_open` ([api task 049](docs/tasks/api-task-049.md)).
 
+`page_queue` gives the queue of a feed page from its rows: the playable items and the start position. With a row ID, the
+queue starts at that row. The function reads the rows and not `queue_index`, so an app can first remove the item of a
+row that its player refuses ([api task 085](docs/tasks/api-task-085.md)).
+
 A row that names a person or a page has its link state (musicindex ADR 0143 R-LINKSTATE-2 item 2).
 `SearchListRow.link_state` and `LibraryArtistRow.link_state` give the state of a publisher row or an artist row,
 and `type_word` is then the row text, for example "Artist · role from the release". A publisher row with no
@@ -849,6 +853,12 @@ public reads have one 429 pause, as the one Swift client has. The followed read 
 hour. The intervals use `now_ms`.
 The case file is `api/cases/library-public-cases.json` ([api task 013](docs/tasks/api-task-013.md)).
 Rainbrook and Rainbrook for Android use the model.
+
+`LibraryModel::field_names` gives the Library names after `artist:` and `release:` for the search field panel
+(musicindex ADR 0118 R-QUERY-7 item 2 and ADR 0112 R-QUERY-19 item 3). It reads the rows of the Library search with
+the saved filter, and it gives a maximum of 8 different names that start with the prefix. A Library name and an equal
+node name stay two rows, because each row states its source. The case file is `api/cases/library-name-cases.json`
+([api task 085](docs/tasks/api-task-085.md)).
 
 `LibraryListsView.segments` gives the six Library segments, and the Artists, Releases and Tracks lists read only the
 records of the group music (musicindex ADR 0151 R-LIBPOD-1 and R-LIBPOD-2). `LibraryListsView.podcasts` gives the views

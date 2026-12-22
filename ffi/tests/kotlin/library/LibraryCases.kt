@@ -295,10 +295,36 @@ private fun podcasts(model: LibraryModel, v: LibraryView): JSONObject {
         .put("episodes", JSONArray(p.episodes.map { it.trackGuid })).put("shows_empty", p.showsEmpty)
         .put("episodes_empty", p.episodesEmpty).put("show_pages", pages)
 }
+private fun runNameCases(file: File) {
+    for (c in JSONObject(file.readText()).getJSONArray("cases").objects()) {
+        for (key in listOf("owner", "source")) check(c.getString(key).isNotEmpty())
+        LibraryModel().use { model ->
+            val library = c.getJSONObject("library").toString().toByteArray()
+            model.update(LibraryEvent.Load(library, null))
+            model.update(LibraryEvent.SavedFilter(c.getString("saved_filter")))
+            for (query in c.getJSONArray("queries").objects()) {
+                val field = when (query.getString("field")) {
+                    "artist" -> LibraryNameField.ARTIST
+                    "release" -> LibraryNameField.RELEASE
+                    else -> error("Unknown Library name field")
+                }
+                val prefix = query.getString("prefix")
+                val actual = JSONArray(model.fieldNames(field, prefix).map {
+                    JSONObject().put("id", it.id).put("name", it.name)
+                })
+                check(normalized(actual) == normalized(query.getJSONArray("expected"))) {
+                    "${c.getString("name")}: $field $prefix, got $actual"
+                }
+            }
+        }
+    }
+}
+
 fun main(args: Array<String>) {
     check(libraryListSorts(LibraryList.ARTISTS).map(::sortText) == listOf("AToZ", "ZToA", "Newest", "Oldest"))
     for (list in listOf(LibraryList.RELEASES, LibraryList.TRACKS)) check(libraryListSorts(list).map(::sortText) == listOf("Newest", "Oldest", "AToZ", "ZToA"))
     val file = File(args[0])
+    runNameCases(File(file.parentFile, "library-name-cases.json"))
     val cases = JSONObject(file.readText()).getJSONArray("cases").objects() +
         JSONObject(File(file.parentFile, "library-list-cases.json").readText()).getJSONArray("cases").objects() +
         JSONObject(File(file.parentFile, "library-read-add-cases.json").readText()).getJSONArray("cases").objects() +

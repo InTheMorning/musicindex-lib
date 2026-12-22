@@ -2,6 +2,7 @@
 
 use musicindex_api::library::{
     FollowKind, FollowList, LibraryContents, LibraryEffect, LibraryEvent, LibraryModel,
+    LibraryNameField,
 };
 use musicindex_api::{EntityArtwork, entity_artwork};
 use serde_json::{Value, json};
@@ -104,6 +105,35 @@ fn event(value: &Value) -> LibraryEvent {
         "app_paused" => LibraryEvent::AppPaused,
         "app_resumed" => LibraryEvent::AppResumed,
         other => panic!("Unknown event: {other}"),
+    }
+}
+
+#[test]
+fn library_name_cases() {
+    let file: Value =
+        serde_json::from_str(include_str!("../cases/library-name-cases.json")).unwrap();
+    for case in file["cases"].as_array().unwrap() {
+        for key in ["owner", "source"] {
+            assert_ne!(case[key].as_str().unwrap(), "");
+        }
+        let mut model = LibraryModel::default();
+        model.update(LibraryEvent::Load {
+            library: Some(serde_json::to_vec(&case["library"]).unwrap()),
+            follows: None,
+        });
+        model.update(LibraryEvent::SavedFilter {
+            text: case["saved_filter"].as_str().unwrap().into(),
+        });
+        for query in case["queries"].as_array().unwrap() {
+            let field: LibraryNameField = serde_json::from_value(query["field"].clone()).unwrap();
+            let prefix = query["prefix"].as_str().unwrap();
+            assert_eq!(
+                json!(model.field_names(field, prefix)),
+                query["expected"],
+                "{}: {field:?} {prefix:?}",
+                case["name"]
+            );
+        }
     }
 }
 

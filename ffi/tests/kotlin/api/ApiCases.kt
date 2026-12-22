@@ -1234,6 +1234,20 @@ private fun runPageHeader(path: String) {
                     check(order.sorted() == (0u until count).toList())
                     JSONArray(order.map { it.toLong() })
                 }
+                "page_queue" -> {
+                    val rows = c.getJSONArray("rows").objects().map { row ->
+                        val item = if (row.isNull("track_guid")) null else {
+                            val guid = row.getString("track_guid")
+                            FeedPageItem(MediumGroup.MUSIC, "feed", guid, guid, null, null,
+                                "https://example.org/audio.mp3", emptyList(), null)
+                        }
+                        FeedPageRow(row.getLong("id").toULong(), "", false, null, false, null,
+                            null, false, item, if (row.isNull("queue_index")) null else row.getLong("queue_index").toULong())
+                    }
+                    pageQueue(rows, integer("row_id")?.toULong())?.let { queue ->
+                        obj("track_guids" to JSONArray(queue.items.map { it.trackGuid }), "start" to queue.start.toLong())
+                    }
+                }
                 "artist_play_items" -> JSONArray(artistPlayItems(c.getJSONArray("releases").objects().map { r ->
                     ArtistRelease(if (r.isNull("release_date")) null else r.getLong("release_date"), r.getJSONArray("items").objects().map { headerItem(it) })
                 }).map { it.trackGuid })

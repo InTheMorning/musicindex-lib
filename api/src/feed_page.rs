@@ -243,6 +243,40 @@ pub struct FeedPageRow {
     pub queue_index: Option<u64>,
 }
 
+/// The playable items of a feed page and the start position
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct PageQueue {
+    /// The playable items in row sequence.
+    pub items: Vec<FeedPageItem>,
+    /// The start position in `items`, from zero.
+    pub start: u32,
+}
+
+/// Gives the queue from the playable rows of a feed page
+///
+/// The queue starts at the selected row or at the first playable row without a selection.
+/// Returns `None` for an empty queue or a selection with no playable item.
+///
+/// # Examples
+///
+/// ```
+/// use musicindex_api::page_queue;
+///
+/// assert!(page_queue(&[], None).is_none());
+/// ```
+#[must_use]
+pub fn page_queue(rows: &[FeedPageRow], row_id: Option<u64>) -> Option<PageQueue> {
+    let playable = rows
+        .iter()
+        .filter_map(|row| row.item.as_ref().map(|item| (row.id, item)));
+    let start = match row_id {
+        Some(row_id) => u32::try_from(playable.clone().position(|(id, _)| id == row_id)?).ok()?,
+        None => 0,
+    };
+    let items: Vec<_> = playable.map(|(_, item)| item.clone()).collect();
+    (!items.is_empty()).then_some(PageQueue { items, start })
+}
+
 /// The subtitle and its optional destination
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct PageSubtitle {

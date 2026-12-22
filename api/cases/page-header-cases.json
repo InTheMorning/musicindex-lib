@@ -705,5 +705,113 @@
       "date_text": null,
       "expected": "Artist · 14 releases"
     }
+  ],
+  "page_queue": [
+    {
+      "name": "Play starts at the first playable row",
+      "owner": "musicindex ADR 0117 R-CORE-1",
+      "source": "api task 085",
+      "rows": [
+        {"id": 14, "track_guid": null, "queue_index": 0},
+        {"id": 9, "track_guid": "first", "queue_index": 1},
+        {"id": 3, "track_guid": null, "queue_index": null},
+        {"id": 22, "track_guid": "last", "queue_index": 2}
+      ],
+      "row_id": null,
+      "expected": {
+        "track_guids": [
+          "first",
+          "last"
+        ],
+        "start": 0
+      }
+    },
+    {
+      "name": "A selected row uses its current position",
+      "owner": "musicindex ADR 0117 R-CORE-1",
+      "source": "api task 085",
+      "rows": [
+        {"id": 14, "track_guid": null, "queue_index": 0},
+        {"id": 9, "track_guid": "first", "queue_index": 1},
+        {"id": 3, "track_guid": null, "queue_index": null},
+        {"id": 22, "track_guid": "last", "queue_index": 2}
+      ],
+      "row_id": 22,
+      "expected": {
+        "track_guids": [
+          "first",
+          "last"
+        ],
+        "start": 1
+      }
+    },
+    {
+      "name": "The selected row has no item",
+      "owner": "musicindex ADR 0117 R-CORE-1",
+      "source": "api task 085",
+      "rows": [
+        {"id": 14, "track_guid": null, "queue_index": 0},
+        {"id": 9, "track_guid": "first", "queue_index": 1},
+        {"id": 3, "track_guid": null, "queue_index": null},
+        {"id": 22, "track_guid": "last", "queue_index": 2}
+      ],
+      "row_id": 14,
+      "expected": null
+    },
+    {
+      "name": "The sequence is the row sequence with no use of the queue index",
+      "owner": "musicindex ADR 0117 R-CORE-1",
+      "source": "api task 085",
+      "rows": [
+        {
+          "id": 5,
+          "track_guid": "first",
+          "queue_index": 2
+        },
+        {
+          "id": 6,
+          "track_guid": "second",
+          "queue_index": null
+        },
+        {
+          "id": 7,
+          "track_guid": "third",
+          "queue_index": 0
+        }
+      ],
+      "row_id": 6,
+      "expected": {
+        "track_guids": [
+          "first",
+          "second",
+          "third"
+        ],
+        "start": 1
+      }
+    },
+    {
+      "name": "No row has the selected ID",
+      "owner": "musicindex ADR 0117 R-CORE-1",
+      "source": "api task 085",
+      "rows": [
+        {"id": 14, "track_guid": null, "queue_index": 0},
+        {"id": 9, "track_guid": "first", "queue_index": 1},
+        {"id": 3, "track_guid": null, "queue_index": null},
+        {"id": 22, "track_guid": "last", "queue_index": 2}
+      ],
+      "row_id": 11,
+      "expected": null
+    },
+    {
+      "name": "No row has an item",
+      "owner": "musicindex ADR 0117 R-CORE-1",
+      "source": "api task 085",
+      "rows": [
+        {"id": 14, "track_guid": null, "queue_index": null},
+        {"id": 3, "track_guid": null, "queue_index": null}
+      ],
+      "row_id": null,
+      "expected": null
+    }
   ]
 }

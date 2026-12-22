@@ -32,8 +32,8 @@ mod lists;
 mod stored;
 pub use artists::{LibraryArtistKind, LibraryArtistRoute, LibraryArtistRow};
 pub use lists::{
-    LibraryList, LibraryListsView, LibraryPodcastsView, LibrarySearchRow, LibrarySection,
-    LibrarySegment, LibraryShowRow, ListSort, PodcastView,
+    LibraryList, LibraryListsView, LibraryNameField, LibraryNameRow, LibraryPodcastsView,
+    LibrarySearchRow, LibrarySection, LibrarySegment, LibraryShowRow, ListSort, PodcastView,
 };
 pub use stored::{
     APPLE_EPOCH_OFFSET, Follow, FollowKind, FollowList, LibraryArtistInputs, LibraryContents,

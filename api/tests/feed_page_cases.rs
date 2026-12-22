@@ -690,6 +690,7 @@ fn page_header_cases() {
                     assert_eq!(sorted, (0..count).collect::<Vec<_>>());
                     json!(order)
                 }
+                "page_queue" => page_queue_json(c),
                 "artist_play_items" => {
                     let releases = c["releases"]
                         .as_array()
@@ -735,6 +736,42 @@ fn page_header_cases() {
             assert_eq!(actual, c["expected"], "{function}: {}", c["name"]);
         }
     }
+}
+
+fn page_queue_json(c: &Value) -> Value {
+    use musicindex_api::{FeedPageRow, page_queue};
+    let rows: Vec<_> = c["rows"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|row| FeedPageRow {
+            id: row["id"].as_u64().unwrap(),
+            title: String::new(),
+            title_is_fallback: false,
+            artist: None,
+            artist_is_fallback: false,
+            duration_secs: None,
+            image_url: None,
+            pending: false,
+            item: row["track_guid"].as_str().map(|guid| FeedPageItem {
+                group: MediumGroup::Music,
+                feed_guid: "feed".into(),
+                track_guid: guid.into(),
+                title: guid.into(),
+                artist: None,
+                image_url: None,
+                audio_url: "https://example.org/audio.mp3".into(),
+                candidates: Vec::new(),
+                duration_secs: None,
+                pub_date: None,
+            }),
+            queue_index: row["queue_index"].as_u64(),
+        })
+        .collect();
+    json!(page_queue(&rows, c["row_id"].as_u64()).map(|queue| json!({
+        "track_guids": queue.items.into_iter().map(|item| item.track_guid).collect::<Vec<_>>(),
+        "start": queue.start,
+    })))
 }
 
 fn line_json(line: &musicindex_api::PageMetadataLine) -> Value {
