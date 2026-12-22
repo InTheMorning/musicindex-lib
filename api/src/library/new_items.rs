@@ -9,7 +9,7 @@ use crate::download::{TrackRowAction, TrackRowItem};
 use crate::{
     FeedPage, FeedPageEvent, FeedPageKind, ListEffect, ListState, MediumGroup, request::Requests,
 };
-use musicindex_publisher::row_text::release_type_word;
+use musicindex_publisher::row_text::{UNKNOWN_ARTIST, release_type_word};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 
@@ -438,6 +438,12 @@ impl NewRelease {
         if tracks.iter().any(|track| !track.added) {
             return None;
         }
+        // musicindex ADR 0122 R-CLIENT-3 item 2.
+        let artist = if self.artist.is_empty() {
+            UNKNOWN_ARTIST
+        } else {
+            &self.artist
+        };
         let new_release = tracks.iter().any(|track| track.release_is_new);
         if new_release || count > 1 {
             if tracks
@@ -457,7 +463,7 @@ impl NewRelease {
                 NewRowKind::Release,
                 (&self.feed_guid, None),
                 self.title.clone(),
-                format!("{} · {word} · {}", self.artist, track_count(count, all_new)),
+                format!("{artist} · {word} · {}", track_count(count, all_new)),
                 self.image_url.clone(),
                 count,
                 found_at,
@@ -474,7 +480,7 @@ impl NewRelease {
                 NewRowKind::Track,
                 (&self.feed_guid, Some(&track.track_guid)),
                 track.title.clone(),
-                format!("{} · New track in {}", self.artist, self.title),
+                format!("{artist} · New track in {}", self.title),
                 saved.artwork_url.clone().or_else(|| self.image_url.clone()),
                 1,
                 found_at,

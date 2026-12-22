@@ -393,13 +393,13 @@ fn row(title: &str, parts: &[&str], private: bool) -> PrivateFeedRow {
 }
 #[must_use]
 pub fn private_release_row(release: &LibraryRelease) -> PrivateFeedRow {
-    let credit = if release.is_private() {
-        release_credit_line(release.medium.as_deref(), nonempty(&release.artist), None)
-            .map(|c| c.text)
-            .unwrap_or_default()
-    } else {
-        release.artist.clone()
+    let medium = match release.group {
+        MediumGroup::Podcast => Some("podcast"),
+        MediumGroup::Music => release.medium.as_deref(),
     };
+    let credit = release_credit_line(medium, nonempty(&release.artist), None)
+        .map(|c| c.text)
+        .unwrap_or_default();
     // The app shows the type word from its own field with the dot, so the
     // second line does not give it again.
     row(&release.title, &[&credit], release.is_private())

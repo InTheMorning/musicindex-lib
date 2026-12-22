@@ -4,6 +4,8 @@
 //! The source is `MusicIndexClient` of `Rainbrook/Core/MusicIndexAPI.swift` at
 //! Rainbrook `ad915ba`.
 
+use musicindex_fetch_guard::RetryAfter;
+
 /// The maximum count of pages of a read that the crate continues with no action
 /// by the person. `MusicIndexClient.all` reads a maximum of 10 pages. The search
 /// scopes and the recent feeds list of an app have no limit, because the person
@@ -15,19 +17,21 @@ pub const DEFAULT_RETRY_AFTER_SECS: u64 = 30;
 
 /// Gives the seconds of the `Retry-After` value `header`.
 ///
-/// The value is the trimmed text as an integer, and a negative integer is `0`.
-/// A missing value or a text that is not an integer gives
-/// [`DEFAULT_RETRY_AFTER_SECS`]. stophammer sends no HTTP date, so the crate
-/// does not read one.
+/// The clock of the crate is monotonic, so the crate cannot use an HTTP date.
+/// A date, a missing value or an invalid value gives
+/// [`DEFAULT_RETRY_AFTER_SECS`]. A negative integer gives 0, as in the source.
 #[must_use]
 pub fn retry_after_secs(header: Option<&str>) -> u64 {
-    let Some(value) = header.map(str::trim) else {
-        return DEFAULT_RETRY_AFTER_SECS;
-    };
-    match value.parse::<i64>() {
-        Ok(seconds) => u64::try_from(seconds).unwrap_or(0),
-        Err(_) => DEFAULT_RETRY_AFTER_SECS,
+    match header.and_then(RetryAfter::parse) {
+        Some(RetryAfter::After(delay)) => delay.as_secs(),
+        None if header.is_some_and(is_negative) => 0,
+        Some(RetryAfter::At(_)) | None => DEFAULT_RETRY_AFTER_SECS,
     }
+}
+
+/// A negative integer is not a valid value, so [`RetryAfter`] does not read it.
+fn is_negative(text: &str) -> bool {
+    text.trim().parse::<i64>().is_ok_and(i64::is_negative)
 }
 
 #[cfg(test)]
@@ -38,6 +42,8 @@ mod tests {
     fn retry_after_reads_an_integer_and_gives_30_for_other_text() {
         assert_eq!(retry_after_secs(Some(" 12 ")), 12);
         assert_eq!(retry_after_secs(Some("-4")), 0);
+        assert_eq!(retry_after_secs(Some("+4")), 30);
+        assert_eq!(retry_after_secs(Some("Sun, 06 Nov 1994 08:49:37 GMT")), 30);
         assert_eq!(retry_after_secs(Some("soon")), 30);
         assert_eq!(retry_after_secs(Some("")), 30);
         assert_eq!(retry_after_secs(None), 30);

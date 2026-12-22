@@ -211,13 +211,19 @@ the status, the body, `ETag`, `Last-Modified`, `Retry-After` and the `Location` 
 follows the chain (musicindex ADR 0161 R-COVER-5 item 1, [fetch-guard task 001](docs/tasks/fetch-guard-task-001.md)).
 `fetch` uses the same hop code. An error status keeps its status and headers when its body is too large or incomplete.
 
+`RetryAfter` is the one parser of the `Retry-After` header: seconds or an HTTP date. `musicindex-fetch` and
+`musicindex-api` use it. The clock of `musicindex-api` is monotonic, so a date gives its default of 30 s there
+([api task 084](docs/tasks/api-task-084.md)).
+
 The feature `test-support` gives `GuardedFetch::accept_address_for_tests`. Only a
 dev-dependency turns on that feature. The crate has no dependency on a different crate of this
 repository. stophammer uses `check_url`, and musicindex-covers uses the fetch.
 
 `fetch/` holds the crate `musicindex-fetch` of musicindex ADR 0092 R-STATION-1 and
 R-STATION-2. HitIt and musicindex-live-publisher use it. `FeedReader` reads a feed with
-`stophammer-parser` and keeps the host limits. `FeedReader::resolve` gives the data of one
+`stophammer-parser` and keeps the host limits. The reader follows each redirect itself, so the limits also apply to
+each hop host (musicindex ADR 0092 R-STATION-1 item 2). `FetchDocument::fetch_hop` sends the request of one hop
+([api task 084](docs/tasks/api-task-084.md)). `FeedReader::resolve` gives the data of one
 `podcast:remoteItem`, and gets a missing feed URL from MusicIndex by the feed GUID.
 `track_candidates` and `ResolvedItem::candidates` give the media candidates of an item
 (musicindex ADR 0150 R-SOURCEORDER-3).

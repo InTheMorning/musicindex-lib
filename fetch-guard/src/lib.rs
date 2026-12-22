@@ -14,6 +14,10 @@ use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr, ToSocketAddrs};
 
 use url::{Host, Url};
 
+mod retry_after;
+
+pub use retry_after::RetryAfter;
+
 /// The host of a URL that [`check_url`] accepts, with its checked addresses.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CheckedHost {

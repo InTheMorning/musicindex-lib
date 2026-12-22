@@ -7,7 +7,6 @@ license = "AGPL-3.0-only WITH AdditionRef-musicindex-app-store-permission"
 publish = false
 
 [dependencies]
-chrono = { version = "0.4", default-features = false, features = ["std", "clock"] }
 musicindex-fetch-guard = { path = "../fetch-guard", default-features = false }
 musicindex-feed = { path = "../feed" }
 musicindex-tags = { path = "../tags" }

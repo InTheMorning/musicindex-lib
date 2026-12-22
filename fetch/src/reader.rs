@@ -5,8 +5,9 @@ use std::fmt;
 use std::io::Read;
 use std::sync::Arc;
 use std::thread;
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime};
 
+use musicindex_fetch_guard::RetryAfter;
 use reqwest::StatusCode;
 use reqwest::blocking::Client;
 use stophammer_parser::FeedValues;
@@ -21,6 +22,7 @@ pub const DEFAULT_MUSICINDEX_BASE_URL: &str = "https://api.musicindex.org";
 /// The default decoded feed body limit: 32 MiB.
 pub const DEFAULT_MAX_FEED_BYTES: u64 = 32 * 1024 * 1024;
 
+const MAX_REDIRECTS: usize = 10;
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 const OPERATION_TIMEOUT: Duration = Duration::from_secs(30);
 
@@ -175,13 +177,40 @@ pub fn feed_host(url: &str) -> Option<String> {
 /// in the past gives a zero wait.
 #[must_use]
 pub fn parse_retry_after(text: &str) -> Option<Duration> {
-    let text = text.trim();
-    if let Ok(seconds) = text.parse::<u64>() {
-        return Some(Duration::from_secs(seconds));
+    RetryAfter::parse(text).map(|retry| retry.wait(SystemTime::now()))
+}
+
+/// The result of one fetch hop
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum FetchHop {
+    /// The body of an HTTP 2xx response.
+    Body(Vec<u8>),
+    /// The absolute URL of the next hop.
+    Redirect(String),
+}
+
+/// Follows a maximum of [`MAX_REDIRECTS`] redirects with `fetch_hop`.
+fn follow_redirects(
+    url: &str,
+    mut fetch_hop: impl FnMut(&str) -> Result<FetchHop, FeedError>,
+) -> Result<Vec<u8>, FeedError> {
+    let mut current = url.to_owned();
+    let mut redirects = 0;
+    loop {
+        match fetch_hop(&current)? {
+            FetchHop::Body(body) => return Ok(body),
+            FetchHop::Redirect(_) if redirects == MAX_REDIRECTS => {
+                return Err(FeedError::Transport {
+                    url: current,
+                    message: "too many redirects".to_owned(),
+                });
+            }
+            FetchHop::Redirect(next) => {
+                current = next;
+                redirects += 1;
+            }
+        }
     }
-    let at = chrono::DateTime::parse_from_rfc2822(text).ok()?;
-    let wait = at.with_timezone(&chrono::Utc) - chrono::Utc::now();
-    Some(wait.to_std().unwrap_or_default())
 }
 
 /// One GET request for the [`FeedReader`]. A test or an app can give its own
@@ -195,6 +224,17 @@ pub trait FetchDocument {
     /// Gives [`FeedError::Throttled`] for HTTP 429. The reader then stops the
     /// host. Each other error stops only this URL.
     fn fetch(&mut self, url: &str) -> Result<Vec<u8>, FeedError>;
+
+    /// Sends one HTTP GET and gives its body or the next URL
+    ///
+    /// The default calls [`Self::fetch`] and gives its body.
+    ///
+    /// # Errors
+    ///
+    /// Gives an error if the HTTP GET or its response fails.
+    fn fetch_hop(&mut self, url: &str) -> Result<FetchHop, FeedError> {
+        self.fetch(url).map(FetchHop::Body)
+    }
 }
 
 impl<F> FetchDocument for F
@@ -231,6 +271,7 @@ impl HttpFetch {
     /// Gives an error when `reqwest` cannot make the client.
     pub fn new(config: &ReaderConfig) -> Result<Self, reqwest::Error> {
         let client = crate::client::client_builder(config.internal_addresses)
+            .redirect(reqwest::redirect::Policy::none())
             .user_agent(config.user_agent.clone())
             .connect_timeout(CONNECT_TIMEOUT)
             .timeout(OPERATION_TIMEOUT)
@@ -245,6 +286,10 @@ impl HttpFetch {
 
 impl FetchDocument for HttpFetch {
     fn fetch(&mut self, url: &str) -> Result<Vec<u8>, FeedError> {
+        follow_redirects(url, |hop| self.fetch_hop(hop))
+    }
+
+    fn fetch_hop(&mut self, url: &str) -> Result<FetchHop, FeedError> {
         let parsed = reqwest::Url::parse(url).map_err(|_| FeedError::BadUrl {
             url: url.to_owned(),
         })?;
@@ -274,12 +319,18 @@ impl FetchDocument for HttpFetch {
                 .get(reqwest::header::RETRY_AFTER)
                 .and_then(|value| value.to_str().ok())
                 .and_then(parse_retry_after);
-            // After a redirect, the host that answered 429 is the host of
-            // the last URL.
-            let host = feed_host(response.url().as_str())
-                .or_else(|| feed_host(url))
-                .unwrap_or_else(|| url.to_owned());
+            let host = feed_host(url).unwrap_or_else(|| url.to_owned());
             return Err(FeedError::Throttled(HostThrottled { host, retry_after }));
+        }
+        if matches!(status.as_u16(), 301 | 302 | 303 | 307 | 308)
+            && let Some(location) = response
+                .headers()
+                .get(reqwest::header::LOCATION)
+                .and_then(|value| std::str::from_utf8(value.as_bytes()).ok())
+                .filter(|value| !value.trim().is_empty())
+                .and_then(|value| response.url().join(value).ok())
+        {
+            return Ok(FetchHop::Redirect(location.into()));
         }
         if !status.is_success() {
             return Err(FeedError::Status {
@@ -301,7 +352,7 @@ impl FetchDocument for HttpFetch {
                 max_bytes: self.max_feed_bytes,
             });
         }
-        Ok(body)
+        Ok(FetchHop::Body(body))
     }
 }
 
@@ -449,8 +500,13 @@ impl<F: FetchDocument> FeedReader<F> {
             })
     }
 
-    /// One request with the host limits.
+    /// One read that follows each redirect with the host limits.
     fn get(&mut self, url: &str) -> Result<Vec<u8>, FeedError> {
+        follow_redirects(url, |hop| self.get_hop(hop))
+    }
+
+    /// One request with the host limits.
+    fn get_hop(&mut self, url: &str) -> Result<FetchHop, FeedError> {
         let host = feed_host(url).ok_or_else(|| FeedError::BadUrl {
             url: url.to_owned(),
         })?;
@@ -468,7 +524,7 @@ impl<F: FetchDocument> FeedReader<F> {
             thread::sleep(wait);
         }
         self.last_request.insert(host.clone(), Instant::now());
-        let result = self.fetch.fetch(url);
+        let result = self.fetch.fetch_hop(url);
         if let Err(FeedError::Throttled(throttled)) = &result {
             self.stopped_hosts.insert(throttled.host.clone());
             self.stopped_hosts.insert(host);

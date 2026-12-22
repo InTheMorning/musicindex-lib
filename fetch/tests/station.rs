@@ -11,11 +11,11 @@ use std::net::TcpListener;
 use std::ops::ControlFlow;
 use std::sync::{Arc, Mutex};
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use musicindex_fetch::{
     Download, DownloadError, EnclosureConfig, FeedDocument, FeedError, FeedReader, FetchDocument,
-    HttpFetch, MAX_IMAGE_URL_CHARS, Progress, ReaderConfig, RemoteItemRef, ResolveError,
+    FetchHop, HttpFetch, MAX_IMAGE_URL_CHARS, Progress, ReaderConfig, RemoteItemRef, ResolveError,
     download_enclosure_observed, download_enclosure_with, enclosure_client_with, image_url,
     song_list,
 };
@@ -115,7 +115,7 @@ fn status(status: u16) -> Answer {
 /// request path.
 struct Server {
     base: String,
-    requests: Arc<Mutex<Vec<String>>>,
+    requests: Arc<Mutex<Vec<(String, Instant)>>>,
 }
 
 impl Server {
@@ -135,7 +135,7 @@ impl Server {
             .lock()
             .expect("lock")
             .iter()
-            .filter(|request| *request == path)
+            .filter(|(request, _)| request == path)
             .count()
     }
 
@@ -306,7 +306,10 @@ fn start_on(listener: TcpListener, answers: HashMap<&'static str, Answer>) -> Se
                     break;
                 }
             }
-            recorded.lock().expect("lock").push(path.clone());
+            recorded
+                .lock()
+                .expect("lock")
+                .push((path.clone(), Instant::now()));
             let answer = answers.get(path.as_str()).cloned().unwrap_or(status(404));
             let encoding = answer
                 .encoding
@@ -437,6 +440,103 @@ fn http_429_stops_the_next_request_to_the_host() {
         "musicindex ADR 0092 R-STATION-1 item 2: the server got a request after HTTP 429"
     );
     assert_eq!(reader.stopped_hosts().collect::<Vec<_>>(), ["127.0.0.1"]);
+}
+
+#[test]
+fn redirect_targets_set_the_interval_for_later_requests() {
+    let target = Server::start(HashMap::from([
+        ("/first", ok(song_feed_c())),
+        ("/second", ok(song_feed_c())),
+    ]));
+    let source = Server::start(HashMap::from([(
+        "/redirect",
+        redirect(target.url("/first")),
+    )]));
+    let interval = Duration::from_millis(200);
+    let mut reader = FeedReader::new(ReaderConfig {
+        internal_addresses: true,
+        min_interval: interval,
+        ..ReaderConfig::default()
+    })
+    .unwrap();
+    reader
+        .read(&source.url("/redirect").replace("127.0.0.1", "localhost"))
+        .unwrap();
+    reader.read(&target.url("/second")).unwrap();
+    let requests = target.requests.lock().unwrap();
+    assert_eq!(requests.len(), 2);
+    assert_eq!(requests[0].0, "/first");
+    assert_eq!(requests[1].0, "/second");
+    assert!(requests[1].1.duration_since(requests[0].1) >= interval / 2);
+}
+
+#[test]
+fn a_redirect_429_stops_only_the_target_host() {
+    let target = Server::start(HashMap::from([("/limited", status(429))]));
+    let limited = target.url("/limited").replace("127.0.0.1", "localhost");
+    let other = target.url("/other").replace("127.0.0.1", "localhost");
+    let source = Server::start(HashMap::from([
+        ("/redirect", redirect(&limited)),
+        ("/stopped", redirect(&other)),
+        ("/feed", ok(song_feed_c())),
+    ]));
+    let mut reader = source.reader();
+
+    assert!(matches!(
+        reader.read(&source.url("/redirect")),
+        Err(FeedError::Throttled(error)) if error.host == "localhost"
+    ));
+    assert_eq!(reader.stopped_hosts().collect::<Vec<_>>(), ["localhost"]);
+    assert!(matches!(
+        reader.read(&source.url("/stopped")),
+        Err(FeedError::HostStopped { url, host }) if url == other && host == "localhost"
+    ));
+    assert_eq!(source.count("/stopped"), 1);
+    assert_eq!(target.count("/limited"), 1);
+    assert_eq!(target.count("/other"), 0);
+    reader.read(&source.url("/feed")).unwrap();
+}
+
+#[test]
+fn fetch_follows_relative_locations_and_refuses_an_eleventh_redirect() {
+    let server = Server::start(HashMap::from([
+        ("/start", redirect("été song")),
+        ("/%C3%A9t%C3%A9%20song", ok("body")),
+        ("/loop", redirect("/loop")),
+        ("/bad", redirect("http://[")),
+        (
+            "/other",
+            Answer {
+                status: 304,
+                ..redirect("/loop")
+            },
+        ),
+    ]));
+    let mut fetch = HttpFetch::new(&ReaderConfig {
+        internal_addresses: true,
+        ..ReaderConfig::default()
+    })
+    .unwrap();
+
+    assert_eq!(
+        fetch.fetch_hop(&server.url("/start")).unwrap(),
+        FetchHop::Redirect(server.url("/%C3%A9t%C3%A9%20song"))
+    );
+    assert_eq!(server.count("/%C3%A9t%C3%A9%20song"), 0);
+    assert_eq!(fetch.fetch(&server.url("/start")).unwrap(), b"body");
+    for (path, status) in [("/bad", 301), ("/other", 304)] {
+        let url = server.url(path);
+        assert_eq!(fetch.fetch(&url), Err(FeedError::Status { url, status }));
+    }
+    let url = server.url("/loop");
+    assert_eq!(
+        fetch.fetch(&url),
+        Err(FeedError::Transport {
+            url,
+            message: "too many redirects".into(),
+        })
+    );
+    assert_eq!(server.count("/loop"), 11);
 }
 
 /// R-STATION-1 item 4: a failed download leaves no file at the path.
@@ -1337,7 +1437,7 @@ fn default_clients_refuse_loopback_before_a_request() {
     let url = server.url("/body");
     let mut fetch = HttpFetch::new(&ReaderConfig::default()).unwrap();
     assert!(
-        matches!(fetch.fetch(&url), Err(FeedError::Blocked { url: refused, reason })
+        matches!(fetch.fetch_hop(&url), Err(FeedError::Blocked { url: refused, reason })
         if refused == url && reason.contains("127.0.0.1")),
         "ADR 0136 R-PUBLIC-1: default clients refuse loopback before a request"
     );

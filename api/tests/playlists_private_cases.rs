@@ -483,7 +483,7 @@ fn value_rows() {
 fn release_row_second_line_has_no_type_word() {
     for (medium, artist, type_word, source, second_line) in [
         ("music", "HeyCitizen", "Album", Value::Null, "HeyCitizen"),
-        ("music", "", "EP", Value::Null, ""),
+        ("music", "", "EP", Value::Null, "Unknown artist"),
         (
             "music",
             "HeyCitizen",
@@ -518,4 +518,18 @@ fn release_row_second_line_has_no_type_word() {
             "{medium} {artist:?} {type_word}"
         );
     }
+}
+
+#[test]
+fn a_podcast_release_with_no_author_has_no_credit() {
+    let release = serde_json::from_value::<LibraryRelease>(json!({
+        "group": "podcast",
+        "feedGuid": "show",
+        "title": "Example show",
+        "artist": "",
+        "typeWord": "Show",
+        "tracks": []
+    }))
+    .unwrap();
+    assert_eq!(private_release_row(&release).second_line, "");
 }

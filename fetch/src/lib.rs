@@ -42,7 +42,7 @@ pub use musicindex_feed::{
 };
 pub use reader::{
     DEFAULT_MAX_FEED_BYTES, DEFAULT_MUSICINDEX_BASE_URL, FeedDocument, FeedError, FeedReader,
-    FetchDocument, HostThrottled, HttpFetch, RSS_HOST_INTERVAL, ReaderConfig, feed_host,
+    FetchDocument, FetchHop, HostThrottled, HttpFetch, RSS_HOST_INTERVAL, ReaderConfig, feed_host,
     parse_retry_after,
 };
 pub use resolve::{RemoteItemRef, ResolveError, ResolvedItem, song_list, track_candidates};

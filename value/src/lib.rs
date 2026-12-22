@@ -18,9 +18,9 @@ pub mod amount;
 
 /// The share in the text of a `split` attribute.
 ///
-/// Empty text gives `None`. Text of only spaces gives 0. Other text gives its
-/// number, or `None` when it is not a number. Studio reads a split with this
-/// rule (Studio ADR 0133).
+/// Empty text gives `None`. Text of only spaces gives 0.
+/// Other text gives its finite number or `None` if there is no finite number.
+/// Studio ADR 0133 gives the rule for empty text and spaces.
 #[must_use]
 pub fn parse_share(text: &str) -> Option<f64> {
     if text.is_empty() {
@@ -30,7 +30,7 @@ pub fn parse_share(text: &str) -> Option<f64> {
     if text.is_empty() {
         return Some(0.0);
     }
-    text.parse::<f64>().ok()
+    text.parse::<f64>().ok().filter(|n| n.is_finite())
 }
 
 /// The percentage of each recipient of one value block (musicindex ADR 0075 R-VALUE-5).
@@ -41,7 +41,7 @@ pub fn parse_share(text: &str) -> Option<f64> {
 /// - A valid share is finite and 0 or more. S is the total of the valid shares.
 /// - Each valid share n gives n / S × 100.
 /// - A share that is not valid gives `None`, and counts as 0 in S.
-/// - When S is 0, each item is `None`.
+/// - When S is 0 or is not finite, each item is `None`.
 /// - A block with one recipient gives `Some(100.0)` to it, whatever its share
 ///   (`podcast:value` specification, `value.md` lines 173 to 176).
 ///
@@ -61,19 +61,19 @@ pub fn percentages(shares: &[Option<f64>]) -> Vec<Option<f64>> {
 /// musicindex ADR 0075 R-VALUE-5 items 2 to 5. [`percentages`] and
 /// [`amount::split_amount`] use this one function for the shares method.
 ///
-/// A block with one recipient gives (1, 1), whatever its share. A share that is
-/// not valid gives `None`, and each item is `None` when S is 0.
+/// A block with one recipient gives (1, 1), whatever its share.
+/// An invalid share gives `None`. Each item is `None` when S is 0 or is not finite.
 pub(crate) fn fractions(shares: &[Option<f64>]) -> Vec<Option<(f64, f64)>> {
     if shares.len() == 1 {
         return vec![Some((1.0, 1.0))];
     }
     let total: f64 = shares.iter().filter_map(|share| valid(*share)).sum();
+    if total == 0.0 || !total.is_finite() {
+        return vec![None; shares.len()];
+    }
     shares
         .iter()
-        .map(|share| {
-            let n = valid(*share)?;
-            (total > 0.0).then_some((n, total))
-        })
+        .map(|share| valid(*share).map(|n| (n, total)))
         .collect()
 }
 

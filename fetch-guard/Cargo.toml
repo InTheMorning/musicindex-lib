@@ -15,6 +15,7 @@ fetch = ["dep:reqwest", "dep:tokio"]
 test-support = ["fetch"]
 
 [dependencies]
+httpdate = "1"
 reqwest = { version = "0.13", optional = true }
 tokio = { version = "1", features = ["net", "time"], optional = true }
 url = "2"

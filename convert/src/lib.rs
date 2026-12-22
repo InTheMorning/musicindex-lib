@@ -479,6 +479,40 @@ mod tests {
         }
     }
 
+    #[test]
+    fn transcode_returns_the_flac_path_and_removes_the_wav() {
+        let temp = tempfile::tempdir().unwrap();
+        let flac = temp.path().join("flac");
+        executable(&flac, &flac_writing("fLaC-fixture"));
+        let wav = temp.path().join("track.wav");
+        fs::write(&wav, b"RIFFfixtureWAVE").unwrap();
+
+        let output = transcode_wav_to_flac(&wav, Some(&flac)).unwrap();
+        assert_eq!(output, wav.with_extension("flac"));
+        assert_eq!(fs::read(&output).unwrap(), b"fLaC-fixture");
+        assert!(!wav.exists());
+    }
+
+    #[test]
+    fn failed_transcode_keeps_the_wav_and_removes_the_partial_flac() {
+        let temp = tempfile::tempdir().unwrap();
+        let flac = temp.path().join("flac");
+        executable(&flac, &format!("{}\nexit 7", flac_writing("partial")));
+        let wav = temp.path().join("track.wav");
+        let input = b"Invalid WAV data";
+        fs::write(&wav, input).unwrap();
+
+        assert!(matches!(
+            transcode_wav_to_flac(&wav, Some(&flac)),
+            Err(ConvertError::Encode {
+                flac: Some(EncodeFailure::Exit(Some(7))),
+                ..
+            })
+        ));
+        assert_eq!(fs::read(&wav).unwrap(), input);
+        assert!(!wav.with_extension("flac").exists());
+    }
+
     /// R-CONVERT-2 item 4 and R-CONVERT-5 item 1: a failed `flac` leaves no
     /// output, `ffmpeg` makes the file, and the WAV file stays. The error
     /// keeps no output of the program.
