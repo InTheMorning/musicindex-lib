@@ -67,7 +67,8 @@ impl<F: FetchDocument> FeedReader<F> {
     /// For a remote split, the reader reads the song feed: the `feedUrl` of
     /// the split, else the feed URL from MusicIndex. The split gets the
     /// song title, the artist, the `itunes:author` of the song feed, the
-    /// routes of R-TAG-6 and the image URL of musicindex ADR 0099 R-IMAGE-4.
+    /// routes of R-TAG-6, the funding link of musicindex ADR 0101 R-TAG-12 item 4
+    /// and the image URL of musicindex ADR 0099 R-IMAGE-4.
     /// The image URL is [`crate::ResolvedItem::image_url`] of the song
     /// (musicindex ADR 0096 R-IMAGE-1). When the read fails, these are `None`, and
     /// [`EpisodeSplits::unresolved`] gives the cause.
@@ -132,6 +133,7 @@ impl<F: FetchDocument> FeedReader<F> {
                 };
                 let mut value_routes = None;
                 let mut image_url = None;
+                let mut funding_url = None;
                 match self.resolve(&item) {
                     Ok(song) => {
                         chapter.title = song.title;
@@ -139,6 +141,7 @@ impl<F: FetchDocument> FeedReader<F> {
                         chapter.author = song.author;
                         value_routes = song.value_routes;
                         image_url = song.image_url;
+                        funding_url = song.funding_url;
                     }
                     Err(error) => unresolved.push((index, error)),
                 }
@@ -147,6 +150,7 @@ impl<F: FetchDocument> FeedReader<F> {
                     item_guid,
                     value_routes,
                     image_url,
+                    funding_url,
                 };
             }
             splits.push(chapter);

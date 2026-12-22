@@ -159,7 +159,9 @@ or null. A reader accepts an entry with no `image_url` or with a field that it d
 (musicindex ADR 0099 R-IMAGE-4 and R-IMAGE-5). `write_song_tags` and `write_episode_tags`
 also write `TXXX:Podcast Image` when the app gives an image URL (musicindex ADR 0096
 R-IMAGE-2). They write `TXXX:Podcast Group` only for an item of the group podcast (musicindex ADR 0149
-R-PODSEARCH-5 item 5). Each write removes the frames with the "MusicIndex " names of R-TAG-2 item 5.
+R-PODSEARCH-5 item 5). The `CHAP` frame of a remote split has a `WPAY` subframe with the funding link of its song
+when the app gives it (musicindex ADR 0101 R-TAG-12 item 4, [tags task 002](docs/tasks/tags-task-002.md)). Each write
+removes the frames with the "MusicIndex " names of R-TAG-2 item 5.
 
 Each read of an ID3v2 tag uses the frame loop of `tags/src/id3v2.rs` (musicindex ADR 0101
 R-TAG-7). The loop keeps each good frame and returns the bad frames in `TagProblems`. Each
@@ -231,7 +233,7 @@ come from `musicindex-feed`, and the crate exports `image_url` again.
 `stophammer_parser::medium_group::classify` (musicindex ADR 0149 R-PODSEARCH-5 item 5).
 `FeedReader::episode_splits` gives the `Split` values of an episode for `write_episode_tags`.
 Each remote split gets the `ResolvedItem.image_url` of its song, or `None` when the reader
-cannot read the song feed (musicindex ADR 0099 R-IMAGE-4).
+cannot read the song feed (musicindex ADR 0099 R-IMAGE-4). It also gets the `ResolvedItem.funding_url` of its song.
 `download_enclosure` writes one enclosure through a temporary file and gives the SHA-256
 hash.
 The feed read and the download refuse each address that is not public, at each redirect hop
@@ -249,7 +251,8 @@ item 2).
 `feed/` holds the crate `musicindex-feed`. It is the feed parse with no network call
 (musicindex ADR 0121 R-IO-1). `read_values` reads the text of a feed with
 `stophammer-parser` and the profile `stophammer` (musicindex ADR 0101 R-FEED-1). `image_url`
-gives the image URL of an item (musicindex ADR 0096 R-IMAGE-1).
+gives the image URL of an item (musicindex ADR 0096 R-IMAGE-1). `funding_url` gives the funding link of an item, else
+of its channel (musicindex ADR 0101 R-TAG-12).
 
 `media_candidates` gives the media candidates of an item in order. `SourceTrial` gives the
 next source after a failure (musicindex ADR 0150 R-SOURCEORDER-1 and R-SOURCEORDER-2,

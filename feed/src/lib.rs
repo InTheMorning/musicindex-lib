@@ -5,6 +5,8 @@
 //!   calls it after its fetch.
 //! - [`image_url`] gives the image URL of an item (musicindex ADR 0096
 //!   R-IMAGE-1).
+//! - [`funding_url`] gives the funding link of an item (musicindex ADR 0101
+//!   R-TAG-12).
 //! - [`parse_private_feed`] gives the values of a private feed that a client app
 //!   adds by its URL (musicindex ADR 0124 R-PRIVATE-1).
 //!
@@ -12,11 +14,13 @@
 //! R-IO-1). The app fetches the text.
 
 pub mod cover;
+mod funding;
 mod image;
 mod private;
 pub mod sources;
 
 pub use cover::{CoverAddressError, CoverSide, DEFAULT_COVER_BASE, cover_address, cover_key};
+pub use funding::{MAX_FUNDING_URL_CHARS, funding_url, is_funding_url};
 pub use image::{MAX_IMAGE_URL_CHARS, good_image_url, image_url};
 pub use private::{
     AudioEnclosure, PrivateFeed, PrivateFeedError, PrivateItem, Recipient, ValueBlock,

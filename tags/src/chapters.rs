@@ -60,6 +60,11 @@ pub enum SplitTarget {
         /// app selects the URL, for example with
         /// `musicindex_fetch::FeedReader::episode_splits`.
         image_url: Option<String>,
+        /// The funding link of the song for the `WPAY` subframe (musicindex
+        /// ADR 0101 R-TAG-12 item 4). `None` or an empty text gives no
+        /// subframe. The app gives only a valid link, for example with
+        /// `musicindex_fetch::FeedReader::episode_splits`.
+        funding_url: Option<String>,
     },
     /// A local split: its own `podcast:valueRecipient` elements, in the value
     /// form of `TXXX:Podcast Value Routes`.
@@ -115,6 +120,8 @@ pub struct ChapterFrame {
     pub feed_guid: Option<String>,
     /// The `TXXX:Podcast Item Guid` subframe.
     pub item_guid: Option<String>,
+    /// The `WPAY` subframe: the funding link of the song.
+    pub funding_url: Option<String>,
 }
 
 /// The error for an episode with more splits than one `CTOC` frame can list
@@ -142,6 +149,9 @@ impl std::error::Error for TooManyChapters {}
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct ChapterFrames {
     entries: Vec<ChapterEntry>,
+    /// The funding link of each entry. `TXXX:Podcast Chapters` has no field for
+    /// it (R-TAG-4 item 4).
+    funding: Vec<Option<String>>,
     json: Option<String>,
 }
 
@@ -161,15 +171,20 @@ impl ChapterFrames {
         }
         let mut entries = splits
             .iter()
-            .map(chapter_entry)
+            .map(|split| Ok((chapter_entry(split)?, funding_url(split))))
             .collect::<Result<Vec<_>>>()?;
-        entries.sort_by_key(|entry| (entry.start_ms, entry.end_ms));
+        entries.sort_by_key(|(entry, _)| (entry.start_ms, entry.end_ms));
+        let (entries, funding): (Vec<_>, Vec<_>) = entries.into_iter().unzip();
         let json = if entries.is_empty() {
             None
         } else {
             Some(serde_json::to_string(&entries)?)
         };
-        Ok(Self { entries, json })
+        Ok(Self {
+            entries,
+            funding,
+            json,
+        })
     }
 
     /// The JSON of `TXXX:Podcast Chapters`, or `None` for an episode with no
@@ -196,8 +211,10 @@ impl ChapterFrames {
             .map(|index| format!("chp{index}"))
             .collect::<Vec<_>>();
         let frames_vec = tag.frames_vec_mut();
-        for (entry, element_id) in self.entries.iter().zip(&element_ids) {
-            frames_vec.push(chapter_frame(entry, element_id));
+        for ((entry, funding), element_id) in
+            self.entries.iter().zip(&self.funding).zip(&element_ids)
+        {
+            frames_vec.push(chapter_frame(entry, funding.as_deref(), element_id));
         }
         frames_vec.push(Frame::with_content(
             "CTOC",
@@ -210,6 +227,17 @@ impl ChapterFrames {
             }),
         ));
         frames_vec.push(text_frame(chapters_description, json));
+    }
+}
+
+fn funding_url(split: &Split) -> Option<String> {
+    match &split.target {
+        SplitTarget::Remote { funding_url, .. } => funding_url
+            .as_deref()
+            .map(str::trim)
+            .filter(|url| !url.is_empty())
+            .map(str::to_owned),
+        SplitTarget::Local { .. } => None,
     }
 }
 
@@ -226,6 +254,7 @@ fn chapter_entry(split: &Split) -> Result<ChapterEntry> {
             item_guid,
             value_routes,
             image_url,
+            funding_url: _,
         } => (
             Some(feed_guid.clone()),
             item_guid.clone(),
@@ -264,8 +293,9 @@ fn seconds_to_ms(seconds: f64) -> Result<u32> {
 }
 
 /// The `CHAP` frame of `entry` (R-TAG-4 item 2). A local split has no GUID
-/// subframe. A remote split with no item GUID has no item GUID subframe.
-fn chapter_frame(entry: &ChapterEntry, element_id: &str) -> Frame {
+/// subframe. A remote split with no item GUID has no item GUID subframe, and
+/// `funding` gives its `WPAY` subframe (R-TAG-12 item 4).
+fn chapter_frame(entry: &ChapterEntry, funding: Option<&str>, element_id: &str) -> Frame {
     let mut subframes = Vec::new();
     if let Some(title) = &entry.title {
         subframes.push(Frame::text("TIT2", title.clone()));
@@ -275,6 +305,9 @@ fn chapter_frame(entry: &ChapterEntry, element_id: &str) -> Frame {
     }
     if let Some(item_guid) = &entry.item_guid {
         subframes.push(text_frame(frames::descriptor(frames::ITEM_GUID), item_guid));
+    }
+    if let Some(url) = funding {
+        subframes.push(Frame::link("WPAY", url));
     }
     Frame::with_content(
         "CHAP",
@@ -314,6 +347,12 @@ pub(crate) fn read_chapter_frames(tag: &Tag) -> Vec<ChapterFrame> {
                 }),
                 feed_guid: subframe_text(&chapter.frames, frames::FEED_GUID),
                 item_guid: subframe_text(&chapter.frames, frames::ITEM_GUID),
+                funding_url: chapter
+                    .frames
+                    .iter()
+                    .filter(|sub| sub.id() == "WPAY")
+                    .find_map(|sub| sub.content().link())
+                    .map(|url| url.trim_end_matches('\0').to_owned()),
             }),
             _ => None,
         })
@@ -357,6 +396,7 @@ mod tests {
                 item_guid: None,
                 value_routes: None,
                 image_url: None,
+                funding_url: None,
             },
         }
     }

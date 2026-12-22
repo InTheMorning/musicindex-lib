@@ -110,8 +110,12 @@ fn remote(
         item_guid: item_guid.map(str::to_owned),
         value_routes,
         image_url: None,
+        funding_url: None,
     }
 }
+
+/// The funding link of the song `item-a`.
+const SONG_FUNDING: &str = "https://example.com/support-a";
 
 /// The image URL of the song `item-a`.
 const SONG_IMAGE: &str = "https://example.com/song-a.jpg";
@@ -134,8 +138,14 @@ fn episode() -> EpisodeTags {
     );
     first.remote_percentage = Some(90);
     first.author = Some("Feed Author".into());
-    if let SplitTarget::Remote { image_url, .. } = &mut first.target {
+    if let SplitTarget::Remote {
+        image_url,
+        funding_url,
+        ..
+    } = &mut first.target
+    {
         *image_url = Some(SONG_IMAGE.into());
+        *funding_url = Some(SONG_FUNDING.into());
     }
     let local = split(
         400.0,
@@ -331,6 +341,15 @@ fn episode_mp3_reads_back_each_frame() -> Result<()> {
     assert_eq!(chapters[0].title.as_deref(), Some("First Song"));
     assert_eq!(chapters[0].feed_guid.as_deref(), Some("feed-a"));
     assert_eq!(chapters[0].item_guid.as_deref(), Some("item-a"));
+    let funding = chapters
+        .iter()
+        .map(|chapter| chapter.funding_url.as_deref())
+        .collect::<Vec<_>>();
+    assert_eq!(
+        funding,
+        vec![Some(SONG_FUNDING), None, None],
+        "musicindex ADR 0101 R-TAG-12 items 4 and 5"
+    );
     // R-TAG-4 item 5: no item GUID, so no item GUID subframe.
     assert_eq!(chapters[1].feed_guid.as_deref(), Some("feed-b"));
     assert_eq!(chapters[1].item_guid, None);
@@ -441,7 +460,7 @@ fn entry_holds_the_image_url_of_its_song_or_null() -> Result<()> {
             .collect::<Vec<_>>();
         assert!(
             subframes.iter().all(|(id, label)| {
-                matches!(id.as_str(), "TIT2" | "TXXX")
+                matches!(id.as_str(), "TIT2" | "TXXX" | "WPAY")
                     && !label
                         .as_deref()
                         .is_some_and(|label| label.contains("Image"))

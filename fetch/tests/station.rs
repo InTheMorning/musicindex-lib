@@ -701,6 +701,7 @@ fn the_time_splits_of_an_episode_give_split_values() {
                  "address": NODE_B, "custom_key": null, "custom_value": null},
             ])),
             image_url: None,
+            funding_url: None,
         },
         "musicindex ADR 0092 R-STATION-2 item 1: the routes of the song (R-TAG-6 item 1)"
     );
@@ -712,6 +713,7 @@ fn the_time_splits_of_an_episode_give_split_values() {
             item_guid: None,
             value_routes: None,
             image_url: None,
+            funding_url: None,
         },
         "musicindex ADR 0101 R-TAG-6 item 2: no itemGuid gives no routes"
     );
@@ -806,15 +808,17 @@ fn a_remote_split_gets_the_image_url_of_its_song() {
                 "/feeds/image.xml",
                 ok(split_image_feed(
                     "feed-image",
-                    r#"<itunes:image href="https://example.com/channel.jpg"/>"#,
-                    r#"<itunes:image href="https://example.com/song.jpg"/>"#,
+                    r#"<itunes:image href="https://example.com/channel.jpg"/>
+  <podcast:funding url="https://example.com/channel">Support</podcast:funding>"#,
+                    r#"<itunes:image href="https://example.com/song.jpg"/><podcast:funding url="https://example.com/song">Support</podcast:funding>"#,
                 )),
             ),
             (
                 "/feeds/long.xml",
                 ok(split_image_feed(
                     "feed-long",
-                    r#"<itunes:image href="https://example.com/long-channel.jpg"/>"#,
+                    r#"<itunes:image href="https://example.com/long-channel.jpg"/>
+  <podcast:funding url="https://example.com/long-channel">Support</podcast:funding>"#,
                     &format!(r#"<itunes:image href="{long}"/>"#),
                 )),
             ),
@@ -846,6 +850,25 @@ fn a_remote_split_gets_the_image_url_of_its_song() {
             None,
         ],
         "musicindex ADR 0099 R-IMAGE-4 items 2 to 5"
+    );
+    let funding = result
+        .splits
+        .iter()
+        .map(|split| match &split.target {
+            SplitTarget::Remote { funding_url, .. } => funding_url.as_deref(),
+            SplitTarget::Local { .. } => None,
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(
+        funding,
+        [
+            Some("https://example.com/song"),
+            Some("https://example.com/long-channel"),
+            None,
+            None,
+            None,
+        ],
+        "musicindex ADR 0101 R-TAG-12 items 4 and 5"
     );
     assert!(matches!(result.splits[4].target, SplitTarget::Local { .. }));
     assert_eq!(

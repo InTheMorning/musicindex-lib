@@ -92,6 +92,9 @@ pub struct ResolvedItem {
     /// `TXXX:Podcast Value Routes` (musicindex ADR 0101 R-TAG-6 item 1).
     /// `None` when the feed has no Lightning block.
     pub value_routes: Option<Value>,
+    /// The funding link of the item, else of the channel (musicindex ADR 0101
+    /// R-TAG-12 item 4). `None` when the feed has no valid link.
+    pub funding_url: Option<String>,
 }
 
 impl ResolvedItem {
@@ -282,6 +285,7 @@ fn resolved_item(
         enclosure_type: track.enclosure_type.clone(),
         alternate_enclosures: track.alternate_enclosures.clone(),
         image_url: image_url(feed, track),
+        funding_url: musicindex_feed::funding_url(&track.links, &feed.links),
         value_routes: value_routes(&track.value_blocks, &track.payment_routes)
             .or_else(|| value_routes(&feed.feed_value_blocks, &feed.feed_payment_routes)),
     })
