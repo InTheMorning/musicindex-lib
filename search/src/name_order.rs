@@ -121,7 +121,18 @@ pub fn heading_letter(order_key: &str) -> char {
 /// Gives [`sort_key`] with step 1 of [`order_key`]: no combining mark after NFKD
 /// decomposition, and the letters with no decomposition changed. The Library
 /// match also uses this fold (musicindex ADR 0117 R-CORE-1).
-pub(crate) fn fold_marks(text: &str) -> String {
+///
+/// An app uses it for its own text match. For a sort, use [`order_key`].
+///
+/// # Examples
+///
+/// ```
+/// use musicindex_search::name_order::fold_marks;
+///
+/// assert_eq!(fold_marks("Øystein Beyoncé"), "oystein beyonce");
+/// ```
+#[must_use]
+pub fn fold_marks(text: &str) -> String {
     let mut folded = String::new();
     for ch in sort_key(text).nfkd().filter(|ch| !is_combining_mark(*ch)) {
         match ch {
