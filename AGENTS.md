@@ -187,7 +187,9 @@ pairs. The crate owns the separators of that value (musicindex ADR 0101 R-TAG-1 
 `read_podcast_tags` and `track::read_tags` read only the new names. `track::canonical_musicindex_key` gives the field
 name of a tag key.
 `write_id3v24_edits` writes the field edits of HitIt, and the trait `ReferenceSource` gives it
-the pictures and the transcripts, because the app owns the network.
+the pictures and the transcripts, because the app owns the network. `write_id3v24_changes` also removes the frames of a
+label list in the same file write, and `TagWriteResult.removed_labels` names each label that the file had
+([tags task 003](docs/tasks/tags-task-003.md)).
 
 The test `tests/words.rs` is the check of musicindex ADR 0087 R-WORD-14. HitIt and
 musicindex-live-publisher pin the crate.

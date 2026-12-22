@@ -388,6 +388,8 @@ fn lofty_item_label(key: &lofty::prelude::ItemKey) -> String {
 pub struct TagWriteResult {
     /// The number of edits that the write applied.
     pub applied: usize,
+    /// The removed labels, with the text and sequence of the input.
+    pub removed_labels: Vec<String>,
     /// The ID of each old frame that the write removed, because an ID3v2.4
     /// tag cannot hold its ID.
     pub removed_frames: Vec<String>,
@@ -395,7 +397,7 @@ pub struct TagWriteResult {
     /// the write removed, for example `TXXX:MusicIndex Feed Guid`. A Vorbis
     /// comment or an MP4 atom gives its stored key.
     pub removed_old_frames: Vec<String>,
-    /// Each edit that the write did not apply, with the reason. A picture
+    /// Each edit or removal that the write skipped, with the cause. A picture
     /// that the reference source cannot give is an example.
     pub skipped: Vec<String>,
     /// Each bad frame that the write removed (musicindex ADR 0101 R-TAG-9).
@@ -426,19 +428,78 @@ pub fn write_id3v24_edits(
     edits: &[Id3v24Edit],
     source: &dyn ReferenceSource,
 ) -> Result<TagWriteResult> {
-    write_tags(path, edits, None, source)
+    write_id3v24_changes(path, edits, &[], source)
 }
 
-/// The writer of [`write_id3v24_edits`] and of the episode writer.
+/// Removes the requested frame labels and then applies the edits in one write.
+/// The result includes one entry for each removed label.
+/// The writer skips a `TLEN` removal and repairs tags as [`write_id3v24_edits`] does.
+///
+/// # Errors
+///
+/// Returns an error for an invalid removal label before it reads the file.
+/// Other errors are the same as for [`write_id3v24_edits`].
+pub fn write_id3v24_changes(
+    path: &Path,
+    edits: &[Id3v24Edit],
+    removals: &[&str],
+    source: &dyn ReferenceSource,
+) -> Result<TagWriteResult> {
+    write_tags(path, edits, removals, None, source)
+}
+
+struct FrameRemoval<'a> {
+    input: &'a str,
+    label: String,
+    found: bool,
+}
+
+/// The writer of [`write_id3v24_changes`] and of the podcast tag writers.
 /// `chapters` is `None` when the write does not change the chapter frames.
 pub(crate) fn write_tags(
     path: &Path,
     edits: &[Id3v24Edit],
+    removals: &[&str],
     chapters: Option<&ChapterFrames>,
     source: &dyn ReferenceSource,
 ) -> Result<TagWriteResult> {
-    let (edits, skipped) = without_length_edits(edits);
-    let mut result = write_format_tags(path, &edits, chapters, source)?;
+    let (edits, mut skipped) = without_length_edits(edits);
+    let mut seen = BTreeSet::new();
+    let mut requested = Vec::new();
+    for &input in removals {
+        if !id3v24_edit_label_is_writable(input) {
+            return Err(anyhow!("unsupported ID3v2.4 removal label {input:?}"));
+        }
+        if !seen.insert(input) {
+            continue;
+        }
+        let (id, descriptor) = split_frame_label(input);
+        let label = match id.as_str() {
+            "TLEN" => {
+                skipped.push(format!(
+                    "{input}: A write keeps TLEN (musicindex ADR 0101 R-TAG-11)."
+                ));
+                continue;
+            }
+            "TYER" => "TDRC".to_owned(),
+            "APIC" => id,
+            _ => match descriptor {
+                Some(desc) => format!("{id}:{desc}"),
+                None => id,
+            },
+        };
+        requested.push(FrameRemoval {
+            input,
+            label,
+            found: false,
+        });
+    }
+    let mut result = write_format_tags(path, &edits, &mut requested, chapters, source)?;
+    result.removed_labels = requested
+        .into_iter()
+        .filter(|removal| removal.found)
+        .map(|removal| removal.input.to_owned())
+        .collect();
     result.skipped.extend(skipped);
     Ok(result)
 }
@@ -469,21 +530,30 @@ fn without_length_edits(edits: &[Id3v24Edit]) -> (Vec<Id3v24Edit>, Vec<String>) 
 fn write_format_tags(
     path: &Path,
     edits: &[Id3v24Edit],
+    removals: &mut [FrameRemoval<'_>],
     chapters: Option<&ChapterFrames>,
     source: &dyn ReferenceSource,
 ) -> Result<TagWriteResult> {
     match AudioFormat::detect_from_file(path) {
-        Ok(AudioFormat::Mp3) | Err(_) => write_mp3_edits(path, edits, chapters, source),
+        Ok(AudioFormat::Mp3) | Err(_) => write_mp3_edits(path, edits, removals, chapters, source),
         Ok(AudioFormat::Flac | AudioFormat::OggVorbis | AudioFormat::OggOpus) => write_lofty_edits(
             path,
             edits,
+            removals,
             chapters,
             lofty::tag::TagType::VorbisComments,
             source,
         ),
         Ok(AudioFormat::Mp4) => {
             let edits = single_date_edits(edits);
-            write_lofty_edits(path, &edits, chapters, lofty::tag::TagType::Mp4Ilst, source)
+            write_lofty_edits(
+                path,
+                &edits,
+                removals,
+                chapters,
+                lofty::tag::TagType::Mp4Ilst,
+                source,
+            )
         }
         Ok(AudioFormat::Wav) if edits.is_empty() && chapters.is_none() => {
             Ok(TagWriteResult::default())
@@ -524,6 +594,7 @@ fn single_date_edits(edits: &[Id3v24Edit]) -> Vec<Id3v24Edit> {
 fn write_mp3_edits(
     path: &Path,
     edits: &[Id3v24Edit],
+    removals: &mut [FrameRemoval<'_>],
     chapters: Option<&ChapterFrames>,
     source: &dyn ReferenceSource,
 ) -> Result<TagWriteResult> {
@@ -533,6 +604,17 @@ fn write_mp3_edits(
     }
     let mut tag = read.tag;
     let old_frames = convert_old_frames(&mut tag, read.version);
+    if !removals.is_empty() {
+        tag.frames_vec_mut().retain(|frame| {
+            let label = id3_frame_label(frame);
+            let mut keep = true;
+            for removal in removals.iter_mut().filter(|removal| removal.label == label) {
+                removal.found = true;
+                keep = false;
+            }
+            keep
+        });
+    }
     let removed_old_frames = remove_old_id3_frames(&mut tag);
     let repairs = Repairs {
         bad_frames: !read.problems.bad_frames.is_empty() || read.plain_frame_sizes,
@@ -540,7 +622,7 @@ fn write_mp3_edits(
         old_version: read.version.is_some_and(|major| major != 4),
         id3v1: read.has_id3v1,
     };
-    if is_empty_write(edits, chapters, repairs) {
+    if is_empty_write(edits, removals, chapters, repairs) {
         return Ok(TagWriteResult::default());
     }
     let removed_frames = old_frames.removed;
@@ -581,6 +663,7 @@ fn write_mp3_edits(
     write_id3_tag_safely(path, &tag, read.tag_len, read.has_id3v1)?;
     Ok(TagWriteResult {
         applied,
+        removed_labels: Vec::new(),
         removed_frames,
         removed_old_frames,
         skipped: Vec::new(),
@@ -603,10 +686,10 @@ struct Repairs {
     id3v1: bool,
 }
 
-/// True when a write has no edit, no chapters and no repair. Then the file
-/// does not change, so the writer does not write it.
+/// Checks if the tag has no change to write.
 fn is_empty_write(
     edits: &[Id3v24Edit],
+    removals: &[FrameRemoval<'_>],
     chapters: Option<&ChapterFrames>,
     repairs: Repairs,
 ) -> bool {
@@ -616,7 +699,10 @@ fn is_empty_write(
         old_version,
         id3v1,
     } = repairs;
-    edits.is_empty() && chapters.is_none() && !(bad_frames || old_frames || old_version || id3v1)
+    edits.is_empty()
+        && !removals.iter().any(|removal| removal.found)
+        && chapters.is_none()
+        && !(bad_frames || old_frames || old_version || id3v1)
 }
 
 /// Musicindex ADR 0101 R-TAG-2 item 5: removes each `TXXX`, `COMM`, `USLT`
@@ -981,6 +1067,7 @@ fn remove_stale_id3_description_frames(tag: &mut Tag, edits: &[Id3v24Edit]) {
 fn write_lofty_edits(
     path: &Path,
     edits: &[Id3v24Edit],
+    removals: &mut [FrameRemoval<'_>],
     chapters: Option<&ChapterFrames>,
     tag_type: lofty::tag::TagType,
     source: &dyn ReferenceSource,
@@ -989,7 +1076,7 @@ fn write_lofty_edits(
     use lofty::picture::{MimeType, Picture, PictureType};
     use lofty::prelude::{Accessor, ItemKey};
     use lofty::probe::Probe;
-    use lofty::tag::{ItemValue, Tag as LoftyTag, TagItem};
+    use lofty::tag::{ItemValue, Tag as LoftyTag, TagExt, TagItem};
 
     use crate::field::TagFieldId;
 
@@ -1001,12 +1088,13 @@ fn write_lofty_edits(
     let mut tag = tagged
         .remove(tag_type)
         .unwrap_or_else(|| LoftyTag::new(tag_type));
+    remove_lofty_labels(&mut tag, tag_type, removals);
     let removed_old_frames = remove_old_lofty_items(&mut tag, tag_type);
     let repairs = Repairs {
         old_frames: !removed_old_frames.is_empty(),
         ..Repairs::default()
     };
-    if is_empty_write(edits, chapters, repairs) {
+    if is_empty_write(edits, removals, chapters, repairs) {
         return Ok(TagWriteResult::default());
     }
     // Musicindex ADR 0101 R-TAG-1 item 5: no chapter frames in this format.
@@ -1117,12 +1205,17 @@ fn write_lofty_edits(
         }
     }
 
-    tagged.insert_tag(tag);
-    tagged
-        .save_to_path(path, lofty::config::WriteOptions::default())
-        .with_context(|| format!("write tags to {}", path.display()))?;
+    let options = lofty::config::WriteOptions::default();
+    if removals.iter().any(|removal| removal.found) {
+        tag.save_to_path(path, options)
+    } else {
+        tagged.insert_tag(tag);
+        tagged.save_to_path(path, options)
+    }
+    .with_context(|| format!("write tags to {}", path.display()))?;
     Ok(TagWriteResult {
         applied,
+        removed_labels: Vec::new(),
         removed_frames: Vec::new(),
         removed_old_frames,
         skipped,
@@ -1256,20 +1349,69 @@ fn is_website_field(field: &crate::field::TagFieldId) -> bool {
 /// whose typed key equals the typed key of `key` (HitIt ADR 0080 Decision 12: a
 /// repeated `TPUB` write keeps one value in a Vorbis Comment).
 fn remove_lofty_item_by_key(tag: &mut lofty::tag::Tag, tag_type: lofty::tag::TagType, key: &str) {
+    let matches_key = lofty_key_matcher(tag_type, key);
+    tag.retain(|item| !matches_key(item.key()));
+}
+
+fn lofty_key_matcher(
+    tag_type: lofty::tag::TagType,
+    key: impl AsRef<str>,
+) -> impl Fn(&lofty::tag::ItemKey) -> bool {
     use lofty::tag::ItemKey;
 
-    let typed_key = match ItemKey::from_key(tag_type, &key.to_ascii_uppercase()) {
+    let typed_key = match ItemKey::from_key(tag_type, &key.as_ref().to_ascii_uppercase()) {
         ItemKey::Unknown(_) => None,
         typed => Some(typed),
     };
-    tag.retain(|item| {
-        let same_mapped_key = item
-            .key()
+    move |item_key| {
+        let same_mapped_key = item_key
             .map_key(tag_type, true)
-            .is_some_and(|existing| existing.eq_ignore_ascii_case(key));
-        let same_typed_key = typed_key.as_ref() == Some(item.key());
-        !(same_mapped_key || same_typed_key)
+            .is_some_and(|existing| existing.eq_ignore_ascii_case(key.as_ref()));
+        same_mapped_key || typed_key.as_ref() == Some(item_key)
+    }
+}
+
+fn remove_lofty_labels(
+    tag: &mut lofty::tag::Tag,
+    tag_type: lofty::tag::TagType,
+    removals: &mut [FrameRemoval<'_>],
+) {
+    if removals.is_empty() {
+        return;
+    }
+    let has_pictures = !tag.pictures().is_empty();
+    let mut requested: Vec<_> = removals
+        .iter_mut()
+        .map(|removal| {
+            removal.found = removal.label == "APIC" && has_pictures;
+            let matches_key = lofty_generic_key(&removal.label, tag_type)
+                .map(|key| lofty_key_matcher(tag_type, key));
+            (removal, matches_key)
+        })
+        .collect();
+    tag.retain(|item| {
+        let label = lofty_item_label(item.key());
+        let mut keep = true;
+        for (removal, matches_key) in &mut requested {
+            let matches_date = removal.label == "TDRC" && item.key() == &lofty::tag::ItemKey::Year;
+            if removal.label == label
+                || removal.input == label
+                || matches_date
+                || matches_key
+                    .as_ref()
+                    .is_some_and(|matches| matches(item.key()))
+            {
+                removal.found = true;
+                keep = false;
+            }
+        }
+        keep
     });
+    if removals.iter().any(|removal| removal.label == "APIC") {
+        for index in (0..tag.pictures().len()).rev() {
+            tag.remove_picture(index);
+        }
+    }
 }
 
 /// HitIt ADR 0080 Decision 6: removes each key that `edits` gives a non-website,
@@ -1489,41 +1631,35 @@ fn id3_fields(tag: &Tag) -> Vec<Id3Field> {
     tag.frames().map(id3_field).collect()
 }
 
-fn id3_field(frame: &Frame) -> Id3Field {
+fn id3_frame_label(frame: &Frame) -> String {
     match frame.content() {
-        Content::ExtendedText(ext) => Id3Field {
-            frame_id: descriptor_frame_label("TXXX", &ext.description),
-            value: extended_text_value(&ext.value),
-        },
-        Content::ExtendedLink(ext) => Id3Field {
-            frame_id: descriptor_frame_label("WXXX", &ext.description),
-            value: ext.link.clone(),
-        },
-        Content::Comment(comment) => Id3Field {
-            frame_id: descriptor_frame_label("COMM", &comment.description),
-            value: comment.text.clone(),
-        },
-        Content::Lyrics(lyrics) => Id3Field {
-            frame_id: descriptor_frame_label("USLT", &lyrics.description),
-            value: lyrics.text.clone(),
-        },
-        Content::SynchronisedLyrics(lyrics) => Id3Field {
-            frame_id: descriptor_frame_label("SYLT", &lyrics.description),
-            value: synchronised_lyrics_display_value(lyrics),
-        },
-        Content::UniqueFileIdentifier(ufid) => Id3Field {
-            frame_id: descriptor_frame_label("UFID", &ufid.owner_identifier),
-            value: String::from_utf8(ufid.identifier.clone())
-                .unwrap_or_else(|_| format!("{:x?}", ufid.identifier)),
-        },
-        Content::InvolvedPeopleList(list) => Id3Field {
-            frame_id: frame.id().to_string(),
-            value: format_involved_people_list(list),
-        },
-        _ => Id3Field {
-            frame_id: frame.id().to_string(),
-            value: frame.content().to_string(),
-        },
+        Content::ExtendedText(ext) => descriptor_frame_label("TXXX", &ext.description),
+        Content::ExtendedLink(ext) => descriptor_frame_label("WXXX", &ext.description),
+        Content::Comment(comment) => descriptor_frame_label("COMM", &comment.description),
+        Content::Lyrics(lyrics) => descriptor_frame_label("USLT", &lyrics.description),
+        Content::SynchronisedLyrics(lyrics) => descriptor_frame_label("SYLT", &lyrics.description),
+        Content::UniqueFileIdentifier(ufid) => {
+            descriptor_frame_label("UFID", &ufid.owner_identifier)
+        }
+        _ => frame.id().to_owned(),
+    }
+}
+
+fn id3_field(frame: &Frame) -> Id3Field {
+    let value = match frame.content() {
+        Content::ExtendedText(ext) => extended_text_value(&ext.value),
+        Content::ExtendedLink(ext) => ext.link.clone(),
+        Content::Comment(comment) => comment.text.clone(),
+        Content::Lyrics(lyrics) => lyrics.text.clone(),
+        Content::SynchronisedLyrics(lyrics) => synchronised_lyrics_display_value(lyrics),
+        Content::UniqueFileIdentifier(ufid) => String::from_utf8(ufid.identifier.clone())
+            .unwrap_or_else(|_| format!("{:x?}", ufid.identifier)),
+        Content::InvolvedPeopleList(list) => format_involved_people_list(list),
+        _ => frame.content().to_string(),
+    };
+    Id3Field {
+        frame_id: id3_frame_label(frame),
+        value,
     }
 }
 
@@ -2459,6 +2595,7 @@ mod tests {
                 frame_label: "TPUB".into(),
                 value: "Label".into(),
             }],
+            &mut [],
             None,
             &LocalFiles,
         )

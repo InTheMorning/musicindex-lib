@@ -9,6 +9,7 @@
 //! - [`write_episode_tags`] writes the GUIDs, the value block and the chapter
 //!   songs of an episode (R-TAG-4).
 //! - [`write_id3v24_edits`] writes a list of frame edits.
+//! - [`write_id3v24_changes`] removes named frames and applies edits.
 //! - [`read_podcast_tags`] reads the podcast frames with the new names.
 //! - [`read_audio_tags`] reads each tag of a file.
 //! - [`track::read_tags`] reads the frame list of the live publisher.
@@ -27,7 +28,8 @@ pub use audio::{
     AudioTags, BadInvolvedPerson, EmbeddedArtwork, Id3Field, Id3v24Edit, InvolvedPersonCause,
     LICENSE_LIST_FRAME, LICENSE_NAME_FRAME, LICENSE_URL_FRAME, TagWriteResult,
     id3v24_edit_label_is_writable, involved_people_value, read_audio_tags, read_audio_tags_checked,
-    sanitize_title_text, split_license_list, vorbis_storage_key, write_id3v24_edits,
+    sanitize_title_text, split_license_list, vorbis_storage_key, write_id3v24_changes,
+    write_id3v24_edits,
 };
 pub use chapters::{ChapterEntry, ChapterFrame, Split, SplitTarget, TooManyChapters};
 pub use id3v2::{BadFrame, BadFrameAction, BadTag, KnownBadFrame, TagProblems, read_id3v2};

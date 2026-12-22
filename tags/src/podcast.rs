@@ -139,7 +139,7 @@ pub fn write_song_tags(
     source: &dyn ReferenceSource,
 ) -> Result<TagWriteResult> {
     let edits = merged_edits(edits, song.edits())?;
-    audio::write_tags(path, &edits, None, source)
+    audio::write_tags(path, &edits, &[], None, source)
 }
 
 /// Writes the tags of `episode` and `edits` into `path` in one write
@@ -175,7 +175,7 @@ pub fn write_episode_tags(
         own.push(edit(frames::GROUP, frames::GROUP_PODCAST));
     }
     let edits = merged_edits(edits, own)?;
-    audio::write_tags(path, &edits, Some(&chapters), source)
+    audio::write_tags(path, &edits, &[], Some(&chapters), source)
 }
 
 /// Reads the podcast frames of `path` with the new names only.
