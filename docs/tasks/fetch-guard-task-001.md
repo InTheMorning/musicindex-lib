@@ -21,12 +21,14 @@ Status: done.
    `last_modified: Option<String>`, `retry_after: Option<String>` and `location: Option<Url>`.
    - The hop does the address check of the URL and the DNS pin, as each hop of `fetch` does now (R-COVER-5 item 1).
    - The hop does not follow a redirect. `location` is the `Location` header joined to the hop URL. A `Location`
-     that is not text or that does not join gives `GuardError::BadLocation`. The hop does not check the address of
-     `location`. The next hop checks it.
+     that is not UTF-8 text or that does not join gives `GuardError::BadLocation`. The hop reads `Location` only for
+     a redirect. The hop does not check the address of `location`. The next hop checks it.
    - A status that is not a success is not an error of the hop. The caller reads `status`. `fetch` keeps
      `GuardError::Status` for its own result.
-   - The hop reads the body for each status that is not a redirect, with the limit of `with_max_body_bytes`. A larger
-     body gives `GuardError::TooLarge`. The body of a redirect and of a 304 is empty.
+   - The hop reads the body for each status that is not a redirect, with the limit of `with_max_body_bytes`. For a
+     success status, a larger body gives `GuardError::TooLarge`, and an incomplete body gives its error. For an error
+     status, the hop then keeps the status and the headers and gives an empty body. Thus the caller sees each 429 and
+     each 503. The body of a redirect and of a 304 is empty.
    - A header value that is not visible ASCII text gives `None` for that value.
 4. Export `Hop` and `HopRequest` from the crate root with the feature `fetch`.
 5. Tests in `fetch-guard/tests/redirects.rs` or a new file `fetch-guard/tests/hop.rs`, with `wiremock`:

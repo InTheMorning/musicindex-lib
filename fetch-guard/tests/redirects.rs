@@ -358,11 +358,76 @@ async fn hop_returns_the_retry_after_and_body_of_a_429() {
     assert_eq!(hop.retry_after.as_deref(), Some("120"));
 
     let fetch = fetch.with_max_body_bytes(0);
-    assert!(matches!(
-        fetch.hop(&url, &HopRequest::default()).await,
-        Err(GuardError::TooLarge(0))
-    ));
+    let hop = fetch
+        .hop(&url, &HopRequest::default())
+        .await
+        .expect("an error status with a large body keeps its status");
+    assert_eq!((hop.status, hop.body.len()), (429, 0));
+    assert_eq!(hop.retry_after.as_deref(), Some("120"));
     assert_eq!(fetch.fetch(&url).await, Err(GuardError::Status(429)));
+}
+
+/// Answers one request with `answer` and closes the connection.
+fn raw_server(answer: &'static str) -> SocketAddr {
+    use std::io::{Read, Write};
+
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("bind");
+    let addr = listener.local_addr().expect("address");
+    std::thread::spawn(move || {
+        let (mut stream, _) = listener.accept().expect("accept");
+        let mut request = Vec::new();
+        let mut buffer = [0; 1024];
+        while !request.windows(4).any(|end| end == b"\r\n\r\n") {
+            let read = stream.read(&mut buffer).expect("read the request");
+            assert!(read > 0, "the request ends before its headers");
+            request.extend_from_slice(&buffer[..read]);
+        }
+        stream.write_all(answer.as_bytes()).expect("write");
+    });
+    addr
+}
+
+async fn raw_hop(answer: &'static str) -> Result<musicindex_fetch_guard::Hop, GuardError> {
+    let addr = raw_server(answer);
+    let url = Url::parse(&format!("http://{addr}/")).expect("URL");
+    GuardedFetch::new("musicindex-fetch-guard-test")
+        .accept_address_for_tests(addr)
+        .hop(&url, &HopRequest::default())
+        .await
+}
+
+/// The server closes the connection before the end of the body. An error status
+/// stays, and a success status gives an error.
+#[tokio::test]
+async fn hop_keeps_an_error_status_with_an_incomplete_body() {
+    let hop = raw_hop(
+        "HTTP/1.1 503 Service Unavailable\r\nRetry-After: 60\r\nContent-Length: 100\r\n\r\npart",
+    )
+    .await
+    .expect("the hop keeps the status");
+    assert_eq!((hop.status, hop.body.len()), (503, 0));
+    assert_eq!(hop.retry_after.as_deref(), Some("60"));
+
+    let result = raw_hop("HTTP/1.1 200 OK\r\nContent-Length: 100\r\n\r\npart").await;
+    assert!(matches!(result, Err(GuardError::Request(_))), "{result:?}");
+}
+
+#[tokio::test]
+async fn hop_reads_a_location_with_raw_utf_8() {
+    let hop =
+        raw_hop("HTTP/1.1 302 Found\r\nLocation: /caf\u{e9}.jpg\r\nContent-Length: 0\r\n\r\n")
+            .await
+            .expect("the hop reads the location");
+    assert_eq!(hop.location.expect("location").path(), "/caf%C3%A9.jpg");
+}
+
+#[tokio::test]
+async fn hop_ignores_the_location_of_a_200() {
+    let hop = raw_hop("HTTP/1.1 200 OK\r\nLocation: http://[\r\nContent-Length: 2\r\n\r\nok")
+        .await
+        .expect("a 200 has no redirect");
+    assert_eq!(hop.location, None);
+    assert_eq!(hop.body, b"ok");
 }
 
 #[tokio::test]

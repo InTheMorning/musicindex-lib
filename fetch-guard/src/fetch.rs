@@ -25,7 +25,8 @@ pub struct Hop {
     pub url: Url,
     /// The HTTP status code.
     pub status: u16,
-    /// The response body. This is empty for a 3xx status.
+    /// The response body. This is empty for a 3xx status, and for an error status
+    /// whose body the guard could not read in full.
     pub body: Vec<u8>,
     /// The text of the `ETag` header.
     pub etag: Option<String>,
@@ -33,7 +34,8 @@ pub struct Hop {
     pub last_modified: Option<String>,
     /// The text of the `Retry-After` header.
     pub retry_after: Option<String>,
-    /// The URL from the `Location` header, resolved against the request URL.
+    /// The URL from the `Location` header of a 3xx status, resolved against the
+    /// request URL. A different status gives `None`.
     pub location: Option<Url>,
 }
 
@@ -151,7 +153,9 @@ impl GuardedFetch {
     /// # Errors
     ///
     /// Returns an error if a check fails, the request fails, or a limit is exceeded.
-    /// Returns [`GuardError::BadLocation`] if the response contains an invalid location.
+    /// Returns [`GuardError::BadLocation`] if a redirect contains an invalid location.
+    /// An error status (4xx or 5xx) whose body fails or exceeds the limit is not an
+    /// error. The hop then has the status, the headers and an empty body.
     pub async fn hop(&self, url: &Url, request: &HopRequest) -> Result<Hop, GuardError> {
         self.perform_hop(url, request, None).await
     }
@@ -198,7 +202,7 @@ impl GuardedFetch {
             }
         }
         let headers = response.headers();
-        let location = if is_redirect || redirects_followed.is_none() {
+        let location = if is_redirect {
             response_location(url, headers)?
         } else {
             None
@@ -216,20 +220,32 @@ impl GuardedFetch {
             location,
         };
         if !is_redirect {
-            if response
-                .content_length()
-                .is_some_and(|length| length > self.max_body_bytes as u64)
-            {
-                return Err(GuardError::TooLarge(self.max_body_bytes));
-            }
-            while let Some(chunk) = response.chunk().await.map_err(request_error)? {
-                if chunk.len() > self.max_body_bytes - hop.body.len() {
-                    return Err(GuardError::TooLarge(self.max_body_bytes));
-                }
-                hop.body.extend_from_slice(&chunk);
+            match self.read_body(&mut response).await {
+                Ok(body) => hop.body = body,
+                Err(error) if status.is_success() => return Err(error),
+                // The caller must see a 429 or a 503 also when its body is not
+                // complete.
+                Err(_) => {}
             }
         }
         Ok(hop)
+    }
+
+    async fn read_body(&self, response: &mut reqwest::Response) -> Result<Vec<u8>, GuardError> {
+        if response
+            .content_length()
+            .is_some_and(|length| length > self.max_body_bytes as u64)
+        {
+            return Err(GuardError::TooLarge(self.max_body_bytes));
+        }
+        let mut body = Vec::new();
+        while let Some(chunk) = response.chunk().await.map_err(request_error)? {
+            if chunk.len() > self.max_body_bytes - body.len() {
+                return Err(GuardError::TooLarge(self.max_body_bytes));
+            }
+            body.extend_from_slice(&chunk);
+        }
+        Ok(body)
     }
 
     /// The checks of [`crate::check_url`] with the rule of this fetch, and an
@@ -265,8 +281,9 @@ fn response_location(url: &Url, headers: &HeaderMap) -> Result<Option<Url>, Guar
     headers
         .get(header::LOCATION)
         .map(|value| {
-            let location = value
-                .to_str()
+            // A server can send a path with raw UTF-8 characters. `Url::join`
+            // encodes them.
+            let location = std::str::from_utf8(value.as_bytes())
                 .map_err(|error| GuardError::BadLocation(error.to_string()))?;
             url.join(location)
                 .map_err(|error| GuardError::BadLocation(error.to_string()))
