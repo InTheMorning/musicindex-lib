@@ -103,7 +103,7 @@ fn station(s: &Station) -> Value {
     serde_json::from_str::<Value>(&list.to_json()).expect("stored station")[0].clone()
 }
 fn result(v: &StationResult) -> Value {
-    json!({"changed":v.changed,"error":v.error.as_ref().map(|e| station_error_text(e,"Test App")),
+    json!({"changed":v.changed,"error":v.error.as_ref().map(|e| station_error_text(e)),
         "deletion":v.deletion.as_ref().map(|d| json!({"station":station(&d.station),"index":d.index,"was_selected":d.was_selected})),
         "play":v.play.as_ref().map(|p| json!({"id":p.id,"candidates":p.candidates,"live_values":values(&p.live_values),"track_info":p.track_info})),
         "effects":v.effects.iter().map(effect).collect::<Vec<_>>()})

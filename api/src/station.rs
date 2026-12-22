@@ -155,11 +155,9 @@ display_error!(StationReadError);
 
 /// Gives the station editor text from Rainbrook ADR 0017
 #[must_use]
-pub fn station_error_text(error: &StationError, app_name: &str) -> String {
+pub fn station_error_text(error: &StationError) -> &'static str {
     match error {
-        StationError::Stream(AddressError::Empty) => {
-            return format!("Open {app_name} and save your stream URL first.");
-        }
+        StationError::Stream(AddressError::Empty) => "Enter a stream URL.",
         StationError::Stream(AddressError::InvalidUrl) => {
             "Enter a complete HTTP or HTTPS stream URL."
         }
@@ -187,7 +185,6 @@ pub fn station_error_text(error: &StationError, app_name: &str) -> String {
         }
         StationError::ListFull => "Delete a station first. The list already has 20 stations.",
     }
-    .into()
 }
 
 fn address(text: &str) -> Result<(String, String), AddressError> {

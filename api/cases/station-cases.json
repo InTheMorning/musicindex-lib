@@ -338,7 +338,7 @@
           "expect": {
             "result": {
               "changed": false,
-              "error": "Open Test App and save your stream URL first.",
+              "error": "Enter a stream URL.",
               "effects": []
             },
             "view": {

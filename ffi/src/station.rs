@@ -604,8 +604,8 @@ impl std::error::Error for StationReadError {}
 /// Gives the station editor text
 #[uniffi::export]
 #[must_use]
-pub fn station_error_text(error: StationError, app_name: &str) -> String {
-    api::station_error_text(&error.into(), app_name)
+pub fn station_error_text(error: StationError) -> String {
+    api::station_error_text(&error.into()).into()
 }
 /// Selects playback data from a feed answer
 ///

@@ -1077,7 +1077,7 @@ func storedStation(_ station: Station) -> Object {
 func stationResult(_ result: StationResult) -> Object {
     let deletion: Any = result.deletion.map { ["station":storedStation($0.station),"index":Int64($0.index),"was_selected":$0.wasSelected] as Object } ?? NSNull()
     let play: Any = result.play.map { ["id":$0.id,"candidates":$0.candidates.map(candidateJSON),"live_values":stationValues($0.liveValues),"track_info":nullable($0.trackInfo)] as Object } ?? NSNull()
-    return ["changed":result.changed,"error":result.error.map { stationErrorText(error:$0,appName:"Test App") } ?? (NSNull() as Any),"deletion":deletion,"play":play,"effects":result.effects.map(effect)]
+    return ["changed":result.changed,"error":result.error.map { stationErrorText(error:$0) } ?? (NSNull() as Any),"deletion":deletion,"play":play,"effects":result.effects.map(effect)]
 }
 func stationEvent(_ v: Object, _ deletion: StationDeletion?) -> StationEvent {
     let id = v["id"] as? String ?? "", now = (v["now_ms"] as? NSNumber)?.uint64Value ?? 0
@@ -1219,7 +1219,8 @@ func runPrivate028(_ path: String) throws {
                 let value: PrivateFeedResponse = flag(response,"network") ? .networkFailed : .http(status:UInt16(number(response,"status")),etag:response["etag"] as? String,lastModified:response["last_modified"] as? String,body:(response["bytes"] as? [NSNumber]).map { Data($0.map(\.uint8Value)) } ?? Data(text(response,"body").utf8))
                 outcome = privateFeedFinish(request:r,response:value)
             }
-            let error: String? = outcome.error.map { switch $0 { case .unreadable: "Unreadable";case .noMedium: "NoMedium";case .noAudioEnclosure: "NoAudioEnclosure";case .network: "Network" } }
+            let error: String? = outcome.error.map { switch $0 { case .unreadable: "Unreadable";case .noMedium: "NoMedium";case .noAudioEnclosure: "NoAudioEnclosure";case .network: "Network";case .status: "Status" } }
+            if let words = expected["text"] as? String { try check028(outcome.error.map { privateFeedErrorText(error:$0) } == words,text(c,"name")) }
             try check028(equal(nullable(error),expected["error"]!),text(c,"name"))
             try check028(outcome.skipped == flag(expected,"skipped"))
             let result = outcome.source.lastResult.map { switch $0 { case .added: "added";case .changed: "changed";case .notModified: "notModified";case .failed: "failed" } }

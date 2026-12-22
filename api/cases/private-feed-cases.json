@@ -270,7 +270,8 @@
       "expect": {
         "step": "done",
         "result": "failed",
-        "error": "Network",
+        "error": "Status",
+        "text": "The server did not give this feed. Make sure that the feed URL is correct, or try again later.",
         "skipped": false,
         "has_feed": false
       }
@@ -299,7 +300,8 @@
       "expect": {
         "step": "done",
         "result": "failed",
-        "error": "Network",
+        "error": "Status",
+        "text": "The server did not give this feed. Make sure that the feed URL is correct, or try again later.",
         "skipped": false,
         "has_feed": false
       }
@@ -326,6 +328,7 @@
         "step": "done",
         "result": "failed",
         "error": "Network",
+        "text": "Rainbrook cannot reach this address. Check the network connection and try again.",
         "skipped": false
       }
     },

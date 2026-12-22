@@ -1709,7 +1709,10 @@ pub enum PrivateFeedFetchError {
     Unreadable,
     NoMedium,
     NoAudioEnclosure,
+    /// The app got no answer.
     Network,
+    /// The server gave a status with no feed, for example 404.
+    Status,
 }
 impl From<PrivateFeedFetchError> for core::PrivateFeedFetchError {
     fn from(v: PrivateFeedFetchError) -> Self {
@@ -1718,6 +1721,7 @@ impl From<PrivateFeedFetchError> for core::PrivateFeedFetchError {
             PrivateFeedFetchError::NoMedium => Self::NoMedium,
             PrivateFeedFetchError::NoAudioEnclosure => Self::NoAudioEnclosure,
             PrivateFeedFetchError::Network => Self::Network,
+            PrivateFeedFetchError::Status => Self::Status,
         }
     }
 }
@@ -1728,6 +1732,7 @@ impl From<core::PrivateFeedFetchError> for PrivateFeedFetchError {
             core::PrivateFeedFetchError::NoMedium => Self::NoMedium,
             core::PrivateFeedFetchError::NoAudioEnclosure => Self::NoAudioEnclosure,
             core::PrivateFeedFetchError::Network => Self::Network,
+            core::PrivateFeedFetchError::Status => Self::Status,
         }
     }
 }

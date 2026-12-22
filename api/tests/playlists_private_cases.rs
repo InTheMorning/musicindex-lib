@@ -290,6 +290,9 @@ fn fetch_case(c: &Value) {
         PrivateFeedStep::Done(o) => o,
     };
     assert_eq!(json!(outcome.error), e["error"], "{}", c["name"]);
+    if let Some(text) = e.get("text") {
+        assert_eq!(json!(outcome.error.unwrap().text()), *text, "{}", c["name"]);
+    }
     assert_eq!(json!(outcome.skipped), e["skipped"]);
     assert_eq!(
         serde_json::to_value(outcome.source.last_result).unwrap(),

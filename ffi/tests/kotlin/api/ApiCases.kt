@@ -979,7 +979,7 @@ private fun storedStation(value: Station): JSONObject {
     return result
 }
 private fun stationResult(value: StationResult) = obj(
-    "changed" to value.changed, "error" to value.error?.let { stationErrorText(it,"Test App") },
+    "changed" to value.changed, "error" to value.error?.let { stationErrorText(it) },
     "deletion" to value.deletion?.let { obj("station" to storedStation(it.station),"index" to it.index.toLong(),"was_selected" to it.wasSelected) },
     "play" to value.play?.let { obj("id" to it.id,"candidates" to candidatesJson(it.candidates),"live_values" to stationValues(it.liveValues),"track_info" to it.trackInfo) },
     "effects" to JSONArray(value.effects.map { effect(it) }),
@@ -1103,7 +1103,8 @@ private fun runPrivate028(path: String) {
                         privateFeedFinish(step.request,response)
                     }
                 }
-                val error=when(outcome.error) { null->null;PrivateFeedFetchError.UNREADABLE->"Unreadable";PrivateFeedFetchError.NO_MEDIUM->"NoMedium";PrivateFeedFetchError.NO_AUDIO_ENCLOSURE->"NoAudioEnclosure";PrivateFeedFetchError.NETWORK->"Network" }
+                val error=when(outcome.error) { null->null;PrivateFeedFetchError.UNREADABLE->"Unreadable";PrivateFeedFetchError.NO_MEDIUM->"NoMedium";PrivateFeedFetchError.NO_AUDIO_ENCLOSURE->"NoAudioEnclosure";PrivateFeedFetchError.NETWORK->"Network";PrivateFeedFetchError.STATUS->"Status" }
+                expected.optString("text").takeIf { it.isNotEmpty() }?.let { check(privateFeedErrorText(outcome.error!!)==it) { c.getString("name") } }
                 check(error==if(expected.isNull("error")) null else expected.getString("error")) { c.getString("name") }
                 check(outcome.skipped==expected.getBoolean("skipped"))
                 val result=when(outcome.source.lastResult) { PrivateFeedFetchResult.ADDED->"added";PrivateFeedFetchResult.CHANGED->"changed";PrivateFeedFetchResult.NOT_MODIFIED->"notModified";PrivateFeedFetchResult.FAILED->"failed";null->null }

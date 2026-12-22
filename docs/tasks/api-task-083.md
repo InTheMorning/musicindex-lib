@@ -24,6 +24,10 @@ Status: the code and the tests are complete.
 9. The saved filter applies to the shows and the episodes of the Library (musicindex ADR 0128 R-QUERY-27).
 10. An edit cannot write an ID3 frame with an old name (musicindex ADR 0101 R-TAG-2 items 1 and 5).
 11. The fit test also covers a baseline entry with no check and no element (musicindex ADR 0148 R-UICHECK-4 item 7).
+12. Orchestrator request: the station editor gives "Enter a stream URL." for an empty stream. `station_error_text`
+    takes no app name now, because no text uses it.
+13. Orchestrator request: a private feed read with a bad HTTP status gives the error `Status` with its own text. The
+    error `Network` is only for a read with no answer (Rainbrook ADR 0045).
 
 ## Base components
 

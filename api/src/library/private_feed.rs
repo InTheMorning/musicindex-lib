@@ -56,7 +56,10 @@ pub enum PrivateFeedFetchError {
     Unreadable,
     NoMedium,
     NoAudioEnclosure,
+    /// The app got no answer.
     Network,
+    /// The server gave a status with no feed, for example 404.
+    Status,
 }
 impl PrivateFeedFetchError {
     #[must_use]
@@ -71,6 +74,9 @@ impl PrivateFeedFetchError {
             Self::NoAudioEnclosure => "This feed has no audio to play.",
             Self::Network => {
                 "Rainbrook cannot reach this address. Check the network connection and try again."
+            }
+            Self::Status => {
+                "The server did not give this feed. Make sure that the feed URL is correct, or try again later."
             }
         }
     }
@@ -205,7 +211,7 @@ impl PrivateFeedFetch {
             return outcome;
         }
         if status != 200 {
-            outcome.error = Some(PrivateFeedFetchError::Network);
+            outcome.error = Some(PrivateFeedFetchError::Status);
             return outcome;
         }
         outcome.source.etag = etag;
