@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Runs the case files of each subject of musicindex-ffi through its Swift binding
 # on Linux (musicindex ADR 0117 R-CORE-5 item 2). It needs cargo and swiftc.
-# value/main.swift runs value/cases/amounts.json and value/tests/short_address.json.
+# value/main.swift runs value/cases/amounts.json,
+# value/cases/percentages-cases.json and value/tests/short_address.json.
 # search/main.swift runs
 # search/cases/query-text-cases.json, search/cases/order-key-vectors.json and
 # search/cases/library-match-cases.json.
@@ -41,7 +42,7 @@ for subject in value search publisher relay stream nwc feed node api library pla
         target/release/libmusicindex_ffi.a -lm -ldl -lpthread \
         -module-name "${subject^}Cases" -o "$out/$subject-cases"
 done
-"$out/value-cases" value/cases/amounts.json value/tests/short_address.json
+"$out/value-cases" value/cases/amounts.json value/tests/short_address.json value/cases/percentages-cases.json
 "$out/search-cases" search/cases/query-text-cases.json search/cases/order-key-vectors.json \
     search/cases/library-match-cases.json search/cases/saved-filter-cases.json
 "$out/publisher-cases" publisher/cases/publisher-cases.json

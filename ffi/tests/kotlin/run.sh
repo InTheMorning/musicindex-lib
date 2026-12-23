@@ -3,7 +3,8 @@
 # on the JVM with JNA (musicindex ADR 0117 R-CORE-5 item 2). It needs cargo, curl,
 # unzip, sha256sum and a JDK 17 or later. The files are the files of
 # ffi/tests/swift/run.sh:
-# value/ValueCases.kt runs value/cases/amounts.json and value/tests/short_address.json.
+# value/ValueCases.kt runs value/cases/amounts.json,
+# value/cases/percentages-cases.json and value/tests/short_address.json.
 # search/SearchCases.kt runs
 # search/cases/query-text-cases.json, search/cases/order-key-vectors.json and
 # search/cases/library-match-cases.json.
@@ -91,7 +92,8 @@ cargo run --release -p musicindex-ffi --features bindgen --bin uniffi-bindgen --
 run() {
     java -Djna.library.path=target/release -cp "$out/cases.jar:$classpath" "$@"
 }
-run musicindex.ffi.kotlin.value.ValueCasesKt value/cases/amounts.json value/tests/short_address.json
+run musicindex.ffi.kotlin.value.ValueCasesKt value/cases/amounts.json value/tests/short_address.json \
+    value/cases/percentages-cases.json
 run musicindex.ffi.kotlin.search.SearchCasesKt search/cases/query-text-cases.json search/cases/order-key-vectors.json \
     search/cases/library-match-cases.json search/cases/saved-filter-cases.json
 run musicindex.ffi.kotlin.publisher.PublisherCasesKt publisher/cases/publisher-cases.json

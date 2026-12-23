@@ -1,7 +1,8 @@
-// Runs value/cases/amounts.json and value/tests/short_address.json through the
-// Kotlin binding of musicindex-ffi (musicindex ADR 0117 R-CORE-5 item 2).
+// Runs value/cases/amounts.json, value/cases/percentages-cases.json and
+// value/tests/short_address.json through the Kotlin binding of musicindex-ffi
+// (musicindex ADR 0117 R-CORE-5 item 2).
 // ffi/tests/kotlin/run.sh compiles and runs this file. A difference is a defect.
-// Correct the crate, or change the case with its owning ADR (musicindex ADR 0114 and ADR 0076).
+// Correct the crate, or change the case with its owning ADR (musicindex ADR 0075, ADR 0076 and ADR 0114).
 
 package musicindex.ffi.kotlin.value
 
@@ -59,10 +60,29 @@ fun main(args: Array<String>) {
         if (!matches) differences += "${item.getString("name")}\n  binding: $actual"
     }
 
-    // No case file tests percentages. This direct check uses the Swift test values.
-    val shares = percentages(shares = listOf("90", "10", "x"))
-    if (shares != listOf(90.0, 10.0, null)) {
-        differences += "percentages([\"90\", \"10\", \"x\"])\n  binding: $shares"
+    val percentageCases = JSONObject(File(args[2]).readText()).getJSONArray("percentages_cases").objects()
+    for (item in percentageCases) {
+        val shares = item.getJSONArray("shares").let { array ->
+            (0 until array.length()).map { array.getString(it) }
+        }
+        val expected = item.getJSONArray("percentages").let { array ->
+            (0 until array.length()).map { index ->
+                if (array.isNull(index)) null else array.getDouble(index)
+            }
+        }
+        val actual = percentages(shares = shares)
+        val matches = actual.size == expected.size && actual.indices.all { index ->
+            val got = actual[index]
+            val want = expected[index]
+            when {
+                got == null && want == null -> true
+                got != null && want != null -> kotlin.math.abs(got - want) < 1e-9
+                else -> false
+            }
+        }
+        if (!matches) {
+            differences += "${item.getString("name")}\n  musicindex ADR 0075 R-VALUE-5\n  binding: $actual"
+        }
     }
 
     // These whole-sat values are from value/tests/amounts.rs.
@@ -80,11 +100,11 @@ fun main(args: Array<String>) {
         }
     }
 
-    val total = cases.size + vectors.size
-    if (cases.isEmpty() || vectors.isEmpty() || differences.isNotEmpty()) {
+    val total = cases.size + percentageCases.size + vectors.size
+    if (cases.isEmpty() || percentageCases.isEmpty() || vectors.isEmpty() || differences.isNotEmpty()) {
         println("musicindex ADR 0117 R-CORE-5: ${differences.size} of $total cases differ in Kotlin.")
         println(differences.joinToString("\n"))
         exitProcess(1)
     }
-    println("Kotlin binding: ${cases.size} cases of amounts.json and ${vectors.size} of short_address.json pass.")
+    println("Kotlin binding: amounts ${cases.size}, percentages ${percentageCases.size}, addresses ${vectors.size} pass.")
 }

@@ -1,8 +1,9 @@
-// Runs value/cases/amounts.json and value/tests/short_address.json through the
-// Swift binding of musicindex-ffi (musicindex ADR 0117 R-CORE-5 item 2).
+// Runs value/cases/amounts.json, value/cases/percentages-cases.json and
+// value/tests/short_address.json through the Swift binding of musicindex-ffi
+// (musicindex ADR 0117 R-CORE-5 item 2).
 // ffi/tests/swift/run.sh compiles and runs this file. A difference is a defect.
 // Correct the crate, or change the case with the ADR that owns the rule
-// (musicindex ADR 0114 and ADR 0076).
+// (musicindex ADR 0075, ADR 0076 and ADR 0114).
 
 import Foundation
 
@@ -29,6 +30,16 @@ struct CaseEntry: Decodable {
 struct AddressVector: Decodable {
     let input: String
     let expected: String
+}
+
+struct PercentagesCaseFile: Decodable {
+    let percentages_cases: [PercentagesCase]
+}
+
+struct PercentagesCase: Decodable {
+    let name: String
+    let shares: [String]
+    let percentages: [Double?]
 }
 
 struct CaseSong: Decodable {
@@ -84,10 +95,30 @@ for item in file.cases {
     }
 }
 
-// The percentages function: one direct check, because no case file has it.
-let shares = percentages(shares: ["90", "10", "x"])
-if shares != [90.0, 10.0, nil] {
-    differences.append("percentages([\"90\", \"10\", \"x\"])\n  binding: \(shares)")
+// The percentage cases include numbers and JSON null values.
+let percentageCases = try JSONDecoder().decode(
+    PercentagesCaseFile.self,
+    from: Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[3]))
+).percentages_cases
+for item in percentageCases {
+    let actual = percentages(shares: item.shares)
+    var matches = actual.count == item.percentages.count
+    if matches {
+        for (got, expected) in zip(actual, item.percentages) {
+            switch (got, expected) {
+            case let (.some(got), .some(expected)):
+                matches = abs(got - expected) < 1e-9
+            case (.none, .none):
+                matches = true
+            default:
+                matches = false
+            }
+            if !matches { break }
+        }
+    }
+    if !matches {
+        differences.append("\(item.name)\n  musicindex ADR 0075 R-VALUE-5\n  binding: \(actual)")
+    }
 }
 
 // The wholeSats function: direct checks, because amounts.json has no whole-sat
@@ -108,10 +139,10 @@ for vector in vectors {
     }
 }
 
-let total = file.cases.count + vectors.count
-if file.cases.isEmpty || vectors.isEmpty || !differences.isEmpty {
+let total = file.cases.count + percentageCases.count + vectors.count
+if file.cases.isEmpty || percentageCases.isEmpty || vectors.isEmpty || !differences.isEmpty {
     print("musicindex ADR 0117 R-CORE-5: \(differences.count) of \(total) cases differ in Swift.")
     print(differences.joined(separator: "\n"))
     exit(1)
 }
-print("Swift binding: \(file.cases.count) cases of amounts.json and \(vectors.count) of short_address.json pass.")
+print("Swift binding: amounts \(file.cases.count), percentages \(percentageCases.count), addresses \(vectors.count) pass.")

@@ -22,7 +22,7 @@ pub struct RouteRow {
     pub fee_text: Option<String>,
 }
 fn percentage(value: f64) -> String {
-    format!("{} %", decimal(value, 1, 1))
+    format!("{}\u{a0}%", decimal(value, 1, 1))
 }
 impl RouteRow {
     fn new(share: &BoostShare, total: f64) -> Self {
@@ -244,6 +244,31 @@ fn names_line(rows: &[RouteRow], largest: &[usize], named: &[usize], ordered: &[
 #[cfg(test)]
 mod tests {
     use super::*;
+    use serde_json::Value;
+
+    #[test]
+    fn percent_text_cases() {
+        let file: Value =
+            serde_json::from_str(include_str!("../../../value/cases/percentages-cases.json"))
+                .expect("the percentage cases file is JSON");
+        let cases = file["percent_text_cases"]
+            .as_array()
+            .expect("the percent text cases are an array");
+        assert!(
+            !cases.is_empty(),
+            "musicindex ADR 0082 R-ROUTES-4 item 4: no cases"
+        );
+
+        for case in cases {
+            let expected = case["text"].as_str().expect("each case has text");
+            let actual = percentage(case["percent"].as_f64().expect("each case has a percent"));
+            assert_eq!(
+                actual, expected,
+                "musicindex ADR 0082 R-ROUTES-4 item 4: percent {}",
+                case["percent"]
+            );
+        }
+    }
 
     #[test]
     fn nan_splits_sort_last_without_a_panic() {

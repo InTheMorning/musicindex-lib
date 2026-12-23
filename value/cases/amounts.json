@@ -427,7 +427,7 @@
       }
     },
     {
-      "name": "An episode block with a share total of 0 pays no episode entry. The song gets its percent of the full amount.",
+      "name": "An episode block with a share total of 0 pays no episode entry. The song gets the full amount, not only its percent.",
       "amount_msat": 1000000,
       "app_percents": [],
       "episode": [
@@ -459,7 +459,135 @@
         ],
         "songs": [
           [
-            500000
+            1000000
+          ]
+        ]
+      }
+    },
+    {
+      "name": "An episode with no recipient gives the song the full amount, not only its percent.",
+      "amount_msat": 1000000,
+      "app_percents": [],
+      "episode": [],
+      "songs": [
+        {
+          "remote_percentage": 50,
+          "entries": [
+            {
+              "share": "95",
+              "fee": false
+            },
+            {
+              "share": "5",
+              "fee": true
+            }
+          ]
+        }
+      ],
+      "parts_msat": {
+        "app": [],
+        "episode": [],
+        "songs": [
+          [
+            950000,
+            50000
+          ]
+        ]
+      }
+    },
+    {
+      "name": "An episode with no recipient and two songs: the app part comes first, and the songs divide the feed pool by their percents.",
+      "amount_msat": 1000000,
+      "app_percents": [
+        2
+      ],
+      "episode": [],
+      "songs": [
+        {
+          "remote_percentage": 60,
+          "entries": [
+            {
+              "share": "1",
+              "fee": false
+            }
+          ]
+        },
+        {
+          "remote_percentage": 20,
+          "entries": [
+            {
+              "share": "1",
+              "fee": false
+            }
+          ]
+        }
+      ],
+      "parts_msat": {
+        "app": [
+          20000
+        ],
+        "episode": [],
+        "songs": [
+          [
+            735000
+          ],
+          [
+            245000
+          ]
+        ]
+      }
+    },
+    {
+      "name": "An episode with no recipient and two songs: a song with no valid recipient takes no part of the pool.",
+      "amount_msat": 1000000,
+      "app_percents": [],
+      "episode": [
+        {
+          "share": "abc",
+          "fee": false
+        },
+        {
+          "share": "",
+          "fee": false
+        }
+      ],
+      "songs": [
+        {
+          "remote_percentage": 60,
+          "entries": [
+            {
+              "share": "0",
+              "fee": false
+            },
+            {
+              "share": "0",
+              "fee": false
+            }
+          ]
+        },
+        {
+          "remote_percentage": 20,
+          "entries": [
+            {
+              "share": "1",
+              "fee": false
+            }
+          ]
+        }
+      ],
+      "parts_msat": {
+        "app": [],
+        "episode": [
+          0,
+          0
+        ],
+        "songs": [
+          [
+            0,
+            0
+          ],
+          [
+            1000000
           ]
         ]
       }

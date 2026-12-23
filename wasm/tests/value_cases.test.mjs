@@ -1,8 +1,8 @@
-// Runs value/cases/amounts.json through the JavaScript binding of
-// musicindex-wasm (musicindex ADR 0117 R-CORE-5 item 2). Run
+// Runs value/cases/amounts.json and value/cases/percentages-cases.json through
+// the JavaScript binding of musicindex-wasm (musicindex ADR 0117 R-CORE-5 item 2). Run
 // wasm/tests/run.sh first. It writes the binding to target/wasm-js.
 // A difference is a defect. Correct the crate, or change the case with the ADR
-// that owns the rule (musicindex ADR 0114).
+// that owns the rule (musicindex ADR 0075 and ADR 0114).
 
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -15,6 +15,7 @@ initSync({
   module: readFileSync(new URL("target/wasm-js/musicindex_wasm_bg.wasm", root)),
 });
 const file = JSON.parse(readFileSync(new URL("value/cases/amounts.json", root), "utf8"));
+const percentageFile = JSON.parse(readFileSync(new URL("value/cases/percentages-cases.json", root), "utf8"));
 
 test("musicindex ADR 0117 R-CORE-5: the binding gives each part of amounts.json", () => {
   assert.ok(file.cases.length > 0);
@@ -43,8 +44,22 @@ test("musicindex ADR 0117 R-CORE-5: the binding gives each part of amounts.json"
   assert.deepEqual(differences, [], `${differences.length} of ${file.cases.length} cases differ`);
 });
 
-test("musicindex ADR 0117 R-CORE-5: percentages reads the text of each split", () => {
-  assert.deepEqual(percentages(["90", "10", "x"]), [90, 10, null]);
+test("musicindex ADR 0075 R-VALUE-5: percentages matches each case", () => {
+  assert.ok(percentageFile.percentages_cases.length > 0);
+  for (const item of percentageFile.percentages_cases) {
+    const actual = percentages(item.shares);
+    assert.equal(actual.length, item.percentages.length, `${item.name}: musicindex ADR 0075 R-VALUE-5`);
+    for (let index = 0; index < actual.length; index += 1) {
+      const got = actual[index];
+      const expected = item.percentages[index];
+      if (got === null || expected === null) {
+        assert.equal(got, expected, `${item.name}: musicindex ADR 0075 R-VALUE-5`);
+      } else {
+        assert.ok(Math.abs(got - expected) < 1e-9,
+          `${item.name}: musicindex ADR 0075 R-VALUE-5: ${got} differs from ${expected}`);
+      }
+    }
+  }
 });
 
 // amounts.json has no whole-sat values. The values are the values of

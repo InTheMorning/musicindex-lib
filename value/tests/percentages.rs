@@ -4,8 +4,7 @@ use musicindex_value::{
     amount::{Entry, Payment, SongBlock, split_amount},
     parse_share, percentages,
 };
-
-const ADR: &str = "musicindex ADR 0075 R-VALUE-5 item 2: the percentage of a share is n / S × 100";
+use serde_json::Value;
 
 /// Compare each percentage with `expected` to 1e-9.
 fn assert_near(shares: &[Option<f64>], expected: &[Option<f64>], why: &str) {
@@ -21,15 +20,44 @@ fn assert_near(shares: &[Option<f64>], expected: &[Option<f64>], why: &str) {
 }
 
 #[test]
-fn a_fee_of_10_with_two_shares_of_100_is_in_the_total() {
-    assert_near(
-        &[Some(100.0), Some(100.0), Some(10.0)],
-        &[Some(1000.0 / 21.0), Some(1000.0 / 21.0), Some(100.0 / 21.0)],
-        ADR,
-    );
-    let got = percentages(&[Some(100.0), Some(100.0), Some(10.0)]);
-    assert_eq!(format!("{:.3}", got[0].unwrap()), "47.619");
-    assert_eq!(format!("{:.3}", got[2].unwrap()), "4.762");
+fn percentages_cases() {
+    let file: Value = serde_json::from_str(include_str!("../cases/percentages-cases.json"))
+        .expect("the percentage cases file is JSON");
+    let cases = file["percentages_cases"]
+        .as_array()
+        .expect("the percentage cases are an array");
+    assert!(!cases.is_empty(), "musicindex ADR 0075 R-VALUE-5: no cases");
+
+    for case in cases {
+        let name = case["name"].as_str().expect("each case has a name");
+        let shares = case["shares"]
+            .as_array()
+            .expect("each case has shares")
+            .iter()
+            .map(|share| parse_share(share.as_str().expect("each share is text")))
+            .collect::<Vec<_>>();
+        let expected = case["percentages"]
+            .as_array()
+            .expect("each case has percentages");
+        let actual = percentages(&shares);
+        assert_eq!(
+            actual.len(),
+            expected.len(),
+            "{name}: musicindex ADR 0075 R-VALUE-5"
+        );
+        for (actual, expected) in actual.iter().zip(expected) {
+            match (actual, expected.as_f64()) {
+                (Some(actual), Some(expected)) => assert!(
+                    (actual - expected).abs() < 1e-9,
+                    "{name}: musicindex ADR 0075 R-VALUE-5: {actual} differs from {expected}"
+                ),
+                (None, None) => {}
+                _ => panic!(
+                    "{name}: musicindex ADR 0075 R-VALUE-5: {actual:?} differs from {expected}"
+                ),
+            }
+        }
+    }
 }
 
 #[test]
@@ -41,11 +69,6 @@ fn one_recipient_gets_100_whatever_its_share() {
             "musicindex ADR 0075 R-VALUE-5 item 5: one recipient gets 100 % (value.md lines 173 to 176), share {share:?}"
         );
     }
-}
-
-#[test]
-fn shares_of_100_and_150_give_40_and_60() {
-    assert_near(&[Some(100.0), Some(150.0)], &[Some(40.0), Some(60.0)], ADR);
 }
 
 #[test]
@@ -73,25 +96,6 @@ fn a_total_of_0_gives_no_percentage() {
         "musicindex ADR 0075 R-VALUE-5 item 4: when S is 0, each item is None"
     );
     assert_eq!(percentages(&[]), Vec::<Option<f64>>::new());
-}
-
-#[test]
-fn the_example_of_the_specification_49_46_5_and_a_fee_of_1() {
-    assert_near(
-        &[Some(49.0), Some(46.0), Some(5.0), Some(1.0)],
-        &[
-            Some(4900.0 / 101.0),
-            Some(4600.0 / 101.0),
-            Some(500.0 / 101.0),
-            Some(100.0 / 101.0),
-        ],
-        ADR,
-    );
-    let got: Vec<String> = percentages(&[Some(49.0), Some(46.0), Some(5.0), Some(1.0)])
-        .into_iter()
-        .map(|p| format!("{:.2}", p.unwrap()))
-        .collect();
-    assert_eq!(got, ["48.51", "45.54", "4.95", "0.99"]);
 }
 
 #[test]
@@ -142,26 +146,4 @@ fn a_total_that_is_not_finite_gives_no_percentage_or_part() {
     .unwrap();
     assert_eq!(parts.episode, [0, 0]);
     assert_eq!(parts.songs, [vec![0, 0]]);
-}
-
-/// Each percentage of `shares` with one decimal place (R-VALUE-5 item 1).
-fn shown(shares: &[Option<f64>]) -> Vec<String> {
-    percentages(shares)
-        .into_iter()
-        .map(|p| format!("{:.1}", p.expect("each share is valid")))
-        .collect()
-}
-
-#[test]
-fn r_value_5_item_6_the_two_examples() {
-    assert_eq!(
-        shown(&[Some(100.0), Some(100.0), Some(10.0)]),
-        ["47.6", "47.6", "4.8"],
-        "musicindex ADR 0075 R-VALUE-5 item 6: the shares 100, 100 and a fee of 10"
-    );
-    assert_eq!(
-        shown(&[Some(10.0)]),
-        ["100.0"],
-        "musicindex ADR 0075 R-VALUE-5 item 6: a block with only a fee of 10"
-    );
 }

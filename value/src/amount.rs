@@ -85,22 +85,25 @@ impl std::error::Error for AmountError {}
 
 /// The part of each entry of `payment`, in millisats (musicindex ADR 0114).
 ///
-/// These are the steps:
+/// Each app recipient gets its percent of the payment. The feed pool is
+/// the remaining percent of the payment (R-AMOUNT-2).
 ///
-/// 1. Each app recipient gets its percent of the full amount. The feed pool is
-///    the full amount less the total app percent (R-AMOUNT-2).
-/// 2. Each fee entry of the episode block gets its share of the feed pool with
+/// When an episode entry has a fraction, these steps apply.
+///
+/// 1. Each fee entry of the episode block gets its share of the feed pool with
 ///    the shares method (R-AMOUNT-3, R-AMOUNT-4 item 1). The remainder is the
 ///    feed pool less the fee shares.
-/// 3. Each song block gets its `remotePercentage` of the remainder. Each entry
+/// 2. Each song block gets its `remotePercentage` of the remainder. Each entry
 ///    of the song, fee or not, gets its share of the song part (R-AMOUNT-4
 ///    items 2 and 3).
-/// 4. The other entries of the episode block divide the rest of the remainder
+/// 3. The other episode entries divide the remaining percent of the remainder
 ///    by their shares.
 ///
-/// When the episode block has no valid share total, no fee takes a part, and
-/// the song blocks get their percent of the feed pool. No episode entry gets a
-/// part.
+/// When no episode entry has a fraction, the song blocks divide the
+/// full feed pool by weight. Each block uses its `remotePercentage` as its
+/// weight. A song block with no fraction for its entries has a weight of 0.
+/// If the total weight is 0, each song block gets 0. Each song entry gets its
+/// share of its block's part. Each episode entry gets 0.
 ///
 /// Each pool and each part is rounded down to a full millisat (R-AMOUNT-1). No
 /// entry gets a minimum. The total of the parts is not more than the amount.
@@ -158,14 +161,31 @@ pub fn split_amount(payment: &Payment) -> Result<Parts, AmountError> {
         })
         .collect();
 
-    let songs = payment
+    let song_weights: Vec<_> = payment
         .songs
         .iter()
         .zip(&remote)
         .map(|(song, percent)| {
-            let part = take(remainder, *percent, 100.0);
             let shares: Vec<Option<f64>> = song.entries.iter().map(|entry| entry.share).collect();
-            fractions(&shares)
+            let song_fractions = fractions(&shares);
+            let weight = if song_fractions.iter().any(Option::is_some) {
+                *percent
+            } else {
+                0.0
+            };
+            (weight, song_fractions)
+        })
+        .collect();
+    let song_weight_total = if total.is_some() {
+        100.0
+    } else {
+        song_weights.iter().map(|(weight, _)| weight).sum()
+    };
+    let songs = song_weights
+        .into_iter()
+        .map(|(weight, song_fractions)| {
+            let part = take(remainder, weight, song_weight_total);
+            song_fractions
                 .into_iter()
                 .map(|fraction| fraction.map_or(0, |(n, total)| take(part, n, total)))
                 .collect()
