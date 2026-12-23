@@ -201,6 +201,121 @@ test('a control overflow finding names the control', async () => {
   assert.equal(finding.text, 'Releases 20+');
 });
 
+const clipFindings = (options = {}) => evaluate(`(${overflows})(${JSON.stringify(options)})`);
+const clipBox = (content, css = '', attributes = 'class="panel"') =>
+  `<div ${attributes} style="width: 100px; overflow: hidden; ${css}">${content}</div>`;
+const wideText = '<span style="white-space: nowrap">A long text that extends past the right edge</span>';
+const studioHead = (fixed) => page(`
+  <style>
+    .page-head { display: grid; grid-template-columns: auto ${fixed ? 'minmax(0, 1fr)' : '1fr'}; overflow: hidden; }
+    .artwork { width: 160px; }
+    .page-head h1, .page-head p { white-space: ${fixed ? 'normal' : 'nowrap'}; }
+    .address { overflow-wrap: ${fixed ? 'anywhere' : 'normal'}; }
+    .page-head button { display: block; margin-left: auto; }
+  </style>
+  <header class="page-head">
+    <div class="artwork"></div>
+    <div>
+      <h1>The complete collection of recordings from the winter concert series</h1>
+      <p class="address" ${ALLOW_BREAK_ATTRIBUTE}>
+        https://example.com/audio/catalog/concerts/recordings/winter/concert/series/complete/audio/archive
+      </p>
+      <p>Use this address to find the recordings from the winter concert series
+        before you save them to your library.</p>
+      <button>Copy address</button>
+    </div>
+  </header>`);
+
+test('the Studio page head gives one clip finding at 761 px', async () => {
+  await send('Emulation.setDeviceMetricsOverride', { width: 761, height: 800, deviceScaleFactor: 1, mobile: false });
+  try {
+    await open(studioHead(false));
+    const found = await run();
+    assert.deepEqual({ ...found, overflow: [] }, none);
+    assert.equal(found.overflow.length, 1);
+    const [finding] = found.overflow;
+    assert.equal(finding.fault, 'overflow');
+    assert.equal(finding.box, 'clip');
+    assert.equal(finding.text, 'The complete collection of recordings from the winter concer');
+    assert.match(finding.detail, /^\d+ px at header\.page-head and 3 more$/);
+    const message = fitMessage(finding, 761);
+    assert.match(message, /^musicindex ADR 0065 R-FIT-3: at 761 px .*\d+ px at header\.page-head/);
+    assert.match(message, /minmax\(0, 1fr\).*min-width: 0.*wrap.*ellipsis/);
+
+    await open(studioHead(true));
+    assert.deepEqual(await run(), none);
+  } finally {
+    await send('Emulation.setDeviceMetricsOverride', {
+      width: WIDTH, height: 800, deviceScaleFactor: 1, mobile: false,
+    });
+  }
+});
+
+for (const [name, html, box] of [
+  ['a button', clipBox('<button style="width: 180px">Copy</button>', '', 'id="panel"'), 'div#panel'],
+  ['a custom control', clipBox('<div role="switch" aria-label="Play" style="width: 180px; height: 20px"></div>'),
+    'div.panel'],
+  ['text and overflow-x clip', clipBox(wideText, 'overflow: visible; overflow-x: clip'), 'div.panel'],
+  ['text in a flex box', clipBox(wideText, 'display: flex; text-overflow: ellipsis'), 'div.panel'],
+  ['an ellipsis box', clipBox(clipBox(wideText, 'width: 180px; text-overflow: ellipsis')), 'div.panel'],
+  ['nested boxes at the same edge', clipBox(clipBox(wideText, '', 'class="inner"')), 'div.inner'],
+  ['text past the padding edge', clipBox('<button style="width: 90px">Copy</button>', 'border-right: 20px solid'),
+    'div.panel'],
+  ['an absolute button with a containing block', clipBox(
+    '<button style="position: absolute; width: 180px">Copy</button>', 'position:relative; height:40px',
+  ), 'div.panel'],
+  ['a fixed button with a transform on its containing block', clipBox(
+    '<button style="position: fixed; width: 180px">Copy</button>', 'transform:translateX(0); height:40px',
+  ), 'div.panel'],
+]) {
+  test(`the clip check finds ${name}`, async () => {
+    await open(page(html));
+    const found = await clipFindings({ controls: '[role=switch]' });
+    assert.equal(found.length, 1, JSON.stringify(found));
+    assert.equal(found[0].box, 'clip');
+    assert.ok(found[0].detail.endsWith(`at ${box}`), found[0].detail);
+  });
+}
+
+for (const [name, html] of [
+  ['an ellipsis', clipBox('A long line of text with an ellipsis', 'text-overflow:ellipsis; white-space:nowrap')],
+  ['an ellipsis with an inline child', clipBox(wideText, 'text-overflow: ellipsis')],
+  ['an ellipsis with a display contents child', clipBox(
+    `<span style="display: contents">${wideText}</span>`, 'text-overflow: ellipsis',
+  )],
+  ['a line clamp', clipBox(wideText, 'display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:1')],
+  ['visually hidden text', clipBox(`<span style="position:absolute; width:1px; height:1px; clip:rect(0,0,0,0)">
+    ${wideText}</span>`, 'position:relative; height:20px')],
+  ['hidden visibility', clipBox(`<span style="visibility:hidden">${wideText}</span>`)],
+  ['zero opacity', clipBox(`<span style="opacity:0">${wideText}</span>`)],
+  ['a scroll area in a box that clips', clipBox(`<div style="overflow-x:auto">${wideText}</div>`)],
+  ['a clip box below a scroll area', `<div style="height:20px; overflow:auto">
+    <div style="height:30px"></div>${clipBox(wideText)}</div>`],
+  ['a closed box', clipBox(wideText, 'width:0')],
+  ['a cut of 1 px', clipBox('<button style="width:101px">Copy</button>')],
+  ['content below a clip box', clipBox(`<div style="margin-top: 20px">${wideText}</div>`, 'height:10px')],
+  ['an absolute button below its containing block', clipBox(
+    '<button style="position:absolute; width:180px">Copy</button>', 'height:40px',
+  )],
+  ['a fixed button below a positioned ancestor', clipBox(
+    '<button style="position:fixed; width:180px">Copy</button>', 'position:relative; height:40px',
+  )],
+  ['an image', clipBox('<img alt="" width="180" height="20">')],
+  ['an element that matches allowCut', clipBox(`<span data-allow-cut>${wideText}</span>`)],
+]) {
+  test(`the clip check skips ${name}`, async () => {
+    await open(page(html));
+    assert.deepEqual(await clipFindings({ allowCut: '[data-allow-cut]' }), []);
+  });
+}
+
+test('the clip check keeps a window finding for the same content', async () => {
+  await open(page(clipBox('<button style="width: 600px">Copy</button>', 'width:500px')));
+  const found = await clipFindings();
+  assert.equal(found.length, 1, JSON.stringify(found));
+  assert.equal(found[0].box, 'window');
+});
+
 test('a clear button in the padding of a field is not an overlap', async () => {
   await open(page(`
     <div style="position: relative; width: 200px">

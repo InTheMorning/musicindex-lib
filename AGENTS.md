@@ -131,6 +131,11 @@ The format of the list is in the module, and each entry has a cause. `baselineEn
 `overflows` skip a visually hidden element: a box of at most 1 px by 1 px that clips its content. axe-core gives no
 contrast finding for a disabled control ([fit-check task 003](docs/tasks/fit-check-task-003.md)).
 
+`overflows` also finds each box with `overflow-x` `hidden` or `clip` that cuts a text or a control at its right edge
+(musicindex ADR 0065 R-FIT-3 item 1). The finding has the box `clip`. An ellipsis, a line clamp, a scroll area, a
+closed box and content that matches the option `allowCut` give no finding. The helper does not find a cut at a
+different edge ([fit-check task 004](docs/tasks/fit-check-task-004.md)).
+
 `value/` holds the crate `musicindex-value` of musicindex ADR 0075 R-VALUE-4. Its function
 `percentages` gives the percentage of each recipient of a value block with the shares method
 of musicindex ADR 0075 R-VALUE-5. A fee share is in the total, and the fee flag does not change the
