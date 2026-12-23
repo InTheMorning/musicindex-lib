@@ -16,6 +16,7 @@
 
 mod audio;
 pub mod chapters;
+mod contributors;
 pub mod field;
 pub mod format;
 pub mod frames;
@@ -32,6 +33,7 @@ pub use audio::{
     write_id3v24_edits,
 };
 pub use chapters::{ChapterEntry, ChapterFrame, Split, SplitTarget, TooManyChapters};
+pub use contributors::{contributors_value, parse_contributors};
 pub use id3v2::{BadFrame, BadFrameAction, BadTag, KnownBadFrame, TagProblems, read_id3v2};
 pub use podcast::{
     EpisodeTags, PodcastTags, SongTags, read_podcast_tags, write_episode_tags, write_song_tags,

@@ -64,7 +64,7 @@ pub struct PodcastTags {
     pub value_routes: Option<String>,
     /// `TXXX:Podcast Image`.
     pub image: Option<String>,
-    /// `TXXX:Podcast Contributors`.
+    /// `TXXX:Podcast Contributors`. Use [`crate::parse_contributors`] to read its pairs.
     pub contributors: Option<String>,
     /// `TXXX:Podcast License`.
     pub license: Option<String>,

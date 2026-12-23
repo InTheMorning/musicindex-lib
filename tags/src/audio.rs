@@ -1693,8 +1693,8 @@ pub enum InvolvedPersonCause {
     NoSameReadBack,
 }
 
-/// A (role, name) pair that does not read back the same from a `TIPL` or
-/// `TMCL` edit value. [`involved_people_value`] gives this error.
+/// A (role, name) pair that does not read back the same from a frame value.
+/// [`involved_people_value`] and [`crate::contributors_value`] give this error.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct BadInvolvedPerson {
     /// The position of the pair in the input, from 0.
