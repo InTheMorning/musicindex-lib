@@ -85,10 +85,15 @@ impl IcySync {
         self.icy_track.as_ref()
     }
 
-    /// The lines of the relay track and the ICY track (`TrackLines::select`)
+    /// Gives the selected lines with the fallback title if the relay title is empty.
+    /// Gives `None` if there is no track.
     #[must_use]
-    pub fn lines(&self) -> TrackLines {
-        TrackLines::select(self.relay_track.as_ref(), self.icy_track.as_ref())
+    pub fn lines(&self, fallback_title: &str) -> Option<TrackLines> {
+        TrackLines::select(
+            self.relay_track.as_ref(),
+            self.icy_track.as_ref(),
+            fallback_title,
+        )
     }
 
     /// The relay track of the screen, the boost model and the log

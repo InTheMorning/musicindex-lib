@@ -254,13 +254,18 @@ pub fn icy_title_icy_text(
 pub fn segment_frame_parse(value: &str) -> Option<SegmentFrame> {
     icy_title::SegmentFrame::parse(value).map(Into::into)
 }
-/// Selects the lines of a relay track or an ICY track (Rainbrook ADR 0008).
+/// Selects the track lines with the supplied fallback title (Rainbrook ADR 0008).
+/// Gives `None` if there is no track.
 #[uniffi::export]
 #[must_use]
-pub fn track_lines_select(relay: Option<RelayTrackDisplay>, icy: Option<IcyTrack>) -> TrackLines {
+pub fn track_lines_select(
+    relay: Option<RelayTrackDisplay>,
+    icy: Option<IcyTrack>,
+    fallback_title: &str,
+) -> Option<TrackLines> {
     let relay = relay.map(Into::into);
     let icy = icy.map(Into::into);
-    track_lines::TrackLines::select(relay.as_ref(), icy.as_ref()).into()
+    track_lines::TrackLines::select(relay.as_ref(), icy.as_ref(), fallback_title).map(Into::into)
 }
 /// Gives the Now Playing artist of the lines (Rainbrook ADR 0008).
 #[uniffi::export]
@@ -270,24 +275,23 @@ pub fn track_lines_now_playing_artist(lines: TrackLines) -> String {
         .now_playing_artist()
         .to_owned()
 }
-/// Gives the lines with the station title and image (Rainbrook ADR 0028).
+/// Gives track lines or a title from the station identity or the fallback title.
 #[uniffi::export]
 #[must_use]
 pub fn track_lines_with_station(
-    lines: TrackLines,
+    lines: Option<TrackLines>,
     station: Option<StationIdentity>,
     value_ended: bool,
+    fallback_title: &str,
 ) -> TrackLines {
     let station = station.map(Into::into);
-    track_lines::TrackLines::from(lines)
-        .with_station(station.as_ref(), value_ended)
-        .into()
-}
-/// Gives the default title (Rainbrook ADR 0008).
-#[uniffi::export]
-#[must_use]
-pub fn track_lines_default_title() -> String {
-    track_lines::DEFAULT_TITLE.into()
+    track_lines::TrackLines::with_station(
+        lines.map(Into::into),
+        station.as_ref(),
+        value_ended,
+        fallback_title,
+    )
+    .into()
 }
 /// Gives the default Now Playing artist (Rainbrook ADR 0008).
 #[uniffi::export]
@@ -523,10 +527,10 @@ impl IcySync {
     pub fn icy_track(&self) -> Option<IcyTrack> {
         self.sync().icy_track().cloned().map(Into::into)
     }
-    /// Gives the lines of the selection
+    /// Gives the selected lines with the supplied fallback title, or `None` if there is no track.
     #[must_use]
-    pub fn lines(&self) -> TrackLines {
-        self.sync().lines().into()
+    pub fn lines(&self, fallback_title: &str) -> Option<TrackLines> {
+        self.sync().lines(fallback_title).map(Into::into)
     }
     /// Gives the selected state after the first ICY text, and the timed track before it
     #[must_use]
@@ -713,9 +717,9 @@ impl DisplaySession {
         };
         crate::lock(&self.model).update(event).into()
     }
-    /// Gives the complete selection
+    /// Gives the complete selection with the supplied fallback title.
     #[must_use]
-    pub fn view(&self) -> DisplayView {
-        crate::lock(&self.model).view().into()
+    pub fn view(&self, fallback_title: &str) -> DisplayView {
+        crate::lock(&self.model).view(fallback_title).into()
     }
 }

@@ -82,12 +82,16 @@ private fun syncSteps(c: JSONObject): JSONArray {
                 "relay_track" -> sync.relayTrack()?.let(::name)
                 "icy_track" -> icyTrack(sync.icyTrack())
                 "has_icy" -> sync.hasIcy()
-                "lines" -> lines(sync.lines())
+                "lines" -> sync.lines(step.text("fallback_title"))?.let(::lines)
                 "value_ended" -> {
                     val name = step.text("track")
                     sync.valueEnded(if (name == "relay_track") sync.relayTrack() else named(name))
                 }
-                "station_lines" -> lines(trackLinesWithStation(sync.lines(), readStation(step.objectOrNull("station")), step.getBoolean("value_ended")))
+                "station_lines" -> {
+                    val fallbackTitle = step.text("fallback_title")
+                    lines(trackLinesWithStation(sync.lines(fallbackTitle), readStation(step.objectOrNull("station")),
+                        step.getBoolean("value_ended"), fallbackTitle))
+                }
                 else -> error("Unknown step")
             }
             results.put(result ?: JSONObject.NULL)
@@ -116,11 +120,12 @@ private fun apply(file: String, section: String, c: JSONObject): Any? = when {
     section == "icy_text" -> icyText(icyTitleIcyText(c.optional("stream_title"), c.optional("artist"), c.optional("title")))
     section == "segment_frames" -> segmentFrameParse(c.text("value"))?.let { obj("play_id" to it.playId) }
     section == "select" && file == "track-lines-cases.json" ->
-        lines(trackLinesSelect(track(c.get("relay")), readIcyTrack(c.objectOrNull("icy"))))
+        trackLinesSelect(track(c.get("relay")), readIcyTrack(c.objectOrNull("icy")), c.text("fallback_title"))?.let(::lines)
     section == "now_playing_artist" -> trackLinesNowPlayingArtist(readLines(c.getJSONObject("lines")))
     section == "with_station" ->
-        lines(trackLinesWithStation(readLines(c.getJSONObject("lines")), readStation(c.objectOrNull("station")), c.getBoolean("value_ended")))
-    section == "defaults" -> obj("title" to trackLinesDefaultTitle(), "now_playing_artist" to trackLinesDefaultNowPlayingArtist())
+        lines(trackLinesWithStation(c.objectOrNull("lines")?.let(::readLines), readStation(c.objectOrNull("station")),
+            c.getBoolean("value_ended"), c.text("fallback_title")))
+    section == "defaults" -> obj("now_playing_artist" to trackLinesDefaultNowPlayingArtist())
     section == "identities" -> stationIdentity(decodeLiveValue(c.text("body").toByteArray(Charsets.UTF_8))!!)?.let {
         obj("title" to it.title, "image" to it.image, "artwork" to artwork(stationIdentityArtwork(it)))
     }
@@ -211,7 +216,7 @@ private fun displaySessionCases(root: String) {
                 }
                 result=session.update(event)
             }
-            val v=session.view()
+            val v=session.view(c.text("fallback_title"))
             val relayName=v.relayTrack?.let { selected ->
                 val names=tracks.keySet().filter { track(tracks.get(it))==selected }
                 check(names.size==1) { "The selected track must match one complete case track" }

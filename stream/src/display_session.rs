@@ -12,7 +12,7 @@
 //! let event = parse_relay_event("https://relay.example/v1/liveitems/demo")?;
 //! let mut session = DisplaySession::new(Some(event));
 //! assert!(!session.update(DisplayEvent::Fire { id: 99 }).changed);
-//! assert!(session.view().shown.is_none());
+//! assert!(session.view("Radio Test").shown.is_none());
 //! # Ok::<(), Box<dyn std::error::Error>>(())
 //! ```
 use crate::{
@@ -128,7 +128,7 @@ impl DisplaySession {
     }
     /// Applies one input and gives new waits
     pub fn update(&mut self, event: DisplayEvent) -> DisplayResult {
-        let before = self.view().shown;
+        let before = self.shown_for_update();
         let mut waits = Vec::new();
         match event {
             DisplayEvent::Relay {
@@ -221,21 +221,19 @@ impl DisplaySession {
         }
         DisplayResult {
             waits,
-            changed: before != self.view().shown,
+            changed: before != self.shown_for_update(),
         }
     }
-    /// Gives the complete selection
+    fn shown_for_update(&self) -> Option<ShownTrack> {
+        self.view("").shown
+    }
+
+    /// Gives the complete selection with the supplied fallback title.
+    /// If there is no track, `lines` and `shown` are `None`.
     #[must_use]
-    pub fn view(&self) -> DisplayView {
+    pub fn view(&self, fallback_title: &str) -> DisplayView {
         let relay = self.sync.track_without_icy(self.timed.as_ref());
-        let lines = if self.sync.has_icy() {
-            (self.sync.relay_track().is_some() || self.sync.icy_track().is_some())
-                .then(|| self.sync.lines())
-        } else {
-            self.timed
-                .as_ref()
-                .map(|t| TrackLines::select(Some(t), None))
-        };
+        let lines = TrackLines::select(relay, self.sync.icy_track(), fallback_title);
         let shown = lines.as_ref().map(|lines| ShownTrack {
             artist: lines.artist.clone(),
             title: lines.title.clone(),

@@ -111,13 +111,15 @@ func syncSteps(_ c: Object) throws -> [Any] {
         case "relay_track": results.append(sync.relayTrack().map { name($0) as Any } ?? null)
         case "icy_track": results.append(icyTrack(sync.icyTrack()))
         case "has_icy": results.append(sync.hasIcy())
-        case "lines": results.append(lines(sync.lines()))
+        case "lines": results.append(sync.lines(fallbackTitle: text(step, "fallback_title")).map(lines) ?? null)
         case "value_ended":
             let t = text(step, "track") == "relay_track" ? sync.relayTrack() : try named(step["track"])
             results.append(sync.valueEnded(track: t))
         case "station_lines":
-            results.append(lines(trackLinesWithStation(lines: sync.lines(), station: readStation(step["station"]),
-                                                       valueEnded: flag(step, "value_ended"))))
+            let fallbackTitle = text(step, "fallback_title")
+            results.append(lines(trackLinesWithStation(lines: sync.lines(fallbackTitle: fallbackTitle),
+                                                       station: readStation(step["station"]),
+                                                       valueEnded: flag(step, "value_ended"), fallbackTitle: fallbackTitle)))
         default: fatalError("Unknown step")
         }
     }
@@ -147,11 +149,14 @@ func apply(_ file: String, _ section: String, _ c: Object) throws -> Any {
     case "segment_frames":
         return segmentFrameParse(value: text(c, "value")).map { ["play_id": nullable($0.playId)] as Object } ?? null
     case "select" where file == "track-lines-cases.json":
-        return lines(trackLinesSelect(relay: try track(c["relay"]), icy: readIcyTrack(c["icy"])))
+        return trackLinesSelect(relay: try track(c["relay"]), icy: readIcyTrack(c["icy"]),
+                                fallbackTitle: text(c, "fallback_title")).map(lines) ?? null
     case "now_playing_artist": return trackLinesNowPlayingArtist(lines: readLines(c["lines"]))
     case "with_station":
-        return lines(trackLinesWithStation(lines: readLines(c["lines"]), station: readStation(c["station"]), valueEnded: flag(c, "value_ended")))
-    case "defaults": return ["title": trackLinesDefaultTitle(), "now_playing_artist": trackLinesDefaultNowPlayingArtist()] as Object
+        return lines(trackLinesWithStation(lines: (c["lines"] as? Object).map(readLines),
+                                           station: readStation(c["station"]), valueEnded: flag(c, "value_ended"),
+                                           fallbackTitle: text(c, "fallback_title")))
+    case "defaults": return ["now_playing_artist": trackLinesDefaultNowPlayingArtist()] as Object
     case "identities":
         let payload = try decodeLiveValue(body: Data(text(c, "body").utf8))!
         guard let s = stationIdentity(payload: payload) else { return null }
@@ -247,7 +252,7 @@ for c in sessionCases {
             }
             result=session.update(event:event)
         }
-        let v=session.view()
+        let v=session.view(fallbackTitle:text(c,"fallback_title"))
         let relayName: Any
         if let selected=v.relayTrack {
             let matches=try tracks.keys.filter { try track(tracks[$0]) == selected }

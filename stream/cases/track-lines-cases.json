@@ -15,6 +15,7 @@
         "artist": "ICY Artist",
         "title": "ICY Title"
       },
+      "fallback_title": "Radio Test",
       "expected": {
         "title": "Relay Title",
         "artist": "Relay Artist",
@@ -34,6 +35,7 @@
         "artist": "ICY Artist",
         "title": "ICY Title"
       },
+      "fallback_title": "Radio Test",
       "expected": {
         "title": "ICY Title",
         "artist": "ICY Artist",
@@ -43,21 +45,16 @@
       }
     },
     {
-      "name": "No track gives the default lines",
+      "name": "No track gives no lines",
       "owner": "Rainbrook ADR 0008",
       "source": "TrackLinesTests.testSelectGivesDefaultWhenNeitherRelayNorICYArePresent",
       "relay": null,
       "icy": null,
-      "expected": {
-        "title": "Rainbrook",
-        "artist": null,
-        "artwork": null,
-        "album": null,
-        "date": null
-      }
+      "fallback_title": "Radio Test",
+      "expected": null
     },
     {
-      "name": "An empty relay title gives the default title",
+      "name": "A relay track with only an artist gets the fallback title",
       "owner": "Rainbrook ADR 0008",
       "source": "TrackLinesTests.testEmptyRelayTitleGivesDefaultTitle",
       "relay": {
@@ -66,9 +63,86 @@
         "artwork": null
       },
       "icy": null,
+      "fallback_title": "Radio Test",
       "expected": {
-        "title": "Rainbrook",
+        "title": "Radio Test",
         "artist": "Relay Artist",
+        "artwork": null,
+        "album": null,
+        "date": null
+      }
+    },
+    {
+      "name": "An empty relay track gives no lines",
+      "owner": "Rainbrook ADR 0058",
+      "source": "stream-task-002",
+      "relay": {
+        "artist": "",
+        "title": "",
+        "artwork": null
+      },
+      "icy": null,
+      "fallback_title": "Radio Test",
+      "expected": null
+    },
+    {
+      "name": "A relay track with only an album gets the fallback title",
+      "owner": "Rainbrook ADR 0058",
+      "source": "stream-task-002",
+      "relay": {
+        "artist": "",
+        "title": "",
+        "artwork": null,
+        "album": "Blue"
+      },
+      "icy": null,
+      "fallback_title": "Radio Test",
+      "expected": {
+        "title": "Radio Test",
+        "artist": null,
+        "artwork": null,
+        "album": "Blue",
+        "date": null
+      }
+    },
+    {
+      "name": "A relay track with only a publication day gets the fallback title",
+      "owner": "Rainbrook ADR 0058",
+      "source": "stream-task-002",
+      "relay": {
+        "artist": "",
+        "title": "",
+        "artwork": null,
+        "pubDate": "2026-11-12"
+      },
+      "icy": null,
+      "fallback_title": "Radio Test",
+      "expected": {
+        "title": "Radio Test",
+        "artist": null,
+        "artwork": null,
+        "album": null,
+        "date": {
+          "year": 2026,
+          "month": 11,
+          "day": 12
+        }
+      }
+    },
+    {
+      "name": "A relay track with no artist and the title of the station is a track",
+      "owner": "Rainbrook ADR 0058",
+      "source": "stream-task-002",
+      "relay": {
+        "artist": "",
+        "title": "Radio Test",
+        "artwork": null
+      },
+      "icy": null,
+      "fallback_title": "Radio Test",
+      "expected": {
+        "title": "Radio Test",
+        "artist": null,
         "artwork": null,
         "album": null,
         "date": null
@@ -84,6 +158,7 @@
         "artwork": null
       },
       "icy": null,
+      "fallback_title": "Radio Test",
       "expected": {
         "title": "Relay Title",
         "artist": null,
@@ -103,6 +178,7 @@
         "album": "Way to Go"
       },
       "icy": null,
+      "fallback_title": "Radio Test",
       "expected": {
         "title": "Relay Title",
         "artist": "Relay Artist",
@@ -120,6 +196,7 @@
         "artist": "ICY Artist",
         "title": "ICY Title"
       },
+      "fallback_title": "Radio Test",
       "expected": {
         "title": "ICY Title",
         "artist": "ICY Artist",
@@ -139,6 +216,7 @@
         "pubDate": "2026-11-12"
       },
       "icy": null,
+      "fallback_title": "Radio Test",
       "expected": {
         "title": "T",
         "artist": "A",
@@ -161,6 +239,7 @@
         "artwork": null
       },
       "icy": null,
+      "fallback_title": "Radio Test",
       "expected": {
         "title": "T",
         "artist": "A",
@@ -178,6 +257,7 @@
         "artist": "A",
         "title": "T"
       },
+      "fallback_title": "Radio Test",
       "expected": {
         "title": "T",
         "artist": "A",
@@ -230,21 +310,16 @@
   ],
   "with_station": [
     {
-      "name": "The default lines take the station title",
+      "name": "With no track, the identity supplies the title",
       "owner": "Rainbrook ADR 0028",
       "source": "StationIdentityTests.testTheDefaultLinesTakeTheStationTitle",
-      "lines": {
-        "title": "Rainbrook",
-        "artist": null,
-        "artwork": null,
-        "album": null,
-        "date": null
-      },
+      "lines": null,
       "station": {
         "title": "HeyCitizen Test Stream",
         "image": null
       },
       "value_ended": false,
+      "fallback_title": "Radio Test",
       "expected": {
         "title": "HeyCitizen Test Stream",
         "artist": null,
@@ -269,6 +344,7 @@
         "image": null
       },
       "value_ended": false,
+      "fallback_title": "Radio Test",
       "expected": {
         "title": "AzuraCast is Live!",
         "artist": "AzuraCast.com",
@@ -293,6 +369,7 @@
         "image": null
       },
       "value_ended": false,
+      "fallback_title": "Radio Test",
       "expected": {
         "title": "Apathy",
         "artist": "Empath Eyes",
@@ -302,20 +379,15 @@
       }
     },
     {
-      "name": "No station keeps the default lines",
+      "name": "With no track or station, the fallback title applies",
       "owner": "Rainbrook ADR 0028",
       "source": "StationIdentityTests.testNoStationTitleKeepsTheDefaultLines",
-      "lines": {
-        "title": "Rainbrook",
-        "artist": null,
-        "artwork": null,
-        "album": null,
-        "date": null
-      },
+      "lines": null,
       "station": null,
       "value_ended": false,
+      "fallback_title": "Radio Test",
       "expected": {
-        "title": "Rainbrook",
+        "title": "Radio Test",
         "artist": null,
         "artwork": null,
         "album": null,
@@ -323,23 +395,18 @@
       }
     },
     {
-      "name": "A station with no title keeps the default lines",
+      "name": "With no track or identity title, the fallback title applies",
       "owner": "Rainbrook ADR 0028",
       "source": "StationIdentityTests.testNoStationTitleKeepsTheDefaultLines",
-      "lines": {
-        "title": "Rainbrook",
-        "artist": null,
-        "artwork": null,
-        "album": null,
-        "date": null
-      },
+      "lines": null,
       "station": {
         "title": null,
         "image": null
       },
       "value_ended": false,
+      "fallback_title": "Radio Test",
       "expected": {
-        "title": "Rainbrook",
+        "title": "Radio Test",
         "artist": null,
         "artwork": null,
         "album": null,
@@ -361,6 +428,7 @@
       },
       "station": null,
       "value_ended": true,
+      "fallback_title": "Radio Test",
       "expected": {
         "title": "Beyond the Hills",
         "artist": "Anni Powell",
@@ -372,7 +440,7 @@
       }
     },
     {
-      "name": "A station with only an image and an ended value gives the default title",
+      "name": "A station with only an image and an ended value gives the fallback title",
       "owner": "Rainbrook ADR 0028",
       "source": "StationIdentityTests.testWithNoStationAnEndedValueKeepsTheSongLines",
       "lines": {
@@ -389,8 +457,61 @@
         "image": "https://music.cancelbandcamp.com/TestAlbum/test/Gigachad-Transparent-small.png"
       },
       "value_ended": true,
+      "fallback_title": "Radio Test",
       "expected": {
-        "title": "Rainbrook",
+        "title": "Radio Test",
+        "artist": null,
+        "artwork": null,
+        "album": null,
+        "date": null
+      }
+    },
+    {
+      "name": "With a station and an ended value, the identity supplies the title",
+      "owner": "Rainbrook ADR 0028",
+      "source": "stream-task-002",
+      "lines": {
+        "title": "Beyond the Hills",
+        "artist": "Anni Powell",
+        "artwork": {
+          "url": "https://example.org/anni.jpg"
+        },
+        "album": null,
+        "date": null
+      },
+      "station": {
+        "title": "HeyCitizen Test Stream",
+        "image": null
+      },
+      "value_ended": true,
+      "fallback_title": "Radio Test",
+      "expected": {
+        "title": "HeyCitizen Test Stream",
+        "artist": null,
+        "artwork": null,
+        "album": null,
+        "date": null
+      }
+    },
+    {
+      "name": "A track with the same title as the fallback title keeps its lines",
+      "owner": "Rainbrook ADR 0058",
+      "source": "stream-task-002",
+      "lines": {
+        "title": "Radio Test",
+        "artist": null,
+        "artwork": null,
+        "album": null,
+        "date": null
+      },
+      "station": {
+        "title": "HeyCitizen Test Stream",
+        "image": null
+      },
+      "value_ended": false,
+      "fallback_title": "Radio Test",
+      "expected": {
+        "title": "Radio Test",
         "artist": null,
         "artwork": null,
         "album": null,
@@ -400,11 +521,10 @@
   ],
   "defaults": [
     {
-      "name": "The default title and the default Now Playing artist",
+      "name": "The default Now Playing artist",
       "owner": "Rainbrook ADR 0008",
       "source": "TrackLinesTests.testSelectGivesDefaultWhenNeitherRelayNorICYArePresent",
       "expected": {
-        "title": "Rainbrook",
         "now_playing_artist": "Live radio"
       }
     }

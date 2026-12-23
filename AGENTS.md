@@ -476,13 +476,19 @@ no timer and no async runtime (musicindex ADR 0121 R-IO-1). The five case files 
 app. The binding types keep the names of the Rainbrook Core types. `IcySync` and `HlsWindow` are
 objects with the methods of the crate types. The other functions are `icy_title_parse`,
 `icy_title_text`, `icy_title_icy_text`, `segment_frame_parse`, `track_lines_select`,
-`track_lines_now_playing_artist`, `track_lines_with_station`, `track_lines_default_title`,
+`track_lines_now_playing_artist`, `track_lines_with_station`,
 `track_lines_default_now_playing_artist`, `station_identity`, `station_identity_artwork`,
 `icy_normalize`, `icy_state_key`, `icy_state_identity`, `icy_sync_capacity`,
 `hls_master_variants`, `hls_select_variant`, `hls_target_duration` and
 `hls_window_back_seconds`. The stream quality and its maximum bandwidth stay in the app.
 `musicindex-wasm` does not export the subject
 ([stream task 001](docs/tasks/stream-task-001.md)).
+
+The app gives the fallback title, which is the name of the station, to `track_lines_select`,
+`track_lines_with_station`, `IcySync::lines` and `DisplaySession::view`. The title is the track title, else the title
+of the station identity (Rainbrook ADR 0028), else the fallback title. With no track, the lines are `None`, and
+`track_lines_with_station` gives the title. The app gives the lines of a live item
+([stream task 002](docs/tasks/stream-task-002.md)).
 
 `nwc/` holds the crate `musicindex-nwc` of musicindex ADR 0123 R-NWC-1. It holds the Nostr
 Wallet Connect (NIP-47) messages of the client apps. It parses the NWC URI, reads the wallet

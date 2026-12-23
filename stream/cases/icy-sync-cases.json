@@ -756,7 +756,8 @@
           "segment_frame": null
         },
         {
-          "type": "lines"
+          "type": "lines",
+          "fallback_title": "Radio Test"
         }
       ],
       "expected": [
@@ -764,6 +765,47 @@
         null,
         {
           "title": "So What",
+          "artist": "Miles Davis",
+          "artwork": null,
+          "album": null,
+          "date": null
+        }
+      ]
+    },
+    {
+      "name": "A selected state with an empty title gets the fallback title",
+      "owner": "Rainbrook ADR 0058",
+      "source": "stream-task-002",
+      "tracks": {
+        "no_title": {
+          "artist": "Miles Davis",
+          "title": "",
+          "artwork": null,
+          "songLine": "So What"
+        }
+      },
+      "steps": [
+        {
+          "type": "receive",
+          "track": "no_title",
+          "hold_value_end": false
+        },
+        {
+          "type": "icy",
+          "text": "So What",
+          "title_alone": null,
+          "segment_frame": null
+        },
+        {
+          "type": "lines",
+          "fallback_title": "Radio Test"
+        }
+      ],
+      "expected": [
+        null,
+        null,
+        {
+          "title": "Radio Test",
           "artist": "Miles Davis",
           "artwork": null,
           "album": null,
@@ -936,7 +978,8 @@
           "type": "relay_track"
         },
         {
-          "type": "lines"
+          "type": "lines",
+          "fallback_title": "Radio Test"
         }
       ],
       "expected": [
@@ -2306,7 +2349,8 @@
             "title": "HeyCitizen Test Stream",
             "image": "https://music.cancelbandcamp.com/TestAlbum/test/Gigachad-Transparent-small.png"
           },
-          "value_ended": false
+          "value_ended": false,
+          "fallback_title": "Radio Test"
         }
       ],
       "expected": [
@@ -2390,7 +2434,8 @@
             "title": "HeyCitizen Test Stream",
             "image": "https://music.cancelbandcamp.com/TestAlbum/test/Gigachad-Transparent-small.png"
           },
-          "value_ended": false
+          "value_ended": false,
+          "fallback_title": "Radio Test"
         },
         {
           "type": "receive",
@@ -2407,7 +2452,8 @@
             "title": "HeyCitizen Test Stream",
             "image": "https://music.cancelbandcamp.com/TestAlbum/test/Gigachad-Transparent-small.png"
           },
-          "value_ended": true
+          "value_ended": true,
+          "fallback_title": "Radio Test"
         },
         {
           "type": "icy",
@@ -2430,7 +2476,8 @@
             "title": "HeyCitizen Test Stream",
             "image": "https://music.cancelbandcamp.com/TestAlbum/test/Gigachad-Transparent-small.png"
           },
-          "value_ended": false
+          "value_ended": false,
+          "fallback_title": "Radio Test"
         }
       ],
       "expected": [

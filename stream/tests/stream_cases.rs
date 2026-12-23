@@ -187,17 +187,21 @@ fn icy_title_cases() {
 #[test]
 fn track_lines_cases() {
     run("track-lines-cases.json", |section, c| match section {
-        "select" => write_lines(&TrackLines::select(
+        "select" => TrackLines::select(
             track(&c["relay"]).as_ref(),
             read_icy_track(&c["icy"]).as_ref(),
-        )),
+            s(c, "fallback_title"),
+        )
+        .as_ref()
+        .map_or(Value::Null, write_lines),
         "now_playing_artist" => json!(read_lines(&c["lines"]).now_playing_artist()),
-        "with_station" => write_lines(&read_lines(&c["lines"]).with_station(
+        "with_station" => write_lines(&TrackLines::with_station(
+            (!c["lines"].is_null()).then(|| read_lines(&c["lines"])),
             read_station(&c["station"]).as_ref(),
             c["value_ended"].as_bool().expect("value_ended"),
+            s(c, "fallback_title"),
         )),
         "defaults" => json!({
-            "title": track_lines::DEFAULT_TITLE,
             "now_playing_artist": track_lines::DEFAULT_NOW_PLAYING_ARTIST,
         }),
         other => panic!("unknown section {other}"),
@@ -273,7 +277,10 @@ fn sync_steps(c: &Value) -> Value {
                 .map_or(Value::Null, |t| json!(track_name(tracks, t))),
             "icy_track" => write_icy_track(sync.icy_track()),
             "has_icy" => json!(sync.has_icy()),
-            "lines" => write_lines(&sync.lines()),
+            "lines" => sync
+                .lines(s(step, "fallback_title"))
+                .as_ref()
+                .map_or(Value::Null, write_lines),
             "value_ended" => {
                 let name = s(step, "track");
                 let t = if name == "relay_track" {
@@ -283,10 +290,15 @@ fn sync_steps(c: &Value) -> Value {
                 };
                 json!(sync.value_ended(t.as_ref()))
             }
-            "station_lines" => write_lines(&sync.lines().with_station(
-                read_station(&step["station"]).as_ref(),
-                step["value_ended"].as_bool().expect("value_ended"),
-            )),
+            "station_lines" => {
+                let fallback_title = s(step, "fallback_title");
+                write_lines(&TrackLines::with_station(
+                    sync.lines(fallback_title),
+                    read_station(&step["station"]).as_ref(),
+                    step["value_ended"].as_bool().expect("value_ended"),
+                    fallback_title,
+                ))
+            }
             other => panic!("unknown step {other}"),
         };
         results.push(result);
@@ -464,7 +476,7 @@ fn display_session_cases() {
                 };
                 session.update(event)
             };
-            let v = session.view();
+            let v = session.view(s(c, "fallback_title"));
             let actual = json!({"shown":v.shown.map(|v|json!({"artist":v.artist,"title":v.title,"artwork_url":v.artwork_url})),"has_icy":v.has_icy,"relay_track":v.relay_track.as_ref().map(|t|track_name(&c["tracks"],t)),"lines":v.lines.as_ref().map(write_lines),"value_ended":v.value_ended});
             assert_eq!(actual, step["view"], "{} step {index} view", c["name"]);
             assert_eq!(

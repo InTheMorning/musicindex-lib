@@ -8,8 +8,6 @@ use crate::icy_title::IcyTrack;
 use crate::station_identity::StationIdentity;
 use musicindex_relay_client::track_display::{Artwork, PublicationDay, TrackDisplay};
 
-/// The default title.
-pub const DEFAULT_TITLE: &str = "Rainbrook";
 /// The default Now Playing artist.
 pub const DEFAULT_NOW_PLAYING_ARTIST: &str = "Live radio";
 
@@ -39,17 +37,30 @@ impl TrackLines {
         }
     }
 
-    /// Selects a track to display
+    /// Selects the lines of a relay track or an ICY track.
     ///
-    /// A relay track has priority. Else the ICY track. Else the default lines.
+    /// If there is a relay track, the function selects it before the ICY track.
+    /// A relay track with display data and no title gets the fallback title.
+    /// If the relay track has no display data, the function gives `None`.
+    /// If there is no relay track or ICY track, the function also gives `None`.
     #[must_use]
-    pub fn select(relay: Option<&TrackDisplay>, icy: Option<&IcyTrack>) -> Self {
+    pub fn select(
+        relay: Option<&TrackDisplay>,
+        icy: Option<&IcyTrack>,
+        fallback_title: &str,
+    ) -> Option<Self> {
         if let Some(relay) = relay {
-            // An empty title gives the default. An empty artist gives no artist.
-            // Rainbrook ADR 0019: the lines get the album of the relay track as it stands.
-            Self {
+            if relay.title.is_empty()
+                && relay.artist.is_empty()
+                && relay.artwork.is_none()
+                && relay.album.is_none()
+                && relay.pub_date.is_none()
+            {
+                return None;
+            }
+            Some(Self {
                 title: if relay.title.is_empty() {
-                    DEFAULT_TITLE.to_owned()
+                    fallback_title.to_owned()
                 } else {
                     relay.title.clone()
                 },
@@ -57,15 +68,13 @@ impl TrackLines {
                 artwork: relay.artwork.clone(),
                 album: relay.album.clone(),
                 date: relay.pub_date.clone(),
-            }
-        } else if let Some(icy) = icy {
+            })
+        } else {
             // The ICY track has no artwork and no album (Rainbrook ADR 0019).
-            Self {
+            icy.map(|icy| Self {
                 artist: icy.artist.clone(),
                 ..Self::title_only(icy.title.clone())
-            }
-        } else {
-            Self::title_only(DEFAULT_TITLE.to_owned())
+            })
         }
     }
 
@@ -75,27 +84,27 @@ impl TrackLines {
         self.artist.as_deref().unwrap_or(DEFAULT_NOW_PLAYING_ARTIST)
     }
 
-    /// Gives the station lines in place of the default lines and of the lines of a track whose
-    /// value block ended
+    /// If there are no track lines, the function gives only a title.
+    /// If there is a station identity and the value ended, the function also gives only a title.
     ///
-    /// Rainbrook ADR 0028: `value_ended` comes from `IcySync::value_ended`. Without a station
-    /// identity, the lines stay as they are.
+    /// If the station identity has a title, the function uses it.
+    /// If the station identity has no title, the function uses the fallback title.
+    /// Rainbrook ADR 0028 specifies that `IcySync::value_ended` supplies `value_ended`.
     #[must_use]
-    pub fn with_station(self, station: Option<&StationIdentity>, value_ended: bool) -> Self {
-        let Some(station) = station else {
-            return self;
-        };
-        if value_ended {
-            return Self::title_only(
+    pub fn with_station(
+        lines: Option<Self>,
+        station: Option<&StationIdentity>,
+        value_ended: bool,
+        fallback_title: &str,
+    ) -> Self {
+        match lines {
+            Some(lines) if station.is_none() || !value_ended => lines,
+            _ => Self::title_only(
                 station
-                    .title
-                    .clone()
-                    .unwrap_or_else(|| DEFAULT_TITLE.to_owned()),
-            );
-        }
-        match &station.title {
-            Some(title) if self == Self::select(None, None) => Self::title_only(title.clone()),
-            _ => self,
+                    .and_then(|station| station.title.as_deref())
+                    .unwrap_or(fallback_title)
+                    .to_owned(),
+            ),
         }
     }
 }
