@@ -11,15 +11,11 @@ The decision to move that copy stays open in musicindex ADR 0075.
 The website keeps a JavaScript copy of the percentage function in `search.html`.
 These copies must pass `value/cases/percentages-cases.json`. A copy that differs is a defect of the copy.
 
+A half in the percent text rounds up. A JavaScript copy rounds the digits of `String(percent)`, the shortest decimal
+text, because `toFixed(1)` rounds the binary value.
+
 Apps with a JavaScript short-address function test it against the shared vectors.
 Rainbrook keeps a byte-identical copy of the amount cases.
-
-## Open choices
-
-- The percent text of a half that a binary number cannot hold, such as 1.15. A half rounds up (operator choice,
-  2026-12-23). `musicindex-api` rounds the decimal text and gives "1.2 %". The two JavaScript copies round the binary
-  value and give "1.1 %". musicindex ADR 0075 R-VALUE-5 item 1 owns the text, and the case file does not test this
-  value.
 
 ## Check
 

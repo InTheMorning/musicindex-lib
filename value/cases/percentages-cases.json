@@ -1,5 +1,5 @@
 {
-  "about": "The percentage of each recipient of one value block (musicindex ADR 0075 R-VALUE-5). Each entry in `percentages_cases` gives `shares`, the text of each split attribute, and `percentages`. A percentage of null is no percentage. Compare a percentage with a tolerance of 1e-9. Each entry in `percent_text_cases` gives `percent` and `text`: one decimal place, U+00A0 and \"%\" (musicindex ADR 0082 R-ROUTES-4 item 4). Compare the text exactly. A regular space is a defect. An exact half rounds up (operator choice, 2026-12-23). No entry has a decimal half that a binary number cannot hold, such as 1.15, and value/README.md gives that open choice. A copy that differs is a defect of the copy.",
+  "about": "The percentage of each recipient of one value block (musicindex ADR 0075 R-VALUE-5). Each entry in `percentages_cases` gives `shares`, the text of each split attribute, and `percentages`. A percentage of null is no percentage. Compare a percentage with a tolerance of 1e-9. Each entry in `percent_text_cases` gives `percent` and `text`: one decimal place, U+00A0 and \"%\" (musicindex ADR 0082 R-ROUTES-4 item 4). Compare the text exactly. A regular space is a defect. An exact half rounds up (operator choice, 2026-12-23). The rule applies to the shortest decimal text of the percent, so 1.15 (the share 23 of 2000) gives 1.2. In JavaScript, round the digits of `String(percent)`, because `toFixed(1)` rounds the binary value and gives 1.1. A copy that differs is a defect of the copy.",
   "percentages_cases": [
     {
       "name": "item 6: the shares 100 and 100 and a fee of 10",
@@ -257,12 +257,20 @@
       "text": "0.3\u00a0%"
     },
     {
+      "percent": 0.35,
+      "text": "0.4\u00a0%"
+    },
+    {
       "percent": 0.75,
       "text": "0.8\u00a0%"
     },
     {
       "percent": 0.99,
       "text": "1.0\u00a0%"
+    },
+    {
+      "percent": 1.15,
+      "text": "1.2\u00a0%"
     },
     {
       "percent": 4.761904761904762,
