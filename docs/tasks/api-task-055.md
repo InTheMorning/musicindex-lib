@@ -1,7 +1,7 @@
 # API Task 055: A Selection Add Uses The Page Row Of Each Track
 
 Owner: Rainbrook ADR 0044 items 15 and 45 (the Library add of a selection). The crate side of the add is
-[api task 012](api-task-012.md) and [api task 051](api-task-051.md).
+`api-task-012` and `api-task-051`.
 
 Source: a message from the orchestrator session on 2026-12-19. The Android session found the defect, and the
 orchestrator read `api/src/library/add.rs`.

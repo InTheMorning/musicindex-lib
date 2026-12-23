@@ -3,7 +3,7 @@
 Owner: musicindex ADR 0155 R-NEW-1, R-NEW-4 to R-NEW-8 and R-NEW-10, at musicindex commit `3d5cdb6`. The
 orchestrator session sent the task and its answers on 2026-12-20.
 
-Source: [api task 072](api-task-072.md) gives the known GUIDs, the reads and the value `newItems`. Read it first.
+Source: `api-task-072` gives the known GUIDs, the reads and the value `newItems`. Read it first.
 
 Status: done.
 

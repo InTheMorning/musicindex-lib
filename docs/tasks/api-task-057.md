@@ -4,7 +4,7 @@ Owner: musicindex ADR 0149 R-PODSEARCH-5 item 4 for the feed read
 (`~/build/musicindex/docs/adr/0149-the-phone-search-finds-podcasts.md`), and musicindex ADR 0117 R-CORE-1 for the
 rule that the app does not decode the body. The feed read is [api task 054](api-task-054.md).
 
-Source: a message from the orchestrator session on 2026-12-19. The decoder of [api task 056](api-task-056.md)
+Source: a message from the orchestrator session on 2026-12-19. The decoder of `api-task-056`
 gave only the title. Thus each app had to decode the body for the gate of the value payload.
 
 Status: done. [api task 058](api-task-058.md) moves the read to the module `play_feed` and replaces

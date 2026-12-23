@@ -13,7 +13,7 @@ crate continues with no action by the person.
 
 - Change: `api/src/request.rs`, `api/src/recent_feeds.rs`, `api/src/paging.rs`, `api/src/library/remote.rs`,
   `api/cases/recent-feeds-cases.json`, `api/cases/library-public-cases.json`, `AGENTS.md`, this file, and the old rule
-  in [api task 003](api-task-003.md).
+  in `api-task-003`.
 - Do not change a file in a different repository.
 
 ## Base components

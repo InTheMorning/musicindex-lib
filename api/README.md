@@ -1,0 +1,89 @@
+# musicindex-api
+
+`musicindex-api` gives the client view models and shared phone app logic.
+musicindex ADR 0125 owns the API client rules. musicindex ADR 0121 owns the I/O boundary.
+Rainbrook ADRs own the phone app rules that the modules name.
+
+Rainbrook and Rainbrook for Android use the crate through `musicindex-ffi`. HitIt uses the artwork choice, the boost
+routes, the time text and the host list types.
+Research: `research_notes/client-apps/api-search-list-brief.md` in `../musicindex-research`.
+
+## Requests and screens
+
+The app sends each request, runs each timer and returns each result as an event.
+The app supplies clocks, formats dates and draws the views.
+
+For an artist artwork mosaic in browse or search, the app must first get cover URLs for the row.
+On an artist page, the app supplies the tracks of each listed release for the download menu.
+The app keeps the scroll position, selected letter, dimensions and screen reader words of the browse rail.
+The app opens `RecentTracksList` only when `NodeOptions.recent_tracks` is true.
+
+For a station list, the app keeps the store, network and player.
+The app sends `Close` when it leaves the list or ends the wait for a play.
+The app supplies the local day start for the Library New segment.
+
+## Player and boosts
+
+The app supplies identities and times. It keeps the files, settings store, audio player and clock.
+The app runs the timer to each playback limit deadline and applies the resulting actions.
+
+No code gives the song list of an episode. Rainbrook ADR 0035 owns the episode controls.
+No app uses `boost::overrides::on_demand_permitted` at this time. Rainbrook ADR 0047 owns its rule.
+
+The app reads the boost value, waits for the read and pays.
+For boost payments, the app makes each request and wallet call and records the spending.
+The app keeps the boost stores, settings keys, kept show title and feed title.
+
+## Downloads and Library
+
+The app runs the download effects in sequence. After the effect batch, it sends `TaskStarted` for each `StartDownload`,
+before the next different event.
+The app keeps the HTTP downloads, files, settings store and screens.
+The app reads Library files and performs each save effect.
+For a personal playlist, the app supplies identifiers and time and keeps the state for Undo.
+For a private feed, the app makes the HTTP request and returns the response.
+
+## Stored data
+
+The player reads and writes `queue.json` with Swift keys.
+`last-source.json` accepts the iPhone and Android forms. A missing or invalid file selects the queue.
+The Library reads and writes the iPhone forms of `library.json`, `follows.json` and `playlists.json`.
+It preserves stored date numbers. The crate enables `serde_json` `float_roundtrip` for this function.
+
+Queue and Library records store `group` only for podcasts. A missing `group` means music.
+The download queue, boost history and boost overrides use the iPhone JSON forms.
+
+Rainbrook ADR 0034 owns player persistence. Rainbrook ADR 0044 owns Library and download persistence.
+Rainbrook ADR 0047 owns boost persistence. musicindex ADR 0149 owns the medium group rules.
+
+## Open choices
+
+These choices of the crate are open for the operator:
+
+- The Library sorts A to Z and Z to A use `order_key`.
+- A work with no title shows its GUID.
+- A curator page has no metadata line and no description.
+- A page item with an audio URL that is not valid gives no track. A release page with only such items gives the error
+  `UnplayableRelease`.
+- An incomplete release also gives the error `UnplayableRelease`. The field `track_count` is the number of entries that
+  the page received. Thus the Library can add a release with more pages than `PAGE_LIMIT` incomplete.
+- The read cache of the follows uses only the kind and the key of a follow. The earlier Swift code also compared the
+  name.
+- The model reads the generated response types as they are. Thus a fixture must have each required field.
+- A follow of a publisher feed reads each linked release at each read, because a publisher link has no `updated_at`.
+
+The task files `api-task-006`, `api-task-016`, `api-task-032`, `api-task-050`, `api-task-055`, `api-task-065`,
+`api-task-067`, `api-task-068` and `api-task-069` in `docs/tasks/` hold more open choices.
+
+## Generate and test
+
+Run these commands from the workspace root:
+
+```sh
+cargo run -p musicindex-api-codegen
+cargo test -p musicindex-api -p musicindex-api-codegen
+```
+
+Run the generator after a change to `api/openapi/openapi.json`.
+The generator writes `api/src/generated.rs`. The app build does not run the generator.
+musicindex ADR 0125 R-API-3 owns the generation rules.

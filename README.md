@@ -8,16 +8,26 @@ Each folder holds one subject:
 - `search`: the query crate and the query module for the website.
 - `fit`: the browser fit check for the website and Studio.
 - `value`: the split crate.
+- `node`: the check of a node address and the service bases.
+- `feed`: the feed parse with no network call.
 - `build-info`: the build values crate.
 - `tags`: the tag crate for audio files.
 - `transcript`: the parser for transcript and lyrics files.
 - `fetch`: the remote item read and the enclosure download.
 - `fetch-guard`: the address test and the guarded fetch.
 - `convert`: the WAV to FLAC converter and the MP3 converter.
+- `runner-common`: the shared code of the server runners.
+- `publisher`: the publisher kind, the row text and the link state.
+- `relay-client`: the client of the live relay.
+- `stream`: the stream metadata and the HLS playlists.
+- `nwc`: the Nostr Wallet Connect messages.
+- `api`: the client of the musicindex API and the shared logic of the phone apps.
+- `api-codegen`: the tool that writes the response types of `api`.
 - `ffi`: the Swift and Kotlin binding crate for the client apps.
 - `wasm`: the WebAssembly binding crate for a web player.
 
-`AGENTS.md` gives the decision record of each folder and the apps that use it. The shared
+`AGENTS.md` gives the decision records of each folder. The `README.md` of a folder gives its
+boundary to the apps, its commands and its open choices. The shared
 brand files, fonts, icons and tokens are in
 [musicindex-assets](https://github.com/InTheMorning/musicindex-assets).
 

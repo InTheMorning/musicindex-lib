@@ -10,7 +10,7 @@ Status: done on 2026-12-18.
 
 ## Goal
 
-A Show row and an Episode row of the scope Podcasts ([api task 047](api-task-047.md)) have no page in the crate.
+A Show row and an Episode row of the scope Podcasts (`api-task-047`) have no page in the crate.
 `FeedPage` reads only the paths of the group music. The crate gives a group to the feed page, and it gives the open
 event of each row target. Then the app opens the page of a podcast row with no logic of its own.
 
