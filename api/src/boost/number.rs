@@ -19,8 +19,14 @@ pub(crate) fn grouped(value: i64) -> String {
     )
 }
 
-/// Rounds the shortest decimal text with the half to even rule.
-pub(crate) fn decimal(value: f64, minimum: usize, maximum: usize) -> String {
+#[derive(Clone, Copy, Debug)]
+pub(crate) enum Rounding {
+    HalfUp,
+    HalfEven,
+}
+
+/// Rounds the shortest decimal text.
+pub(crate) fn decimal(value: f64, minimum: usize, maximum: usize, rounding: Rounding) -> String {
     if value.is_nan() {
         return "NaN".into();
     }
@@ -37,7 +43,8 @@ pub(crate) fn decimal(value: f64, minimum: usize, maximum: usize) -> String {
         let next = digits[length];
         let round = next > b'5'
             || (next == b'5'
-                && (digits[length + 1..].iter().any(|d| *d != b'0')
+                && (matches!(rounding, Rounding::HalfUp)
+                    || digits[length + 1..].iter().any(|d| *d != b'0')
                     || (digits[length - 1] - b'0') % 2 == 1));
         digits.truncate(length);
         if round {

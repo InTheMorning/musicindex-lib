@@ -16,11 +16,10 @@ Rainbrook keeps a byte-identical copy of the amount cases.
 
 ## Open choices
 
-- The rounding of a half in the percent text. For 6.25, `musicindex-api` gives "6.2 %", and the two JavaScript
-  copies give "6.3 %". musicindex ADR 0075 R-VALUE-5 item 1 gives one decimal place and no rounding rule. The case
-  file does not test this value.
-- An episode with no valid recipient, and songs with a `remotePercentage` of only 0. `split_amount` then pays no
-  song. musicindex ADR 0114 owns the rule, and no case tests it.
+- The percent text of a half that a binary number cannot hold, such as 1.15. A half rounds up (operator choice,
+  2026-12-23). `musicindex-api` rounds the decimal text and gives "1.2 %". The two JavaScript copies round the binary
+  value and give "1.1 %". musicindex ADR 0075 R-VALUE-5 item 1 owns the text, and the case file does not test this
+  value.
 
 ## Check
 

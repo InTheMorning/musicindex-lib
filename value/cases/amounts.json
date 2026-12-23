@@ -593,6 +593,135 @@
       }
     },
     {
+      "name": "An episode with no recipient and one song with 0 %: the song gets the full amount.",
+      "amount_msat": 1000000,
+      "app_percents": [],
+      "episode": [],
+      "songs": [
+        {
+          "remote_percentage": 0,
+          "entries": [
+            {
+              "share": "95",
+              "fee": false
+            },
+            {
+              "share": "5",
+              "fee": false
+            }
+          ]
+        }
+      ],
+      "parts_msat": {
+        "app": [],
+        "episode": [],
+        "songs": [
+          [
+            950000,
+            50000
+          ]
+        ]
+      }
+    },
+    {
+      "name": "An episode with no recipient and three songs with 0 %: the songs with a valid recipient get equal parts.",
+      "amount_msat": 1000000,
+      "app_percents": [],
+      "episode": [],
+      "songs": [
+        {
+          "remote_percentage": 0,
+          "entries": [
+            {
+              "share": "100",
+              "fee": false
+            }
+          ]
+        },
+        {
+          "remote_percentage": 0,
+          "entries": [
+            {
+              "share": "3",
+              "fee": false
+            },
+            {
+              "share": "1",
+              "fee": false
+            }
+          ]
+        },
+        {
+          "remote_percentage": 0,
+          "entries": [
+            {
+              "share": "0",
+              "fee": false
+            },
+            {
+              "share": "0",
+              "fee": false
+            }
+          ]
+        }
+      ],
+      "parts_msat": {
+        "app": [],
+        "episode": [],
+        "songs": [
+          [
+            500000
+          ],
+          [
+            375000,
+            125000
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "name": "An episode with no recipient and two songs: a song with 0 % gets no part when the other song has a percent.",
+      "amount_msat": 1000000,
+      "app_percents": [],
+      "episode": [],
+      "songs": [
+        {
+          "remote_percentage": 0,
+          "entries": [
+            {
+              "share": "100",
+              "fee": false
+            }
+          ]
+        },
+        {
+          "remote_percentage": 50,
+          "entries": [
+            {
+              "share": "100",
+              "fee": false
+            }
+          ]
+        }
+      ],
+      "parts_msat": {
+        "app": [],
+        "episode": [],
+        "songs": [
+          [
+            0
+          ],
+          [
+            1000000
+          ]
+        ]
+      }
+    },
+    {
       "name": "A song with no remotePercentage gets 100 % of the remainder after the episode fee.",
       "amount_msat": 1000000,
       "app_percents": [],

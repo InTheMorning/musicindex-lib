@@ -102,8 +102,8 @@ impl std::error::Error for AmountError {}
 /// When no episode entry has a fraction, the song blocks divide the
 /// full feed pool by weight. Each block uses its `remotePercentage` as its
 /// weight. A song block with no fraction for its entries has a weight of 0.
-/// If the total weight is 0, each song block gets 0. Each song entry gets its
-/// share of its block's part. Each episode entry gets 0.
+/// If the total weight is 0, each song block with a fraction gets a weight of 1.
+/// Each song entry gets its share of its block's part. Each episode entry gets 0.
 ///
 /// Each pool and each part is rounded down to a full millisat (R-AMOUNT-1). No
 /// entry gets a minimum. The total of the parts is not more than the amount.
@@ -161,7 +161,7 @@ pub fn split_amount(payment: &Payment) -> Result<Parts, AmountError> {
         })
         .collect();
 
-    let song_weights: Vec<_> = payment
+    let mut song_weights: Vec<_> = payment
         .songs
         .iter()
         .zip(&remote)
@@ -176,11 +176,19 @@ pub fn split_amount(payment: &Payment) -> Result<Parts, AmountError> {
             (weight, song_fractions)
         })
         .collect();
-    let song_weight_total = if total.is_some() {
+    let mut song_weight_total = if total.is_some() {
         100.0
     } else {
         song_weights.iter().map(|(weight, _)| weight).sum()
     };
+    if song_weight_total == 0.0 {
+        for (weight, song_fractions) in &mut song_weights {
+            if song_fractions.iter().any(Option::is_some) {
+                *weight = 1.0;
+                song_weight_total += *weight;
+            }
+        }
+    }
     let songs = song_weights
         .into_iter()
         .map(|(weight, song_fractions)| {

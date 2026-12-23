@@ -1,5 +1,5 @@
 {
-  "about": "The percentage of each recipient of one value block (musicindex ADR 0075 R-VALUE-5). Each entry in `percentages_cases` gives `shares`, the text of each split attribute, and `percentages`. A percentage of null is no percentage. Compare a percentage with a tolerance of 1e-9. Each entry in `percent_text_cases` gives `percent` and `text`: one decimal place, U+00A0 and \"%\" (musicindex ADR 0082 R-ROUTES-4 item 4). Compare the text exactly. A regular space is a defect. No entry has a tie of the rounding, and value/README.md gives that open choice. A copy that differs is a defect of the copy.",
+  "about": "The percentage of each recipient of one value block (musicindex ADR 0075 R-VALUE-5). Each entry in `percentages_cases` gives `shares`, the text of each split attribute, and `percentages`. A percentage of null is no percentage. Compare a percentage with a tolerance of 1e-9. Each entry in `percent_text_cases` gives `percent` and `text`: one decimal place, U+00A0 and \"%\" (musicindex ADR 0082 R-ROUTES-4 item 4). Compare the text exactly. A regular space is a defect. An exact half rounds up (operator choice, 2026-12-23). No entry has a decimal half that a binary number cannot hold, such as 1.15, and value/README.md gives that open choice. A copy that differs is a defect of the copy.",
   "percentages_cases": [
     {
       "name": "item 6: the shares 100 and 100 and a fee of 10",
@@ -253,12 +253,28 @@
       "text": "0.1\u00a0%"
     },
     {
+      "percent": 0.25,
+      "text": "0.3\u00a0%"
+    },
+    {
+      "percent": 0.75,
+      "text": "0.8\u00a0%"
+    },
+    {
       "percent": 0.99,
       "text": "1.0\u00a0%"
     },
     {
       "percent": 4.761904761904762,
       "text": "4.8\u00a0%"
+    },
+    {
+      "percent": 6.25,
+      "text": "6.3\u00a0%"
+    },
+    {
+      "percent": 6.75,
+      "text": "6.8\u00a0%"
     },
     {
       "percent": 12.5,
@@ -275,6 +291,10 @@
     {
       "percent": 66.66666666666667,
       "text": "66.7\u00a0%"
+    },
+    {
+      "percent": 99.75,
+      "text": "99.8\u00a0%"
     },
     {
       "percent": 99.96,

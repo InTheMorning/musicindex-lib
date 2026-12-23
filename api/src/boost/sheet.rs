@@ -2,7 +2,7 @@
 //!
 //! The preview uses the shared split amounts. The app draws the sheet and pays the parts.
 use super::{
-    number::{decimal, grouped},
+    number::{Rounding, decimal, grouped},
     overrides::{AMOUNT_RANGE, BoostOverrideChoice, BoostOverrideTarget},
     plan::{BoostPart, BoostShare, ManualBoostTarget, boost_shares},
     status_text::noun,
@@ -132,7 +132,7 @@ pub fn amount_range_text() -> String {
     reason = "the iPhone converts millisats to Double before division"
 )]
 pub(crate) fn sats_number(msat: i64) -> String {
-    decimal(msat as f64 / 1000.0, 0, 3)
+    decimal(msat as f64 / 1000.0, 0, 3, Rounding::HalfEven)
 }
 /// Gives the sats of a millisat amount with its word: "1 sat", "42.75 sats" or "5,000 sats"
 ///
