@@ -106,7 +106,7 @@ pub fn field_list_rows(text: &str, cursor: usize, library: Library) -> FieldList
 /// term. After the colon of a field, the rows are the fixed values that start
 /// with the typed value. A Library field and `in:` give no row when `library` is
 /// [`Library::Absent`], and `role:` gives no row with no
-/// [`PlanOptions::search_role_filter`].
+/// [`PlanOptions::search_role_filter`]. An empty field name prefix gives no field row.
 #[must_use]
 pub fn field_list_rows_with(
     text: &str,
@@ -125,11 +125,15 @@ pub fn field_list_rows_with(
             let start = term.range.start;
             FieldListRows {
                 edit: Some(start..cursor.max(start)),
-                rows: fields_with_prefix(&prefix)
-                    .into_iter()
-                    .filter(|info| library.shows(info.name, options))
-                    .map(FieldListRow::Field)
-                    .collect(),
+                rows: if prefix.is_empty() {
+                    Vec::new()
+                } else {
+                    fields_with_prefix(&prefix)
+                        .into_iter()
+                        .filter(|info| library.shows(info.name, options))
+                        .map(FieldListRow::Field)
+                        .collect()
+                },
                 names: None,
                 error,
             }

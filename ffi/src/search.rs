@@ -397,7 +397,7 @@ pub fn scope_note(
 /// The rows of the field list for `text` and the cursor `cursor`, in UTF-16
 /// code units (musicindex ADR 0118 R-QUERY-7 item 2). `options` are the options
 /// of the plan. The crate function `field_list::field_list_rows_with` gives the
-/// rules.
+/// rules. An empty field name prefix gives no field row.
 #[uniffi::export]
 #[must_use]
 pub fn field_list_rows(

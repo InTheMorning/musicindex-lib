@@ -16213,44 +16213,7 @@
       "error": null,
       "library": "present",
       "names": null,
-      "rows": [
-        {
-          "field": "artist:"
-        },
-        {
-          "field": "title:"
-        },
-        {
-          "field": "release:"
-        },
-        {
-          "field": "kind:"
-        },
-        {
-          "field": "in:"
-        },
-        {
-          "field": "after:"
-        },
-        {
-          "field": "before:"
-        },
-        {
-          "field": "duration:"
-        },
-        {
-          "field": "host:"
-        },
-        {
-          "field": "is:"
-        },
-        {
-          "field": "playlist:"
-        },
-        {
-          "field": "has:"
-        }
-      ],
+      "rows": [],
       "text": ""
     },
     {
@@ -16262,32 +16225,7 @@
       "error": null,
       "library": "absent",
       "names": null,
-      "rows": [
-        {
-          "field": "artist:"
-        },
-        {
-          "field": "title:"
-        },
-        {
-          "field": "release:"
-        },
-        {
-          "field": "kind:"
-        },
-        {
-          "field": "after:"
-        },
-        {
-          "field": "before:"
-        },
-        {
-          "field": "duration:"
-        },
-        {
-          "field": "host:"
-        }
-      ],
+      "rows": [],
       "text": ""
     },
     {
@@ -16469,44 +16407,7 @@
       "error": null,
       "library": "present",
       "names": null,
-      "rows": [
-        {
-          "field": "artist:"
-        },
-        {
-          "field": "title:"
-        },
-        {
-          "field": "release:"
-        },
-        {
-          "field": "kind:"
-        },
-        {
-          "field": "in:"
-        },
-        {
-          "field": "after:"
-        },
-        {
-          "field": "before:"
-        },
-        {
-          "field": "duration:"
-        },
-        {
-          "field": "host:"
-        },
-        {
-          "field": "is:"
-        },
-        {
-          "field": "playlist:"
-        },
-        {
-          "field": "has:"
-        }
-      ],
+      "rows": [],
       "text": "haleen "
     },
     {
@@ -16661,45 +16562,44 @@
       "error": null,
       "library": "present",
       "names": null,
-      "rows": [
-        {
-          "field": "artist:"
-        },
-        {
-          "field": "title:"
-        },
-        {
-          "field": "release:"
-        },
-        {
-          "field": "kind:"
-        },
-        {
-          "field": "in:"
-        },
-        {
-          "field": "after:"
-        },
-        {
-          "field": "before:"
-        },
-        {
-          "field": "duration:"
-        },
-        {
-          "field": "host:"
-        },
-        {
-          "field": "is:"
-        },
-        {
-          "field": "playlist:"
-        },
-        {
-          "field": "has:"
-        }
-      ],
+      "rows": [],
       "text": "kind:single "
+    },
+    {
+      "before": "-",
+      "edit": {
+        "before": "-",
+        "text": ""
+      },
+      "error": null,
+      "library": "present",
+      "names": null,
+      "rows": [],
+      "text": "-"
+    },
+    {
+      "before": "foo -",
+      "edit": {
+        "before": "foo -",
+        "text": ""
+      },
+      "error": null,
+      "library": "present",
+      "names": null,
+      "rows": [],
+      "text": "foo -"
+    },
+    {
+      "before": "",
+      "edit": {
+        "before": "",
+        "text": ""
+      },
+      "error": null,
+      "library": "present",
+      "names": null,
+      "rows": [],
+      "text": "haleen"
     },
     {
       "before": "in:",

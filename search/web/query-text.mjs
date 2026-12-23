@@ -947,7 +947,8 @@ export function createQueryText(overrides = {}) {
 
   // The rows of the field list for `text` and the UTF-16 offset `cursor` (musicindex
   // ADR 0118 R-QUERY-7 item 2). `library` is `present` or `absent`. `options` are the
-  // options of the plan, and `role:` has rows only with `searchRoleFilter`. The result has
+  // options of the plan, and `role:` has rows only with `searchRoleFilter`. An empty field
+  // name prefix gives no field row. The result has
   // `edit`, the range that a row replaces, or null. It has `rows`, each a field
   // token or a field token with a value word. It has `names`, the field and the
   // typed prefix of the name rows that the app gives, or null. It has `error`, the
@@ -973,7 +974,7 @@ export function createQueryText(overrides = {}) {
       const prefix = partial.prefix.toLowerCase();
       return {
         edit: { start, end: Math.max(term.cursor, start) },
-        rows: fieldTable
+        rows: prefix === '' ? [] : fieldTable
           .filter((row) => row.token.startsWith(prefix) && showsField(library, row.token.slice(0, -1), options))
           .map((row) => ({ field: row.token })),
         names: null,
