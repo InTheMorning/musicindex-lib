@@ -30,10 +30,12 @@ use crate::page_header::{
     plain_description, playlist_metadata_line, release_metadata_line,
 };
 use crate::request::{PagedRequest, Requests, Response};
-use crate::station::{index_item_media, index_sources};
+use crate::station::index_item_media;
 use crate::url::{feed_path, in_group, track_path, url};
 use crate::{ListEffect, ListState, MediumGroup, NodeOptions, RowTarget, UNAVAILABLE_TEXT};
-use musicindex_feed::{AlternateInput, MediaCandidate, PlayableTypes, media_candidates};
+use musicindex_feed::{
+    AlternateInput, MediaCandidate, PlayableTypes, alternate_sources, media_candidates,
+};
 use musicindex_publisher::link_state::{LinkState, entity_page_works, link_state};
 use musicindex_publisher::release_artist::ReleasePublisherRow;
 use musicindex_publisher::roles::KnownRole;
@@ -1261,7 +1263,10 @@ fn track_media_candidates(track: &TrackResponse) -> Vec<MediaCandidate> {
                     alternate.position,
                     AlternateInput {
                         mime_type: alternate.mime_type.clone(),
-                        sources: index_sources(alternate.url.as_deref(), &alternate.sources),
+                        sources: alternate_sources(
+                            alternate.url.as_deref(),
+                            alternate.sources.iter().map(|source| source.uri.as_str()),
+                        ),
                         rel: alternate.rel.clone(),
                         default: alternate.is_default == Some(true),
                     },

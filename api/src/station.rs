@@ -27,15 +27,14 @@ use std::collections::HashMap;
 use std::fmt;
 
 use musicindex_feed::{
-    AlternateInput, EnclosureInput, ItemMedia, MediaCandidate, PlayableTypes, media_candidates,
+    AlternateInput, EnclosureInput, ItemMedia, MediaCandidate, PlayableTypes, alternate_sources,
+    media_candidates,
 };
 use musicindex_relay_client::{event::parse_relay_event, live_item::LiveValueTag};
 use serde::{Deserialize, Serialize};
 use unicode_segmentation::UnicodeSegmentation;
 
-use crate::generated::{
-    EnclosureSourceResponse, FeedDetailPage, FeedResponse, LiveItemAlternateEnclosureResponse,
-};
+use crate::generated::{FeedDetailPage, FeedResponse, LiveItemAlternateEnclosureResponse};
 use crate::request::{PagedRequest, Requests, Response};
 use crate::url::{encode_into, url};
 use crate::{ListEffect, ListState, UNAVAILABLE_TEXT};
@@ -352,17 +351,6 @@ pub(crate) fn index_item_media(
     }
 }
 
-/// Gives the source URLs of an index alternate in their sequence
-///
-/// An answer with no `sources` gives its `url`.
-pub(crate) fn index_sources(url: Option<&str>, sources: &[EnclosureSourceResponse]) -> Vec<String> {
-    if sources.is_empty() {
-        url.map(str::to_owned).into_iter().collect()
-    } else {
-        sources.iter().map(|source| source.uri.clone()).collect()
-    }
-}
-
 pub(crate) fn live_item_candidates(
     url: Option<&str>,
     mime_type: Option<&str>,
@@ -376,7 +364,10 @@ pub(crate) fn live_item_candidates(
                 alternate.position,
                 AlternateInput {
                     mime_type: alternate.mime_type.clone(),
-                    sources: index_sources(Some(&alternate.url), &alternate.sources),
+                    sources: alternate_sources(
+                        Some(&alternate.url),
+                        alternate.sources.iter().map(|source| source.uri.as_str()),
+                    ),
                     rel: alternate.rel.clone(),
                     default: alternate.is_default == Some(true),
                 },

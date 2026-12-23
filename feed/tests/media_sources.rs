@@ -2,8 +2,8 @@
 
 use musicindex_feed::{
     AlternateInput, CandidateKind, EnclosureInput, ItemMedia, MediaCandidate, NO_AUDIO_SECONDS,
-    PlayableTypes, SourceAction, SourceFailure, SourceInput, SourceTrial, filter_candidates,
-    media_candidates, read_values,
+    PlayableTypes, SourceAction, SourceFailure, SourceInput, SourceTrial, alternate_sources,
+    filter_candidates, media_candidates, read_values,
 };
 use serde_json::{Value, json};
 
@@ -221,4 +221,26 @@ fn parsed_track_media() {
             CandidateKind::Alternate
         ]
     );
+}
+
+#[test]
+fn alternate_source_inputs() {
+    assert_eq!(
+        alternate_sources(
+            Some("https://media.example/fallback"),
+            [
+                "https://media.example/first",
+                "https://media.example/second"
+            ],
+        ),
+        [
+            "https://media.example/first",
+            "https://media.example/second"
+        ]
+    );
+    assert_eq!(
+        alternate_sources(Some("https://media.example/fallback"), []),
+        ["https://media.example/fallback"]
+    );
+    assert_eq!(alternate_sources(None, []), Vec::<String>::new());
 }

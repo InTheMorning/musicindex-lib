@@ -58,20 +58,32 @@ impl ItemMedia {
                 .into_iter()
                 .map(|alternate| AlternateInput {
                     mime_type: alternate.mime_type.clone(),
-                    sources: if alternate.sources.is_empty() {
-                        vec![alternate.url.clone()]
-                    } else {
-                        alternate
-                            .sources
-                            .iter()
-                            .map(|source| source.uri.clone())
-                            .collect()
-                    },
+                    sources: alternate_sources(
+                        Some(&alternate.url),
+                        alternate.sources.iter().map(|source| source.uri.as_str()),
+                    ),
                     rel: alternate.rel.clone(),
                     default: alternate.is_default,
                 })
                 .collect(),
         }
+    }
+}
+
+/// Gives the source URLs of an alternate in their sequence.
+///
+/// An alternate with no source gives its `url` (musicindex ADR 0150 R-SOURCEORDER-3 item 1).
+/// The function does not examine a URL, because [`media_candidates`] does that.
+#[must_use]
+pub fn alternate_sources<'a>(
+    url: Option<&str>,
+    sources: impl IntoIterator<Item = &'a str>,
+) -> Vec<String> {
+    let sources: Vec<_> = sources.into_iter().map(str::to_owned).collect();
+    if sources.is_empty() {
+        url.map(str::to_owned).into_iter().collect()
+    } else {
+        sources
     }
 }
 
