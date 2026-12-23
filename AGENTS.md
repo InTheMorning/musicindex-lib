@@ -98,7 +98,14 @@ ADR 0090. Stophammer keeps its own copy of the two functions. Its file
 `tests/fixtures/order-key-vectors.json` is the contract, and
 `search/cases/order-key-vectors.json` is a copy. The orchestrator session decided this
 place on 2026-11-08. If Stophammer uses this crate, that change needs its own record.
-No JavaScript port exists, because the website holds no list that merges rows by name.
+
+The JavaScript module `search/web/name-keys.mjs` gives the name keys and the match fold to browser code with no build
+step. Its exports are `sortKey`, `foldMarks`, `orderKey`, `headingLetter`, `foldMatchText`, `compareKeys` and
+`ORDER_KEY_OTHER_GROUP`. `foldMatchText` is `library_match::fold_match_text` of the crate. A row matches when its match
+form contains the match form of the typed text. `compareKeys` compares by code point, because the operator `<` of
+JavaScript compares UTF-16 units. The crate and the module run `search/cases/name-keys-cases.json` and
+`search/cases/order-key-vectors.json` ([search task 006](docs/tasks/search-task-006.md)). Studio asked for the module,
+and no app uses it at this time.
 
 `fit/` holds the JavaScript module `web/fit-check.mjs` of musicindex ADR 0065 R-FIT-5 and its
 browser test. Its four helpers of R-FIT-3 find an edge cut, an overflow, an overlap of two

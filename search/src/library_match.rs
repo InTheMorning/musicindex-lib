@@ -138,7 +138,18 @@ impl TextTerm {
 /// 5. The words `ft` and `featuring` become `feat`.
 /// 6. Each other run of characters that are not alphanumeric becomes one space,
 ///    as the tokenizer of the node divides words.
-fn fold_match_text(text: &str) -> String {
+///
+/// The browser module `web/name-keys.mjs` has the same function.
+///
+/// # Examples
+///
+/// ```
+/// use musicindex_search::library_match::fold_match_text;
+///
+/// assert_eq!(fold_match_text("Guns N’ Roses"), "guns n roses");
+/// ```
+#[must_use]
+pub fn fold_match_text(text: &str) -> String {
     let chars: Vec<char> = fold_marks(text).chars().collect();
     let word_char = |index: usize| chars.get(index).is_some_and(|ch| ch.is_alphanumeric());
     let mut words: Vec<String> = Vec::new();
@@ -153,9 +164,11 @@ fn fold_match_text(text: &str) -> String {
             continue;
         }
         let in_word = !word.is_empty() && word_char(index + 1);
-        if ch.is_alphanumeric() {
+        if in_word && matches!(ch, '\'' | '\u{2019}' | '\u{2018}' | '\u{02BC}') {
+            // Unicode gives U+02BC as a letter, so this test comes before the letter test.
+        } else if ch.is_alphanumeric() {
             word.push(ch);
-        } else if !(in_word && matches!(ch, '\'' | '\u{2019}' | '\u{2018}' | '\u{02BC}')) {
+        } else {
             push_word(&mut words, &mut word);
             if ch == '&' {
                 words.push("and".to_owned());
