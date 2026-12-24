@@ -5,19 +5,23 @@
 //! Rainbrook for Android show the same texts (musicindex ADR 0117 R-CORE-1). The storage text
 //! has no platform word (orchestrator choice of 2026-12-12, nwc task 002).
 
+use musicindex_language::{Language, Message, Value};
 use url::Url;
 
 use crate::uri::{Connection, UriError};
 use crate::wallet::MessageError;
 
 /// The text of a scanned text that is not a wallet connection.
-pub const NOT_A_WALLET_CONNECTION: &str = "This QR code is not a wallet connection.";
+#[must_use]
+pub fn not_a_wallet_connection_text(language: Language) -> String {
+    language.text(Message::WalletNotConnection, &[])
+}
 
 /// The text when the app cannot read, save or remove the stored connection.
-pub const STORAGE_FAILURE: &str = "Rainbrook cannot access the saved wallet connection.";
-
-/// The text of an error that has no other text.
-const RELAY_CONNECTION: &str = "Rainbrook cannot connect to the relay.";
+#[must_use]
+pub fn storage_failure_text(language: Language) -> String {
+    language.text(Message::WalletStorageFailure, &[])
+}
 
 /// The method of a keysend payment.
 const PAY_KEYSEND: &str = "pay_keysend";
@@ -54,24 +58,23 @@ pub fn wallet_summary(connection: &Connection) -> WalletSummary {
 /// the wallet gives no alias, and the count of methods. One method has the singular word
 /// "method" (orchestrator correction of 2026-12-12, nwc task 002).
 #[must_use]
-pub fn connected_text(alias: Option<&str>, method_count: usize) -> String {
-    let greeting = alias.map_or_else(
-        || "Connected to the wallet.".to_owned(),
-        |alias| format!("Connected to {alias}."),
-    );
-    let methods = if method_count == 1 {
-        "method"
+pub fn connected_text(alias: Option<&str>, method_count: usize, language: Language) -> String {
+    let count = Value::WideCount(i128::try_from(method_count).unwrap_or(i128::MAX));
+    if let Some(alias) = alias {
+        language.text(
+            Message::WalletConnectedAlias,
+            &[("alias", Value::Text(alias)), ("count", count)],
+        )
     } else {
-        "methods"
-    };
-    format!("{greeting} {method_count} {methods} available.")
+        language.text(Message::WalletConnected, &[("count", count)])
+    }
 }
 
 /// Gives the keysend warning, or `None` when the methods contain `pay_keysend`.
 #[must_use]
-pub fn keysend_warning<S: AsRef<str>>(methods: &[S]) -> Option<&'static str> {
+pub fn keysend_warning<S: AsRef<str>>(methods: &[S], language: Language) -> Option<String> {
     (!methods.iter().any(|method| method.as_ref() == PAY_KEYSEND))
-        .then_some("This wallet does not support keysend. Streaming payments need keysend.")
+        .then(|| language.text(Message::WalletNeedsKeysend, &[]))
 }
 
 /// A failure of the connection test.
@@ -99,20 +102,19 @@ pub enum TestFailure {
 impl TestFailure {
     /// The text of the failure.
     #[must_use]
-    pub fn text(&self) -> String {
+    pub fn text(&self, language: Language) -> String {
         match self {
-            Self::NoInfoEvent => {
-                "The wallet did not publish its information. Examine the connection in your wallet."
-                    .to_owned()
+            Self::NoInfoEvent => language.text(Message::WalletNoInfo, &[]),
+            Self::UnsupportedEncryption => language.text(Message::WalletUnsupportedEncryption, &[]),
+            Self::RelayRejected => language.text(Message::WalletRelayRejected, &[]),
+            Self::WalletError { code } => {
+                language.text(Message::WalletError, &[("code", Value::Text(code))])
             }
-            Self::UnsupportedEncryption => {
-                "The wallet uses an encryption that Rainbrook does not support.".to_owned()
+            Self::InvalidResponse => language.text(Message::WalletInvalidResponse, &[]),
+            Self::Timeout => {
+                language.text(Message::WalletTimeout, &[("seconds", Value::Count(10))])
             }
-            Self::RelayRejected => "The relay did not accept the request.".to_owned(),
-            Self::WalletError { code } => format!("The wallet returned the error {code}."),
-            Self::InvalidResponse => "Rainbrook cannot read the response of the wallet.".to_owned(),
-            Self::Timeout => "The wallet did not answer in 10 seconds.".to_owned(),
-            Self::RelayConnection => RELAY_CONNECTION.to_owned(),
+            Self::RelayConnection => language.text(Message::WalletRelayConnection, &[]),
         }
     }
 }
@@ -120,12 +122,12 @@ impl TestFailure {
 impl UriError {
     /// The text of the error for the user.
     #[must_use]
-    pub const fn text(self) -> &'static str {
+    pub fn text(self, language: Language) -> String {
         match self {
-            Self::Scheme => "This is not a Nostr Wallet Connect link.",
-            Self::PublicKey => "The wallet key in the link is not correct.",
-            Self::Relay => "The link must contain a secure relay address (wss).",
-            Self::Secret => "The secret in the link is not correct.",
+            Self::Scheme => language.text(Message::WalletInvalidScheme, &[]),
+            Self::PublicKey => language.text(Message::WalletInvalidKey, &[]),
+            Self::Relay => language.text(Message::WalletInvalidRelay, &[]),
+            Self::Secret => language.text(Message::WalletInvalidSecret, &[]),
         }
     }
 }
@@ -135,11 +137,13 @@ impl MessageError {
     /// gives the payment text. An event or a content that is not correct gives the text of each
     /// other error.
     #[must_use]
-    pub fn text(self) -> String {
+    pub fn text(self, language: Language) -> String {
         match self {
-            Self::UnsupportedEncryption => TestFailure::UnsupportedEncryption.text(),
-            Self::Unsupported => "The wallet does not support this payment.".to_owned(),
-            Self::InvalidEvent | Self::Encrypt => RELAY_CONNECTION.to_owned(),
+            Self::UnsupportedEncryption => TestFailure::UnsupportedEncryption.text(language),
+            Self::Unsupported => language.text(Message::WalletUnsupportedPayment, &[]),
+            Self::InvalidEvent | Self::Encrypt => {
+                language.text(Message::WalletRelayConnection, &[])
+            }
         }
     }
 }

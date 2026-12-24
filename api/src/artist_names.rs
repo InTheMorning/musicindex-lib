@@ -21,12 +21,13 @@
 //! ```
 use crate::list_filter::optional_params;
 use crate::{FilterState, ListFilter};
+use musicindex_language::Language;
 use musicindex_search::saved_filter::ListRoute;
 
 use crate::generated::{ArtistNameRow, ArtistNamesPage, HostListResponse, RecentFeedsPage};
-use crate::request::{PagedRequest, Requests, Response};
+use crate::request::{ListFailure, PagedRequest, Requests, Response};
 use crate::url::url;
-use crate::{ListEffect, ListState, UNAVAILABLE_TEXT};
+use crate::{ListEffect, ListState};
 use musicindex_search::name_order::{order_key, sort_key};
 use std::collections::HashSet;
 
@@ -166,13 +167,13 @@ impl ArtistNamesQueryState {
         // Each row comes with the key that must start with the prefix.
         let rows: Option<Vec<(String, ArtistNameListRow)>> = match self.source {
             NameSource::Artists => requests
-                .response::<ArtistNamesPage>(page, response, UNAVAILABLE_TEXT, effects)
+                .response::<ArtistNamesPage>(page, response, ListFailure::Unavailable, effects)
                 .map(|rows| rows.into_iter().map(artist_row).collect()),
             NameSource::Releases => requests
-                .response::<RecentFeedsPage>(page, response, UNAVAILABLE_TEXT, effects)
+                .response::<RecentFeedsPage>(page, response, ListFailure::Unavailable, effects)
                 .map(|rows| rows.into_iter().map(|feed| text_row(feed.title)).collect()),
             NameSource::Hosts => requests
-                .response::<HostListResponse>(page, response, UNAVAILABLE_TEXT, effects)
+                .response::<HostListResponse>(page, response, ListFailure::Unavailable, effects)
                 .map(|rows| rows.into_iter().map(|row| text_row(row.host)).collect()),
         };
         let prefix = sort_key(&self.prefix);
@@ -185,11 +186,11 @@ impl ArtistNamesQueryState {
             }
         }
     }
-    fn view(&self, requests: &Requests) -> ArtistNamesView {
+    fn view(&self, requests: &Requests, language: Language) -> ArtistNamesView {
         ArtistNamesView {
             filter: self.filter.clone(),
             rows: self.rows.clone(),
-            state: requests.state(&self.page),
+            state: requests.state(&self.page).view(language),
         }
     }
 }
@@ -312,7 +313,7 @@ impl ArtistNamesList {
             }
             ArtistNamesEvent::NetworkFailed { request } => {
                 if let Some(open) = self.open.as_mut().filter(|open| open.page.sending(request)) {
-                    open.page.fail(UNAVAILABLE_TEXT);
+                    open.page.fail(ListFailure::Unavailable);
                 }
                 return effects;
             }
@@ -342,14 +343,14 @@ impl ArtistNamesList {
 
     /// Gives the rows and state of the list
     #[must_use]
-    pub fn view(&self) -> ArtistNamesView {
+    pub fn view(&self, language: Language) -> ArtistNamesView {
         self.open.as_ref().map_or_else(
             || ArtistNamesView {
                 filter: self.source.filter(self.filter.as_ref()).0,
                 rows: Vec::new(),
                 state: ListState::Idle,
             },
-            |open| open.view(&self.requests),
+            |open| open.view(&self.requests, language),
         )
     }
 }

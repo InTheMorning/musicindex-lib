@@ -5,6 +5,7 @@ use super::{
     NewView,
 };
 use crate::{MediumGroup, NAME_ROW_LIMIT, SearchSort};
+use musicindex_language::Language;
 use musicindex_search::{
     kind::ReleaseKind,
     library_match::{LibraryItem, library_match},
@@ -558,7 +559,7 @@ impl LibraryModel {
             episodes,
         }
     }
-    pub(super) fn lists(&self, view: &LibraryView) -> LibraryListsView {
+    pub(super) fn lists(&self, view: &LibraryView, language: Language) -> LibraryListsView {
         let filter = SavedFilter::parse(&self.saved_text).unwrap_or_default();
         let items = items(&view.releases, &view.single_tracks);
         let kept: HashSet<_> = items
@@ -637,6 +638,7 @@ impl LibraryModel {
                 &view.follows,
                 &public_rows,
                 day_start,
+                language,
             ),
             podcasts: self.podcasts(view, &filter, &kept),
             sorts: self.sorts,

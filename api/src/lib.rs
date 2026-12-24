@@ -22,7 +22,8 @@ pub use search_list::{
 };
 
 mod request;
-pub use request::{ListEffect, ListState, NO_PODCASTS_TEXT, UNAVAILABLE_TEXT};
+use musicindex_language::{Language, Message};
+pub use request::{ListEffect, ListState, no_podcasts_text, unavailable_text};
 
 pub mod letter_rail;
 pub use letter_rail::{rail_letter_at, rail_letter_step, rail_letters, rail_marked_letter};
@@ -139,13 +140,14 @@ impl BrowseTab {
 
     /// Gives the title of the browse tab
     #[must_use]
-    pub const fn title(self) -> &'static str {
-        match self {
-            Self::Releases => "Releases",
-            Self::Artists => "Artists",
-            Self::Tracks => "Tracks",
-            Self::Podcasts => "Podcasts",
-            Self::Backstage => "Backstage",
-        }
+    pub fn title(self, language: Language) -> String {
+        let message = match self {
+            Self::Releases => Message::ScopeReleases,
+            Self::Artists => Message::ScopeArtists,
+            Self::Tracks => Message::ScopeTracks,
+            Self::Podcasts => Message::ScopePodcasts,
+            Self::Backstage => Message::ScopeBackstage,
+        };
+        language.text(message, &[])
     }
 }

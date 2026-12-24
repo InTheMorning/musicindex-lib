@@ -2,15 +2,36 @@
 
 use crate::generated::{ArtistNamesPage, Pagination, RecentFeedsPage, SearchPage};
 use crate::paging::{PAGE_LIMIT, retry_after_secs};
+use musicindex_language::{Language, Message};
 use serde::de::DeserializeOwned;
 use std::collections::HashSet;
 
-/// The text of an unavailable list
-pub const UNAVAILABLE_TEXT: &str = "musicindex is not available";
-/// The note of a node with no group `podcast`. A `404` answer on the
-/// `/podcast/v1` path gives it (musicindex ADR 0140 R-LIVETAB-1 item 4 and
-/// ADR 0149 R-PODSEARCH-2 item 2).
-pub const NO_PODCASTS_TEXT: &str = "This index has no podcasts.";
+/// Gives the text of an unavailable list
+#[must_use]
+pub fn unavailable_text(language: Language) -> String {
+    language.text(Message::RequestUnavailable, &[])
+}
+
+/// The note for a node with no podcast group (musicindex ADR 0140 and ADR 0149)
+#[must_use]
+pub fn no_podcasts_text(language: Language) -> String {
+    language.text(Message::RequestNoPodcasts, &[])
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(crate) enum ListFailure {
+    Unavailable,
+    CannotRunSearch,
+}
+
+impl ListFailure {
+    pub(crate) fn text(self, language: Language) -> String {
+        match self {
+            Self::Unavailable => unavailable_text(language),
+            Self::CannotRunSearch => crate::search_list::cannot_run_text(language),
+        }
+    }
+}
 
 /// An effect that the app does after a list update.
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -40,6 +61,27 @@ pub enum ListState {
     Failed { text: String },
 }
 
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(crate) enum RequestState {
+    Idle,
+    Loading,
+    Paused { until_ms: u64 },
+    Failed { failure: ListFailure },
+}
+
+impl RequestState {
+    pub(crate) fn view(self, language: Language) -> ListState {
+        match self {
+            Self::Idle => ListState::Idle,
+            Self::Loading => ListState::Loading,
+            Self::Paused { until_ms } => ListState::Paused { until_ms },
+            Self::Failed { failure } => ListState::Failed {
+                text: failure.text(language),
+            },
+        }
+    }
+}
+
 /// The state of the request of one entity type.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub(crate) enum Load {
@@ -55,7 +97,7 @@ pub(crate) enum Load {
         cursor: Option<String>,
     },
     Failed {
-        text: &'static str,
+        failure: ListFailure,
         cursor: Option<String>,
     },
 }
@@ -191,9 +233,9 @@ impl PagedRequest {
             _ => None,
         }
     }
-    pub(crate) fn fail(&mut self, text: &'static str) {
+    pub(crate) fn fail(&mut self, failure: ListFailure) {
         self.load = Load::Failed {
-            text,
+            failure,
             cursor: self.cursor(),
         };
     }
@@ -285,7 +327,7 @@ impl Requests {
         &mut self,
         page: &mut PagedRequest,
         response: Response<'_>,
-        bad_request: &'static str,
+        bad_request: ListFailure,
         effects: &mut Vec<ListEffect>,
     ) -> Option<Vec<P::Row>> {
         match response.status {
@@ -295,7 +337,7 @@ impl Requests {
                     page.page(pagination);
                     return Some(rows);
                 }
-                Err(_) => page.fail(UNAVAILABLE_TEXT),
+                Err(_) => page.fail(ListFailure::Unavailable),
             },
             429 => {
                 page.load = Load::Waiting {
@@ -311,23 +353,21 @@ impl Requests {
                 effects.push(ListEffect::WakeAt { at_ms: until });
             }
             400 => page.fail(bad_request),
-            _ => page.fail(UNAVAILABLE_TEXT),
+            _ => page.fail(ListFailure::Unavailable),
         }
         None
     }
-    pub(crate) fn state(&self, page: &PagedRequest) -> ListState {
+    pub(crate) fn state(&self, page: &PagedRequest) -> RequestState {
         match &page.load {
-            Load::Idle => ListState::Idle,
-            Load::Sending { .. } => ListState::Loading,
+            Load::Idle => RequestState::Idle,
+            Load::Sending { .. } => RequestState::Loading,
             Load::Waiting { .. } => {
                 self.paused_until
-                    .map_or(ListState::Loading, |until_ms| ListState::Paused {
+                    .map_or(RequestState::Loading, |until_ms| RequestState::Paused {
                         until_ms,
                     })
             }
-            Load::Failed { text, .. } => ListState::Failed {
-                text: (*text).to_owned(),
-            },
+            Load::Failed { failure, .. } => RequestState::Failed { failure: *failure },
         }
     }
 }

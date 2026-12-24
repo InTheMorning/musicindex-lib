@@ -157,3 +157,256 @@ boost-override-default = Default
 boost-auto-boost-footer = The amount, the daily limit and the minimum play time are in Auto-boost settings.
 boost-history-footer = The app keeps the last { NUMBER($count) } boosts. A tap on a boost shows each payment.
 boost-amount-range = Enter { NUMBER($minimum) } to { NUMBER($maximum) } sats.
+
+wallet-not-connection = This QR code is not a wallet connection.
+wallet-storage-failure = Rainbrook cannot access the saved wallet connection.
+wallet-relay-connection = Rainbrook cannot connect to the relay.
+wallet-connected-alias = Connected to { $alias }. { PLURAL($count) ->
+    [one] { NUMBER($count) } method available.
+   *[other] { NUMBER($count) } methods available.
+    }
+wallet-connected = Connected to the wallet. { PLURAL($count) ->
+    [one] { NUMBER($count) } method available.
+   *[other] { NUMBER($count) } methods available.
+    }
+wallet-needs-keysend = This wallet does not support keysend. Streaming payments need keysend.
+wallet-no-info = The wallet did not publish its information. Examine the connection in your wallet.
+wallet-unsupported-encryption = The wallet uses an encryption that Rainbrook does not support.
+wallet-relay-rejected = The relay did not accept the request.
+wallet-invalid-response = Rainbrook cannot read the response of the wallet.
+wallet-invalid-scheme = This is not a Nostr Wallet Connect link.
+wallet-invalid-key = The wallet key in the link is not correct.
+wallet-invalid-relay = The link must contain a secure relay address (wss).
+wallet-invalid-secret = The secret in the link is not correct.
+wallet-unsupported-payment = The wallet does not support this payment.
+wallet-error = The wallet returned the error { $code }.
+wallet-timeout = The wallet did not answer in { NUMBER($seconds) } seconds.
+queue-end-stop = Stop
+queue-end-play-station = Play selected station
+queue-end-repeat-context = Repeat
+player-drop-limit = The network did not come back within { NUMBER($minutes) } minutes. Tap Play to continue.
+player-stall-budget = The stream did not respond within { NUMBER($seconds) } seconds. Check your connection, then tap Play.
+player-behind-live = { $duration } behind live
+player-spoken-seconds = { PLURAL($seconds) ->
+    [one] { NUMBER($seconds) } second
+   *[other] { NUMBER($seconds) } seconds
+    }
+player-spoken-seconds-behind-live = { PLURAL($seconds) ->
+    [one] { NUMBER($seconds) } second
+   *[other] { NUMBER($seconds) } seconds
+    } behind live
+player-spoken-minutes = { PLURAL($minutes) ->
+    [one] { NUMBER($minutes) } minute
+   *[other] { NUMBER($minutes) } minutes
+    }
+player-spoken-minutes-behind-live = { PLURAL($minutes) ->
+    [one] { NUMBER($minutes) } minute
+   *[other] { NUMBER($minutes) } minutes
+    } behind live
+player-spoken-minutes-seconds = { PLURAL($minutes) ->
+    [one] { NUMBER($minutes) } minute
+   *[other] { NUMBER($minutes) } minutes
+    } { PLURAL($seconds) ->
+    [one] { NUMBER($seconds) } second
+   *[other] { NUMBER($seconds) } seconds
+    }
+player-spoken-minutes-seconds-behind-live = { PLURAL($minutes) ->
+    [one] { NUMBER($minutes) } minute
+   *[other] { NUMBER($minutes) } minutes
+    } { PLURAL($seconds) ->
+    [one] { NUMBER($seconds) } second
+   *[other] { NUMBER($seconds) } seconds
+    } behind live
+player-spoken-hours = { PLURAL($hours) ->
+    [one] { NUMBER($hours) } hour
+   *[other] { NUMBER($hours) } hours
+    }
+player-spoken-hours-behind-live = { PLURAL($hours) ->
+    [one] { NUMBER($hours) } hour
+   *[other] { NUMBER($hours) } hours
+    } behind live
+player-spoken-hours-seconds = { PLURAL($hours) ->
+    [one] { NUMBER($hours) } hour
+   *[other] { NUMBER($hours) } hours
+    } { PLURAL($seconds) ->
+    [one] { NUMBER($seconds) } second
+   *[other] { NUMBER($seconds) } seconds
+    }
+player-spoken-hours-seconds-behind-live = { PLURAL($hours) ->
+    [one] { NUMBER($hours) } hour
+   *[other] { NUMBER($hours) } hours
+    } { PLURAL($seconds) ->
+    [one] { NUMBER($seconds) } second
+   *[other] { NUMBER($seconds) } seconds
+    } behind live
+player-spoken-hours-minutes = { PLURAL($hours) ->
+    [one] { NUMBER($hours) } hour
+   *[other] { NUMBER($hours) } hours
+    } { PLURAL($minutes) ->
+    [one] { NUMBER($minutes) } minute
+   *[other] { NUMBER($minutes) } minutes
+    }
+player-spoken-hours-minutes-behind-live = { PLURAL($hours) ->
+    [one] { NUMBER($hours) } hour
+   *[other] { NUMBER($hours) } hours
+    } { PLURAL($minutes) ->
+    [one] { NUMBER($minutes) } minute
+   *[other] { NUMBER($minutes) } minutes
+    } behind live
+player-spoken-hours-minutes-seconds = { PLURAL($hours) ->
+    [one] { NUMBER($hours) } hour
+   *[other] { NUMBER($hours) } hours
+    } { PLURAL($minutes) ->
+    [one] { NUMBER($minutes) } minute
+   *[other] { NUMBER($minutes) } minutes
+    } { PLURAL($seconds) ->
+    [one] { NUMBER($seconds) } second
+   *[other] { NUMBER($seconds) } seconds
+    }
+player-spoken-hours-minutes-seconds-behind-live = { PLURAL($hours) ->
+    [one] { NUMBER($hours) } hour
+   *[other] { NUMBER($hours) } hours
+    } { PLURAL($minutes) ->
+    [one] { NUMBER($minutes) } minute
+   *[other] { NUMBER($minutes) } minutes
+    } { PLURAL($seconds) ->
+    [one] { NUMBER($seconds) } second
+   *[other] { NUMBER($seconds) } seconds
+    } behind live
+player-interrupted = Playback interrupted
+player-cannot-play = Cannot play the stream
+player-waiting-for-network = Waiting for the network
+player-no-station = Add a station in Settings
+player-seek-spoken = { $position } of { $duration }
+stream-default-artist = Live radio
+download-not-in-library = Not in Library
+download-in-library = In Library
+download-queued = Queued
+download-downloaded = Downloaded
+download-failed = Download failed
+download-percent = Downloading, { NUMBER($percent) } percent
+download-partly = { NUMBER($downloaded) } of { NUMBER($total) } downloaded
+action-add-to-library = Add to Library
+download-page-partly = Partly downloaded
+download-page-running = Downloading
+action-play-next = Play Next
+action-add-to-queue = Add to Queue
+action-add-to-playlist = Add to Playlist…
+action-copy-rss-url = Copy RSS URL
+action-remove-from-library = Remove from Library
+action-download = Download
+action-remove-download = Remove Download
+action-remove-from-playlist = Remove from Playlist
+action-remove-from-up-next = Remove
+action-mark-heard = Mark as Heard
+info-listing = Listing on musicindex.org
+info-rss = RSS feed
+info-open-release = Open Release
+info-support-links = Support links
+info-copy-stream = Copy Stream URL
+info-edit-station = Edit Station
+info-website = Website: { $name }
+info-song = Song: { $name }
+info-now-playing = Now playing: { $name }
+info-station = Station: { $name }
+
+station-read-failed = The stored station list cannot be read.
+station-stream-empty = Enter a stream URL.
+station-stream-invalid = Enter a complete HTTP or HTTPS stream URL.
+station-stream-credentials = Use a stream URL without a username or password.
+station-stream-fragment = Remove the fragment after the # character from the stream URL.
+station-alternate-empty = Enter an alternate stream URL, or leave it empty.
+station-alternate-invalid = Enter a complete HTTP or HTTPS alternate stream URL.
+station-alternate-credentials = Use an alternate stream URL without a username or password.
+station-alternate-fragment = Remove the fragment after the # character from the alternate stream URL.
+station-same-streams = The alternate stream must be different from the stream.
+station-track-info = Enter a correct live value address, or leave the live value address empty.
+station-list-full = Delete a station first. The list already has { NUMBER($count) } stations.
+page-download-all = Download All
+page-remove-all-downloads = Remove All Downloads
+page-following = Following
+page-follow = Follow
+page-playlist-order = Reverse, now Playlist Order
+page-playlist-order-reversed = Reverse, now Playlist Order, Reversed
+page-track-order = Reverse, now Track Order
+page-track-order-reversed = Reverse, now Track Order, Reversed
+page-reverse = Reverse
+page-artist-releases = Artist · { PLURAL($count) ->
+    [one] { NUMBER($count) } release
+   *[other] { NUMBER($count) } releases
+    }
+page-artist = Artist
+page-playlist = Playlist
+page-updated-date = updated { $date }
+page-episodes = { PLURAL($count) ->
+    [one] { NUMBER($count) } episode
+   *[other] { NUMBER($count) } episodes
+    }
+page-track-minutes = { PLURAL($count) ->
+    [one] { NUMBER($count) } track, { NUMBER($minutes) } min
+   *[other] { NUMBER($count) } tracks, { NUMBER($minutes) } min
+    }
+page-track-hours = { PLURAL($count) ->
+    [one] { NUMBER($count) } track, { NUMBER($hours) } h
+   *[other] { NUMBER($count) } tracks, { NUMBER($hours) } h
+    }
+page-track-hours-minutes = { PLURAL($count) ->
+    [one] { NUMBER($count) } track, { NUMBER($hours) } h { NUMBER($minutes) } min
+   *[other] { NUMBER($count) } tracks, { NUMBER($hours) } h { NUMBER($minutes) } min
+    }
+page-episode-minutes = { PLURAL($count) ->
+    [one] { NUMBER($count) } episode, { NUMBER($minutes) } min
+   *[other] { NUMBER($count) } episodes, { NUMBER($minutes) } min
+    }
+page-episode-hours = { PLURAL($count) ->
+    [one] { NUMBER($count) } episode, { NUMBER($hours) } h
+   *[other] { NUMBER($count) } episodes, { NUMBER($hours) } h
+    }
+page-episode-hours-minutes = { PLURAL($count) ->
+    [one] { NUMBER($count) } episode, { NUMBER($hours) } h { NUMBER($minutes) } min
+   *[other] { NUMBER($count) } episodes, { NUMBER($hours) } h { NUMBER($minutes) } min
+    }
+pill-remove-track = { PLURAL($count) ->
+    [one] Removed "{ $title }"
+   *[other] Removed { NUMBER($count) } tracks
+    }
+pill-remove-release = { PLURAL($count) ->
+    [one] Removed "{ $title }"
+   *[other] Removed { NUMBER($count) } releases
+    }
+pill-remove-artist = { PLURAL($count) ->
+    [one] Removed "{ $title }"
+   *[other] Removed { NUMBER($count) } artists
+    }
+pill-remove-download = { PLURAL($count) ->
+    [one] Removed the download of "{ $title }"
+   *[other] Removed { NUMBER($count) } downloads
+    }
+pill-remove-playlist = { PLURAL($count) ->
+    [one] Deleted "{ $title }"
+   *[other] Deleted { NUMBER($count) } playlists
+    }
+pill-remove-station = { PLURAL($count) ->
+    [one] Deleted "{ $title }"
+   *[other] Deleted { NUMBER($count) } stations
+    }
+pill-heard = Marked as heard
+pill-up-next-play = { PLURAL($count) ->
+    [one] Plays next
+   *[other] { NUMBER($count) } tracks play next
+    }
+pill-up-next-add = { PLURAL($count) ->
+    [one] Added to Up Next
+   *[other] Added { NUMBER($count) } tracks to Up Next
+    }
+pill-undo-remove-all = Undo remove all
+pill-undo = Undo
+
+request-no-podcasts = This index has no podcasts.
+request-unavailable = musicindex is not available
+request-cannot-run-search = musicindex cannot run this search
+scope-releases = Releases
+scope-tracks = Tracks
+scope-artists = Artists
+scope-backstage = Backstage
+scope-podcasts = Podcasts

@@ -4,6 +4,7 @@ use common::{body, document, effect, state};
 use musicindex_api::{
     MediumGroup, PublisherLink, RecentFeedsEvent, RecentFeedsList, RecentFeedsQuery,
 };
+use musicindex_language::Language;
 use serde_json::{Value, json};
 fn event(value: &Value) -> RecentFeedsEvent {
     match value["type"].as_str().expect("type") {
@@ -60,7 +61,7 @@ fn cases() {
                 "{} step {index} effects",
                 case["name"]
             );
-            let view = list.view();
+            let view = list.view(Language::En);
             for check in step["needs"].as_array().into_iter().flatten() {
                 let row = check["row"].as_str();
                 assert_eq!(check["edge"], "end");

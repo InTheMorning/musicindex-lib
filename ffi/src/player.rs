@@ -1,5 +1,6 @@
 //! Playback binding types. The crate owns the rules (musicindex ADR 0117).
 use musicindex_api::player as api;
+use musicindex_language::Language;
 use std::sync::Mutex;
 
 /// The app uses this `QueueItem` value
@@ -939,8 +940,9 @@ pub fn queue_end_action_text(action: QueueEndAction) -> String {
 /// Gives the action label that the app shows
 #[uniffi::export]
 #[must_use]
-pub fn queue_end_action_label(action: QueueEndAction) -> String {
-    api::QueueEndAction::from(action).label().into()
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+pub fn queue_end_action_label(action: QueueEndAction, language: String) -> String {
+    api::QueueEndAction::from(action).label(Language::from_tag(&language))
 }
 /// Gives the threshold that the app uses for a boost
 #[uniffi::export]
@@ -959,6 +961,8 @@ pub enum PlaybackState {
     Released,
     Interrupted,
     Failed { message: String },
+    FailedAtDropLimit,
+    FailedAtStallBudget,
 }
 impl From<PlaybackState> for api::PlaybackState {
     fn from(value: PlaybackState) -> Self {
@@ -970,6 +974,8 @@ impl From<PlaybackState> for api::PlaybackState {
             PlaybackState::Released => Self::Released,
             PlaybackState::Interrupted => Self::Interrupted,
             PlaybackState::Failed { message } => Self::Failed { message },
+            PlaybackState::FailedAtDropLimit => Self::FailedAtDropLimit,
+            PlaybackState::FailedAtStallBudget => Self::FailedAtStallBudget,
         }
     }
 }
@@ -983,6 +989,8 @@ impl From<api::PlaybackState> for PlaybackState {
             api::PlaybackState::Released => Self::Released,
             api::PlaybackState::Interrupted => Self::Interrupted,
             api::PlaybackState::Failed { message } => Self::Failed { message },
+            api::PlaybackState::FailedAtDropLimit => Self::FailedAtDropLimit,
+            api::PlaybackState::FailedAtStallBudget => Self::FailedAtStallBudget,
         }
     }
 }
@@ -1259,16 +1267,20 @@ pub struct PlayerScreenInput {
 /// Gives the player screen
 #[uniffi::export]
 #[must_use]
-pub fn player_screen(input: PlayerScreenInput) -> PlayerScreenView {
-    api::player_screen(&api::PlayerScreenInput {
-        state: input.state.into(),
-        has_saved_stream: input.has_saved_stream,
-        waiting_for_network: input.waiting_for_network,
-        source: input.source.into(),
-        window: input.window.map(|w| w.core_window()),
-        position: input.position,
-        duration_seconds: input.duration_seconds,
-    })
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+pub fn player_screen(input: PlayerScreenInput, language: String) -> PlayerScreenView {
+    api::player_screen(
+        &api::PlayerScreenInput {
+            state: input.state.into(),
+            has_saved_stream: input.has_saved_stream,
+            waiting_for_network: input.waiting_for_network,
+            source: input.source.into(),
+            window: input.window.map(|w| w.core_window()),
+            position: input.position,
+            duration_seconds: input.duration_seconds,
+        },
+        Language::from_tag(&language),
+    )
     .into()
 }
 /// Gives the source name
@@ -1328,10 +1340,9 @@ pub fn source_name(
 /// Gives the `playback_status_text` value
 #[uniffi::export]
 #[must_use]
-pub fn playback_status_text(state: PlaybackState) -> Option<String> {
-    api::PlaybackState::from(state)
-        .status_text()
-        .map(str::to_owned)
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+pub fn playback_status_text(state: PlaybackState, language: String) -> Option<String> {
+    api::PlaybackState::from(state).status_text(Language::from_tag(&language))
 }
 /// Gives the `playback_can_stop` value
 #[uniffi::export]
@@ -1342,10 +1353,9 @@ pub fn playback_can_stop(state: PlaybackState) -> bool {
 /// Gives the `playback_error_message` value
 #[uniffi::export]
 #[must_use]
-pub fn playback_error_message(state: PlaybackState) -> Option<String> {
-    api::PlaybackState::from(state)
-        .error_message()
-        .map(str::to_owned)
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+pub fn playback_error_message(state: PlaybackState, language: String) -> Option<String> {
+    api::PlaybackState::from(state).error_message(Language::from_tag(&language))
 }
 /// Gives the transport source of an on-demand item (Rainbrook ADR 0035 §The
 /// sources). `private_medium` is the medium of a private feed, and an item of the
@@ -1415,26 +1425,30 @@ pub fn play_time_text(seconds: f64) -> String {
 /// Gives the `play_time_behind_live` value
 #[uniffi::export]
 #[must_use]
-pub fn play_time_behind_live(seconds: f64) -> String {
-    api::play_time::behind_live(seconds)
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+pub fn play_time_behind_live(seconds: f64, language: String) -> String {
+    api::play_time::behind_live(seconds, Language::from_tag(&language))
 }
 /// Gives the `play_time_spoken` value
 #[uniffi::export]
 #[must_use]
-pub fn play_time_spoken(seconds: f64) -> String {
-    api::play_time::spoken(seconds)
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+pub fn play_time_spoken(seconds: f64, language: String) -> String {
+    api::play_time::spoken(seconds, Language::from_tag(&language))
 }
 /// Gives the `waiting_for_network_status` value
 #[uniffi::export]
 #[must_use]
-pub fn waiting_for_network_status() -> String {
-    api::WAITING_FOR_NETWORK_STATUS.to_owned()
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+pub fn waiting_for_network_status(language: String) -> String {
+    api::waiting_for_network_status(Language::from_tag(&language))
 }
 /// Gives the `no_station_status` value
 #[uniffi::export]
 #[must_use]
-pub fn no_station_status() -> String {
-    api::NO_STATION_STATUS.to_owned()
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+pub fn no_station_status(language: String) -> String {
+    api::no_station_status(Language::from_tag(&language))
 }
 /// Gives the `skip_backward_seconds` value
 #[uniffi::export]
@@ -1458,8 +1472,9 @@ pub fn restart_threshold_seconds() -> f64 {
 /// Gives the seek row with valid times
 #[uniffi::export]
 #[must_use]
-pub fn player_seek_row(position: f64, duration_seconds: f64) -> SeekRow {
-    api::SeekRow::new(position, duration_seconds).into()
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+pub fn player_seek_row(position: f64, duration_seconds: f64, language: String) -> SeekRow {
+    api::SeekRow::new(position, duration_seconds, Language::from_tag(&language)).into()
 }
 /// The app uses this `LimitsEvent` value
 #[derive(Clone, Debug, PartialEq, uniffi::Enum)]
@@ -1507,10 +1522,10 @@ pub enum LimitsAction {
     StopChime,
     /// The app releases the player as at Stop, keeps the position and sets `Released`.
     ReleaseAtPauseLimit,
-    /// The app stops, keeps the position and shows the message as a failed stream.
-    StopAtDropLimit { message: String },
-    /// The app fails the stream with the message.
-    FailAtStallBudget { message: String },
+    /// The app stops, keeps the position and sets `PlaybackState::FailedAtDropLimit`.
+    StopAtDropLimit,
+    /// The app fails the stream and sets `PlaybackState::FailedAtStallBudget`.
+    FailAtStallBudget,
 }
 impl From<api::LimitsAction> for LimitsAction {
     fn from(value: api::LimitsAction) -> Self {
@@ -1518,8 +1533,8 @@ impl From<api::LimitsAction> for LimitsAction {
             api::LimitsAction::StartChime => Self::StartChime,
             api::LimitsAction::StopChime => Self::StopChime,
             api::LimitsAction::ReleaseAtPauseLimit => Self::ReleaseAtPauseLimit,
-            api::LimitsAction::StopAtDropLimit { message } => Self::StopAtDropLimit { message },
-            api::LimitsAction::FailAtStallBudget { message } => Self::FailAtStallBudget { message },
+            api::LimitsAction::StopAtDropLimit => Self::StopAtDropLimit,
+            api::LimitsAction::FailAtStallBudget => Self::FailAtStallBudget,
         }
     }
 }

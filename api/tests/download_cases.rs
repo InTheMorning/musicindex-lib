@@ -1,5 +1,6 @@
 //! Shared download cases (musicindex ADR 0117 R-CORE-5).
 use musicindex_api::download::*;
+use musicindex_language::Language;
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
 use std::{collections::BTreeSet, path::Path};
@@ -30,7 +31,7 @@ fn effects_json(effects: Vec<DownloadEffect>) -> Value {
     value
 }
 fn check_track_actions(c: &Value) {
-    let actions = track_row_actions(&read(&c["input"]));
+    let actions = track_row_actions(&read(&c["input"]), Language::En);
     assert_eq!(json!(actions), c["expected"]);
     for (slide, full) in [
         (&actions.leading, actions.leading_full),
@@ -160,8 +161,8 @@ fn shared_download_cases() {
                     ),
                     "words" => {
                         let s: LibraryItemState = read(&c["state"]);
-                        assert_eq!(s.word(), text(c, "word"));
-                        assert_eq!(s.page_word(), text(c, "page_word"));
+                        assert_eq!(s.word(Language::En), text(c, "word"));
+                        assert_eq!(s.page_word(Language::En), text(c, "page_word"));
                         assert_eq!(json!(s.tap()), c["tap"]);
                         assert_eq!(json!(s.color_role()), c["color_role"]);
                     }

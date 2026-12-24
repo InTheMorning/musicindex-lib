@@ -1,5 +1,6 @@
 //! Shared stream cases from the Rainbrook Core tests at Rainbrook commit 88f07f2 (musicindex ADR
 //! 0117 R-CORE-5). The Swift and the Kotlin binding tests run the same files.
+use musicindex_language::Language;
 use musicindex_relay_client::{
     live_value::decode_live_value,
     track_display::{Artwork, PublicationDay, TrackDisplay, decode_track_display},
@@ -194,7 +195,7 @@ fn track_lines_cases() {
         )
         .as_ref()
         .map_or(Value::Null, write_lines),
-        "now_playing_artist" => json!(read_lines(&c["lines"]).now_playing_artist()),
+        "now_playing_artist" => json!(read_lines(&c["lines"]).now_playing_artist(Language::En)),
         "with_station" => write_lines(&TrackLines::with_station(
             (!c["lines"].is_null()).then(|| read_lines(&c["lines"])),
             read_station(&c["station"]).as_ref(),
@@ -202,7 +203,7 @@ fn track_lines_cases() {
             s(c, "fallback_title"),
         )),
         "defaults" => json!({
-            "now_playing_artist": track_lines::DEFAULT_NOW_PLAYING_ARTIST,
+            "now_playing_artist": track_lines::default_now_playing_artist(Language::En),
         }),
         other => panic!("unknown section {other}"),
     });

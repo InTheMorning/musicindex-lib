@@ -4,6 +4,7 @@ use common::{body, document, effect, state};
 use musicindex_api::{
     LiveSegment, LiveSegmentView, LiveTabEvent, LiveTabList, LiveTabRow, LiveTabSection,
 };
+use musicindex_language::Language;
 use serde_json::{Value, json};
 
 fn event(value: &Value) -> LiveTabEvent {
@@ -95,7 +96,7 @@ fn cases() {
                 "{} step {index} effects",
                 case["name"]
             );
-            let v = list.view();
+            let v = list.view(Language::En);
             let actual = json!({"segments":v.segments.iter().copied().map(segment_text).collect::<Vec<_>>(),"segment":segment_text(v.segment),"music":catalog(&v.music),"podcasts":catalog(&v.podcasts),"filter":filter(&v.filter),"live_now":v.live_now.iter().map(row).collect::<Vec<_>>(),
                 "starting_soon":v.starting_soon.iter().map(row).collect::<Vec<_>>(),
                 "recently_live":v.recently_live.iter().map(row).collect::<Vec<_>>(),

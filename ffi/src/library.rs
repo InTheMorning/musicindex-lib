@@ -1,6 +1,7 @@
 //! The Library binding (musicindex ADR 0117 R-CORE-1).
 
 use musicindex_api::library as core;
+use musicindex_language::Language;
 use std::sync::Mutex;
 
 /// A JSON field that the binding could not read
@@ -796,8 +797,11 @@ impl LibraryModel {
 
     /// Gives all Library rows
     #[must_use]
-    pub fn view(&self) -> LibraryView {
-        crate::lock(&self.model).view().into()
+    #[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+    pub fn view(&self, language: String) -> LibraryView {
+        crate::lock(&self.model)
+            .view(Language::from_tag(&language))
+            .into()
     }
 
     /// Gives Library names that start with the prefix and pass the saved filter
@@ -878,11 +882,11 @@ mod tests {
                 follows: None,
             })
             .unwrap();
-        let before = model.view();
+        let before = model.view("en".into());
         let mut track = before.single_tracks[0].clone();
         track.source = Some("{".into());
         assert!(model.update(LibraryEvent::AddTrack { track }).is_err());
-        assert_eq!(model.view(), before);
+        assert_eq!(model.view("en".into()), before);
         assert_eq!(read_json(Some("null".into())).unwrap(), None);
     }
 }

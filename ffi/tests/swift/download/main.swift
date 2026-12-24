@@ -95,7 +95,7 @@ func checkTrackActions(_ c: Object) {
         selecting: flag(input, "selecting"),
         playable: flag(input, "playable"),
         privateFeed: flag(input, "private_feed")
-    ))
+    ), language: "en")
     check([
         "menu": actions.menu.map(trackItemJSON),
         "leading": actions.leading.map(trackItemJSON),
@@ -182,7 +182,7 @@ for subject in ["queue","stored","file-name","item-state","model","playback","tr
             case "track":check(stateJSON(trackItemState(inLibrary:flag(c,"in_library"),hasFile:flag(c,"has_file"),job:jobState(c["job"]),fraction:fraction(c["fraction"]))),c["expected"]!)
             case "release":check(stateJSON(releaseItemState(inLibrary:flag(c,"in_library"),tracks:(c["tracks"] as! [Object]).map(state))),c["expected"]!)
             case "words":
-                let s=state(c["state"] as! Object);check(libraryItemWord(state:s),c["word"]!);check(libraryItemPageWord(state:s),c["page_word"]!)
+                let s=state(c["state"] as! Object);check(libraryItemWord(state:s, language: "en"),c["word"]!);check(libraryItemPageWord(state:s, language: "en"),c["page_word"]!)
                 let tap:String=switch libraryItemTap(state:s) {case .addToLibrary:"add_to_library";case .more:"more";case .stopDownload:"stop_download";case .retryDownload:"retry_download"}
                 let color:String=switch libraryItemColorRole(state:s) {case .secondary:"secondary";case .accent:"accent";case .warning:"warning"}
                 check(tap,c["tap"]!);check(color,c["color_role"]!)

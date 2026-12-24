@@ -6,6 +6,7 @@
 mod common;
 use common::{body, document, effect};
 use musicindex_api::station::*;
+use musicindex_language::Language;
 use serde_json::{Value, json};
 
 fn text(v: &Value, key: &str) -> String {
@@ -103,7 +104,7 @@ fn station(s: &Station) -> Value {
     serde_json::from_str::<Value>(&list.to_json()).expect("stored station")[0].clone()
 }
 fn result(v: &StationResult) -> Value {
-    json!({"changed":v.changed,"error":v.error.as_ref().map(|e| station_error_text(e)),
+    json!({"changed":v.changed,"error":v.error.as_ref().map(|e| station_error_text(e, Language::En)),
         "deletion":v.deletion.as_ref().map(|d| json!({"station":station(&d.station),"index":d.index,"was_selected":d.was_selected})),
         "play":v.play.as_ref().map(|p| json!({"id":p.id,"candidates":p.candidates,"live_values":values(&p.live_values),"track_info":p.track_info})),
         "effects":v.effects.iter().map(effect).collect::<Vec<_>>()})
@@ -146,7 +147,7 @@ fn cases() {
         let mut deletions = std::collections::HashMap::new();
         if let Some(expected) = case.get("view") {
             subset(
-                &view(&list.view()),
+                &view(&list.view(Language::En)),
                 expected,
                 case["name"].as_str().expect("name"),
             );
@@ -173,7 +174,7 @@ fn cases() {
             if r.deletion.is_some() {
                 deletion = r.deletion.clone();
             }
-            let actual = json!({"result":result(&r),"view":view(&list.view()),"stored":serde_json::from_str::<Value>(&list.to_json()).expect("stored")});
+            let actual = json!({"result":result(&r),"view":view(&list.view(Language::En)),"stored":serde_json::from_str::<Value>(&list.to_json()).expect("stored")});
             if let Some(expected) = step["expect"].get("stored") {
                 assert_eq!(
                     &actual["stored"], expected,

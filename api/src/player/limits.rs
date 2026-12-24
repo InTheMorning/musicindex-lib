@@ -18,6 +18,7 @@
 //!     vec![LimitsAction::ReleaseAtPauseLimit]
 //! );
 //! ```
+use musicindex_language::{Language, Message, Value};
 use serde::{Deserialize, Serialize};
 
 /// The pause limit in seconds on the clock (Rainbrook ADR 0053 §The pause limit item 1)
@@ -31,11 +32,18 @@ pub const DROP_LIMIT_SECONDS: f64 = 300.0;
 /// The stall budget in seconds with a satisfied network path (Rainbrook ADR 0021 §The stall budget)
 pub const STALL_BUDGET_SECONDS: u32 = 60;
 /// The error text at the total drop limit (Rainbrook ADR 0053 §The offline drop limit item 3)
-pub const DROP_LIMIT_MESSAGE: &str =
-    "The network did not come back within 5 minutes. Tap Play to continue.";
+#[must_use]
+pub fn drop_limit_message(language: Language) -> String {
+    language.text(Message::PlayerDropLimit, &[("minutes", Value::Count(5))])
+}
 /// The error text at the end of the stall budget (Rainbrook ADR 0021 §The stall budget)
-pub const STALL_BUDGET_MESSAGE: &str =
-    "The stream did not respond within 60 seconds. Check your connection, then tap Play.";
+#[must_use]
+pub fn stall_budget_message(language: Language) -> String {
+    language.text(
+        Message::PlayerStallBudget,
+        &[("seconds", Value::Count(i64::from(STALL_BUDGET_SECONDS)))],
+    )
+}
 
 /// An event that the app sends with its time in seconds
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
@@ -101,17 +109,13 @@ pub enum LimitsAction {
     /// The app releases the item, the relay clients and the audio session, as at Stop.
     /// It keeps the source, the queue and the position, and it sets `PlaybackState::Released`.
     ReleaseAtPauseLimit,
-    /// The app stops and keeps the position, as at the pause limit, and shows the message
-    /// as the error of a failed stream. An Icecast station stops as at Stop.
-    StopAtDropLimit {
-        /// The app shows this error text.
-        message: String,
-    },
-    /// The app fails the stream with the message, as before the drop limit.
-    FailAtStallBudget {
-        /// The app shows this error text.
-        message: String,
-    },
+    /// The app stops and keeps the position, as at the pause limit. It sets
+    /// `PlaybackState::FailedAtDropLimit`, which gives the error text. An Icecast station
+    /// stops as at Stop.
+    StopAtDropLimit,
+    /// The app fails the stream, as before the drop limit. It sets
+    /// `PlaybackState::FailedAtStallBudget`, which gives the error text.
+    FailAtStallBudget,
 }
 
 /// The limit that runs
@@ -234,9 +238,7 @@ impl PlaybackLimits {
                     }
                     if *counted >= STALL_BUDGET_SECONDS {
                         self.phase = Phase::Failed;
-                        actions.push(LimitsAction::FailAtStallBudget {
-                            message: STALL_BUDGET_MESSAGE.to_owned(),
-                        });
+                        actions.push(LimitsAction::FailAtStallBudget);
                     }
                 }
             }
@@ -261,7 +263,7 @@ impl PlaybackLimits {
                 Some(match chime {
                     Chime::Waiting { start } => (start, LimitsAction::StartChime),
                     Chime::Playing { stop } => (stop, LimitsAction::StopChime),
-                    Chime::Ended => (deadline, drop_limit_action()),
+                    Chime::Ended => (deadline, LimitsAction::StopAtDropLimit),
                 }),
             ),
             Phase::Failed => (LimitsPhase::Failed, None),
@@ -309,7 +311,7 @@ impl PlaybackLimits {
                 }
                 if at >= *deadline {
                     self.phase = Phase::Failed;
-                    actions.push(drop_limit_action());
+                    actions.push(LimitsAction::StopAtDropLimit);
                 }
             }
             _ => {}
@@ -330,10 +332,5 @@ impl LimitsEvent {
             | Self::Second { at, .. }
             | Self::Time { at } => *at,
         }
-    }
-}
-fn drop_limit_action() -> LimitsAction {
-    LimitsAction::StopAtDropLimit {
-        message: DROP_LIMIT_MESSAGE.to_owned(),
     }
 }

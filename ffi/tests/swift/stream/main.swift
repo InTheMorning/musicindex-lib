@@ -151,12 +151,12 @@ func apply(_ file: String, _ section: String, _ c: Object) throws -> Any {
     case "select" where file == "track-lines-cases.json":
         return trackLinesSelect(relay: try track(c["relay"]), icy: readIcyTrack(c["icy"]),
                                 fallbackTitle: text(c, "fallback_title")).map(lines) ?? null
-    case "now_playing_artist": return trackLinesNowPlayingArtist(lines: readLines(c["lines"]))
+    case "now_playing_artist": return trackLinesNowPlayingArtist(lines: readLines(c["lines"]), language: "en")
     case "with_station":
         return lines(trackLinesWithStation(lines: (c["lines"] as? Object).map(readLines),
                                            station: readStation(c["station"]), valueEnded: flag(c, "value_ended"),
                                            fallbackTitle: text(c, "fallback_title")))
-    case "defaults": return ["now_playing_artist": trackLinesDefaultNowPlayingArtist()] as Object
+    case "defaults": return ["now_playing_artist": trackLinesDefaultNowPlayingArtist(language: "en")] as Object
     case "identities":
         let payload = try decodeLiveValue(body: Data(text(c, "body").utf8))!
         guard let s = stationIdentity(payload: payload) else { return null }

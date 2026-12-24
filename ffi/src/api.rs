@@ -1,6 +1,7 @@
 //! The search list of the API client (musicindex ADR 0125 R-API-2). The crate
 //! `musicindex-api` holds each rule. This module only changes the types.
 
+use musicindex_language::Language;
 use std::sync::Mutex;
 
 use musicindex_api as api;
@@ -121,8 +122,9 @@ impl From<api::SearchScope> for SearchListScope {
 /// Gives the title of the search scope
 #[uniffi::export]
 #[must_use]
-pub fn search_scope_title(scope: SearchListScope) -> String {
-    api::SearchScope::from(scope).title().to_owned()
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+pub fn search_scope_title(scope: SearchListScope, language: String) -> String {
+    api::SearchScope::from(scope).title(Language::from_tag(&language))
 }
 
 /// The sort of the rows of each scope.
@@ -573,8 +575,11 @@ impl SearchList {
 
     /// Gives the view of the list.
     #[must_use]
-    pub fn view(&self) -> SearchListView {
-        crate::lock(&self.list).view().into()
+    #[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+    pub fn view(&self, language: String) -> SearchListView {
+        crate::lock(&self.list)
+            .view(Language::from_tag(&language))
+            .into()
     }
     /// Tells if the app sends `LoadMore` at the visible end of `scope`
     ///
@@ -606,7 +611,7 @@ mod tests {
             text: "rain".to_owned(),
         });
         assert_eq!(effects.len(), 4);
-        assert_eq!(list.view().scopes.len(), 5);
+        assert_eq!(list.view("en".into()).scopes.len(), 5);
     }
 }
 
@@ -896,8 +901,11 @@ impl RecentFeedsList {
     }
     /// Gives the rows and state of the list
     #[must_use]
-    pub fn view(&self) -> RecentFeedsView {
-        crate::lock(&self.list).view().into()
+    #[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+    pub fn view(&self, language: String) -> RecentFeedsView {
+        crate::lock(&self.list)
+            .view(Language::from_tag(&language))
+            .into()
     }
     /// Tells if the app sends `LoadMore` at the visible end of the list
     ///
@@ -1056,8 +1064,11 @@ impl ArtistNamesList {
     }
     /// Gives the rows and state of the list
     #[must_use]
-    pub fn view(&self) -> ArtistNamesView {
-        crate::lock(&self.list).view().into()
+    #[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+    pub fn view(&self, language: String) -> ArtistNamesView {
+        crate::lock(&self.list)
+            .view(Language::from_tag(&language))
+            .into()
     }
 }
 
@@ -1135,8 +1146,9 @@ pub fn browse_tabs() -> Vec<BrowseTab> {
 /// Gives the title of the browse tab
 #[uniffi::export]
 #[must_use]
-pub fn browse_tab_title(tab: BrowseTab) -> String {
-    api::BrowseTab::from(tab).title().to_owned()
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+pub fn browse_tab_title(tab: BrowseTab, language: String) -> String {
+    api::BrowseTab::from(tab).title(Language::from_tag(&language))
 }
 
 /// A row of the Artists or Backstage browse list
@@ -1390,8 +1402,11 @@ impl ArtistBrowseList {
     }
     /// Gives the rows and the state of the list
     #[must_use]
-    pub fn view(&self) -> ArtistBrowseView {
-        crate::lock(&self.list).view().into()
+    #[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+    pub fn view(&self, language: String) -> ArtistBrowseView {
+        crate::lock(&self.list)
+            .view(Language::from_tag(&language))
+            .into()
     }
     /// Tells if the app sends `LoadMore` at the visible end of the list
     ///
@@ -1569,8 +1584,11 @@ impl RecentTracksList {
     }
     /// Gives the rows and the state of the list
     #[must_use]
-    pub fn view(&self) -> RecentTracksView {
-        crate::lock(&self.list).view().into()
+    #[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+    pub fn view(&self, language: String) -> RecentTracksView {
+        crate::lock(&self.list)
+            .view(Language::from_tag(&language))
+            .into()
     }
     /// Tells if the app sends `LoadMore` at the visible end of the list
     ///
@@ -1853,7 +1871,8 @@ impl From<api::InfoMenuAction> for InfoMenuAction {
 /// feed body (musicindex ADR 0117 R-CORE-1).
 #[uniffi::export]
 #[must_use]
-pub fn info_menu_state(input: InfoMenuInput) -> InfoMenuState {
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+pub fn info_menu_state(input: InfoMenuInput, language: String) -> InfoMenuState {
     let input = api::InfoMenuInput {
         song: input.song.map(Into::into),
         track_title: input.track_title,
@@ -1866,7 +1885,7 @@ pub fn info_menu_state(input: InfoMenuInput) -> InfoMenuState {
             stream_url: station.stream_url,
         }),
     };
-    let state = api::info_menu_state(&input);
+    let state = api::info_menu_state(&input, Language::from_tag(&language));
     InfoMenuState {
         groups: state
             .groups
@@ -2194,8 +2213,11 @@ impl LiveTabList {
     }
     /// Gives the rows and state of the tab
     #[must_use]
-    pub fn view(&self) -> LiveTabView {
-        crate::lock(&self.list).view().into()
+    #[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+    pub fn view(&self, language: String) -> LiveTabView {
+        crate::lock(&self.list)
+            .view(Language::from_tag(&language))
+            .into()
     }
 }
 
@@ -2535,8 +2557,8 @@ pub enum PageDatePart {
 /// The binding of a metadata line date (musicindex ADR 0142 R-PAGEHEADER-5 item 4)
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct PageLineDate {
-    /// The word before the date, for example "updated".
-    pub label: Option<String>,
+    /// The line shows the date of an update when this value is `true`.
+    pub updated: bool,
     /// The time in Unix seconds.
     pub unix_secs: i64,
     /// The part of the date that the app shows.
@@ -2555,7 +2577,7 @@ impl From<api::PageMetadataLine> for PageMetadataLine {
         Self {
             words: value.words,
             date: value.date.map(|date| PageLineDate {
-                label: date.label,
+                updated: date.updated,
                 unix_secs: date.unix_secs,
                 part: match date.part {
                     api::PageDatePart::Year => PageDatePart::Year,
@@ -2570,7 +2592,7 @@ impl From<PageMetadataLine> for api::PageMetadataLine {
         Self {
             words: value.words,
             date: value.date.map(|date| api::PageLineDate {
-                label: date.label,
+                updated: date.updated,
                 unix_secs: date.unix_secs,
                 part: match date.part {
                     PageDatePart::Year => api::PageDatePart::Year,
@@ -3127,8 +3149,11 @@ impl FeedPage {
     }
     /// Gives the header, rows and request state
     #[must_use]
-    pub fn view(&self) -> FeedPageView {
-        crate::lock(&self.page).view().into()
+    #[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+    pub fn view(&self, language: String) -> FeedPageView {
+        crate::lock(&self.page)
+            .view(Language::from_tag(&language))
+            .into()
     }
 }
 /// The binding of the download states (musicindex ADR 0153 R-GROUPDL-4)
@@ -3155,12 +3180,14 @@ impl From<PageDownloads> for api::PageDownloads {
 /// Gives the header actions in display sequence
 #[uniffi::export(default(downloads = None))]
 #[must_use]
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
 pub fn page_actions(
     kind: PageKind,
     can_play: bool,
     has_funding: bool,
     track_count: u32,
     downloads: Option<PageDownloads>,
+    language: String,
 ) -> PageActions {
     let downloads = downloads.map(Into::into);
     api::page_actions(
@@ -3169,6 +3196,7 @@ pub fn page_actions(
         has_funding,
         track_count,
         downloads.as_ref(),
+        Language::from_tag(&language),
     )
     .into()
 }
@@ -3176,8 +3204,9 @@ pub fn page_actions(
 /// Gives the label of the follow item (musicindex ADR 0155 R-NEW-2)
 #[uniffi::export]
 #[must_use]
-pub fn page_follow_word(following: bool) -> String {
-    api::page_follow_word(following).into()
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+pub fn page_follow_word(following: bool, language: String) -> String {
+    api::page_follow_word(following, Language::from_tag(&language))
 }
 
 /// Tells if a page has the Reverse toggle (musicindex ADR 0054 R-LIST-14, Rainbrook ADR 0048 item 35)
@@ -3208,12 +3237,20 @@ pub struct PageReverseItem {
 /// Gives the Reverse toggle, or no toggle (musicindex ADR 0054 R-LIST-14)
 #[uniffi::export]
 #[must_use]
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
 pub fn page_reverse_item(
     kind: PageKind,
     track_count: u32,
     reversed: bool,
+    language: String,
 ) -> Option<PageReverseItem> {
-    api::reverse_item(kind.into(), track_count, reversed).map(|item| PageReverseItem {
+    api::reverse_item(
+        kind.into(),
+        track_count,
+        reversed,
+        Language::from_tag(&language),
+    )
+    .map(|item| PageReverseItem {
         title: item.title,
         accessible_name: item.accessible_name,
         is_on: item.is_on,
@@ -3492,8 +3529,11 @@ impl PillModel {
 
     /// Gives the complete view
     #[must_use]
-    pub fn view(&self) -> PillView {
-        crate::lock(&self.model).view().into()
+    #[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+    pub fn view(&self, language: String) -> PillView {
+        crate::lock(&self.model)
+            .view(Language::from_tag(&language))
+            .into()
     }
 }
 
@@ -3501,8 +3541,16 @@ impl PillModel {
 #[uniffi::export]
 #[must_use]
 #[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
-pub fn page_metadata_text(line: PageMetadataLine, date_text: Option<String>) -> String {
-    api::page_metadata_text(&line.into(), date_text.as_deref())
+pub fn page_metadata_text(
+    line: PageMetadataLine,
+    date_text: Option<String>,
+    language: String,
+) -> String {
+    api::page_metadata_text(
+        &line.into(),
+        date_text.as_deref(),
+        Language::from_tag(&language),
+    )
 }
 
 /// The binding of `release_metadata_line` (musicindex ADR 0142 R-PAGEHEADER-5)
@@ -3519,15 +3567,17 @@ pub fn release_metadata_line(
 /// The binding of `artist_metadata_line` (musicindex ADR 0142 R-PAGEHEADER-5)
 #[uniffi::export]
 #[must_use]
-pub fn artist_metadata_line(releases: Option<i64>) -> PageMetadataLine {
-    api::artist_metadata_line(releases).into()
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+pub fn artist_metadata_line(releases: Option<i64>, language: String) -> PageMetadataLine {
+    api::artist_metadata_line(releases, Language::from_tag(&language)).into()
 }
 
 /// The binding of `playlist_metadata_line` (musicindex ADR 0142 R-PAGEHEADER-5)
 #[uniffi::export]
 #[must_use]
-pub fn playlist_metadata_line(updated: Option<i64>) -> PageMetadataLine {
-    api::playlist_metadata_line(updated).into()
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+pub fn playlist_metadata_line(updated: Option<i64>, language: String) -> PageMetadataLine {
+    api::playlist_metadata_line(updated, Language::from_tag(&language)).into()
 }
 
 /// The binding of `page_total_text` (musicindex ADR 0142 R-PAGEHEADER-5). No
@@ -3538,10 +3588,12 @@ pub fn playlist_metadata_line(updated: Option<i64>) -> PageMetadataLine {
 pub fn page_total_text(
     durations: Vec<Option<i64>>,
     group: Option<crate::station::MediumGroup>,
+    language: String,
 ) -> Option<String> {
     api::page_total_text(
         &durations,
         group.map_or(api::MediumGroup::Music, Into::into),
+        Language::from_tag(&language),
     )
 }
 

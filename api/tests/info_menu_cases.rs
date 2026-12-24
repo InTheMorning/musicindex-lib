@@ -4,6 +4,7 @@ use musicindex_api::{
     InfoMenuAction, InfoMenuInput, InfoMenuStation, MediumGroup, PlayFeed, TrackSong,
     info_menu_state, info_menu_support_links, payload_group, track_song_select,
 };
+use musicindex_language::Language;
 use musicindex_relay_client::live_value::LiveValuePayload;
 use musicindex_relay_client::track_display::{SupportLink, TrackDisplay};
 use serde_json::{Value, json};
@@ -109,7 +110,7 @@ fn menu(event: &Value) -> Value {
             stream_url: optional(&event["station"], "stream_url"),
         }),
     };
-    let state = info_menu_state(&input);
+    let state = info_menu_state(&input, Language::En);
     let groups: Vec<Value> = state
         .groups
         .into_iter()

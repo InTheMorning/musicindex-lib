@@ -5,11 +5,12 @@ use crate::generated::{
     FeedResponse, Pagination, PlaylistPublisherResponse, PlaylistPublisherRow, RecentFeedsPage,
 };
 use crate::list_filter::optional_params;
-use crate::request::{Page, PagedRequest, Requests, Response};
+use crate::request::{ListFailure, Page, PagedRequest, RequestState, Requests, Response};
 use crate::{
     FilterState, ListEffect, ListFilter, ListState, NodeOptions, RecentFeedRow, RecentFeedsEvent,
-    RecentFeedsList, RecentFeedsQuery, UNAVAILABLE_TEXT,
+    RecentFeedsList, RecentFeedsQuery,
 };
+use musicindex_language::Language;
 use musicindex_search::saved_filter::ListRoute;
 
 impl Page for PlaylistPublisherResponse {
@@ -102,10 +103,10 @@ impl Remote {
     pub fn requests_mut(&mut self) -> [&mut Requests; 2] {
         [&mut self.requests, self.recent.requests_mut()]
     }
-    pub fn facts_state(&self) -> ListState {
-        self.facts_read
-            .as_ref()
-            .map_or(ListState::Idle, |r| self.requests.state(&r.page))
+    pub fn facts_state(&self, language: Language) -> ListState {
+        self.facts_read.as_ref().map_or(ListState::Idle, |r| {
+            self.requests.state(&r.page).view(language)
+        })
     }
     pub fn matching(&self) -> Option<&PublicData> {
         self.public.as_ref().filter(|d| d.saved == self.filter)
@@ -154,7 +155,7 @@ impl Remote {
         if !self.public_active || self.curators.is_none() {
             return;
         }
-        let view = self.recent.view();
+        let view = self.recent.view(Language::En);
         match view.state {
             ListState::Failed { .. } => {
                 self.public = None;
@@ -478,7 +479,8 @@ fn read_page<P: Page>(
     effects: &mut Vec<ListEffect>,
 ) -> Option<Finished<P::Row>> {
     let read = current.as_mut().filter(|r| r.page.sending(request))?;
-    if let Some(rows) = requests.response::<P>(&mut read.page, response, UNAVAILABLE_TEXT, effects)
+    if let Some(rows) =
+        requests.response::<P>(&mut read.page, response, ListFailure::Unavailable, effects)
     {
         read.rows.extend(rows);
         if read.page.has_next_page() {
@@ -486,7 +488,7 @@ fn read_page<P: Page>(
         } else {
             return current.take().map(Ok);
         }
-    } else if matches!(requests.state(&read.page), ListState::Failed { .. }) {
+    } else if matches!(requests.state(&read.page), RequestState::Failed { .. }) {
         return current.take().map(Err);
     }
     None

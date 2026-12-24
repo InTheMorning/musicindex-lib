@@ -7,6 +7,7 @@
 //!
 //! ```
 //! use musicindex_api::{StationList, StationEvent};
+//! use musicindex_language::Language;
 //!
 //! let mut stations = StationList::new("https://node.example");
 //! let added = stations.update(StationEvent::AddTyped {
@@ -15,7 +16,7 @@
 //!     alternate_stream: String::new(), track_info: String::new(),
 //! });
 //! assert!(added.changed);
-//! assert!(stations.view().rows[0].can_play);
+//! assert!(stations.view(Language::En).rows[0].can_play);
 //! let played = stations.update(StationEvent::Play {
 //!     id: "station-a".into(), now_ms: 0,
 //! });
@@ -23,6 +24,7 @@
 //! assert!(played.effects.is_empty());
 //! ```
 
+use musicindex_language::{Language, Message, Value};
 use std::collections::HashMap;
 use std::fmt;
 
@@ -34,10 +36,10 @@ use musicindex_relay_client::{event::parse_relay_event, live_item::LiveValueTag}
 use serde::{Deserialize, Serialize};
 use unicode_segmentation::UnicodeSegmentation;
 
+use crate::ListEffect;
 use crate::generated::{FeedDetailPage, FeedResponse, LiveItemAlternateEnclosureResponse};
-use crate::request::{PagedRequest, Requests, Response};
+use crate::request::{ListFailure, PagedRequest, RequestState, Requests, Response};
 use crate::url::{encode_into, url};
-use crate::{ListEffect, ListState, UNAVAILABLE_TEXT};
 
 /// The maximum station count
 pub const MAXIMUM_STATION_COUNT: usize = 20;
@@ -135,9 +137,7 @@ pub enum StationError {
 }
 /// An unreadable stored station list
 #[derive(Clone, Debug, Eq, PartialEq)]
-pub struct StationReadError {
-    pub detail: String,
-}
+pub struct StationReadError;
 macro_rules! display_error {
     ($ty:ty) => {
         impl fmt::Display for $ty {
@@ -152,37 +152,51 @@ display_error!(AddressError);
 display_error!(StationError);
 display_error!(StationReadError);
 
+impl StationReadError {
+    /// Gives the text of a stored station list error
+    #[must_use]
+    pub fn text(self, language: Language) -> String {
+        language.text(Message::StationReadFailed, &[])
+    }
+}
+
 /// Gives the station editor text from Rainbrook ADR 0017
 #[must_use]
-pub fn station_error_text(error: &StationError) -> &'static str {
+pub fn station_error_text(error: &StationError, language: Language) -> String {
     match error {
-        StationError::Stream(AddressError::Empty) => "Enter a stream URL.",
+        StationError::Stream(AddressError::Empty) => {
+            language.text(Message::StationStreamEmpty, &[])
+        }
         StationError::Stream(AddressError::InvalidUrl) => {
-            "Enter a complete HTTP or HTTPS stream URL."
+            language.text(Message::StationStreamInvalid, &[])
         }
         StationError::Stream(AddressError::Credentials) => {
-            "Use a stream URL without a username or password."
+            language.text(Message::StationStreamCredentials, &[])
         }
         StationError::Stream(AddressError::Fragment) => {
-            "Remove the fragment after the # character from the stream URL."
+            language.text(Message::StationStreamFragment, &[])
         }
         StationError::AlternateStream(AddressError::Empty) => {
-            "Enter an alternate stream URL, or leave it empty."
+            language.text(Message::StationAlternateEmpty, &[])
         }
         StationError::AlternateStream(AddressError::InvalidUrl) => {
-            "Enter a complete HTTP or HTTPS alternate stream URL."
+            language.text(Message::StationAlternateInvalid, &[])
         }
         StationError::AlternateStream(AddressError::Credentials) => {
-            "Use an alternate stream URL without a username or password."
+            language.text(Message::StationAlternateCredentials, &[])
         }
         StationError::AlternateStream(AddressError::Fragment) => {
-            "Remove the fragment after the # character from the alternate stream URL."
+            language.text(Message::StationAlternateFragment, &[])
         }
-        StationError::SameStreams => "The alternate stream must be different from the stream.",
-        StationError::TrackInfo => {
-            "Enter a correct live value address, or leave the live value address empty."
-        }
-        StationError::ListFull => "Delete a station first. The list already has 20 stations.",
+        StationError::SameStreams => language.text(Message::StationSameStreams, &[]),
+        StationError::TrackInfo => language.text(Message::StationTrackInfo, &[]),
+        StationError::ListFull => language.text(
+            Message::StationListFull,
+            &[(
+                "count",
+                Value::Count(i64::try_from(MAXIMUM_STATION_COUNT).unwrap_or(i64::MAX)),
+            )],
+        ),
     }
 }
 
@@ -549,7 +563,7 @@ pub struct StationList {
     selected: Option<String>,
     requests: Requests,
     reads: HashMap<String, FeedRead>,
-    states: HashMap<String, FeedStationState>,
+    states: HashMap<String, Result<FeedStationState, ListFailure>>,
 }
 
 // Swift uses no kind key for a typed station.
@@ -625,9 +639,7 @@ impl StationList {
                 })
                 .collect()
         };
-        let stations = parse().ok_or_else(|| StationReadError {
-            detail: "The stored station list cannot be read.".into(),
-        })?;
+        let stations = parse().ok_or(StationReadError)?;
         let mut list = Self::new(base_url);
         list.stations = stations;
         list.selected = selected;
@@ -781,9 +793,9 @@ impl StationList {
                 self.clock(now_ms, &mut result.effects);
             }
             StationEvent::Play { id, now_ms } => {
-                if let Some(row) = self.view().rows.into_iter().find(|s| s.id == id) {
-                    if row.kind == StationKind::Typed {
-                        result.play = Some(play(row));
+                if let Some(station) = self.stations.iter().find(|station| station.id == id) {
+                    if matches!(station.source, StationSource::Typed { .. }) {
+                        result.play = Some(play(self.row(station, None)));
                         return result;
                     }
                     self.reads.entry(id).or_insert_with(FeedRead::new).play = true;
@@ -794,7 +806,7 @@ impl StationList {
             StationEvent::Close => self.reads.clear(),
             StationEvent::NetworkFailed { request } => {
                 if let Some(read) = self.reads.values_mut().find(|r| r.page.sending(request)) {
-                    read.page.fail(UNAVAILABLE_TEXT);
+                    read.page.fail(ListFailure::Unavailable);
                 }
             }
             StationEvent::Response {
@@ -829,6 +841,7 @@ impl StationList {
         }
         self.reads.remove(id);
         self.states.remove(id);
+
         Some(StationDeletion {
             station,
             index: u32::try_from(index).expect("station index"),
@@ -861,13 +874,15 @@ impl StationList {
         };
         let read = self.reads.get_mut(&id).expect("matching read");
         if response.status == 404 {
-            self.states
-                .insert(id.clone(), FeedStationState::empty(StationState::OffAir));
+            self.states.insert(
+                id.clone(),
+                Ok(FeedStationState::empty(StationState::OffAir)),
+            );
             self.reads.remove(&id);
         } else if let Some(feeds) = self.requests.response::<FeedDetailPage>(
             &mut read.page,
             response,
-            UNAVAILABLE_TEXT,
+            ListFailure::Unavailable,
             &mut result.effects,
         ) {
             if let Some(Station {
@@ -877,16 +892,18 @@ impl StationList {
                 && let Some(feed) = feeds.first()
             {
                 self.states
-                    .insert(id.clone(), feed_station_state(live_item_guid, feed));
+                    .insert(id.clone(), Ok(feed_station_state(live_item_guid, feed)));
             }
             let should_play = read.play;
             self.reads.remove(&id);
+
             if should_play {
                 result.play = self
-                    .view()
-                    .rows
-                    .into_iter()
-                    .find(|s| s.id == id && s.can_play)
+                    .stations
+                    .iter()
+                    .find(|station| station.id == id)
+                    .map(|station| self.row(station, None))
+                    .filter(|row| row.can_play)
                     .map(play);
             }
         }
@@ -908,20 +925,13 @@ impl StationList {
             .reads
             .iter()
             .filter_map(|(id, r)| match self.requests.state(&r.page) {
-                ListState::Failed { text } => Some((id.clone(), text)),
+                RequestState::Failed { failure } => Some((id.clone(), failure)),
                 _ => None,
             })
             .collect();
-        for (id, text) in failed {
+        for (id, failure) in failed {
             self.reads.remove(&id);
-            self.states.insert(
-                id,
-                FeedStationState {
-                    state: StationState::Failed { text },
-                    candidates: vec![],
-                    live_values: vec![],
-                },
-            );
+            self.states.insert(id, Err(failure));
         }
     }
     fn send(&mut self, effects: &mut Vec<ListEffect>) {
@@ -943,11 +953,11 @@ impl StationList {
     }
     /// Gives the station rows and selection
     #[must_use]
-    pub fn view(&self) -> StationListView {
+    pub fn view(&self, language: Language) -> StationListView {
         let rows = self
             .stations
             .iter()
-            .map(|station| self.row(station))
+            .map(|station| self.row(station, Some(language)))
             .collect();
         StationListView {
             rows,
@@ -963,7 +973,7 @@ impl StationList {
             is_full: self.stations.len() >= MAXIMUM_STATION_COUNT,
         }
     }
-    fn row(&self, station: &Station) -> StationRow {
+    fn row(&self, station: &Station, language: Option<Language>) -> StationRow {
         let (kind, name, image_url, data, track_info) = match &station.source {
             StationSource::Typed {
                 name,
@@ -1006,10 +1016,16 @@ impl StationList {
                 let data = if self.reads.contains_key(&station.id) {
                     FeedStationState::empty(StationState::Loading)
                 } else {
-                    self.states
-                        .get(&station.id)
-                        .cloned()
-                        .unwrap_or_else(|| FeedStationState::empty(StationState::Unread))
+                    match self.states.get(&station.id) {
+                        Some(Ok(data)) => data.clone(),
+                        Some(Err(failure)) => FeedStationState::empty(language.map_or(
+                            StationState::Unread,
+                            |language| StationState::Failed {
+                                text: failure.text(language),
+                            },
+                        )),
+                        _ => FeedStationState::empty(StationState::Unread),
+                    }
                 };
                 (
                     StationKind::Feed {

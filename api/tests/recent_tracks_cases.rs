@@ -5,6 +5,7 @@ use musicindex_api::{
     FilterState, ListFilter, RecentTrackRow, RecentTracksEvent, RecentTracksList, RecentTracksView,
     RowTarget,
 };
+use musicindex_language::Language;
 use musicindex_search::saved_filter::{FilterFields, SavedFilter};
 use serde_json::{Value, json};
 
@@ -84,7 +85,7 @@ fn cases() {
                 .map(effect)
                 .collect();
             assert_eq!(json!(effects), step["effects"], "{label} effects");
-            assert_eq!(view(&list.view()), step["view"], "{label} view");
+            assert_eq!(view(&list.view(Language::En)), step["view"], "{label} view");
             for check in step["needs"].as_array().into_iter().flatten() {
                 let row = check["row"].as_str();
                 assert_eq!(check["edge"], "end");

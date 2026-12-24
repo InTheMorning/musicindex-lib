@@ -40,6 +40,7 @@ pub use stored::{
     LibraryPublisher, LibraryRelease, LibraryTrack,
 };
 
+use musicindex_language::Language;
 use musicindex_publisher::row_text::release_type_word;
 use musicindex_search::saved_filter::SavedFilter;
 use serde_json::Number;
@@ -564,7 +565,7 @@ impl LibraryModel {
             LibraryEvent::SearchMessage { shown } => {
                 if *shown && self.message_ids.is_none() {
                     self.message_ids = Some(
-                        self.view()
+                        self.view(Language::En)
                             .lists
                             .search
                             .into_iter()
@@ -772,7 +773,7 @@ impl LibraryModel {
 
     /// Gives all rows in Library sequence, with Unix dates
     #[must_use]
-    pub fn view(&self) -> LibraryView {
+    pub fn view(&self, language: Language) -> LibraryView {
         let mut view = LibraryView {
             private_feeds: self
                 .contents
@@ -787,7 +788,7 @@ impl LibraryModel {
                 .collect(),
             has_artist_facts: self.remote.facts.is_some(),
             artist_facts_read_at: self.remote.facts_at,
-            artist_facts_state: self.remote.facts_state(),
+            artist_facts_state: self.remote.facts_state(language),
             has_public_data: self.remote.matching().is_some(),
             curator_filter: self
                 .remote
@@ -799,7 +800,7 @@ impl LibraryModel {
                 .map_or(crate::FilterState::Off, |d| d.filter.clone()),
             followed_feeds: self.followed.feeds(&self.follows.follows),
             followed_feeds_by_follow: self.followed.feeds_by_follow(&self.follows.follows),
-            followed_feeds_state: self.followed.state(),
+            followed_feeds_state: self.followed.state().view(language),
             followed_feeds_read_at: self.followed.read_at,
             followed_feeds_is_due: self.followed.due(),
             releases: self
@@ -820,7 +821,7 @@ impl LibraryModel {
             all_tracks: self.contents.all_tracks(),
             lists: LibraryListsView::default(),
         };
-        view.lists = self.lists(&view);
+        view.lists = self.lists(&view, language);
         view
     }
 }
@@ -1081,7 +1082,7 @@ mod tests {
         model.update(LibraryEvent::Search {
             text: "no such words".into(),
         });
-        let view = model.view();
+        let view = model.view(Language::En);
         assert!(view.lists.releases.is_empty() && view.lists.tracks.is_empty());
         for guid in [
             "fixture-release",
@@ -1112,7 +1113,7 @@ mod tests {
                 name: "Cafe".into(),
             },
         });
-        let view = model.view();
+        let view = model.view(Language::En);
         for kind in [
             FollowKind::ArtistName,
             FollowKind::ArtistPublisher,
@@ -1207,24 +1208,24 @@ mod tests {
             unix_secs: 10_000,
             refresh: false,
         });
-        assert!(!model.view().followed_feeds_is_due);
+        assert!(!model.view(Language::En).followed_feeds_is_due);
         assert!(
             sends(&model.update(facts(1000, 20_000))).is_empty(),
             "a forward wall clock change does not expire the facts"
         );
-        assert!(!model.view().followed_feeds_is_due);
+        assert!(!model.view(Language::En).followed_feeds_is_due);
         model.update(LibraryEvent::Clock {
             now_ms: FOLLOWED_READ_INTERVAL_SECS.unsigned_abs() * 1000 - 1,
             unix_secs: 20_000,
             day_start_secs: 0,
         });
-        assert!(!model.view().followed_feeds_is_due);
+        assert!(!model.view(Language::En).followed_feeds_is_due);
         model.update(LibraryEvent::Clock {
             now_ms: FOLLOWED_READ_INTERVAL_SECS.unsigned_abs() * 1000,
             unix_secs: 10_000,
             day_start_secs: 0,
         });
-        assert!(model.view().followed_feeds_is_due);
+        assert!(model.view(Language::En).followed_feeds_is_due);
         assert_eq!(
             sends(&model.update(facts(3_600_000, 10_000))).len(),
             1,

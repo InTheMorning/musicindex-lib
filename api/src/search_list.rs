@@ -8,6 +8,7 @@
 //! The sources are `BrowserSearch.swift` and `MusicIndexAPI.swift` of Rainbrook
 //! at `ad915ba`. The module has no I/O.
 
+use musicindex_language::{Language, Message};
 use std::cmp::Ordering;
 use std::collections::HashSet;
 
@@ -31,13 +32,15 @@ use crate::{FilterState, ListFilter};
 use crate::MediumGroup;
 use crate::generated::{SearchPage, SearchResponseItem};
 use crate::request::{
-    ListEffect, ListState, NO_PODCASTS_TEXT, PagedRequest, Requests, Response, UNAVAILABLE_TEXT,
+    ListEffect, ListFailure, ListState, PagedRequest, Requests, Response, no_podcasts_text,
 };
 use crate::url::url;
 
-/// The text of a scope with a `400` response. The glossary of musicindex ADR
-/// 0087 needs a row for it.
-pub const CANNOT_RUN_TEXT: &str = "musicindex cannot run this search";
+/// Gives the text of a scope with a `400` response
+#[must_use]
+pub fn cannot_run_text(language: Language) -> String {
+    language.text(Message::RequestCannotRunSearch, &[])
+}
 
 /// The options of the node that the app gives to the list.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -50,7 +53,7 @@ pub struct SearchListOptions {
     /// `true` when the list sends the podcast request and gives the scope
     /// Podcasts (musicindex ADR 0149). The default is `true`. The node states
     /// no capability for it. After a `404` answer, the scope stays and gives the
-    /// note [`NO_PODCASTS_TEXT`] (R-PODSEARCH-2).
+    /// note [`no_podcasts_text`] (R-PODSEARCH-2).
     pub podcasts: bool,
     /// The node supports the agreed role filter in publisher search.
     pub search_agreed_role_other_than: bool,
@@ -97,14 +100,15 @@ impl SearchScope {
 
     /// Gives the title of the search scope
     #[must_use]
-    pub const fn title(self) -> &'static str {
-        match self {
-            Self::Releases => "Releases",
-            Self::Tracks => "Tracks",
-            Self::Artists => "Artists",
-            Self::Backstage => "Backstage",
-            Self::Podcasts => "Podcasts",
-        }
+    pub fn title(self, language: Language) -> String {
+        let message = match self {
+            Self::Releases => Message::ScopeReleases,
+            Self::Tracks => Message::ScopeTracks,
+            Self::Artists => Message::ScopeArtists,
+            Self::Backstage => Message::ScopeBackstage,
+            Self::Podcasts => Message::ScopePodcasts,
+        };
+        language.text(message, &[])
     }
 
     /// The index entity that gives the rows of the scope.
@@ -552,7 +556,7 @@ impl SearchList {
                         .iter_mut()
                         .find(|entity| entity.page.sending(request))
                 {
-                    entity.page.fail(UNAVAILABLE_TEXT);
+                    entity.page.fail(ListFailure::Unavailable);
                 }
                 return effects;
             }
@@ -583,11 +587,11 @@ impl SearchList {
 
     /// Gives the view of the list.
     #[must_use]
-    pub fn view(&self) -> SearchListView {
+    pub fn view(&self, language: Language) -> SearchListView {
         let scopes: Vec<SearchScopeView> = SearchScope::ALL
             .into_iter()
             .filter(|scope| *scope != SearchScope::Podcasts || self.options.podcasts)
-            .map(|scope| self.scope_view(scope))
+            .map(|scope| self.scope_view(scope, language))
             .collect();
         let publishers = self
             .search
@@ -750,7 +754,7 @@ impl SearchList {
                 body,
                 now_ms,
             },
-            CANNOT_RUN_TEXT,
+            ListFailure::CannotRunSearch,
             effects,
         ) {
             entity.add_page(rows, self.options);
@@ -796,19 +800,37 @@ impl SearchList {
     /// (Rainbrook ADR 0050 item 18).
     #[must_use]
     pub fn needs_more(&self, scope: SearchScope, last_row: Option<&str>, rows: u32) -> bool {
-        if !self.search.as_ref().is_some_and(|search| {
-            search.entities[scope.entity_index(self.options.search_agreed_role_other_than)]
-                .page
-                .can_continue()
-        }) {
+        let Some(search) = &self.search else {
+            return false;
+        };
+        let entity =
+            &search.entities[scope.entity_index(self.options.search_agreed_role_other_than)];
+        if !entity.page.can_continue() {
             return false;
         }
-        let shown = self.scope_view(scope).rows;
+        let shown = self.scope_rows(scope, entity);
         shown.is_empty()
             || (shown.len() == rows as usize && shown.last().map(|row| row.id.as_str()) == last_row)
     }
 
-    fn scope_view(&self, scope: SearchScope) -> SearchScopeView {
+    fn scope_rows(&self, scope: SearchScope, entity: &EntityList) -> Vec<SearchListRow> {
+        let rows: Vec<SearchListRow> = entity
+            .rows
+            .iter()
+            .enumerate()
+            .filter(|(index, _)| match scope {
+                SearchScope::Artists => entity.publisher_scopes[*index].artists,
+                SearchScope::Backstage => {
+                    entity.backstage_only || entity.publisher_scopes[*index].backstage
+                }
+                SearchScope::Releases | SearchScope::Tracks | SearchScope::Podcasts => true,
+            })
+            .map(|(_, row)| row.clone())
+            .collect();
+        self.sort.sorted(rows)
+    }
+
+    fn scope_view(&self, scope: SearchScope, language: Language) -> SearchScopeView {
         if scope == SearchScope::Podcasts && self.no_podcasts {
             return SearchScopeView {
                 filter: FilterState::unrequested(self.filter.as_ref()),
@@ -818,7 +840,7 @@ impl SearchList {
                 has_more: false,
                 can_load_more: false,
                 note: Some(SearchNote {
-                    title: NO_PODCASTS_TEXT.to_owned(),
+                    title: no_podcasts_text(language),
                     text: String::new(),
                 }),
             };
@@ -836,21 +858,8 @@ impl SearchList {
         };
         let entity =
             &search.entities[scope.entity_index(self.options.search_agreed_role_other_than)];
-        let rows: Vec<SearchListRow> = entity
-            .rows
-            .iter()
-            .enumerate()
-            .filter(|(index, _)| match scope {
-                SearchScope::Artists => entity.publisher_scopes[*index].artists,
-                SearchScope::Backstage => {
-                    entity.backstage_only || entity.publisher_scopes[*index].backstage
-                }
-                SearchScope::Releases | SearchScope::Tracks | SearchScope::Podcasts => true,
-            })
-            .map(|(_, row)| row.clone())
-            .collect();
-        let rows = self.sort.sorted(rows);
-        let state = self.requests.state(&entity.page);
+        let rows = self.scope_rows(scope, entity);
+        let state = self.requests.state(&entity.page).view(language);
         let note = search
             .notes
             .iter()

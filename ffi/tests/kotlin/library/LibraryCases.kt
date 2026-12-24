@@ -334,7 +334,7 @@ fun main(args: Array<String>) {
         LibraryModel.withBaseUrl("https://node.example").use { model ->
             for ((index, step) in c.getJSONArray("steps").objects().withIndex()) {
                 val effects = JSONArray(model.update(event(step.getJSONObject("event"), file.parentFile)).map(::obj))
-                val v = model.view()
+                val v = model.view(language = "en")
                 val actual = JSONObject().put("releases", JSONArray(v.releases.map(::obj)))
                     .put("singleTracks", JSONArray(v.singleTracks.map(::obj))).put("follows", JSONArray(v.follows.map(::obj)))
                     .put("allTracks", JSONArray(v.allTracks.map(::obj)))
@@ -396,7 +396,7 @@ private fun page(script: JSONObject): FeedPageView = FeedPage("https://node.exam
         val body = response.optJSONObject("body") ?: response
         effects = page.update(FeedPageEvent.Response(request.request, response.optInt("status", 200).toUShort(), null, body.toString().toByteArray(), 0u))
     }
-    val view = page.view()
+    val view = page.view(language = "en")
     if (script.has("end_state")) {
         val actual = when (view.state) {
             is ListState.Loading -> "loading"
@@ -477,7 +477,7 @@ private fun newRow(row: NewRow): JSONObject {
 }
 
 private fun checkNew(model: LibraryModel, expected: JSONObject, name: String) {
-    val v = model.view().lists.new
+    val v = model.view(language = "en").lists.new
     val actual = JSONObject().put("count", v.count.toLong()).put("badge_label", v.badgeLabel ?: JSONObject.NULL)
         .put("new_track_guids", JSONArray(v.newTrackGuids))
         .put("sections", JSONArray(v.sections.map {
@@ -527,7 +527,7 @@ private fun runNewCases(file: File) {
                     }
                     "remove_release" -> {
                         val guid = step.getString("feed_guid")
-                        removed[guid] = model.view().releases.first { it.feedGuid == guid }
+                        removed[guid] = model.view(language = "en").releases.first { it.feedGuid == guid }
                         LibraryEvent.RemoveRelease(guid)
                     }
                     "add_release" -> LibraryEvent.AddRelease(removed.remove(step.getString("feed_guid"))!!)
@@ -548,7 +548,7 @@ private fun runNewCases(file: File) {
             check(requests.isEmpty()) { "$name: $requests" }
             check(saves == c.getInt("saves") && librarySaves == c.optInt("library_saves")) { name }
             c.optJSONObject("expect")?.let { check(normalized(stored) == normalized(it)) { "$name: $stored" } }
-            val v = model.view()
+            val v = model.view(language = "en")
             check(v.lists.segments.first() == LibrarySegment.NEW) { name }
             check(v.releases.map { it.feedGuid } == c.strings("library_releases")) { name }
             check(v.allTracks.map { it.trackGuid } == c.strings("library_tracks")) { name }

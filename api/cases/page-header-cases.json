@@ -144,7 +144,7 @@
         9223372036854775807,
         9223372036854775807
       ],
-      "expected": "2 tracks, 5124095576030431 h"
+      "expected": "2 tracks, 5,124,095,576,030,431 h"
     },
     {
       "name": "podcast-one-episode",
@@ -200,7 +200,7 @@
       "expected": {
         "words": "Album",
         "date": {
-          "label": null,
+          "updated": false,
           "unix_secs": 1764892800,
           "part": "year"
         }
@@ -226,7 +226,7 @@
       "expected": {
         "words": "Single",
         "date": {
-          "label": null,
+          "updated": false,
           "unix_secs": 1764892800,
           "part": "year"
         }
@@ -241,7 +241,7 @@
       "expected": {
         "words": "",
         "date": {
-          "label": null,
+          "updated": false,
           "unix_secs": 1764892800,
           "part": "year"
         }
@@ -317,7 +317,7 @@
       "expected": {
         "words": "Playlist",
         "date": {
-          "label": "updated",
+          "updated": true,
           "unix_secs": 1764892800,
           "part": "month_year"
         }
@@ -604,7 +604,7 @@
       "line": {
         "words": "Album",
         "date": {
-          "label": null,
+          "updated": false,
           "unix_secs": 1764892800,
           "part": "year"
         }
@@ -630,7 +630,7 @@
       "line": {
         "words": "",
         "date": {
-          "label": null,
+          "updated": false,
           "unix_secs": 1764892800,
           "part": "year"
         }
@@ -645,7 +645,7 @@
       "line": {
         "words": "Playlist",
         "date": {
-          "label": "updated",
+          "updated": true,
           "unix_secs": 1764892800,
           "part": "month_year"
         }
@@ -671,7 +671,7 @@
       "line": {
         "words": "Playlist",
         "date": {
-          "label": "updated",
+          "updated": true,
           "unix_secs": 1764892800,
           "part": "month_year"
         }
@@ -686,7 +686,7 @@
       "line": {
         "words": "Album",
         "date": {
-          "label": null,
+          "updated": false,
           "unix_secs": 1764892800,
           "part": "year"
         }

@@ -6,10 +6,14 @@
 
 use crate::icy_title::IcyTrack;
 use crate::station_identity::StationIdentity;
+use musicindex_language::{Language, Message};
 use musicindex_relay_client::track_display::{Artwork, PublicationDay, TrackDisplay};
 
 /// The default Now Playing artist.
-pub const DEFAULT_NOW_PLAYING_ARTIST: &str = "Live radio";
+#[must_use]
+pub fn default_now_playing_artist(language: Language) -> String {
+    language.text(Message::StreamDefaultArtist, &[])
+}
 
 /// Display lines from a relay track or an ICY track
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -80,8 +84,10 @@ impl TrackLines {
 
     /// The artist text for Now Playing: the artist, or "Live radio" when the lines have no artist
     #[must_use]
-    pub fn now_playing_artist(&self) -> &str {
-        self.artist.as_deref().unwrap_or(DEFAULT_NOW_PLAYING_ARTIST)
+    pub fn now_playing_artist(&self, language: Language) -> String {
+        self.artist
+            .clone()
+            .unwrap_or_else(|| default_now_playing_artist(language))
     }
 
     /// If there are no track lines, the function gives only a title.

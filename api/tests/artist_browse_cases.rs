@@ -5,6 +5,7 @@ use musicindex_api::{
     ArtistBrowseEvent, ArtistBrowseList, ArtistBrowseRow, ArtistBrowseSort, ArtistBrowseView,
     BrowseTab, EntityArtwork, FilterState, ListFilter, RowTarget, entity_artwork,
 };
+use musicindex_language::Language;
 use musicindex_search::saved_filter::{FilterFields, SavedFilter};
 use serde_json::{Value, json};
 
@@ -113,7 +114,7 @@ fn view(view: &ArtistBrowseView) -> Value {
 #[test]
 fn browse_tabs() {
     assert_eq!(
-        BrowseTab::ALL.map(BrowseTab::title),
+        BrowseTab::ALL.map(|tab| tab.title(Language::En)),
         ["Releases", "Artists", "Tracks", "Podcasts", "Backstage"]
     );
 }
@@ -161,7 +162,7 @@ fn cases() {
                 .map(effect)
                 .collect();
             assert_eq!(json!(effects), step["effects"], "{label} effects");
-            let actual = list.view();
+            let actual = list.view(Language::En);
             let mut expected = step["view"].clone();
             for (row, expected_row) in actual
                 .rows

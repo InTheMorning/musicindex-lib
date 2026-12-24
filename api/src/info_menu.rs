@@ -6,6 +6,7 @@ use crate::MediumGroup;
 use crate::play_feed::PlayFeed;
 use crate::player::QueueItem;
 use crate::url::{is_private_key, njump_url, site_feed_url};
+use musicindex_language::{Language, Message, Value};
 use musicindex_relay_client::live_value::LiveValuePayload;
 use musicindex_relay_client::track_display::{SupportLink, TrackDisplay, support_link};
 
@@ -184,7 +185,7 @@ fn open(url: impl Into<String>) -> InfoMenuAction {
     InfoMenuAction::OpenUrl { url: url.into() }
 }
 
-fn now_playing(input: &InfoMenuInput) -> Vec<InfoMenuEntry> {
+fn now_playing(input: &InfoMenuInput, language: Language) -> Vec<InfoMenuEntry> {
     let mut entries = Vec::new();
     if let Some(guid) = input
         .feed_guid
@@ -192,7 +193,7 @@ fn now_playing(input: &InfoMenuInput) -> Vec<InfoMenuEntry> {
         .filter(|guid| !guid.is_empty() && !is_private_key(guid))
     {
         entries.push(entry(
-            "Listing on musicindex.org",
+            language.text(Message::InfoListing, &[]),
             open(site_feed_url(guid)),
         ));
     }
@@ -206,7 +207,10 @@ fn now_playing(input: &InfoMenuInput) -> Vec<InfoMenuEntry> {
         .and_then(|url| support_link(url, None))
     {
         entries.push(entry(
-            format!("Website: {}", website.shown_text),
+            language.text(
+                Message::InfoWebsite,
+                &[("name", Value::Text(&website.shown_text))],
+            ),
             open(website.url),
         ));
     }
@@ -218,9 +222,9 @@ fn now_playing(input: &InfoMenuInput) -> Vec<InfoMenuEntry> {
         .as_deref()
         .filter(|url| url::Url::parse(url).is_ok())
     {
-        entries.push(entry("RSS feed", open(rss)));
+        entries.push(entry(language.text(Message::InfoRss, &[]), open(rss)));
         entries.push(entry(
-            "Copy RSS URL",
+            language.text(Message::ActionCopyRssUrl, &[]),
             InfoMenuAction::CopyText {
                 text: rss.to_owned(),
             },
@@ -231,7 +235,7 @@ fn now_playing(input: &InfoMenuInput) -> Vec<InfoMenuEntry> {
 
 /// Gives the groups of the info menu (Rainbrook ADR 0048 items 49 and 50).
 #[must_use]
-pub fn info_menu_state(input: &InfoMenuInput) -> InfoMenuState {
+pub fn info_menu_state(input: &InfoMenuInput, language: Language) -> InfoMenuState {
     let mut groups = Vec::new();
     let mut push = |title: String, entries: Vec<InfoMenuEntry>| {
         if !entries.is_empty() {
@@ -240,9 +244,9 @@ pub fn info_menu_state(input: &InfoMenuInput) -> InfoMenuState {
     };
     if let Some(song) = &input.song {
         push(
-            format!("Song: {}", song.title),
+            language.text(Message::InfoSong, &[("name", Value::Text(&song.title))]),
             vec![entry(
-                "Open Release",
+                language.text(Message::InfoOpenRelease, &[]),
                 InfoMenuAction::OpenRelease {
                     feed_guid: song.feed_guid.clone(),
                     title: song.title.clone(),
@@ -252,11 +256,14 @@ pub fn info_menu_state(input: &InfoMenuInput) -> InfoMenuState {
         );
     }
     push(
-        format!("Now playing: {}", input.track_title),
-        now_playing(input),
+        language.text(
+            Message::InfoNowPlaying,
+            &[("name", Value::Text(&input.track_title))],
+        ),
+        now_playing(input, language),
     );
     push(
-        "Support links".to_owned(),
+        language.text(Message::InfoSupportLinks, &[]),
         input
             .support_links
             .iter()
@@ -272,15 +279,21 @@ pub fn info_menu_state(input: &InfoMenuInput) -> InfoMenuState {
             .filter(|url| url::Url::parse(url).is_ok())
     {
         push(
-            format!("Station: {}", station.name),
+            language.text(
+                Message::InfoStation,
+                &[("name", Value::Text(&station.name))],
+            ),
             vec![
                 entry(
-                    "Copy Stream URL",
+                    language.text(Message::InfoCopyStream, &[]),
                     InfoMenuAction::CopyText {
                         text: stream.to_owned(),
                     },
                 ),
-                entry("Edit Station", InfoMenuAction::EditStation),
+                entry(
+                    language.text(Message::InfoEditStation, &[]),
+                    InfoMenuAction::EditStation,
+                ),
             ],
         );
     }

@@ -5,6 +5,7 @@
 )]
 
 use musicindex_api::download as core;
+use musicindex_language::Language;
 use std::sync::Mutex;
 
 /// The binding type for `DownloadJob`
@@ -212,14 +213,18 @@ pub struct TrackRowActions {
 
 /// Gives the menu and slide actions for one track row.
 #[uniffi::export]
-pub fn track_row_actions(input: TrackRowInput) -> TrackRowActions {
-    let actions = core::track_row_actions(&core::TrackRowInput {
-        place: input.place.into(),
-        state: input.state.into(),
-        selecting: input.selecting,
-        playable: input.playable,
-        private_feed: input.private_feed,
-    });
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+pub fn track_row_actions(input: TrackRowInput, language: String) -> TrackRowActions {
+    let actions = core::track_row_actions(
+        &core::TrackRowInput {
+            place: input.place.into(),
+            state: input.state.into(),
+            selecting: input.selecting,
+            playable: input.playable,
+            private_feed: input.private_feed,
+        },
+        Language::from_tag(&language),
+    );
     TrackRowActions {
         menu: actions.menu.into_iter().map(Into::into).collect(),
         leading: actions.leading.into_iter().map(Into::into).collect(),
@@ -819,14 +824,16 @@ pub fn release_item_state(in_library: bool, tracks: Vec<LibraryItemState>) -> Li
 /// Gives the state word
 #[uniffi::export]
 #[must_use]
-pub fn library_item_word(state: LibraryItemState) -> String {
-    core::LibraryItemState::from(state).word()
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+pub fn library_item_word(state: LibraryItemState, language: String) -> String {
+    core::LibraryItemState::from(state).word(Language::from_tag(&language))
 }
 /// Gives the page word
 #[uniffi::export]
 #[must_use]
-pub fn library_item_page_word(state: LibraryItemState) -> String {
-    core::LibraryItemState::from(state).page_word()
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+pub fn library_item_page_word(state: LibraryItemState, language: String) -> String {
+    core::LibraryItemState::from(state).page_word(Language::from_tag(&language))
 }
 /// Gives the tap action
 #[uniffi::export]

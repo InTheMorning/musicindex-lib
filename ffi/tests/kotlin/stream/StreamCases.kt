@@ -121,11 +121,11 @@ private fun apply(file: String, section: String, c: JSONObject): Any? = when {
     section == "segment_frames" -> segmentFrameParse(c.text("value"))?.let { obj("play_id" to it.playId) }
     section == "select" && file == "track-lines-cases.json" ->
         trackLinesSelect(track(c.get("relay")), readIcyTrack(c.objectOrNull("icy")), c.text("fallback_title"))?.let(::lines)
-    section == "now_playing_artist" -> trackLinesNowPlayingArtist(readLines(c.getJSONObject("lines")))
+    section == "now_playing_artist" -> trackLinesNowPlayingArtist(readLines(c.getJSONObject("lines")), language = "en")
     section == "with_station" ->
         lines(trackLinesWithStation(c.objectOrNull("lines")?.let(::readLines), readStation(c.objectOrNull("station")),
             c.getBoolean("value_ended"), c.text("fallback_title")))
-    section == "defaults" -> obj("now_playing_artist" to trackLinesDefaultNowPlayingArtist())
+    section == "defaults" -> obj("now_playing_artist" to trackLinesDefaultNowPlayingArtist(language = "en"))
     section == "identities" -> stationIdentity(decodeLiveValue(c.text("body").toByteArray(Charsets.UTF_8))!!)?.let {
         obj("title" to it.title, "image" to it.image, "artwork" to artwork(stationIdentityArtwork(it)))
     }

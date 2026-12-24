@@ -4,6 +4,7 @@ use musicindex_api::player::{
     LastSource, LaunchShown, OnDemandEvent, OnDemandPlays, PlaybackLog, PlaybackQueue,
     QueueEndAction, QueueEvent, boost_threshold_seconds, launch_shown, queue_end_action_setting,
 };
+use musicindex_language::Language;
 use serde_json::{Value, json};
 
 fn normalize(value: Value) -> Value {
@@ -91,7 +92,7 @@ fn end_action_cases() {
             case["name"]
         );
         assert_eq!(result.action.text(), case["text"]);
-        assert_eq!(result.action.label(), case["label"]);
+        assert_eq!(result.action.label(Language::En), case["label"]);
     }
 }
 #[test]
@@ -223,7 +224,7 @@ fn play_time_cases() {
     for c in cases("play-time") {
         let n = screen_number(&c["seconds"]);
         assert_eq!(
-            json!({"text":play_time::text(n),"behind_live":play_time::behind_live(n),"spoken":play_time::spoken(n)}),
+            json!({"text":play_time::text(n),"behind_live":play_time::behind_live(n, Language::En),"spoken":play_time::spoken(n, Language::En)}),
             c["expected"],
             "{}",
             c["name"]
@@ -236,7 +237,7 @@ fn transport_cases() {
     for c in cases("transport") {
         let source: TransportSource = serde_json::from_value(c["source"].clone()).unwrap();
         let state: PlaybackState = serde_json::from_value(c["state"].clone()).unwrap();
-        let actual = json!({"lock_commands":source.lock_commands(),"previous_next":source.previous_next(),"seek_range":source.seek_range(),"has_window":source.has_window(),"main_control":source.main_control(&state),"status_text":state.status_text(),"can_stop":state.can_stop(),"error_message":state.error_message(),"skip_backward_seconds":SKIP_BACKWARD_SECONDS,"skip_forward_seconds":SKIP_FORWARD_SECONDS,"restart_threshold_seconds":RESTART_THRESHOLD_SECONDS});
+        let actual = json!({"lock_commands":source.lock_commands(),"previous_next":source.previous_next(),"seek_range":source.seek_range(),"has_window":source.has_window(),"main_control":source.main_control(&state),"status_text":state.status_text(Language::En),"can_stop":state.can_stop(),"error_message":state.error_message(Language::En),"skip_backward_seconds":SKIP_BACKWARD_SECONDS,"skip_forward_seconds":SKIP_FORWARD_SECONDS,"restart_threshold_seconds":RESTART_THRESHOLD_SECONDS});
         assert_eq!(
             normalize(actual),
             normalize(c["expected"].clone()),
@@ -253,6 +254,7 @@ fn screen_cases() {
             "seek_row" => serde_json::to_value(SeekRow::new(
                 screen_number(&c["position"]),
                 screen_number(&c["duration_seconds"]),
+                Language::En,
             ))
             .unwrap(),
             "source_name" => {
@@ -304,7 +306,7 @@ fn screen_cases() {
                     duration_seconds: (!i["duration_seconds"].is_null())
                         .then(|| screen_number(&i["duration_seconds"])),
                 };
-                serde_json::to_value(player_screen(&input)).unwrap()
+                serde_json::to_value(player_screen(&input, Language::En)).unwrap()
             }
             other => panic!("{other}"),
         };

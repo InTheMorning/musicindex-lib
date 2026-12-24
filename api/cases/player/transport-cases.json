@@ -353,6 +353,56 @@
       }
     },
     {
+      "name": "hls_station drop limit",
+      "source": "hls_station",
+      "state": {
+        "type": "failed_at_drop_limit"
+      },
+      "expected": {
+        "lock_commands": [
+          "play",
+          "pause",
+          "toggle_play_pause",
+          "skip_backward"
+        ],
+        "previous_next": "back_only",
+        "seek_range": "server_window",
+        "has_window": true,
+        "main_control": "play",
+        "status_text": "Cannot play the stream",
+        "can_stop": false,
+        "error_message": "The network did not come back within 5 minutes. Tap Play to continue.",
+        "skip_backward_seconds": 15,
+        "skip_forward_seconds": 30,
+        "restart_threshold_seconds": 3
+      }
+    },
+    {
+      "name": "hls_station stall budget",
+      "source": "hls_station",
+      "state": {
+        "type": "failed_at_stall_budget"
+      },
+      "expected": {
+        "lock_commands": [
+          "play",
+          "pause",
+          "toggle_play_pause",
+          "skip_backward"
+        ],
+        "previous_next": "back_only",
+        "seek_range": "server_window",
+        "has_window": true,
+        "main_control": "play",
+        "status_text": "Cannot play the stream",
+        "can_stop": false,
+        "error_message": "The stream did not respond within 60 seconds. Check your connection, then tap Play.",
+        "skip_backward_seconds": 15,
+        "skip_forward_seconds": 30,
+        "restart_threshold_seconds": 3
+      }
+    },
+    {
       "name": "track stopped",
       "source": "track",
       "state": {

@@ -1,5 +1,6 @@
 //! The queue end setting (Rainbrook ADR 0034).
 
+use musicindex_language::{Language, Message};
 use serde::{Deserialize, Serialize};
 
 /// The app reads and writes this key for the end action
@@ -30,11 +31,11 @@ impl QueueEndAction {
     }
     /// Gives the label that the app shows
     #[must_use]
-    pub fn label(self) -> &'static str {
+    pub fn label(self, language: Language) -> String {
         match self {
-            Self::Stop => "Stop",
-            Self::PlayStation => "Play selected station",
-            Self::RepeatContext => "Repeat",
+            Self::Stop => language.text(Message::QueueEndStop, &[]),
+            Self::PlayStation => language.text(Message::QueueEndPlayStation, &[]),
+            Self::RepeatContext => language.text(Message::QueueEndRepeatContext, &[]),
         }
     }
 }

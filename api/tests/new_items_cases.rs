@@ -4,6 +4,7 @@ use musicindex_api::library::{
     Follow, FollowKind, FollowList, LibraryEffect, LibraryEvent, LibraryModel, LibrarySegment,
     NewView,
 };
+use musicindex_language::Language;
 use serde::Deserialize;
 use serde_json::Value;
 use std::collections::HashMap;
@@ -185,7 +186,7 @@ fn cases() {
                 Step::UndoMarkHeard { row_id } => LibraryEvent::UndoMarkHeard { row_id },
                 Step::RemoveRelease { feed_guid } => {
                     let release = model
-                        .view()
+                        .view(Language::En)
                         .releases
                         .into_iter()
                         .find(|r| r.feed_guid == feed_guid)
@@ -197,7 +198,12 @@ fn cases() {
                     release: removed.remove(&feed_guid).unwrap(),
                 },
                 Step::Check { new } => {
-                    check_view(&model, &model.view().lists.new, &new, &case.name);
+                    check_view(
+                        &model,
+                        &model.view(Language::En).lists.new,
+                        &new,
+                        &case.name,
+                    );
                     continue;
                 }
                 Step::CheckSaves { saves: expected } => {
@@ -234,7 +240,7 @@ fn cases() {
                 case.name
             );
         }
-        let view = model.view();
+        let view = model.view(Language::En);
         assert_eq!(view.lists.segments.first(), Some(&LibrarySegment::New));
         assert_eq!(
             view.releases

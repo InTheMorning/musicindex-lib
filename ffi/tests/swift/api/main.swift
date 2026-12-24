@@ -139,7 +139,7 @@ func actualView(_ view: SearchListView) -> Object {
     let expectedScopeTitles = view.scopes.contains { $0.scope == .podcasts }
         ? ["All", "Releases", "Tracks", "Artists", "Backstage", "Podcasts"]
         : ["All", "Releases", "Tracks", "Artists", "Backstage"]
-    let actualScopeTitles = ["All"] + view.scopes.map { searchScopeTitle(scope: $0.scope) }
+    let actualScopeTitles = ["All"] + view.scopes.map { searchScopeTitle(scope: $0.scope, language: "en") }
     if actualScopeTitles != expectedScopeTitles {
         let message = "musicindex ADR 0158 R-AGREED-3 item 7: search scopes must be All, Releases, Tracks, Artists, Backstage, Podcasts. Change SearchScope::ALL in api/src/search_list.rs.\n"
         FileHandle.standardError.write(Data(message.utf8))
@@ -189,11 +189,11 @@ func expectedView(_ step: Object, podcasts: Bool) -> Object {
 }
 
 precondition(CommandLine.arguments.count == 18, "Give the seventeen API case files.")
-precondition(scopes.map { searchScopeTitle(scope: $0.1) } ==
+precondition(scopes.map { searchScopeTitle(scope: $0.1, language: "en") } ==
     ["Releases", "Tracks", "Artists", "Backstage", "Podcasts"])
 let tabs = browseTabs()
 precondition(tabs == [.releases, .artists, .tracks, .podcasts, .backstage])
-precondition(tabs.map { browseTabTitle(tab: $0) } ==
+precondition(tabs.map { browseTabTitle(tab: $0, language: "en") } ==
     ["Releases", "Artists", "Tracks", "Podcasts", "Backstage"])
 var differences: [String] = []
 let searchCaseURL = URL(fileURLWithPath: CommandLine.arguments[1])
@@ -240,7 +240,7 @@ for c in cases {
                                         rows: UInt32(number(check, "rows")))
             precondition(actual == (check["expected"] as! Bool), "\(label) step \(index): needs \(check)")
         }
-        let view = list.view()
+        let view = list.view(language: "en")
         let actual = actualView(view)
         let expected = expectedView(step, podcasts: options.podcasts)
         if !equal(actual, expected) {
@@ -457,7 +457,7 @@ for path in CommandLine.arguments.dropFirst(2).dropLast() {
             let effects: [Object]
             if path.contains("feed-page") {
                 effects = feed.update(event: feedEvent(event)).map(effect)
-                actual = feedView(feed.view())
+                actual = feedView(feed.view(language: "en"))
             } else if path.contains("node-options") {
                 checkKeys(step, ["event", "effects", "view"])
                 checkKeys(event, ["type", "status", "body", "body_text"])
@@ -466,19 +466,19 @@ for path in CommandLine.arguments.dropFirst(2).dropLast() {
             } else if path.contains("artist-browse") {
                 checkKeys(step, ["event", "effects", "view", "needs"])
                 effects = browse.update(event: browseEvent(event)).map(effect)
-                actual = browseView(browse.view())
+                actual = browseView(browse.view(language: "en"))
             } else if path.contains("recent-tracks") {
                 effects = tracks.update(event: tracksEvent(event)).map(effect)
-                actual = tracksView(tracks.view())
+                actual = tracksView(tracks.view(language: "en"))
             } else if path.contains("recent-feeds") {
                 effects = recent.update(event: recentEvent(event)).map(effect)
-                actual = recentView(recent.view())
+                actual = recentView(recent.view(language: "en"))
             } else if path.contains("live-tab") {
                 effects = live.update(event: liveEvent(event)).map(effect)
-                actual = liveView(live.view())
+                actual = liveView(live.view(language: "en"))
             } else {
                 effects = names.update(event: namesEvent(event)).map(effect)
-                actual = namesView(names.view())
+                actual = namesView(names.view(language: "en"))
             }
             precondition(equal(effects, step["effects"]!), "\(path) \(text(c, "name")) step \(index): effects \(effects)")
             if let expected = step["expect"] as? Object { checkSubset(actual, expected) } else {
@@ -621,28 +621,28 @@ for item in filterFile["list_cases"] as! [Object] {
             let event: RecentFeedsEvent = kind == "load_more" ? .loadMore : kind == "open" ? .open(query: RecentFeedsQuery(artistKey: nil, medium: nil, limit: nil))
                 : kind == "filter" ? .filter(filter: filter) : .response(request: request, status: status, retryAfter: nil, body: responseBody, nowMs: 0)
             effects = recent.update(event: event)
-            let view = recent.view()
+            let view = recent.view(language: "en")
             precondition(view.rows.count == expectedRows)
             applied = view.filter
         case "names":
             let event: ArtistNamesEvent = kind == "open" ? .open(prefix: "rain") : kind == "filter" ? .filter(filter: filter)
                 : .response(request: request, status: status, retryAfter: nil, body: responseBody, nowMs: 0)
             effects = names.update(event: event)
-            let view = names.view()
+            let view = names.view(language: "en")
             precondition(view.rows.count == expectedRows)
             applied = view.filter
         case "live":
             let event: LiveTabEvent = kind == "open" ? .open(feeds: ["feed"], nowMs: 0, unixSecs: 0)
                 : kind == "filter" ? .filter(filter: filter) : .response(request: request, status: status, retryAfter: nil, body: responseBody, nowMs: 0)
             effects = live.update(event: event)
-            let view = live.view()
+            let view = live.view(language: "en")
             precondition(view.liveNow.count + view.startingSoon.count + view.recentlyLive.count == expectedRows)
             applied = view.filter
         default:
             let event: SearchListEvent = kind == "open" ? .open(text: event["text"] as? String ?? (text(item, "list") == "search_empty" ? "" : "rain"))
                 : kind == "filter" ? .filter(filter: filter) : .response(request: request, status: status, retryAfter: nil, body: responseBody, nowMs: 0)
             effects = search.update(event: event)
-            let view = search.view()
+            let view = search.view(language: "en")
             precondition(view.scopes.reduce(0) { $0 + $1.rows.count } == expectedRows)
             if let states = step["scope_filters"] as? [String] {
                 precondition(view.scopes.map { filterState($0.filter) } == states)
@@ -738,12 +738,12 @@ func runPageActions(_ path: String) throws {
             PageDownloads(complete: flag(downloads, "complete"), states: (downloads["states"] as! [Any]).map(pageDownloadState))
         }
         let actual = pageActions(kind: pageKind(text(c, "kind")), canPlay: flag(c, "can_play"), hasFunding: flag(c, "has_funding"),
-            trackCount: UInt32(number(c, "track_count")), downloads: downloads)
+            trackCount: UInt32(number(c, "track_count")), downloads: downloads, language: "en")
         let expected = Object(uniqueKeysWithValues: ["play", "right", "menu", "download_word", "remove_downloads_word"].map { ($0, c[$0]!) })
         precondition(equal(actionsJSON(actual), expected), "page actions: \(c)")
     }
     for c in file["follow_word_cases"] as! [Object] {
-        precondition(pageFollowWord(following: flag(c, "following")) == text(c, "word"), "follow word: \(c)")
+        precondition(pageFollowWord(following: flag(c, "following"), language: "en") == text(c, "word"), "follow word: \(c)")
     }
     // A show and an episode open in the group podcast (musicindex ADR 0149 R-PODSEARCH-1 item 5).
     precondition(rowTargetPageOpen(target: .show(feedGuid: "s", title: "Show"))
@@ -759,7 +759,7 @@ func runPageActions(_ path: String) throws {
         for key in ["owner", "source"] { precondition(!text(c, key).isEmpty) }
         let kind = pageKind(text(c, "kind")), count = UInt32(number(c, "track_count")), reversed = flag(c, "reversed")
         let order: [Any] = pageTrackOrder(kind: kind, trackCount: count, reversed: reversed).map { Int64($0) }
-        let item: Any = pageReverseItem(kind: kind, trackCount: count, reversed: reversed).map {
+        let item: Any = pageReverseItem(kind: kind, trackCount: count, reversed: reversed, language: "en").map {
             ["title": $0.title, "accessible_name": $0.accessibleName, "is_on": $0.isOn] as Object
         } ?? null
         precondition(pageHasReverse(kind: kind, trackCount: count) == !(c["item"] is NSNull), "page reverse: \(c)")
@@ -992,7 +992,7 @@ func runPillCases(_ path: String) throws {
     for c in cases {
         for key in ["name", "owner", "source"] { precondition(!text(c, key).isEmpty) }
         let model = PillModel()
-        precondition(model.view().pill == nil && model.view().undo == nil)
+        precondition(model.view(language: "en").pill == nil && model.view(language: "en").undo == nil)
         let steps = c["steps"] as! [Object]
         precondition(!steps.isEmpty)
         for (index, step) in steps.enumerated() {
@@ -1002,7 +1002,7 @@ func runPillCases(_ path: String) throws {
             case .discard(let undo): result = ["type": "discard", "undo": undo] as Object
             case nil: result = null
             }
-            let view = model.view()
+            let view = model.view(language: "en")
             let shown = view.pill.map { pill in [
                 "number": pill.number, "text": pill.text, "undo": nullable(pill.undo),
                 "undo_word": nullable(pill.undoWord), "ends_at_ms": nullable(pill.endsAtMs),
@@ -1077,7 +1077,7 @@ func storedStation(_ station: Station) -> Object {
 func stationResult(_ result: StationResult) -> Object {
     let deletion: Any = result.deletion.map { ["station":storedStation($0.station),"index":Int64($0.index),"was_selected":$0.wasSelected] as Object } ?? NSNull()
     let play: Any = result.play.map { ["id":$0.id,"candidates":$0.candidates.map(candidateJSON),"live_values":stationValues($0.liveValues),"track_info":nullable($0.trackInfo)] as Object } ?? NSNull()
-    return ["changed":result.changed,"error":result.error.map { stationErrorText(error:$0) } ?? (NSNull() as Any),"deletion":deletion,"play":play,"effects":result.effects.map(effect)]
+    return ["changed":result.changed,"error":result.error.map { stationErrorText(error:$0, language: "en") } ?? (NSNull() as Any),"deletion":deletion,"play":play,"effects":result.effects.map(effect)]
 }
 func stationEvent(_ v: Object, _ deletion: StationDeletion?) -> StationEvent {
     let id = v["id"] as? String ?? "", now = (v["now_ms"] as? NSNumber)?.uint64Value ?? 0
@@ -1104,10 +1104,10 @@ func runStationCases(_ path: String) throws {
     for c in cases {
         let stored = try c["json"] as? String ?? String(data:JSONSerialization.data(withJSONObject:c["stored"] ?? []),encoding:.utf8)!
         let list: StationList
-        do { list = try StationList.read(baseUrl:text(file,"base_url"),json:stored,selected:c["selected"] as? String) }
+        do { list = try StationList.read(baseUrl:text(file,"base_url"),json:stored,selected:c["selected"] as? String, language: "en") }
         catch { precondition(flag(c,"read_error"), "\(text(c,"name")): \(error)"); continue }
         precondition(!flag(c,"read_error"),"expected read error")
-        if let view = c["view"] { checkSubset(stationView(list.view()),view,text(c,"name")) }
+        if let view = c["view"] { checkSubset(stationView(list.view(language: "en")),view,text(c,"name")) }
         var deletion: StationDeletion?, deletions: [String:StationDeletion] = [:]
         for (i, step) in (c["steps"] as! [Object]).enumerated() {
             let event = step["event"] as! Object
@@ -1125,7 +1125,7 @@ func runStationCases(_ path: String) throws {
             if let expected = (step["expect"] as! Object)["stored"] {
                 precondition(equal(stored,expected), "\(text(c,"name")) step \(i): stored array")
             }
-            checkSubset(["result":stationResult(result),"view":stationView(list.view()),"stored":stored],step["expect"]!,"\(text(c,"name")) step \(i)")
+            checkSubset(["result":stationResult(result),"view":stationView(list.view(language: "en")),"stored":stored],step["expect"]!,"\(text(c,"name")) step \(i)")
         }
     }
     print("Swift binding: \(cases.count) station cases pass.")
@@ -1140,7 +1140,7 @@ func library028(_ name: String = "iphone-library-current.json") throws -> Librar
 }
 func runPlaylists028(_ path: String) throws {
     let file = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: path))) as! Object
-    let track = try library028().view().allTracks[0]
+    let track = try library028().view(language: "en").allTracks[0]
     for c in file["cases"] as! [Object] {
         let model = PlaylistsModel()
         switch text(c,"kind") {
@@ -1183,7 +1183,7 @@ func runPlaylists028(_ path: String) throws {
             expected["playlists"] = playlists
             try check028((expected as NSDictionary).isEqual(try JSONSerialization.jsonObject(with: written)))
         case "sections":
-            var view = LibraryModel().view()
+            var view = LibraryModel().view(language: "en")
             let state: FilterState
             switch text(c,"state") { case "off": state = .off; case "full": state = .full; case "partial": state = .partial(missing:[],note:"note"); case "no_row": state = .noRow; default: state = .tooManyExclusions(note:"note") }
             view.curatorFilter = state;view.publicFilter = state
@@ -1193,7 +1193,7 @@ func runPlaylists028(_ path: String) throws {
         case "sort":
             for (id,name,ms): (String,String,UInt64) in [("a","Song 10",2000),("b","Song 2",1000),("c","Z",3000)] { _ = try model.update(event:.create(id:id,name:name,entries:[],nowMs:ms)) }
             let sort: ListSort = switch text(c,"sort") { case "AToZ": .aToZ;case "ZToA": .zToA;case "Newest": .newest;default: .oldest }
-            try check028(playlistsSections(playlists:model.snapshot(),library:LibraryModel().view(),sort:sort).personal.map(\.id) == c["expect"] as! [String])
+            try check028(playlistsSections(playlists:model.snapshot(),library:LibraryModel().view(language: "en"),sort:sort).personal.map(\.id) == c["expect"] as! [String])
         default: fatalError("unknown playlist case")
         }
     }
@@ -1229,7 +1229,7 @@ func runPrivate028(_ path: String) throws {
             if let etag = expected["etag"] as? String { try check028(outcome.source.etag == etag) }
         case "fixture":
             let data = try fixture028(text(c,"fixture")), model = try library028(text(c,"fixture"))
-            var dummy = try library028().view().allTracks[0];dummy.trackGuid = "temporary"
+            var dummy = try library028().view(language: "en").allTracks[0];dummy.trackGuid = "temporary"
             _ = try model.update(event:.addTrack(track:dummy))
             let effects = try model.update(event:.removeTrack(trackGuid:"temporary"))
             guard case .saveLibrary(let written) = effects.first else { fatalError("missing save") }
@@ -1247,7 +1247,7 @@ func runPrivate028(_ path: String) throws {
             let expected = c["tracks"] as! [Object]
             let model = LibraryModel()
             _ = try model.update(event:.addPrivateFeed(feed:feed,source:source,releaseId:"r",trackIds:expected.indices.map { String($0) }))
-            let tracks = model.view().releases[0].tracks
+            let tracks = model.view(language: "en").releases[0].tracks
             try check028(tracks.count == expected.count, text(c,"name"))
             for (track, row) in zip(tracks, expected) {
                 try check028(track.artist == text(row,"artist"), text(c,"name"))
@@ -1256,7 +1256,7 @@ func runPrivate028(_ path: String) throws {
         case "private_key":
             try check028(isPrivateKey(key:text(c,"key")) == flag(c,"expect"))
         case "value_rows":
-            let view = try library028("iphone-library-private.json").view()
+            let view = try library028("iphone-library-private.json").view(language: "en")
             var track = view.allTracks[0]
             try check028(try privateReleaseRow(release:view.releases[0]).secondLine == "")
             try check028(try privateTrackRow(track:track).secondLine == "Example show")
@@ -1279,14 +1279,14 @@ func libraryCase028(_ c: Object) throws {
     let model = LibraryModel()
     try check028(try model.update(event:.addPrivateFeed(feed:feed,source:source,releaseId:"r",trackIds:[])).isEmpty)
     try check028(try model.update(event:.addPrivateFeed(feed:feed,source:source,releaseId:"r",trackIds:["one"])).count == 1)
-    try check028(equal(model.view().releases[0].tracks[0].candidates.map(candidateJSON), c["candidates"]!))
-    var old = model.view().releases[0], removed = old.tracks[0]
+    try check028(equal(model.view(language: "en").releases[0].tracks[0].candidates.map(candidateJSON), c["candidates"]!))
+    var old = model.view(language: "en").releases[0], removed = old.tracks[0]
     removed.trackGuid = "removed";removed.match = "removed"
     var downloaded = removed;downloaded.trackGuid = "downloaded";downloaded.match = "downloaded"
     old.tracks += [removed,downloaded]
     _ = try model.update(event:.addRelease(release:old))
     // Load permits the duplicate single track used by the Swift refresh loop.
-    let effects = try model.update(event:.addTrack(track:try library028().view().allTracks[0]))
+    let effects = try model.update(event:.addTrack(track:try library028().view(language: "en").allTracks[0]))
     guard case .saveLibrary(let bytes) = effects.first else { fatalError("missing save") }
     var stored = try JSONSerialization.jsonObject(with:bytes) as! Object
     let releases = stored["releases"] as! [Object]
@@ -1295,16 +1295,16 @@ func libraryCase028(_ c: Object) throws {
     let refreshedFeed = try parsePrivateFeed(text:text(c,"refresh_xml"),url:feed.url)
     let outcome = PrivateFeedOutcome(source:source,feed:refreshedFeed,error:nil,skipped:false)
     try check028(try model.update(event:.applyPrivateFeed(feedGuid:"private:r",outcome:outcome,downloadedTrackKeys:["downloaded"],trackIds:["unused","new"])).count == 1)
-    let view = model.view()
+    let view = model.view(language: "en")
     try check028(view.releases[0].tracks.map(\.trackGuid) == ["private:one","private:new","downloaded"] && view.singleTracks.isEmpty && view.privateFeeds.count == 1)
     try check028(try model.update(event:.applyPrivateFeed(feedGuid:"private:r",outcome:outcome,downloadedTrackKeys:[],trackIds:[])).isEmpty)
-    try check028(model.view() == view)
+    try check028(model.view(language: "en") == view)
     var skipped = outcome;skipped.skipped = true;skipped.source.etag = "ignored"
     try check028(try model.update(event:.applyPrivateFeed(feedGuid:"private:r",outcome:skipped,downloadedTrackKeys:[],trackIds:[])).isEmpty)
     var failed = outcome;failed.feed = nil;failed.error = .network;failed.source.lastResult = .failed
     try check028(try model.update(event:.applyPrivateFeed(feedGuid:"private:r",outcome:failed,downloadedTrackKeys:[],trackIds:[])).count == 1)
-    try check028(model.view().privateFeeds[0].source.lastResult == .failed)
-    try check028(model.view().releases[0].tracks.map(\.trackGuid) == view.releases[0].tracks.map(\.trackGuid))
+    try check028(model.view(language: "en").privateFeeds[0].source.lastResult == .failed)
+    try check028(model.view(language: "en").releases[0].tracks.map(\.trackGuid) == view.releases[0].tracks.map(\.trackGuid))
 
     try check028(try model.update(event:.applyPrivateFeed(feedGuid:"missing",outcome:outcome,downloadedTrackKeys:[],trackIds:[])).isEmpty)
 }
@@ -1318,12 +1318,12 @@ func headerItem(_ i: Object) -> FeedPageItem {
 }
 func lineJSON(_ line: PageMetadataLine) -> Object {
     ["words":line.words, "date":line.date.map { d in
-        ["label":nullable(d.label), "unix_secs":d.unixSecs, "part":d.part == .year ? "year" : "month_year"] as Object
+        ["updated":d.updated, "unix_secs":d.unixSecs, "part":d.part == .year ? "year" : "month_year"] as Object
     } ?? null]
 }
 func lineFrom(_ o: Object) -> PageMetadataLine {
     let date = (o["date"] as? Object).map { d in
-        PageLineDate(label: d["label"] as? String, unixSecs: (d["unix_secs"] as! NSNumber).int64Value,
+        PageLineDate(updated: d["updated"] as! Bool, unixSecs: (d["unix_secs"] as! NSNumber).int64Value,
             part: text(d, "part") == "year" ? .year : .monthYear)
     }
     return PageMetadataLine(words: text(o, "words"), date: date)
@@ -1336,15 +1336,15 @@ func runPageHeader(_ path: String) throws {
             func integer(_ key: String) -> Int64? { (c[key] as? NSNumber)?.int64Value }
             let actual: Any
             switch function {
-            case "page_metadata_text": actual = pageMetadataText(line: lineFrom(c["line"] as! Object), dateText: c["date_text"] as? String)
+            case "page_metadata_text": actual = pageMetadataText(line: lineFrom(c["line"] as! Object), dateText: c["date_text"] as? String, language: "en")
             case "release_metadata_line": actual = nullable(releaseMetadataLine(typeWord: c["type_word"] as? String, releaseDate: integer("release_date")).map(lineJSON))
-            case "artist_metadata_line": actual = lineJSON(artistMetadataLine(releases: integer("releases")))
-            case "playlist_metadata_line": actual = lineJSON(playlistMetadataLine(updated: integer("updated")))
+            case "artist_metadata_line": actual = lineJSON(artistMetadataLine(releases: integer("releases"), language: "en"))
+            case "playlist_metadata_line": actual = lineJSON(playlistMetadataLine(updated: integer("updated"), language: "en"))
             case "page_total_text":
                 let durations = (c["durations"] as! [Any]).map { ($0 as? NSNumber)?.int64Value }
                 // A case with no group uses the default of the binding.
-                actual = nullable(c["group"] == nil ? pageTotalText(durations: durations)
-                    : pageTotalText(durations: durations, group: c["group"] as? String == "podcast" ? .podcast : .music))
+                actual = nullable(c["group"] == nil ? pageTotalText(durations: durations, language: "en")
+                    : pageTotalText(durations: durations, group: c["group"] as? String == "podcast" ? .podcast : .music, language: "en"))
             case "plain_description": actual = nullable(plainDescription(text: c["text"] as? String))
             case "shuffle_order":
                 let count = UInt32(number(c, "count"))
@@ -1420,7 +1420,7 @@ func runStoredGroups(_ url: URL) throws {
         stored[collection] = [c["stored"]!]
         let model = LibraryModel()
         _ = try model.update(event: .load(library: JSONSerialization.data(withJSONObject: stored), follows: nil))
-        let view = model.view()
+        let view = model.view(language: "en")
         let event: LibraryEvent
         if collection == "releases" {
             let release = view.releases[0]
@@ -1552,7 +1552,7 @@ func runInfoMenu(_ url: URL) throws {
                 }
                 let state = infoMenuState(input: InfoMenuInput(
                     song: song, trackTitle: text(event, "track_title"), feedGuid: event["feed_guid"] as? String,
-                    feed: feed, supportLinks: links, station: station))
+                    feed: feed, supportLinks: links, station: station), language: "en")
                 actual = ["active": state.active, "groups": state.groups.map { group in
                     ["title": group.title, "entries": group.entries.map {
                         ["label": $0.label, "action": action($0.action)] as Object

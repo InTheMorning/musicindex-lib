@@ -2,6 +2,7 @@
 use crate::api::ListEffect;
 use crate::relay::LiveValueTag;
 use musicindex_api::station as api;
+use musicindex_language::Language;
 use std::sync::Mutex;
 
 /// The binding of `MediumGroup`
@@ -604,8 +605,9 @@ impl std::error::Error for StationReadError {}
 /// Gives the station editor text
 #[uniffi::export]
 #[must_use]
-pub fn station_error_text(error: StationError) -> String {
-    api::station_error_text(&error.into()).into()
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+pub fn station_error_text(error: StationError, language: String) -> String {
+    api::station_error_text(&error.into(), Language::from_tag(&language))
 }
 /// Selects playback data from a feed answer
 ///
@@ -645,15 +647,17 @@ impl StationList {
     /// # Errors
     /// Returns an error for an unreadable stored array.
     #[uniffi::constructor]
+    #[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
     pub fn read(
         base_url: &str,
         json: &str,
         selected: Option<String>,
+        language: String,
     ) -> Result<Self, StationReadError> {
         Ok(Self {
             list: Mutex::new(api::StationList::read(base_url, json, selected).map_err(
                 |error| StationReadError::Invalid {
-                    detail: error.detail,
+                    detail: error.text(Language::from_tag(&language)),
                 },
             )?),
         })
@@ -664,8 +668,11 @@ impl StationList {
     }
     /// Gives the station rows and selection
     #[must_use]
-    pub fn view(&self) -> StationListView {
-        crate::lock(&self.list).view().into()
+    #[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+    pub fn view(&self, language: String) -> StationListView {
+        crate::lock(&self.list)
+            .view(Language::from_tag(&language))
+            .into()
     }
     /// Gives the stored JSON array
     #[must_use]

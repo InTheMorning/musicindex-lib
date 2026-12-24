@@ -182,7 +182,7 @@
                 }
               ],
               "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "support_links", "share"], "download_word": null, "remove_downloads_word": null},
-              "metadata_line": {"words": "Album", "date": {"label": null, "unix_secs": 1764892800, "part": "year"}},
+              "metadata_line": {"words": "Album", "date": {"updated": false, "unix_secs": 1764892800, "part": "year"}},
               "description": null
             },
             "rows": [
@@ -305,7 +305,7 @@
                 }
               ],
               "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "support_links", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
-              "metadata_line": {"words": "Album", "date": {"label": null, "unix_secs": 1764892800, "part": "year"}},
+              "metadata_line": {"words": "Album", "date": {"updated": false, "unix_secs": 1764892800, "part": "year"}},
               "description": null
             },
             "rows": [
@@ -429,7 +429,7 @@
                 }
               ],
               "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "support_links", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
-              "metadata_line": {"words": "Album", "date": {"label": null, "unix_secs": 1764892800, "part": "year"}},
+              "metadata_line": {"words": "Album", "date": {"updated": false, "unix_secs": 1764892800, "part": "year"}},
               "description": null
             },
             "rows": [
@@ -1177,7 +1177,7 @@
               "image_url": "https://img.example/album",
               "funding_links": [],
               "actions": {"play": "not_available", "right": "follow", "menu": ["share"], "download_word": null, "remove_downloads_word": null},
-              "metadata_line": {"words": "Playlist", "date": {"label": "updated", "unix_secs": 1764892800, "part": "month_year"}},
+              "metadata_line": {"words": "Playlist", "date": {"updated": true, "unix_secs": 1764892800, "part": "month_year"}},
               "description": "One & two\nThree"
             },
             "rows": [
@@ -1294,7 +1294,7 @@
               "image_url": "https://img.example/album",
               "funding_links": [],
               "actions": {"play": "available", "right": "follow", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
-              "metadata_line": {"words": "Playlist", "date": {"label": "updated", "unix_secs": 1764892800, "part": "month_year"}},
+              "metadata_line": {"words": "Playlist", "date": {"updated": true, "unix_secs": 1764892800, "part": "month_year"}},
               "description": "One & two\nThree"
             },
             "rows": [
@@ -1414,7 +1414,7 @@
               "image_url": "https://img.example/album",
               "funding_links": [],
               "actions": {"play": "available", "right": "follow", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
-              "metadata_line": {"words": "Playlist", "date": {"label": "updated", "unix_secs": 1764892800, "part": "month_year"}},
+              "metadata_line": {"words": "Playlist", "date": {"updated": true, "unix_secs": 1764892800, "part": "month_year"}},
               "description": "One & two\nThree"
             },
             "rows": [
@@ -7536,7 +7536,7 @@
                 }
               ],
               "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "support_links", "share"], "download_word": null, "remove_downloads_word": null},
-              "metadata_line": {"words": "Album", "date": {"label": null, "unix_secs": 1700000000, "part": "year"}},
+              "metadata_line": {"words": "Album", "date": {"updated": false, "unix_secs": 1700000000, "part": "year"}},
               "description": null
             },
             "rows": [
@@ -7670,7 +7670,7 @@
                 }
               ],
               "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "support_links", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
-              "metadata_line": {"words": "Album", "date": {"label": null, "unix_secs": 1700000000, "part": "year"}},
+              "metadata_line": {"words": "Album", "date": {"updated": false, "unix_secs": 1700000000, "part": "year"}},
               "description": null
             },
             "rows": [
@@ -7805,7 +7805,7 @@
                 }
               ],
               "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "support_links", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
-              "metadata_line": {"words": "Album", "date": {"label": null, "unix_secs": 1700000000, "part": "year"}},
+              "metadata_line": {"words": "Album", "date": {"updated": false, "unix_secs": 1700000000, "part": "year"}},
               "description": null
             },
             "rows": [
@@ -9435,7 +9435,7 @@
               "image_url": "https://example.com/release.jpg",
               "funding_links": [],
               "actions": {"play": "not_available", "right": "library", "menu": ["follow", "auto_boost", "share"], "download_word": null, "remove_downloads_word": null},
-              "metadata_line": {"words": "EP", "date": {"label": null, "unix_secs": 123456, "part": "year"}},
+              "metadata_line": {"words": "EP", "date": {"updated": false, "unix_secs": 123456, "part": "year"}},
               "description": null
             },
             "release": {
@@ -9548,7 +9548,7 @@
               "image_url": "https://example.com/release.jpg",
               "funding_links": [],
               "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
-              "metadata_line": {"words": "EP", "date": {"label": null, "unix_secs": 123456, "part": "year"}},
+              "metadata_line": {"words": "EP", "date": {"updated": false, "unix_secs": 123456, "part": "year"}},
               "description": null
             },
             "release": {
@@ -9670,7 +9670,7 @@
               "image_url": "https://example.com/release.jpg",
               "funding_links": [],
               "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
-              "metadata_line": {"words": "EP", "date": {"label": null, "unix_secs": 123456, "part": "year"}},
+              "metadata_line": {"words": "EP", "date": {"updated": false, "unix_secs": 123456, "part": "year"}},
               "description": null
             },
             "release": {
@@ -9786,7 +9786,7 @@
               "image_url": "https://example.com/release.jpg",
               "funding_links": [],
               "actions": {"play": "available", "right": "library", "menu": ["play_next", "add_to_queue", "download", "remove_downloads", "add_to_playlist", "follow", "auto_boost", "select", "share"], "download_word": "Download All", "remove_downloads_word": "Remove All Downloads"},
-              "metadata_line": {"words": "EP", "date": {"label": null, "unix_secs": 123456, "part": "year"}},
+              "metadata_line": {"words": "EP", "date": {"updated": false, "unix_secs": 123456, "part": "year"}},
               "description": null
             },
             "release": {

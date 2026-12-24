@@ -177,7 +177,7 @@ fun main(args: Array<String>) {
                 val setting = queueEndActionSetting(case.optionalString("stored"), case.getBoolean("then_play_station"))
                 check(obj("action" to queueEndActionText(setting.action), "write" to setting.write, "remove_then_play_station" to setting.removeThenPlayStation), case.get("result"), label)
                 check(queueEndActionText(setting.action), case.get("text"), label)
-                check(queueEndActionLabel(setting.action), case.get("label"), label)
+                check(queueEndActionLabel(setting.action, language = "en"), case.get("label"), label)
                 continue
             }
             var queue = PlaybackQueue()
@@ -231,7 +231,10 @@ fun main(args: Array<String>) {
 
 private fun screenNumber(v: Any): Double = when(v) { "NaN" -> Double.NaN; "Infinity" -> Double.POSITIVE_INFINITY; "-Infinity" -> Double.NEGATIVE_INFINITY; else -> (v as Number).toDouble() }
 private fun playbackState(v: JSONObject): PlaybackState = when(v.getString("type")) {
-    "stopped" -> PlaybackState.Stopped; "connecting" -> PlaybackState.Connecting; "playing" -> PlaybackState.Playing; "paused" -> PlaybackState.Paused; "released" -> PlaybackState.Released; "interrupted" -> PlaybackState.Interrupted; "failed" -> PlaybackState.Failed(v.getString("message")); else -> error("Unknown playback state")
+    "stopped" -> PlaybackState.Stopped; "connecting" -> PlaybackState.Connecting; "playing" -> PlaybackState.Playing; "paused" -> PlaybackState.Paused; "released" -> PlaybackState.Released; "interrupted" -> PlaybackState.Interrupted; "failed" -> PlaybackState.Failed(v.getString("message"))
+    "failed_at_drop_limit" -> PlaybackState.FailedAtDropLimit
+    "failed_at_stall_budget" -> PlaybackState.FailedAtStallBudget
+    else -> error("Unknown playback state")
 }
 private fun transportSource(v: String) = TransportSource.valueOf(v.uppercase())
 private fun seekRowJson(v: SeekRow) = obj("elapsed" to v.elapsed,"remaining" to v.remaining,"spoken_value" to v.spokenValue,"fraction" to v.fraction)
@@ -247,12 +250,12 @@ private fun screenCases(root: String) {
         val cases=JSONObject(File(root,"$subject-cases.json").readText()).getJSONArray("cases").objects()
         for (c in cases) {
             val actual=when {
-                subject=="play-time" -> { val n=screenNumber(c.get("seconds")); obj("text" to playTimeText(n),"behind_live" to playTimeBehindLive(n),"spoken" to playTimeSpoken(n)) }
+                subject=="play-time" -> { val n=screenNumber(c.get("seconds")); obj("text" to playTimeText(n),"behind_live" to playTimeBehindLive(n, language = "en"),"spoken" to playTimeSpoken(n, language = "en")) }
                 subject=="transport" -> {
                     val source=transportSource(c.getString("source")); val state=playbackState(c.getJSONObject("state"))
-                    obj("lock_commands" to transportLockCommands(source).map { it.name.lowercase() },"previous_next" to transportPreviousNext(source).name.lowercase(),"seek_range" to transportSeekRange(source).name.lowercase(),"has_window" to transportHasWindow(source),"main_control" to transportMainControl(source,state).name.lowercase(),"status_text" to playbackStatusText(state),"can_stop" to playbackCanStop(state),"error_message" to playbackErrorMessage(state),"skip_backward_seconds" to skipBackwardSeconds(),"skip_forward_seconds" to skipForwardSeconds(),"restart_threshold_seconds" to restartThresholdSeconds())
+                    obj("lock_commands" to transportLockCommands(source).map { it.name.lowercase() },"previous_next" to transportPreviousNext(source).name.lowercase(),"seek_range" to transportSeekRange(source).name.lowercase(),"has_window" to transportHasWindow(source),"main_control" to transportMainControl(source,state).name.lowercase(),"status_text" to playbackStatusText(state, language = "en"),"can_stop" to playbackCanStop(state),"error_message" to playbackErrorMessage(state, language = "en"),"skip_backward_seconds" to skipBackwardSeconds(),"skip_forward_seconds" to skipForwardSeconds(),"restart_threshold_seconds" to restartThresholdSeconds())
                 }
-                c.getString("type")=="seek_row" -> seekRowJson(playerSeekRow(screenNumber(c.get("position")),screenNumber(c.get("duration_seconds"))))
+                c.getString("type")=="seek_row" -> seekRowJson(playerSeekRow(screenNumber(c.get("position")),screenNumber(c.get("duration_seconds")), language = "en"))
                 c.getString("type")=="source_name" -> {
                     val live=if(c.isNull("live_item")) null else c.getJSONObject("live_item").let { l -> LiveTabRow(MediumGroup.MUSIC,"live",false,"live",LiveTabSection.LIVE_NOW,"feed",l.getString("title"),l.optionalString("feed_title"),null,null,null,null,emptyList(),emptyList(),true,true) }
                     val n=sourceName(live,c.optionalString("queue_context_title"),c.optionalString("station_name"),c.getString("app_name"))
@@ -262,15 +265,15 @@ private fun screenCases(root: String) {
                     val i=c.getJSONObject("input")
                     val w=if(i.isNull("window")) null else i.getJSONObject("window").let { HlsWindow(it.getDouble("start"),it.getDouble("live_edge"),it.getDouble("target_duration"),it.getDouble("buffer_setting")) }
                     fun optionalNumber(key: String)=if(i.isNull(key)) null else screenNumber(i.get(key))
-                    screenJson(playerScreen(PlayerScreenInput(playbackState(i.getJSONObject("state")),i.getBoolean("has_saved_stream"),i.getBoolean("waiting_for_network"),transportSource(i.getString("source")),w,optionalNumber("position"),optionalNumber("duration_seconds"))))
+                    screenJson(playerScreen(PlayerScreenInput(playbackState(i.getJSONObject("state")),i.getBoolean("has_saved_stream"),i.getBoolean("waiting_for_network"),transportSource(i.getString("source")),w,optionalNumber("position"),optionalNumber("duration_seconds")), language = "en"))
                 }
             }
             check(actual,c.get("expected"),c.getString("name"))
         }
         println("Kotlin player: ${cases.size} cases of $subject passed")
     }
-    check(waitingForNetworkStatus(),"Waiting for the network","waiting status")
-    check(noStationStatus(),"Add a station in Settings","no station status")
+    check(waitingForNetworkStatus(language = "en"),"Waiting for the network","waiting status")
+    check(noStationStatus(language = "en"),"Add a station in Settings","no station status")
 }
 
 private fun limitsEvent(v: JSONObject): LimitsEvent {
@@ -289,11 +292,11 @@ private fun limitsEvent(v: JSONObject): LimitsEvent {
     }
 }
 private fun limitsActionJson(v: LimitsAction) = when (v) {
-    is LimitsAction.StartChime -> obj("type" to "start_chime")
-    is LimitsAction.StopChime -> obj("type" to "stop_chime")
-    is LimitsAction.ReleaseAtPauseLimit -> obj("type" to "release_at_pause_limit")
-    is LimitsAction.StopAtDropLimit -> obj("type" to "stop_at_drop_limit", "message" to v.message)
-    is LimitsAction.FailAtStallBudget -> obj("type" to "fail_at_stall_budget", "message" to v.message)
+    LimitsAction.START_CHIME -> obj("type" to "start_chime")
+    LimitsAction.STOP_CHIME -> obj("type" to "stop_chime")
+    LimitsAction.RELEASE_AT_PAUSE_LIMIT -> obj("type" to "release_at_pause_limit")
+    LimitsAction.STOP_AT_DROP_LIMIT -> obj("type" to "stop_at_drop_limit")
+    LimitsAction.FAIL_AT_STALL_BUDGET -> obj("type" to "fail_at_stall_budget")
 }
 private fun limitsViewJson(v: LimitsView) = obj(
     "phase" to v.phase.name.lowercase(), "next_deadline" to v.nextDeadline, "deadline_action" to v.deadlineAction?.let(::limitsActionJson),

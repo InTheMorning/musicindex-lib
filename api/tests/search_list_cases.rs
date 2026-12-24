@@ -5,6 +5,7 @@
 
 mod common;
 use common::{body, effect, state};
+use musicindex_language::Language;
 
 use musicindex_api::{
     EntityArtwork, ListFilter, RowTarget, SearchList, SearchListEvent, SearchListOptions,
@@ -31,7 +32,7 @@ const PODCASTS: &str = "podcasts";
 #[test]
 fn scope_titles() {
     assert_eq!(
-        SearchScope::ALL.map(SearchScope::title),
+        SearchScope::ALL.map(|scope| scope.title(Language::En)),
         ["Releases", "Tracks", "Artists", "Backstage", "Podcasts"]
     );
 }
@@ -323,7 +324,7 @@ fn search_list_cases() {
                     step["effects"]
                 ));
             }
-            let view = list.view();
+            let view = list.view(Language::En);
             for check in step["needs"].as_array().into_iter().flatten() {
                 let row = check["row"].as_str();
                 assert_eq!(check["edge"], "end");

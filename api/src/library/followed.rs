@@ -3,12 +3,12 @@
 use super::new_items::{CuratorItem, FollowRead, KnownGuids, NewRelease, ReadTrack};
 use super::stored::same_key;
 use super::{Follow, FollowKind, FollowList};
+use crate::ListEffect;
 use crate::generated::{FeedDetailPage, FeedResponse, RecentFeedsPage};
 use crate::list_filter::optional_params;
 use crate::recent_feeds::FeedRowKind;
-use crate::request::{PagedRequest, Requests, Response};
+use crate::request::{ListFailure, PagedRequest, RequestState, Requests, Response};
 use crate::url::{feed_path, is_private_key, url};
-use crate::{ListEffect, ListState, UNAVAILABLE_TEXT};
 use musicindex_search::saved_filter::ListRoute;
 use std::collections::{BTreeSet, VecDeque};
 
@@ -251,17 +251,17 @@ impl Followed {
         })
     }
 
-    pub fn state(&self) -> ListState {
+    pub fn state(&self) -> RequestState {
         self.current.as_ref().map_or_else(
             || {
                 if !self.failed.is_empty() {
-                    ListState::Failed {
-                        text: UNAVAILABLE_TEXT.into(),
+                    RequestState::Failed {
+                        failure: ListFailure::Unavailable,
                     }
                 } else if self.active {
-                    ListState::Loading
+                    RequestState::Loading
                 } else {
-                    ListState::Idle
+                    RequestState::Idle
                 }
             },
             |current| self.requests.state(&current.page),
@@ -374,19 +374,22 @@ impl Followed {
             self.requests.response::<RecentFeedsPage>(
                 &mut current.page,
                 response,
-                UNAVAILABLE_TEXT,
+                ListFailure::Unavailable,
                 effects,
             )
         } else {
             self.requests.response::<FeedDetailPage>(
                 &mut current.page,
                 response,
-                UNAVAILABLE_TEXT,
+                ListFailure::Unavailable,
                 effects,
             )
         };
         let Some(rows) = rows else {
-            if matches!(self.requests.state(&current.page), ListState::Failed { .. }) {
+            if matches!(
+                self.requests.state(&current.page),
+                RequestState::Failed { .. }
+            ) {
                 self.fail();
             }
             return false;
@@ -514,7 +517,7 @@ mod tests {
             assert_eq!(effects.len(), 0);
             assert_eq!(followed.feeds(&[follow]), ["earlier-feed"]);
             assert_eq!(followed.read_at, Some(10));
-            assert!(matches!(followed.state(), ListState::Failed { .. }));
+            assert!(matches!(followed.state(), RequestState::Failed { .. }));
         }
     }
 

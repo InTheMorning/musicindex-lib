@@ -1983,6 +1983,7 @@ dependencies = [
 name = "musicindex-nwc"
 version = "0.1.0"
 dependencies = [
+ "musicindex-language",
  "nostr",
  "percent-encoding",
  "serde_json",
@@ -2031,6 +2032,7 @@ dependencies = [
 name = "musicindex-stream"
 version = "0.1.0"
 dependencies = [
+ "musicindex-language",
  "musicindex-relay-client",
  "serde_json",
  "unicode-normalization",

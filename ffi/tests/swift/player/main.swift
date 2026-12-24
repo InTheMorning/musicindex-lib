@@ -181,7 +181,7 @@ for subject in ["queue","end-action","on-demand","log","launch-source"] {
             let s=queueEndActionSetting(stored:c["stored"] as? String,thenPlayStation:c["then_play_station"] as! Bool)
             check(["action":queueEndActionText(action:s.action),"write":nullable(s.write),"remove_then_play_station":s.removeThenPlayStation],c["result"]!,label)
             check(queueEndActionText(action:s.action),c["text"]!,label)
-            check(queueEndActionLabel(action:s.action),c["label"]!,label)
+            check(queueEndActionLabel(action:s.action, language: "en"),c["label"]!,label)
             continue
         }
         var queue=PlaybackQueue(); let plays=OnDemandPlays(); var log=PlaybackLog()
@@ -233,7 +233,7 @@ func screenNumber(_ value: Any) -> Double {
     return (value as! NSNumber).doubleValue
 }
 func playbackState(_ v: Object) -> PlaybackState {
-    switch text(v,"type") { case "stopped":return .stopped;case "connecting":return .connecting;case "playing":return .playing;case "paused":return .paused;case "released":return .released;case "interrupted":return .interrupted;case "failed":return .failed(message:text(v,"message"));default:fatalError("Unknown playback state") }
+    switch text(v,"type") { case "stopped":return .stopped;case "connecting":return .connecting;case "playing":return .playing;case "paused":return .paused;case "released":return .released;case "interrupted":return .interrupted;case "failed":return .failed(message:text(v,"message"));case "failed_at_drop_limit":return .failedAtDropLimit;case "failed_at_stall_budget":return .failedAtStallBudget;default:fatalError("Unknown playback state") }
 }
 func transportSource(_ s: String) -> TransportSource { switch s { case "icecast_station":return .icecastStation;case "hls_station":return .hlsStation;case "track":return .track;case "episode_with_songs":return .episodeWithSongs;case "episode":return .episode;default:fatalError(s) } }
 func mainControlName(_ c: MainControl) -> String { switch c { case .play:return "play";case .pause:return "pause";case .stop:return "stop" } }
@@ -265,12 +265,12 @@ for subject in ["transport","play-time","screen"] {
         var actual: Any
         if subject == "play-time" {
             let n=screenNumber(c["seconds"]!)
-            actual=["text":playTimeText(seconds:n),"behind_live":playTimeBehindLive(seconds:n),"spoken":playTimeSpoken(seconds:n)]
+            actual=["text":playTimeText(seconds:n),"behind_live":playTimeBehindLive(seconds:n, language: "en"),"spoken":playTimeSpoken(seconds:n, language: "en")]
         } else if subject == "transport" {
             let source=transportSource(text(c,"source")), state=playbackState(c["state"] as! Object)
-            actual=["lock_commands":transportLockCommands(source:source).map(lockCommandName),"previous_next":previousNextName(transportPreviousNext(source:source)),"seek_range":seekRangeName(transportSeekRange(source:source)),"has_window":transportHasWindow(source:source),"main_control":mainControlName(transportMainControl(source:source,state:state)),"status_text":nullable(playbackStatusText(state:state)),"can_stop":playbackCanStop(state:state),"error_message":nullable(playbackErrorMessage(state:state)),"skip_backward_seconds":skipBackwardSeconds(),"skip_forward_seconds":skipForwardSeconds(),"restart_threshold_seconds":restartThresholdSeconds()] as Object
+            actual=["lock_commands":transportLockCommands(source:source).map(lockCommandName),"previous_next":previousNextName(transportPreviousNext(source:source)),"seek_range":seekRangeName(transportSeekRange(source:source)),"has_window":transportHasWindow(source:source),"main_control":mainControlName(transportMainControl(source:source,state:state)),"status_text":nullable(playbackStatusText(state:state, language: "en")),"can_stop":playbackCanStop(state:state),"error_message":nullable(playbackErrorMessage(state:state, language: "en")),"skip_backward_seconds":skipBackwardSeconds(),"skip_forward_seconds":skipForwardSeconds(),"restart_threshold_seconds":restartThresholdSeconds()] as Object
         } else if text(c,"type") == "seek_row" {
-            actual=seekRowJSON(playerSeekRow(position:screenNumber(c["position"]!),durationSeconds:screenNumber(c["duration_seconds"]!)))
+            actual=seekRowJSON(playerSeekRow(position:screenNumber(c["position"]!),durationSeconds:screenNumber(c["duration_seconds"]!), language: "en"))
         } else if text(c,"type") == "source_name" {
             let live=(c["live_item"] as? Object).map { l in LiveTabRow(group:.music,status:"live",added:false,id:"live",section:.liveNow,feedGuid:"feed",title:text(l,"title"),feedTitle:l["feed_title"] as? String,imageUrl:nil,scheduledStart:nil,scheduledEnd:nil,streamUrl:nil,candidates:[],liveValues:[],showsLiveDot:true,canPlay:true) }
             let name=sourceName(liveItem:live,queueContextTitle:c["queue_context_title"] as? String,stationName:c["station_name"] as? String,appName:text(c,"app_name"))
@@ -279,14 +279,14 @@ for subject in ["transport","play-time","screen"] {
             let i=c["input"] as! Object
             let window=(i["window"] as? Object).map { w in try! HlsWindow(start:double(w,"start"),liveEdge:double(w,"live_edge"),targetDuration:double(w,"target_duration"),bufferSetting:double(w,"buffer_setting")) }
             func optionalNumber(_ key: String) -> Double? { i[key] is NSNull ? nil : screenNumber(i[key]!) }
-            actual=screenJSON(playerScreen(input:PlayerScreenInput(state:playbackState(i["state"] as! Object),hasSavedStream:i["has_saved_stream"] as! Bool,waitingForNetwork:i["waiting_for_network"] as! Bool,source:transportSource(text(i,"source")),window:window,position:optionalNumber("position"),durationSeconds:optionalNumber("duration_seconds"))))
+            actual=screenJSON(playerScreen(input:PlayerScreenInput(state:playbackState(i["state"] as! Object),hasSavedStream:i["has_saved_stream"] as! Bool,waitingForNetwork:i["waiting_for_network"] as! Bool,source:transportSource(text(i,"source")),window:window,position:optionalNumber("position"),durationSeconds:optionalNumber("duration_seconds")), language: "en"))
         }
         check(actual,c["expected"]!,text(c,"name"),tolerance:1e-12)
     }
     print("Swift player: \(cases.count) cases of \(subject) passed")
 }
-check(waitingForNetworkStatus(),"Waiting for the network","waiting status")
-check(noStationStatus(),"Add a station in Settings","no station status")
+check(waitingForNetworkStatus(language: "en"),"Waiting for the network","waiting status")
+check(noStationStatus(language: "en"),"Add a station in Settings","no station status")
 
 func limitsEvent(_ v: Object) -> LimitsEvent {
     let at=double(v,"at")
@@ -308,8 +308,8 @@ func limitsActionJSON(_ a: LimitsAction) -> Object {
     case .startChime:return ["type":"start_chime"]
     case .stopChime:return ["type":"stop_chime"]
     case .releaseAtPauseLimit:return ["type":"release_at_pause_limit"]
-    case .stopAtDropLimit(let m):return ["type":"stop_at_drop_limit","message":m]
-    case .failAtStallBudget(let m):return ["type":"fail_at_stall_budget","message":m]
+    case .stopAtDropLimit:return ["type":"stop_at_drop_limit"]
+    case .failAtStallBudget:return ["type":"fail_at_stall_budget"]
     }
 }
 func limitsPhaseName(_ p: LimitsPhase) -> String {

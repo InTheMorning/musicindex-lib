@@ -1,5 +1,6 @@
 //! One pending undo and the pill texts (musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4).
 
+use musicindex_language::{Language, Message, Value};
 use serde::{Deserialize, Serialize};
 
 /// The usual time of an undo pill, in milliseconds
@@ -35,26 +36,24 @@ pub struct Removal {
 impl Removal {
     /// Gives the removal text without a period at its end
     #[must_use]
-    pub fn text(&self) -> String {
-        let (verb, word) = match self.item {
-            RemovedItem::Track => ("Removed", "tracks"),
-            RemovedItem::Release => ("Removed", "releases"),
-            RemovedItem::Artist => ("Removed", "artists"),
-            RemovedItem::Download => ("Removed", "downloads"),
-            RemovedItem::Playlist => ("Deleted", "playlists"),
-            RemovedItem::Station => ("Deleted", "stations"),
+    pub fn text(&self, language: Language) -> String {
+        let message = match self.item {
+            RemovedItem::Track => Message::PillRemoveTrack,
+            RemovedItem::Release => Message::PillRemoveRelease,
+            RemovedItem::Artist => Message::PillRemoveArtist,
+            RemovedItem::Download => Message::PillRemoveDownload,
+            RemovedItem::Playlist => Message::PillRemovePlaylist,
+            RemovedItem::Station => Message::PillRemoveStation,
             RemovedItem::AllDownloads => return String::new(),
-            RemovedItem::Heard => return "Marked as heard".into(),
+            RemovedItem::Heard => return language.text(Message::PillHeard, &[]),
         };
-        if self.count == 1 {
-            let prefix = if self.item == RemovedItem::Download {
-                "the download of "
-            } else {
-                ""
-            };
-            return format!("{verb} {prefix}\"{}\"", self.title);
-        }
-        format!("{verb} {} {word}", self.count)
+        language.text(
+            message,
+            &[
+                ("count", Value::Count(i64::from(self.count))),
+                ("title", Value::Text(&self.title)),
+            ],
+        )
     }
 }
 
@@ -83,13 +82,12 @@ pub enum UpNextPlace {
 impl UpNextPlace {
     /// Gives the Up Next text without a period at its end
     #[must_use]
-    pub fn text(self, tracks: u32) -> String {
-        match (self, tracks) {
-            (Self::Next, 1) => "Plays next".into(),
-            (Self::Next, _) => format!("{tracks} tracks play next"),
-            (Self::End, 1) => "Added to Up Next".into(),
-            (Self::End, _) => format!("Added {tracks} tracks to Up Next"),
-        }
+    pub fn text(self, tracks: u32, language: Language) -> String {
+        let message = match self {
+            Self::Next => Message::PillUpNextPlay,
+            Self::End => Message::PillUpNextAdd,
+        };
+        language.text(message, &[("count", Value::Count(i64::from(tracks)))])
     }
 }
 
@@ -155,8 +153,49 @@ pub struct PillView {
 }
 
 #[derive(Debug)]
+enum PillContent {
+    Removed { removal: Removal, undo: u64 },
+    AddedToUpNext { place: UpNextPlace, tracks: u32 },
+}
+
+#[derive(Debug)]
+struct PendingPill {
+    number: u64,
+    content: PillContent,
+    ends_at_ms: Option<u64>,
+}
+
+impl PendingPill {
+    fn view(&self, language: Language) -> Pill {
+        let (text, undo, undo_word) = match &self.content {
+            PillContent::Removed { removal, undo } => {
+                let label = match removal.item {
+                    RemovedItem::AllDownloads => Message::PillUndoRemoveAll,
+                    _ => Message::PillUndo,
+                };
+                (
+                    removal.text(language),
+                    Some(*undo),
+                    Some(language.text(label, &[])),
+                )
+            }
+            PillContent::AddedToUpNext { place, tracks } => {
+                (place.text(*tracks, language), None, None)
+            }
+        };
+        Pill {
+            number: self.number,
+            text,
+            undo,
+            undo_word,
+            ends_at_ms: self.ends_at_ms,
+        }
+    }
+}
+
+#[derive(Debug)]
 struct CoveredPill {
-    pill: Pill,
+    pill: PendingPill,
     remaining_ms: Option<u64>,
 }
 
@@ -172,16 +211,16 @@ enum State {
     Empty,
     Undo {
         undo: u64,
-        pill: Option<Pill>,
+        pill: Option<PendingPill>,
     },
     Short {
-        pill: Pill,
+        pill: PendingPill,
         pending: Option<PendingUndo>,
     },
 }
 
 impl State {
-    fn pill(&self) -> Option<&Pill> {
+    fn pill(&self) -> Option<&PendingPill> {
         match self {
             Self::Empty => None,
             Self::Undo { pill, .. } => pill.as_ref(),
@@ -203,9 +242,10 @@ impl State {
 /// # Examples
 /// ```
 /// use musicindex_api::{PillEvent, PillModel};
+/// use musicindex_language::Language;
 /// let mut model = PillModel::new();
 /// assert_eq!(model.update(PillEvent::Background), None);
-/// assert_eq!(model.view().undo, None);
+/// assert_eq!(model.view(Language::En).undo, None);
 /// ```
 #[derive(Debug, Default)]
 pub struct PillModel {
@@ -235,14 +275,8 @@ impl PillModel {
                     UndoPillTime::AtLeast { ms } => Some(ms.max(UNDO_PILL_MS)),
                     UndoPillTime::UntilNextAction => None,
                 };
-                let undo_word = match removal.item {
-                    RemovedItem::AllDownloads => "Undo remove all",
-                    _ => "Undo",
-                };
                 let pill = self.pill(
-                    removal.text(),
-                    Some(undo),
-                    Some(undo_word.into()),
+                    PillContent::Removed { removal, undo },
                     duration.map(|ms| now_ms.saturating_add(ms)),
                 );
                 self.state = State::Undo {
@@ -269,9 +303,7 @@ impl PillModel {
                     }),
                 };
                 let pill = self.pill(
-                    place.text(tracks),
-                    None,
-                    None,
+                    PillContent::AddedToUpNext { place, tracks },
                     Some(now_ms.saturating_add(SHORT_PILL_MS)),
                 );
                 self.state = State::Short { pill, pending };
@@ -289,7 +321,7 @@ impl PillModel {
                             ..
                         } => State::Undo {
                             undo,
-                            pill: covered.map(|CoveredPill { pill, remaining_ms }| Pill {
+                            pill: covered.map(|CoveredPill { pill, remaining_ms }| PendingPill {
                                 ends_at_ms: remaining_ms.map(|ms| now_ms.saturating_add(ms)),
                                 ..pill
                             }),
@@ -326,26 +358,18 @@ impl PillModel {
 
     /// Gives the complete view
     #[must_use]
-    pub fn view(&self) -> PillView {
+    pub fn view(&self, language: Language) -> PillView {
         PillView {
-            pill: self.state.pill().cloned(),
+            pill: self.state.pill().map(|pill| pill.view(language)),
             undo: self.state.undo(),
         }
     }
 
-    fn pill(
-        &mut self,
-        text: String,
-        undo: Option<u64>,
-        undo_word: Option<String>,
-        ends_at_ms: Option<u64>,
-    ) -> Pill {
+    fn pill(&mut self, content: PillContent, ends_at_ms: Option<u64>) -> PendingPill {
         self.number = self.number.saturating_add(1);
-        Pill {
+        PendingPill {
             number: self.number,
-            text,
-            undo,
-            undo_word,
+            content,
             ends_at_ms,
         }
     }

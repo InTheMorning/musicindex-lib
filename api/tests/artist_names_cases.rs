@@ -2,6 +2,7 @@
 mod common;
 use common::{body, document, effect, state};
 use musicindex_api::{ArtistNamesEvent, ArtistNamesList};
+use musicindex_language::Language;
 use serde_json::{Value, json};
 fn event(value: &Value) -> ArtistNamesEvent {
     match value["type"].as_str().expect("type") {
@@ -52,7 +53,7 @@ fn cases() {
                 "{} step {index} effects",
                 case["name"]
             );
-            let view = list.view();
+            let view = list.view(Language::En);
             let rows: Vec<_> = view.rows.iter().map(|row| json!({
                 "id": row.id, "name": row.name, "feed_guid": row.feed_guid, "image_url": row.image_url,
             })).collect();

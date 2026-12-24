@@ -7,17 +7,15 @@
 //! # Examples
 //!
 //! ```
+//! use musicindex_language::Language;
 //! use musicindex_api::{MediumGroup, PageKind, PagePlay, page_actions, page_total_text};
-//! assert_eq!(page_actions(PageKind::Artist, true, false, 0, None).play, PagePlay::Available);
-//! assert_eq!(page_total_text(&[Some(20)], MediumGroup::Music).as_deref(), Some("1 track, 1 min"));
+//! assert_eq!(page_actions(PageKind::Artist, true, false, 0, None, Language::En).play, PagePlay::Available);
+//! assert_eq!(page_total_text(&[Some(20)], MediumGroup::Music, Language::En).as_deref(), Some("1 track, 1 min"));
 //! ```
 
 use crate::download::LibraryItemState;
 use crate::{FeedPageItem, MediumGroup, PageKind};
-use musicindex_publisher::{
-    roles::KnownRole,
-    row_text::{PLAYLIST_WORD, artist_row_line},
-};
+use musicindex_language::{Language, Message, Value};
 
 /// The Play and Shuffle state (ADR 0142 R-PAGEHEADER-3)
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -102,13 +100,14 @@ pub struct PageDownloads {
 /// # Examples
 ///
 /// ```
+/// use musicindex_language::Language;
 /// use musicindex_api::{PageDownloads, PageKind, page_actions};
 /// use musicindex_api::download::LibraryItemState;
 /// let downloads = PageDownloads {
 ///     complete: true,
 ///     states: vec![Some(LibraryItemState::Downloaded)],
 /// };
-/// let actions = page_actions(PageKind::Release, true, false, 1, Some(&downloads));
+/// let actions = page_actions(PageKind::Release, true, false, 1, Some(&downloads), Language::En);
 /// assert_eq!(actions.download_word, None);
 /// assert_eq!(actions.remove_downloads_word.as_deref(), Some("Remove Download"));
 /// ```
@@ -119,6 +118,7 @@ pub fn page_actions(
     has_funding: bool,
     track_count: u32,
     downloads: Option<&PageDownloads>,
+    language: Language,
 ) -> PageActions {
     let play = if kind == PageKind::Curator {
         PagePlay::None
@@ -152,20 +152,20 @@ pub fn page_actions(
         if can_play && show_download {
             menu.push(PageMenuItem::Download);
             let word = if track_count == 1 {
-                "Download"
+                language.text(Message::ActionDownload, &[])
             } else {
-                "Download All"
+                language.text(Message::PageDownloadAll, &[])
             };
-            download_word = Some(word.into());
+            download_word = Some(word);
         }
         if show_remove {
             menu.push(PageMenuItem::RemoveDownloads);
             let word = if track_count == 1 {
-                "Remove Download"
+                language.text(Message::ActionRemoveDownload, &[])
             } else {
-                "Remove All Downloads"
+                language.text(Message::PageRemoveAllDownloads, &[])
             };
-            remove_downloads_word = Some(word.into());
+            remove_downloads_word = Some(word);
         }
         if can_play && track_list {
             menu.push(PageMenuItem::AddToPlaylist);
@@ -201,13 +201,19 @@ pub fn page_actions(
 /// # Examples
 ///
 /// ```
+/// use musicindex_language::Language;
 /// use musicindex_api::page_follow_word;
-/// assert_eq!(page_follow_word(false), "Follow");
-/// assert_eq!(page_follow_word(true), "Following");
+/// assert_eq!(page_follow_word(false, Language::En), "Follow");
+/// assert_eq!(page_follow_word(true, Language::En), "Following");
 /// ```
 #[must_use]
-pub fn page_follow_word(following: bool) -> &'static str {
-    if following { "Following" } else { "Follow" }
+pub fn page_follow_word(following: bool, language: Language) -> String {
+    let message = if following {
+        Message::PageFollowing
+    } else {
+        Message::PageFollow
+    };
+    language.text(message, &[])
 }
 
 /// `true` when one track has a file or a running download.
@@ -304,22 +310,28 @@ pub struct ReverseItem {
 /// # Examples
 ///
 /// ```
+/// use musicindex_language::Language;
 /// use musicindex_api::{PageKind, page_header::reverse_item};
-/// let item = reverse_item(PageKind::PublicPlaylist, 8, true).expect("item");
+/// let item = reverse_item(PageKind::PublicPlaylist, 8, true, Language::En).expect("item");
 /// assert_eq!(item.accessible_name, "Reverse, now Playlist Order, Reversed");
 /// ```
 #[must_use]
-pub fn reverse_item(kind: PageKind, track_count: u32, reversed: bool) -> Option<ReverseItem> {
+pub fn reverse_item(
+    kind: PageKind,
+    track_count: u32,
+    reversed: bool,
+    language: Language,
+) -> Option<ReverseItem> {
     has_reverse(kind, track_count).then(|| {
-        let order = if kind == PageKind::PublicPlaylist {
-            "Playlist Order"
-        } else {
-            "Track Order"
+        let order = match (kind == PageKind::PublicPlaylist, reversed) {
+            (true, false) => Message::PagePlaylistOrder,
+            (true, true) => Message::PagePlaylistOrderReversed,
+            (false, false) => Message::PageTrackOrder,
+            (false, true) => Message::PageTrackOrderReversed,
         };
-        let suffix = if reversed { ", Reversed" } else { "" };
         ReverseItem {
-            title: "Reverse".to_owned(),
-            accessible_name: format!("Reverse, now {order}{suffix}"),
+            title: language.text(Message::PageReverse, &[]),
+            accessible_name: language.text(order, &[]),
             is_on: reversed,
         }
     })
@@ -338,8 +350,8 @@ pub enum PageDatePart {
 /// time zone of the reader (ADR 0142 R-PAGEHEADER-5 item 4).
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct PageLineDate {
-    /// The word before the date, for example "updated".
-    pub label: Option<String>,
+    /// The line shows the date of an update when this value is `true`.
+    pub updated: bool,
     /// The time in Unix seconds.
     pub unix_secs: i64,
     /// The part of the date that the app shows.
@@ -380,7 +392,7 @@ pub fn release_metadata_line(
     Some(PageMetadataLine {
         words: type_word.unwrap_or_default().to_owned(),
         date: release_date.map(|unix_secs| PageLineDate {
-            label: None,
+            updated: false,
             unix_secs,
             part: PageDatePart::Year,
         }),
@@ -393,12 +405,19 @@ pub fn release_metadata_line(
 /// # Examples
 ///
 /// ```
-/// assert_eq!(musicindex_api::artist_metadata_line(Some(1)).words, "Artist · 1 release");
+/// use musicindex_language::Language;
+/// assert_eq!(musicindex_api::artist_metadata_line(Some(1), Language::En).words, "Artist · 1 release");
 /// ```
 #[must_use]
-pub fn artist_metadata_line(releases: Option<i64>) -> PageMetadataLine {
+pub fn artist_metadata_line(releases: Option<i64>, language: Language) -> PageMetadataLine {
     PageMetadataLine {
-        words: artist_row_line(KnownRole::Artist.screen_word(), releases),
+        words: match releases.filter(|count| *count > 0) {
+            Some(count) => language.text(
+                Message::PageArtistReleases,
+                &[("count", Value::Count(count))],
+            ),
+            None => language.text(Message::PageArtist, &[]),
+        },
         date: None,
     }
 }
@@ -409,14 +428,15 @@ pub fn artist_metadata_line(releases: Option<i64>) -> PageMetadataLine {
 /// # Examples
 ///
 /// ```
-/// assert_eq!(musicindex_api::playlist_metadata_line(None).words, "Playlist");
+/// use musicindex_language::Language;
+/// assert_eq!(musicindex_api::playlist_metadata_line(None, Language::En).words, "Playlist");
 /// ```
 #[must_use]
-pub fn playlist_metadata_line(updated: Option<i64>) -> PageMetadataLine {
+pub fn playlist_metadata_line(updated: Option<i64>, language: Language) -> PageMetadataLine {
     PageMetadataLine {
-        words: PLAYLIST_WORD.into(),
+        words: language.text(Message::PagePlaylist, &[]),
         date: updated.map(|unix_secs| PageLineDate {
-            label: Some("updated".into()),
+            updated: true,
             unix_secs,
             part: PageDatePart::MonthYear,
         }),
@@ -430,21 +450,29 @@ pub fn playlist_metadata_line(updated: Option<i64>) -> PageMetadataLine {
 /// # Examples
 ///
 /// ```
-/// let line = musicindex_api::playlist_metadata_line(Some(0));
+/// use musicindex_language::Language;
+/// let line = musicindex_api::playlist_metadata_line(Some(0), Language::En);
 /// assert_eq!(
-///     musicindex_api::page_metadata_text(&line, Some("Jan 1970")),
+///     musicindex_api::page_metadata_text(&line, Some("Jan 1970"), Language::En),
 ///     "Playlist · updated Jan 1970"
 /// );
 /// ```
 #[must_use]
-pub fn page_metadata_text(line: &PageMetadataLine, date_text: Option<&str>) -> String {
+pub fn page_metadata_text(
+    line: &PageMetadataLine,
+    date_text: Option<&str>,
+    language: Language,
+) -> String {
     let date = line
         .date
         .as_ref()
         .zip(date_text.filter(|text| !text.is_empty()))
-        .map(|(date, text)| match &date.label {
-            Some(label) => format!("{label} {text}"),
-            None => text.to_owned(),
+        .map(|(date, text)| {
+            if date.updated {
+                language.text(Message::PageUpdatedDate, &[("date", Value::Text(text))])
+            } else {
+                text.to_owned()
+            }
         });
     match (line.words.is_empty(), date) {
         (false, Some(date)) => format!("{} · {date}", line.words),
@@ -459,23 +487,21 @@ pub fn page_metadata_text(line: &PageMetadataLine, date_text: Option<&str>) -> S
 /// # Examples
 ///
 /// ```
+/// use musicindex_language::Language;
 /// use musicindex_api::{MediumGroup, page_total_text};
-/// assert_eq!(page_total_text(&[None], MediumGroup::Music).as_deref(), Some("1 track"));
-/// assert_eq!(page_total_text(&[None], MediumGroup::Podcast).as_deref(), Some("1 episode"));
+/// assert_eq!(page_total_text(&[None], MediumGroup::Music, Language::En).as_deref(), Some("1 track"));
+/// assert_eq!(page_total_text(&[None], MediumGroup::Podcast, Language::En).as_deref(), Some("1 episode"));
 /// ```
 #[must_use]
-pub fn page_total_text(durations: &[Option<i64>], group: MediumGroup) -> Option<String> {
+pub fn page_total_text(
+    durations: &[Option<i64>],
+    group: MediumGroup,
+    language: Language,
+) -> Option<String> {
     if durations.is_empty() {
         return None;
     }
-    let count = durations.len();
-    let word = match (group, count == 1) {
-        (MediumGroup::Music, true) => "track",
-        (MediumGroup::Music, false) => "tracks",
-        (MediumGroup::Podcast, true) => "episode",
-        (MediumGroup::Podcast, false) => "episodes",
-    };
-    let count_text = format!("{count} {word}");
+    let count = Value::Count(i64::try_from(durations.len()).unwrap_or(i64::MAX));
     let mut known = durations
         .iter()
         .flatten()
@@ -483,7 +509,11 @@ pub fn page_total_text(durations: &[Option<i64>], group: MediumGroup) -> Option<
         .filter(|duration| *duration >= 0)
         .peekable();
     if known.peek().is_none() {
-        return Some(count_text);
+        let message = match group {
+            MediumGroup::Music => Message::CountTrack,
+            MediumGroup::Podcast => Message::PageEpisodes,
+        };
+        return Some(language.text(message, &[("count", count)]));
     }
     let seconds: i128 = known.map(i128::from).sum();
     let minutes = if seconds > 0 {
@@ -491,12 +521,24 @@ pub fn page_total_text(durations: &[Option<i64>], group: MediumGroup) -> Option<
     } else {
         0
     };
-    let time = match (minutes / 60, minutes % 60) {
-        (0, minutes) => format!("{minutes} min"),
-        (hours, 0) => format!("{hours} h"),
-        (hours, minutes) => format!("{hours} h {minutes} min"),
+    let hours = minutes / 60;
+    let minutes = minutes % 60;
+    let message = match (group, hours, minutes) {
+        (MediumGroup::Music, 0, _) => Message::PageTrackMinutes,
+        (MediumGroup::Music, _, 0) => Message::PageTrackHours,
+        (MediumGroup::Music, _, _) => Message::PageTrackHoursMinutes,
+        (MediumGroup::Podcast, 0, _) => Message::PageEpisodeMinutes,
+        (MediumGroup::Podcast, _, 0) => Message::PageEpisodeHours,
+        (MediumGroup::Podcast, _, _) => Message::PageEpisodeHoursMinutes,
     };
-    Some(format!("{count_text}, {time}"))
+    Some(language.text(
+        message,
+        &[
+            ("count", count),
+            ("hours", Value::WideCount(hours)),
+            ("minutes", Value::Count(i64::try_from(minutes).unwrap_or(0))),
+        ],
+    ))
 }
 
 /// Gives the plain description text (ADR 0142 R-PAGEHEADER-6)

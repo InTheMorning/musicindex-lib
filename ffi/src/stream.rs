@@ -4,6 +4,7 @@
 //! starts a thread or a timer, or panics (musicindex ADR 0121 R-IO-1 and R-IO-3). The crate gives
 //! no commands, so `IcySync` has no step function (R-IO-2).
 use crate::relay::{RelayArtwork, RelayPublicationDay, RelayTrackDisplay, RelayValuePayload};
+use musicindex_language::Language;
 use musicindex_relay_client::live_value::LiveValuePayload;
 use musicindex_stream::{
     hls_master_playlist, hls_media_playlist, hls_window, icy_sync, icy_title, station_identity,
@@ -270,10 +271,9 @@ pub fn track_lines_select(
 /// Gives the Now Playing artist of the lines (Rainbrook ADR 0008).
 #[uniffi::export]
 #[must_use]
-pub fn track_lines_now_playing_artist(lines: TrackLines) -> String {
-    track_lines::TrackLines::from(lines)
-        .now_playing_artist()
-        .to_owned()
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+pub fn track_lines_now_playing_artist(lines: TrackLines, language: String) -> String {
+    track_lines::TrackLines::from(lines).now_playing_artist(Language::from_tag(&language))
 }
 /// Gives track lines or a title from the station identity or the fallback title.
 #[uniffi::export]
@@ -296,8 +296,9 @@ pub fn track_lines_with_station(
 /// Gives the default Now Playing artist (Rainbrook ADR 0008).
 #[uniffi::export]
 #[must_use]
-pub fn track_lines_default_now_playing_artist() -> String {
-    track_lines::DEFAULT_NOW_PLAYING_ARTIST.into()
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+pub fn track_lines_default_now_playing_artist(language: String) -> String {
+    track_lines::default_now_playing_artist(Language::from_tag(&language))
 }
 /// Gives the station identity of a dead block payload (Rainbrook ADR 0028).
 #[uniffi::export]

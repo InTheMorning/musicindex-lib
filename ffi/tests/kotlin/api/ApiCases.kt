@@ -138,7 +138,7 @@ private fun actualView(view: SearchListView): JSONObject {
     } else {
         listOf("All", "Releases", "Tracks", "Artists", "Backstage")
     }
-    val actualScopeTitles = listOf("All") + view.scopes.map { searchScopeTitle(it.scope) }
+    val actualScopeTitles = listOf("All") + view.scopes.map { searchScopeTitle(it.scope, language = "en") }
     check(actualScopeTitles == expectedScopeTitles) {
         "musicindex ADR 0158 R-AGREED-3 item 7: search scopes must be All, Releases, Tracks, Artists, Backstage, Podcasts. Change SearchScope::ALL in api/src/search_list.rs."
     }
@@ -192,11 +192,11 @@ private fun expectedView(step: JSONObject, podcasts: Boolean): JSONObject {
 
 fun main(args: Array<String>) {
     check(args.size == 17) { "Give the seventeen API case files." }
-    check(scopes.map { searchScopeTitle(it.second) } ==
+    check(scopes.map { searchScopeTitle(it.second, language = "en") } ==
         listOf("Releases", "Tracks", "Artists", "Backstage", "Podcasts"))
     val tabs = browseTabs()
     check(tabs == listOf(BrowseTab.RELEASES, BrowseTab.ARTISTS, BrowseTab.TRACKS, BrowseTab.PODCASTS, BrowseTab.BACKSTAGE))
-    check(tabs.map(::browseTabTitle) == listOf("Releases", "Artists", "Tracks", "Podcasts", "Backstage"))
+    check(tabs.map { browseTabTitle(it, language = "en") } == listOf("Releases", "Artists", "Tracks", "Podcasts", "Backstage"))
     val searchCaseFile = File(args[0])
     runStoredGroups(searchCaseFile.resolveSibling("stored-group-cases.json"))
     runPlayFeed(searchCaseFile.resolveSibling("play-feed-cases.json"))
@@ -240,7 +240,7 @@ fun main(args: Array<String>) {
                     check.getLong("rows").toUInt())
                 check(actual == check.getBoolean("expected")) { "$label step $index: needs $check" }
             }
-            val view = list.view()
+            val view = list.view(language = "en")
             val actual = actualView(view)
             val expected = expectedView(step, options.podcasts)
             if (json(actual) != json(expected)) {
@@ -448,7 +448,7 @@ private fun runListCases(path: String) {
             val actual: JSONObject
             if (path.contains("feed-page")) {
                 effects = JSONArray(feed.update(feedEvent(event)).map { effect(it) })
-                actual = feedView(feed.view())
+                actual = feedView(feed.view(language = "en"))
             } else if (path.contains("node-options")) {
                 step.checkKeys("event", "effects", "view")
                 event.checkKeys("type", "status", "body", "body_text")
@@ -457,19 +457,19 @@ private fun runListCases(path: String) {
             } else if (path.contains("artist-browse")) {
                 step.checkKeys("event", "effects", "view", "needs")
                 effects = JSONArray(browse.update(browseEvent(event)).map { effect(it) })
-                actual = browseView(browse.view())
+                actual = browseView(browse.view(language = "en"))
             } else if (path.contains("recent-tracks")) {
                 effects = JSONArray(tracks.update(tracksEvent(event)).map { effect(it) })
-                actual = tracksView(tracks.view())
+                actual = tracksView(tracks.view(language = "en"))
             } else if (path.contains("recent-feeds")) {
                 effects = JSONArray(recent.update(recentEvent(event)).map { effect(it) })
-                actual = recentView(recent.view())
+                actual = recentView(recent.view(language = "en"))
             } else if (path.contains("live-tab")) {
                 effects = JSONArray(live.update(liveEvent(event)).map { effect(it) })
-                actual = liveView(live.view())
+                actual = liveView(live.view(language = "en"))
             } else {
                 effects = JSONArray(names.update(namesEvent(event)).map { effect(it) })
-                actual = namesView(names.view())
+                actual = namesView(names.view(language = "en"))
             }
             check(json(effects) == json(step.getJSONArray("effects"))) {
                 "$path ${c.text("name")} step $index: effects $effects"
@@ -609,7 +609,7 @@ private fun runFilterCases(path: String) {
                         else -> RecentFeedsEvent.Response(request, status, null, responseBody, 0u)
                     }
                     effects = recent.update(action)
-                    val view = recent.view()
+                    val view = recent.view(language = "en")
                     check(view.rows.size == expectedRows)
                     applied = view.filter
                 }
@@ -620,7 +620,7 @@ private fun runFilterCases(path: String) {
                         else -> ArtistNamesEvent.Response(request, status, null, responseBody, 0u)
                     }
                     effects = names.update(action)
-                    val view = names.view()
+                    val view = names.view(language = "en")
                     check(view.rows.size == expectedRows)
                     applied = view.filter
                 }
@@ -631,7 +631,7 @@ private fun runFilterCases(path: String) {
                         else -> LiveTabEvent.Response(request, status, null, responseBody, 0u)
                     }
                     effects = live.update(action)
-                    val view = live.view()
+                    val view = live.view(language = "en")
                     check(view.liveNow.size + view.startingSoon.size + view.recentlyLive.size == expectedRows)
                     applied = view.filter
                 }
@@ -642,7 +642,7 @@ private fun runFilterCases(path: String) {
                         else -> SearchListEvent.Response(request, status, null, responseBody, 0u)
                     }
                     effects = search.update(action)
-                    val view = search.view()
+                    val view = search.view(language = "en")
                     check(view.scopes.sumOf { it.rows.size } == expectedRows)
                     step.optJSONArray("scope_filters")?.let { states ->
                         check(view.scopes.map { filterState(it.filter) } == (0 until states.length()).map { states.getString(it) })
@@ -688,13 +688,13 @@ private fun runPageActions(path: String) {
             })
         }
         val actual = pageActions(PageKind.valueOf(c.text("kind").uppercase()), c.flag("can_play"), c.flag("has_funding"),
-            c.getLong("track_count").toUInt(), downloads)
+            c.getLong("track_count").toUInt(), downloads, language = "en")
         val expected = obj("play" to c.get("play"), "right" to c.get("right"), "menu" to c.get("menu"),
             "download_word" to c.get("download_word"), "remove_downloads_word" to c.get("remove_downloads_word"))
         check(json(actionsJSON(actual)) == json(expected)) { "page actions: $c" }
     }
     for (c in file.getJSONArray("follow_word_cases").objects()) {
-        check(pageFollowWord(c.flag("following")) == c.text("word")) { "follow word: $c" }
+        check(pageFollowWord(c.flag("following"), language = "en") == c.text("word")) { "follow word: $c" }
     }
     // A show and an episode open in the group podcast (musicindex ADR 0149 R-PODSEARCH-1 item 5).
     check(rowTargetPageOpen(SearchListRowTarget.Show("s", "Show"))
@@ -712,7 +712,7 @@ private fun runPageActions(path: String) {
         val count = c.getLong("track_count").toUInt()
         val reversed = c.flag("reversed")
         val order = pageTrackOrder(kind, count, reversed).map { it.toLong() }
-        val item = pageReverseItem(kind, count, reversed)?.let {
+        val item = pageReverseItem(kind, count, reversed, language = "en")?.let {
             obj("title" to it.title, "accessible_name" to it.accessibleName, "is_on" to it.isOn)
         }
         check(pageHasReverse(kind, count) == !c.isNull("item")) { "page reverse: $c" }
@@ -907,7 +907,7 @@ private fun runPillCases(path: String) {
     for (c in cases) {
         for (key in listOf("name", "owner", "source")) check(c.text(key).isNotEmpty())
         val model = PillModel()
-        check(model.view().pill == null && model.view().undo == null)
+        check(model.view(language = "en").pill == null && model.view(language = "en").undo == null)
         val steps = c.getJSONArray("steps").objects()
         check(steps.isNotEmpty())
         for ((index, step) in steps.withIndex()) {
@@ -916,7 +916,7 @@ private fun runPillCases(path: String) {
                 is UndoEnd.Discard -> obj("type" to "discard", "undo" to effect.undo.jsonNumber())
                 null -> null
             }
-            val view = model.view()
+            val view = model.view(language = "en")
             val actual = obj("pill" to view.pill?.let { pill -> obj(
                 "number" to pill.number.jsonNumber(), "text" to pill.text,
                 "undo" to pill.undo?.jsonNumber(), "undo_word" to pill.undoWord,
@@ -979,7 +979,7 @@ private fun storedStation(value: Station): JSONObject {
     return result
 }
 private fun stationResult(value: StationResult) = obj(
-    "changed" to value.changed, "error" to value.error?.let { stationErrorText(it) },
+    "changed" to value.changed, "error" to value.error?.let { stationErrorText(it, language = "en") },
     "deletion" to value.deletion?.let { obj("station" to storedStation(it.station),"index" to it.index.toLong(),"was_selected" to it.wasSelected) },
     "play" to value.play?.let { obj("id" to it.id,"candidates" to candidatesJson(it.candidates),"live_values" to stationValues(it.liveValues),"track_info" to it.trackInfo) },
     "effects" to JSONArray(value.effects.map { effect(it) }),
@@ -1002,10 +1002,10 @@ private fun runStationCases(path: String) {
     val file=JSONObject(File(path).readText());val cases=file.getJSONArray("cases").objects()
     for (c in cases) {
         val stored=if(c.has("json")) c.getString("json") else (c.optJSONArray("stored") ?: JSONArray()).toString()
-        val list=try { StationList.read(file.text("base_url"),stored,if(c.isNull("selected")) null else c.text("selected")) }
+        val list=try { StationList.read(file.text("base_url"),stored,if(c.isNull("selected")) null else c.text("selected"), language = "en") }
         catch(e: StationReadException) { check(c.flag("read_error")) { "${c.text("name")}: $e" };continue }
         check(!c.flag("read_error"))
-        if(c.has("view")) checkSubset(stationView(list.view()),c.get("view"),c.text("name"))
+        if(c.has("view")) checkSubset(stationView(list.view(language = "en")),c.get("view"),c.text("name"))
         var deletion: StationDeletion?=null;val deletions=mutableMapOf<String,StationDeletion>()
         for((i,step) in c.getJSONArray("steps").objects().withIndex()) {
             val event=step.getJSONObject("event");val used=deletions[event.optString("deletion")] ?: deletion
@@ -1020,7 +1020,7 @@ private fun runStationCases(path: String) {
             if(step.has("save_deletion")) deletions[step.getString("save_deletion")]=result.deletion!!
             val expected=step.getJSONObject("expect")
             if(expected.has("stored")) check(json(JSONArray(list.toJson()))==json(expected.getJSONArray("stored"))) { "${c.text("name")} step $i: stored array" }
-            checkSubset(obj("result" to stationResult(result),"view" to stationView(list.view()),"stored" to JSONArray(list.toJson())),step.get("expect"),"${c.text("name")} step $i")
+            checkSubset(obj("result" to stationResult(result),"view" to stationView(list.view(language = "en")),"stored" to JSONArray(list.toJson())),step.get("expect"),"${c.text("name")} step $i")
         }
     }
     println("Kotlin binding: ${cases.size} station cases pass.")
@@ -1030,7 +1030,7 @@ private fun runStationCases(path: String) {
 private fun fixture028(name: String) = File("api/cases/library/$name").readBytes()
 private fun library028(name: String = "iphone-library-current.json") = LibraryModel().also { it.update(LibraryEvent.Load(fixture028(name),null)) }
 private fun runPlaylists028(path: String) {
-    val file=JSONObject(File(path).readText());val track=library028().view().allTracks[0]
+    val file=JSONObject(File(path).readText());val track=library028().view(language = "en").allTracks[0]
     for(c in file.getJSONArray("cases").objects()) {
         val model=PlaylistsModel()
         when(c.getString("kind")) {
@@ -1067,14 +1067,14 @@ private fun runPlaylists028(path: String) {
             }
             "sections" -> {
                 val state=when(c.getString("state")) { "off"->FilterState.Off;"full"->FilterState.Full;"partial"->FilterState.Partial(emptyList(),"note");"no_row"->FilterState.NoRow;else->FilterState.TooManyExclusions("note") }
-                val view=LibraryModel().view().copy(curatorFilter=state,publicFilter=state)
+                val view=LibraryModel().view(language = "en").copy(curatorFilter=state,publicFilter=state)
                 val sections=playlistsSections(model.snapshot(),view,ListSort.NEWEST).sections.map { when(it) { PlaylistsSection.YOURS->"Yours";PlaylistsSection.CURATORS->"Curators";PlaylistsSection.PUBLIC_LIST->"PublicList" } }
                 check(sections==c.getJSONArray("expect").strings());check(playlistsSectionTitle(PlaylistsSection.YOURS)=="Your playlists")
             }
             "sort" -> {
                 for((id,name,ms) in listOf(Triple("a","Song 10",2000uL),Triple("b","Song 2",1000uL),Triple("c","Z",3000uL))) model.update(PlaylistsEvent.Create(id,name,emptyList(),ms))
                 val sort=when(c.getString("sort")) { "AToZ"->ListSort.A_TO_Z;"ZToA"->ListSort.Z_TO_A;"Newest"->ListSort.NEWEST;else->ListSort.OLDEST }
-                check(playlistsSections(model.snapshot(),LibraryModel().view(),sort).personal.map { it.id }==c.getJSONArray("expect").strings())
+                check(playlistsSections(model.snapshot(),LibraryModel().view(language = "en"),sort).personal.map { it.id }==c.getJSONArray("expect").strings())
             }
             else -> error("unknown playlist case")
         }
@@ -1114,7 +1114,7 @@ private fun runPrivate028(path: String) {
             }
             "fixture" -> {
                 val data=fixture028(c.getString("fixture"));val model=library028(c.getString("fixture"))
-                val dummy=library028().view().allTracks[0].copy(trackGuid="temporary")
+                val dummy=library028().view(language = "en").allTracks[0].copy(trackGuid="temporary")
                 model.update(LibraryEvent.AddTrack(dummy))
                 val saved=model.update(LibraryEvent.RemoveTrack("temporary")).single() as LibraryEffect.SaveLibrary
                 val expected = JSONObject(String(data))
@@ -1129,7 +1129,7 @@ private fun runPrivate028(path: String) {
                 val expected=c.getJSONArray("tracks")
                 val model=LibraryModel()
                 model.update(LibraryEvent.AddPrivateFeed(feed,source,"r",(0 until expected.length()).map { it.toString() }))
-                val tracks=model.view().releases[0].tracks
+                val tracks=model.view(language = "en").releases[0].tracks
                 check(tracks.size==expected.length()) { c.getString("name") }
                 tracks.forEachIndexed { i, track ->
                     val row=expected.getJSONObject(i)
@@ -1139,7 +1139,7 @@ private fun runPrivate028(path: String) {
             }
             "private_key" -> check(isPrivateKey(c.getString("key"))==c.getBoolean("expect")) { c.getString("name") }
             "value_rows" -> {
-                val view=library028("iphone-library-private.json").view();var track=view.allTracks[0]
+                val view=library028("iphone-library-private.json").view(language = "en");var track=view.allTracks[0]
                 check(privateReleaseRow(view.releases[0]).secondLine=="");check(privateTrackRow(track).secondLine=="Example show")
                 val play=privateValuePlay(track,"play")!!
                 check(play.destinations.size==1 && play.feedGuid=="" && play.itemGuid=="example-item")
@@ -1158,22 +1158,22 @@ private fun libraryCase028(c: JSONObject) {
     val source=PrivateFeedSource(feed.url,null,null,800000000.0,PrivateFeedFetchResult.ADDED);val model=LibraryModel()
     check(model.update(LibraryEvent.AddPrivateFeed(feed,source,"r",emptyList())).isEmpty())
     check(model.update(LibraryEvent.AddPrivateFeed(feed,source,"r",listOf("one"))).size==1)
-    check(json(candidatesJson(model.view().releases[0].tracks[0].candidates)) == json(c.getJSONArray("candidates")))
-    var old=model.view().releases[0];val removed=old.tracks[0].copy(trackGuid="removed",match="removed");val downloaded=removed.copy(trackGuid="downloaded",match="downloaded")
+    check(json(candidatesJson(model.view(language = "en").releases[0].tracks[0].candidates)) == json(c.getJSONArray("candidates")))
+    var old=model.view(language = "en").releases[0];val removed=old.tracks[0].copy(trackGuid="removed",match="removed");val downloaded=removed.copy(trackGuid="downloaded",match="downloaded")
     old=old.copy(tracks=old.tracks+listOf(removed,downloaded));model.update(LibraryEvent.AddRelease(old))
-    val saved=model.update(LibraryEvent.AddTrack(library028().view().allTracks[0])).single() as LibraryEffect.SaveLibrary
+    val saved=model.update(LibraryEvent.AddTrack(library028().view(language = "en").allTracks[0])).single() as LibraryEffect.SaveLibrary
     val stored=JSONObject(String(saved.json));stored.put("singleTracks",stored.getJSONArray("releases").getJSONObject(0).getJSONArray("tracks"))
     model.update(LibraryEvent.Load(stored.toString().toByteArray(),null))
     val outcome=PrivateFeedOutcome(source,parsePrivateFeed(c.getString("refresh_xml"),feed.url),null,false)
     check(model.update(LibraryEvent.ApplyPrivateFeed("private:r",outcome,listOf("downloaded"),listOf("unused","new"))).size==1)
-    val view=model.view();check(view.releases[0].tracks.map { it.trackGuid }==listOf("private:one","private:new","downloaded") && view.singleTracks.isEmpty() && view.privateFeeds.size==1)
-    check(model.update(LibraryEvent.ApplyPrivateFeed("private:r",outcome,emptyList(),emptyList())).isEmpty());check(model.view()==view)
+    val view=model.view(language = "en");check(view.releases[0].tracks.map { it.trackGuid }==listOf("private:one","private:new","downloaded") && view.singleTracks.isEmpty() && view.privateFeeds.size==1)
+    check(model.update(LibraryEvent.ApplyPrivateFeed("private:r",outcome,emptyList(),emptyList())).isEmpty());check(model.view(language = "en")==view)
     val skipped=outcome.copy(skipped=true,source=source.copy(etag="ignored"))
     check(model.update(LibraryEvent.ApplyPrivateFeed("private:r",skipped,emptyList(),emptyList())).isEmpty())
     val failed=outcome.copy(feed=null,error=PrivateFeedFetchError.NETWORK,source=source.copy(lastResult=PrivateFeedFetchResult.FAILED))
     check(model.update(LibraryEvent.ApplyPrivateFeed("private:r",failed,emptyList(),emptyList())).size==1)
-    check(model.view().privateFeeds[0].source.lastResult==PrivateFeedFetchResult.FAILED)
-    check(model.view().releases[0].tracks.map { it.trackGuid }==view.releases[0].tracks.map { it.trackGuid })
+    check(model.view(language = "en").privateFeeds[0].source.lastResult==PrivateFeedFetchResult.FAILED)
+    check(model.view(language = "en").releases[0].tracks.map { it.trackGuid }==view.releases[0].tracks.map { it.trackGuid })
 
     check(model.update(LibraryEvent.ApplyPrivateFeed("missing",outcome,emptyList(),emptyList())).isEmpty())
 }
@@ -1195,13 +1195,13 @@ private fun headerItem(i: JSONObject) = FeedPageItem(
 private fun lineJSON(line: PageMetadataLine): JSONObject = obj(
     "words" to line.words,
     "date" to line.date?.let { d ->
-        obj("label" to d.label, "unix_secs" to d.unixSecs, "part" to if (d.part == PageDatePart.YEAR) "year" else "month_year")
+        obj("updated" to d.updated, "unix_secs" to d.unixSecs, "part" to if (d.part == PageDatePart.YEAR) "year" else "month_year")
     },
 )
 private fun lineFrom(o: JSONObject): PageMetadataLine = PageMetadataLine(
     o.text("words"),
     if (o.isNull("date")) null else o.getJSONObject("date").let { d ->
-        PageLineDate(if (d.isNull("label")) null else d.text("label"), d.getLong("unix_secs"),
+        PageLineDate(d.getBoolean("updated"), d.getLong("unix_secs"),
             if (d.text("part") == "year") PageDatePart.YEAR else PageDatePart.MONTH_YEAR)
     },
 )
@@ -1212,17 +1212,17 @@ private fun runPageHeader(path: String) {
             for (key in listOf("owner", "source")) check(c.text(key).isNotEmpty())
             fun integer(key: String): Long? = if (c.isNull(key)) null else c.getLong(key)
             val actual: Any? = when (function) {
-                "page_metadata_text" -> pageMetadataText(lineFrom(c.getJSONObject("line")), if (c.isNull("date_text")) null else c.text("date_text"))
+                "page_metadata_text" -> pageMetadataText(lineFrom(c.getJSONObject("line")), if (c.isNull("date_text")) null else c.text("date_text"), language = "en")
                 "release_metadata_line" -> releaseMetadataLine(if (c.isNull("type_word")) null else c.text("type_word"), integer("release_date"))?.let { lineJSON(it) }
-                "artist_metadata_line" -> lineJSON(artistMetadataLine(integer("releases")))
-                "playlist_metadata_line" -> lineJSON(playlistMetadataLine(integer("updated")))
+                "artist_metadata_line" -> lineJSON(artistMetadataLine(integer("releases"), language = "en"))
+                "playlist_metadata_line" -> lineJSON(playlistMetadataLine(integer("updated"), language = "en"))
                 "page_total_text" -> {
                     val durations = c.getJSONArray("durations").let { a -> (0 until a.length()).map { if (a.isNull(it)) null else a.getLong(it) } }
                     // A case with no group uses the default of the binding.
                     if (c.has("group")) {
-                        pageTotalText(durations, if (c.getString("group") == "podcast") MediumGroup.PODCAST else MediumGroup.MUSIC)
+                        pageTotalText(durations, if (c.getString("group") == "podcast") MediumGroup.PODCAST else MediumGroup.MUSIC, language = "en")
                     } else {
-                        pageTotalText(durations)
+                        pageTotalText(durations, language = "en")
                     }
                 }
                 "plain_description" -> plainDescription(if (c.isNull("text")) null else c.text("text"))
@@ -1296,7 +1296,7 @@ private fun runStoredGroups(file: File) {
             .put(collection, JSONArray().put(case.getJSONObject("stored")))
         val model = LibraryModel()
         model.update(LibraryEvent.Load(stored.toString().toByteArray(), null))
-        val view = model.view()
+        val view = model.view(language = "en")
         val event = if (collection == "releases") {
             val release = view.releases.single()
             check(release.group == expectedGroup(case)) { case.text("name") }
@@ -1414,7 +1414,7 @@ private fun runInfoMenu(file: File) {
                             it.optional("stream_url"))
                     }
                     val state = infoMenuState(InfoMenuInput(song, event.text("track_title"),
-                        event.optional("feed_guid"), feed, links, station))
+                        event.optional("feed_guid"), feed, links, station), language = "en")
                     obj("active" to state.active, "groups" to state.groups.map { group ->
                         obj("title" to group.title, "entries" to group.entries.map {
                             obj("label" to it.label, "action" to action(it.action))

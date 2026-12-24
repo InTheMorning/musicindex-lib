@@ -1,6 +1,7 @@
 //! Runs the pill cases of musicindex ADR 0139 R-NOTICE-2 and R-NOTICE-4.
 
 use musicindex_api::{PillEvent, PillModel, PillView, UndoEnd};
+use musicindex_language::Language;
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -32,11 +33,11 @@ fn pill_cases() {
         assert!(!case.name.is_empty() && !case.owner.is_empty() && !case.source.is_empty());
         assert!(!case.steps.is_empty());
         let mut model = PillModel::new();
-        assert_eq!(model.view(), PillView::default());
+        assert_eq!(model.view(Language::En), PillView::default());
         for (index, step) in case.steps.into_iter().enumerate() {
             let label = format!("{}: {} step {index}", case.owner, case.name);
             assert_eq!(model.update(step.event), step.result, "{label}: result");
-            assert_eq!(json!(model.view()), step.view, "{label}: view");
+            assert_eq!(json!(model.view(Language::En)), step.view, "{label}: view");
         }
     }
 }

@@ -158,11 +158,11 @@ func testFailure(_ c: Object) -> NwcTestFailure {
 func walletTextCase(_ c: Object) -> Any {
     switch text(c, "text") {
     case "connected":
-        return nwcConnectedText(alias: c["alias"] as? String, methodCount: UInt32(number(c, "method_count")))
-    case "keysend_warning": return nullable(nwcKeysendWarning(methods: c["methods"] as! [String]))
-    case "storage_failure": return nwcStorageFailureText()
-    case "not_a_wallet_connection": return nwcNotAWalletConnectionText()
-    case "test_failure": return nwcTestFailureText(failure: testFailure(c))
+        return nwcConnectedText(alias: c["alias"] as? String, methodCount: UInt32(number(c, "method_count")), language: "en")
+    case "keysend_warning": return nullable(nwcKeysendWarning(methods: c["methods"] as! [String], language: "en"))
+    case "storage_failure": return nwcStorageFailureText(language: "en")
+    case "not_a_wallet_connection": return nwcNotAWalletConnectionText(language: "en")
+    case "test_failure": return nwcTestFailureText(failure: testFailure(c), language: "en")
     default: preconditionFailure("Unknown text \(text(c, "text"))")
     }
 }
@@ -284,7 +284,7 @@ for section in sections.keys.sorted() where section != "relay_messages" {
             expected = object
         case "responses": actual = responseCase(c)
         case "wallet_summaries": actual = summaryCase(c)
-        case "error_texts": actual = nwcErrorText(error: error(text(c, "error")))
+        case "error_texts": actual = nwcErrorText(error: error(text(c, "error")), language: "en")
         case "wallet_texts": actual = walletTextCase(c)
         default: preconditionFailure("Unknown section \(section)")
         }

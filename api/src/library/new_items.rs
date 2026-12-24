@@ -7,8 +7,10 @@ use super::{
 };
 use crate::download::{TrackRowAction, TrackRowItem};
 use crate::{
-    FeedPage, FeedPageEvent, FeedPageKind, ListEffect, ListState, MediumGroup, request::Requests,
+    FeedPage, FeedPageEvent, FeedPageKind, ListEffect, ListState, MediumGroup,
+    request::{RequestState, Requests},
 };
+use musicindex_language::Language;
 use musicindex_publisher::row_text::{UNKNOWN_ARTIST, release_type_word};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, HashSet};
@@ -358,11 +360,6 @@ impl NewRow {
             NewRowKind::Playlist => "playlist",
             NewRowKind::Curator => "curator",
         };
-        let menu = if kind == NewRowKind::Track {
-            Vec::new()
-        } else {
-            vec![TrackRowAction::MarkHeard.item()]
-        };
         Self {
             id: format!("{prefix}:{}", track_guid.unwrap_or(feed_guid)),
             kind,
@@ -381,7 +378,7 @@ impl NewRow {
                 track_guid: track_guid.map(str::to_owned),
                 group: MediumGroup::Music,
             },
-            menu,
+            menu: Vec::new(),
         }
     }
 }
@@ -577,11 +574,15 @@ impl NewItems {
         follows: &[Follow],
         public_rows: &[LibraryFollowRow],
         day_start: i64,
+        language: Language,
     ) -> NewView {
         let mut sections = BTreeMap::<_, Vec<_>>::new();
         let rows = self.rows(library, follows, public_rows);
         let count = u32::try_from(rows.len()).unwrap_or(u32::MAX);
-        for (row, _) in rows {
+        for (mut row, _) in rows {
+            if row.kind != NewRowKind::Track {
+                row.menu.push(TrackRowAction::MarkHeard.item(language));
+            }
             sections
                 .entry(NewHeading::for_time(row.found_at, day_start))
                 .or_default()
@@ -891,12 +892,12 @@ impl NewAdd {
     pub(super) fn finish(&mut self, items: &mut NewItems) -> Option<LibraryAddItems> {
         if !matches!(
             self.page.state(),
-            ListState::Idle | ListState::Failed { .. }
+            RequestState::Idle | RequestState::Failed { .. }
         ) {
             return None;
         }
         let (target, guids) = self.current.take()?;
-        let page = self.page.view();
+        let page = self.page.view(Language::En);
         let finished: HashSet<_> = page
             .rows
             .iter()

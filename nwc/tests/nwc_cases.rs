@@ -1,9 +1,10 @@
 //! The NWC cases (musicindex ADR 0123 R-NWC-2). The sources are the Rainbrook tests at d3523b9,
 //! and for the wallet summary and the wallet texts the Rainbrook files at xcode 933c95b.
+use musicindex_language::Language;
 use musicindex_nwc::{
-    Cipher, Connection, MessageError, NOT_A_WALLET_CONNECTION, Response, STORAGE_FAILURE,
-    TestFailure, TlvRecord, UriError, WalletInfo, WalletRequest, connected_text, keysend_warning,
-    request_event, response, wallet_info, wallet_summary,
+    Cipher, Connection, MessageError, Response, TestFailure, TlvRecord, UriError, WalletInfo,
+    WalletRequest, connected_text, keysend_warning, request_event, response, wallet_info,
+    wallet_summary,
 };
 use nostr::event::{Event, Tag};
 use nostr::key::SecretKey;
@@ -186,14 +187,14 @@ fn summary_case(case: &Value) -> Value {
 
 fn error_text_case(case: &Value) -> Value {
     let text = match s(case, "error") {
-        "scheme" => UriError::Scheme.text().to_owned(),
-        "public_key" => UriError::PublicKey.text().to_owned(),
-        "relay" => UriError::Relay.text().to_owned(),
-        "secret" => UriError::Secret.text().to_owned(),
-        "invalid_event" => MessageError::InvalidEvent.text(),
-        "unsupported_encryption" => MessageError::UnsupportedEncryption.text(),
-        "unsupported" => MessageError::Unsupported.text(),
-        "encrypt" => MessageError::Encrypt.text(),
+        "scheme" => UriError::Scheme.text(Language::En),
+        "public_key" => UriError::PublicKey.text(Language::En),
+        "relay" => UriError::Relay.text(Language::En),
+        "secret" => UriError::Secret.text(Language::En),
+        "invalid_event" => MessageError::InvalidEvent.text(Language::En),
+        "unsupported_encryption" => MessageError::UnsupportedEncryption.text(Language::En),
+        "unsupported" => MessageError::Unsupported.text(Language::En),
+        "encrypt" => MessageError::Encrypt.text(Language::En),
         other => panic!("unknown error {other}"),
     };
     json!(text)
@@ -220,6 +221,7 @@ fn wallet_text_case(case: &Value) -> Value {
             case["alias"].as_str(),
             usize::try_from(case["method_count"].as_u64().expect("method_count"))
                 .expect("a small count"),
+            Language::En,
         )),
         "keysend_warning" => {
             let methods: Vec<&str> = case["methods"]
@@ -228,11 +230,13 @@ fn wallet_text_case(case: &Value) -> Value {
                 .iter()
                 .map(|m| m.as_str().expect("method"))
                 .collect();
-            json!(keysend_warning(&methods))
+            json!(keysend_warning(&methods, Language::En))
         }
-        "storage_failure" => json!(STORAGE_FAILURE),
-        "not_a_wallet_connection" => json!(NOT_A_WALLET_CONNECTION),
-        "test_failure" => json!(test_failure(case).text()),
+        "storage_failure" => json!(musicindex_nwc::storage_failure_text(Language::En)),
+        "not_a_wallet_connection" => {
+            json!(musicindex_nwc::not_a_wallet_connection_text(Language::En))
+        }
+        "test_failure" => json!(test_failure(case).text(Language::En)),
         other => panic!("unknown text {other}"),
     }
 }

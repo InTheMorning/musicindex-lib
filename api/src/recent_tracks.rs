@@ -20,6 +20,7 @@
 //! assert!(matches!(&effects[0], ListEffect::Send { request: 1, url, .. }
 //!     if url == "https://node.example/v1/recent-tracks?limit=200&max_per_release=2"));
 //! ```
+use musicindex_language::Language;
 use std::collections::HashSet;
 
 use musicindex_publisher::row_text::track_row_line;
@@ -27,10 +28,10 @@ use musicindex_search::saved_filter::ListRoute;
 
 use crate::generated::{ArtistTrackItem, RecentTracksPage};
 use crate::list_filter::optional_params;
-use crate::request::{PagedRequest, Requests, Response, at_edge};
+use crate::request::{ListFailure, PagedRequest, Requests, Response, at_edge};
 use crate::search_list::track_row_id;
 use crate::url::url;
-use crate::{FilterState, ListEffect, ListFilter, ListState, RowTarget, UNAVAILABLE_TEXT};
+use crate::{FilterState, ListEffect, ListFilter, ListState, RowTarget};
 
 /// The number of rows of one page, which is the maximum of the node.
 const PAGE_ROWS: u32 = 200;
@@ -161,7 +162,7 @@ impl OpenTracks {
         let Some(items) = requests.response::<RecentTracksPage>(
             &mut self.page,
             response,
-            UNAVAILABLE_TEXT,
+            ListFailure::Unavailable,
             effects,
         ) else {
             return;
@@ -273,7 +274,7 @@ impl RecentTracksList {
             }
             RecentTracksEvent::NetworkFailed { request } => {
                 if let Some(open) = self.open.as_mut().filter(|open| open.page.sending(request)) {
-                    open.page.fail(UNAVAILABLE_TEXT);
+                    open.page.fail(ListFailure::Unavailable);
                 }
                 return effects;
             }
@@ -318,7 +319,7 @@ impl RecentTracksList {
 
     /// Gives the rows and the state of the list
     #[must_use]
-    pub fn view(&self) -> RecentTracksView {
+    pub fn view(&self, language: Language) -> RecentTracksView {
         self.open.as_ref().map_or_else(
             || RecentTracksView {
                 filter: optional_params(self.filter.as_ref(), ListRoute::RecentTracks, None).0,
@@ -330,7 +331,7 @@ impl RecentTracksList {
             |open| RecentTracksView {
                 filter: open.filter.clone(),
                 rows: open.rows.clone(),
-                state: self.requests.state(&open.page),
+                state: self.requests.state(&open.page).view(language),
                 has_more: open.page.has_more,
                 can_load_more: open.page.can_load_more(),
             },

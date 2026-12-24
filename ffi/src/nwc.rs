@@ -4,6 +4,7 @@
 //! The secret stays in the URI (ADR 0123). Each type copies a crate type, because UniFFI
 //! cannot export a type of a different crate. Each function calls the crate, so the rules have one copy.
 
+use musicindex_language::Language;
 use musicindex_nwc::{
     self as nwc, Cipher, Connection, MessageError, Response, TestFailure, TlvRecord, UriError,
     WalletInfo, WalletRequest,
@@ -340,25 +341,28 @@ pub fn nwc_wallet_summary(uri: &str) -> Result<NwcWalletSummary, NwcError> {
 /// Gives the text of an error for the user.
 #[uniffi::export]
 #[must_use]
-pub fn nwc_error_text(error: NwcError) -> String {
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+pub fn nwc_error_text(error: NwcError, language: String) -> String {
+    let language = Language::from_tag(&language);
     let message = match error {
-        NwcError::Scheme => return UriError::Scheme.text().to_owned(),
-        NwcError::PublicKey => return UriError::PublicKey.text().to_owned(),
-        NwcError::Relay => return UriError::Relay.text().to_owned(),
-        NwcError::Secret => return UriError::Secret.text().to_owned(),
+        NwcError::Scheme => return UriError::Scheme.text(language),
+        NwcError::PublicKey => return UriError::PublicKey.text(language),
+        NwcError::Relay => return UriError::Relay.text(language),
+        NwcError::Secret => return UriError::Secret.text(language),
         NwcError::InvalidEvent => MessageError::InvalidEvent,
         NwcError::UnsupportedEncryption => MessageError::UnsupportedEncryption,
         NwcError::Unsupported => MessageError::Unsupported,
         NwcError::Encrypt => MessageError::Encrypt,
     };
-    message.text()
+    message.text(language)
 }
 
 /// Gives the text of a failure of the connection test.
 #[uniffi::export]
 #[must_use]
-pub fn nwc_test_failure_text(failure: NwcTestFailure) -> String {
-    TestFailure::from(failure).text()
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+pub fn nwc_test_failure_text(failure: NwcTestFailure, language: String) -> String {
+    TestFailure::from(failure).text(Language::from_tag(&language))
 }
 
 /// Gives the text of a correct connection test.
@@ -368,8 +372,12 @@ pub fn nwc_test_failure_text(failure: NwcTestFailure) -> String {
     clippy::needless_pass_by_value,
     reason = "UniFFI gives each argument that is not a text by value"
 )]
-pub fn nwc_connected_text(alias: Option<String>, method_count: u32) -> String {
-    nwc::connected_text(alias.as_deref(), method_count as usize)
+pub fn nwc_connected_text(alias: Option<String>, method_count: u32, language: String) -> String {
+    nwc::connected_text(
+        alias.as_deref(),
+        method_count as usize,
+        Language::from_tag(&language),
+    )
 }
 
 /// Gives the keysend warning, or `None` when the methods contain `pay_keysend`.
@@ -379,22 +387,24 @@ pub fn nwc_connected_text(alias: Option<String>, method_count: u32) -> String {
     clippy::needless_pass_by_value,
     reason = "UniFFI gives each argument that is not a text by value"
 )]
-pub fn nwc_keysend_warning(methods: Vec<String>) -> Option<String> {
-    nwc::keysend_warning(&methods).map(str::to_owned)
+pub fn nwc_keysend_warning(methods: Vec<String>, language: String) -> Option<String> {
+    nwc::keysend_warning(&methods, Language::from_tag(&language))
 }
 
 /// Gives the text of a scanned text that is not a wallet connection.
 #[uniffi::export]
 #[must_use]
-pub fn nwc_not_a_wallet_connection_text() -> String {
-    nwc::NOT_A_WALLET_CONNECTION.to_owned()
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+pub fn nwc_not_a_wallet_connection_text(language: String) -> String {
+    nwc::not_a_wallet_connection_text(Language::from_tag(&language))
 }
 
 /// Gives the text when the app cannot read, save or remove the stored connection.
 #[uniffi::export]
 #[must_use]
-pub fn nwc_storage_failure_text() -> String {
-    nwc::STORAGE_FAILURE.to_owned()
+#[expect(clippy::needless_pass_by_value, reason = "UniFFI takes owned values")]
+pub fn nwc_storage_failure_text(language: String) -> String {
+    nwc::storage_failure_text(Language::from_tag(&language))
 }
 
 /// The result of the request event operation

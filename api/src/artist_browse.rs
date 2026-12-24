@@ -21,6 +21,7 @@
 //! assert!(matches!(&effects[0], ListEffect::Send { url, .. }
 //!     if url.ends_with("/v1/artist-names?limit=200&include=link_facts")));
 //! ```
+use musicindex_language::Language;
 use std::collections::{HashMap, HashSet};
 
 use musicindex_publisher::kind::{ArtistRowKind, PublisherRow, artist_group, is_backstage};
@@ -34,10 +35,10 @@ use musicindex_search::saved_filter::ListRoute;
 use crate::artist_names::row_id;
 use crate::generated::{ArtistNameRow, ArtistNamesPage, FeedResponse, RecentFeedsPage};
 use crate::list_filter::optional_params;
-use crate::request::{PagedRequest, Requests, Response, at_edge};
+use crate::request::{ListFailure, PagedRequest, Requests, Response, at_edge};
 use crate::search_list::publisher_target;
 use crate::url::url;
-use crate::{FilterState, ListEffect, ListFilter, ListState, RowTarget, UNAVAILABLE_TEXT};
+use crate::{FilterState, ListEffect, ListFilter, ListState, RowTarget};
 
 /// The number of rows of one page, which is the maximum of the node.
 const PAGE_ROWS: u32 = 200;
@@ -416,10 +417,10 @@ impl OpenBrowse {
         };
         let items = if by_name {
             requests
-                .response::<RecentFeedsPage>(page, response, UNAVAILABLE_TEXT, effects)
+                .response::<RecentFeedsPage>(page, response, ListFailure::Unavailable, effects)
                 .map(|feeds| feeds.into_iter().map(publisher_name_row).collect())
         } else {
-            requests.response::<ArtistNamesPage>(page, response, UNAVAILABLE_TEXT, effects)
+            requests.response::<ArtistNamesPage>(page, response, ListFailure::Unavailable, effects)
         };
         let Some(items) = items else {
             return;
@@ -743,7 +744,7 @@ impl ArtistBrowseList {
                     && let Some(side) = open.side(request)
                     && let Some(page) = open.page(side)
                 {
-                    page.fail(UNAVAILABLE_TEXT);
+                    page.fail(ListFailure::Unavailable);
                 }
             }
             ArtistBrowseEvent::Clock { now_ms } => {
@@ -836,7 +837,7 @@ impl ArtistBrowseList {
 
     /// Gives the rows and the state of the list
     #[must_use]
-    pub fn view(&self) -> ArtistBrowseView {
+    pub fn view(&self, language: Language) -> ArtistBrowseView {
         let mut view = ArtistBrowseView {
             filter: FilterState::Off,
             sort: self.sort,
@@ -859,11 +860,11 @@ impl ArtistBrowseList {
         };
         view.filter = open.filter.clone();
         view.rows.clone_from(&open.rows);
-        view.state = self.requests.state(&open.later);
+        view.state = self.requests.state(&open.later).view(language);
         view.has_more = open.later.has_more;
         view.can_load_more = open.later.can_load_more();
         if let Some(page) = &open.earlier {
-            view.earlier_state = self.requests.state(page);
+            view.earlier_state = self.requests.state(page).view(language);
             if open.rows.is_empty() && open.later.ended() {
                 view.state = view.earlier_state.clone();
             }

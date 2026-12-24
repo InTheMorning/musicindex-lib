@@ -3,7 +3,7 @@
 //! The list keeps the first row of each feed GUID in the sequence of the node.
 //! A private artist key gives an empty, idle list. The group `podcast` gives the
 //! shows of the browse tab "Podcasts" from `/podcast/v1/feeds/recent`, and a
-//! `404` answer gives the note [`NO_PODCASTS_TEXT`] (musicindex ADR 0149
+//! `404` answer gives the note [`no_podcasts_text`] (musicindex ADR 0149
 //! R-PODSEARCH-4). Each time is in milliseconds
 //! on the app clock. The app runs each effect and gives the result as an event.
 //!
@@ -19,13 +19,14 @@
 //! ```
 use crate::list_filter::optional_params;
 use crate::{FilterState, ListFilter};
+use musicindex_language::Language;
 use musicindex_search::saved_filter::ListRoute;
 
 use crate::generated::{ConfirmedPublisher, RecentFeedsPage, UnconfirmedPublisher};
 use crate::paging::PAGE_LIMIT;
-use crate::request::{PagedRequest, Requests, Response, at_edge};
+use crate::request::{ListFailure, PagedRequest, Requests, Response, at_edge};
 use crate::url::url;
-use crate::{ListEffect, ListState, MediumGroup, NO_PODCASTS_TEXT, UNAVAILABLE_TEXT};
+use crate::{ListEffect, ListState, MediumGroup, no_podcasts_text};
 use musicindex_publisher::row_text::{release_credit_line, release_type_word};
 use std::collections::HashSet;
 use stophammer_parser::medium_group::{MediumClass, MediumGroup as FeedGroup, classify};
@@ -274,7 +275,7 @@ impl RecentFeedsQueryState {
         if let Some(rows) = requests.response::<RecentFeedsPage>(
             &mut self.page,
             response,
-            UNAVAILABLE_TEXT,
+            ListFailure::Unavailable,
             effects,
         ) {
             for item in rows {
@@ -325,14 +326,14 @@ impl RecentFeedsQueryState {
             }
         }
     }
-    pub(crate) fn view(&self, requests: &Requests) -> RecentFeedsView {
+    pub(crate) fn view(&self, requests: &Requests, language: Language) -> RecentFeedsView {
         RecentFeedsView {
             filter: self.filter.clone(),
             rows: self.rows.clone(),
-            state: requests.state(&self.page),
+            state: requests.state(&self.page).view(language),
             has_more: self.page.has_more,
             can_load_more: self.page.can_load_more(),
-            note: self.no_podcasts.then(|| NO_PODCASTS_TEXT.to_owned()),
+            note: self.no_podcasts.then(|| no_podcasts_text(language)),
         }
     }
 }
@@ -425,7 +426,7 @@ impl RecentFeedsList {
             }
             RecentFeedsEvent::NetworkFailed { request } => {
                 if let Some(open) = self.open.as_mut().filter(|open| open.page.sending(request)) {
-                    open.page.fail(UNAVAILABLE_TEXT);
+                    open.page.fail(ListFailure::Unavailable);
                 }
                 return effects;
             }
@@ -469,7 +470,7 @@ impl RecentFeedsList {
 
     /// Gives the rows and state of the list
     #[must_use]
-    pub fn view(&self) -> RecentFeedsView {
+    pub fn view(&self, language: Language) -> RecentFeedsView {
         self.open.as_ref().map_or_else(
             || RecentFeedsView {
                 filter: optional_params(self.filter.as_ref(), ListRoute::FeedsRecent, None).0,
@@ -479,7 +480,7 @@ impl RecentFeedsList {
                 can_load_more: false,
                 note: None,
             },
-            |open| open.view(&self.requests),
+            |open| open.view(&self.requests, language),
         )
     }
 }

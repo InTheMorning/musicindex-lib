@@ -340,7 +340,7 @@ for c in cases {
     let model = LibraryModel.withBaseUrl(baseUrl: "https://node.example")
     for (index, step) in (c["steps"] as! [Object]).enumerated() {
         let effects = try model.update(event: event(step["event"] as! Object, path.deletingLastPathComponent())).map(object)
-        let v = model.view()
+        let v = model.view(language: "en")
         var actual: Object = ["releases": v.releases.map(object), "singleTracks": v.singleTracks.map(object),
                               "follows": v.follows.map(object), "allTracks": v.allTracks.map(object)]
         if (step["view"] as! Object)["followed_feeds_by_follow"] != nil {
@@ -420,7 +420,7 @@ func page(_ script: Object) -> FeedPageView {
         if let expected = response["url"] as? String { precondition(url == expected) }
         effects = page.update(event: .response(request: request, status: (response["status"] as? NSNumber)?.uint16Value ?? 200, retryAfter: nil, body: try! JSONSerialization.data(withJSONObject: response["body"] ?? response), nowMs: 0))
     }
-    var view = page.view()
+    var view = page.view(language: "en")
     if let expected = script["end_state"] as? String {
         let actual: String
         switch view.state {
@@ -517,7 +517,7 @@ func newRow(_ row: NewRow) -> Object {
 }
 
 func checkNew(_ model: LibraryModel, _ expected: Object, _ name: String) {
-    let v = model.view().lists.new
+    let v = model.view(language: "en").lists.new
     let actual: Object = [
         "count": v.count, "badge_label": v.badgeLabel as Any? ?? NSNull(),
         "new_track_guids": v.newTrackGuids,
@@ -567,7 +567,7 @@ func runNewCases(_ path: URL) throws {
                 continue
             case "remove_release":
                 let guid = text(step, "feed_guid")
-                removed[guid] = model.view().releases.first { $0.feedGuid == guid }!
+                removed[guid] = model.view(language: "en").releases.first { $0.feedGuid == guid }!
                 e = .removeRelease(feedGuid: guid)
             case "add_release":
                 e = .addRelease(release: removed.removeValue(forKey: text(step, "feed_guid"))!)
@@ -592,7 +592,7 @@ func runNewCases(_ path: URL) throws {
         precondition(requests.isEmpty, "\(name): \(requests)")
         precondition(saves == c["saves"] as! Int && librarySaves == (c["library_saves"] as? Int ?? 0), name)
         if let expected = c["expect"] { precondition(equalJson(stored, expected), "\(name): \(stored)") }
-        let v = model.view()
+        let v = model.view(language: "en")
         precondition(v.lists.segments.first == .new, name)
         precondition(v.releases.map(\.feedGuid) == (c["library_releases"] as? [String] ?? []), name)
         precondition(v.allTracks.map(\.trackGuid) == (c["library_tracks"] as? [String] ?? []), name)

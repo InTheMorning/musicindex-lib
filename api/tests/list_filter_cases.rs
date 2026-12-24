@@ -5,6 +5,7 @@ use musicindex_api::{
     LiveTabList, RecentFeedsEvent, RecentFeedsList, RecentFeedsQuery, SearchList, SearchListEvent,
     SearchListOptions, list_filter_params, node_options,
 };
+use musicindex_language::Language;
 use musicindex_search::saved_filter::{FilterFields, ListRoute, SavedFilter};
 use serde_json::{Value, json};
 
@@ -131,12 +132,12 @@ fn list_filter_cases() {
                         _ => panic!("event"),
                     });
                     assert_eq!(
-                        recent.view().rows.len(),
+                        recent.view(Language::En).rows.len(),
                         expected_rows,
                         "{step} {:?}",
-                        recent.view()
+                        recent.view(Language::En)
                     );
-                    (effects, recent.view().filter)
+                    (effects, recent.view(Language::En).filter)
                 }
                 "names" => {
                     let effects = names.update(match text(event, "type") {
@@ -153,8 +154,8 @@ fn list_filter_cases() {
                         },
                         _ => panic!("event"),
                     });
-                    assert_eq!(names.view().rows.len(), expected_rows);
-                    (effects, names.view().filter)
+                    assert_eq!(names.view(Language::En).rows.len(), expected_rows);
+                    (effects, names.view(Language::En).filter)
                 }
                 "live" => {
                     let effects = live.update(match text(event, "type") {
@@ -173,7 +174,7 @@ fn list_filter_cases() {
                         },
                         _ => panic!("event"),
                     });
-                    let view = live.view();
+                    let view = live.view(Language::En);
                     assert_eq!(
                         view.live_now.len() + view.starting_soon.len() + view.recently_live.len(),
                         expected_rows
@@ -200,7 +201,7 @@ fn list_filter_cases() {
                     });
                     assert_eq!(
                         search
-                            .view()
+                            .view(Language::En)
                             .scopes
                             .iter()
                             .map(|scope| scope.rows.len())
@@ -211,7 +212,7 @@ fn list_filter_cases() {
                         assert_eq!(
                             json!(
                                 search
-                                    .view()
+                                    .view(Language::En)
                                     .scopes
                                     .iter()
                                     .map(|scope| state(&scope.filter))
@@ -220,18 +221,21 @@ fn list_filter_cases() {
                             *states
                         );
                     }
-                    if search.view().filter == FilterState::NoRow
-                        || matches!(search.view().filter, FilterState::TooManyExclusions { .. })
+                    if search.view(Language::En).filter == FilterState::NoRow
+                        || matches!(
+                            search.view(Language::En).filter,
+                            FilterState::TooManyExclusions { .. }
+                        )
                     {
                         assert!(
                             search
-                                .view()
+                                .view(Language::En)
                                 .scopes
                                 .iter()
                                 .all(|scope| scope.state == musicindex_api::ListState::Idle)
                         );
                     }
-                    (effects, search.view().filter)
+                    (effects, search.view(Language::En).filter)
                 }
             };
             assert_eq!(sends(&effects), step["sends"], "{case} {step}");

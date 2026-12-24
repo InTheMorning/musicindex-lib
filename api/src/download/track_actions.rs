@@ -1,6 +1,7 @@
 //! Menu and slide actions for a track row (musicindex ADR 0152).
 
 use super::LibraryItemState;
+use musicindex_language::{Language, Message};
 use serde::{Deserialize, Serialize};
 
 /// The location of a track row
@@ -61,23 +62,23 @@ pub struct TrackRowActions {
 }
 
 impl TrackRowAction {
-    pub(crate) fn item(self) -> TrackRowItem {
+    pub(crate) fn item(self, language: Language) -> TrackRowItem {
         let label = match self {
-            Self::PlayNext => "Play Next",
-            Self::AddToQueue => "Add to Queue",
-            Self::AddToPlaylist => "Add to Playlist…",
-            Self::CopyRssUrl => "Copy RSS URL",
-            Self::AddToLibrary => "Add to Library",
-            Self::RemoveFromLibrary => "Remove from Library",
-            Self::Download => "Download",
-            Self::RemoveDownload => "Remove Download",
-            Self::RemoveFromPlaylist => "Remove from Playlist",
-            Self::RemoveFromUpNext => "Remove",
-            Self::MarkHeard => "Mark as Heard",
+            Self::PlayNext => language.text(Message::ActionPlayNext, &[]),
+            Self::AddToQueue => language.text(Message::ActionAddToQueue, &[]),
+            Self::AddToPlaylist => language.text(Message::ActionAddToPlaylist, &[]),
+            Self::CopyRssUrl => language.text(Message::ActionCopyRssUrl, &[]),
+            Self::AddToLibrary => language.text(Message::ActionAddToLibrary, &[]),
+            Self::RemoveFromLibrary => language.text(Message::ActionRemoveFromLibrary, &[]),
+            Self::Download => language.text(Message::ActionDownload, &[]),
+            Self::RemoveDownload => language.text(Message::ActionRemoveDownload, &[]),
+            Self::RemoveFromPlaylist => language.text(Message::ActionRemoveFromPlaylist, &[]),
+            Self::RemoveFromUpNext => language.text(Message::ActionRemoveFromUpNext, &[]),
+            Self::MarkHeard => language.text(Message::ActionMarkHeard, &[]),
         };
         TrackRowItem {
             action: self,
-            label: label.into(),
+            label,
             destructive: matches!(self, Self::RemoveFromPlaylist | Self::RemoveFromUpNext),
         }
     }
@@ -85,7 +86,7 @@ impl TrackRowAction {
 
 /// Gives the menu and slide actions for one track row.
 #[must_use]
-pub fn track_row_actions(input: &TrackRowInput) -> TrackRowActions {
+pub fn track_row_actions(input: &TrackRowInput, language: Language) -> TrackRowActions {
     use TrackRowAction::{
         AddToLibrary, AddToPlaylist, AddToQueue, CopyRssUrl, Download, MarkHeard, PlayNext,
         RemoveDownload, RemoveFromLibrary, RemoveFromPlaylist, RemoveFromUpNext,
@@ -113,25 +114,25 @@ pub fn track_row_actions(input: &TrackRowInput) -> TrackRowActions {
     };
     let has_play_actions = input.place != UpNext && input.playable;
     let leading = if has_play_actions {
-        vec![PlayNext.item(), AddToQueue.item()]
+        vec![PlayNext.item(language), AddToQueue.item(language)]
     } else {
         Vec::new()
     };
 
     let mut menu = leading.clone();
     if has_play_actions {
-        menu.push(AddToPlaylist.item());
+        menu.push(AddToPlaylist.item(language));
     }
     if input.place != UpNext && input.private_feed {
-        menu.push(CopyRssUrl.item());
+        menu.push(CopyRssUrl.item(language));
     }
-    menu.extend([download.item(), trailing_first.item()]);
+    menu.extend([download.item(language), trailing_first.item(language)]);
     let (trailing, trailing_full) = if input.place == New {
-        menu.push(MarkHeard.item());
-        (vec![MarkHeard.item()], Some(MarkHeard))
+        menu.push(MarkHeard.item(language));
+        (vec![MarkHeard.item(language)], Some(MarkHeard))
     } else {
         (
-            vec![trailing_first.item(), download.item()],
+            vec![trailing_first.item(language), download.item(language)],
             (input.place != List).then_some(trailing_first),
         )
     };

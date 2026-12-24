@@ -7,19 +7,27 @@
 //!
 //! ```
 //! use musicindex_api::player::{SeekRow, source_name};
+//! use musicindex_language::Language;
 //!
-//! assert_eq!(SeekRow::new(65.0, 200.0).elapsed, "1:05");
+//! assert_eq!(SeekRow::new(65.0, 200.0, Language::En).elapsed, "1:05");
 //! assert_eq!(source_name(None, None, None, "Rainbrook").title, "Rainbrook");
 //! ```
 use super::{MainControl, PlaybackState, SeekRange, TransportSource, play_time};
 use crate::LiveTabRow;
+use musicindex_language::{Language, Message, Value};
 use musicindex_stream::hls_window::HlsWindow;
 use serde::Serialize;
 
 /// The status while the player waits for a network path
-pub const WAITING_FOR_NETWORK_STATUS: &str = "Waiting for the network";
+#[must_use]
+pub fn waiting_for_network_status(language: Language) -> String {
+    language.text(Message::PlayerWaitingForNetwork, &[])
+}
 /// The status when no station is saved
-pub const NO_STATION_STATUS: &str = "Add a station in Settings";
+#[must_use]
+pub fn no_station_status(language: Language) -> String {
+    language.text(Message::PlayerNoStation, &[])
+}
 /// The inputs of one player screen
 #[derive(Clone, Debug, PartialEq)]
 pub struct PlayerScreenInput {
@@ -71,7 +79,7 @@ pub struct SeekRow {
 impl SeekRow {
     /// Gives the row with valid times
     #[must_use]
-    pub fn new(position: f64, duration_seconds: f64) -> Self {
+    pub fn new(position: f64, duration_seconds: f64, language: Language) -> Self {
         let duration = if duration_seconds.is_finite() {
             duration_seconds.max(0.0)
         } else {
@@ -85,10 +93,18 @@ impl SeekRow {
         Self {
             elapsed: play_time::text(position),
             remaining: format!("-{}", play_time::text(duration - position)),
-            spoken_value: format!(
-                "{} of {}",
-                play_time::spoken(position),
-                play_time::spoken(duration)
+            spoken_value: language.text(
+                Message::PlayerSeekSpoken,
+                &[
+                    (
+                        "position",
+                        Value::Text(&play_time::spoken(position, language)),
+                    ),
+                    (
+                        "duration",
+                        Value::Text(&play_time::spoken(duration, language)),
+                    ),
+                ],
             ),
             fraction: if duration > 0.0 {
                 position / duration
@@ -116,23 +132,22 @@ pub struct PlayerScreenView {
 }
 /// Gives the player screen without changing state
 #[must_use]
-pub fn player_screen(input: &PlayerScreenInput) -> PlayerScreenView {
+pub fn player_screen(input: &PlayerScreenInput, language: Language) -> PlayerScreenView {
     let control = input.source.main_control(&input.state);
     let has_source = input.has_saved_stream || input.source.is_on_demand();
-    let status = if let Some(message) = input.state.error_message() {
+    let status = if let Some(message) = input.state.error_message(language) {
         Some(message)
     } else if !has_source && !input.state.can_stop() {
-        Some(NO_STATION_STATUS)
+        Some(no_station_status(language))
     } else if input.waiting_for_network && input.state == PlaybackState::Connecting {
-        Some(WAITING_FOR_NETWORK_STATUS)
+        Some(waiting_for_network_status(language))
     } else {
-        input.state.status_text()
-    }
-    .map(str::to_owned);
+        input.state.status_text(language)
+    };
     let seek_row = input
         .duration_seconds
         .filter(|d| input.source.seek_range() == SeekRange::Item && d.is_finite() && *d > 0.0)
-        .map(|d| SeekRow::new(input.position.unwrap_or(0.0), d));
+        .map(|d| SeekRow::new(input.position.unwrap_or(0.0), d, language));
     let window_row = if input.source.has_window()
         && input.state.can_stop()
         && input.state != PlaybackState::Interrupted
@@ -148,9 +163,9 @@ pub fn player_screen(input: &PlayerScreenInput) -> PlayerScreenView {
                     latest_position: w.latest_position(),
                     position,
                     bar_position: w.clamp(position),
-                    behind_live: shows_go_live.then(|| play_time::behind_live(distance)),
+                    behind_live: shows_go_live.then(|| play_time::behind_live(distance, language)),
                     spoken_behind_live: shows_go_live
-                        .then(|| format!("{} behind live", play_time::spoken(distance))),
+                        .then(|| play_time::spoken_behind_live(distance, language)),
                     shows_go_live,
                 }
             })

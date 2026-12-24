@@ -1,5 +1,6 @@
 //! Shared cases for playlists and private feeds (api task 028).
 use musicindex_api::library::*;
+use musicindex_language::Language;
 use serde_json::{Value, json};
 fn fixture(name: &str) -> Vec<u8> {
     std::fs::read(format!(
@@ -240,7 +241,7 @@ fn private_feed_cases() {
                     release_id: "r".into(),
                     track_ids: (0..expected.len()).map(|i| i.to_string()).collect(),
                 });
-                let view = model.view();
+                let view = model.view(Language::En);
                 let tracks = &view.releases[0].tracks;
                 assert_eq!(tracks.len(), expected.len(), "{}", c["name"]);
                 for (track, expected) in tracks.iter().zip(expected) {
@@ -339,7 +340,7 @@ fn library_case(c: &Value) {
             .len(),
         1
     );
-    let mut old = model.view().releases[0].clone();
+    let mut old = model.view(Language::En).releases[0].clone();
     assert_eq!(json!(old.tracks[0].candidates), c["candidates"]);
     let mut removed = old.tracks[0].clone();
     removed.track_guid = "removed".into();
@@ -373,7 +374,7 @@ fn library_case(c: &Value) {
             .len(),
         1
     );
-    let v = model.view();
+    let v = model.view(Language::En);
     assert_eq!(
         v.releases[0]
             .tracks
@@ -399,7 +400,7 @@ fn library_outcomes(model: &mut LibraryModel, outcome: &PrivateFeedOutcome, v: &
         }),
         [] as [musicindex_api::LibraryEffect; 0]
     );
-    assert_eq!(&model.view(), v);
+    assert_eq!(&model.view(Language::En), v);
     let mut skipped = outcome.clone();
     skipped.skipped = true;
     skipped.source.etag = Some("ignored".into());
@@ -428,11 +429,11 @@ fn library_outcomes(model: &mut LibraryModel, outcome: &PrivateFeedOutcome, v: &
         1
     );
     assert_eq!(
-        model.view().private_feeds[0].source.last_result,
+        model.view(Language::En).private_feeds[0].source.last_result,
         Some(PrivateFeedFetchResult::Failed)
     );
     assert_eq!(
-        model.view().releases[0]
+        model.view(Language::En).releases[0]
             .tracks
             .iter()
             .map(|t| &t.track_guid)

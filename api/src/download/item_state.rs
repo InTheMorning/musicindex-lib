@@ -1,5 +1,6 @@
 //! Library state words and actions (musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3).
 use super::DownloadJobState;
+use musicindex_language::{Language, Message, Value};
 use serde::{Deserialize, Serialize};
 
 /// The state shared by a Library item and its download
@@ -48,28 +49,42 @@ pub enum ItemColorRole {
 impl LibraryItemState {
     /// Gives the screen reader word
     #[must_use]
-    pub fn word(&self) -> String {
+    pub fn word(&self, language: Language) -> String {
         match self {
-            Self::NotInLibrary => "Not in Library".into(),
-            Self::InLibrary => "In Library".into(),
-            Self::Queued => "Queued".into(),
-            Self::Downloading { fraction } => format!(
-                "Downloading, {} percent",
-                (bounded(*fraction) * 100.0).round().abs()
+            Self::NotInLibrary => language.text(Message::DownloadNotInLibrary, &[]),
+            Self::InLibrary => language.text(Message::DownloadInLibrary, &[]),
+            Self::Queued => language.text(Message::DownloadQueued, &[]),
+            Self::Downloading { fraction } => language.text(
+                Message::DownloadPercent,
+                &[(
+                    "percent",
+                    Value::Decimal {
+                        value: (bounded(*fraction) * 100.0).round().abs(),
+                        minimum: 0,
+                        maximum: 0,
+                        rounding: musicindex_language::Rounding::HalfEven,
+                    },
+                )],
             ),
-            Self::Partly { downloaded, of } => format!("{downloaded} of {of} downloaded"),
-            Self::Downloaded => "Downloaded".into(),
-            Self::Failed => "Download failed".into(),
+            Self::Partly { downloaded, of } => language.text(
+                Message::DownloadPartly,
+                &[
+                    ("downloaded", Value::Count(i64::from(*downloaded))),
+                    ("total", Value::Count(i64::from(*of))),
+                ],
+            ),
+            Self::Downloaded => language.text(Message::DownloadDownloaded, &[]),
+            Self::Failed => language.text(Message::DownloadFailed, &[]),
         }
     }
     /// Gives the release page word
     #[must_use]
-    pub fn page_word(&self) -> String {
+    pub fn page_word(&self, language: Language) -> String {
         match self {
-            Self::NotInLibrary => "Add to Library".into(),
-            Self::Partly { .. } => "Partly downloaded".into(),
-            Self::Downloading { .. } => "Downloading".into(),
-            _ => self.word(),
+            Self::NotInLibrary => language.text(Message::ActionAddToLibrary, &[]),
+            Self::Partly { .. } => language.text(Message::DownloadPagePartly, &[]),
+            Self::Downloading { .. } => language.text(Message::DownloadPageRunning, &[]),
+            _ => self.word(language),
         }
     }
     /// Gives the state control action

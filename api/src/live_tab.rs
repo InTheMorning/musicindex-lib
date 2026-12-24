@@ -22,6 +22,7 @@
 //!     if url == "https://node.example/v1/live-items?view=now"));
 //! ```
 
+use musicindex_language::Language;
 use std::collections::HashSet;
 
 use musicindex_feed::MediaCandidate;
@@ -32,10 +33,10 @@ use crate::{FilterState, ListFilter, MediumGroup};
 use musicindex_search::saved_filter::ListRoute;
 
 use crate::generated::{LiveItemListResponse, LiveItemsPage};
-use crate::request::{PagedRequest, Requests, Response};
+use crate::request::{ListFailure, PagedRequest, RequestState, Requests, Response};
 use crate::station::live_item_candidates;
 use crate::url::url;
-use crate::{ListEffect, ListState, NO_PODCASTS_TEXT, UNAVAILABLE_TEXT};
+use crate::{ListEffect, ListState, no_podcasts_text};
 
 /// The time between reads, in milliseconds
 pub const READ_INTERVAL_MS: u64 = 60_000;
@@ -87,7 +88,7 @@ pub struct LiveSegmentView {
     /// The start time of the last completed read.
     pub read_at_ms: Option<u64>,
     /// The note to show in place of the rows, or `None`. Podcasts gives
-    /// [`NO_PODCASTS_TEXT`] after a `404` answer.
+    /// [`no_podcasts_text`] after a `404` answer.
     pub note: Option<String>,
 }
 impl Default for LiveSegmentView {
@@ -289,9 +290,12 @@ impl SectionRead {
         response: Response<'_>,
         effects: &mut Vec<ListEffect>,
     ) {
-        if let Some(rows) =
-            requests.response::<LiveItemsPage>(&mut self.page, response, UNAVAILABLE_TEXT, effects)
-        {
+        if let Some(rows) = requests.response::<LiveItemsPage>(
+            &mut self.page,
+            response,
+            ListFailure::Unavailable,
+            effects,
+        ) {
             for item in rows {
                 if self.ids.insert(item.live_item_guid.clone()) {
                     self.rows
@@ -317,7 +321,7 @@ struct Read {
     sections: Vec<SectionRead>,
 }
 impl Read {
-    fn states(&self, requests: &Requests) -> Vec<ListState> {
+    fn states(&self, requests: &Requests) -> Vec<RequestState> {
         self.sections
             .iter()
             .map(|s| requests.state(&s.page))
@@ -338,6 +342,7 @@ pub struct LiveTabList {
     follows: Vec<String>,
     last_follows: Option<Vec<String>>,
     reads: [Option<Read>; 3],
+    states: [RequestState; 3],
     view: LiveTabView,
     pending: [bool; 3],
     availability: Availability,
@@ -357,6 +362,7 @@ impl LiveTabList {
             follows: Vec::new(),
             last_follows: None,
             reads: std::array::from_fn(|_| None),
+            states: [RequestState::Idle; 3],
             pending: [false; 3],
             availability: Availability::Unknown,
             station_feeds: HashSet::new(),
@@ -416,7 +422,7 @@ impl LiveTabList {
                 self.view.starting_soon.clear();
                 self.view.recently_live.clear();
                 self.view.read_at_ms = None;
-                self.view.state = ListState::Idle;
+                self.states = [RequestState::Idle; 3];
                 self.view.music = LiveSegmentView::default();
                 self.view.podcasts = LiveSegmentView::default();
                 self.pending = [false; 3];
@@ -495,7 +501,7 @@ impl LiveTabList {
                     if let Some(section) =
                         read.sections.iter_mut().find(|s| s.page.sending(request))
                     {
-                        section.page.fail(UNAVAILABLE_TEXT);
+                        section.page.fail(ListFailure::Unavailable);
                     }
                 }
             }
@@ -640,7 +646,9 @@ impl LiveTabList {
             return;
         };
         for section in &mut read.sections {
-            if section.published || !matches!(self.requests.state(&section.page), ListState::Idle) {
+            if section.published
+                || !matches!(self.requests.state(&section.page), RequestState::Idle)
+            {
                 continue;
             }
             section.published = true;
@@ -693,20 +701,22 @@ impl LiveTabList {
         let states = read.states(&self.requests);
         if states
             .iter()
-            .any(|s| matches!(s, ListState::Loading | ListState::Paused { .. }))
+            .any(|s| matches!(s, RequestState::Loading | RequestState::Paused { .. }))
         {
             return;
         }
         let read = self.reads[segment.index()].take().expect("completed read");
-        let state = if states.iter().any(|s| matches!(s, ListState::Failed { .. })) {
-            ListState::Failed {
-                text: UNAVAILABLE_TEXT.into(),
+        self.states[segment.index()] = if states
+            .iter()
+            .any(|s| matches!(s, RequestState::Failed { .. }))
+        {
+            RequestState::Failed {
+                failure: ListFailure::Unavailable,
             }
         } else {
-            ListState::Idle
+            RequestState::Idle
         };
         if segment == LiveSegment::MyStations {
-            self.view.state = state;
             self.view.read_at_ms = Some(read.start);
             self.pending[0] = read.follows != self.follows;
             self.last_follows = Some(read.follows);
@@ -716,18 +726,17 @@ impl LiveTabList {
             } else {
                 &mut self.view.podcasts
             };
-            view.state = state;
             view.read_at_ms = Some(read.start);
         }
         self.wake(segment, effects);
     }
     /// Gives the rows and state of each segment
     #[must_use]
-    pub fn view(&self) -> LiveTabView {
+    pub fn view(&self, language: Language) -> LiveTabView {
         let mut view = self.view.clone();
         view.segments = SEGMENTS.to_vec();
         view.podcasts.note =
-            (!self.reads_segment(LiveSegment::Podcasts)).then(|| NO_PODCASTS_TEXT.to_owned());
+            (!self.reads_segment(LiveSegment::Podcasts)).then(|| no_podcasts_text(language));
         view.filter = if self.follows.is_empty() {
             FilterState::unrequested(self.filter.as_ref())
         } else {
@@ -761,16 +770,18 @@ impl LiveTabList {
                 LiveSegment::Music => &mut view.music.state,
                 LiveSegment::Podcasts => &mut view.podcasts.state,
             };
-            if let Some(read) = &self.reads[segment.index()] {
-                *state = read
-                    .states(&self.requests)
+            let current = if let Some(read) = &self.reads[segment.index()] {
+                read.states(&self.requests)
                     .into_iter()
-                    .find(|s| matches!(s, ListState::Paused { .. }))
-                    .unwrap_or(ListState::Loading);
+                    .find(|s| matches!(s, RequestState::Paused { .. }))
+                    .unwrap_or(RequestState::Loading)
             } else if self.pending[segment.index()] && self.visible && segment == self.view.segment
             {
-                *state = ListState::Loading;
-            }
+                RequestState::Loading
+            } else {
+                self.states[segment.index()]
+            };
+            *state = current.view(language);
         }
         view
     }

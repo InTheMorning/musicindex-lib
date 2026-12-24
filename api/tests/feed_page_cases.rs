@@ -6,6 +6,7 @@ use musicindex_api::{
     MediumGroup, PageActions, PageDownloads, PageKind, PageMenuItem, PagePlay, PageRightIcon,
     PageWork, RowTarget, library_track, page_actions, page_follow_word, reverse_item, track_order,
 };
+use musicindex_language::Language;
 use serde_json::{Value, json};
 fn kind(text: &str) -> PageKind {
     match text {
@@ -178,7 +179,7 @@ fn podcast_page_gives_its_group_to_the_queue_and_library() {
     for step in case["steps"].as_array().unwrap() {
         page.update(event(&step["event"]));
     }
-    let view = page.view();
+    let view = page.view(Language::En);
     let item = view.rows[0].item.as_ref().unwrap();
     let release = view.release.as_ref().unwrap();
     assert_eq!(view.group, MediumGroup::Podcast);
@@ -215,7 +216,7 @@ fn feed_page_cases() {
                 case["name"]
             );
             assert_eq!(
-                view(&page.view()),
+                view(&page.view(Language::En)),
                 step["view"],
                 "{} step {index} view",
                 case["name"]
@@ -241,14 +242,14 @@ fn one_playlist_track_uses_the_first_remote_key() {
     response["body"]["data"]["remote_items"][3]["remote_track_guid"] = json!("a");
     let effects: Vec<_> = page.update(event(&response)).iter().map(effect).collect();
     assert_eq!(json!(effects), case["steps"][1]["effects"]);
-    let rows = page.view().rows;
+    let rows = page.view(Language::En).rows;
     assert_eq!(rows.len(), 1);
     assert_eq!(rows[0].id, 2);
     assert_eq!(
         page.update(event(&case["steps"][2]["event"])),
         [] as [musicindex_api::ListEffect; 0]
     );
-    let view = page.view();
+    let view = page.view(Language::En);
     assert!(view.can_play);
     assert_eq!(view.rows[0].queue_index, Some(0));
     assert_eq!(view.rows[0].item.as_ref().expect("item").feed_guid, "f1");
@@ -276,7 +277,7 @@ fn another_track_opens_a_new_page_and_ignores_the_old_answer() {
     let mut expected = case["steps"][0]["effects"].clone();
     expected[0]["request"] = json!(3);
     assert_eq!(json!(effects), expected);
-    assert!(page.view().header.is_none());
+    assert!(page.view(Language::En).header.is_none());
     assert_eq!(
         page.update(event(&case["steps"][2]["event"])),
         [] as [musicindex_api::ListEffect; 0]
@@ -291,8 +292,8 @@ fn another_track_opens_a_new_page_and_ignores_the_old_answer() {
             "url": "https://node.example/v1/feeds/f/tracks/c?include=source_enclosures"
         }])
     );
-    assert_eq!(page.view().rows.len(), 1);
-    assert_eq!(page.view().rows[0].id, 2);
+    assert_eq!(page.view(Language::En).rows.len(), 1);
+    assert_eq!(page.view(Language::En).rows[0].id, 2);
 }
 #[test]
 fn page_action_cases() {
@@ -311,6 +312,7 @@ fn page_action_cases() {
             case["has_funding"].as_bool().expect("has_funding"),
             u32::try_from(case["track_count"].as_u64().expect("track_count")).expect("count"),
             downloads.as_ref(),
+            Language::En,
         );
         assert_eq!(
             actions(&actual),
@@ -335,7 +337,7 @@ fn page_follow_word_cases() {
     {
         let following = case["following"].as_bool().expect("following");
         assert_eq!(
-            page_follow_word(following),
+            page_follow_word(following, Language::En),
             case["word"].as_str().expect("word")
         );
     }
@@ -355,7 +357,7 @@ fn reverse_cases() {
         let count =
             u32::try_from(case["track_count"].as_u64().expect("track_count")).expect("count");
         let reversed = case["reversed"].as_bool().expect("reversed");
-        let item = reverse_item(page, count, reversed).map(|item| {
+        let item = reverse_item(page, count, reversed, Language::En).map(|item| {
             json!({"title": item.title, "accessible_name": item.accessible_name, "is_on": item.is_on})
         });
         assert_eq!(
@@ -546,14 +548,14 @@ fn groups_and_single_requests_give_equal_views_for_250_tracks() {
             requests += 1;
             effects = page.update(answer_tracks(request, group, batch));
             assert!(
-                page.view().rows[..(index * size + group.len())]
+                page.view(Language::En).rows[..(index * size + group.len())]
                     .iter()
                     .all(|row| !row.pending)
             );
         }
         assert_eq!(requests, if batch { 3 } else { 250 });
         assert_eq!(effects, [] as [musicindex_api::ListEffect; 0]);
-        views.push(page.view());
+        views.push(page.view(Language::En));
     }
     assert_eq!(views[0], views[1]);
 }
@@ -568,11 +570,11 @@ fn failed_second_group_keeps_loaded_rows_and_retries_the_group() {
         page.update(FeedPageEvent::NetworkFailed { request }),
         [] as [musicindex_api::ListEffect; 0]
     );
-    let view = page.view();
+    let view = page.view(Language::En);
     assert_eq!(
         view.state,
         musicindex_api::ListState::Failed {
-            text: musicindex_api::UNAVAILABLE_TEXT.into()
+            text: "musicindex is not available".into()
         }
     );
     assert!(view.rows[..100].iter().all(|row| !row.pending));
@@ -615,7 +617,11 @@ fn changed_options_keep_the_open_group_and_control_subsequent_requests() {
     );
     let effects = page.update(answer_tracks(request, &tracks[..100], true));
     assert!(sent(&effects).2.is_none());
-    assert!(page.view().rows[..100].iter().all(|row| !row.pending));
+    assert!(
+        page.view(Language::En).rows[..100]
+            .iter()
+            .all(|row| !row.pending)
+    );
     page.update(FeedPageEvent::AppPaused);
     page.update(FeedPageEvent::NodeOptions {
         options: musicindex_api::NodeOptions {
@@ -655,16 +661,19 @@ fn page_header_cases() {
             let actual = match function.as_str() {
                 "page_metadata_text" => json!(page_metadata_text(
                     &line_from(&c["line"]),
-                    c["date_text"].as_str()
+                    c["date_text"].as_str(),
+                    Language::En
                 )),
                 "release_metadata_line" => json!(
                     release_metadata_line(c["type_word"].as_str(), c["release_date"].as_i64())
                         .as_ref()
                         .map(line_json)
                 ),
-                "artist_metadata_line" => line_json(&artist_metadata_line(c["releases"].as_i64())),
+                "artist_metadata_line" => {
+                    line_json(&artist_metadata_line(c["releases"].as_i64(), Language::En))
+                }
                 "playlist_metadata_line" => {
-                    line_json(&playlist_metadata_line(c["updated"].as_i64()))
+                    line_json(&playlist_metadata_line(c["updated"].as_i64(), Language::En))
                 }
                 "page_total_text" => json!(page_total_text(
                     &c["durations"]
@@ -678,6 +687,7 @@ fn page_header_cases() {
                     } else {
                         MediumGroup::Music
                     },
+                    Language::En,
                 )),
                 "plain_description" => json!(plain_description(c["text"].as_str())),
                 "shuffle_order" => {
@@ -778,7 +788,7 @@ fn line_json(line: &musicindex_api::PageMetadataLine) -> Value {
     json!({
         "words": line.words,
         "date": line.date.as_ref().map(|date| json!({
-            "label": date.label,
+            "updated": date.updated,
             "unix_secs": date.unix_secs,
             "part": match date.part {
                 musicindex_api::PageDatePart::Year => "year",
@@ -791,7 +801,7 @@ fn line_from(value: &Value) -> musicindex_api::PageMetadataLine {
     musicindex_api::PageMetadataLine {
         words: value["words"].as_str().expect("words").to_owned(),
         date: (!value["date"].is_null()).then(|| musicindex_api::PageLineDate {
-            label: value["date"]["label"].as_str().map(str::to_owned),
+            updated: value["date"]["updated"].as_bool().unwrap(),
             unix_secs: value["date"]["unix_secs"].as_i64().expect("unix_secs"),
             part: match value["date"]["part"].as_str().expect("part") {
                 "year" => musicindex_api::PageDatePart::Year,

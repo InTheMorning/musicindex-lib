@@ -19,8 +19,8 @@ pub use session::{
 };
 
 pub use text::{
-    NOT_A_WALLET_CONNECTION, STORAGE_FAILURE, TestFailure, WalletSummary, connected_text,
-    keysend_warning, wallet_summary,
+    TestFailure, WalletSummary, connected_text, keysend_warning, not_a_wallet_connection_text,
+    storage_failure_text, wallet_summary,
 };
 pub use uri::{Connection, UriError};
 pub use wallet::{

@@ -1,6 +1,7 @@
 //! Tests the stored group of queue items and Library records.
 
 use musicindex_api::{LibraryEvent, LibraryModel, library::LibraryContents, player::PlaybackQueue};
+use musicindex_language::Language;
 use serde_json::{Value, json};
 
 fn cases() -> Value {
@@ -60,7 +61,7 @@ fn stored_library_groups() {
                 library: Some(serde_json::to_vec(&stored).unwrap()),
                 follows: None,
             });
-            let view = model.view();
+            let view = model.view(Language::En);
             let word = if collection == "releases" {
                 &view.releases[0].type_word
             } else {

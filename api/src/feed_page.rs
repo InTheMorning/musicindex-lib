@@ -29,13 +29,14 @@ use crate::page_header::{
     PageActions, PageFooter, PageMetadataLine, artist_metadata_line, page_actions, page_total_text,
     plain_description, playlist_metadata_line, release_metadata_line,
 };
-use crate::request::{PagedRequest, Requests, Response};
+use crate::request::{ListFailure, PagedRequest, RequestState, Requests, Response};
 use crate::station::index_item_media;
 use crate::url::{feed_path, in_group, track_path, url};
-use crate::{ListEffect, ListState, MediumGroup, NodeOptions, RowTarget, UNAVAILABLE_TEXT};
+use crate::{ListEffect, ListState, MediumGroup, NodeOptions, RowTarget};
 use musicindex_feed::{
     AlternateInput, MediaCandidate, PlayableTypes, alternate_sources, media_candidates,
 };
+use musicindex_language::Language;
 use musicindex_publisher::link_state::{LinkState, entity_page_works, link_state};
 use musicindex_publisher::release_artist::ReleasePublisherRow;
 use musicindex_publisher::roles::KnownRole;
@@ -574,7 +575,10 @@ impl OpenPage {
                 if self.track_page.waiting()
                     && self.group.is_none()
                     && requests.app_is_active()
-                    && !matches!(requests.state(&self.track_page), ListState::Paused { .. })
+                    && !matches!(
+                        requests.state(&self.track_page),
+                        RequestState::Paused { .. }
+                    )
                     && options.track_batch
                     && self.track_guid.is_none()
                     && !self.group_refused
@@ -778,7 +782,7 @@ impl OpenPage {
             } else if let Some(tracks) = requests.response::<TrackDetailPage>(
                 &mut self.track_page,
                 response,
-                UNAVAILABLE_TEXT,
+                ListFailure::Unavailable,
                 effects,
             ) {
                 self.finish_track(tracks.into_iter().next());
@@ -788,7 +792,7 @@ impl OpenPage {
         if let Some(feeds) = requests.response::<FeedDetailPage>(
             &mut self.feed_page,
             response,
-            UNAVAILABLE_TEXT,
+            ListFailure::Unavailable,
             effects,
         ) {
             for mut feed in feeds {
@@ -834,7 +838,7 @@ impl OpenPage {
         if let Some(rows) = requests.response::<TrackBatchPage>(
             &mut self.track_page,
             response,
-            UNAVAILABLE_TEXT,
+            ListFailure::Unavailable,
             effects,
         ) {
             let group = self.group.as_ref().expect("group request");
@@ -844,7 +848,7 @@ impl OpenPage {
                     .zip(group)
                     .any(|(row, key)| row.feed_guid != key.0 || row.track_guid != key.1)
             {
-                self.track_page.fail(UNAVAILABLE_TEXT);
+                self.track_page.fail(ListFailure::Unavailable);
                 return;
             }
             for row in rows {
@@ -973,7 +977,12 @@ impl OpenPage {
             publishers: release_publishers(feed),
         })
     }
-    fn header(&self, can_play: bool, track_count: u32) -> Option<FeedPageHeader> {
+    fn header(
+        &self,
+        can_play: bool,
+        track_count: u32,
+        language: Language,
+    ) -> Option<FeedPageHeader> {
         let feed = self.feed.as_ref()?;
         let kind = PageKind::from(self.kind);
         let subtitle = match self.kind {
@@ -1031,12 +1040,13 @@ impl OpenPage {
                 }
                 FeedPageKind::PublicPlaylist => Some(playlist_metadata_line(
                     feed.last_build_date.or(feed.newest_item_at),
+                    language,
                 )),
-                FeedPageKind::ArtistPublisher => {
-                    Some(artist_metadata_line(self.works().map(|works| {
-                        i64::try_from(works.listed.len()).unwrap_or(i64::MAX)
-                    })))
-                }
+                FeedPageKind::ArtistPublisher => Some(artist_metadata_line(
+                    self.works()
+                        .map(|works| i64::try_from(works.listed.len()).unwrap_or(i64::MAX)),
+                    language,
+                )),
                 FeedPageKind::Curator => None,
             },
             // The artist data has no description (musicindex ADR 0142
@@ -1049,7 +1059,14 @@ impl OpenPage {
             },
             subtitle,
             image_url: feed.image_url.clone(),
-            actions: page_actions(kind, can_play, !funding_links.is_empty(), track_count, None),
+            actions: page_actions(
+                kind,
+                can_play,
+                !funding_links.is_empty(),
+                track_count,
+                None,
+                language,
+            ),
             funding_links,
         })
     }
@@ -1067,10 +1084,10 @@ impl FeedPage {
         &mut self.requests
     }
 
-    pub(crate) fn state(&self) -> ListState {
-        self.open
-            .as_ref()
-            .map_or(ListState::Idle, |open| self.requests.state(open.active()))
+    pub(crate) fn state(&self) -> RequestState {
+        self.open.as_ref().map_or(RequestState::Idle, |open| {
+            self.requests.state(open.active())
+        })
     }
 
     /// Makes a model with no open page
@@ -1141,9 +1158,9 @@ impl FeedPage {
                     return effects;
                 };
                 if open.feed_done() {
-                    open.track_page.fail(UNAVAILABLE_TEXT);
+                    open.track_page.fail(ListFailure::Unavailable);
                 } else {
-                    open.feed_page.fail(UNAVAILABLE_TEXT);
+                    open.feed_page.fail(ListFailure::Unavailable);
                 }
             }
             FeedPageEvent::Clock { now_ms } => {
@@ -1183,7 +1200,7 @@ impl FeedPage {
 
     /// Gives the header, rows and request state
     #[must_use]
-    pub fn view(&self) -> FeedPageView {
+    pub fn view(&self, language: Language) -> FeedPageView {
         let Some(open) = &self.open else {
             return FeedPageView {
                 group: MediumGroup::Music,
@@ -1200,7 +1217,7 @@ impl FeedPage {
         };
         let rows = open.rows();
         let can_play = rows.iter().any(|row| row.item.is_some());
-        let state = self.state();
+        let state = self.state().view(language);
         let release = open.release();
         let works = open.works();
         FeedPageView {
@@ -1224,11 +1241,13 @@ impl FeedPage {
                 } else {
                     u32::try_from(rows.len()).unwrap_or(u32::MAX)
                 },
+                language,
             ),
             footer: open.feed.as_ref().and_then(|feed| {
                 page_total_text(
                     &rows.iter().map(|row| row.duration_secs).collect::<Vec<_>>(),
                     open.route_group,
+                    language,
                 )
                 .map(|total| PageFooter {
                     date: (open.kind == FeedPageKind::Release)

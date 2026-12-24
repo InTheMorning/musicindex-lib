@@ -81,11 +81,11 @@ private fun testFailure(c: JSONObject): NwcTestFailure = when (c.text("failure")
     else -> error("Unknown failure ${c.text("failure")}")
 }
 private fun walletText(c: JSONObject): Any? = when (c.text("text")) {
-    "connected" -> nwcConnectedText(if (c.isNull("alias")) null else c.text("alias"), c.getLong("method_count").toUInt())
-    "keysend_warning" -> nwcKeysendWarning(c.getJSONArray("methods").strings())
-    "storage_failure" -> nwcStorageFailureText()
-    "not_a_wallet_connection" -> nwcNotAWalletConnectionText()
-    "test_failure" -> nwcTestFailureText(testFailure(c))
+    "connected" -> nwcConnectedText(if (c.isNull("alias")) null else c.text("alias"), c.getLong("method_count").toUInt(), language = "en")
+    "keysend_warning" -> nwcKeysendWarning(c.getJSONArray("methods").strings(), language = "en")
+    "storage_failure" -> nwcStorageFailureText(language = "en")
+    "not_a_wallet_connection" -> nwcNotAWalletConnectionText(language = "en")
+    "test_failure" -> nwcTestFailureText(testFailure(c), language = "en")
     else -> error("Unknown text ${c.text("text")}")
 }
 
@@ -216,7 +216,7 @@ fun main(args: Array<String>) {
                         obj("relay_host" to summary.relayHost, "wallet_key_prefix" to summary.walletKeyPrefix,
                             "lud16" to summary.lud16)
                     }
-                    "error_texts" -> nwcErrorText(nwcError(c.text("error")))
+                    "error_texts" -> nwcErrorText(nwcError(c.text("error")), language = "en")
                     "wallet_texts" -> walletText(c)
                     else -> when (val found = nwcResponse(c.text("uri"), info(c.getJSONObject("info")),
                         c.text("request_event_id"), c.text("event"))) {

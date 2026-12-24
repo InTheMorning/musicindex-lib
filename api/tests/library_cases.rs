@@ -5,6 +5,7 @@ use musicindex_api::library::{
     LibraryNameField,
 };
 use musicindex_api::{EntityArtwork, entity_artwork};
+use musicindex_language::Language;
 use serde_json::{Value, json};
 use std::path::Path;
 
@@ -184,7 +185,7 @@ fn library_cases() {
                 "{} step {index} effects",
                 case["name"]
             );
-            let view = model.view();
+            let view = model.view(Language::En);
             let mut actual = json!({"releases": view.releases, "singleTracks": view.single_tracks, "follows": view.follows, "allTracks": view.all_tracks});
             if step["view"].get("followed_feeds").is_some() {
                 actual["followed_feeds"] = json!(view.followed_feeds);
@@ -425,7 +426,7 @@ fn add_page(
             now_ms: 0,
         });
     }
-    let mut view = page.view();
+    let mut view = page.view(Language::En);
     if let Some(state) = script["end_state"].as_str() {
         let actual = match view.state {
             ListState::Loading => "loading",

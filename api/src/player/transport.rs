@@ -12,6 +12,7 @@
 //! ```
 use crate::MediumGroup;
 use crate::url::is_private_key;
+use musicindex_language::{Language, Message};
 use serde::{Deserialize, Serialize};
 
 /// The backward skip interval in seconds
@@ -40,14 +41,20 @@ pub enum PlaybackState {
     Interrupted,
     /// Playback failed with a message
     Failed { message: String },
+    /// The total drop limit ended.
+    FailedAtDropLimit,
+    /// The stall budget ended.
+    FailedAtStallBudget,
 }
 impl PlaybackState {
     /// Gives the status text of the state
     #[must_use]
-    pub fn status_text(&self) -> Option<&str> {
+    pub fn status_text(&self, language: Language) -> Option<String> {
         match self {
-            Self::Interrupted => Some("Playback interrupted"),
-            Self::Failed { .. } => Some("Cannot play the stream"),
+            Self::Interrupted => Some(language.text(Message::PlayerInterrupted, &[])),
+            Self::Failed { .. } | Self::FailedAtDropLimit | Self::FailedAtStallBudget => {
+                Some(language.text(Message::PlayerCannotPlay, &[]))
+            }
             _ => None,
         }
     }
@@ -61,11 +68,12 @@ impl PlaybackState {
     }
     /// Gives the failure message
     #[must_use]
-    pub fn error_message(&self) -> Option<&str> {
-        if let Self::Failed { message } = self {
-            Some(message)
-        } else {
-            None
+    pub fn error_message(&self, language: Language) -> Option<String> {
+        match self {
+            Self::Failed { message } => Some(message.clone()),
+            Self::FailedAtDropLimit => Some(super::drop_limit_message(language)),
+            Self::FailedAtStallBudget => Some(super::stall_budget_message(language)),
+            _ => None,
         }
     }
 }
