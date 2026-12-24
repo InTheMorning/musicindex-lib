@@ -164,6 +164,7 @@ fn shared_download_cases() {
                         assert_eq!(s.word(Language::En), text(c, "word"));
                         assert_eq!(s.page_word(Language::En), text(c, "page_word"));
                         assert_eq!(json!(s.tap()), c["tap"]);
+                        assert_eq!(json!(s.player_tap()), c["player_tap"]);
                         assert_eq!(json!(s.color_role()), c["color_role"]);
                     }
                     op => panic!("Unknown operation {op}"),

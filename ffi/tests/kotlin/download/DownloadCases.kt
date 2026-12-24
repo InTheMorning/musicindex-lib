@@ -152,7 +152,14 @@ fun main(args:Array<String>) {
                 "item-state"->when(c.getString("op")) {
                     "track"->checkValue(stateJson(trackItemState(c.getBoolean("in_library"),c.getBoolean("has_file"),jobState(c.optional("job")),fraction(c.optional("fraction")))),c.get("expected"))
                     "release"->checkValue(stateJson(releaseItemState(c.getBoolean("in_library"),c.objects("tracks").map(::state))),c.get("expected"))
-                    "words"->{val s=state(c.getJSONObject("state"));checkValue(libraryItemWord(s, language = "en"),c.get("word"));checkValue(libraryItemPageWord(s, language = "en"),c.get("page_word"));checkValue(libraryItemTap(s).name.lowercase(),c.get("tap"));checkValue(libraryItemColorRole(s).name.lowercase(),c.get("color_role"))}
+                    "words" -> {
+                        val item = state(c.getJSONObject("state"))
+                        checkValue(libraryItemWord(item, language = "en"), c.get("word"))
+                        checkValue(libraryItemPageWord(item, language = "en"), c.get("page_word"))
+                        checkValue(libraryItemTap(item).name.lowercase(), c.get("tap"))
+                        checkValue(playerItemTap(item).name.lowercase(), c.get("player_tap"))
+                        checkValue(libraryItemColorRole(item).name.lowercase(), c.get("color_role"))
+                    }
                     else->error("Unknown operation")
                 }
                 "model"->{val model=DownloadModel();for(s in c.objects("steps")) {

@@ -87,6 +87,7 @@ func checkTrackActions(_ c: Object) {
     case "new": .new
     case "up_next": .upNext
     case "playlist": .playlist
+    case "player": .player
     default: fatalError("Unknown track row place.")
     }
     let actions = trackRowActions(input: TrackRowInput(
@@ -106,6 +107,14 @@ func checkTrackActions(_ c: Object) {
     for (slide, full) in [(actions.leading, actions.leadingFull), (actions.trailing, actions.trailingFull)] {
         precondition(slide.allSatisfy { actions.menu.contains($0) })
         if let full { precondition(slide.first?.action == full) }
+    }
+}
+func tapName(_ tap: DownloadTap) -> String {
+    switch tap {
+    case .addToLibrary: "add_to_library"
+    case .more: "more"
+    case .stopDownload: "stop_download"
+    case .retryDownload: "retry_download"
     }
 }
 func event(_ e: Object) -> DownloadEvent {
@@ -183,9 +192,10 @@ for subject in ["queue","stored","file-name","item-state","model","playback","tr
             case "release":check(stateJSON(releaseItemState(inLibrary:flag(c,"in_library"),tracks:(c["tracks"] as! [Object]).map(state))),c["expected"]!)
             case "words":
                 let s=state(c["state"] as! Object);check(libraryItemWord(state:s, language: "en"),c["word"]!);check(libraryItemPageWord(state:s, language: "en"),c["page_word"]!)
-                let tap:String=switch libraryItemTap(state:s) {case .addToLibrary:"add_to_library";case .more:"more";case .stopDownload:"stop_download";case .retryDownload:"retry_download"}
                 let color:String=switch libraryItemColorRole(state:s) {case .secondary:"secondary";case .accent:"accent";case .warning:"warning"}
-                check(tap,c["tap"]!);check(color,c["color_role"]!)
+                check(tapName(libraryItemTap(state: s)), c["tap"]!)
+                check(tapName(playerItemTap(state: s)), c["player_tap"]!)
+                check(color, c["color_role"]!)
             default:fatalError("Unknown operation")
             }
         case "model":

@@ -126,6 +126,7 @@ pub enum TrackRowPlace {
     New,
     UpNext,
     Playlist,
+    Player,
 }
 
 impl From<TrackRowPlace> for core::TrackRowPlace {
@@ -135,6 +136,7 @@ impl From<TrackRowPlace> for core::TrackRowPlace {
             TrackRowPlace::New => Self::New,
             TrackRowPlace::UpNext => Self::UpNext,
             TrackRowPlace::Playlist => Self::Playlist,
+            TrackRowPlace::Player => Self::Player,
         }
     }
 }
@@ -840,6 +842,12 @@ pub fn library_item_page_word(state: LibraryItemState, language: String) -> Stri
 #[must_use]
 pub fn library_item_tap(state: LibraryItemState) -> DownloadTap {
     core::LibraryItemState::from(state).tap().into()
+}
+/// Gives the tap action for the player state icon
+#[uniffi::export]
+#[must_use]
+pub fn player_item_tap(state: LibraryItemState) -> DownloadTap {
+    core::LibraryItemState::from(state).player_tap().into()
 }
 /// Gives the color role
 #[uniffi::export]

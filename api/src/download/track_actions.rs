@@ -1,10 +1,12 @@
-//! Menu and slide actions for a track row (musicindex ADR 0152).
+//! Actions for a track row or the player state icon
+//!
+//! See musicindex ADR 0152 for track row actions.
 
 use super::LibraryItemState;
 use musicindex_language::{Language, Message};
 use serde::{Deserialize, Serialize};
 
-/// The location of a track row
+/// The location of a track row or the player state icon
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum TrackRowPlace {
@@ -12,6 +14,7 @@ pub enum TrackRowPlace {
     New,
     UpNext,
     Playlist,
+    Player,
 }
 
 /// The input for the actions of a track row.
@@ -84,14 +87,16 @@ impl TrackRowAction {
     }
 }
 
-/// Gives the menu and slide actions for one track row.
+/// Gives the menu and slide actions for a track
+///
+/// The player state icon has a menu only (musicindex ADR 0126 R-LIBRARY-6).
 #[must_use]
 pub fn track_row_actions(input: &TrackRowInput, language: Language) -> TrackRowActions {
     use TrackRowAction::{
         AddToLibrary, AddToPlaylist, AddToQueue, CopyRssUrl, Download, MarkHeard, PlayNext,
         RemoveDownload, RemoveFromLibrary, RemoveFromPlaylist, RemoveFromUpNext,
     };
-    use TrackRowPlace::{List, New, Playlist, UpNext};
+    use TrackRowPlace::{List, New, Player, Playlist, UpNext};
 
     if input.selecting {
         return TrackRowActions::default();
@@ -106,11 +111,25 @@ pub fn track_row_actions(input: &TrackRowInput, language: Language) -> TrackRowA
         | LibraryItemState::Failed
         | LibraryItemState::Partly { .. } => Download,
     };
+    let library = if input.state == LibraryItemState::NotInLibrary {
+        AddToLibrary
+    } else {
+        RemoveFromLibrary
+    };
     let trailing_first = match input.place {
-        List | New if input.state == LibraryItemState::NotInLibrary => AddToLibrary,
-        List | New => RemoveFromLibrary,
+        List | New => library,
         UpNext => RemoveFromUpNext,
         Playlist => RemoveFromPlaylist,
+        Player => {
+            return TrackRowActions {
+                menu: vec![
+                    library.item(language),
+                    AddToPlaylist.item(language),
+                    download.item(language),
+                ],
+                ..TrackRowActions::default()
+            };
+        }
     };
     let has_play_actions = input.place != UpNext && input.playable;
     let leading = if has_play_actions {

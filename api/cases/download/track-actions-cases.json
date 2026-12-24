@@ -894,5 +894,208 @@
       ],
       "trailing_full": "mark_heard"
     }
+  },
+  {
+    "name": "Player without a Library item",
+    "owner": "musicindex ADR 0126 R-LIBRARY-6",
+    "source": "Player state menu task 001",
+    "input": {
+      "place": "player",
+      "state": { "type": "not_in_library" },
+      "selecting": false,
+      "playable": true,
+      "private_feed": false
+    },
+    "expected": {
+      "menu": [
+        { "action": "add_to_library", "label": "Add to Library", "destructive": false },
+        { "action": "add_to_playlist", "label": "Add to Playlist…", "destructive": false },
+        { "action": "download", "label": "Download", "destructive": false }
+      ],
+      "leading": [],
+      "leading_full": null,
+      "trailing": [],
+      "trailing_full": null
+    }
+  },
+  {
+    "name": "Player with a Library item",
+    "owner": "musicindex ADR 0126 R-LIBRARY-6",
+    "source": "Player state menu task 001",
+    "input": {
+      "place": "player",
+      "state": { "type": "in_library" },
+      "selecting": false,
+      "playable": true,
+      "private_feed": false
+    },
+    "expected": {
+      "menu": [
+        { "action": "remove_from_library", "label": "Remove from Library", "destructive": false },
+        { "action": "add_to_playlist", "label": "Add to Playlist…", "destructive": false },
+        { "action": "download", "label": "Download", "destructive": false }
+      ],
+      "leading": [],
+      "leading_full": null,
+      "trailing": [],
+      "trailing_full": null
+    }
+  },
+  {
+    "name": "Player with a queued download",
+    "owner": "musicindex ADR 0126 R-LIBRARY-6",
+    "source": "Player state menu task 001",
+    "input": {
+      "place": "player",
+      "state": { "type": "queued" },
+      "selecting": false,
+      "playable": true,
+      "private_feed": false
+    },
+    "expected": {
+      "menu": [
+        { "action": "remove_from_library", "label": "Remove from Library", "destructive": false },
+        { "action": "add_to_playlist", "label": "Add to Playlist…", "destructive": false },
+        { "action": "remove_download", "label": "Remove Download", "destructive": false }
+      ],
+      "leading": [],
+      "leading_full": null,
+      "trailing": [],
+      "trailing_full": null
+    }
+  },
+  {
+    "name": "Player with a running download",
+    "owner": "musicindex ADR 0126 R-LIBRARY-6",
+    "source": "Player state menu task 001",
+    "input": {
+      "place": "player",
+      "state": { "type": "downloading", "fraction": 0.4 },
+      "selecting": false,
+      "playable": true,
+      "private_feed": false
+    },
+    "expected": {
+      "menu": [
+        { "action": "remove_from_library", "label": "Remove from Library", "destructive": false },
+        { "action": "add_to_playlist", "label": "Add to Playlist…", "destructive": false },
+        { "action": "remove_download", "label": "Remove Download", "destructive": false }
+      ],
+      "leading": [],
+      "leading_full": null,
+      "trailing": [],
+      "trailing_full": null
+    }
+  },
+  {
+    "name": "Player with a partial download",
+    "owner": "musicindex ADR 0126 R-LIBRARY-6",
+    "source": "Player state menu task 001",
+    "input": {
+      "place": "player",
+      "state": { "type": "partly", "downloaded": 2, "of": 3 },
+      "selecting": false,
+      "playable": true,
+      "private_feed": false
+    },
+    "expected": {
+      "menu": [
+        { "action": "remove_from_library", "label": "Remove from Library", "destructive": false },
+        { "action": "add_to_playlist", "label": "Add to Playlist…", "destructive": false },
+        { "action": "download", "label": "Download", "destructive": false }
+      ],
+      "leading": [],
+      "leading_full": null,
+      "trailing": [],
+      "trailing_full": null
+    }
+  },
+  {
+    "name": "Player with a completed download",
+    "owner": "musicindex ADR 0126 R-LIBRARY-6",
+    "source": "Player state menu task 001",
+    "input": {
+      "place": "player",
+      "state": { "type": "downloaded" },
+      "selecting": false,
+      "playable": true,
+      "private_feed": false
+    },
+    "expected": {
+      "menu": [
+        { "action": "remove_from_library", "label": "Remove from Library", "destructive": false },
+        { "action": "add_to_playlist", "label": "Add to Playlist…", "destructive": false },
+        { "action": "remove_download", "label": "Remove Download", "destructive": false }
+      ],
+      "leading": [],
+      "leading_full": null,
+      "trailing": [],
+      "trailing_full": null
+    }
+  },
+  {
+    "name": "Player with a failed download",
+    "owner": "musicindex ADR 0126 R-LIBRARY-6",
+    "source": "Player state menu task 001",
+    "input": {
+      "place": "player",
+      "state": { "type": "failed" },
+      "selecting": false,
+      "playable": true,
+      "private_feed": false
+    },
+    "expected": {
+      "menu": [
+        { "action": "remove_from_library", "label": "Remove from Library", "destructive": false },
+        { "action": "add_to_playlist", "label": "Add to Playlist…", "destructive": false },
+        { "action": "download", "label": "Download", "destructive": false }
+      ],
+      "leading": [],
+      "leading_full": null,
+      "trailing": [],
+      "trailing_full": null
+    }
+  },
+  {
+    "name": "Player with a queued download from a private feed",
+    "owner": "musicindex ADR 0126 R-LIBRARY-6",
+    "source": "Player state menu task 001",
+    "input": {
+      "place": "player",
+      "state": { "type": "queued" },
+      "selecting": false,
+      "playable": false,
+      "private_feed": true
+    },
+    "expected": {
+      "menu": [
+        { "action": "remove_from_library", "label": "Remove from Library", "destructive": false },
+        { "action": "add_to_playlist", "label": "Add to Playlist…", "destructive": false },
+        { "action": "remove_download", "label": "Remove Download", "destructive": false }
+      ],
+      "leading": [],
+      "leading_full": null,
+      "trailing": [],
+      "trailing_full": null
+    }
+  },
+  {
+    "name": "Player in selection mode",
+    "owner": "musicindex ADR 0126 R-LIBRARY-6",
+    "source": "Player state menu task 001",
+    "input": {
+      "place": "player",
+      "state": { "type": "in_library" },
+      "selecting": true,
+      "playable": true,
+      "private_feed": false
+    },
+    "expected": {
+      "menu": [],
+      "leading": [],
+      "leading_full": null,
+      "trailing": [],
+      "trailing_full": null
+    }
   }
 ]

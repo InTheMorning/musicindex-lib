@@ -87,6 +87,7 @@
     "word": "Not in Library",
     "page_word": "Add to Library",
     "tap": "add_to_library",
+    "player_tap": "more",
     "color_role": "secondary",
     "source": "testLibraryItemStatePrecedenceAndWords",
     "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
@@ -100,6 +101,7 @@
     "word": "In Library",
     "page_word": "In Library",
     "tap": "more",
+    "player_tap": "more",
     "color_role": "accent",
     "source": "testLibraryItemStatePrecedenceAndWords",
     "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
@@ -113,6 +115,7 @@
     "word": "Queued",
     "page_word": "Queued",
     "tap": "stop_download",
+    "player_tap": "more",
     "color_role": "accent",
     "source": "testLibraryItemStatePrecedenceAndWords",
     "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
@@ -127,6 +130,7 @@
     "word": "Downloading, 50 percent",
     "page_word": "Downloading",
     "tap": "stop_download",
+    "player_tap": "more",
     "color_role": "accent",
     "source": "testLibraryItemStatePrecedenceAndWords",
     "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
@@ -142,6 +146,7 @@
     "word": "2 of 3 downloaded",
     "page_word": "Partly downloaded",
     "tap": "more",
+    "player_tap": "more",
     "color_role": "accent",
     "source": "testLibraryItemStatePrecedenceAndWords",
     "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
@@ -155,6 +160,7 @@
     "word": "Downloaded",
     "page_word": "Downloaded",
     "tap": "more",
+    "player_tap": "more",
     "color_role": "accent",
     "source": "testLibraryItemStatePrecedenceAndWords",
     "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
@@ -168,6 +174,7 @@
     "word": "Download failed",
     "page_word": "Download failed",
     "tap": "retry_download",
+    "player_tap": "more",
     "color_role": "warning",
     "source": "testLibraryItemStatePrecedenceAndWords",
     "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"
@@ -391,6 +398,7 @@
     "word": "Downloading, 1 percent",
     "page_word": "Downloading",
     "tap": "stop_download",
+    "player_tap": "more",
     "color_role": "accent",
     "source": "testLibraryItemStatePrecedenceAndWords",
     "owner": "Rainbrook ADR 0044 items 25 to 33; musicindex ADR 0126 R-LIBRARY-2 and R-LIBRARY-3"

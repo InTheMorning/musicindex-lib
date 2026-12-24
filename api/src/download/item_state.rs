@@ -97,6 +97,13 @@ impl LibraryItemState {
             _ => DownloadTap::More,
         }
     }
+    /// Gives the tap action for the player state icon
+    ///
+    /// Each state gives `DownloadTap::More` (musicindex ADR 0126 R-LIBRARY-6 item 1).
+    #[must_use]
+    pub fn player_tap(&self) -> DownloadTap {
+        DownloadTap::More
+    }
     /// Gives the state control color role
     #[must_use]
     pub fn color_role(&self) -> ItemColorRole {
