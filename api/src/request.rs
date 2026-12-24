@@ -188,10 +188,6 @@ impl PagedRequest {
             && self.next_cursor.is_some()
             && self.page_limit.is_none_or(|limit| self.pages < limit)
     }
-    /// The cursor of the page after the last page, or `None`.
-    pub(crate) fn next_cursor(&self) -> Option<&str> {
-        self.next_cursor.as_deref()
-    }
     /// `true` when the node gave its last page.
     pub(crate) fn ended(&self) -> bool {
         self.pages > 0 && self.idle() && !self.has_next_page()
@@ -201,6 +197,11 @@ impl PagedRequest {
     /// permits them.
     pub(crate) fn can_continue(&self) -> bool {
         self.idle() && self.has_next_page() && !self.read_cursors.contains(&self.next_cursor)
+    }
+    pub(crate) fn continue_if(&mut self, condition: bool) {
+        if condition && self.can_continue() {
+            self.load_more();
+        }
     }
     pub(crate) fn can_load_more(&self) -> bool {
         match self.load {

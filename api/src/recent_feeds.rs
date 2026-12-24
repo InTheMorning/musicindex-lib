@@ -17,7 +17,9 @@
 //! assert!(matches!(&effects[0], ListEffect::Send { request: 1, url, .. }
 //!     if url == "https://node.example/v1/feeds/recent"));
 //! ```
-use crate::list_filter::optional_params;
+use crate::list_filter::{
+    explicit_list_param, is_explicit, optional_params, retain_visible, shows_explicit,
+};
 use crate::{FilterState, ListFilter};
 use musicindex_language::Language;
 use musicindex_search::saved_filter::ListRoute;
@@ -74,6 +76,8 @@ pub struct RecentFeedsQuery {
 /// A recent feed row with its credit line
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct RecentFeedRow {
+    /// The row has the explicit mark.
+    pub is_explicit: bool,
     /// The stable feed GUID.
     pub id: String,
     /// The feed GUID.
@@ -164,6 +168,8 @@ pub enum RecentFeedsEvent {
 /// The view of the recent feeds list
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct RecentFeedsView {
+    /// A row that shows has an unknown explicit flag.
+    pub explicit_unknown: bool,
     /// The state of the saved filter.
     pub filter: FilterState,
     /// The rows in the sequence of the node.
@@ -186,6 +192,7 @@ pub(crate) struct RecentFeedsQueryState {
     query: RecentFeedsQuery,
     pub(crate) page: PagedRequest,
     rows: Vec<FeedResponse>,
+    show_explicit: bool,
     ids: HashSet<String>,
     /// `true` after a `404` answer in the group `podcast`.
     no_podcasts: bool,
@@ -210,7 +217,9 @@ impl RecentFeedsQueryState {
                     &std::collections::BTreeSet::new(),
                 )
                 .0,
-                vec![],
+                explicit_list_param(saved, ListRoute::FeedsRecent, query.medium.as_deref())
+                    .into_iter()
+                    .collect(),
             ),
         };
         let enabled = !query
@@ -225,6 +234,7 @@ impl RecentFeedsQueryState {
             rows: Vec::new(),
             ids: HashSet::new(),
             no_podcasts: false,
+            show_explicit: shows_explicit(saved),
         }
     }
     pub(crate) fn send(
@@ -272,12 +282,14 @@ impl RecentFeedsQueryState {
             self.ids.clear();
             return;
         }
-        if let Some(rows) = requests.response::<RecentFeedsPage>(
+        if let Some(mut rows) = requests.response::<RecentFeedsPage>(
             &mut self.page,
             response,
             ListFailure::Unavailable,
             effects,
         ) {
+            let empty = retain_visible(&mut rows, self.show_explicit, |row| Some(row.explicit));
+            self.page.continue_if(empty);
             for item in rows {
                 if !self.ids.insert(item.feed_guid.clone()) {
                     continue;
@@ -288,6 +300,7 @@ impl RecentFeedsQueryState {
     }
     pub(crate) fn view(&self, requests: &Requests, language: Language) -> RecentFeedsView {
         RecentFeedsView {
+            explicit_unknown: false,
             filter: self.filter.clone(),
             rows: self
                 .rows
@@ -339,6 +352,7 @@ fn feed_row(item: FeedResponse, group: MediumGroup, language: Language) -> Recen
         )
     };
     RecentFeedRow {
+        is_explicit: is_explicit(Some(item.explicit), None),
         id: item.feed_guid.clone(),
         feed_guid: item.feed_guid,
         title: item.title,
@@ -436,7 +450,6 @@ impl RecentFeedsList {
                         &mut effects,
                     );
                 }
-                return effects;
             }
             RecentFeedsEvent::NetworkFailed { request } => {
                 if let Some(open) = self.open.as_mut().filter(|open| open.page.sending(request)) {
@@ -484,7 +497,7 @@ impl RecentFeedsList {
 
     pub(crate) fn read(&self) -> Option<(RequestState, bool)> {
         let open = self.open.as_ref()?;
-        Some((self.requests.state(&open.page), open.page.can_load_more()))
+        Some((self.requests.state(&open.page), open.page.can_continue()))
     }
 
     pub(crate) fn take_rows(&mut self) -> (Vec<FeedResponse>, FilterState) {
@@ -498,6 +511,7 @@ impl RecentFeedsList {
     pub fn view(&self, language: Language) -> RecentFeedsView {
         self.open.as_ref().map_or_else(
             || RecentFeedsView {
+                explicit_unknown: false,
                 filter: optional_params(self.filter.as_ref(), ListRoute::FeedsRecent, None).0,
                 rows: Vec::new(),
                 state: ListState::Idle,

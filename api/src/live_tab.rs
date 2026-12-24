@@ -23,12 +23,14 @@
 //! ```
 
 use musicindex_language::Language;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use musicindex_feed::MediaCandidate;
 use musicindex_relay_client::live_item::LiveValueTag;
 
-use crate::list_filter::optional_params;
+use crate::list_filter::{
+    explicit_list_param, is_explicit, optional_params, retain_visible, shows_explicit,
+};
 use crate::{FilterState, ListFilter, MediumGroup};
 use musicindex_search::saved_filter::ListRoute;
 
@@ -44,7 +46,7 @@ pub const READ_INTERVAL_MS: u64 = 60_000;
 pub const RECENTLY_LIVE_SECS: i64 = 604_800;
 
 /// A segment of the Live tab
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 pub enum LiveSegment {
     /// The stations and followed sections.
     MyStations,
@@ -77,6 +79,8 @@ const SEGMENTS: [LiveSegment; 3] = [
 /// The rows and read state of a catalog segment
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct LiveSegmentView {
+    /// A row that shows has an unknown explicit flag.
+    pub explicit_unknown: bool,
     /// The saved filter state.
     pub filter: FilterState,
     /// The live rows in time order.
@@ -94,6 +98,7 @@ pub struct LiveSegmentView {
 impl Default for LiveSegmentView {
     fn default() -> Self {
         Self {
+            explicit_unknown: false,
             filter: FilterState::Off,
             live_now: vec![],
             starting_soon: vec![],
@@ -111,7 +116,7 @@ enum Availability {
 }
 
 /// A section of live items
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 pub enum LiveTabSection {
     /// Items that are live now.
     LiveNow,
@@ -123,7 +128,13 @@ pub enum LiveTabSection {
 
 /// One live item of the tab
 #[derive(Clone, Debug, Eq, PartialEq)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "Each flag gives a different property."
+)]
 pub struct LiveTabRow {
+    /// The row has the explicit mark.
+    pub is_explicit: bool,
     /// The source route group.
     pub group: MediumGroup,
     /// The status from the index.
@@ -206,6 +217,8 @@ pub enum LiveTabEvent {
 /// The rows and state of the Live tab
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct LiveTabView {
+    /// A row that shows has an unknown explicit flag.
+    pub explicit_unknown: bool,
     /// The three segments in control order.
     pub segments: Vec<LiveSegment>,
     /// The selected segment.
@@ -238,6 +251,8 @@ struct SectionRead {
     rows: Vec<LiveTabRow>,
     ids: HashSet<String>,
     published: bool,
+    show_explicit: bool,
+    unknown: HashSet<String>,
 }
 impl SectionRead {
     fn new(
@@ -262,6 +277,8 @@ impl SectionRead {
             rows: Vec::new(),
             ids: HashSet::new(),
             published: false,
+            show_explicit: shows_explicit(saved),
+            unknown: HashSet::new(),
         }
     }
     fn send(&mut self, base: &str, requests: &mut Requests, effects: &mut Vec<ListEffect>) {
@@ -290,24 +307,28 @@ impl SectionRead {
         response: Response<'_>,
         effects: &mut Vec<ListEffect>,
     ) {
-        if let Some(rows) = requests.response::<LiveItemsPage>(
+        if let Some(mut rows) = requests.response::<LiveItemsPage>(
             &mut self.page,
             response,
             ListFailure::Unavailable,
             effects,
         ) {
+            let removed_page = retain_visible(&mut rows, self.show_explicit, |row| row.explicit);
             for item in rows {
                 if self.ids.insert(item.live_item_guid.clone()) {
+                    if !self.show_explicit && item.explicit.is_none() {
+                        self.unknown.insert(item.live_item_guid.clone());
+                    }
                     self.rows
                         .push(row(item, self.section, self.group, self.followed));
                 }
             }
-            if if self.followed {
-                self.page.has_next_page()
+            if self.followed && !removed_page {
+                if self.page.has_next_page() {
+                    self.page.load_more();
+                }
             } else {
-                self.page.can_continue()
-            } {
-                self.page.load_more();
+                self.page.continue_if(true);
             }
         }
     }
@@ -347,6 +368,7 @@ pub struct LiveTabList {
     pending: [bool; 3],
     availability: Availability,
     station_feeds: HashSet<String>,
+    unknown: HashMap<(LiveSegment, LiveTabSection), HashSet<String>>,
     now_ms: u64,
     unix_secs: i64,
 }
@@ -366,6 +388,7 @@ impl LiveTabList {
             pending: [false; 3],
             availability: Availability::Unknown,
             station_feeds: HashSet::new(),
+            unknown: HashMap::new(),
             now_ms: 0,
             unix_secs: 0,
             view: LiveTabView {
@@ -373,6 +396,7 @@ impl LiveTabList {
                 segment: LiveSegment::Music,
                 music: LiveSegmentView::default(),
                 podcasts: LiveSegmentView::default(),
+                explicit_unknown: false,
                 filter: FilterState::Off,
                 live_now: vec![],
                 starting_soon: vec![],
@@ -415,6 +439,7 @@ impl LiveTabList {
                 self.station_feeds = feed_guids.into_iter().collect();
             }
             LiveTabEvent::Filter { filter } => {
+                self.unknown.clear();
                 self.filter = filter;
                 self.reads = std::array::from_fn(|_| None);
                 self.last_follows = None;
@@ -652,6 +677,10 @@ impl LiveTabList {
                 continue;
             }
             section.published = true;
+            self.unknown.insert(
+                (segment, section.section),
+                std::mem::take(&mut section.unknown),
+            );
             let mut rows = std::mem::take(&mut section.rows);
             if segment == LiveSegment::MyStations {
                 match section.section {
@@ -764,6 +793,28 @@ impl LiveTabList {
                 row.added = self.station_feeds.contains(&row.feed_guid);
             }
         }
+        let has_unknown = |segment, rows: &[LiveTabRow]| {
+            rows.iter().any(|row| {
+                self.unknown
+                    .get(&(segment, row.section))
+                    .is_some_and(|unknown| unknown.contains(&row.id))
+            })
+        };
+        let stations_unknown = [&view.live_now, &view.starting_soon, &view.recently_live]
+            .into_iter()
+            .any(|rows| has_unknown(LiveSegment::MyStations, rows));
+        for (segment, view) in [
+            (LiveSegment::Music, &mut view.music),
+            (LiveSegment::Podcasts, &mut view.podcasts),
+        ] {
+            view.explicit_unknown =
+                has_unknown(segment, &view.live_now) || has_unknown(segment, &view.starting_soon);
+        }
+        view.explicit_unknown = match view.segment {
+            LiveSegment::MyStations => stations_unknown,
+            LiveSegment::Music => view.music.explicit_unknown,
+            LiveSegment::Podcasts => view.podcasts.explicit_unknown,
+        };
         for segment in SEGMENTS {
             let state = match segment {
                 LiveSegment::MyStations => &mut view.state,
@@ -798,7 +849,9 @@ fn segment_filter(
                 &std::collections::BTreeSet::new(),
             )
             .0,
-            vec![],
+            explicit_list_param(saved, ListRoute::LiveItems, None)
+                .into_iter()
+                .collect(),
         )
     } else {
         optional_params(saved, ListRoute::LiveItems, None)
@@ -832,6 +885,7 @@ fn row(
         .and_then(|candidate| candidate.sources.first())
         .cloned();
     LiveTabRow {
+        is_explicit: is_explicit(item.explicit, None),
         group,
         added: false,
         shows_live_dot: if followed {

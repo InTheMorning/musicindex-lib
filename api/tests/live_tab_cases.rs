@@ -23,6 +23,7 @@ fn event(value: &Value) -> LiveTabEvent {
             filter: value["text"]
                 .as_str()
                 .map(|text| musicindex_api::ListFilter {
+                    show_explicit: value["show_explicit"].as_bool().unwrap_or(false),
                     saved: musicindex_search::saved_filter::SavedFilter::parse(text)
                         .expect("saved filter"),
                     fields: musicindex_search::saved_filter::FilterFields::from_capabilities(

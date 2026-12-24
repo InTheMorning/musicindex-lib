@@ -98,6 +98,15 @@ pub fn generate(document: &str) -> Result<String, String> {
 fn allow_older_responses(definitions: &mut BTreeMap<String, Value>) {
     for (schema, fields) in [
         ("CapabilitiesResponse", &["source"][..]),
+        ("ArtistTrackItem", &["explicit"]),
+        ("FeedRemoteItemResponse", &["remote_explicit"]),
+        ("FeedResponse", &["declared_explicit"]),
+        ("LiveItemListResponse", &["explicit"]),
+        ("LiveItemResponse", &["explicit"]),
+        ("PublisherResponse", &["remote_explicit"]),
+        ("SearchResponseItem", &["explicit"]),
+        ("TrackResponse", &["declared_explicit"]),
+        ("TrackSummary", &["explicit"]),
         (
             "LiveItemAlternateEnclosureResponse",
             &["is_default", "sources"],

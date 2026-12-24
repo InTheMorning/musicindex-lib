@@ -194,7 +194,7 @@ private fun event(v: JSONObject, root: File): LibraryEvent = when (v.getString("
         val fields = value.getJSONObject("fields")
         val search = fields.getJSONObject("search")
         val lists = fields.getJSONObject("lists")
-        ListFilter(value.getString("text"), FilterFields(
+        ListFilter(value.optBoolean("show_explicit"), value.getString("text"), FilterFields(
             search.keys().asSequence().associateWith { key ->
                 search.getJSONArray(key).let { a -> (0 until a.length()).map { a.getString(it) } }
             },
@@ -331,9 +331,21 @@ fun main(args: Array<String>) {
         JSONObject(File(file.parentFile, "library-podcast-cases.json").readText()).getJSONArray("cases").objects()
     for (c in cases) {
         LibraryModel.withBaseUrl("https://node.example").use { model ->
+            var previous: LibraryView? = null
             for ((index, step) in c.getJSONArray("steps").objects().withIndex()) {
                 val effects = JSONArray(model.update(event(step.getJSONObject("event"), file.parentFile)).map(::obj))
                 val v = model.view(language = "en")
+                step.optJSONArray("public_marks")?.let { marks ->
+                    check(!v.explicitUnknown)
+                    check(normalized(JSONArray(v.lists.publicRows.map { listOf(it.id, it.isExplicit) })) == normalized(marks))
+                }
+                if (step.optBoolean("keep_saved")) {
+                    val before = checkNotNull(previous)
+                    check(before.releases == v.releases && before.singleTracks == v.singleTracks && before.follows == v.follows)
+                    check(before.followedFeeds == v.followedFeeds && before.lists.new == v.lists.new)
+                    check(before.lists.publicRows.filter { it.isFollowed } == v.lists.publicRows.filter { it.isFollowed })
+                }
+                previous = v
                 val actual = JSONObject().put("releases", JSONArray(v.releases.map(::obj)))
                     .put("singleTracks", JSONArray(v.singleTracks.map(::obj))).put("follows", JSONArray(v.follows.map(::obj)))
                     .put("allTracks", JSONArray(v.allTracks.map(::obj)))
@@ -508,6 +520,8 @@ private fun runNewCases(file: File) {
             var librarySaves = 0
             for ((index, step) in c.getJSONArray("steps").objects().withIndex()) {
                 val e = when (step.getString("type")) {
+                    "explicit_setting" -> LibraryEvent.Filter(ListFilter(step.getBoolean("show_explicit"), "",
+                        FilterFields(emptyMap(), mapOf("feeds/by-name" to mapOf("feed" to listOf("not_explicit"))))))
                     "read" -> LibraryEvent.ReadFollowedFeeds(step.getLong("now_ms").toULong(),
                         step.getLong("unix_secs"), step.optBoolean("refresh"))
                     "response" -> {

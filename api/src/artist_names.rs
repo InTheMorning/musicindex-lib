@@ -19,7 +19,9 @@
 //! assert!(matches!(&effects[0], ListEffect::Send { url, .. }
 //!     if url.ends_with("/v1/artist-names?from=echo")));
 //! ```
-use crate::list_filter::optional_params;
+use crate::list_filter::{
+    NOT_EXPLICIT, is_explicit, optional_params, retain_visible, shows_explicit,
+};
 use crate::{FilterState, ListFilter};
 use musicindex_language::Language;
 use musicindex_search::saved_filter::ListRoute;
@@ -75,6 +77,8 @@ impl NameSource {
 /// A row of a names list for the search field panel
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ArtistNameListRow {
+    /// The row has the explicit mark.
+    pub is_explicit: bool,
     /// The stable ID. An artist name has the form `kind:key`. A release title
     /// has its sort key, and a host has its value.
     pub id: String,
@@ -116,6 +120,8 @@ pub enum ArtistNamesEvent {
 /// The view of the artist names list
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ArtistNamesView {
+    /// A row that shows has an unknown explicit flag.
+    pub explicit_unknown: bool,
     /// The state of the saved filter.
     pub filter: FilterState,
     /// The rows in the sequence of the node.
@@ -129,6 +135,7 @@ pub struct ArtistNamesView {
 struct ArtistNamesQueryState {
     source: NameSource,
     filter: FilterState,
+    show_explicit: bool,
     filter_params: Vec<(&'static str, String)>,
     prefix: String,
     page: PagedRequest,
@@ -142,6 +149,7 @@ impl ArtistNamesQueryState {
             source,
             filter: filter.clone(),
             filter_params,
+            show_explicit: shows_explicit(saved),
             prefix,
             page: PagedRequest::new(!filter.blocks()),
             rows: Vec::new(),
@@ -153,7 +161,12 @@ impl ArtistNamesQueryState {
         pairs.extend(self.filter_params.clone());
         requests.send(
             &mut self.page,
-            |_| url(base, self.source.path(), &pairs),
+            |cursor| {
+                if let Some(cursor) = cursor {
+                    pairs.push(("cursor", cursor.to_owned()));
+                }
+                url(base, self.source.path(), &pairs)
+            },
             effects,
         );
     }
@@ -171,10 +184,21 @@ impl ArtistNamesQueryState {
                 .map(|rows| rows.into_iter().map(artist_row).collect()),
             NameSource::Releases => requests
                 .response::<RecentFeedsPage>(page, response, ListFailure::Unavailable, effects)
-                .map(|rows| rows.into_iter().map(|feed| text_row(feed.title)).collect()),
+                .map(|mut rows| {
+                    let empty =
+                        retain_visible(&mut rows, self.show_explicit, |feed| Some(feed.explicit));
+                    page.continue_if(empty);
+                    rows.into_iter()
+                        .map(|feed| text_row(feed.title, Some(feed.explicit)))
+                        .collect()
+                }),
             NameSource::Hosts => requests
                 .response::<HostListResponse>(page, response, ListFailure::Unavailable, effects)
-                .map(|rows| rows.into_iter().map(|row| text_row(row.host)).collect()),
+                .map(|rows| {
+                    rows.into_iter()
+                        .map(|row| text_row(row.host, None))
+                        .collect()
+                }),
         };
         let prefix = sort_key(&self.prefix);
         for (key, row) in rows.into_iter().flatten() {
@@ -188,6 +212,15 @@ impl ArtistNamesQueryState {
     }
     fn view(&self, requests: &Requests, language: Language) -> ArtistNamesView {
         ArtistNamesView {
+            // A release title always has its flag, and a host is not an item with a
+            // flag (musicindex ADR 0164 R-EXPLICIT-1).
+            explicit_unknown: matches!(self.source, NameSource::Artists)
+                && !self.show_explicit
+                && !self.rows.is_empty()
+                && !self
+                    .filter_params
+                    .iter()
+                    .any(|(key, _)| *key == NOT_EXPLICIT),
             filter: self.filter.clone(),
             rows: self.rows.clone(),
             state: requests.state(&self.page).view(language),
@@ -200,6 +233,7 @@ fn artist_row(item: ArtistNameRow) -> (String, ArtistNameListRow) {
     (
         item.sort_name,
         ArtistNameListRow {
+            is_explicit: false,
             id,
             name: item.name,
             feed_guid: item.feed_guid,
@@ -210,11 +244,12 @@ fn artist_row(item: ArtistNameRow) -> (String, ArtistNameListRow) {
 
 /// A row with only a text. Two texts with the same sort key are one row, so a
 /// title shows one time (musicindex ADR 0112 R-QUERY-19 item 2).
-fn text_row(name: String) -> (String, ArtistNameListRow) {
+fn text_row(name: String, explicit: Option<bool>) -> (String, ArtistNameListRow) {
     let key = sort_key(&name);
     (
         key.clone(),
         ArtistNameListRow {
+            is_explicit: is_explicit(explicit, None),
             id: key,
             name,
             feed_guid: None,
@@ -309,7 +344,6 @@ impl ArtistNamesList {
                         &mut effects,
                     );
                 }
-                return effects;
             }
             ArtistNamesEvent::NetworkFailed { request } => {
                 if let Some(open) = self.open.as_mut().filter(|open| open.page.sending(request)) {
@@ -346,6 +380,7 @@ impl ArtistNamesList {
     pub fn view(&self, language: Language) -> ArtistNamesView {
         self.open.as_ref().map_or_else(
             || ArtistNamesView {
+                explicit_unknown: false,
                 filter: self.source.filter(self.filter.as_ref()).0,
                 rows: Vec::new(),
                 state: ListState::Idle,

@@ -3,6 +3,7 @@
 use super::remote::SavedRows;
 use super::{Follow, FollowKind, ListSort};
 use crate::generated::FeedResponse;
+use crate::list_filter::is_explicit;
 use crate::search_list::named_artist_line;
 use musicindex_language::{Language, Message};
 use musicindex_publisher::curators::{CuratorOrder, CuratorRouteRow, PlaylistLink, curator_rows};
@@ -44,6 +45,8 @@ pub struct LibraryCuratorData {
 /// A followed curator, followed playlist or public playlist
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct LibraryFollowRow {
+    /// The row has the explicit mark.
+    pub is_explicit: bool,
     /// The stable row ID.
     pub id: String,
     /// The saved follow or public playlist identity.
@@ -67,6 +70,7 @@ pub struct LibraryFollowRow {
 }
 fn row(follow: &Follow) -> LibraryFollowRow {
     LibraryFollowRow {
+        is_explicit: false,
         id: format!(
             "{}:{}",
             match follow.kind {
@@ -157,10 +161,10 @@ pub(super) fn rows(
         let mut item = row(follow);
         item.title.clone_from(&detail.title);
         item.sort_name.clone_from(&detail.title);
-        item.artwork_url = route
-            .iter()
-            .find(|c| c.feed_guid == detail.feed_guid)
-            .and_then(|c| c.image_url.clone());
+        if let Some(curator) = route.iter().find(|c| c.feed_guid == detail.feed_guid) {
+            item.artwork_url.clone_from(&curator.image_url);
+            item.is_explicit = is_explicit(Some(curator.explicit), None);
+        }
         item.curator = Some(detail.into());
         rows.push(item);
     }
@@ -187,6 +191,7 @@ pub(super) fn rows(
                 let mut item = row(f);
                 if let Some(playlist) = playlist {
                     item.artwork_url.clone_from(&playlist.image_url);
+                    item.is_explicit = is_explicit(Some(playlist.explicit), None);
                     if playlist.unconfirmed_publisher.is_some() {
                         item.note = Some(language.text(Message::LibraryUnverifiedLink, &[]));
                     }
@@ -226,6 +231,7 @@ fn public_playlist_rows(
                     name: p.title.clone(),
                 });
                 item.is_followed = false;
+                item.is_explicit = is_explicit(Some(p.explicit), None);
                 // A playlist row gets no "Unknown artist" fallback (musicindex
                 // ADR 0122 R-CLIENT-3 item 2), and no empty note.
                 item.note = named_artist_line(

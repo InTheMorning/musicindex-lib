@@ -36,7 +36,9 @@ use musicindex_search::saved_filter::ListRoute;
 
 use crate::artist_names::row_id;
 use crate::generated::{ArtistNameRow, ArtistNamesPage, FeedResponse, RecentFeedsPage};
-use crate::list_filter::optional_params;
+use crate::list_filter::{
+    NOT_EXPLICIT, is_explicit, optional_params, retain_visible, shows_explicit,
+};
 use crate::request::{ListFailure, PagedRequest, Requests, Response, at_edge};
 use crate::search_list::publisher_target;
 use crate::url::url;
@@ -105,6 +107,8 @@ pub enum ArtistBrowseEvent {
 /// A row of the artist browse list
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ArtistBrowseRow {
+    /// The row has the explicit mark.
+    pub is_explicit: bool,
     /// The stable ID, in the form `kind:key`.
     pub id: String,
     /// The artist name.
@@ -161,6 +165,8 @@ pub struct ArtistBrowseGroup {
     reason = "Each field answers one question of the screen for one end of the list."
 )]
 pub struct ArtistBrowseView {
+    /// A row that shows has an unknown explicit flag.
+    pub explicit_unknown: bool,
     /// The state of the saved filter.
     pub filter: FilterState,
     /// The sort of the rows.
@@ -206,6 +212,7 @@ struct OpenBrowse {
     route: ListRoute,
     browse_agreed_role_other_than: bool,
     filter: FilterState,
+    show_explicit: bool,
     filter_params: Vec<(&'static str, String)>,
     sort: ArtistBrowseSort,
     /// The letter of the first request, or `None` for the start of the list.
@@ -240,6 +247,7 @@ impl OpenBrowse {
             later: PagedRequest::new(!filter.blocks()).with_page_limit(None),
             filter,
             filter_params,
+            show_explicit: shows_explicit(saved),
             sort,
             start,
             earlier: None,
@@ -414,15 +422,27 @@ impl OpenBrowse {
         effects: &mut Vec<ListEffect>,
     ) {
         let by_name = self.route == ListRoute::FeedsByName;
+        let show_explicit = self.show_explicit;
         let Some(page) = self.page(side) else {
             return;
         };
-        let items = if by_name {
+        let items: Option<Vec<_>> = if by_name {
             requests
                 .response::<RecentFeedsPage>(page, response, ListFailure::Unavailable, effects)
-                .map(|feeds| feeds.into_iter().map(publisher_name_row).collect())
+                .map(|mut feeds| {
+                    retain_visible(&mut feeds, show_explicit, |feed| Some(feed.explicit));
+                    feeds
+                        .into_iter()
+                        .map(|feed| {
+                            let explicit = Some(feed.explicit);
+                            (publisher_name_row(feed), explicit)
+                        })
+                        .collect()
+                })
         } else {
-            requests.response::<ArtistNamesPage>(page, response, ListFailure::Unavailable, effects)
+            requests
+                .response::<ArtistNamesPage>(page, response, ListFailure::Unavailable, effects)
+                .map(|rows| rows.into_iter().map(|row| (row, None)).collect())
         };
         let Some(items) = items else {
             return;
@@ -431,8 +451,8 @@ impl OpenBrowse {
         let known = self.ids.len();
         let mut rows: Vec<_> = items
             .into_iter()
-            .filter(|item| self.ids.insert(row_id(item)))
-            .filter_map(|item| BrowseRow::new(item, self.sort, self.group))
+            .filter(|(item, _)| self.ids.insert(row_id(item)))
+            .filter_map(|(item, explicit)| BrowseRow::new(item, explicit, self.sort, self.group))
             .collect();
         let visible = !rows.is_empty();
         // An empty page can give the cursor of the next page.
@@ -453,12 +473,8 @@ impl OpenBrowse {
                 self.rows.splice(0..0, rows);
             }
         }
-        if !visible
-            && progress
-            && let Some(page) = self.page(side)
-            && page.can_continue()
-        {
-            page.load_more();
+        if let Some(page) = self.page(side) {
+            page.continue_if(!visible && progress);
         }
         // No artist follows the letter of the jump, so the list shows its end.
         if self.rows.is_empty() && self.later.ended() && self.earlier.is_none() {
@@ -540,6 +556,7 @@ fn publisher_name_row(feed: FeedResponse) -> ArtistNameRow {
 #[derive(Debug)]
 struct BrowseRow {
     item: ArtistNameRow,
+    explicit: Option<bool>,
     id: String,
     heading: Option<String>,
     group: BrowseRowGroup,
@@ -554,6 +571,7 @@ enum BrowseRowGroup {
 impl BrowseRow {
     fn new(
         item: ArtistNameRow,
+        explicit: Option<bool>,
         sort: ArtistBrowseSort,
         group: PublisherBrowseGroup,
     ) -> Option<Self> {
@@ -589,6 +607,7 @@ impl BrowseRow {
             (sort == ArtistBrowseSort::AToZ).then(|| heading_letter(&item.sort_name).to_string());
         Some(Self {
             item,
+            explicit,
             id,
             heading,
             group,
@@ -631,6 +650,7 @@ impl BrowseRow {
             )
         };
         ArtistBrowseRow {
+            is_explicit: is_explicit(self.explicit, None),
             id: self.id.clone(),
             name: item.name.clone(),
             image_url: item.image_url.clone(),
@@ -873,6 +893,7 @@ impl ArtistBrowseList {
     #[must_use]
     pub fn view(&self, language: Language) -> ArtistBrowseView {
         let mut view = ArtistBrowseView {
+            explicit_unknown: false,
             filter: FilterState::Off,
             sort: self.sort,
             sorts: self.sorts(),
@@ -893,6 +914,12 @@ impl ArtistBrowseList {
             return view;
         };
         view.filter = open.filter.clone();
+        view.explicit_unknown = !open.show_explicit
+            && !open
+                .filter_params
+                .iter()
+                .any(|(key, _)| *key == NOT_EXPLICIT)
+            && open.rows.iter().any(|row| row.explicit.is_none());
         view.rows = open.rows.iter().map(|row| row.view(language)).collect();
         view.state = self.requests.state(&open.later).view(language);
         view.has_more = open.later.has_more;

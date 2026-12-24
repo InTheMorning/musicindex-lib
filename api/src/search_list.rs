@@ -26,7 +26,9 @@ use musicindex_search::plan::{IndexEntity, IndexSearchPlan, IndexSearchRequest, 
 use musicindex_search::query::SearchQuery;
 use musicindex_search::request::index_filter_pairs;
 
-use crate::list_filter::filtered_request;
+use crate::list_filter::{
+    explicit_param, filtered_request, is_explicit, retain_visible, shows_explicit,
+};
 use crate::{FilterState, ListFilter};
 
 use crate::MediumGroup;
@@ -275,6 +277,8 @@ pub enum RowTarget {
 /// One row of a scope.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct SearchListRow {
+    /// The row has the explicit mark.
+    pub is_explicit: bool,
     /// `entity_type:feed_guid:entity_id`. It is unique in its scope, and it does
     /// not change when a new page comes (R-VIEW-3 item 1).
     pub id: String,
@@ -318,6 +322,8 @@ pub struct SearchListRow {
 /// The view of one scope.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct SearchScopeView {
+    /// A row that shows has an unknown explicit flag.
+    pub explicit_unknown: bool,
     /// The state of the saved filter.
     pub filter: FilterState,
     /// The scope.
@@ -339,6 +345,8 @@ pub struct SearchScopeView {
 /// the list (`BrowserSearch.shown(.all)` of Rainbrook).
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct SearchAllView {
+    /// A row that shows has an unknown explicit flag.
+    pub explicit_unknown: bool,
     /// The state of the saved filter.
     pub filter: FilterState,
     /// The first [`ALL_ROW_LIMIT`] rows of the scope Releases.
@@ -361,6 +369,8 @@ pub struct SearchAllView {
 /// The view of the search list.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct SearchListView {
+    /// A row that shows has an unknown explicit flag.
+    pub explicit_unknown: bool,
     /// The state of the saved filter.
     pub filter: FilterState,
     /// The scopes in the sequence of [`SearchScope::ALL`]. Podcasts is absent
@@ -545,7 +555,6 @@ impl SearchList {
                     now_ms,
                     &mut effects,
                 );
-                return effects;
             }
             SearchListEvent::NetworkFailed { request } => {
                 if let Some(search) = &mut self.search
@@ -608,6 +617,8 @@ impl SearchList {
             .unwrap_or_default();
         let all = self.all_view(&scopes, &publishers, query.as_ref(), language);
         SearchListView {
+            explicit_unknown: scopes.iter().any(|scope| scope.explicit_unknown)
+                || self.unknown_rows(2, &publishers),
             filter: all.filter.clone(),
             scopes,
             publishers,
@@ -623,7 +634,8 @@ impl SearchList {
         query: Option<&SearchQuery>,
         language: Language,
     ) -> SearchAllView {
-        let first = |rows: &[SearchListRow]| rows.iter().take(ALL_ROW_LIMIT).cloned().collect();
+        let first =
+            |rows: &[SearchListRow]| rows.iter().take(ALL_ROW_LIMIT).cloned().collect::<Vec<_>>();
         let scope_rows = |scope: SearchScope| {
             scopes
                 .iter()
@@ -633,7 +645,19 @@ impl SearchList {
         };
         let shown =
             |view: &&SearchScopeView| view.scope != SearchScope::Podcasts || self.shows_podcasts();
+        let releases = scope_rows(SearchScope::Releases);
+        let tracks = scope_rows(SearchScope::Tracks);
+        let publishers = first(&self.sort.sorted(publishers.to_vec()));
+        let podcasts = self
+            .shows_podcasts()
+            .then(|| scope_rows(SearchScope::Podcasts));
         SearchAllView {
+            explicit_unknown: self.unknown_rows(0, &releases)
+                || self.unknown_rows(1, &tracks)
+                || self.unknown_rows(2, &publishers)
+                || podcasts
+                    .as_ref()
+                    .is_some_and(|rows| self.unknown_rows(3, rows)),
             filter: FilterState::worst(
                 scopes
                     .iter()
@@ -642,12 +666,10 @@ impl SearchList {
                     .map(|scope| scope.filter.clone()),
             )
             .unwrap_or_default(),
-            releases: scope_rows(SearchScope::Releases),
-            tracks: scope_rows(SearchScope::Tracks),
-            publishers: first(&self.sort.sorted(publishers.to_vec())),
-            podcasts: self
-                .shows_podcasts()
-                .then(|| scope_rows(SearchScope::Podcasts)),
+            releases,
+            tracks,
+            publishers,
+            podcasts,
             note: self.search.as_ref().zip(query).and_then(|(search, query)| {
                 search_note_with(
                     query,
@@ -658,6 +680,19 @@ impl SearchList {
                 )
             }),
         }
+    }
+
+    fn unknown_rows(&self, index: usize, shown: &[SearchListRow]) -> bool {
+        !shows_explicit(self.filter.as_ref())
+            && !shown.is_empty()
+            && self.search.as_ref().is_some_and(|search| {
+                search.entities[index]
+                    .rows
+                    .iter()
+                    .filter(|row| row.explicit.is_none())
+                    .map(search_item_id)
+                    .any(|id| shown.iter().any(|shown| shown.id == id))
+            })
     }
 
     fn open(&mut self, text: String) {
@@ -748,7 +783,7 @@ impl SearchList {
             *entity = EntityList::new(IndexEntity::Podcast, None, self.filter.as_ref());
             return;
         }
-        if let Some(rows) = self.requests.response::<SearchPage>(
+        if let Some(mut rows) = self.requests.response::<SearchPage>(
             &mut entity.page,
             Response {
                 status,
@@ -759,6 +794,10 @@ impl SearchList {
             ListFailure::CannotRunSearch,
             effects,
         ) {
+            let empty = retain_visible(&mut rows, shows_explicit(self.filter.as_ref()), |row| {
+                row.explicit
+            });
+            entity.page.continue_if(empty);
             entity.add_page(rows, self.options);
         }
     }
@@ -780,6 +819,7 @@ impl SearchList {
                     |cursor| {
                         search_url(
                             &self.base_url,
+                            self.filter.as_ref(),
                             entity.entity,
                             request,
                             entity.backstage_only,
@@ -849,6 +889,7 @@ impl SearchList {
     ) -> SearchScopeView {
         if scope == SearchScope::Podcasts && self.no_podcasts {
             return SearchScopeView {
+                explicit_unknown: false,
                 filter: FilterState::unrequested(self.filter.as_ref()),
                 scope,
                 rows: Vec::new(),
@@ -863,6 +904,7 @@ impl SearchList {
         }
         let Some((search, query)) = self.search.as_ref().zip(query) else {
             return SearchScopeView {
+                explicit_unknown: false,
                 filter: FilterState::unrequested(self.filter.as_ref()),
                 scope,
                 rows: Vec::new(),
@@ -874,15 +916,18 @@ impl SearchList {
         };
         let entity =
             &search.entities[scope.entity_index(self.options.search_agreed_role_other_than)];
+        let mut unknown = false;
         let rows = self
             .scope_rows(scope, entity)
             .into_iter()
             .filter_map(|item| {
-                if entity.entity == IndexEntity::Podcast {
+                let row = if entity.entity == IndexEntity::Podcast {
                     podcast_row(item, language)
                 } else {
                     list_row(item, self.options, language)
-                }
+                };
+                unknown |= row.is_some() && item.explicit.is_none();
+                row
             })
             .collect();
         let state = self.requests.state(&entity.page).view(language);
@@ -899,6 +944,7 @@ impl SearchList {
                 .flatten()
         });
         SearchScopeView {
+            explicit_unknown: !shows_explicit(self.filter.as_ref()) && unknown,
             filter: entity.filter.clone(),
             scope,
             rows,
@@ -916,6 +962,7 @@ impl SearchList {
 /// R-PODSEARCH-1 item 2).
 fn search_url(
     base: &str,
+    filter: Option<&ListFilter>,
     entity: IndexEntity,
     request: &IndexSearchRequest,
     backstage_only: bool,
@@ -935,6 +982,9 @@ fn search_url(
         pairs.push(("q", q.clone()));
     }
     pairs.extend(index_filter_pairs(&request.filters));
+    pairs.extend(explicit_param(filter, |fields, field| {
+        fields.search_fields(entity).contains(field)
+    }));
     // musicindex ADR 0122 R-CLIENT-4 item 3: the type word of a publisher row
     // needs its link facts (Stophammer ADR 0076 §3).
     if entity == IndexEntity::Publisher {
@@ -1070,6 +1120,7 @@ fn list_row(
     });
     let is_track = entity == SearchEntity::Track;
     Some(SearchListRow {
+        is_explicit: is_explicit(item.explicit, None),
         id: search_item_id(item),
         entity,
         entity_id: item.entity_id.clone(),
@@ -1144,6 +1195,7 @@ fn podcast_row(item: &SearchResponseItem, language: Language) -> Option<SearchLi
     };
     let is_track = entity == SearchEntity::Track;
     Some(SearchListRow {
+        is_explicit: is_explicit(item.explicit, None),
         id: search_item_id(item),
         entity,
         entity_id: item.entity_id.clone(),

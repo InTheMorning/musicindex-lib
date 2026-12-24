@@ -1297,6 +1297,7 @@ pub fn source_name(
     app_name: &str,
 ) -> SourceName {
     let live_item = live_item.map(|v| musicindex_api::LiveTabRow {
+        is_explicit: v.is_explicit,
         group: v.group.into(),
         status: v.status,
         added: v.added,

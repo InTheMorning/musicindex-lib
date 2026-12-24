@@ -27,7 +27,7 @@ use musicindex_publisher::row_text::track_row_line;
 use musicindex_search::saved_filter::ListRoute;
 
 use crate::generated::{ArtistTrackItem, RecentTracksPage};
-use crate::list_filter::optional_params;
+use crate::list_filter::{is_explicit, optional_params, retain_visible, shows_explicit};
 use crate::request::{ListFailure, PagedRequest, Requests, Response, at_edge};
 use crate::search_list::track_row_id;
 use crate::url::url;
@@ -43,6 +43,8 @@ const MAX_PER_RELEASE: u32 = 2;
 /// A row of the newest tracks list
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct RecentTrackRow {
+    /// The row has the explicit mark.
+    pub is_explicit: bool,
     /// The stable ID, in the form `track:feed_guid:track_guid`. It is the ID of
     /// the same track in [`crate::SearchList`].
     pub id: String,
@@ -97,6 +99,8 @@ pub enum RecentTracksEvent {
 /// The view of the newest tracks list
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct RecentTracksView {
+    /// A row that shows has an unknown explicit flag.
+    pub explicit_unknown: bool,
     /// The state of the saved filter.
     pub filter: FilterState,
     /// The rows in the sequence of the node.
@@ -117,9 +121,7 @@ struct OpenTracks {
     page: PagedRequest,
     rows: Vec<ArtistTrackItem>,
     ids: HashSet<String>,
-    /// Each cursor that the list read with no event from the app. The list reads
-    /// each one only one time, so a node that repeats a page gives no loop.
-    automatic: HashSet<String>,
+    show_explicit: bool,
 }
 
 impl OpenTracks {
@@ -131,7 +133,7 @@ impl OpenTracks {
             filter_params,
             rows: Vec::new(),
             ids: HashSet::new(),
-            automatic: HashSet::new(),
+            show_explicit: shows_explicit(saved),
         }
     }
 
@@ -159,7 +161,7 @@ impl OpenTracks {
         response: Response<'_>,
         effects: &mut Vec<ListEffect>,
     ) {
-        let Some(items) = requests.response::<RecentTracksPage>(
+        let Some(mut items) = requests.response::<RecentTracksPage>(
             &mut self.page,
             response,
             ListFailure::Unavailable,
@@ -167,6 +169,7 @@ impl OpenTracks {
         ) else {
             return;
         };
+        retain_visible(&mut items, self.show_explicit, |row| row.explicit);
         let known = self.rows.len();
         for row in items {
             if self
@@ -176,12 +179,7 @@ impl OpenTracks {
                 self.rows.push(row);
             }
         }
-        if self.rows.len() == known
-            && let Some(cursor) = self.page.next_cursor()
-            && self.automatic.insert(cursor.to_owned())
-        {
-            self.page.load_more();
-        }
+        self.page.continue_if(self.rows.len() == known);
     }
 }
 
@@ -195,6 +193,7 @@ fn track_row(item: ArtistTrackItem, language: Language) -> RecentTrackRow {
         item.feed_title
     };
     RecentTrackRow {
+        is_explicit: is_explicit(item.explicit, None),
         id: track_row_id(&item.feed_guid, &item.track_guid),
         target: RowTarget::Release {
             feed_guid: item.feed_guid.clone(),
@@ -331,6 +330,7 @@ impl RecentTracksList {
     pub fn view(&self, language: Language) -> RecentTracksView {
         self.open.as_ref().map_or_else(
             || RecentTracksView {
+                explicit_unknown: false,
                 filter: optional_params(self.filter.as_ref(), ListRoute::RecentTracks, None).0,
                 rows: Vec::new(),
                 state: ListState::Idle,
@@ -338,6 +338,8 @@ impl RecentTracksList {
                 can_load_more: false,
             },
             |open| RecentTracksView {
+                explicit_unknown: !open.show_explicit
+                    && open.rows.iter().any(|row| row.explicit.is_none()),
                 filter: open.filter.clone(),
                 rows: open
                     .rows

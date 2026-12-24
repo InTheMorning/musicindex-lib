@@ -202,7 +202,7 @@ impl From<SearchListEvent> for api::SearchListEvent {
     fn from(event: SearchListEvent) -> Self {
         match event {
             SearchListEvent::Filter { filter } => Self::Filter {
-                filter: filter.and_then(ListFilter::parsed),
+                filter: filter.map(ListFilter::into_core),
             },
             SearchListEvent::Open { text } => Self::Open { text },
             SearchListEvent::LoadMore { scope } => Self::LoadMore {
@@ -367,6 +367,8 @@ impl From<api::RowTarget> for SearchListRowTarget {
 /// One row of a scope.
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct SearchListRow {
+    /// The row has the explicit mark.
+    pub is_explicit: bool,
     /// `entity_type:feed_guid:entity_id`, stable after a new page.
     pub id: String,
     /// The entity type of the row.
@@ -410,6 +412,7 @@ pub struct SearchListRow {
 impl From<api::SearchListRow> for SearchListRow {
     fn from(row: api::SearchListRow) -> Self {
         Self {
+            is_explicit: row.is_explicit,
             id: row.id,
             entity: row.entity.into(),
             entity_id: row.entity_id,
@@ -458,6 +461,8 @@ impl From<api::ListState> for ListState {
 /// The view of one scope.
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct SearchListScopeView {
+    /// A row that shows has an unknown explicit flag.
+    pub explicit_unknown: bool,
     /// The state of the saved filter.
     pub filter: FilterState,
     /// The scope.
@@ -477,6 +482,8 @@ pub struct SearchListScopeView {
 /// The view of the scope "All": the first five rows of each group in the sort.
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct SearchListAllView {
+    /// A row that shows has an unknown explicit flag.
+    pub explicit_unknown: bool,
     /// The state of the saved filter.
     pub filter: FilterState,
     /// The first rows of the scope Releases.
@@ -495,6 +502,7 @@ pub struct SearchListAllView {
 impl SearchListAllView {
     fn from_core(view: api::SearchAllView, language: Language) -> Self {
         Self {
+            explicit_unknown: view.explicit_unknown,
             filter: FilterState::from_core(view.filter, language),
             releases: view.releases.into_iter().map(Into::into).collect(),
             tracks: view.tracks.into_iter().map(Into::into).collect(),
@@ -510,6 +518,8 @@ impl SearchListAllView {
 /// The view of the search list.
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct SearchListView {
+    /// A row that shows has an unknown explicit flag.
+    pub explicit_unknown: bool,
     /// The state of the saved filter.
     pub filter: FilterState,
     /// The scopes are Releases, Tracks, Artists, Backstage and Podcasts, in this sequence.
@@ -526,11 +536,13 @@ pub struct SearchListView {
 impl SearchListView {
     fn from_core(view: api::SearchListView, language: Language) -> Self {
         Self {
+            explicit_unknown: view.explicit_unknown,
             filter: FilterState::from_core(view.filter, language),
             scopes: view
                 .scopes
                 .into_iter()
                 .map(|scope| SearchListScopeView {
+                    explicit_unknown: scope.explicit_unknown,
                     filter: FilterState::from_core(scope.filter, language),
                     scope: scope.scope.into(),
                     rows: scope.rows.into_iter().map(Into::into).collect(),
@@ -722,6 +734,8 @@ impl From<RecentFeedsQuery> for api::RecentFeedsQuery {
 /// The binding form of `musicindex_api::RecentFeedRow`.
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct RecentFeedRow {
+    /// The row has the explicit mark.
+    pub is_explicit: bool,
     /// The stable feed GUID.
     pub id: String,
     /// The feed GUID.
@@ -770,6 +784,7 @@ impl From<api::PublisherLink> for PublisherLink {
 impl From<api::RecentFeedRow> for RecentFeedRow {
     fn from(value: api::RecentFeedRow) -> Self {
         Self {
+            is_explicit: value.is_explicit,
             id: value.id,
             feed_guid: value.feed_guid,
             title: value.title,
@@ -787,6 +802,8 @@ impl From<api::RecentFeedRow> for RecentFeedRow {
 /// The binding form of `musicindex_api::RecentFeedsView`.
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct RecentFeedsView {
+    /// A row that shows has an unknown explicit flag.
+    pub explicit_unknown: bool,
     /// The state of the saved filter.
     pub filter: FilterState,
     /// The rows in the sequence of the node.
@@ -805,6 +822,7 @@ pub struct RecentFeedsView {
 impl RecentFeedsView {
     fn from_core(value: api::RecentFeedsView, language: Language) -> Self {
         Self {
+            explicit_unknown: value.explicit_unknown,
             filter: FilterState::from_core(value.filter, language),
             rows: value.rows.into_iter().map(Into::into).collect(),
             state: value.state.into(),
@@ -847,7 +865,7 @@ impl From<RecentFeedsEvent> for api::RecentFeedsEvent {
     fn from(event: RecentFeedsEvent) -> Self {
         match event {
             RecentFeedsEvent::Filter { filter } => Self::Filter {
-                filter: filter.and_then(ListFilter::parsed),
+                filter: filter.map(ListFilter::into_core),
             },
             RecentFeedsEvent::Open { query } => Self::Open {
                 query: query.into(),
@@ -924,6 +942,8 @@ impl RecentFeedsList {
 /// The binding form of `musicindex_api::ArtistNameListRow`.
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct ArtistNameListRow {
+    /// The row has the explicit mark.
+    pub is_explicit: bool,
     /// The stable ID, in the form `kind:key`.
     pub id: String,
     /// The artist name.
@@ -936,6 +956,7 @@ pub struct ArtistNameListRow {
 impl From<api::ArtistNameListRow> for ArtistNameListRow {
     fn from(value: api::ArtistNameListRow) -> Self {
         Self {
+            is_explicit: value.is_explicit,
             id: value.id,
             name: value.name,
             feed_guid: value.feed_guid,
@@ -947,6 +968,8 @@ impl From<api::ArtistNameListRow> for ArtistNameListRow {
 /// The binding form of `musicindex_api::ArtistNamesView`.
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct ArtistNamesView {
+    /// A row that shows has an unknown explicit flag.
+    pub explicit_unknown: bool,
     /// The state of the saved filter.
     pub filter: FilterState,
     /// The rows in the sequence of the node.
@@ -957,6 +980,7 @@ pub struct ArtistNamesView {
 impl ArtistNamesView {
     fn from_core(value: api::ArtistNamesView, language: Language) -> Self {
         Self {
+            explicit_unknown: value.explicit_unknown,
             filter: FilterState::from_core(value.filter, language),
             rows: value.rows.into_iter().map(Into::into).collect(),
             state: value.state.into(),
@@ -994,7 +1018,7 @@ impl From<ArtistNamesEvent> for api::ArtistNamesEvent {
     fn from(event: ArtistNamesEvent) -> Self {
         match event {
             ArtistNamesEvent::Filter { filter } => Self::Filter {
-                filter: filter.and_then(ListFilter::parsed),
+                filter: filter.map(ListFilter::into_core),
             },
             ArtistNamesEvent::Open { prefix } => Self::Open { prefix },
             ArtistNamesEvent::Response {
@@ -1151,6 +1175,8 @@ pub fn browse_tab_title(tab: BrowseTab, language: String) -> String {
 /// A row of the Artists or Backstage browse list
 #[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
 pub struct ArtistBrowseRow {
+    /// The row has the explicit mark.
+    pub is_explicit: bool,
     /// The stable ID, in the form `kind:key`.
     pub id: String,
     /// The artist name.
@@ -1179,6 +1205,7 @@ pub struct ArtistBrowseRow {
 impl From<api::ArtistBrowseRow> for ArtistBrowseRow {
     fn from(value: api::ArtistBrowseRow) -> Self {
         Self {
+            is_explicit: value.is_explicit,
             id: value.id,
             name: value.name,
             image_url: value.image_url,
@@ -1224,6 +1251,8 @@ pub struct ArtistBrowseGroup {
     reason = "The fields are the fields of musicindex_api::ArtistBrowseView."
 )]
 pub struct ArtistBrowseView {
+    /// A row that shows has an unknown explicit flag.
+    pub explicit_unknown: bool,
     /// The state of the saved filter.
     pub filter: FilterState,
     /// The sort of the rows.
@@ -1258,6 +1287,7 @@ pub struct ArtistBrowseView {
 impl ArtistBrowseView {
     fn from_core(value: api::ArtistBrowseView, language: Language) -> Self {
         Self {
+            explicit_unknown: value.explicit_unknown,
             filter: FilterState::from_core(value.filter, language),
             sort: value.sort.into(),
             sorts: value.sorts.into_iter().map(Into::into).collect(),
@@ -1327,7 +1357,7 @@ impl From<ArtistBrowseEvent> for api::ArtistBrowseEvent {
     fn from(event: ArtistBrowseEvent) -> Self {
         match event {
             ArtistBrowseEvent::Filter { filter } => Self::Filter {
-                filter: filter.and_then(ListFilter::parsed),
+                filter: filter.map(ListFilter::into_core),
             },
             ArtistBrowseEvent::Open => Self::Open,
             ArtistBrowseEvent::Sort { sort } => Self::Sort { sort: sort.into() },
@@ -1435,6 +1465,8 @@ impl ArtistBrowseList {
 /// The binding form of `musicindex_api::RecentTrackRow`.
 #[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
 pub struct RecentTrackRow {
+    /// The row has the explicit mark.
+    pub is_explicit: bool,
     /// `track:feed_guid:track_guid`, the ID of the same track in `SearchList`.
     pub id: String,
     /// The GUID of the feed of the track.
@@ -1457,6 +1489,7 @@ pub struct RecentTrackRow {
 impl From<api::RecentTrackRow> for RecentTrackRow {
     fn from(value: api::RecentTrackRow) -> Self {
         Self {
+            is_explicit: value.is_explicit,
             id: value.id,
             feed_guid: value.feed_guid,
             track_guid: value.track_guid,
@@ -1473,6 +1506,8 @@ impl From<api::RecentTrackRow> for RecentTrackRow {
 /// The binding form of `musicindex_api::RecentTracksView`.
 #[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
 pub struct RecentTracksView {
+    /// A row that shows has an unknown explicit flag.
+    pub explicit_unknown: bool,
     /// The state of the saved filter.
     pub filter: FilterState,
     /// The rows in the sequence of the node.
@@ -1487,6 +1522,7 @@ pub struct RecentTracksView {
 impl RecentTracksView {
     fn from_core(value: api::RecentTracksView, language: Language) -> Self {
         Self {
+            explicit_unknown: value.explicit_unknown,
             filter: FilterState::from_core(value.filter, language),
             rows: value.rows.into_iter().map(Into::into).collect(),
             state: value.state.into(),
@@ -1528,7 +1564,7 @@ impl From<RecentTracksEvent> for api::RecentTracksEvent {
     fn from(event: RecentTracksEvent) -> Self {
         match event {
             RecentTracksEvent::Filter { filter } => Self::Filter {
-                filter: filter.and_then(ListFilter::parsed),
+                filter: filter.map(ListFilter::into_core),
             },
             RecentTracksEvent::Open => Self::Open,
             RecentTracksEvent::LoadMore => Self::LoadMore,
@@ -1929,6 +1965,8 @@ impl From<LiveSegment> for api::LiveSegment {
 /// The binding of `LiveSegmentView`
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct LiveSegmentView {
+    /// A row that shows has an unknown explicit flag.
+    pub explicit_unknown: bool,
     pub filter: FilterState,
     pub live_now: Vec<LiveTabRow>,
     pub starting_soon: Vec<LiveTabRow>,
@@ -1942,6 +1980,7 @@ pub struct LiveSegmentView {
 impl LiveSegmentView {
     fn from_core(value: api::LiveSegmentView, language: Language) -> Self {
         Self {
+            explicit_unknown: value.explicit_unknown,
             filter: FilterState::from_core(value.filter, language),
             live_now: value.live_now.into_iter().map(Into::into).collect(),
             starting_soon: value.starting_soon.into_iter().map(Into::into).collect(),
@@ -1964,7 +2003,13 @@ pub enum LiveTabSection {
 
 /// One live item of the tab
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "Each flag gives a different property."
+)]
 pub struct LiveTabRow {
+    /// The row has the explicit mark.
+    pub is_explicit: bool,
     pub group: crate::station::MediumGroup,
     pub status: String,
     pub added: bool,
@@ -2054,6 +2099,8 @@ pub enum LiveTabEvent {
 /// The rows and state of the Live tab
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct LiveTabView {
+    /// A row that shows has an unknown explicit flag.
+    pub explicit_unknown: bool,
     pub segments: Vec<LiveSegment>,
     pub segment: LiveSegment,
     pub music: LiveSegmentView,
@@ -2095,7 +2142,7 @@ impl From<LiveTabEvent> for api::LiveTabEvent {
             },
             LiveTabEvent::Stations { feed_guids } => Self::Stations { feed_guids },
             LiveTabEvent::Filter { filter } => Self::Filter {
-                filter: filter.and_then(ListFilter::parsed),
+                filter: filter.map(ListFilter::into_core),
             },
             LiveTabEvent::Open {
                 feeds,
@@ -2141,6 +2188,7 @@ impl From<LiveTabEvent> for api::LiveTabEvent {
 impl From<api::LiveTabRow> for LiveTabRow {
     fn from(value: api::LiveTabRow) -> Self {
         Self {
+            is_explicit: value.is_explicit,
             group: value.group.into(),
             status: value.status,
             added: value.added,
@@ -2170,6 +2218,7 @@ impl From<api::LiveTabRow> for LiveTabRow {
 impl LiveTabView {
     fn from_core(value: api::LiveTabView, language: Language) -> Self {
         Self {
+            explicit_unknown: value.explicit_unknown,
             segments: value.segments.into_iter().map(Into::into).collect(),
             segment: value.segment.into(),
             music: LiveSegmentView::from_core(value.music, language),
@@ -2272,18 +2321,22 @@ impl From<FilterFields> for musicindex_search::saved_filter::FilterFields {
 }
 
 /// The saved text and the filter fields of the node (musicindex ADR 0128). A
-/// text that the parse refuses gives no filter.
+/// text that the parser refuses gives an empty saved filter.
 #[derive(Clone, Debug, Eq, PartialEq, uniffi::Record)]
 pub struct ListFilter {
+    /// The list shows explicit items.
+    pub show_explicit: bool,
     pub text: String,
     pub fields: FilterFields,
 }
 impl ListFilter {
-    pub(crate) fn parsed(self) -> Option<api::ListFilter> {
-        Some(api::ListFilter {
-            saved: musicindex_search::saved_filter::SavedFilter::parse(&self.text).ok()?,
+    pub(crate) fn into_core(self) -> api::ListFilter {
+        api::ListFilter {
+            show_explicit: self.show_explicit,
+            saved: musicindex_search::saved_filter::SavedFilter::parse(&self.text)
+                .unwrap_or_default(),
             fields: self.fields.into(),
-        })
+        }
     }
 }
 
@@ -2354,10 +2407,8 @@ pub fn list_filter_params(
     medium: Option<String>,
     language: String,
 ) -> ListFilterParams {
-    let (state, params) = filter.parsed().map_or_else(
-        || (api::FilterState::Off, Vec::new()),
-        |filter| api::list_filter_params(&filter, route.into(), medium.as_deref()),
-    );
+    let (state, params) =
+        api::list_filter_params(&filter.into_core(), route.into(), medium.as_deref());
     ListFilterParams {
         state: FilterState::from_core(state, Language::from_tag(&language)),
         params: params

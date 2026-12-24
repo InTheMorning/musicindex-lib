@@ -13530,6 +13530,7 @@
       "ArtistTrackItem": {
         "type": "object",
         "required": [
+          "explicit",
           "track_guid",
           "feed_guid",
           "title",
@@ -13537,6 +13538,10 @@
           "created_at"
         ],
         "properties": {
+          "explicit": {
+            "type": "boolean",
+            "description": "The explicit flag of the track or its feed."
+          },
           "created_at": {
             "type": "integer",
             "format": "int64"
@@ -14411,11 +14416,19 @@
       "FeedRemoteItemResponse": {
         "type": "object",
         "required": [
+          "remote_explicit",
           "position",
           "remote_feed_guid",
           "source"
         ],
         "properties": {
+          "remote_explicit": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "The explicit flag of the linked item, or null if the node has no record."
+          },
           "group_name": {
             "type": [
               "string",
@@ -14541,6 +14554,7 @@
       "FeedResponse": {
         "type": "object",
         "required": [
+          "declared_explicit",
           "feed_guid",
           "feed_url",
           "title",
@@ -14550,6 +14564,10 @@
           "updated_at"
         ],
         "properties": {
+          "declared_explicit": {
+            "type": "boolean",
+            "description": "The explicit flag from the feed file."
+          },
           "agreed_roles": {
             "type": [
               "array",
@@ -15305,6 +15323,7 @@
         "type": "object",
         "description": "One row of `GET /v1/live-items`: the same shape as a `live_items` row of\n`GET /v1/feeds/{guid}`, plus `feed_guid` (ADR 0064 section 6).",
         "required": [
+          "explicit",
           "feed_guid",
           "live_item_guid",
           "title",
@@ -15317,6 +15336,10 @@
           "alternate_enclosures"
         ],
         "properties": {
+          "explicit": {
+            "type": "boolean",
+            "description": "The explicit flag of the feed."
+          },
           "alternate_enclosures": {
             "type": "array",
             "items": {
@@ -15431,6 +15454,7 @@
         "type": "object",
         "description": "One row of `FeedResponse.live_items` (ADR 0064 section 6).",
         "required": [
+          "explicit",
           "live_item_guid",
           "title",
           "status",
@@ -15442,6 +15466,10 @@
           "alternate_enclosures"
         ],
         "properties": {
+          "explicit": {
+            "type": "boolean",
+            "description": "The explicit flag of the feed."
+          },
           "alternate_enclosures": {
             "type": "array",
             "items": {
@@ -16033,6 +16061,7 @@
       "PublisherResponse": {
         "type": "object",
         "required": [
+          "remote_explicit",
           "direction",
           "remote_feed_guid",
           "publisher_feed_guid",
@@ -16045,6 +16074,13 @@
           "role_source"
         ],
         "properties": {
+          "remote_explicit": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "The explicit flag of the linked item, or null if the node has no record."
+          },
           "album_names_as": {
             "type": [
               "string",
@@ -16475,12 +16511,20 @@
       "SearchResponseItem": {
         "type": "object",
         "required": [
+          "explicit",
           "entity_type",
           "entity_id",
           "rank",
           "quality_score"
         ],
         "properties": {
+          "explicit": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "The explicit flag of the item, or null if the node has no record."
+          },
           "agreed_roles": {
             "type": [
               "array",
@@ -17372,6 +17416,7 @@
       "TrackResponse": {
         "type": "object",
         "required": [
+          "declared_explicit",
           "track_guid",
           "feed_guid",
           "title",
@@ -17381,6 +17426,10 @@
           "feed_title"
         ],
         "properties": {
+          "declared_explicit": {
+            "type": "boolean",
+            "description": "The explicit flag from the feed file."
+          },
           "created_at": {
             "type": "integer",
             "format": "int64"
@@ -17633,10 +17682,15 @@
       "TrackSummary": {
         "type": "object",
         "required": [
+          "explicit",
           "track_guid",
           "title"
         ],
         "properties": {
+          "explicit": {
+            "type": "boolean",
+            "description": "The explicit flag of the track or its feed."
+          },
           "duration_secs": {
             "type": [
               "integer",

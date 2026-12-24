@@ -208,7 +208,7 @@ func event(_ v: Object, _ root: URL) -> LibraryEvent {
     case "filter":
         let filter = (v["filter"] as? Object).map { value in
             let fields = value["fields"] as! Object
-            return ListFilter(text: text(value, "text"), fields: FilterFields(
+            return ListFilter(showExplicit: value["show_explicit"] as? Bool ?? false, text: text(value, "text"), fields: FilterFields(
                 search: fields["search"] as! [String: [String]],
                 lists: fields["lists"] as! [String: [String: [String]]]))
         }
@@ -337,9 +337,25 @@ try runNameCases(path.deletingLastPathComponent().appendingPathComponent("librar
 let cases = storedCases + listCases + (extra["cases"] as! [Object]) + publicCases + podcastCases
 for c in cases {
     let model = LibraryModel.withBaseUrl(baseUrl: "https://node.example")
+    var previous: LibraryView?
     for (index, step) in (c["steps"] as! [Object]).enumerated() {
         let effects = try model.update(event: event(step["event"] as! Object, path.deletingLastPathComponent())).map(object)
         let v = model.view(language: "en")
+        if let marks = step["public_marks"] as? [Any] {
+            precondition(!v.explicitUnknown)
+            precondition(equalJson(v.lists.publicRows.map { [$0.id, $0.isExplicit] as [Any] }, marks))
+        }
+        if step["keep_saved"] as? Bool == true {
+            let before = previous!
+            precondition(equalJson(before.releases.map(object), v.releases.map(object)))
+            precondition(equalJson(before.singleTracks.map(object), v.singleTracks.map(object)))
+            precondition(equalJson(before.follows.map(object), v.follows.map(object)))
+            precondition(before.followedFeeds == v.followedFeeds)
+            precondition(equalJson(newView(before.lists.new), newView(v.lists.new)))
+            precondition(equalJson(before.lists.publicRows.filter(\.isFollowed).map(object),
+                                   v.lists.publicRows.filter(\.isFollowed).map(object)))
+        }
+        previous = v
         var actual: Object = ["releases": v.releases.map(object), "singleTracks": v.singleTracks.map(object),
                               "follows": v.follows.map(object), "allTracks": v.allTracks.map(object)]
         if (step["view"] as! Object)["followed_feeds_by_follow"] != nil {
@@ -514,15 +530,19 @@ func newRow(_ row: NewRow) -> Object {
     ]
 }
 
-func checkNew(_ model: LibraryModel, _ expected: Object, _ name: String) {
-    let v = model.view(language: "en").lists.new
-    let actual: Object = [
+func newView(_ v: NewView) -> Object {
+    [
         "count": v.count, "badge_label": v.badgeLabel as Any? ?? NSNull(),
         "new_track_guids": v.newTrackGuids,
         "sections": v.sections.map {
             ["heading": snakeCase($0.heading), "heading_text": $0.headingText, "rows": $0.rows.map(newRow)] as Object
         }
     ]
+}
+
+func checkNew(_ model: LibraryModel, _ expected: Object, _ name: String) {
+    let v = model.view(language: "en").lists.new
+    let actual = newView(v)
     precondition(equalJson(actual, expected), "\(name): \(actual)")
     for guid in v.newTrackGuids { precondition(model.isNewTrack(guid: guid), name) }
     precondition(!model.isNewTrack(guid: "absent-guid"), name)
@@ -545,6 +565,9 @@ func runNewCases(_ path: URL) throws {
         for (index, step) in (c["steps"] as! [Object]).enumerated() {
             let e: LibraryEvent
             switch text(step, "type") {
+            case "explicit_setting":
+                e = .filter(filter: ListFilter(showExplicit: step["show_explicit"] as! Bool, text: "",
+                    fields: FilterFields(search: [:], lists: ["feeds/by-name": ["feed": ["not_explicit"]]])))
             case "read":
                 e = .readFollowedFeeds(nowMs: (step["now_ms"] as! NSNumber).uint64Value,
                                        unixSecs: (step["unix_secs"] as! NSNumber).int64Value,

@@ -127,6 +127,9 @@ pub struct ArtistTrackItem {
     pub created_at: i64,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub duration_secs: ::std::option::Option<i64>,
+    ///The explicit flag of the track or its feed.
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub explicit: ::std::option::Option<bool>,
     pub feed_guid: ::std::string::String,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub feed_image_url: ::std::option::Option<::std::string::String>,
@@ -530,6 +533,9 @@ pub struct FeedRemoteItemResponse {
 feed for this entry. ADR 0059 §1, added 2026-10-18.*/
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub remote_episode_count: ::std::option::Option<i64>,
+    ///The explicit flag of the linked item, or null if the node has no record.
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub remote_explicit: ::std::option::Option<bool>,
     pub remote_feed_guid: ::std::string::String,
     /**The image URL of the named feed, or null when the node holds no feed
 for this entry. Passed through `web_url_or_none`. ADR 0059 §3.*/
@@ -622,6 +628,9 @@ item 14.*/
     pub created_at: i64,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub credit_links: ::std::option::Option<::std::vec::Vec<CreditLinkResponse>>,
+    ///The explicit flag from the feed file.
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub declared_explicit: ::std::option::Option<bool>,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub description: ::std::option::Option<::std::string::String>,
     /**The number of distinct album artists of a publisher feed.
@@ -991,6 +1000,9 @@ section 1).*/
 `LiveItemResponse.enclosure_url` (ADR 0120 section 1).*/
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub enclosure_url: ::std::option::Option<::std::string::String>,
+    ///The explicit flag of the feed.
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub explicit: ::std::option::Option<bool>,
     pub feed_guid: ::std::string::String,
     /**The channel image of the indexed feed that `feed_guid` names. Null when
 the node holds no such feed or the image is not a web URL (ADR 0059
@@ -1046,6 +1058,9 @@ pub struct LiveItemResponse {
 URL is not a web URL (ADR 0054 section 4).*/
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub enclosure_url: ::std::option::Option<::std::string::String>,
+    ///The explicit flag of the feed.
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub explicit: ::std::option::Option<bool>,
     /**`true` when the `now` view gives this row at the time of the read
 (ADR 0064 section 6). Computed with `live::in_now_view`.*/
     pub in_now_view: bool,
@@ -1246,6 +1261,9 @@ item 14.*/
     pub created_at: i64,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub credit_links: ::std::option::Option<::std::vec::Vec<CreditLinkResponse>>,
+    ///The explicit flag from the feed file.
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub declared_explicit: ::std::option::Option<bool>,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub description: ::std::option::Option<::std::string::String>,
     /**The number of distinct album artists of a publisher feed.
@@ -1546,6 +1564,9 @@ so this value is non-standard. ADR 0049 §6.*/
 feed for this entry. ADR 0059 §1, added 2026-10-18.*/
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub remote_episode_count: ::std::option::Option<i64>,
+    ///The explicit flag of the linked item, or null if the node has no record.
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub remote_explicit: ::std::option::Option<bool>,
     pub remote_feed_guid: ::std::string::String,
     /**The image URL of the named feed, or null when the node holds no feed
 for this entry. Passed through `web_url_or_none`. ADR 0059 §3.*/
@@ -1785,6 +1806,9 @@ item 14.*/
     pub entity_type: ::std::string::String,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub episode_count: ::std::option::Option<i64>,
+    ///The explicit flag of the item, or null if the node has no record.
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub explicit: ::std::option::Option<bool>,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub feed_guid: ::std::option::Option<::std::string::String>,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -2116,6 +2140,9 @@ holds no feed for this entry. ADR 0059 §1.*/
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 pub struct TrackResponse {
     pub created_at: i64,
+    ///The explicit flag from the feed file.
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub declared_explicit: ::std::option::Option<bool>,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub description: ::std::option::Option<::std::string::String>,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -2202,6 +2229,9 @@ pub struct TrackResponse {
 pub struct TrackSummary {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub duration_secs: ::std::option::Option<i64>,
+    ///The explicit flag of the track or its feed.
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub explicit: ::std::option::Option<bool>,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub feed_image_url: ::std::option::Option<::std::string::String>,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]

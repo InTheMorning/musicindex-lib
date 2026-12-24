@@ -5,11 +5,12 @@ use super::stored::same_key;
 use super::{Follow, FollowKind, FollowList};
 use crate::ListEffect;
 use crate::generated::{FeedDetailPage, FeedResponse, RecentFeedsPage};
-use crate::list_filter::optional_params;
+use crate::list_filter::filtered_request;
 use crate::recent_feeds::FeedRowKind;
 use crate::request::{ListFailure, PagedRequest, RequestState, Requests, Response};
 use crate::url::{feed_path, is_private_key, url};
 use musicindex_search::saved_filter::ListRoute;
+use musicindex_search::{plan::IndexFilters, request::index_filter_pairs};
 use std::collections::{BTreeSet, VecDeque};
 
 /// The time between full reads, in seconds
@@ -447,14 +448,19 @@ impl Followed {
             };
             let read = match follow.kind {
                 FollowKind::ArtistName => {
-                    let (state, params) =
-                        optional_params(self.filter.as_ref(), ListRoute::FeedsByName, None);
-                    if state.blocks() {
+                    let fields = self
+                        .filter
+                        .as_ref()
+                        .map(|filter| filter.fields.list_fields(ListRoute::FeedsByName, None))
+                        .unwrap_or_default();
+                    let (_, filters) =
+                        filtered_request(&IndexFilters::default(), self.filter.as_ref(), &fields);
+                    let Some(filters) = filters else {
                         self.cache(&follow, Vec::new());
                         self.done.push(follow);
                         continue;
-                    }
-                    Read::ArtistName(params)
+                    };
+                    Read::ArtistName(index_filter_pairs(&filters))
                 }
                 FollowKind::ArtistPublisher | FollowKind::Curator => Read::Publisher,
                 FollowKind::Release => Read::Tracks {
@@ -535,6 +541,7 @@ mod tests {
         );
         let mut followed = Followed {
             filter: Some(crate::ListFilter {
+                show_explicit: false,
                 saved: musicindex_search::saved_filter::SavedFilter::parse(
                     "after:2026-12-10 before:2026-01-01",
                 )

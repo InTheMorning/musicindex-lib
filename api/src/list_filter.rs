@@ -16,6 +16,8 @@ pub struct ListFilter {
     pub saved: SavedFilter,
     /// The supported parameters of the node.
     pub fields: FilterFields,
+    /// The list shows explicit items.
+    pub show_explicit: bool,
 }
 
 /// The applied filter state of a list
@@ -133,10 +135,12 @@ pub fn list_filter_params(
         Some(filter),
         &filter.fields.list_fields(route, medium),
     );
-    (
-        state,
-        filters.as_ref().map(index_filter_pairs).unwrap_or_default(),
-    )
+    let params = filters.map_or_else(Vec::new, |filters| {
+        let mut params = index_filter_pairs(&filters);
+        params.extend(explicit_list_param(Some(filter), route, medium));
+        params
+    });
+    (state, params)
 }
 
 pub(crate) fn optional_params(
@@ -148,4 +152,72 @@ pub(crate) fn optional_params(
         || (FilterState::Off, Vec::new()),
         |filter| list_filter_params(filter, route, medium),
     )
+}
+
+pub(crate) const NOT_EXPLICIT: &str = "not_explicit";
+
+pub(crate) fn shows_explicit(filter: Option<&ListFilter>) -> bool {
+    filter.is_some_and(|filter| filter.show_explicit)
+}
+
+pub(crate) fn explicit_param(
+    filter: Option<&ListFilter>,
+    supports: impl FnOnce(&FilterFields, &str) -> bool,
+) -> Option<(&'static str, String)> {
+    filter
+        .filter(|filter| !filter.show_explicit && supports(&filter.fields, NOT_EXPLICIT))
+        .map(|_| (NOT_EXPLICIT, "true".to_owned()))
+}
+
+pub(crate) fn explicit_list_param(
+    filter: Option<&ListFilter>,
+    route: ListRoute,
+    medium: Option<&str>,
+) -> Option<(&'static str, String)> {
+    explicit_param(filter, |fields, field| {
+        if matches!(route, ListRoute::FeedsRecent | ListRoute::FeedsByName)
+            && let Some(types) = fields.lists.get(route.key())
+            && let Some(fields) = medium
+                .and_then(|medium| types.get(medium))
+                .or_else(|| types.get("feed"))
+        {
+            fields.contains(field)
+        } else {
+            fields.list_fields(route, medium).contains(field)
+        }
+    })
+}
+
+/// Checks the explicit flags of the item and its feed.
+pub(crate) fn is_explicit(item: Option<bool>, feed: Option<bool>) -> bool {
+    item == Some(true) || feed == Some(true)
+}
+
+/// Removes explicit rows when the setting is off.
+/// Returns `true` if this removes all rows of a page that had rows.
+pub(crate) fn retain_visible<T>(
+    rows: &mut Vec<T>,
+    show_explicit: bool,
+    flag: impl Fn(&T) -> Option<bool>,
+) -> bool {
+    let had_rows = !rows.is_empty();
+    if !show_explicit {
+        rows.retain(|row| !is_explicit(flag(row), None));
+    }
+    had_rows && rows.is_empty()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::is_explicit;
+
+    #[test]
+    fn the_item_or_its_feed_can_have_the_explicit_flag() {
+        assert!(is_explicit(Some(true), Some(false)));
+        assert!(is_explicit(Some(false), Some(true)));
+        assert!(is_explicit(Some(true), Some(true)));
+        assert!(is_explicit(None, Some(true)));
+        assert!(!is_explicit(Some(false), Some(false)));
+        assert!(!is_explicit(None, None));
+    }
 }

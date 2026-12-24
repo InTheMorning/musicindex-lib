@@ -4,6 +4,7 @@ use super::LibraryEvent;
 use crate::generated::{
     FeedResponse, Pagination, PlaylistPublisherResponse, PlaylistPublisherRow, RecentFeedsPage,
 };
+use crate::list_filter::{retain_visible, shows_explicit};
 use crate::request::{ListFailure, Page, PagedRequest, RequestState, Requests, Response};
 use crate::{
     FilterState, ListEffect, ListFilter, ListState, NodeOptions, RecentFeedsEvent, RecentFeedsList,
@@ -34,9 +35,8 @@ pub(super) struct SavedRows {
 #[derive(Debug)]
 enum PublicPlaylists {
     Hidden,
-    Unfiltered,
     Reading,
-    Filtered {
+    Ready {
         rows: Vec<FeedResponse>,
         filter: FilterState,
     },
@@ -105,7 +105,16 @@ impl Remote {
             public_open: false,
             curator_read: None,
             curators: None,
-            recent: RecentFeedsList::automatic(base),
+            recent: {
+                let mut list = RecentFeedsList::automatic(base);
+                list.update(RecentFeedsEvent::Filter {
+                    filter: Some(ListFilter {
+                        show_explicit: true,
+                        ..ListFilter::default()
+                    }),
+                });
+                list
+            },
             filtered: RecentFeedsList::automatic(base),
             now_ms: 0,
             unix_secs: 0,
@@ -125,17 +134,13 @@ impl Remote {
     }
     pub fn public_rows(&self) -> Option<&[FeedResponse]> {
         match &self.public {
-            PublicPlaylists::Unfiltered => self
-                .saved_rows
-                .as_ref()
-                .map(|data| data.playlists.as_slice()),
-            PublicPlaylists::Filtered { rows, .. } => Some(rows),
+            PublicPlaylists::Ready { rows, .. } => Some(rows),
             PublicPlaylists::Hidden | PublicPlaylists::Reading => None,
         }
     }
     pub fn public_filter(&self) -> FilterState {
         match &self.public {
-            PublicPlaylists::Filtered { filter, .. } => filter.clone(),
+            PublicPlaylists::Ready { filter, .. } => filter.clone(),
             _ => FilterState::Off,
         }
     }
@@ -183,9 +188,9 @@ impl Remote {
     }
     fn restart_playlists(&mut self, effects: &mut Vec<ListEffect>) {
         self.filtered.update(RecentFeedsEvent::Closed);
-        if self.saved_rows.is_none() {
+        let Some(saved_rows) = &self.saved_rows else {
             return;
-        }
+        };
         let filter = self
             .filter
             .as_ref()
@@ -204,7 +209,16 @@ impl Remote {
                 PublicPlaylists::Reading
             }
             Some(_) => PublicPlaylists::Hidden,
-            None => PublicPlaylists::Unfiltered,
+            None => {
+                let mut rows = saved_rows.playlists.clone();
+                retain_visible(&mut rows, shows_explicit(self.filter.as_ref()), |row| {
+                    Some(row.explicit)
+                });
+                PublicPlaylists::Ready {
+                    rows,
+                    filter: FilterState::Off,
+                }
+            }
         };
     }
     fn finish_recent(&mut self, effects: &mut Vec<ListEffect>, filtered: &mut Vec<ListEffect>) {
@@ -248,7 +262,7 @@ impl Remote {
             }
             RequestState::Idle => {
                 let (rows, filter) = self.filtered.take_rows();
-                PublicPlaylists::Filtered { rows, filter }
+                PublicPlaylists::Ready { rows, filter }
             }
             _ => return,
         };

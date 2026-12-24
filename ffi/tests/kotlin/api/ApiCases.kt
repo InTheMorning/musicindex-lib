@@ -79,7 +79,7 @@ private fun event(value: JSONObject): SearchListEvent = when (value.checkKeys(
 ).text("type")) {
     "filter" -> SearchListEvent.Filter(
         if (value.isNull("text")) null
-        else ListFilter(value.text("text"), filterFields(value.getJSONObject("capabilities"))),
+        else ListFilter(value.optBoolean("show_explicit"), value.text("text"), filterFields(value.getJSONObject("capabilities"))),
     )
     "open" -> SearchListEvent.Open(value.text("text"))
     "load_more" -> SearchListEvent.LoadMore(scope(value.text("scope")))
@@ -321,7 +321,7 @@ private fun browseEvent(value: JSONObject): ArtistBrowseEvent = when (value.chec
 ).text("type")) {
     "filter" -> ArtistBrowseEvent.Filter(
         if (value.isNull("text")) null
-        else ListFilter(value.text("text"), filterFields(value.getJSONObject("capabilities"))),
+        else ListFilter(value.optBoolean("show_explicit"), value.text("text"), filterFields(value.getJSONObject("capabilities"))),
     )
     "open" -> ArtistBrowseEvent.Open
     "sort" -> ArtistBrowseEvent.Sort(browseSorts.first { it.first == value.text("sort") }.second)
@@ -340,7 +340,7 @@ private fun browseEvent(value: JSONObject): ArtistBrowseEvent = when (value.chec
 private fun tracksEvent(value: JSONObject): RecentTracksEvent = when (value.text("type")) {
     "filter" -> RecentTracksEvent.Filter(
         if (value.isNull("text")) null
-        else ListFilter(value.text("text"), filterFields(value.getJSONObject("capabilities"))),
+        else ListFilter(value.optBoolean("show_explicit"), value.text("text"), filterFields(value.getJSONObject("capabilities"))),
     )
     "open" -> RecentTracksEvent.Open
     "load_more" -> RecentTracksEvent.LoadMore
@@ -518,7 +518,7 @@ private fun liveEvent(value: JSONObject): LiveTabEvent {
     return when (value.text("type")) {
         "segment" -> LiveTabEvent.Segment(liveSegment(value.text("segment")), now, unix)
         "stations" -> LiveTabEvent.Stations(strings("feed_guids"))
-        "filter" -> LiveTabEvent.Filter(if (value.isNull("text")) null else ListFilter(value.text("text"), filterFields(value.optJSONObject("capabilities") ?: JSONObject())))
+        "filter" -> LiveTabEvent.Filter(if (value.isNull("text")) null else ListFilter(value.optBoolean("show_explicit"), value.text("text"), filterFields(value.optJSONObject("capabilities") ?: JSONObject())))
         "open" -> LiveTabEvent.Open(strings("feeds"), now, unix)
         "follows" -> LiveTabEvent.Follows(strings("feeds"), now, unix)
         "response" -> LiveTabEvent.Response(value.getLong("request").toULong(), value.getInt("status").toUShort(),
@@ -573,7 +573,7 @@ private fun runFilterCases(path: String) {
     val fields = filterFields(file.getJSONObject("capabilities"))
     for (item in file.getJSONArray("param_cases").objects()) {
         val supported = item.optJSONObject("capabilities")?.let { filterFields(it) } ?: fields
-        val result = listFilterParams(ListFilter(item.text("text"), supported), filterRoute(item.text("route")),
+        val result = listFilterParams(ListFilter(item.optBoolean("show_explicit"), item.text("text"), supported), filterRoute(item.text("route")),
             if (item.isNull("medium")) null else item.text("medium"), "en")
         check(filterState(result.state) == item.text("state")) { "filter state: $item" }
         check(json(JSONArray(result.params.map { listOf(it.name, it.value) })) == json(item.getJSONArray("params"))) { "filter params: $item" }
@@ -586,34 +586,45 @@ private fun runFilterCases(path: String) {
     val staleBody = """{"data":[],"pagination":{"has_more":false,"cursor":null}}""".toByteArray()
     for (item in file.getJSONArray("list_cases").objects()) {
         val recent = RecentFeedsList("https://node.example")
-        val names = ArtistNamesList("https://node.example")
+        val names = if (item.text("list") == "release_names") ArtistNamesList.releases("https://node.example")
+            else ArtistNamesList("https://node.example")
+        val browse = ArtistBrowseList.backstage("https://node.example", false, false)
+        val tracks = RecentTracksList("https://node.example")
         val live = LiveTabList("https://node.example")
         live.update(LiveTabEvent.Segment(LiveSegment.MY_STATIONS,0u,0))
-        val search = SearchList("https://node.example", SearchListOptions(SearchPlanOptions(false, false, false), false, false))
+        val search = SearchList("https://node.example", SearchListOptions(SearchPlanOptions(false, false, false), false, item.optBoolean("podcasts")))
+        val supported = item.optJSONObject("capabilities")?.let(::filterFields) ?: fields
         for (step in item.getJSONArray("steps").objects()) {
             val event = step.getJSONObject("event")
             val kind = event.text("type")
-            val filter = ListFilter(event.optString("text", ""), fields)
+            val filter = ListFilter(event.optBoolean("show_explicit"), event.optString("text", ""), supported)
             val request = event.optLong("request", 0).toULong()
             val responseBody = event.optJSONObject("body")?.toString()?.toByteArray() ?: staleBody
             val status: UShort = if (kind == "stale") 429u else 200u
             val expectedRows = step.getInt("rows")
             val effects: List<ListEffect>
             val applied: FilterState
+            fun checkExplicit(unknown: Boolean, marks: List<Boolean>) {
+                if (step.has("explicit_unknown")) check(unknown == step.getBoolean("explicit_unknown")) { "$step" }
+                step.optJSONArray("marks")?.let { expected ->
+                    check(marks == (0 until expected.length()).map(expected::getBoolean)) { "$step" }
+                }
+            }
             when (item.text("list")) {
                 "recent" -> {
                     val action = when (kind) {
                         "load_more" -> RecentFeedsEvent.LoadMore
-                        "open" -> RecentFeedsEvent.Open(RecentFeedsQuery(null, null, null))
+                        "open" -> RecentFeedsEvent.Open(RecentFeedsQuery(null, event.optString("medium").takeIf { it.isNotEmpty() }, null))
                         "filter" -> RecentFeedsEvent.Filter(filter)
                         else -> RecentFeedsEvent.Response(request, status, null, responseBody, 0u)
                     }
                     effects = recent.update(action)
                     val view = recent.view(language = "en")
                     check(view.rows.size == expectedRows)
+                    checkExplicit(view.explicitUnknown, view.rows.map { it.isExplicit })
                     applied = view.filter
                 }
-                "names" -> {
+                "names", "release_names" -> {
                     val action = when (kind) {
                         "open" -> ArtistNamesEvent.Open("rain")
                         "filter" -> ArtistNamesEvent.Filter(filter)
@@ -622,6 +633,7 @@ private fun runFilterCases(path: String) {
                     effects = names.update(action)
                     val view = names.view(language = "en")
                     check(view.rows.size == expectedRows)
+                    checkExplicit(view.explicitUnknown, view.rows.map { it.isExplicit })
                     applied = view.filter
                 }
                 "live" -> {
@@ -632,7 +644,35 @@ private fun runFilterCases(path: String) {
                     }
                     effects = live.update(action)
                     val view = live.view(language = "en")
-                    check(view.liveNow.size + view.startingSoon.size + view.recentlyLive.size == expectedRows)
+                    val rows = view.liveNow + view.startingSoon + view.recentlyLive
+                    check(rows.size == expectedRows)
+                    checkExplicit(view.explicitUnknown, rows.map { it.isExplicit })
+                    applied = view.filter
+                }
+                "browse" -> {
+                    val action = when (kind) {
+                        "open" -> ArtistBrowseEvent.Open
+                        "load_more" -> ArtistBrowseEvent.LoadMore
+                        "filter" -> ArtistBrowseEvent.Filter(filter)
+                        else -> ArtistBrowseEvent.Response(request, status, null, responseBody, 0u)
+                    }
+                    effects = browse.update(action)
+                    val view = browse.view(language = "en")
+                    check(view.rows.size == expectedRows)
+                    checkExplicit(view.explicitUnknown, view.rows.map { it.isExplicit })
+                    applied = view.filter
+                }
+                "tracks" -> {
+                    val action = when (kind) {
+                        "open" -> RecentTracksEvent.Open
+                        "load_more" -> RecentTracksEvent.LoadMore
+                        "filter" -> RecentTracksEvent.Filter(filter)
+                        else -> RecentTracksEvent.Response(request, status, null, responseBody, 0u)
+                    }
+                    effects = tracks.update(action)
+                    val view = tracks.view(language = "en")
+                    check(view.rows.size == expectedRows)
+                    checkExplicit(view.explicitUnknown, view.rows.map { it.isExplicit })
                     applied = view.filter
                 }
                 else -> {
@@ -644,6 +684,13 @@ private fun runFilterCases(path: String) {
                     effects = search.update(action)
                     val view = search.view(language = "en")
                     check(view.scopes.sumOf { it.rows.size } == expectedRows)
+                    val rows = view.scopes.flatMap { it.rows } + view.publishers + view.all.releases +
+                        view.all.tracks + view.all.publishers + view.all.podcasts.orEmpty()
+                    checkExplicit(view.explicitUnknown, rows.map { it.isExplicit })
+                    step.optJSONArray("search_unknown")?.let { expected ->
+                        check(view.scopes.map { it.explicitUnknown } + view.all.explicitUnknown ==
+                            (0 until expected.length()).map(expected::getBoolean))
+                    }
                     step.optJSONArray("scope_filters")?.let { states ->
                         check(view.scopes.map { filterState(it.filter) } == (0 until states.length()).map { states.getString(it) })
                     }

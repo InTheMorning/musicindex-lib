@@ -552,7 +552,7 @@ impl TryFrom<LibraryEvent> for core::LibraryEvent {
                 Self::ReadPublicData { now_ms, unix_secs }
             }
             LibraryEvent::Filter { filter } => Self::Filter {
-                filter: filter.and_then(crate::api::ListFilter::parsed),
+                filter: filter.map(crate::api::ListFilter::into_core),
             },
             LibraryEvent::PublicPlaylistsFilter { on } => Self::PublicPlaylistsFilter { on },
             LibraryEvent::ReadFollowedFeeds {
@@ -660,7 +660,13 @@ impl From<core::LibraryEffect> for LibraryEffect {
 
 /// The Library rows in stored sequence, with Unix dates
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "Each flag gives a different property."
+)]
 pub struct LibraryView {
+    /// A public playlist that shows has an unknown explicit flag.
+    pub explicit_unknown: bool,
     pub private_feeds: Vec<LibraryPrivateFeed>,
     /// The publisher facts are available.
     pub has_artist_facts: bool,
@@ -697,6 +703,7 @@ pub struct LibraryView {
 impl LibraryView {
     fn from_core(view: core::LibraryView, language: Language) -> Self {
         Self {
+            explicit_unknown: view.explicit_unknown,
             private_feeds: view.private_feeds.into_iter().map(Into::into).collect(),
             has_artist_facts: view.has_artist_facts,
             artist_facts_read_at: view.artist_facts_read_at,
@@ -1661,6 +1668,8 @@ impl From<core::LibraryCuratorData> for LibraryCuratorData {
 /// The binding form of the public Library row data
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct LibraryFollowRow {
+    /// The row has the explicit mark.
+    pub is_explicit: bool,
     /// The stable row ID.
     pub id: String,
     /// The saved follow or public playlist identity.
@@ -1685,6 +1694,7 @@ pub struct LibraryFollowRow {
 impl From<core::LibraryFollowRow> for LibraryFollowRow {
     fn from(value: core::LibraryFollowRow) -> Self {
         Self {
+            is_explicit: value.is_explicit,
             id: value.id,
             follow: value.follow.into(),
             title: value.title,
@@ -2089,6 +2099,7 @@ impl From<LibraryCuratorData> for core::LibraryCuratorData {
 impl From<LibraryFollowRow> for core::LibraryFollowRow {
     fn from(value: LibraryFollowRow) -> Self {
         Self {
+            is_explicit: value.is_explicit,
             id: value.id,
             follow: value.follow.into(),
             title: value.title,

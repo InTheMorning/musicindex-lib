@@ -36,6 +36,7 @@ fn event(value: &Value) -> LibraryEvent {
         "read_public_data" => LibraryEvent::ReadPublicData { now_ms: value["now_ms"].as_u64().unwrap(), unix_secs: value["unix_secs"].as_i64().unwrap() },
         "filter" => LibraryEvent::Filter {
             filter: value.get("filter").filter(|v| !v.is_null()).map(|filter| musicindex_api::ListFilter {
+                show_explicit: filter["show_explicit"].as_bool().unwrap_or(false),
                 saved: musicindex_search::saved_filter::SavedFilter::parse(filter["text"].as_str().unwrap()).unwrap(),
                 fields: musicindex_search::saved_filter::FilterFields::from_capabilities(&json!({"search_filters": filter["fields"]["search"], "list_filters": filter["fields"]["lists"]})),
             }),
@@ -138,6 +139,10 @@ fn library_name_cases() {
 }
 
 #[test]
+#[expect(
+    clippy::too_many_lines,
+    reason = "This test runs the shared Library cases."
+)]
 fn library_cases() {
     let stored: Value = serde_json::from_str(include_str!("../cases/library-cases.json")).unwrap();
     let lists: Value =
@@ -158,6 +163,7 @@ fn library_cases() {
         .chain(podcasts["cases"].as_array().unwrap())
     {
         let mut model = LibraryModel::with_base_url("https://node.example");
+        let mut previous = None;
         for (index, step) in case["steps"].as_array().unwrap().iter().enumerate() {
             let effects: Vec<_> = model
                 .update(event(&step["event"]))
@@ -186,6 +192,35 @@ fn library_cases() {
             );
             let view = model.view(Language::En);
             let mut actual = json!({"releases": view.releases, "singleTracks": view.single_tracks, "follows": view.follows, "allTracks": view.all_tracks});
+            if let Some(expected) = step.get("public_marks") {
+                assert!(!view.explicit_unknown);
+                assert_eq!(
+                    json!(
+                        view.lists
+                            .public_rows
+                            .iter()
+                            .map(|row| (&row.id, row.is_explicit))
+                            .collect::<Vec<_>>()
+                    ),
+                    *expected,
+                    "step {index}"
+                );
+            }
+            let saved = (
+                actual.clone(),
+                view.lists
+                    .public_rows
+                    .iter()
+                    .filter(|row| row.is_followed)
+                    .cloned()
+                    .collect::<Vec<_>>(),
+                view.followed_feeds.clone(),
+                view.lists.new.clone(),
+            );
+            if step["keep_saved"] == true {
+                assert_eq!(Some(&saved), previous.as_ref(), "step {index}");
+            }
+            previous = Some(saved);
             if step["view"].get("followed_feeds").is_some() {
                 actual["followed_feeds"] = json!(view.followed_feeds);
                 actual["followed_feeds_state"] = state(&view.followed_feeds_state);
@@ -210,6 +245,14 @@ fn library_cases() {
                 lists.remove("segments");
                 lists.remove("new");
                 lists.remove("podcasts");
+                for row in lists
+                    .get_mut("public_rows")
+                    .unwrap()
+                    .as_array_mut()
+                    .unwrap()
+                {
+                    row.as_object_mut().unwrap().remove("is_explicit");
+                }
             }
             if step["view"].get("podcasts").is_some() {
                 actual["podcasts"] = podcasts_view(&model, &view);

@@ -167,7 +167,13 @@ pub enum LibraryEffect {
 
 /// The Library rows in stored sequence, with Unix dates
 #[derive(Clone, Debug, PartialEq)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "Each flag gives a different property."
+)]
 pub struct LibraryView {
+    /// A public playlist that shows has an unknown explicit flag.
+    pub explicit_unknown: bool,
     /// Each private release in stored sequence, with its source.
     pub private_feeds: Vec<LibraryPrivateFeed>,
     /// The publisher facts are available.
@@ -205,6 +211,7 @@ pub struct LibraryView {
 impl Default for LibraryView {
     fn default() -> Self {
         Self {
+            explicit_unknown: false,
             private_feeds: Vec::new(),
             has_artist_facts: false,
             artist_facts_read_at: None,
@@ -775,6 +782,7 @@ impl LibraryModel {
     #[must_use]
     pub fn view(&self, language: Language) -> LibraryView {
         let mut view = LibraryView {
+            explicit_unknown: false,
             private_feeds: self
                 .contents
                 .releases
@@ -1124,6 +1132,7 @@ mod tests {
 
         model.update(LibraryEvent::Filter {
             filter: Some(crate::ListFilter {
+                show_explicit: false,
                 saved: musicindex_search::saved_filter::SavedFilter::parse("-artist:Ada").unwrap(),
                 fields: musicindex_search::saved_filter::FilterFields::default(),
             }),

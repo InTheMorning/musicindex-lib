@@ -30,6 +30,9 @@ struct Case {
 #[derive(Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 enum Step {
+    ExplicitSetting {
+        show_explicit: bool,
+    },
     Read {
         now_ms: u64,
         unix_secs: i64,
@@ -130,6 +133,15 @@ fn cases() {
         let mut saves = 0;
         for (index, step) in case.steps.into_iter().enumerate() {
             let event = match step {
+                Step::ExplicitSetting { show_explicit } => LibraryEvent::Filter {
+                    filter: Some(musicindex_api::ListFilter {
+                        show_explicit,
+                        fields: musicindex_search::saved_filter::FilterFields::from_capabilities(
+                            &serde_json::json!({"list_filters":{"feeds/by-name":{"feed":["not_explicit"]}}}),
+                        ),
+                        ..musicindex_api::ListFilter::default()
+                    }),
+                },
                 Step::Read {
                     now_ms,
                     unix_secs,

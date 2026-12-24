@@ -77,6 +77,7 @@ fn event(value: &Value) -> SearchListEvent {
     match value["type"].as_str().expect("type") {
         "filter" => SearchListEvent::Filter {
             filter: value["text"].as_str().map(|text| ListFilter {
+                show_explicit: value["show_explicit"].as_bool().unwrap_or(false),
                 saved: SavedFilter::parse(text).expect("filter"),
                 fields: FilterFields::from_capabilities(&value["capabilities"]),
             }),
