@@ -78,14 +78,28 @@ fn source_selection_cases() {
     }
 
     for case in file["starts"].as_array().unwrap() {
-        assert_eq!(
-            selection_start(
+        let mut kept_position = None;
+        for step in case["steps"].as_array().unwrap() {
+            let result = selection_start(
                 item(&case["item"]),
-                group(&case["group"]),
-                case["position"].as_f64().unwrap()
-            ),
-            case["expected"].as_f64(),
-        );
+                group(&step["group"]),
+                step["position"].as_f64().unwrap(),
+                kept_position,
+            );
+            assert_eq!(
+                result.start,
+                step["expected_start"].as_f64(),
+                "{}",
+                case["name"]
+            );
+            assert_eq!(
+                result.kept_position,
+                step["expected_kept"].as_f64(),
+                "{}",
+                case["name"]
+            );
+            kept_position = result.kept_position;
+        }
     }
 }
 

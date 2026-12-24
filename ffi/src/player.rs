@@ -1688,6 +1688,15 @@ pub struct SourceSelection {
     pub versions_title: String,
 }
 
+/// The start and kept positions for a selected source.
+#[derive(Clone, Copy, Debug, PartialEq, uniffi::Record)]
+pub struct SelectionStart {
+    /// The source starts at this position. `None` means the live position.
+    pub start: Option<f64>,
+    /// The app keeps this position for the next source selection.
+    pub kept_position: Option<f64>,
+}
+
 /// Gives the source menu for a track or a live item.
 #[uniffi::export]
 #[must_use]
@@ -1736,9 +1745,24 @@ pub fn source_selection(
     }
 }
 
-/// Gives the start position for the selected source.
+/// Gives the start and kept positions for the selected source.
+/// `position` is the play position of the source that plays.
+/// `kept_position` is the value from the last selection. It is `None` when no version plays.
+///
+/// A track format starts at the kept position or at `position`. It clears the kept position.
+/// A track version starts at zero. It keeps the track position.
+/// A live item or typed station gives no start or kept position.
 #[uniffi::export]
 #[must_use]
-pub fn selection_start(item: SelectionItem, group: SourceGroup, position: f64) -> Option<f64> {
-    api::selection_start(item.into(), group.into(), position)
+pub fn selection_start(
+    item: SelectionItem,
+    group: SourceGroup,
+    position: f64,
+    kept_position: Option<f64>,
+) -> SelectionStart {
+    let value = api::selection_start(item.into(), group.into(), position, kept_position);
+    SelectionStart {
+        start: value.start,
+        kept_position: value.kept_position,
+    }
 }

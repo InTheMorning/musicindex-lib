@@ -356,9 +356,15 @@ private fun sourceSelectionCases(root: String) {
         check(selection.versionsTitle, document.getString("versions_title"), label)
     }
     for (c in document.getJSONArray("starts").objects()) {
-        val group = SourceGroup.valueOf(c.getString("group").uppercase())
-        val position = selectionStart(selectionItem(c.getString("item")), group, c.getDouble("position"))
-        check(position, c.optionalDouble("expected"), "Selection start")
+        var keptPosition: Double? = null
+        for (step in c.getJSONArray("steps").objects()) {
+            val group = SourceGroup.valueOf(step.getString("group").uppercase())
+            val result = selectionStart(selectionItem(c.getString("item")), group,
+                step.getDouble("position"), keptPosition)
+            check(result.start, step.optionalDouble("expected_start"), c.getString("name"))
+            check(result.keptPosition, step.optionalDouble("expected_kept"), c.getString("name"))
+            keptPosition = result.keptPosition
+        }
     }
 
     val media = document.getJSONObject("media")

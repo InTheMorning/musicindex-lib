@@ -184,10 +184,12 @@
     }
   ],
   "starts": [
-    {"item": "track", "group": "format", "position": 48.5, "expected": 48.5},
-    {"item": "track", "group": "version", "position": 48.5, "expected": 0},
-    {"item": "liveItem", "group": "version", "position": 48.5, "expected": null},
-    {"item": "liveItem", "group": "format", "position": 48.5, "expected": null}
+    {"name": "A selected format starts at the play position.", "item": "track", "steps": [{"group": "format", "position": 48.5, "expected_start": 48.5, "expected_kept": null}]},
+    {"name": "A selected version starts at zero and keeps the position.", "item": "track", "steps": [{"group": "version", "position": 48.5, "expected_start": 0, "expected_kept": 48.5}]},
+    {"name": "A format after a version starts at the main position.", "item": "track", "steps": [{"group": "version", "position": 48.5, "expected_start": 0, "expected_kept": 48.5}, {"group": "format", "position": 12, "expected_start": 48.5, "expected_kept": null}]},
+    {"name": "A second version keeps the main position.", "item": "track", "steps": [{"group": "version", "position": 48.5, "expected_start": 0, "expected_kept": 48.5}, {"group": "version", "position": 12, "expected_start": 0, "expected_kept": 48.5}, {"group": "format", "position": 7, "expected_start": 48.5, "expected_kept": null}]},
+    {"name": "A format after that format uses the play position.", "item": "track", "steps": [{"group": "version", "position": 48.5, "expected_start": 0, "expected_kept": 48.5}, {"group": "format", "position": 12, "expected_start": 48.5, "expected_kept": null}, {"group": "format", "position": 60, "expected_start": 60, "expected_kept": null}]},
+    {"name": "A live item gives no start position.", "item": "liveItem", "steps": [{"group": "version", "position": 48.5, "expected_start": null, "expected_kept": null}, {"group": "format", "position": 12, "expected_start": null, "expected_kept": null}]}
   ],
   "media": {
     "response": {

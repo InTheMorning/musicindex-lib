@@ -35,7 +35,8 @@ pub use screen::{
     player_screen, source_name, waiting_for_network_status,
 };
 pub use source_selection::{
-    SelectionItem, SourceEntry, SourceGroup, SourceSelection, selection_start, source_selection,
+    SelectionItem, SelectionStart, SourceEntry, SourceGroup, SourceSelection, selection_start,
+    source_selection,
 };
 pub use transport::{
     LockCommand, MainControl, PlaybackState, PreviousNext, RESTART_THRESHOLD_SECONDS,

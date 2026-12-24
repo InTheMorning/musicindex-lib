@@ -371,9 +371,15 @@ func sourceSelectionCases(_ root: String) throws {
         check(selection.versionsTitle, document["versions_title"]!, label)
     }
     for c in document["starts"] as! [Object] {
-        let group: SourceGroup = text(c, "group") == "format" ? .format : .version
-        let position = selectionStart(item: selectionItem(text(c, "item")), group: group, position: double(c, "position"))
-        check(nullable(position), c["expected"]!, "Selection start")
+        var keptPosition: Double? = nil
+        for step in c["steps"] as! [Object] {
+            let group: SourceGroup = text(step, "group") == "format" ? .format : .version
+            let result = selectionStart(item: selectionItem(text(c, "item")), group: group,
+                                        position: double(step, "position"), keptPosition: keptPosition)
+            check(nullable(result.start), step["expected_start"]!, text(c, "name"))
+            check(nullable(result.keptPosition), step["expected_kept"]!, text(c, "name"))
+            keptPosition = result.keptPosition
+        }
     }
 
     let media = document["media"] as! Object
