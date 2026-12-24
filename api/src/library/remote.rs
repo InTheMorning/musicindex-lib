@@ -4,14 +4,12 @@ use super::LibraryEvent;
 use crate::generated::{
     FeedResponse, Pagination, PlaylistPublisherResponse, PlaylistPublisherRow, RecentFeedsPage,
 };
-use crate::list_filter::optional_params;
 use crate::request::{ListFailure, Page, PagedRequest, RequestState, Requests, Response};
 use crate::{
     FilterState, ListEffect, ListFilter, ListState, NodeOptions, RecentFeedRow, RecentFeedsEvent,
     RecentFeedsList, RecentFeedsQuery,
 };
 use musicindex_language::Language;
-use musicindex_search::saved_filter::ListRoute;
 
 impl Page for PlaylistPublisherResponse {
     type Row = PlaylistPublisherRow;
@@ -25,14 +23,25 @@ pub(super) struct ArtistData {
     pub publishers: Vec<FeedResponse>,
     pub playlist_links: bool,
 }
+pub(super) const FILTERED_PLAYLISTS_SOURCE: u8 = 5;
+
 #[derive(Debug)]
-pub(super) struct PublicData {
+pub(super) struct SavedRows {
     pub curators: Vec<PlaylistPublisherRow>,
     pub playlists: Vec<RecentFeedRow>,
-    pub filter: FilterState,
-    pub curator_filter: FilterState,
-    saved: Option<ListFilter>,
 }
+
+#[derive(Debug)]
+enum PublicPlaylists {
+    Hidden,
+    Unfiltered,
+    Reading,
+    Filtered {
+        rows: Vec<RecentFeedRow>,
+        filter: FilterState,
+    },
+}
+
 #[derive(Debug)]
 struct Read<T> {
     page: PagedRequest,
@@ -63,13 +72,14 @@ pub(super) struct Remote {
     /// The facts read time in `now_ms`, for the elapsed interval as in Swift.
     facts_at_ms: Option<u64>,
     facts_read: Option<Read<FeedResponse>>,
-    public: Option<PublicData>,
+    pub saved_rows: Option<SavedRows>,
+    public: PublicPlaylists,
+    public_filter_on: bool,
+    public_open: bool,
     curator_read: Option<Read<PlaylistPublisherRow>>,
-    public_start: Option<ListFilter>,
-    curator_filter: FilterState,
     curators: Option<Vec<PlaylistPublisherRow>>,
     recent: RecentFeedsList,
-    public_active: bool,
+    filtered: RecentFeedsList,
     now_ms: u64,
     unix_secs: i64,
 }
@@ -89,93 +99,156 @@ impl Remote {
             facts_at: None,
             facts_at_ms: None,
             facts_read: None,
-            public: None,
+            saved_rows: None,
+            public: PublicPlaylists::Hidden,
+            public_filter_on: true,
+            public_open: false,
             curator_read: None,
-            public_start: None,
-            curator_filter: FilterState::Off,
             curators: None,
             recent: RecentFeedsList::automatic(base),
-            public_active: false,
+            filtered: RecentFeedsList::automatic(base),
             now_ms: 0,
             unix_secs: 0,
         }
     }
-    pub fn requests_mut(&mut self) -> [&mut Requests; 2] {
-        [&mut self.requests, self.recent.requests_mut()]
+    pub fn requests_mut(&mut self) -> [&mut Requests; 3] {
+        [
+            &mut self.requests,
+            self.recent.requests_mut(),
+            self.filtered.requests_mut(),
+        ]
     }
     pub fn facts_state(&self, language: Language) -> ListState {
         self.facts_read.as_ref().map_or(ListState::Idle, |r| {
             self.requests.state(&r.page).view(language)
         })
     }
-    pub fn matching(&self) -> Option<&PublicData> {
-        self.public.as_ref().filter(|d| d.saved == self.filter)
+    pub fn public_rows(&self) -> Option<&[RecentFeedRow]> {
+        match &self.public {
+            PublicPlaylists::Unfiltered => self
+                .saved_rows
+                .as_ref()
+                .map(|data| data.playlists.as_slice()),
+            PublicPlaylists::Filtered { rows, .. } => Some(rows),
+            PublicPlaylists::Hidden | PublicPlaylists::Reading => None,
+        }
     }
-    fn start_public(&mut self, effects: &mut Vec<ListEffect>) {
-        self.public = None;
+    pub fn public_filter(&self) -> FilterState {
+        match &self.public {
+            PublicPlaylists::Filtered { filter, .. } => filter.clone(),
+            _ => FilterState::Off,
+        }
+    }
+    pub fn changes_public_filter(&self, event: &LibraryEvent) -> bool {
+        match event {
+            LibraryEvent::Filter { filter } => self.filter != *filter,
+            LibraryEvent::PublicPlaylistsFilter { on } => self.public_filter_on != *on,
+            LibraryEvent::NodeOptions { options } => self
+                .filter
+                .as_ref()
+                .is_some_and(|filter| filter.fields != options.filter_fields),
+            _ => false,
+        }
+    }
+    fn stop_public_reads(&mut self) {
+        self.public_open = false;
         self.curator_read = None;
         self.curators = None;
         self.recent.update(RecentFeedsEvent::Closed);
-        self.recent.update(RecentFeedsEvent::Clock {
-            now_ms: self.now_ms,
-        });
-        self.public_active = self.options.list.playlist_links;
-        if !self.public_active {
+        self.filtered.update(RecentFeedsEvent::Closed);
+        if matches!(self.public, PublicPlaylists::Reading) {
+            self.public = PublicPlaylists::Hidden;
+        }
+    }
+    fn start_public(&mut self, effects: &mut Vec<ListEffect>) {
+        self.stop_public_reads();
+        self.saved_rows = None;
+        self.public = PublicPlaylists::Hidden;
+        self.public_open = self.options.list.playlist_links;
+        if self.public_open {
+            self.curator_read = Some(Read::new(
+                vec![("limit", "200".into())],
+                self.unix_secs,
+                self.now_ms,
+            ));
+            self.requests.wake(true, effects);
+        }
+    }
+    fn playlist_query() -> RecentFeedsQuery {
+        RecentFeedsQuery {
+            medium: Some("musicL".into()),
+            limit: Some(200),
+            ..RecentFeedsQuery::default()
+        }
+    }
+    fn restart_playlists(&mut self, effects: &mut Vec<ListEffect>) {
+        self.filtered.update(RecentFeedsEvent::Closed);
+        if self.saved_rows.is_none() {
             return;
         }
-        self.public_start.clone_from(&self.filter);
-        let (state, params) =
-            optional_params(self.filter.as_ref(), ListRoute::PlaylistPublishers, None);
-        let blocked = state.blocks();
-        self.curator_filter = state;
-        if blocked {
-            self.curators = Some(vec![]);
-        } else {
-            self.curator_read = Some(Read::new(params, self.unix_secs, self.now_ms));
-        }
-        self.recent.update(RecentFeedsEvent::Filter {
-            filter: self.filter.clone(),
-        });
-        // The curator route completes before the recent list starts, as in Swift.
-        self.requests.wake(true, effects);
+        let filter = self
+            .filter
+            .as_ref()
+            .filter(|filter| self.public_filter_on && !filter.saved.is_empty());
+        self.public = match filter {
+            Some(filter) if self.public_open => {
+                self.filtered.update(RecentFeedsEvent::Clock {
+                    now_ms: self.now_ms,
+                });
+                self.filtered.update(RecentFeedsEvent::Filter {
+                    filter: Some(filter.clone()),
+                });
+                effects.extend(self.filtered.update(RecentFeedsEvent::Open {
+                    query: Self::playlist_query(),
+                }));
+                PublicPlaylists::Reading
+            }
+            Some(_) => PublicPlaylists::Hidden,
+            None => PublicPlaylists::Unfiltered,
+        };
     }
-    fn start_recent(&mut self, effects: &mut Vec<ListEffect>) {
-        if self.public_active && self.curators.is_some() {
-            effects.extend(self.recent.update(RecentFeedsEvent::Open {
-                query: RecentFeedsQuery {
-                    artist_key: None,
-                    medium: Some("musicL".into()),
-                    limit: Some(200),
-                    ..RecentFeedsQuery::default()
-                },
-            }));
-        }
-    }
-    fn finish_public(&mut self, effects: &mut Vec<ListEffect>) {
-        if !self.public_active || self.curators.is_none() {
+    fn finish_recent(&mut self, effects: &mut Vec<ListEffect>, filtered: &mut Vec<ListEffect>) {
+        if self.curators.is_none() {
             return;
         }
         let view = self.recent.view(Language::En);
         match view.state {
             ListState::Failed { .. } => {
-                self.public = None;
-                self.public_active = false;
+                self.curators = None;
+                self.recent.update(RecentFeedsEvent::Closed);
             }
             ListState::Idle if view.can_load_more => {
                 effects.extend(self.recent.update(RecentFeedsEvent::LoadMore));
             }
             ListState::Idle => {
-                self.public = Some(PublicData {
-                    curators: self.curators.take().unwrap_or_default(),
+                self.saved_rows = self.curators.take().map(|curators| SavedRows {
+                    curators,
                     playlists: view.rows,
-                    filter: view.filter,
-                    curator_filter: self.curator_filter.clone(),
-                    saved: self.public_start.clone(),
                 });
-                self.public_active = false;
+                self.recent.update(RecentFeedsEvent::Closed);
+                self.restart_playlists(filtered);
             }
             _ => {}
         }
+    }
+    fn finish_filtered(&mut self, effects: &mut Vec<ListEffect>) {
+        if !matches!(self.public, PublicPlaylists::Reading) {
+            return;
+        }
+        let view = self.filtered.view(Language::En);
+        self.public = match view.state {
+            ListState::Failed { .. } => PublicPlaylists::Hidden,
+            ListState::Idle if view.can_load_more => {
+                effects.extend(self.filtered.update(RecentFeedsEvent::LoadMore));
+                return;
+            }
+            ListState::Idle => PublicPlaylists::Filtered {
+                rows: view.rows,
+                filter: view.filter,
+            },
+            _ => return,
+        };
+        self.filtered.update(RecentFeedsEvent::Closed);
     }
     pub fn event(
         &mut self,
@@ -184,7 +257,8 @@ impl Remote {
     ) -> Vec<(u8, Vec<ListEffect>)> {
         let mut effects = Vec::new();
         let mut recent_effects = Vec::new();
-        self.start_event(event, &mut effects, &mut recent_effects);
+        let mut filtered_effects = Vec::new();
+        self.start_event(event, &mut effects, &mut filtered_effects);
         match event {
             LibraryEvent::Response {
                 status,
@@ -200,9 +274,15 @@ impl Remote {
                     body,
                     now_ms: *now_ms,
                 };
-                self.response(route, response, &mut effects, &mut recent_effects);
+                self.response(
+                    route,
+                    response,
+                    &mut effects,
+                    &mut recent_effects,
+                    &mut filtered_effects,
+                );
             }
-            LibraryEvent::NetworkFailed { .. } => self.network_failed(route, &mut recent_effects),
+            LibraryEvent::NetworkFailed { .. } => self.network_failed(route),
             LibraryEvent::Clock {
                 now_ms, unix_secs, ..
             } => {
@@ -217,10 +297,15 @@ impl Remote {
                     self.recent
                         .update(RecentFeedsEvent::Clock { now_ms: *now_ms }),
                 );
+                filtered_effects.extend(
+                    self.filtered
+                        .update(RecentFeedsEvent::Clock { now_ms: *now_ms }),
+                );
             }
             LibraryEvent::AppPaused => {
                 self.requests.pause_app();
                 self.recent.update(RecentFeedsEvent::AppPaused);
+                self.filtered.update(RecentFeedsEvent::AppPaused);
             }
             LibraryEvent::AppResumed => {
                 self.requests.resume(
@@ -231,16 +316,18 @@ impl Remote {
                 recent_effects.extend(self.recent.update(RecentFeedsEvent::AppResumed {
                     now_ms: self.now_ms,
                 }));
+                filtered_effects.extend(self.filtered.update(RecentFeedsEvent::AppResumed {
+                    now_ms: self.now_ms,
+                }));
             }
             LibraryEvent::Closed => {
                 self.facts_read = None;
-                self.curator_read = None;
-                self.public_active = false;
-                self.recent.update(RecentFeedsEvent::Closed);
+                self.stop_public_reads();
             }
             _ => {}
         }
-        self.finish_public(&mut recent_effects);
+        self.finish_recent(&mut recent_effects, &mut filtered_effects);
+        self.finish_filtered(&mut filtered_effects);
         let mut facts_effects = Vec::new();
         let mut curator_effects = Vec::new();
         if let Some(read) = &mut self.facts_read {
@@ -266,9 +353,10 @@ impl Remote {
             (1, facts_effects),
             (2, curator_effects),
             (3, recent_effects),
+            (FILTERED_PLAYLISTS_SOURCE, filtered_effects),
         ]
     }
-    fn network_failed(&mut self, route: Option<(u8, u64)>, recent_effects: &mut Vec<ListEffect>) {
+    fn network_failed(&mut self, route: Option<(u8, u64)>) {
         match route {
             Some((1, request))
                 if self
@@ -285,15 +373,14 @@ impl Remote {
                     .is_some_and(|r| r.page.sending(request)) =>
             {
                 self.curator_read = None;
-                self.public = None;
-                self.public_active = false;
             }
             Some((3, request)) => {
-                recent_effects.extend(
-                    self.recent
-                        .update(RecentFeedsEvent::NetworkFailed { request }),
-                );
-                self.finish_public(recent_effects);
+                self.recent
+                    .update(RecentFeedsEvent::NetworkFailed { request });
+            }
+            Some((FILTERED_PLAYLISTS_SOURCE, request)) => {
+                self.filtered
+                    .update(RecentFeedsEvent::NetworkFailed { request });
             }
             _ => {}
         }
@@ -302,8 +389,9 @@ impl Remote {
         &mut self,
         event: &LibraryEvent,
         effects: &mut Vec<ListEffect>,
-        recent_effects: &mut Vec<ListEffect>,
+        filtered_effects: &mut Vec<ListEffect>,
     ) {
+        let filter_changed = self.changes_public_filter(event);
         match event {
             LibraryEvent::ReadFollowedFeeds {
                 now_ms, unix_secs, ..
@@ -320,18 +408,22 @@ impl Remote {
                     self.facts_read = None;
                 }
                 if !options.list.playlist_links {
-                    self.public = None;
-                    self.public_active = false;
-                    self.curator_read = None;
-                    self.recent.update(RecentFeedsEvent::Closed);
+                    self.stop_public_reads();
+                    self.saved_rows = None;
+                    self.public = PublicPlaylists::Hidden;
+                }
+                if filter_changed && let Some(filter) = &mut self.filter {
+                    filter.fields.clone_from(&options.filter_fields);
+                    self.restart_playlists(filtered_effects);
                 }
             }
-            LibraryEvent::Filter { filter } => {
-                if self.filter != *filter {
-                    self.filter.clone_from(filter);
-                    self.start_public(effects);
-                    self.start_recent(recent_effects);
-                }
+            LibraryEvent::Filter { filter } if filter_changed => {
+                self.filter.clone_from(filter);
+                self.restart_playlists(filtered_effects);
+            }
+            LibraryEvent::PublicPlaylistsFilter { on } if filter_changed => {
+                self.public_filter_on = *on;
+                self.restart_playlists(filtered_effects);
             }
             LibraryEvent::ReadArtistFacts {
                 now_ms,
@@ -370,7 +462,6 @@ impl Remote {
                 self.unix_secs = *unix_secs;
                 self.requests.clock(*now_ms, false, effects);
                 self.start_public(effects);
-                self.start_recent(recent_effects);
             }
             _ => {}
         }
@@ -381,6 +472,7 @@ impl Remote {
         response: Response<'_>,
         effects: &mut Vec<ListEffect>,
         recent_effects: &mut Vec<ListEffect>,
+        filtered_effects: &mut Vec<ListEffect>,
     ) {
         match route {
             Some((1, request)) => {
@@ -409,24 +501,29 @@ impl Remote {
                 }
             }
             Some((2, request)) => {
-                if let Some(result) = read_page::<PlaylistPublisherResponse>(
+                if let Some(Ok(read)) = read_page::<PlaylistPublisherResponse>(
                     &mut self.curator_read,
                     request,
                     &mut self.requests,
                     response,
                     effects,
                 ) {
-                    if let Ok(read) = result {
-                        self.curators = Some(read.rows);
-                        self.start_recent(recent_effects);
-                    } else {
-                        self.public = None;
-                        self.public_active = false;
-                    }
+                    self.curators = Some(read.rows);
+                    self.recent.update(RecentFeedsEvent::Clock {
+                        now_ms: self.now_ms,
+                    });
+                    recent_effects.extend(self.recent.update(RecentFeedsEvent::Open {
+                        query: Self::playlist_query(),
+                    }));
                 }
             }
-            Some((3, request)) => {
-                recent_effects.extend(self.recent.update(RecentFeedsEvent::Response {
+            Some((source @ (3 | FILTERED_PLAYLISTS_SOURCE), request)) => {
+                let (list, effects) = if source == 3 {
+                    (&mut self.recent, recent_effects)
+                } else {
+                    (&mut self.filtered, filtered_effects)
+                };
+                effects.extend(list.update(RecentFeedsEvent::Response {
                     request,
                     status: response.status,
                     retry_after: response.retry_after.map(str::to_owned),
@@ -451,11 +548,7 @@ fn send<T>(
     requests: &mut Requests,
     effects: &mut Vec<ListEffect>,
 ) {
-    let mut params = Vec::new();
-    if path.ends_with("playlist-publishers") {
-        params.push(("limit", "200".into()));
-    }
-    params.extend(read.params.clone());
+    let mut params = read.params.clone();
     requests.send(
         &mut read.page,
         |cursor| {

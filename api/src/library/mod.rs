@@ -28,6 +28,7 @@ pub use add::{
 pub use followed::FOLLOWED_READ_INTERVAL_SECS;
 pub use new_items::{NewHeading, NewRow, NewRowKind, NewSection, NewView};
 pub use public::{LibraryCuratorData, LibraryFollowRoute, LibraryFollowRow};
+use remote::FILTERED_PLAYLISTS_SOURCE;
 mod lists;
 mod stored;
 pub use artists::{LibraryArtistKind, LibraryArtistRoute, LibraryArtistRow};
@@ -75,8 +76,10 @@ pub enum LibraryEvent {
     },
     /// Reads the public curators and playlists.
     ReadPublicData { now_ms: u64, unix_secs: i64 },
-    /// Sets the saved catalog filter for followed feed reads.
+    /// Sets the saved filter and its node fields.
     Filter { filter: Option<crate::ListFilter> },
+    /// Sets the public playlist filter toggle.
+    PublicPlaylistsFilter { on: bool },
     /// Starts a due read or an explicit refresh.
     ReadFollowedFeeds {
         now_ms: u64,
@@ -173,10 +176,8 @@ pub struct LibraryView {
     pub artist_facts_read_at: Option<i64>,
     /// The facts read state.
     pub artist_facts_state: crate::ListState,
-    /// The public data matches the current catalog filter.
+    /// The saved row facts and the current public playlists are complete.
     pub has_public_data: bool,
-    /// The curator filter state.
-    pub curator_filter: crate::FilterState,
     /// The public playlist filter state.
     pub public_filter: crate::FilterState,
     /// The followed feed GUIDs in follow sequence, without duplicates.
@@ -209,7 +210,6 @@ impl Default for LibraryView {
             artist_facts_read_at: None,
             artist_facts_state: crate::ListState::Idle,
             has_public_data: false,
-            curator_filter: crate::FilterState::Off,
             public_filter: crate::FilterState::Off,
             followed_feeds: Vec::new(),
             followed_feeds_by_follow: Vec::new(),
@@ -365,24 +365,33 @@ impl LibraryModel {
             }
             _ => None,
         };
+        let filter_changed = self.remote.changes_public_filter(event);
+        if matches!(event, LibraryEvent::PublicPlaylistsFilter { .. }) && !filter_changed {
+            return Some(vec![]);
+        }
+        if filter_changed {
+            self.routes.retain(|r| r.1 != FILTERED_PLAYLISTS_SOURCE);
+        }
         match event {
-            LibraryEvent::ReadPublicData { .. } => self.routes.retain(|r| r.1 != 2 && r.1 != 3),
-            LibraryEvent::Filter { filter } if self.followed.filter != *filter => {
-                self.routes.retain(|r| r.1 != 2 && r.1 != 3);
+            LibraryEvent::ReadPublicData { .. } => {
+                self.routes
+                    .retain(|r| !matches!(r.1, 2 | 3 | FILTERED_PLAYLISTS_SOURCE));
             }
             LibraryEvent::NodeOptions { options } => self.routes.retain(|r| match r.1 {
                 1 => options.link_facts,
-                2 | 3 => options.list.playlist_links,
+                2 | 3 | FILTERED_PLAYLISTS_SOURCE => options.list.playlist_links,
                 _ => true,
             }),
             _ => {}
         }
         let remote_effects = self.remote.event(
             event,
-            route.filter(|r| (1..=3).contains(&r.1)).map(|r| (r.1, r.2)),
+            route
+                .filter(|r| matches!(r.1, 1..=3 | FILTERED_PLAYLISTS_SOURCE))
+                .map(|r| (r.1, r.2)),
         );
         match event {
-            LibraryEvent::NodeOptions { .. } => {}
+            LibraryEvent::NodeOptions { .. } | LibraryEvent::PublicPlaylistsFilter { .. } => {}
             LibraryEvent::ReadArtistFacts {
                 now_ms, unix_secs, ..
             }
@@ -484,11 +493,12 @@ impl LibraryModel {
     }
 
     fn share_pause(&mut self) {
-        let [remote, recent] = self.remote.requests_mut();
+        let [remote, recent, filtered] = self.remote.requests_mut();
         crate::request::Requests::share_pause(&mut [
             self.followed.requests_mut(),
             remote,
             recent,
+            filtered,
             self.new_add.requests_mut(),
         ]);
     }
@@ -644,6 +654,7 @@ impl LibraryModel {
             | LibraryEvent::ReadArtistFacts { .. }
             | LibraryEvent::ReadPublicData { .. }
             | LibraryEvent::Filter { .. }
+            | LibraryEvent::PublicPlaylistsFilter { .. }
             | LibraryEvent::ReadFollowedFeeds { .. }
             | LibraryEvent::Response { .. }
             | LibraryEvent::NetworkFailed { .. }
@@ -778,15 +789,9 @@ impl LibraryModel {
             has_artist_facts: self.remote.facts.is_some(),
             artist_facts_read_at: self.remote.facts_at,
             artist_facts_state: self.remote.facts_state(language),
-            has_public_data: self.remote.matching().is_some(),
-            curator_filter: self
-                .remote
-                .matching()
-                .map_or(crate::FilterState::Off, |d| d.curator_filter.clone()),
-            public_filter: self
-                .remote
-                .matching()
-                .map_or(crate::FilterState::Off, |d| d.filter.clone()),
+            has_public_data: self.remote.saved_rows.is_some()
+                && self.remote.public_rows().is_some(),
+            public_filter: self.remote.public_filter(),
             followed_feeds: self.followed.feeds(&self.follows.follows),
             followed_feeds_by_follow: self.followed.feeds_by_follow(&self.follows.follows),
             followed_feeds_state: self.followed.state().view(language),
@@ -1296,7 +1301,7 @@ mod tests {
             };
             effects = model.update(response(request, 200, 0, page(&rows, cursor)));
         }
-        let guids: Vec<_> = model.remote.matching().map_or(vec![], |d| {
+        let guids: Vec<_> = model.remote.saved_rows.as_ref().map_or(vec![], |d| {
             d.curators.iter().map(|c| c.feed_guid.as_str()).collect()
         });
         assert_eq!(guids, ["c1", "c2"]);

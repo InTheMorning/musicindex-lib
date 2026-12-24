@@ -40,6 +40,9 @@ fn event(value: &Value) -> LibraryEvent {
                 fields: musicindex_search::saved_filter::FilterFields::from_capabilities(&json!({"search_filters": filter["fields"]["search"], "list_filters": filter["fields"]["lists"]})),
             }),
         },
+        "public_playlists_filter" => LibraryEvent::PublicPlaylistsFilter {
+            on: value["on"].as_bool().unwrap(),
+        },
         "read_followed_feeds" => LibraryEvent::ReadFollowedFeeds {
             now_ms: value["now_ms"].as_u64().unwrap(),
             unix_secs: value["unix_secs"].as_i64().unwrap(),
@@ -197,7 +200,6 @@ fn library_cases() {
                 actual["artist_facts_read_at"] = json!(view.artist_facts_read_at);
                 actual["artist_facts_state"] = state(&view.artist_facts_state);
                 actual["has_public_data"] = json!(view.has_public_data);
-                actual["curator_filter"] = filter_state(&view.curator_filter);
                 actual["public_filter"] = filter_state(&view.public_filter);
             }
             let mut expected = step["view"].clone();

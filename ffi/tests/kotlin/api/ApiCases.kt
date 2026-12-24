@@ -1067,7 +1067,7 @@ private fun runPlaylists028(path: String) {
             }
             "sections" -> {
                 val state=when(c.getString("state")) { "off"->FilterState.Off;"full"->FilterState.Full;"partial"->FilterState.Partial(emptyList(),"note");"no_row"->FilterState.NoRow;else->FilterState.TooManyExclusions("note") }
-                val view=LibraryModel().view(language = "en").copy(curatorFilter=state,publicFilter=state)
+                val view=LibraryModel().view(language = "en").copy(publicFilter=state)
                 val sections=playlistsSections(model.snapshot(),view,ListSort.NEWEST).sections.map { when(it) { PlaylistsSection.YOURS->"Yours";PlaylistsSection.CURATORS->"Curators";PlaylistsSection.PUBLIC_LIST->"PublicList" } }
                 check(sections==c.getJSONArray("expect").strings());check(playlistsSectionTitle(PlaylistsSection.YOURS)=="Your playlists")
             }

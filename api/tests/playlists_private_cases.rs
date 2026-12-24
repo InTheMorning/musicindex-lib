@@ -79,7 +79,6 @@ fn playlists_cases() {
             "sections" => {
                 let state = filter(c["state"].as_str().unwrap());
                 let library = LibraryView {
-                    curator_filter: state.clone(),
                     public_filter: state,
                     ..LibraryView::default()
                 };

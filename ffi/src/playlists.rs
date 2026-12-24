@@ -251,7 +251,6 @@ pub fn playlists_sections(
         json: Some(playlists.contents.write()),
     });
     let library = core::LibraryView {
-        curator_filter: filter_state(library.curator_filter),
         public_filter: filter_state(library.public_filter),
         lists: core::LibraryListsView {
             public_rows: library

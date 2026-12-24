@@ -49,9 +49,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -102,9 +99,6 @@
               "type": "loading"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -176,9 +170,6 @@
               "type": "loading"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -244,9 +235,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -291,9 +279,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -344,9 +329,6 @@
               "type": "loading"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -412,9 +394,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -465,9 +444,6 @@
               "type": "loading"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -509,9 +485,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -577,9 +550,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -630,9 +600,6 @@
               "type": "loading"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -688,9 +655,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -735,9 +699,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -788,9 +749,6 @@
               "type": "loading"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -833,9 +791,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -883,9 +838,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -930,9 +882,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -976,9 +925,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -1033,9 +979,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -1271,9 +1214,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -1451,9 +1391,6 @@
               "type": "loading"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -1667,9 +1604,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -1726,9 +1660,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -1986,9 +1917,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -2209,9 +2137,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -2438,9 +2363,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -2703,9 +2625,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -2997,9 +2916,6 @@
               "type": "idle"
             },
             "has_public_data": true,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -3226,9 +3142,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -3461,9 +3374,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -3520,9 +3430,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -3572,9 +3479,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -3636,9 +3540,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -3712,9 +3613,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -3833,9 +3731,6 @@
               "type": "idle"
             },
             "has_public_data": true,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -3920,9 +3815,6 @@
               "type": "idle"
             },
             "has_public_data": true,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -4007,9 +3899,6 @@
               "type": "idle"
             },
             "has_public_data": true,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -4094,9 +3983,6 @@
               "type": "idle"
             },
             "has_public_data": true,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -4181,9 +4067,6 @@
               "type": "idle"
             },
             "has_public_data": true,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -4231,9 +4114,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -4242,531 +4122,172 @@
       ]
     },
     {
-      "name": "Catalog filter restarts public data and preserves page parameters",
+      "name": "The default filter reads public playlists and keeps the saved covers, roles and counts",
       "steps": [
         {
-          "event": {
-            "type": "node_options",
-            "body": {
-              "capabilities": [
-                "playlist_links"
-              ],
-              "include_params": {
-                "feed_list": [
-                  "link_facts"
-                ]
-              }
-            }
-          },
+          "event": {"type": "node_options", "body": {"capabilities": ["playlist_links"], "include_params": {"feed_list": ["link_facts"]}}},
           "effects": [],
-          "view": {
-            "releases": [],
-            "singleTracks": [],
-            "follows": [],
-            "allTracks": [],
-            "lists": {
-              "sorts": [
-                "AToZ",
-                "Newest",
-                "Newest",
-                "Newest"
-              ],
-              "releases": [],
-              "tracks": [],
-              "artists": [],
-              "public_rows": [],
-              "sections": [
-                [],
-                [],
-                []
-              ],
-              "search": [],
-              "needs_facts": false,
-              "missing_feed_guids": []
-            },
-            "has_artist_facts": false,
-            "artist_facts_read_at": null,
-            "artist_facts_state": {
-              "type": "idle"
-            },
-            "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
-            "public_filter": {
-              "type": "off"
-            }
-          }
+          "view": {"releases": [], "singleTracks": [], "follows": [], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "Newest"], "releases": [], "tracks": [], "artists": [], "public_rows": [], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": false, "public_filter": {"type": "off"}}
         },
         {
-          "event": {
-            "type": "read_public_data",
-            "now_ms": 0,
-            "unix_secs": 0
-          },
-          "effects": [
-            {
-              "type": "send",
-              "request": 1,
-              "url": "https://node.example/v1/feeds/playlist-publishers?limit=200"
-            }
-          ],
-          "view": {
-            "releases": [],
-            "singleTracks": [],
-            "follows": [],
-            "allTracks": [],
-            "lists": {
-              "sorts": [
-                "AToZ",
-                "Newest",
-                "Newest",
-                "Newest"
-              ],
-              "releases": [],
-              "tracks": [],
-              "artists": [],
-              "public_rows": [],
-              "sections": [
-                [],
-                [],
-                []
-              ],
-              "search": [],
-              "needs_facts": false,
-              "missing_feed_guids": []
-            },
-            "has_artist_facts": false,
-            "artist_facts_read_at": null,
-            "artist_facts_state": {
-              "type": "idle"
-            },
-            "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
-            "public_filter": {
-              "type": "off"
-            }
-          }
-        },
-        {
-          "event": {
-            "type": "filter",
-            "filter": {
-              "text": "-host:wavlake.com",
-              "fields": {
-                "search": {},
-                "lists": {
-                  "feeds/playlist-publishers": {
-                    "publisher": [
-                      "not_host"
-                    ]
-                  },
-                  "feeds/recent": {
-                    "feed": [
-                      "not_host"
-                    ]
-                  }
-                }
-              }
-            }
-          },
-          "effects": [
-            {
-              "type": "send",
-              "request": 2,
-              "url": "https://node.example/v1/feeds/playlist-publishers?limit=200&not_host=wavlake.com"
-            }
-          ],
-          "view": {
-            "releases": [],
-            "singleTracks": [],
-            "follows": [],
-            "allTracks": [],
-            "lists": {
-              "sorts": [
-                "AToZ",
-                "Newest",
-                "Newest",
-                "Newest"
-              ],
-              "releases": [],
-              "tracks": [],
-              "artists": [],
-              "public_rows": [],
-              "sections": [
-                [],
-                [],
-                []
-              ],
-              "search": [],
-              "needs_facts": false,
-              "missing_feed_guids": []
-            },
-            "has_artist_facts": false,
-            "artist_facts_read_at": null,
-            "artist_facts_state": {
-              "type": "idle"
-            },
-            "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
-            "public_filter": {
-              "type": "off"
-            }
-          }
-        },
-        {
-          "event": {
-            "type": "response",
-            "request": 1,
-            "status": 200,
-            "now_ms": 0,
-            "body": {
-              "data": [
-                {
-                  "feed_guid": "stale",
-                  "title": "Stale",
-                  "copy_count": 0,
-                  "created_at": 0,
-                  "updated_at": 0,
-                  "explicit": false,
-                  "feed_url": "https://example.org/feed"
-                }
-              ],
-              "pagination": {
-                "has_more": false,
-                "cursor": null
-              },
-              "meta": {
-                "api_version": "v1",
-                "node_pubkey": "test"
-              }
-            }
-          },
+          "event": {"type": "load", "follows": {"follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}]}},
           "effects": [],
-          "view": {
-            "releases": [],
-            "singleTracks": [],
-            "follows": [],
-            "allTracks": [],
-            "lists": {
-              "sorts": [
-                "AToZ",
-                "Newest",
-                "Newest",
-                "Newest"
-              ],
-              "releases": [],
-              "tracks": [],
-              "artists": [],
-              "public_rows": [],
-              "sections": [
-                [],
-                [],
-                []
-              ],
-              "search": [],
-              "needs_facts": false,
-              "missing_feed_guids": []
-            },
-            "has_artist_facts": false,
-            "artist_facts_read_at": null,
-            "artist_facts_state": {
-              "type": "idle"
-            },
-            "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
-            "public_filter": {
-              "type": "off"
-            }
-          }
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "Newest"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Saved name", "sort_name": "Saved name", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": false, "public_filter": {"type": "off"}}
         },
         {
-          "event": {
-            "type": "response",
-            "request": 2,
-            "status": 200,
-            "now_ms": 0,
-            "body": {
-              "data": [],
-              "pagination": {
-                "has_more": true,
-                "cursor": "next"
-              },
-              "meta": {
-                "api_version": "v1",
-                "node_pubkey": "test"
-              }
-            }
-          },
-          "effects": [
-            {
-              "type": "send",
-              "request": 3,
-              "url": "https://node.example/v1/feeds/playlist-publishers?limit=200&not_host=wavlake.com&cursor=next"
-            }
-          ],
-          "view": {
-            "releases": [],
-            "singleTracks": [],
-            "follows": [],
-            "allTracks": [],
-            "lists": {
-              "sorts": [
-                "AToZ",
-                "Newest",
-                "Newest",
-                "Newest"
-              ],
-              "releases": [],
-              "tracks": [],
-              "artists": [],
-              "public_rows": [],
-              "sections": [
-                [],
-                [],
-                []
-              ],
-              "search": [],
-              "needs_facts": false,
-              "missing_feed_guids": []
-            },
-            "has_artist_facts": false,
-            "artist_facts_read_at": null,
-            "artist_facts_state": {
-              "type": "idle"
-            },
-            "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
-            "public_filter": {
-              "type": "off"
-            }
-          }
-        },
-        {
-          "event": {
-            "type": "response",
-            "request": 3,
-            "status": 200,
-            "now_ms": 0,
-            "body": {
-              "data": [],
-              "pagination": {
-                "has_more": false,
-                "cursor": null
-              },
-              "meta": {
-                "api_version": "v1",
-                "node_pubkey": "test"
-              }
-            }
-          },
-          "effects": [
-            {
-              "type": "send",
-              "request": 4,
-              "url": "https://node.example/v1/feeds/recent?medium=musicL&limit=200&not_host=wavlake.com"
-            }
-          ],
-          "view": {
-            "releases": [],
-            "singleTracks": [],
-            "follows": [],
-            "allTracks": [],
-            "lists": {
-              "sorts": [
-                "AToZ",
-                "Newest",
-                "Newest",
-                "Newest"
-              ],
-              "releases": [],
-              "tracks": [],
-              "artists": [],
-              "public_rows": [],
-              "sections": [
-                [],
-                [],
-                []
-              ],
-              "search": [],
-              "needs_facts": false,
-              "missing_feed_guids": []
-            },
-            "has_artist_facts": false,
-            "artist_facts_read_at": null,
-            "artist_facts_state": {
-              "type": "idle"
-            },
-            "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
-            "public_filter": {
-              "type": "off"
-            }
-          }
-        },
-        {
-          "event": {
-            "type": "response",
-            "request": 4,
-            "status": 200,
-            "now_ms": 0,
-            "body": {
-              "data": [],
-              "pagination": {
-                "has_more": false,
-                "cursor": null
-              },
-              "meta": {
-                "api_version": "v1",
-                "node_pubkey": "test"
-              }
-            }
-          },
+          "event": {"type": "sort", "list": "Playlists", "sort": "AToZ"},
           "effects": [],
-          "view": {
-            "releases": [],
-            "singleTracks": [],
-            "follows": [],
-            "allTracks": [],
-            "lists": {
-              "sorts": [
-                "AToZ",
-                "Newest",
-                "Newest",
-                "Newest"
-              ],
-              "releases": [],
-              "tracks": [],
-              "artists": [],
-              "public_rows": [],
-              "sections": [
-                [],
-                [],
-                []
-              ],
-              "search": [],
-              "needs_facts": false,
-              "missing_feed_guids": []
-            },
-            "has_artist_facts": false,
-            "artist_facts_read_at": null,
-            "artist_facts_state": {
-              "type": "idle"
-            },
-            "has_public_data": true,
-            "curator_filter": {
-              "type": "full"
-            },
-            "public_filter": {
-              "type": "full"
-            }
-          }
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "AToZ"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Saved name", "sort_name": "Saved name", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": false, "public_filter": {"type": "off"}}
         },
         {
-          "event": {
-            "type": "filter",
-            "filter": null
-          },
-          "effects": [
-            {
-              "type": "send",
-              "request": 5,
-              "url": "https://node.example/v1/feeds/playlist-publishers?limit=200"
-            }
-          ],
-          "view": {
-            "releases": [],
-            "singleTracks": [],
-            "follows": [],
-            "allTracks": [],
-            "lists": {
-              "sorts": [
-                "AToZ",
-                "Newest",
-                "Newest",
-                "Newest"
-              ],
-              "releases": [],
-              "tracks": [],
-              "artists": [],
-              "public_rows": [],
-              "sections": [
-                [],
-                [],
-                []
-              ],
-              "search": [],
-              "needs_facts": false,
-              "missing_feed_guids": []
-            },
-            "has_artist_facts": false,
-            "artist_facts_read_at": null,
-            "artist_facts_state": {
-              "type": "idle"
-            },
-            "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
-            "public_filter": {
-              "type": "off"
-            }
-          }
+          "event": {"type": "read_public_data", "now_ms": 0, "unix_secs": 0},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/feeds/playlist-publishers?limit=200"}],
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "AToZ"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Saved name", "sort_name": "Saved name", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": false, "public_filter": {"type": "off"}}
         },
         {
-          "event": {
-            "type": "network_failed",
-            "request": 5
-          },
+          "event": {"type": "filter", "filter": {"text": "-host:wavlake.com -artist:Ada", "fields": {"search": {}, "lists": {"feeds/recent": {"feed": ["not_host"]}, "feeds/playlist-publishers": {"publisher": ["not_host"]}}}}},
           "effects": [],
-          "view": {
-            "releases": [],
-            "singleTracks": [],
-            "follows": [],
-            "allTracks": [],
-            "lists": {
-              "sorts": [
-                "AToZ",
-                "Newest",
-                "Newest",
-                "Newest"
-              ],
-              "releases": [],
-              "tracks": [],
-              "artists": [],
-              "public_rows": [],
-              "sections": [
-                [],
-                [],
-                []
-              ],
-              "search": [],
-              "needs_facts": false,
-              "missing_feed_guids": []
-            },
-            "has_artist_facts": false,
-            "artist_facts_read_at": null,
-            "artist_facts_state": {
-              "type": "idle"
-            },
-            "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
-            "public_filter": {
-              "type": "off"
-            }
-          }
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "AToZ"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Saved name", "sort_name": "Saved name", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": false, "public_filter": {"type": "off"}}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 0, "body": {"data": [{"feed_guid": "c", "title": "Zulu", "agreed_roles": ["artist", "curator"], "two_way_playlist_link_count": 4, "newest_playlist_at": 1764720000, "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "feed_url": "https://example.org/feed", "image_url": "https://images.example/curator.jpg"}, {"feed_guid": "notFollowed", "title": "Ignore", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "feed_url": "https://example.org/feed"}], "pagination": {"has_more": false, "cursor": null}, "meta": {"api_version": "v1", "node_pubkey": "test"}}},
+          "effects": [{"type": "send", "request": 2, "url": "https://node.example/v1/feeds/recent?medium=musicL&limit=200"}],
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "AToZ"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Saved name", "sort_name": "Saved name", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": false, "public_filter": {"type": "off"}}
+        },
+        {
+          "event": {"type": "response", "request": 2, "status": 200, "now_ms": 0, "body": {"data": [{"feed_guid": "outside", "title": "Outside", "raw_medium": "musicL", "confirmed_publisher": {"feed_guid": "other"}, "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "feed_url": "https://feeds.wavlake.com/saved", "image_url": "https://images.example/saved.jpg"}, {"feed_guid": "notFollowed", "title": "Ignore", "raw_medium": "musicL", "confirmed_publisher": {"feed_guid": "c", "role": "label", "role_agreement": "both"}, "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "feed_url": "https://example.org/feed"}], "pagination": {"has_more": true, "cursor": "facts-next"}, "meta": {"api_version": "v1", "node_pubkey": "test"}}},
+          "effects": [{"type": "send", "request": 3, "url": "https://node.example/v1/feeds/recent?medium=musicL&limit=200&cursor=facts-next"}],
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "AToZ"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Saved name", "sort_name": "Saved name", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": false, "public_filter": {"type": "off"}}
+        },
+        {
+          "event": {"type": "response", "request": 3, "status": 200, "now_ms": 0, "body": {"data": [{"feed_guid": "allowed", "title": "Allowed", "raw_medium": "musicL", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "feed_url": "https://example.org/feed"}, {"feed_guid": "denied", "title": "Denied", "raw_medium": "musicL", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "feed_url": "https://feeds.wavlake.com/denied"}], "pagination": {"has_more": false, "cursor": null}, "meta": {"api_version": "v1", "node_pubkey": "test"}}},
+          "effects": [{"type": "send", "request": 4, "url": "https://node.example/v1/feeds/recent?medium=musicL&limit=200&not_host=wavlake.com"}],
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "AToZ"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Zulu", "sort_name": "Zulu", "sort_date": null, "curator": {"feed_guid": "c", "title": "Zulu", "label": "Artist · Curator", "role": "artist", "count": 4, "count_text": "4 playlists", "newest_playlist_at": 1764720000, "roles": ["artist", "curator"]}, "note": null, "artwork_url": "https://images.example/curator.jpg", "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": "https://images.example/saved.jpg", "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": false, "public_filter": {"type": "off"}}
+        },
+        {
+          "event": {"type": "response", "request": 4, "status": 200, "now_ms": 0, "body": {"data": [{"feed_guid": "allowed", "title": "Allowed", "raw_medium": "musicL", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "feed_url": "https://example.org/feed"}, {"feed_guid": "notFollowed", "title": "Ignore", "raw_medium": "musicL", "confirmed_publisher": {"feed_guid": "c", "role": "label", "role_agreement": "both"}, "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "feed_url": "https://example.org/feed"}], "pagination": {"has_more": true, "cursor": "public-next"}, "meta": {"api_version": "v1", "node_pubkey": "test"}}},
+          "effects": [{"type": "send", "request": 5, "url": "https://node.example/v1/feeds/recent?medium=musicL&limit=200&not_host=wavlake.com&cursor=public-next"}],
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "AToZ"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Zulu", "sort_name": "Zulu", "sort_date": null, "curator": {"feed_guid": "c", "title": "Zulu", "label": "Artist · Curator", "role": "artist", "count": 4, "count_text": "4 playlists", "newest_playlist_at": 1764720000, "roles": ["artist", "curator"]}, "note": null, "artwork_url": "https://images.example/curator.jpg", "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": "https://images.example/saved.jpg", "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": false, "public_filter": {"type": "off"}}
+        },
+        {
+          "event": {"type": "response", "request": 5, "status": 200, "now_ms": 0, "body": {"data": [{"feed_guid": "other", "title": "Other", "raw_medium": "musicL", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "feed_url": "https://example.org/feed"}], "pagination": {"has_more": false, "cursor": null}, "meta": {"api_version": "v1", "node_pubkey": "test"}}},
+          "effects": [],
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "AToZ"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Zulu", "sort_name": "Zulu", "sort_date": null, "curator": {"feed_guid": "c", "title": "Zulu", "label": "Artist · Curator", "role": "artist", "count": 4, "count_text": "4 playlists", "newest_playlist_at": 1764720000, "roles": ["artist", "curator"]}, "note": null, "artwork_url": "https://images.example/curator.jpg", "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": "https://images.example/saved.jpg", "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}, {"id": "playlist:allowed", "follow": {"kind": "playlist", "key": "allowed", "name": "Allowed"}, "title": "Allowed", "sort_name": "Allowed", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": false, "route": {"kind": "playlist", "key": "allowed", "name": "Allowed"}}, {"id": "playlist:other", "follow": {"kind": "playlist", "key": "other", "name": "Other"}, "title": "Other", "sort_name": "Other", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": false, "route": {"kind": "playlist", "key": "other", "name": "Other"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": true, "public_filter": {"type": "partial", "missing": ["-artist:"], "note": "This list does not apply -artist: of the saved filter"}}
+        },
+        {
+          "event": {"type": "filter", "filter": null},
+          "effects": [],
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "AToZ"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Zulu", "sort_name": "Zulu", "sort_date": null, "curator": {"feed_guid": "c", "title": "Zulu", "label": "Artist · Curator", "role": "artist", "count": 4, "count_text": "4 playlists", "newest_playlist_at": 1764720000, "roles": ["artist", "curator"]}, "note": null, "artwork_url": "https://images.example/curator.jpg", "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": "https://images.example/saved.jpg", "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}, {"id": "playlist:allowed", "follow": {"kind": "playlist", "key": "allowed", "name": "Allowed"}, "title": "Allowed", "sort_name": "Allowed", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": false, "route": {"kind": "playlist", "key": "allowed", "name": "Allowed"}}, {"id": "playlist:denied", "follow": {"kind": "playlist", "key": "denied", "name": "Denied"}, "title": "Denied", "sort_name": "Denied", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": false, "route": {"kind": "playlist", "key": "denied", "name": "Denied"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": true, "public_filter": {"type": "off"}}
+        }
+      ]
+    },
+    {
+      "name": "The toggle starts at the first page and ignores responses from an earlier read",
+      "steps": [
+        {
+          "event": {"type": "node_options", "body": {"capabilities": ["playlist_links"], "include_params": {"feed_list": ["link_facts"]}}},
+          "effects": [],
+          "view": {"releases": [], "singleTracks": [], "follows": [], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "Newest"], "releases": [], "tracks": [], "artists": [], "public_rows": [], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": false, "public_filter": {"type": "off"}}
+        },
+        {
+          "event": {"type": "load", "follows": {"follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}]}},
+          "effects": [],
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "Newest"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Saved name", "sort_name": "Saved name", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": false, "public_filter": {"type": "off"}}
+        },
+        {
+          "event": {"type": "sort", "list": "Playlists", "sort": "AToZ"},
+          "effects": [],
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "AToZ"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Saved name", "sort_name": "Saved name", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": false, "public_filter": {"type": "off"}}
+        },
+        {
+          "event": {"type": "filter", "filter": {"text": "-host:wavlake.com -artist:Ada", "fields": {"search": {}, "lists": {"feeds/recent": {"feed": ["not_host"]}, "feeds/playlist-publishers": {"publisher": ["not_host"]}}}}},
+          "effects": [],
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "AToZ"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Saved name", "sort_name": "Saved name", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": false, "public_filter": {"type": "off"}}
+        },
+        {
+          "event": {"type": "public_playlists_filter", "on": false},
+          "effects": [],
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "AToZ"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Saved name", "sort_name": "Saved name", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": false, "public_filter": {"type": "off"}}
+        },
+        {
+          "event": {"type": "public_playlists_filter", "on": false},
+          "effects": [],
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "AToZ"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Saved name", "sort_name": "Saved name", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": false, "public_filter": {"type": "off"}}
+        },
+        {
+          "event": {"type": "read_public_data", "now_ms": 0, "unix_secs": 0},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/feeds/playlist-publishers?limit=200"}],
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "AToZ"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Saved name", "sort_name": "Saved name", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": false, "public_filter": {"type": "off"}}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 0, "body": {"data": [{"feed_guid": "c", "title": "Zulu", "agreed_roles": ["artist", "curator"], "two_way_playlist_link_count": 4, "newest_playlist_at": 1764720000, "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "feed_url": "https://example.org/feed", "image_url": "https://images.example/curator.jpg"}, {"feed_guid": "notFollowed", "title": "Ignore", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "feed_url": "https://example.org/feed"}], "pagination": {"has_more": false, "cursor": null}, "meta": {"api_version": "v1", "node_pubkey": "test"}}},
+          "effects": [{"type": "send", "request": 2, "url": "https://node.example/v1/feeds/recent?medium=musicL&limit=200"}],
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "AToZ"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Saved name", "sort_name": "Saved name", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": false, "public_filter": {"type": "off"}}
+        },
+        {
+          "event": {"type": "response", "request": 2, "status": 200, "now_ms": 0, "body": {"data": [{"feed_guid": "outside", "title": "Outside", "raw_medium": "musicL", "confirmed_publisher": {"feed_guid": "other"}, "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "feed_url": "https://feeds.wavlake.com/saved", "image_url": "https://images.example/saved.jpg"}, {"feed_guid": "notFollowed", "title": "Ignore", "raw_medium": "musicL", "confirmed_publisher": {"feed_guid": "c", "role": "label", "role_agreement": "both"}, "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "feed_url": "https://example.org/feed"}, {"feed_guid": "allowed", "title": "Allowed", "raw_medium": "musicL", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "feed_url": "https://example.org/feed"}, {"feed_guid": "denied", "title": "Denied", "raw_medium": "musicL", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "feed_url": "https://feeds.wavlake.com/denied"}], "pagination": {"has_more": false, "cursor": null}, "meta": {"api_version": "v1", "node_pubkey": "test"}}},
+          "effects": [],
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "AToZ"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Zulu", "sort_name": "Zulu", "sort_date": null, "curator": {"feed_guid": "c", "title": "Zulu", "label": "Artist · Curator", "role": "artist", "count": 4, "count_text": "4 playlists", "newest_playlist_at": 1764720000, "roles": ["artist", "curator"]}, "note": null, "artwork_url": "https://images.example/curator.jpg", "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": "https://images.example/saved.jpg", "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}, {"id": "playlist:allowed", "follow": {"kind": "playlist", "key": "allowed", "name": "Allowed"}, "title": "Allowed", "sort_name": "Allowed", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": false, "route": {"kind": "playlist", "key": "allowed", "name": "Allowed"}}, {"id": "playlist:denied", "follow": {"kind": "playlist", "key": "denied", "name": "Denied"}, "title": "Denied", "sort_name": "Denied", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": false, "route": {"kind": "playlist", "key": "denied", "name": "Denied"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": true, "public_filter": {"type": "off"}}
+        },
+        {
+          "event": {"type": "public_playlists_filter", "on": true},
+          "effects": [{"type": "send", "request": 3, "url": "https://node.example/v1/feeds/recent?medium=musicL&limit=200&not_host=wavlake.com"}],
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "AToZ"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Zulu", "sort_name": "Zulu", "sort_date": null, "curator": {"feed_guid": "c", "title": "Zulu", "label": "Artist · Curator", "role": "artist", "count": 4, "count_text": "4 playlists", "newest_playlist_at": 1764720000, "roles": ["artist", "curator"]}, "note": null, "artwork_url": "https://images.example/curator.jpg", "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": "https://images.example/saved.jpg", "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": false, "public_filter": {"type": "off"}}
+        },
+        {
+          "event": {"type": "response", "request": 3, "status": 200, "now_ms": 0, "body": {"data": [{"feed_guid": "stale", "title": "Stale", "raw_medium": "musicL", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "feed_url": "https://example.org/feed"}], "pagination": {"has_more": true, "cursor": "public-next"}, "meta": {"api_version": "v1", "node_pubkey": "test"}}},
+          "effects": [{"type": "send", "request": 4, "url": "https://node.example/v1/feeds/recent?medium=musicL&limit=200&not_host=wavlake.com&cursor=public-next"}],
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "AToZ"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Zulu", "sort_name": "Zulu", "sort_date": null, "curator": {"feed_guid": "c", "title": "Zulu", "label": "Artist · Curator", "role": "artist", "count": 4, "count_text": "4 playlists", "newest_playlist_at": 1764720000, "roles": ["artist", "curator"]}, "note": null, "artwork_url": "https://images.example/curator.jpg", "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": "https://images.example/saved.jpg", "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": false, "public_filter": {"type": "off"}}
+        },
+        {
+          "event": {"type": "public_playlists_filter", "on": true},
+          "effects": [],
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "AToZ"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Zulu", "sort_name": "Zulu", "sort_date": null, "curator": {"feed_guid": "c", "title": "Zulu", "label": "Artist · Curator", "role": "artist", "count": 4, "count_text": "4 playlists", "newest_playlist_at": 1764720000, "roles": ["artist", "curator"]}, "note": null, "artwork_url": "https://images.example/curator.jpg", "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": "https://images.example/saved.jpg", "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": false, "public_filter": {"type": "off"}}
+        },
+        {
+          "event": {"type": "public_playlists_filter", "on": false},
+          "effects": [],
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "AToZ"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Zulu", "sort_name": "Zulu", "sort_date": null, "curator": {"feed_guid": "c", "title": "Zulu", "label": "Artist · Curator", "role": "artist", "count": 4, "count_text": "4 playlists", "newest_playlist_at": 1764720000, "roles": ["artist", "curator"]}, "note": null, "artwork_url": "https://images.example/curator.jpg", "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": "https://images.example/saved.jpg", "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}, {"id": "playlist:allowed", "follow": {"kind": "playlist", "key": "allowed", "name": "Allowed"}, "title": "Allowed", "sort_name": "Allowed", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": false, "route": {"kind": "playlist", "key": "allowed", "name": "Allowed"}}, {"id": "playlist:denied", "follow": {"kind": "playlist", "key": "denied", "name": "Denied"}, "title": "Denied", "sort_name": "Denied", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": false, "route": {"kind": "playlist", "key": "denied", "name": "Denied"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": true, "public_filter": {"type": "off"}}
+        },
+        {
+          "event": {"type": "response", "request": 4, "status": 200, "now_ms": 0, "body": {"data": [{"feed_guid": "stale", "title": "Stale", "raw_medium": "musicL", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "feed_url": "https://example.org/feed"}], "pagination": {"has_more": false, "cursor": null}, "meta": {"api_version": "v1", "node_pubkey": "test"}}},
+          "effects": [],
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "AToZ"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Zulu", "sort_name": "Zulu", "sort_date": null, "curator": {"feed_guid": "c", "title": "Zulu", "label": "Artist · Curator", "role": "artist", "count": 4, "count_text": "4 playlists", "newest_playlist_at": 1764720000, "roles": ["artist", "curator"]}, "note": null, "artwork_url": "https://images.example/curator.jpg", "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": "https://images.example/saved.jpg", "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}, {"id": "playlist:allowed", "follow": {"kind": "playlist", "key": "allowed", "name": "Allowed"}, "title": "Allowed", "sort_name": "Allowed", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": false, "route": {"kind": "playlist", "key": "allowed", "name": "Allowed"}}, {"id": "playlist:denied", "follow": {"kind": "playlist", "key": "denied", "name": "Denied"}, "title": "Denied", "sort_name": "Denied", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": false, "route": {"kind": "playlist", "key": "denied", "name": "Denied"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": true, "public_filter": {"type": "off"}}
+        },
+        {
+          "event": {"type": "public_playlists_filter", "on": true},
+          "effects": [{"type": "send", "request": 5, "url": "https://node.example/v1/feeds/recent?medium=musicL&limit=200&not_host=wavlake.com"}],
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "AToZ"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Zulu", "sort_name": "Zulu", "sort_date": null, "curator": {"feed_guid": "c", "title": "Zulu", "label": "Artist · Curator", "role": "artist", "count": 4, "count_text": "4 playlists", "newest_playlist_at": 1764720000, "roles": ["artist", "curator"]}, "note": null, "artwork_url": "https://images.example/curator.jpg", "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": "https://images.example/saved.jpg", "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": false, "public_filter": {"type": "off"}}
+        },
+        {
+          "event": {"type": "node_options", "body": {"capabilities": ["playlist_links"], "list_filters": {"feeds/recent": {"feed": ["not_artist", "not_host"]}}}},
+          "effects": [{"type": "send", "request": 6, "url": "https://node.example/v1/feeds/recent?medium=musicL&limit=200&not_artist=Ada&not_host=wavlake.com"}],
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "AToZ"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Zulu", "sort_name": "Zulu", "sort_date": null, "curator": {"feed_guid": "c", "title": "Zulu", "label": "Artist · Curator", "role": "artist", "count": 4, "count_text": "4 playlists", "newest_playlist_at": 1764720000, "roles": ["artist", "curator"]}, "note": null, "artwork_url": "https://images.example/curator.jpg", "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": "https://images.example/saved.jpg", "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": false, "public_filter": {"type": "off"}}
+        },
+        {
+          "event": {"type": "response", "request": 5, "status": 200, "now_ms": 0, "body": {"data": [{"feed_guid": "stale", "title": "Stale", "raw_medium": "musicL", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "feed_url": "https://example.org/feed"}], "pagination": {"has_more": false, "cursor": null}, "meta": {"api_version": "v1", "node_pubkey": "test"}}},
+          "effects": [],
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "AToZ"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Zulu", "sort_name": "Zulu", "sort_date": null, "curator": {"feed_guid": "c", "title": "Zulu", "label": "Artist · Curator", "role": "artist", "count": 4, "count_text": "4 playlists", "newest_playlist_at": 1764720000, "roles": ["artist", "curator"]}, "note": null, "artwork_url": "https://images.example/curator.jpg", "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": "https://images.example/saved.jpg", "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": false, "public_filter": {"type": "off"}}
+        },
+        {
+          "event": {"type": "response", "request": 6, "status": 200, "now_ms": 0, "body": {"data": [{"feed_guid": "allowed", "title": "Allowed", "raw_medium": "musicL", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "feed_url": "https://example.org/feed"}, {"feed_guid": "notFollowed", "title": "Ignore", "raw_medium": "musicL", "confirmed_publisher": {"feed_guid": "c", "role": "label", "role_agreement": "both"}, "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "feed_url": "https://example.org/feed"}], "pagination": {"has_more": false, "cursor": null}, "meta": {"api_version": "v1", "node_pubkey": "test"}}},
+          "effects": [],
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "AToZ"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Zulu", "sort_name": "Zulu", "sort_date": null, "curator": {"feed_guid": "c", "title": "Zulu", "label": "Artist · Curator", "role": "artist", "count": 4, "count_text": "4 playlists", "newest_playlist_at": 1764720000, "roles": ["artist", "curator"]}, "note": null, "artwork_url": "https://images.example/curator.jpg", "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": "https://images.example/saved.jpg", "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}, {"id": "playlist:allowed", "follow": {"kind": "playlist", "key": "allowed", "name": "Allowed"}, "title": "Allowed", "sort_name": "Allowed", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": false, "route": {"kind": "playlist", "key": "allowed", "name": "Allowed"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": true, "public_filter": {"type": "full"}}
+        },
+        {
+          "event": {"type": "filter", "filter": {"text": "-host:wavlake.com", "fields": {"search": {}, "lists": {"feeds/recent": {"feed": ["not_host"]}, "feeds/playlist-publishers": {"publisher": ["not_host"]}}}}},
+          "effects": [{"type": "send", "request": 7, "url": "https://node.example/v1/feeds/recent?medium=musicL&limit=200&not_host=wavlake.com"}],
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "AToZ"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Zulu", "sort_name": "Zulu", "sort_date": null, "curator": {"feed_guid": "c", "title": "Zulu", "label": "Artist · Curator", "role": "artist", "count": 4, "count_text": "4 playlists", "newest_playlist_at": 1764720000, "roles": ["artist", "curator"]}, "note": null, "artwork_url": "https://images.example/curator.jpg", "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": "https://images.example/saved.jpg", "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": false, "public_filter": {"type": "off"}}
+        },
+        {
+          "event": {"type": "network_failed", "request": 7},
+          "effects": [],
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "AToZ"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Zulu", "sort_name": "Zulu", "sort_date": null, "curator": {"feed_guid": "c", "title": "Zulu", "label": "Artist · Curator", "role": "artist", "count": 4, "count_text": "4 playlists", "newest_playlist_at": 1764720000, "roles": ["artist", "curator"]}, "note": null, "artwork_url": "https://images.example/curator.jpg", "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": "https://images.example/saved.jpg", "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": false, "public_filter": {"type": "off"}}
+        },
+        {
+          "event": {"type": "public_playlists_filter", "on": false},
+          "effects": [],
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "AToZ"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Zulu", "sort_name": "Zulu", "sort_date": null, "curator": {"feed_guid": "c", "title": "Zulu", "label": "Artist · Curator", "role": "artist", "count": 4, "count_text": "4 playlists", "newest_playlist_at": 1764720000, "roles": ["artist", "curator"]}, "note": null, "artwork_url": "https://images.example/curator.jpg", "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": "https://images.example/saved.jpg", "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}, {"id": "playlist:allowed", "follow": {"kind": "playlist", "key": "allowed", "name": "Allowed"}, "title": "Allowed", "sort_name": "Allowed", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": false, "route": {"kind": "playlist", "key": "allowed", "name": "Allowed"}}, {"id": "playlist:denied", "follow": {"kind": "playlist", "key": "denied", "name": "Denied"}, "title": "Denied", "sort_name": "Denied", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": false, "route": {"kind": "playlist", "key": "denied", "name": "Denied"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": true, "public_filter": {"type": "off"}}
         }
       ]
     },
@@ -4819,9 +4340,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -4871,9 +4389,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -4935,9 +4450,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -4988,9 +4500,6 @@
               "until_ms": 2000
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -5033,9 +4542,6 @@
               "until_ms": 2000
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -5079,9 +4585,6 @@
               "type": "loading"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -5134,9 +4637,6 @@
               "type": "loading"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -5198,9 +4698,6 @@
               "type": "loading"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -5256,9 +4753,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -5314,9 +4808,6 @@
               "type": "idle"
             },
             "has_public_data": true,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -5489,9 +4980,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -5637,9 +5125,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -5785,9 +5270,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -5933,9 +5415,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -6081,9 +5560,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -6226,9 +5702,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -6357,9 +5830,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -6486,9 +5956,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -6666,9 +6133,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -6834,9 +6298,6 @@
               "type": "idle"
             },
             "has_public_data": true,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -6990,9 +6451,6 @@
               "type": "idle"
             },
             "has_public_data": true,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -7146,9 +6604,6 @@
               "type": "idle"
             },
             "has_public_data": true,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -7302,9 +6757,6 @@
               "type": "idle"
             },
             "has_public_data": true,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -7458,9 +6910,6 @@
               "type": "idle"
             },
             "has_public_data": true,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -7587,9 +7036,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -7738,9 +7184,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -7882,9 +7325,6 @@
               "type": "idle"
             },
             "has_public_data": true,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -7941,9 +7381,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -7987,9 +7424,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -8039,9 +7473,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -8116,9 +7547,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -8282,9 +7710,6 @@
               "type": "idle"
             },
             "has_public_data": true,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -8389,9 +7814,6 @@
               "type": "idle"
             },
             "has_public_data": true,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -8496,9 +7918,6 @@
               "type": "idle"
             },
             "has_public_data": true,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -8637,9 +8056,6 @@
               "type": "idle"
             },
             "has_public_data": true,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -8696,9 +8112,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -8748,9 +8161,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -8822,9 +8232,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -8896,9 +8303,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -8971,9 +8375,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -9081,9 +8482,6 @@
               "type": "idle"
             },
             "has_public_data": true,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -9140,9 +8538,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -9192,9 +8587,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -9256,9 +8648,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -9320,9 +8709,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -9384,9 +8770,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -9448,9 +8831,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -9512,9 +8892,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -9576,9 +8953,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -9640,9 +9014,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -9704,9 +9075,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -9768,9 +9136,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -9832,9 +9197,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -9890,9 +9252,6 @@
               "type": "idle"
             },
             "has_public_data": true,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -9949,9 +9308,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -10001,9 +9357,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -10065,9 +9418,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -10113,9 +9463,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -10172,9 +9519,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -10224,9 +9568,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -10288,9 +9629,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -10333,9 +9671,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -10344,371 +9679,137 @@
       ]
     },
     {
-      "name": "Blocking filters complete with no request",
+      "name": "A blocking filter keeps saved rows and sends no public playlist request",
       "steps": [
         {
-          "event": {
-            "type": "node_options",
-            "body": {
-              "capabilities": [
-                "playlist_links"
-              ],
-              "include_params": {
-                "feed_list": [
-                  "link_facts"
-                ]
-              }
-            }
-          },
+          "event": {"type": "node_options", "body": {"capabilities": ["playlist_links"], "include_params": {"feed_list": ["link_facts"]}}},
           "effects": [],
-          "view": {
-            "releases": [],
-            "singleTracks": [],
-            "follows": [],
-            "allTracks": [],
-            "lists": {
-              "sorts": [
-                "AToZ",
-                "Newest",
-                "Newest",
-                "Newest"
-              ],
-              "releases": [],
-              "tracks": [],
-              "artists": [],
-              "public_rows": [],
-              "sections": [
-                [],
-                [],
-                []
-              ],
-              "search": [],
-              "needs_facts": false,
-              "missing_feed_guids": []
-            },
-            "has_artist_facts": false,
-            "artist_facts_read_at": null,
-            "artist_facts_state": {
-              "type": "idle"
-            },
-            "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
-            "public_filter": {
-              "type": "off"
-            }
-          }
+          "view": {"releases": [], "singleTracks": [], "follows": [], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "Newest"], "releases": [], "tracks": [], "artists": [], "public_rows": [], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": false, "public_filter": {"type": "off"}}
         },
         {
-          "event": {
-            "type": "filter",
-            "filter": {
-              "text": "after:2026-12-10 before:2026-01-01",
-              "fields": {
-                "search": {},
-                "lists": {
-                  "feeds/playlist-publishers": {
-                    "publisher": [
-                      "after",
-                      "before"
-                    ]
-                  },
-                  "feeds/recent": {
-                    "feed": [
-                      "after",
-                      "before"
-                    ]
-                  }
-                }
-              }
-            }
-          },
+          "event": {"type": "load", "follows": {"follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}]}},
           "effects": [],
-          "view": {
-            "releases": [],
-            "singleTracks": [],
-            "follows": [],
-            "allTracks": [],
-            "lists": {
-              "sorts": [
-                "AToZ",
-                "Newest",
-                "Newest",
-                "Newest"
-              ],
-              "releases": [],
-              "tracks": [],
-              "artists": [],
-              "public_rows": [],
-              "sections": [
-                [],
-                [],
-                []
-              ],
-              "search": [],
-              "needs_facts": false,
-              "missing_feed_guids": []
-            },
-            "has_artist_facts": false,
-            "artist_facts_read_at": null,
-            "artist_facts_state": {
-              "type": "idle"
-            },
-            "has_public_data": true,
-            "curator_filter": {
-              "type": "no_row"
-            },
-            "public_filter": {
-              "type": "no_row"
-            }
-          }
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "Newest"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Saved name", "sort_name": "Saved name", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": false, "public_filter": {"type": "off"}}
+        },
+        {
+          "event": {"type": "sort", "list": "Playlists", "sort": "AToZ"},
+          "effects": [],
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "AToZ"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Saved name", "sort_name": "Saved name", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": false, "public_filter": {"type": "off"}}
+        },
+        {
+          "event": {"type": "filter", "filter": {"text": "after:2026-12-10 before:2026-01-01", "fields": {"search": {}, "lists": {"feeds/recent": {"feed": ["after", "before"]}, "feeds/playlist-publishers": {"publisher": ["after", "before"]}}}}},
+          "effects": [],
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "AToZ"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Saved name", "sort_name": "Saved name", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": false, "public_filter": {"type": "off"}}
+        },
+        {
+          "event": {"type": "read_public_data", "now_ms": 0, "unix_secs": 0},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/feeds/playlist-publishers?limit=200"}],
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "AToZ"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Saved name", "sort_name": "Saved name", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": false, "public_filter": {"type": "off"}}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 0, "body": {"data": [{"feed_guid": "c", "title": "Zulu", "agreed_roles": ["artist", "curator"], "two_way_playlist_link_count": 4, "newest_playlist_at": 1764720000, "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "feed_url": "https://example.org/feed", "image_url": "https://images.example/curator.jpg"}, {"feed_guid": "notFollowed", "title": "Ignore", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "feed_url": "https://example.org/feed"}], "pagination": {"has_more": false, "cursor": null}, "meta": {"api_version": "v1", "node_pubkey": "test"}}},
+          "effects": [{"type": "send", "request": 2, "url": "https://node.example/v1/feeds/recent?medium=musicL&limit=200"}],
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "AToZ"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Saved name", "sort_name": "Saved name", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": false, "public_filter": {"type": "off"}}
+        },
+        {
+          "event": {"type": "response", "request": 2, "status": 200, "now_ms": 0, "body": {"data": [{"feed_guid": "outside", "title": "Outside", "raw_medium": "musicL", "confirmed_publisher": {"feed_guid": "other"}, "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "feed_url": "https://feeds.wavlake.com/saved", "image_url": "https://images.example/saved.jpg"}, {"feed_guid": "notFollowed", "title": "Ignore", "raw_medium": "musicL", "confirmed_publisher": {"feed_guid": "c", "role": "label", "role_agreement": "both"}, "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "feed_url": "https://example.org/feed"}, {"feed_guid": "allowed", "title": "Allowed", "raw_medium": "musicL", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "feed_url": "https://example.org/feed"}, {"feed_guid": "denied", "title": "Denied", "raw_medium": "musicL", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "feed_url": "https://feeds.wavlake.com/denied"}], "pagination": {"has_more": false, "cursor": null}, "meta": {"api_version": "v1", "node_pubkey": "test"}}},
+          "effects": [],
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "AToZ"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Zulu", "sort_name": "Zulu", "sort_date": null, "curator": {"feed_guid": "c", "title": "Zulu", "label": "Artist · Curator", "role": "artist", "count": 4, "count_text": "4 playlists", "newest_playlist_at": 1764720000, "roles": ["artist", "curator"]}, "note": null, "artwork_url": "https://images.example/curator.jpg", "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": "https://images.example/saved.jpg", "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": true, "public_filter": {"type": "no_row"}}
         }
       ]
     },
     {
-      "name": "Partial public filters expose missing tokens",
+      "name": "The public playlist read observes pause, clock, close and node capabilities",
       "steps": [
         {
-          "event": {
-            "type": "node_options",
-            "body": {
-              "capabilities": [
-                "playlist_links"
-              ],
-              "include_params": {
-                "feed_list": [
-                  "link_facts"
-                ]
-              }
-            }
-          },
+          "event": {"type": "node_options", "body": {"capabilities": ["playlist_links"], "include_params": {"feed_list": ["link_facts"]}}},
           "effects": [],
-          "view": {
-            "releases": [],
-            "singleTracks": [],
-            "follows": [],
-            "allTracks": [],
-            "lists": {
-              "sorts": [
-                "AToZ",
-                "Newest",
-                "Newest",
-                "Newest"
-              ],
-              "releases": [],
-              "tracks": [],
-              "artists": [],
-              "public_rows": [],
-              "sections": [
-                [],
-                [],
-                []
-              ],
-              "search": [],
-              "needs_facts": false,
-              "missing_feed_guids": []
-            },
-            "has_artist_facts": false,
-            "artist_facts_read_at": null,
-            "artist_facts_state": {
-              "type": "idle"
-            },
-            "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
-            "public_filter": {
-              "type": "off"
-            }
-          }
+          "view": {"releases": [], "singleTracks": [], "follows": [], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "Newest"], "releases": [], "tracks": [], "artists": [], "public_rows": [], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": false, "public_filter": {"type": "off"}}
         },
         {
-          "event": {
-            "type": "filter",
-            "filter": {
-              "text": "-host:wavlake.com",
-              "fields": {
-                "search": {},
-                "lists": {}
-              }
-            }
-          },
-          "effects": [
-            {
-              "type": "send",
-              "request": 1,
-              "url": "https://node.example/v1/feeds/playlist-publishers?limit=200"
-            }
-          ],
-          "view": {
-            "releases": [],
-            "singleTracks": [],
-            "follows": [],
-            "allTracks": [],
-            "lists": {
-              "sorts": [
-                "AToZ",
-                "Newest",
-                "Newest",
-                "Newest"
-              ],
-              "releases": [],
-              "tracks": [],
-              "artists": [],
-              "public_rows": [],
-              "sections": [
-                [],
-                [],
-                []
-              ],
-              "search": [],
-              "needs_facts": false,
-              "missing_feed_guids": []
-            },
-            "has_artist_facts": false,
-            "artist_facts_read_at": null,
-            "artist_facts_state": {
-              "type": "idle"
-            },
-            "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
-            "public_filter": {
-              "type": "off"
-            }
-          }
-        },
-        {
-          "event": {
-            "type": "response",
-            "request": 1,
-            "status": 200,
-            "now_ms": 0,
-            "body": {
-              "data": [],
-              "pagination": {
-                "has_more": false,
-                "cursor": null
-              },
-              "meta": {
-                "api_version": "v1",
-                "node_pubkey": "test"
-              }
-            }
-          },
-          "effects": [
-            {
-              "type": "send",
-              "request": 2,
-              "url": "https://node.example/v1/feeds/recent?medium=musicL&limit=200"
-            }
-          ],
-          "view": {
-            "releases": [],
-            "singleTracks": [],
-            "follows": [],
-            "allTracks": [],
-            "lists": {
-              "sorts": [
-                "AToZ",
-                "Newest",
-                "Newest",
-                "Newest"
-              ],
-              "releases": [],
-              "tracks": [],
-              "artists": [],
-              "public_rows": [],
-              "sections": [
-                [],
-                [],
-                []
-              ],
-              "search": [],
-              "needs_facts": false,
-              "missing_feed_guids": []
-            },
-            "has_artist_facts": false,
-            "artist_facts_read_at": null,
-            "artist_facts_state": {
-              "type": "idle"
-            },
-            "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
-            "public_filter": {
-              "type": "off"
-            }
-          }
-        },
-        {
-          "event": {
-            "type": "response",
-            "request": 2,
-            "status": 200,
-            "now_ms": 0,
-            "body": {
-              "data": [],
-              "pagination": {
-                "has_more": false,
-                "cursor": null
-              },
-              "meta": {
-                "api_version": "v1",
-                "node_pubkey": "test"
-              }
-            }
-          },
+          "event": {"type": "load", "follows": {"follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}]}},
           "effects": [],
-          "view": {
-            "releases": [],
-            "singleTracks": [],
-            "follows": [],
-            "allTracks": [],
-            "lists": {
-              "sorts": [
-                "AToZ",
-                "Newest",
-                "Newest",
-                "Newest"
-              ],
-              "releases": [],
-              "tracks": [],
-              "artists": [],
-              "public_rows": [],
-              "sections": [
-                [],
-                [],
-                []
-              ],
-              "search": [],
-              "needs_facts": false,
-              "missing_feed_guids": []
-            },
-            "has_artist_facts": false,
-            "artist_facts_read_at": null,
-            "artist_facts_state": {
-              "type": "idle"
-            },
-            "has_public_data": true,
-            "curator_filter": {
-              "type": "partial",
-              "missing": [
-                "-host:"
-              ],
-              "note": "This list does not apply -host: of the saved filter"
-            },
-            "public_filter": {
-              "type": "partial",
-              "missing": [
-                "-host:"
-              ],
-              "note": "This list does not apply -host: of the saved filter"
-            }
-          }
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "Newest"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Saved name", "sort_name": "Saved name", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": false, "public_filter": {"type": "off"}}
+        },
+        {
+          "event": {"type": "sort", "list": "Playlists", "sort": "AToZ"},
+          "effects": [],
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "AToZ"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Saved name", "sort_name": "Saved name", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": false, "public_filter": {"type": "off"}}
+        },
+        {
+          "event": {"type": "filter", "filter": {"text": "-host:wavlake.com -artist:Ada", "fields": {"search": {}, "lists": {"feeds/recent": {"feed": ["not_host"]}, "feeds/playlist-publishers": {"publisher": ["not_host"]}}}}},
+          "effects": [],
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "AToZ"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Saved name", "sort_name": "Saved name", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": false, "public_filter": {"type": "off"}}
+        },
+        {
+          "event": {"type": "read_public_data", "now_ms": 0, "unix_secs": 0},
+          "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/feeds/playlist-publishers?limit=200"}],
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "AToZ"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Saved name", "sort_name": "Saved name", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": false, "public_filter": {"type": "off"}}
+        },
+        {
+          "event": {"type": "response", "request": 1, "status": 200, "now_ms": 0, "body": {"data": [{"feed_guid": "c", "title": "Zulu", "agreed_roles": ["artist", "curator"], "two_way_playlist_link_count": 4, "newest_playlist_at": 1764720000, "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "feed_url": "https://example.org/feed", "image_url": "https://images.example/curator.jpg"}, {"feed_guid": "notFollowed", "title": "Ignore", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "feed_url": "https://example.org/feed"}], "pagination": {"has_more": false, "cursor": null}, "meta": {"api_version": "v1", "node_pubkey": "test"}}},
+          "effects": [{"type": "send", "request": 2, "url": "https://node.example/v1/feeds/recent?medium=musicL&limit=200"}],
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "AToZ"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Saved name", "sort_name": "Saved name", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": false, "public_filter": {"type": "off"}}
+        },
+        {
+          "event": {"type": "app_paused"},
+          "effects": [],
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "AToZ"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Saved name", "sort_name": "Saved name", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": false, "public_filter": {"type": "off"}}
+        },
+        {
+          "event": {"type": "response", "request": 2, "status": 200, "now_ms": 0, "body": {"data": [{"feed_guid": "outside", "title": "Outside", "raw_medium": "musicL", "confirmed_publisher": {"feed_guid": "other"}, "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "feed_url": "https://feeds.wavlake.com/saved", "image_url": "https://images.example/saved.jpg"}, {"feed_guid": "notFollowed", "title": "Ignore", "raw_medium": "musicL", "confirmed_publisher": {"feed_guid": "c", "role": "label", "role_agreement": "both"}, "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "feed_url": "https://example.org/feed"}, {"feed_guid": "allowed", "title": "Allowed", "raw_medium": "musicL", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "feed_url": "https://example.org/feed"}, {"feed_guid": "denied", "title": "Denied", "raw_medium": "musicL", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "feed_url": "https://feeds.wavlake.com/denied"}], "pagination": {"has_more": false, "cursor": null}, "meta": {"api_version": "v1", "node_pubkey": "test"}}},
+          "effects": [],
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "AToZ"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Zulu", "sort_name": "Zulu", "sort_date": null, "curator": {"feed_guid": "c", "title": "Zulu", "label": "Artist · Curator", "role": "artist", "count": 4, "count_text": "4 playlists", "newest_playlist_at": 1764720000, "roles": ["artist", "curator"]}, "note": null, "artwork_url": "https://images.example/curator.jpg", "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": "https://images.example/saved.jpg", "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": false, "public_filter": {"type": "off"}}
+        },
+        {
+          "event": {"type": "app_resumed"},
+          "effects": [{"type": "send", "request": 3, "url": "https://node.example/v1/feeds/recent?medium=musicL&limit=200&not_host=wavlake.com"}],
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "AToZ"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Zulu", "sort_name": "Zulu", "sort_date": null, "curator": {"feed_guid": "c", "title": "Zulu", "label": "Artist · Curator", "role": "artist", "count": 4, "count_text": "4 playlists", "newest_playlist_at": 1764720000, "roles": ["artist", "curator"]}, "note": null, "artwork_url": "https://images.example/curator.jpg", "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": "https://images.example/saved.jpg", "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": false, "public_filter": {"type": "off"}}
+        },
+        {
+          "event": {"type": "response", "request": 3, "status": 429, "now_ms": 0, "body": {}, "retry_after": "2"},
+          "effects": [{"type": "wake_at", "at_ms": 2000}],
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "AToZ"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Zulu", "sort_name": "Zulu", "sort_date": null, "curator": {"feed_guid": "c", "title": "Zulu", "label": "Artist · Curator", "role": "artist", "count": 4, "count_text": "4 playlists", "newest_playlist_at": 1764720000, "roles": ["artist", "curator"]}, "note": null, "artwork_url": "https://images.example/curator.jpg", "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": "https://images.example/saved.jpg", "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": false, "public_filter": {"type": "off"}}
+        },
+        {
+          "event": {"type": "clock", "now_ms": 2000, "unix_secs": 2},
+          "effects": [{"type": "send", "request": 4, "url": "https://node.example/v1/feeds/recent?medium=musicL&limit=200&not_host=wavlake.com"}],
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "AToZ"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Zulu", "sort_name": "Zulu", "sort_date": null, "curator": {"feed_guid": "c", "title": "Zulu", "label": "Artist · Curator", "role": "artist", "count": 4, "count_text": "4 playlists", "newest_playlist_at": 1764720000, "roles": ["artist", "curator"]}, "note": null, "artwork_url": "https://images.example/curator.jpg", "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": "https://images.example/saved.jpg", "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": false, "public_filter": {"type": "off"}}
+        },
+        {
+          "event": {"type": "closed"},
+          "effects": [],
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "AToZ"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Zulu", "sort_name": "Zulu", "sort_date": null, "curator": {"feed_guid": "c", "title": "Zulu", "label": "Artist · Curator", "role": "artist", "count": 4, "count_text": "4 playlists", "newest_playlist_at": 1764720000, "roles": ["artist", "curator"]}, "note": null, "artwork_url": "https://images.example/curator.jpg", "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": "https://images.example/saved.jpg", "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": false, "public_filter": {"type": "off"}}
+        },
+        {
+          "event": {"type": "response", "request": 4, "status": 200, "now_ms": 2000, "body": {"data": [{"feed_guid": "stale", "title": "Stale", "raw_medium": "musicL", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "feed_url": "https://example.org/feed"}], "pagination": {"has_more": false, "cursor": null}, "meta": {"api_version": "v1", "node_pubkey": "test"}}},
+          "effects": [],
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "AToZ"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Zulu", "sort_name": "Zulu", "sort_date": null, "curator": {"feed_guid": "c", "title": "Zulu", "label": "Artist · Curator", "role": "artist", "count": 4, "count_text": "4 playlists", "newest_playlist_at": 1764720000, "roles": ["artist", "curator"]}, "note": null, "artwork_url": "https://images.example/curator.jpg", "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": "https://images.example/saved.jpg", "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": false, "public_filter": {"type": "off"}}
+        },
+        {
+          "event": {"type": "public_playlists_filter", "on": false},
+          "effects": [],
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "AToZ"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Zulu", "sort_name": "Zulu", "sort_date": null, "curator": {"feed_guid": "c", "title": "Zulu", "label": "Artist · Curator", "role": "artist", "count": 4, "count_text": "4 playlists", "newest_playlist_at": 1764720000, "roles": ["artist", "curator"]}, "note": null, "artwork_url": "https://images.example/curator.jpg", "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": "https://images.example/saved.jpg", "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}, {"id": "playlist:allowed", "follow": {"kind": "playlist", "key": "allowed", "name": "Allowed"}, "title": "Allowed", "sort_name": "Allowed", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": false, "route": {"kind": "playlist", "key": "allowed", "name": "Allowed"}}, {"id": "playlist:denied", "follow": {"kind": "playlist", "key": "denied", "name": "Denied"}, "title": "Denied", "sort_name": "Denied", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": false, "route": {"kind": "playlist", "key": "denied", "name": "Denied"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": true, "public_filter": {"type": "off"}}
+        },
+        {
+          "event": {"type": "public_playlists_filter", "on": true},
+          "effects": [],
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "AToZ"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Zulu", "sort_name": "Zulu", "sort_date": null, "curator": {"feed_guid": "c", "title": "Zulu", "label": "Artist · Curator", "role": "artist", "count": 4, "count_text": "4 playlists", "newest_playlist_at": 1764720000, "roles": ["artist", "curator"]}, "note": null, "artwork_url": "https://images.example/curator.jpg", "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": "https://images.example/saved.jpg", "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": false, "public_filter": {"type": "off"}}
+        },
+        {
+          "event": {"type": "read_public_data", "now_ms": 0, "unix_secs": 0},
+          "effects": [{"type": "send", "request": 5, "url": "https://node.example/v1/feeds/playlist-publishers?limit=200"}],
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "AToZ"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Saved name", "sort_name": "Saved name", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": false, "public_filter": {"type": "off"}}
+        },
+        {
+          "event": {"type": "node_options", "body": {"capabilities": []}},
+          "effects": [],
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "AToZ"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Saved name", "sort_name": "Saved name", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": false, "public_filter": {"type": "off"}}
+        },
+        {
+          "event": {"type": "response", "request": 5, "status": 200, "now_ms": 2000, "body": {"data": [{"feed_guid": "c", "title": "Zulu", "agreed_roles": ["artist", "curator"], "two_way_playlist_link_count": 4, "newest_playlist_at": 1764720000, "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "feed_url": "https://example.org/feed", "image_url": "https://images.example/curator.jpg"}, {"feed_guid": "notFollowed", "title": "Ignore", "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "feed_url": "https://example.org/feed"}], "pagination": {"has_more": false, "cursor": null}, "meta": {"api_version": "v1", "node_pubkey": "test"}}},
+          "effects": [],
+          "view": {"releases": [], "singleTracks": [], "follows": [{"kind": "curator", "key": "c", "name": "Saved name"}, {"kind": "playlist", "key": "outside", "name": "Outside"}], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "AToZ"], "releases": [], "tracks": [], "artists": [], "public_rows": [{"id": "curator:c", "follow": {"kind": "curator", "key": "c", "name": "Saved name"}, "title": "Saved name", "sort_name": "Saved name", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "curator", "key": "c", "name": "Saved name"}}, {"id": "playlist:outside", "follow": {"kind": "playlist", "key": "outside", "name": "Outside"}, "title": "Outside", "sort_name": "Outside", "sort_date": null, "curator": null, "note": null, "artwork_url": null, "is_followed": true, "route": {"kind": "playlist", "key": "outside", "name": "Outside"}}], "sections": [[], [], []], "search": [], "needs_facts": false, "missing_feed_guids": []}, "has_artist_facts": false, "artist_facts_read_at": null, "artist_facts_state": {"type": "idle"}, "has_public_data": false, "public_filter": {"type": "off"}}
         }
       ]
     },
@@ -10912,9 +10013,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -11086,9 +10184,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -11259,9 +10354,6 @@
               "type": "loading"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -11447,9 +10539,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -11692,9 +10781,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -11892,9 +10978,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -12093,9 +11176,6 @@
               "type": "loading"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -12315,9 +11395,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -12400,9 +11477,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             },
@@ -12487,9 +11561,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             },
@@ -12573,9 +11644,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             },
@@ -12659,9 +11727,6 @@
               "type": "loading"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             },
@@ -12744,9 +11809,6 @@
               "type": "loading"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             },
@@ -12840,9 +11902,6 @@
               "type": "loading"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             },
@@ -12957,9 +12016,6 @@
               "type": "loading"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             },
@@ -13049,9 +12105,6 @@
               "type": "loading"
             },
             "has_public_data": true,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             },
@@ -13141,9 +12194,6 @@
               "type": "idle"
             },
             "has_public_data": true,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             },
@@ -13234,9 +12284,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             },
@@ -13314,9 +12361,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             },
@@ -13402,9 +12446,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             },
@@ -13489,9 +12530,6 @@
               "type": "loading"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             },
@@ -13575,9 +12613,6 @@
               "type": "loading"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             },
@@ -13672,9 +12707,6 @@
               "type": "loading"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             },
@@ -13763,9 +12795,6 @@
               "type": "loading"
             },
             "has_public_data": true,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             },
@@ -13854,9 +12883,6 @@
               "type": "idle"
             },
             "has_public_data": true,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             },
@@ -13920,9 +12946,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -13972,9 +12995,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -14036,9 +13056,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -14113,9 +13130,6 @@
               "type": "idle"
             },
             "has_public_data": false,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -14236,9 +13250,6 @@
               "type": "idle"
             },
             "has_public_data": true,
-            "curator_filter": {
-              "type": "off"
-            },
             "public_filter": {
               "type": "off"
             }
@@ -14255,7 +13266,7 @@
         {"event": {"type": "node_options", "body": {"capabilities": [], "include_params": {"feed_list": ["link_facts"]}}}, "effects": [], "view": {"releases": [], "singleTracks": [], "follows": [], "allTracks": []}},
         {"event": {"type": "add_release", "release": {"feedGuid": "r", "title": "r", "artist": "Track artist", "typeWord": "Album", "tracks": [], "artistInputs": {"releaseArtist": "Inferred", "releaseArtistSource": "itunes_author", "publishers": [{"publisher_feed_guid": "Inferred", "remote_feed_title": "Inferred", "direction": "music_to_publisher", "two_way_validated": true, "role_agreement": "none"}, {"publisher_feed_guid": "Stated", "remote_feed_title": "Stated", "direction": "music_to_publisher", "two_way_validated": true, "role_agreement": "both", "publisher_rel": "artist", "music_rel": "artist"}]}}}, "effects": [{"type": "save_library", "json": {"releases": [{"feedGuid": "r", "title": "r", "artist": "Track artist", "typeWord": "Album", "tracks": [], "artistInputs": {"releaseArtist": "Inferred", "releaseArtistSource": "itunes_author", "publishers": [{"publisher_feed_guid": "Inferred", "remote_feed_title": "Inferred", "direction": "music_to_publisher", "two_way_validated": true, "role_agreement": "none"}, {"publisher_feed_guid": "Stated", "remote_feed_title": "Stated", "direction": "music_to_publisher", "two_way_validated": true, "role_agreement": "both", "publisher_rel": "artist", "music_rel": "artist"}]}}], "singleTracks": []}}], "view": {"releases": [{"feedGuid": "r", "title": "r", "artist": "Track artist", "typeWord": "Album", "tracks": [], "artistInputs": {"releaseArtist": "Inferred", "releaseArtistSource": "itunes_author", "publishers": [{"publisher_feed_guid": "Inferred", "remote_feed_title": "Inferred", "direction": "music_to_publisher", "two_way_validated": true, "role_agreement": "none"}, {"publisher_feed_guid": "Stated", "remote_feed_title": "Stated", "direction": "music_to_publisher", "two_way_validated": true, "role_agreement": "both", "publisher_rel": "artist", "music_rel": "artist"}]}}], "singleTracks": [], "follows": [], "allTracks": []}},
         {"event": {"type": "read_artist_facts", "now_ms": 0, "unix_secs": 0, "refresh": false}, "effects": [{"type": "send", "request": 1, "url": "https://node.example/v1/feeds/recent?medium=publisher&include=link_facts&limit=200"}], "view": {"releases": [{"feedGuid": "r", "title": "r", "artist": "Track artist", "typeWord": "Album", "tracks": [], "artistInputs": {"releaseArtist": "Inferred", "releaseArtistSource": "itunes_author", "publishers": [{"publisher_feed_guid": "Inferred", "remote_feed_title": "Inferred", "direction": "music_to_publisher", "two_way_validated": true, "role_agreement": "none"}, {"publisher_feed_guid": "Stated", "remote_feed_title": "Stated", "direction": "music_to_publisher", "two_way_validated": true, "role_agreement": "both", "publisher_rel": "artist", "music_rel": "artist"}]}}], "singleTracks": [], "follows": [], "allTracks": []}},
-        {"event": {"type": "response", "request": 1, "status": 200, "now_ms": 0, "body": {"data": [{"feed_guid": "Inferred", "title": "Inferred", "two_way_link_count": 1, "agreed_roles": [], "confirmed_release_artists": ["Inferred"], "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "feed_url": "https://example.org/feed"}, {"feed_guid": "Stated", "title": "Stated", "two_way_link_count": 1, "agreed_roles": ["artist"], "confirmed_release_artists": ["Stated"], "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "feed_url": "https://example.org/feed", "cover_image_urls": ["https://images.example/a.jpg", "https://images.example/b.jpg"]}], "pagination": {"has_more": false, "cursor": null}, "meta": {"api_version": "v1", "node_pubkey": "test"}}}, "effects": [], "view": {"releases": [{"feedGuid": "r", "title": "r", "artist": "Track artist", "typeWord": "Album", "tracks": [], "artistInputs": {"releaseArtist": "Inferred", "releaseArtistSource": "itunes_author", "publishers": [{"publisher_feed_guid": "Inferred", "remote_feed_title": "Inferred", "direction": "music_to_publisher", "two_way_validated": true, "role_agreement": "none"}, {"publisher_feed_guid": "Stated", "remote_feed_title": "Stated", "direction": "music_to_publisher", "two_way_validated": true, "role_agreement": "both", "publisher_rel": "artist", "music_rel": "artist"}]}}], "singleTracks": [], "follows": [], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "Newest"], "releases": [{"feedGuid": "r", "title": "r", "artist": "Track artist", "typeWord": "Album", "tracks": [], "artistInputs": {"releaseArtist": "Inferred", "releaseArtistSource": "itunes_author", "publishers": [{"publisher_feed_guid": "Inferred", "remote_feed_title": "Inferred", "direction": "music_to_publisher", "two_way_validated": true, "role_agreement": "none"}, {"publisher_feed_guid": "Stated", "remote_feed_title": "Stated", "direction": "music_to_publisher", "two_way_validated": true, "role_agreement": "both", "publisher_rel": "artist", "music_rel": "artist"}]}}], "tracks": [], "artists": [{"id": "publisher:Inferred", "title": "Inferred", "kind": "Inferred", "type_word": "Artist · role from the release", "hollow": true, "link_state": "role_from_release", "route": {"Publisher": {"feed_guid": "Inferred", "name": "Inferred"}}, "sort_date": null, "feed_guids": ["r"], "release_ids": ["r"], "single_track_ids": [], "artwork_url": null}, {"id": "publisher:Stated", "title": "Stated", "kind": "Stated", "type_word": "Artist", "hollow": false, "link_state": "confirmed", "route": {"Publisher": {"feed_guid": "Stated", "name": "Stated"}}, "sort_date": null, "feed_guids": ["r"], "release_ids": ["r"], "single_track_ids": [], "artwork_url": null, "cover_image_urls": ["https://images.example/a.jpg", "https://images.example/b.jpg"]}], "public_rows": [], "sections": [[{"letter": "I", "ids": ["publisher:Inferred"]}, {"letter": "S", "ids": ["publisher:Stated"]}], [{"letter": "", "ids": ["r"]}], []], "search": [], "needs_facts": true, "missing_feed_guids": []}, "has_artist_facts": true, "artist_facts_read_at": 0, "artist_facts_state": {"type": "idle"}, "has_public_data": false, "curator_filter": {"type": "off"}, "public_filter": {"type": "off"}}}
+        {"event": {"type": "response", "request": 1, "status": 200, "now_ms": 0, "body": {"data": [{"feed_guid": "Inferred", "title": "Inferred", "two_way_link_count": 1, "agreed_roles": [], "confirmed_release_artists": ["Inferred"], "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "feed_url": "https://example.org/feed"}, {"feed_guid": "Stated", "title": "Stated", "two_way_link_count": 1, "agreed_roles": ["artist"], "confirmed_release_artists": ["Stated"], "copy_count": 0, "created_at": 0, "updated_at": 0, "explicit": false, "feed_url": "https://example.org/feed", "cover_image_urls": ["https://images.example/a.jpg", "https://images.example/b.jpg"]}], "pagination": {"has_more": false, "cursor": null}, "meta": {"api_version": "v1", "node_pubkey": "test"}}}, "effects": [], "view": {"releases": [{"feedGuid": "r", "title": "r", "artist": "Track artist", "typeWord": "Album", "tracks": [], "artistInputs": {"releaseArtist": "Inferred", "releaseArtistSource": "itunes_author", "publishers": [{"publisher_feed_guid": "Inferred", "remote_feed_title": "Inferred", "direction": "music_to_publisher", "two_way_validated": true, "role_agreement": "none"}, {"publisher_feed_guid": "Stated", "remote_feed_title": "Stated", "direction": "music_to_publisher", "two_way_validated": true, "role_agreement": "both", "publisher_rel": "artist", "music_rel": "artist"}]}}], "singleTracks": [], "follows": [], "allTracks": [], "lists": {"sorts": ["AToZ", "Newest", "Newest", "Newest"], "releases": [{"feedGuid": "r", "title": "r", "artist": "Track artist", "typeWord": "Album", "tracks": [], "artistInputs": {"releaseArtist": "Inferred", "releaseArtistSource": "itunes_author", "publishers": [{"publisher_feed_guid": "Inferred", "remote_feed_title": "Inferred", "direction": "music_to_publisher", "two_way_validated": true, "role_agreement": "none"}, {"publisher_feed_guid": "Stated", "remote_feed_title": "Stated", "direction": "music_to_publisher", "two_way_validated": true, "role_agreement": "both", "publisher_rel": "artist", "music_rel": "artist"}]}}], "tracks": [], "artists": [{"id": "publisher:Inferred", "title": "Inferred", "kind": "Inferred", "type_word": "Artist · role from the release", "hollow": true, "link_state": "role_from_release", "route": {"Publisher": {"feed_guid": "Inferred", "name": "Inferred"}}, "sort_date": null, "feed_guids": ["r"], "release_ids": ["r"], "single_track_ids": [], "artwork_url": null}, {"id": "publisher:Stated", "title": "Stated", "kind": "Stated", "type_word": "Artist", "hollow": false, "link_state": "confirmed", "route": {"Publisher": {"feed_guid": "Stated", "name": "Stated"}}, "sort_date": null, "feed_guids": ["r"], "release_ids": ["r"], "single_track_ids": [], "artwork_url": null, "cover_image_urls": ["https://images.example/a.jpg", "https://images.example/b.jpg"]}], "public_rows": [], "sections": [[{"letter": "I", "ids": ["publisher:Inferred"]}, {"letter": "S", "ids": ["publisher:Stated"]}], [{"letter": "", "ids": ["r"]}], []], "search": [], "needs_facts": true, "missing_feed_guids": []}, "has_artist_facts": true, "artist_facts_read_at": 0, "artist_facts_state": {"type": "idle"}, "has_public_data": false, "public_filter": {"type": "off"}}}
       ]
     }
   ]

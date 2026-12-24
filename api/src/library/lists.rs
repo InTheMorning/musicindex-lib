@@ -510,7 +510,12 @@ impl LibraryModel {
                 self.sorts[2],
             ),
         ];
-        let public_rows = super::public::rows(&view.follows, self.sorts[3], self.remote.matching());
+        let public_rows = super::public::rows(
+            &view.follows,
+            self.sorts[3],
+            self.remote.saved_rows.as_ref(),
+            self.remote.public_rows().unwrap_or_default(),
+        );
         let unix_secs = self.followed.unix_secs;
         let day_start = self
             .day_start_secs

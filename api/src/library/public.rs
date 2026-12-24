@@ -1,7 +1,8 @@
 //! The public follow rows (Rainbrook ADR 0044 items 5 to 14 and 36).
 
-use super::remote::PublicData;
+use super::remote::SavedRows;
 use super::{Follow, FollowKind, ListSort};
+use crate::RecentFeedRow;
 use musicindex_publisher::curators::{CuratorOrder, CuratorRouteRow, PlaylistLink, curator_rows};
 use musicindex_publisher::row_text::RowDot;
 use serde::Serialize;
@@ -96,7 +97,8 @@ fn sorted(sort: ListSort, rows: Vec<LibraryFollowRow>) -> Vec<LibraryFollowRow> 
 pub(super) fn rows(
     follows: &[Follow],
     sort: ListSort,
-    data: Option<&PublicData>,
+    data: Option<&SavedRows>,
+    public_playlists: &[RecentFeedRow],
 ) -> Vec<LibraryFollowRow> {
     let curators: Vec<_> = follows
         .iter()
@@ -106,19 +108,14 @@ pub(super) fn rows(
         .iter()
         .filter(|f| f.kind == FollowKind::Playlist)
         .collect();
-    let Some(data) = data else {
-        let mut rows = sorted(sort, curators.iter().map(|f| row(f)).collect());
-        rows.extend(sorted(sort, playlists.iter().map(|f| row(f)).collect()));
-        return rows;
-    };
     let route: Vec<_> = data
-        .curators
-        .iter()
+        .into_iter()
+        .flat_map(|data| &data.curators)
         .filter(|c| curators.iter().any(|f| f.key == c.feed_guid))
         .collect();
     let loaded: Vec<_> = data
-        .playlists
-        .iter()
+        .into_iter()
+        .flat_map(|data| &data.playlists)
         .filter(|p| playlists.iter().any(|f| f.key == p.feed_guid))
         .collect();
     let details = curator_rows(
@@ -169,7 +166,7 @@ pub(super) fn rows(
         .map(|f| row(f))
         .collect();
     rows.extend(sorted(sort, plain));
-    let hidden = |p: &crate::RecentFeedRow| {
+    let hidden = |p: &RecentFeedRow| {
         p.confirmed_publisher
             .as_ref()
             .is_some_and(|p| curators.iter().any(|f| f.key == p.feed_guid))
@@ -179,33 +176,40 @@ pub(super) fn rows(
         playlists
             .iter()
             .filter_map(|f| {
-                let playlist = loaded.iter().find(|p| p.feed_guid == f.key);
-                if playlist.is_some_and(|p| hidden(p)) {
+                let playlist = loaded.iter().copied().find(|p| p.feed_guid == f.key);
+                if playlist.is_some_and(hidden) {
                     return None;
                 }
                 let mut item = row(f);
-                if playlist.is_some_and(|p| p.unconfirmed_publisher.is_some()) {
-                    item.note = Some("unverified link".into());
+                if let Some(playlist) = playlist {
+                    item.artwork_url.clone_from(&playlist.image_url);
+                    if playlist.unconfirmed_publisher.is_some() {
+                        item.note = Some("unverified link".into());
+                    }
                 }
                 Some(item)
             })
             .collect(),
     ));
-    rows.extend(public_playlist_rows(data, &playlists, &hidden, sort));
+    rows.extend(public_playlist_rows(
+        public_playlists,
+        &playlists,
+        &hidden,
+        sort,
+    ));
     rows
 }
 
 fn public_playlist_rows(
-    data: &PublicData,
+    rows: &[RecentFeedRow],
     playlists: &[&Follow],
-    hidden: &impl Fn(&crate::RecentFeedRow) -> bool,
+    hidden: &impl Fn(&RecentFeedRow) -> bool,
     sort: ListSort,
 ) -> Vec<LibraryFollowRow> {
     let mut seen = std::collections::HashSet::new();
     sorted(
         sort,
-        data.playlists
-            .iter()
+        rows.iter()
             .filter(|p| {
                 !playlists.iter().any(|f| f.key == p.feed_guid)
                     && !hidden(p)

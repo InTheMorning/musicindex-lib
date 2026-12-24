@@ -1186,7 +1186,7 @@ func runPlaylists028(_ path: String) throws {
             var view = LibraryModel().view(language: "en")
             let state: FilterState
             switch text(c,"state") { case "off": state = .off; case "full": state = .full; case "partial": state = .partial(missing:[],note:"note"); case "no_row": state = .noRow; default: state = .tooManyExclusions(note:"note") }
-            view.curatorFilter = state;view.publicFilter = state
+            view.publicFilter = state
             let sections = playlistsSections(playlists:model.snapshot(),library:view,sort:.newest).sections.map { s in switch s { case .yours: "Yours"; case .curators: "Curators"; case .publicList: "PublicList" } }
             try check028(sections == c["expect"] as! [String])
             try check028(playlistsSectionTitle(section:.yours) == "Your playlists")

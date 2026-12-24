@@ -429,10 +429,12 @@ pub enum LibraryEvent {
     },
     /// Reads the public curators and playlists.
     ReadPublicData { now_ms: u64, unix_secs: i64 },
-    /// Sets the saved catalog filter for followed feed reads.
+    /// Sets the saved filter and its node fields.
     Filter {
         filter: Option<crate::api::ListFilter>,
     },
+    /// Sets the public playlist filter toggle.
+    PublicPlaylistsFilter { on: bool },
     /// Starts a due read or an explicit refresh.
     ReadFollowedFeeds {
         now_ms: u64,
@@ -552,6 +554,7 @@ impl TryFrom<LibraryEvent> for core::LibraryEvent {
             LibraryEvent::Filter { filter } => Self::Filter {
                 filter: filter.and_then(crate::api::ListFilter::parsed),
             },
+            LibraryEvent::PublicPlaylistsFilter { on } => Self::PublicPlaylistsFilter { on },
             LibraryEvent::ReadFollowedFeeds {
                 now_ms,
                 unix_secs,
@@ -665,10 +668,8 @@ pub struct LibraryView {
     pub artist_facts_read_at: Option<i64>,
     /// The facts read state.
     pub artist_facts_state: crate::api::ListState,
-    /// The public data matches the catalog filter.
+    /// The saved row facts and the current public playlists are complete.
     pub has_public_data: bool,
-    /// The curator filter state.
-    pub curator_filter: crate::api::FilterState,
     /// The public playlist filter state.
     pub public_filter: crate::api::FilterState,
 
@@ -701,7 +702,6 @@ impl From<core::LibraryView> for LibraryView {
             artist_facts_read_at: view.artist_facts_read_at,
             artist_facts_state: view.artist_facts_state.into(),
             has_public_data: view.has_public_data,
-            curator_filter: view.curator_filter.into(),
             public_filter: view.public_filter.into(),
             followed_feeds: view.followed_feeds,
             followed_feeds_by_follow: view

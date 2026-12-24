@@ -205,6 +205,7 @@ private fun event(v: JSONObject, root: File): LibraryEvent = when (v.getString("
                 }
             }))
     })
+    "public_playlists_filter" -> LibraryEvent.PublicPlaylistsFilter(v.getBoolean("on"))
     "read_followed_feeds" -> LibraryEvent.ReadFollowedFeeds(v.getLong("now_ms").toULong(), v.getLong("unix_secs"), v.getBoolean("refresh"))
     "response" -> LibraryEvent.Response(v.getLong("request").toULong(), v.getInt("status").toUShort(), v.optional("retry_after") as? String, v.getJSONObject("body").toString().toByteArray(), v.getLong("now_ms").toULong())
     "network_failed" -> LibraryEvent.NetworkFailed(v.getLong("request").toULong())
@@ -346,7 +347,7 @@ fun main(args: Array<String>) {
                 if (step.getJSONObject("view").has("has_artist_facts")) {
                     actual.put("has_artist_facts", v.hasArtistFacts).put("artist_facts_read_at", v.artistFactsReadAt ?: JSONObject.NULL)
                         .put("artist_facts_state", state(v.artistFactsState)).put("has_public_data", v.hasPublicData)
-                        .put("curator_filter", filterState(v.curatorFilter)).put("public_filter", filterState(v.publicFilter))
+                        .put("public_filter", filterState(v.publicFilter))
                 }
                 if (step.getJSONObject("view").has("lists")) actual.put("lists", obj(v.lists))
                 if (step.getJSONObject("view").has("podcasts")) actual.put("podcasts", podcasts(model, v))

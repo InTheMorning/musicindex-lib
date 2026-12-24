@@ -213,6 +213,7 @@ func event(_ v: Object, _ root: URL) -> LibraryEvent {
                 lists: fields["lists"] as! [String: [String: [String]]]))
         }
         return .filter(filter: filter)
+    case "public_playlists_filter": return .publicPlaylistsFilter(on: v["on"] as! Bool)
     case "read_followed_feeds": return .readFollowedFeeds(nowMs: (v["now_ms"] as! NSNumber).uint64Value, unixSecs: (v["unix_secs"] as! NSNumber).int64Value, refresh: v["refresh"] as! Bool)
     case "response": return .response(request: (v["request"] as! NSNumber).uint64Value, status: (v["status"] as! NSNumber).uint16Value, retryAfter: v["retry_after"] as? String, body: try! JSONSerialization.data(withJSONObject: v["body"]!), nowMs: (v["now_ms"] as! NSNumber).uint64Value)
     case "network_failed": return .networkFailed(request: (v["request"] as! NSNumber).uint64Value)
@@ -355,7 +356,6 @@ for c in cases {
             actual["artist_facts_read_at"] = v.artistFactsReadAt.map { $0 as Any } ?? NSNull()
             actual["artist_facts_state"] = state(v.artistFactsState)
             actual["has_public_data"] = v.hasPublicData
-            actual["curator_filter"] = filterState(v.curatorFilter)
             actual["public_filter"] = filterState(v.publicFilter)
         }
         if (step["view"] as! Object)["lists"] != nil { actual["lists"] = object(v.lists) }

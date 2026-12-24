@@ -321,7 +321,7 @@ pub fn playlists_sections(
         )
     };
     let mut sections = vec![PlaylistsSection::Yours];
-    if !curators.is_empty() || note(&library.curator_filter) {
+    if !curators.is_empty() {
         sections.push(PlaylistsSection::Curators);
     }
     if !public_rows.is_empty() || note(&library.public_filter) {
