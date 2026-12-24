@@ -6,8 +6,8 @@ use crate::generated::{
 };
 use crate::request::{ListFailure, Page, PagedRequest, RequestState, Requests, Response};
 use crate::{
-    FilterState, ListEffect, ListFilter, ListState, NodeOptions, RecentFeedRow, RecentFeedsEvent,
-    RecentFeedsList, RecentFeedsQuery,
+    FilterState, ListEffect, ListFilter, ListState, NodeOptions, RecentFeedsEvent, RecentFeedsList,
+    RecentFeedsQuery,
 };
 use musicindex_language::Language;
 
@@ -28,7 +28,7 @@ pub(super) const FILTERED_PLAYLISTS_SOURCE: u8 = 5;
 #[derive(Debug)]
 pub(super) struct SavedRows {
     pub curators: Vec<PlaylistPublisherRow>,
-    pub playlists: Vec<RecentFeedRow>,
+    pub playlists: Vec<FeedResponse>,
 }
 
 #[derive(Debug)]
@@ -37,7 +37,7 @@ enum PublicPlaylists {
     Unfiltered,
     Reading,
     Filtered {
-        rows: Vec<RecentFeedRow>,
+        rows: Vec<FeedResponse>,
         filter: FilterState,
     },
 }
@@ -123,7 +123,7 @@ impl Remote {
             self.requests.state(&r.page).view(language)
         })
     }
-    pub fn public_rows(&self) -> Option<&[RecentFeedRow]> {
+    pub fn public_rows(&self) -> Option<&[FeedResponse]> {
         match &self.public {
             PublicPlaylists::Unfiltered => self
                 .saved_rows
@@ -211,19 +211,21 @@ impl Remote {
         if self.curators.is_none() {
             return;
         }
-        let view = self.recent.view(Language::En);
-        match view.state {
-            ListState::Failed { .. } => {
+        let Some((state, can_load_more)) = self.recent.read() else {
+            return;
+        };
+        match state {
+            RequestState::Failed { .. } => {
                 self.curators = None;
                 self.recent.update(RecentFeedsEvent::Closed);
             }
-            ListState::Idle if view.can_load_more => {
+            RequestState::Idle if can_load_more => {
                 effects.extend(self.recent.update(RecentFeedsEvent::LoadMore));
             }
-            ListState::Idle => {
+            RequestState::Idle => {
                 self.saved_rows = self.curators.take().map(|curators| SavedRows {
                     curators,
-                    playlists: view.rows,
+                    playlists: self.recent.take_rows().0,
                 });
                 self.recent.update(RecentFeedsEvent::Closed);
                 self.restart_playlists(filtered);
@@ -235,17 +237,19 @@ impl Remote {
         if !matches!(self.public, PublicPlaylists::Reading) {
             return;
         }
-        let view = self.filtered.view(Language::En);
-        self.public = match view.state {
-            ListState::Failed { .. } => PublicPlaylists::Hidden,
-            ListState::Idle if view.can_load_more => {
+        let Some((state, can_load_more)) = self.filtered.read() else {
+            return;
+        };
+        self.public = match state {
+            RequestState::Failed { .. } => PublicPlaylists::Hidden,
+            RequestState::Idle if can_load_more => {
                 effects.extend(self.filtered.update(RecentFeedsEvent::LoadMore));
                 return;
             }
-            ListState::Idle => PublicPlaylists::Filtered {
-                rows: view.rows,
-                filter: view.filter,
-            },
+            RequestState::Idle => {
+                let (rows, filter) = self.filtered.take_rows();
+                PublicPlaylists::Filtered { rows, filter }
+            }
             _ => return,
         };
         self.filtered.update(RecentFeedsEvent::Closed);

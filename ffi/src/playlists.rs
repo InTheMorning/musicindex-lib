@@ -1,6 +1,7 @@
 //! Playlist bindings (musicindex ADR 0117 R-CORE-1).
 use crate::library::{LibraryBindingError, LibraryFollowRow, LibraryTrack, LibraryView, ListSort};
 use musicindex_api::library as core;
+use musicindex_language::Language;
 use std::sync::{Arc, Mutex};
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct PersonalPlaylistEntry {
@@ -216,14 +217,17 @@ impl From<core::PlaylistsSection> for PlaylistsSection {
 }
 #[uniffi::export]
 #[must_use]
-pub fn playlists_section_title(section: PlaylistsSection) -> String {
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI passes the language by value."
+)]
+pub fn playlists_section_title(section: PlaylistsSection, language: String) -> String {
     match section {
         PlaylistsSection::Yours => core::PlaylistsSection::Yours,
         PlaylistsSection::Curators => core::PlaylistsSection::Curators,
         PlaylistsSection::PublicList => core::PlaylistsSection::PublicList,
     }
-    .title()
-    .into()
+    .title(Language::from_tag(&language))
 }
 #[derive(Clone, Debug, uniffi::Record)]
 pub struct PlaylistsSectionsView {

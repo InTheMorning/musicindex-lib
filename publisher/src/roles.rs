@@ -3,6 +3,7 @@
 //! musicindex ADR 0081 R-CURATOR-1 gives the sequence of the known roles.
 //! ADR 0158 R-AGREED-2 gives the label and dot for agreed roles.
 
+use musicindex_language::{Language, Message};
 use std::collections::HashSet;
 
 use crate::row_text::RowDot;
@@ -63,18 +64,19 @@ impl KnownRole {
     /// The screen word of the role (musicindex ADR 0102 R-WORD-4 item 2). The
     /// role `hosting` has the word "Publisher".
     #[must_use]
-    pub const fn screen_word(self) -> &'static str {
-        match self {
-            Self::Artist => "Artist",
-            Self::Label => "Label",
-            Self::Hosting => "Publisher",
-            Self::Curator => "Curator",
-            Self::Producer => "Producer",
-            Self::Host => "Host",
-            Self::Author => "Author",
-            Self::Network => "Network",
-            Self::Sponsor => "Sponsor",
-        }
+    pub fn screen_word(self, language: Language) -> String {
+        let message = match self {
+            Self::Artist => Message::RoleArtist,
+            Self::Label => Message::RoleLabel,
+            Self::Hosting => Message::RoleHosting,
+            Self::Curator => Message::RoleCurator,
+            Self::Producer => Message::RoleProducer,
+            Self::Host => Message::RoleHost,
+            Self::Author => Message::RoleAuthor,
+            Self::Network => Message::RoleNetwork,
+            Self::Sponsor => Message::RoleSponsor,
+        };
+        language.text(message, &[])
     }
 
     /// The known role of one word. The match ignores capitals. A different word
@@ -154,13 +156,16 @@ pub struct RoleLabel {
 }
 
 /// The word of a feed with no role (musicindex ADR 0102 R-WORD-3 item 4).
-pub const FEED_WORD: &str = "Feed";
+#[must_use]
+pub fn feed_word(language: Language) -> String {
+    language.text(Message::RowFeed, &[])
+}
 
 /// Gives the role label of a set of known roles. The label lists each role in
 /// the sequence of [`KnownRole::ALL`].
 #[must_use]
-pub fn role_label(roles: &[KnownRole]) -> RoleLabel {
-    agreed_role_label(roles, &[])
+pub fn role_label(roles: &[KnownRole], language: Language) -> RoleLabel {
+    agreed_role_label(roles, &[], language)
 }
 
 /// Gives the known and other roles from agreed role tokens.
@@ -200,19 +205,23 @@ fn split_words(words: impl Iterator<Item = String>) -> (Vec<KnownRole>, Vec<Stri
 /// Gives the label and dot from a list of agreed role tokens
 /// (musicindex ADR 0158 R-AGREED-1 and R-AGREED-2).
 #[must_use]
-pub fn agreed_values_label<S: AsRef<str>>(values: &[S]) -> RoleLabel {
+pub fn agreed_values_label<S: AsRef<str>>(values: &[S], language: Language) -> RoleLabel {
     let (known, other) = agreed_roles(values);
-    agreed_role_label(&known, &other)
+    agreed_role_label(&known, &other, language)
 }
 
 /// Gives the label from known roles and the sorted other roles.
-pub(crate) fn agreed_role_label(roles: &[KnownRole], other_roles: &[String]) -> RoleLabel {
+pub(crate) fn agreed_role_label(
+    roles: &[KnownRole],
+    other_roles: &[String],
+    language: Language,
+) -> RoleLabel {
     let ordered = KnownRole::ALL
         .into_iter()
         .filter(|role| roles.contains(role));
     let role = ordered.clone().next();
     let words: Vec<_> = ordered
-        .map(|role| role.screen_word().to_owned())
+        .map(|role| role.screen_word(language))
         .chain(other_roles.iter().map(|word| {
             let mut chars = word.chars();
             let first = chars
@@ -222,7 +231,7 @@ pub(crate) fn agreed_role_label(roles: &[KnownRole], other_roles: &[String]) -> 
         }))
         .collect();
     let (text, dot) = if words.is_empty() {
-        (FEED_WORD.to_owned(), RowDot::Feed)
+        (feed_word(language), RowDot::Feed)
     } else {
         (
             words.join(" · "),
@@ -258,7 +267,7 @@ mod tests {
 
     #[test]
     fn agreed_words_are_not_divided_again() {
-        let label = agreed_values_label(&[" Record label ", "Zine", "", "  "]);
+        let label = agreed_values_label(&[" Record label ", "Zine", "", "  "], Language::En);
         assert_eq!(label.text, "Record label · Zine");
         assert_eq!(label.role, None);
         assert_eq!(label.dot, RowDot::Neutral);

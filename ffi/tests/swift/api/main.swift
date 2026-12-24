@@ -1189,7 +1189,7 @@ func runPlaylists028(_ path: String) throws {
             view.publicFilter = state
             let sections = playlistsSections(playlists:model.snapshot(),library:view,sort:.newest).sections.map { s in switch s { case .yours: "Yours"; case .curators: "Curators"; case .publicList: "PublicList" } }
             try check028(sections == c["expect"] as! [String])
-            try check028(playlistsSectionTitle(section:.yours) == "Your playlists")
+            try check028(playlistsSectionTitle(section:.yours, language: "en") == "Your playlists")
         case "sort":
             for (id,name,ms): (String,String,UInt64) in [("a","Song 10",2000),("b","Song 2",1000),("c","Z",3000)] { _ = try model.update(event:.create(id:id,name:name,entries:[],nowMs:ms)) }
             let sort: ListSort = switch text(c,"sort") { case "AToZ": .aToZ;case "ZToA": .zToA;case "Newest": .newest;default: .oldest }
@@ -1220,7 +1220,7 @@ func runPrivate028(_ path: String) throws {
                 outcome = privateFeedFinish(request:r,response:value)
             }
             let error: String? = outcome.error.map { switch $0 { case .unreadable: "Unreadable";case .noMedium: "NoMedium";case .noAudioEnclosure: "NoAudioEnclosure";case .network: "Network";case .status: "Status" } }
-            if let words = expected["text"] as? String { try check028(outcome.error.map { privateFeedErrorText(error:$0) } == words,text(c,"name")) }
+            if let words = expected["text"] as? String { try check028(outcome.error.map { privateFeedErrorText(error:$0, language: "en") } == words,text(c,"name")) }
             try check028(equal(nullable(error),expected["error"]!),text(c,"name"))
             try check028(outcome.skipped == flag(expected,"skipped"))
             let result = outcome.source.lastResult.map { switch $0 { case .added: "added";case .changed: "changed";case .notModified: "notModified";case .failed: "failed" } }
@@ -1251,15 +1251,15 @@ func runPrivate028(_ path: String) throws {
             try check028(tracks.count == expected.count, text(c,"name"))
             for (track, row) in zip(tracks, expected) {
                 try check028(track.artist == text(row,"artist"), text(c,"name"))
-                try check028(try privateTrackRow(track:track).secondLine == text(row,"second_line"), text(c,"name"))
+                try check028(try privateTrackRow(track:track, language: "en").secondLine == text(row,"second_line"), text(c,"name"))
             }
         case "private_key":
             try check028(isPrivateKey(key:text(c,"key")) == flag(c,"expect"))
         case "value_rows":
             let view = try library028("iphone-library-private.json").view(language: "en")
             var track = view.allTracks[0]
-            try check028(try privateReleaseRow(release:view.releases[0]).secondLine == "")
-            try check028(try privateTrackRow(track:track).secondLine == "Example show")
+            try check028(try privateReleaseRow(release:view.releases[0], language: "en").secondLine == "")
+            try check028(try privateTrackRow(track:track, language: "en").secondLine == "Example show")
             let play = try privateValuePlay(track:track,playId:"play")!
             try check028(play.destinations.count == 1 && play.feedGuid == "" && play.itemGuid == "example-item")
             let payload = try privateValuePayload(track:track,playId:"play")!
@@ -1270,7 +1270,9 @@ func runPrivate028(_ path: String) throws {
         default: fatalError("unknown private case")
         }
     }
-    try check028(privateFeedRowMark() == "Private" && privateFeedAlertTitle() == "Rainbrook cannot add this feed")
+    try check028(storedTypeWordText(typeWord: "Album", language: "en") == "Album")
+    try check028(storedTypeWordText(typeWord: "Custom", language: "en") == "Custom")
+    try check028(privateFeedRowMark(language: "en") == "Private" && privateFeedAlertTitle(language: "en") == "Rainbrook cannot add this feed")
     print("Swift binding: private feed cases pass.")
 }
 func libraryCase028(_ c: Object) throws {

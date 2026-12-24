@@ -484,7 +484,7 @@ impl LibraryModel {
             .collect();
         let tracks = self.sorts[2].sorted(tracks, |t| &t.title, |t| t.release_date);
         let (artists, needs_facts, missing_feed_guids) =
-            super::artists::rows(view, self.sorts[0], self.remote.facts.as_ref());
+            super::artists::rows(view, self.sorts[0], self.remote.facts.as_ref(), language);
         let matched: HashSet<_> = library_match(&SearchQuery::parse(&self.search_text), &items)
             .into_iter()
             .collect();
@@ -494,7 +494,16 @@ impl LibraryModel {
         }
         let sections = [
             sections(
-                artists.iter().map(|r| (r.id.as_str(), r.title.as_str())),
+                artists.iter().map(|r| {
+                    (
+                        r.id.as_str(),
+                        if r.kind == super::LibraryArtistKind::NoArtist {
+                            "U"
+                        } else {
+                            r.title.as_str()
+                        },
+                    )
+                }),
                 self.sorts[0],
             ),
             sections(
@@ -515,6 +524,7 @@ impl LibraryModel {
             self.sorts[3],
             self.remote.saved_rows.as_ref(),
             self.remote.public_rows().unwrap_or_default(),
+            language,
         );
         let unix_secs = self.followed.unix_secs;
         let day_start = self

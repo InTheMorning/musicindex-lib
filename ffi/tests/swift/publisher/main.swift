@@ -363,7 +363,8 @@ for item in file.curators {
         },
         links: item.links.map { CuratorPlaylistLink(feedGuid: $0.feed_guid, role: $0.role, roleAgreement: $0.role_agreement) },
         order: item.order == "title" ? .title : .newest,
-        reversed: item.reversed
+        reversed: item.reversed,
+        language: "en"
     )
     let actual = rows.map {
         CuratorExpected(
@@ -378,7 +379,7 @@ for item in file.curators {
 
 for item in file.role_labels {
     count += 1
-    let label = publisherRoleLabel(roles: item.roles)
+    let label = publisherRoleLabel(roles: item.roles, language: "en")
     if label.text != item.text || label.role.map(word) != item.role || word(label.dot) != item.dot {
         differences.append("\(item.owner): \(item.name): \(label) is not \(item.text)")
     }
@@ -412,7 +413,7 @@ for item in file.release_artists {
 
 for item in file.track_credit_lines {
     count += 1
-    let line = trackCreditLine(medium: item.medium, trackArtist: item.track_artist)
+    let line = trackCreditLine(medium: item.medium, trackArtist: item.track_artist, language: "en")
     let actual = line.map { CreditExpected(text: $0.text, fallback: $0.fallback) }
     if actual != item.expected {
         differences.append("\(item.owner): \(item.name): \(String(describing: actual)) is not \(String(describing: item.expected))")
@@ -422,7 +423,8 @@ for item in file.track_credit_lines {
 for item in file.release_credit_lines {
     count += 1
     let line = releaseCreditLine(
-        medium: item.medium, releaseArtist: item.release_artist, releaseArtistSource: item.release_artist_source
+        medium: item.medium, releaseArtist: item.release_artist, releaseArtistSource: item.release_artist_source,
+        language: "en"
     )
     let actual = line.map { CreditExpected(text: $0.text, fallback: $0.fallback) }
     if actual != item.expected {
@@ -437,7 +439,8 @@ for item in file.search_row_type_words {
             entity: entity(item.entity), medium: item.medium, releaseKind: item.release_kind,
             episodeCount: item.episode_count, publisher: facts(item.row)
         ),
-        playlistLinks: item.playlist_links
+        playlistLinks: item.playlist_links,
+        language: "en"
     )
     let actual = TypeWordExpected(
         word: found.word, dot: word(found.dot), hollow: found.hollow,
@@ -457,7 +460,7 @@ for item in file.search_row_type_words {
 
 for item in file.release_type_words {
     count += 1
-    let actual = releaseTypeWord(medium: item.medium, releaseKind: item.release_kind, trackCount: item.track_count)
+    let actual = releaseTypeWord(medium: item.medium, releaseKind: item.release_kind, trackCount: item.track_count, language: "en")
     if actual != item.expected {
         differences.append("\(item.owner): \(item.name): \(actual ?? "nil") is not \(item.expected ?? "nil")")
     }
@@ -465,7 +468,7 @@ for item in file.release_type_words {
 
 for item in file.item_type_words {
     count += 1
-    let actual = itemTypeWord(medium: item.medium)
+    let actual = itemTypeWord(medium: item.medium, language: "en")
     if actual != item.expected {
         differences.append("\(item.owner): \(item.name): \(actual) is not \(item.expected)")
     }
@@ -481,7 +484,7 @@ for item in file.link_states {
     }
     var actual = LinkStateExpected(state: nil, label: nil, help_text: nil, marker: nil, row_text: nil, on_entity_page: nil, tap: tap)
     if let state = found {
-        let view = linkStateView(state: state)
+        let view = linkStateView(state: state, language: "en")
         let stateWord: String
         switch state {
         case .confirmed: stateWord = "confirmed"
@@ -498,7 +501,7 @@ for item in file.link_states {
         }
         actual = LinkStateExpected(
             state: stateWord, label: view.label, help_text: view.helpText, marker: marker,
-            row_text: linkRowText(state: state, roleWord: item.role_word), on_entity_page: view.onEntityPage, tap: tap
+            row_text: linkRowText(state: state, roleWord: item.role_word, language: "en"), on_entity_page: view.onEntityPage, tap: tap
         )
     }
     if actual != item.expected {

@@ -5,6 +5,7 @@
 //! each feed (R-CURATOR-7). A loaded playlist adds no row. It can only add the
 //! role of its confirmed link (musicindex ADR 0081 R-CURATOR-3 items 2 and 5).
 
+use musicindex_language::{Language, Message, Value};
 use std::cmp::Ordering;
 
 use musicindex_search::name_order::order_key;
@@ -71,12 +72,8 @@ pub struct CuratorRow {
 /// Gives the count words of a curator row (R-CURATOR-8 item 3): "1 playlist" or
 /// "N playlists".
 #[must_use]
-pub fn playlist_count_text(count: i64) -> String {
-    if count == 1 {
-        "1 playlist".to_owned()
-    } else {
-        format!("{count} playlists")
-    }
+pub fn playlist_count_text(count: i64, language: Language) -> String {
+    language.text(Message::CountPlaylist, &[("count", Value::Count(count))])
 }
 
 /// Gives the curator rows in the sequence of the sort.
@@ -96,6 +93,7 @@ pub fn curator_rows(
     links: &[PlaylistLink],
     order: CuratorOrder,
     reversed: bool,
+    language: Language,
 ) -> Vec<CuratorRow> {
     let mut rows: Vec<CuratorRow> = Vec::new();
     for item in route {
@@ -119,10 +117,12 @@ pub fn curator_rows(
         rows.push(CuratorRow {
             feed_guid: item.feed_guid.clone(),
             title: item.title.clone(),
-            label: agreed_role_label(&roles, &other_roles),
+            label: agreed_role_label(&roles, &other_roles, language),
             roles,
             count: item.two_way_playlist_link_count,
-            count_text: item.two_way_playlist_link_count.map(playlist_count_text),
+            count_text: item
+                .two_way_playlist_link_count
+                .map(|count| playlist_count_text(count, language)),
             newest_playlist_at: item.newest_playlist_at,
         });
     }

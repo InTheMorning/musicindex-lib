@@ -10,8 +10,8 @@ use crate::{
     FeedPage, FeedPageEvent, FeedPageKind, ListEffect, ListState, MediumGroup,
     request::{RequestState, Requests},
 };
-use musicindex_language::Language;
-use musicindex_publisher::row_text::{UNKNOWN_ARTIST, release_type_word};
+use musicindex_language::{Language, Message, Value};
+use musicindex_publisher::row_text::{playlist_word, release_type_word, unknown_artist};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 
@@ -52,12 +52,13 @@ impl NewHeading {
         }
     }
 
-    fn text(self) -> &'static str {
-        match self {
-            Self::Today => "Today",
-            Self::ThisWeek => "This Week",
-            Self::Earlier => "Earlier",
-        }
+    fn text(self, language: Language) -> String {
+        let message = match self {
+            Self::Today => Message::LibraryNewHeadingToday,
+            Self::ThisWeek => Message::LibraryNewHeadingThisWeek,
+            Self::Earlier => Message::LibraryNewHeadingEarlier,
+        };
+        language.text(message, &[])
     }
 }
 
@@ -363,7 +364,7 @@ impl NewRow {
         Self {
             id: format!("{prefix}:{}", track_guid.unwrap_or(feed_guid)),
             kind,
-            accessibility_label: format!("{title}, {subtitle}, New"),
+            accessibility_label: String::new(),
             title,
             subtitle,
             image_url,
@@ -383,10 +384,19 @@ impl NewRow {
     }
 }
 
-fn track_count(count: usize, all_new: bool) -> String {
-    let new = if all_new { "" } else { " new" };
-    let noun = if count == 1 { "track" } else { "tracks" };
-    format!("{count}{new} {noun}")
+fn track_count(count: usize, all_new: bool, language: Language) -> String {
+    let message = if all_new {
+        Message::CountTrack
+    } else {
+        Message::LibraryNewTrackCount
+    };
+    language.text(
+        message,
+        &[(
+            "count",
+            Value::Count(i64::try_from(count).unwrap_or(i64::MAX)),
+        )],
+    )
 }
 
 impl NewTrack {
@@ -429,7 +439,12 @@ impl NewTrack {
 }
 
 impl NewRelease {
-    fn row(&self, tracks: &[&NewTrack], library: &LibraryContents) -> Option<NewRow> {
+    fn row(
+        &self,
+        tracks: &[&NewTrack],
+        library: &LibraryContents,
+        language: Language,
+    ) -> Option<NewRow> {
         let count = tracks.len();
         let found_at = tracks.iter().map(|t| t.found_at).max()?;
         if tracks.iter().any(|track| !track.added) {
@@ -437,9 +452,9 @@ impl NewRelease {
         }
         // musicindex ADR 0122 R-CLIENT-3 item 2.
         let artist = if self.artist.is_empty() {
-            UNKNOWN_ARTIST
+            unknown_artist(language)
         } else {
-            &self.artist
+            self.artist.clone()
         };
         let new_release = tracks.iter().any(|track| track.release_is_new);
         if new_release || count > 1 {
@@ -453,14 +468,18 @@ impl NewRelease {
                 Some("music"),
                 self.release_kind.as_deref(),
                 self.track_count,
+                language,
             )
-            .unwrap_or("Release");
+            .unwrap_or_else(|| language.text(Message::RowRelease, &[]));
             let all_new = new_release && self.track_count == i64::try_from(count).ok();
             Some(NewRow::new(
                 NewRowKind::Release,
                 (&self.feed_guid, None),
                 self.title.clone(),
-                format!("{artist} · {word} · {}", track_count(count, all_new)),
+                format!(
+                    "{artist} · {word} · {}",
+                    track_count(count, all_new, language)
+                ),
                 self.image_url.clone(),
                 count,
                 found_at,
@@ -477,7 +496,13 @@ impl NewRelease {
                 NewRowKind::Track,
                 (&self.feed_guid, Some(&track.track_guid)),
                 track.title.clone(),
-                format!("{artist} · New track in {}", self.title),
+                format!(
+                    "{artist} · {}",
+                    language.text(
+                        Message::LibraryNewTrackIn,
+                        &[("release", Value::Text(&self.title))]
+                    )
+                ),
                 saved.artwork_url.clone().or_else(|| self.image_url.clone()),
                 1,
                 found_at,
@@ -496,6 +521,7 @@ impl NewItems {
         library: &LibraryContents,
         follows: &[Follow],
         public_rows: &[LibraryFollowRow],
+        language: Language,
     ) -> Vec<(NewRow, Vec<&'a NewTrack>)> {
         let mut rows = Vec::new();
         for release in &self.releases {
@@ -504,7 +530,7 @@ impl NewItems {
                 .iter()
                 .filter(|track| track.has_release_source(&release.feed_guid))
                 .collect();
-            if let Some(row) = release.row(&tracks, library) {
+            if let Some(row) = release.row(&tracks, library, language) {
                 rows.push((row, tracks));
             }
         }
@@ -530,7 +556,11 @@ impl NewItems {
                         NewRowKind::Playlist,
                         (&follow.key, None),
                         follow.name.clone(),
-                        format!("Playlist · {}", track_count(tracks.len(), false)),
+                        format!(
+                            "{} · {}",
+                            playlist_word(language),
+                            track_count(tracks.len(), false, language)
+                        ),
                         image_url,
                         tracks.len(),
                         found_at,
@@ -553,7 +583,10 @@ impl NewItems {
                             NewRowKind::Curator,
                             (&item.playlist_guid, None),
                             item.title.clone(),
-                            format!("New playlist from {}", item.curator_name),
+                            language.text(
+                                Message::LibraryNewPlaylistFrom,
+                                &[("curator", Value::Text(&item.curator_name))],
+                            ),
                             item.image_url.clone(),
                             1,
                             item.found_at,
@@ -577,9 +610,16 @@ impl NewItems {
         language: Language,
     ) -> NewView {
         let mut sections = BTreeMap::<_, Vec<_>>::new();
-        let rows = self.rows(library, follows, public_rows);
+        let rows = self.rows(library, follows, public_rows, language);
         let count = u32::try_from(rows.len()).unwrap_or(u32::MAX);
         for (mut row, _) in rows {
+            row.accessibility_label = language.text(
+                Message::LibraryNewAccessibility,
+                &[
+                    ("title", Value::Text(&row.title)),
+                    ("subtitle", Value::Text(&row.subtitle)),
+                ],
+            );
             if row.kind != NewRowKind::Track {
                 row.menu.push(TrackRowAction::MarkHeard.item(language));
             }
@@ -593,16 +633,17 @@ impl NewItems {
                 .into_iter()
                 .map(|(heading, rows)| NewSection {
                     heading,
-                    heading_text: heading.text().into(),
+                    heading_text: heading.text(language),
                     rows,
                 })
                 .collect(),
             count,
-            badge_label: match count {
-                0 => None,
-                1 => Some("1 new item".into()),
-                _ => Some(format!("{count} new items")),
-            },
+            badge_label: (count > 0).then(|| {
+                language.text(
+                    Message::LibraryNewItemCount,
+                    &[("count", Value::Count(i64::from(count)))],
+                )
+            }),
             new_track_guids: self
                 .tracks
                 .iter()
@@ -645,7 +686,7 @@ impl NewItems {
         follows: &[Follow],
     ) -> Option<Self> {
         let (row, tracks) = self
-            .rows(library, follows, &[])
+            .rows(library, follows, &[], Language::En)
             .into_iter()
             .find(|(row, _)| row.id == row_id)?;
         let mut removed = Self::default();

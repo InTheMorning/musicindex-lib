@@ -9,6 +9,7 @@
 //! in this file fails when the label and the request do not agree.
 
 use crate::query::KindValue;
+use musicindex_language::{Language, Message};
 
 /// The value of `kind` that finds a feed with no stated kind (Stophammer ADR 0085
 /// section 6).
@@ -113,14 +114,26 @@ impl ReleaseKind {
         }
     }
 
+    /// Gets the release type from the stated value or the track count
+    #[must_use]
+    pub fn resolve_with_count(stated: Option<&str>, track_count: Option<i64>) -> Option<Self> {
+        stated
+            .map(str::trim)
+            .and_then(Self::from_stated_value)
+            .or_else(|| {
+                track_count.map(|count| Self::resolve(None, usize::try_from(count).unwrap_or(0)))
+            })
+    }
+
     /// The visible label: "Album", "EP" or "Single".
     #[must_use]
-    pub const fn label(self) -> &'static str {
-        match self {
-            Self::Album => "Album",
-            Self::Ep => "EP",
-            Self::Single => "Single",
-        }
+    pub fn label(self, language: Language) -> String {
+        let message = match self {
+            Self::Album => Message::KindAlbum,
+            Self::Ep => Message::KindEp,
+            Self::Single => Message::KindSingle,
+        };
+        language.text(message, &[])
     }
 
     /// The noun for an action label: "album", "EP" or "single".

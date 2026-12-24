@@ -22,9 +22,9 @@ use crate::{FilterState, ListFilter};
 use musicindex_language::Language;
 use musicindex_search::saved_filter::ListRoute;
 
-use crate::generated::{ConfirmedPublisher, RecentFeedsPage, UnconfirmedPublisher};
+use crate::generated::{ConfirmedPublisher, FeedResponse, RecentFeedsPage, UnconfirmedPublisher};
 use crate::paging::PAGE_LIMIT;
-use crate::request::{ListFailure, PagedRequest, Requests, Response, at_edge};
+use crate::request::{ListFailure, PagedRequest, RequestState, Requests, Response, at_edge};
 use crate::url::url;
 use crate::{ListEffect, ListState, MediumGroup, no_podcasts_text};
 use musicindex_publisher::row_text::{release_credit_line, release_type_word};
@@ -185,7 +185,7 @@ pub(crate) struct RecentFeedsQueryState {
     filter_params: Vec<(&'static str, String)>,
     query: RecentFeedsQuery,
     pub(crate) page: PagedRequest,
-    rows: Vec<RecentFeedRow>,
+    rows: Vec<FeedResponse>,
     ids: HashSet<String>,
     /// `true` after a `404` answer in the group `podcast`.
     no_podcasts: bool,
@@ -282,59 +282,73 @@ impl RecentFeedsQueryState {
                 if !self.ids.insert(item.feed_guid.clone()) {
                     continue;
                 }
-                // A playlist feed or a publisher feed is not a release row
-                // (musicindex ADR 0122 R-CLIENT-3 item 2).
-                let not_release = matches!(
-                    FeedRowKind::of(item.raw_medium.as_deref()),
-                    FeedRowKind::Playlist | FeedRowKind::Publisher
-                );
-                let type_word = if not_release {
-                    None
-                } else {
-                    // The podcast path gives shows, also for a feed with no medium.
-                    let medium = match self.query.group {
-                        MediumGroup::Music => item.raw_medium.as_deref(),
-                        MediumGroup::Podcast => Some(MediumGroup::Podcast.medium()),
-                    };
-                    release_type_word(medium, item.release_kind.as_deref(), item.episode_count)
-                        .map(str::to_owned)
-                };
-                let credit = if not_release {
-                    crate::search_list::named_artist_line(
-                        item.release_artist.as_deref(),
-                        item.release_artist_source.as_deref(),
-                    )
-                } else {
-                    release_credit_line(
-                        item.raw_medium.as_deref(),
-                        item.release_artist.as_deref(),
-                        item.release_artist_source.as_deref(),
-                    )
-                };
-                self.rows.push(RecentFeedRow {
-                    id: item.feed_guid.clone(),
-                    feed_guid: item.feed_guid,
-                    title: item.title,
-                    image_url: item.image_url,
-                    release_date: item.release_date,
-                    subtitle_is_fallback: credit.as_ref().is_some_and(|line| line.fallback),
-                    subtitle: credit.map(|line| line.text),
-                    confirmed_publisher: item.confirmed_publisher.map(PublisherLink::from),
-                    unconfirmed_publisher: item.unconfirmed_publisher.map(PublisherLink::from),
-                    type_word,
-                });
+                self.rows.push(item);
             }
         }
     }
     pub(crate) fn view(&self, requests: &Requests, language: Language) -> RecentFeedsView {
         RecentFeedsView {
             filter: self.filter.clone(),
-            rows: self.rows.clone(),
+            rows: self
+                .rows
+                .iter()
+                .cloned()
+                .map(|item| feed_row(item, self.query.group, language))
+                .collect(),
             state: requests.state(&self.page).view(language),
             has_more: self.page.has_more,
             can_load_more: self.page.can_load_more(),
             note: self.no_podcasts.then(|| no_podcasts_text(language)),
         }
+    }
+}
+
+fn feed_row(item: FeedResponse, group: MediumGroup, language: Language) -> RecentFeedRow {
+    // A playlist feed or a publisher feed is not a release row
+    // (musicindex ADR 0122 R-CLIENT-3 item 2).
+    let not_release = matches!(
+        FeedRowKind::of(item.raw_medium.as_deref()),
+        FeedRowKind::Playlist | FeedRowKind::Publisher
+    );
+    let type_word = if not_release {
+        None
+    } else {
+        // The podcast path gives shows, also for feeds without a `medium` value.
+        let medium = match group {
+            MediumGroup::Music => item.raw_medium.as_deref(),
+            MediumGroup::Podcast => Some(MediumGroup::Podcast.medium()),
+        };
+        release_type_word(
+            medium,
+            item.release_kind.as_deref(),
+            item.episode_count,
+            language,
+        )
+    };
+    let credit = if not_release {
+        crate::search_list::named_artist_line(
+            item.release_artist.as_deref(),
+            item.release_artist_source.as_deref(),
+        )
+    } else {
+        release_credit_line(
+            item.raw_medium.as_deref(),
+            item.release_artist.as_deref(),
+            item.release_artist_source.as_deref(),
+            language,
+        )
+    };
+    RecentFeedRow {
+        id: item.feed_guid.clone(),
+        feed_guid: item.feed_guid,
+        title: item.title,
+        image_url: item.image_url,
+        release_date: item.release_date,
+        subtitle_is_fallback: credit.as_ref().is_some_and(|line| line.fallback),
+        subtitle: credit.map(|line| line.text),
+        confirmed_publisher: item.confirmed_publisher.map(PublisherLink::from),
+        unconfirmed_publisher: item.unconfirmed_publisher.map(PublisherLink::from),
+        type_word,
     }
 }
 
@@ -464,7 +478,18 @@ impl RecentFeedsList {
     pub fn needs_more(&self, last_row: Option<&str>) -> bool {
         self.open.as_ref().is_some_and(|open| {
             open.page.can_continue()
-                && at_edge(open.rows.last().map(|row| row.id.as_str()), last_row)
+                && at_edge(open.rows.last().map(|row| row.feed_guid.as_str()), last_row)
+        })
+    }
+
+    pub(crate) fn read(&self) -> Option<(RequestState, bool)> {
+        let open = self.open.as_ref()?;
+        Some((self.requests.state(&open.page), open.page.can_load_more()))
+    }
+
+    pub(crate) fn take_rows(&mut self) -> (Vec<FeedResponse>, FilterState) {
+        self.open.as_mut().map_or_else(Default::default, |open| {
+            (std::mem::take(&mut open.rows), open.filter.clone())
         })
     }
 

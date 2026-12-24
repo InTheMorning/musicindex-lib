@@ -41,8 +41,8 @@ use musicindex_publisher::link_state::{LinkState, entity_page_works, link_state}
 use musicindex_publisher::release_artist::ReleasePublisherRow;
 use musicindex_publisher::roles::KnownRole;
 use musicindex_publisher::row_text::{
-    PLAYLIST_WORD, RowDot, TRACK_NOT_INDEXED, release_credit_line, release_type_word,
-    track_credit_line, work_type_word,
+    RowDot, playlist_word, release_credit_line, release_type_word, track_credit_line,
+    track_not_indexed, work_type_word,
 };
 use musicindex_relay_client::track_display::{SupportLink, support_link};
 use std::collections::HashMap;
@@ -685,7 +685,7 @@ impl OpenPage {
     /// Gives the works of a publisher kind. The rule of each list is
     /// `entity_page_works` (musicindex ADR 0143 R-LINKSTATE-1 item 2). A link
     /// with no state is in no list (musicindex ADR 0132 item 84).
-    fn works(&self) -> Option<PageWorks> {
+    fn works(&self, language: Language) -> Option<PageWorks> {
         let direction = match self.kind {
             FeedPageKind::ArtistPublisher => "publisher_to_music",
             FeedPageKind::Curator => "publisher_to_playlist",
@@ -721,7 +721,7 @@ impl OpenPage {
                 if row.feed_guid != *guid || state.on_entity_page() != listed {
                     return None;
                 }
-                Some((link, state, work_type_word(row, page_role)?))
+                Some((link, state, work_type_word(row, page_role, language)?))
             })?;
             let title = link
                 .remote_feed_title
@@ -865,7 +865,7 @@ impl OpenPage {
         }
         self.track_page = PagedRequest::new(self.tracks.len() < self.keys.len());
     }
-    fn rows(&self) -> Vec<FeedPageRow> {
+    fn rows(&self, language: Language) -> Vec<FeedPageRow> {
         let mut queue_index = 0;
         self.entries
             .iter()
@@ -884,7 +884,7 @@ impl OpenPage {
                 let answer = entry.key.as_ref().and_then(|key| self.tracks.get(key));
                 let track = answer.and_then(Option::as_ref);
                 let credit = track.and_then(|track| {
-                    track_credit_line(Some(self.medium()), track.track_artist.as_deref())
+                    track_credit_line(Some(self.medium()), track.track_artist.as_deref(), language)
                 });
                 let artist_is_fallback = credit.as_ref().is_some_and(|line| line.fallback);
                 let artist = credit.map(|line| line.text);
@@ -894,7 +894,7 @@ impl OpenPage {
                     && track.is_none()
                     && entry.title.is_empty();
                 let title = if title_is_fallback {
-                    TRACK_NOT_INDEXED.into()
+                    track_not_indexed(language)
                 } else {
                     track.map_or_else(|| entry.title.clone(), |track| track.title.clone())
                 };
@@ -945,21 +945,21 @@ impl OpenPage {
             })
             .collect()
     }
-    fn type_word(&self, feed: &FeedResponse) -> Option<String> {
+    fn type_word(&self, feed: &FeedResponse, language: Language) -> Option<String> {
         match self.kind {
             FeedPageKind::Release => release_type_word(
                 Some(self.medium()),
                 feed.release_kind.as_deref(),
                 (!self.entries.is_empty())
                     .then(|| i64::try_from(self.entries.len()).unwrap_or(i64::MAX)),
-            )
-            .map(str::to_owned),
-            FeedPageKind::PublicPlaylist => Some(PLAYLIST_WORD.into()),
-            FeedPageKind::ArtistPublisher => Some(KnownRole::Artist.screen_word().into()),
-            FeedPageKind::Curator => Some(KnownRole::Curator.screen_word().into()),
+                language,
+            ),
+            FeedPageKind::PublicPlaylist => Some(playlist_word(language)),
+            FeedPageKind::ArtistPublisher => Some(KnownRole::Artist.screen_word(language)),
+            FeedPageKind::Curator => Some(KnownRole::Curator.screen_word(language)),
         }
     }
-    fn release(&self) -> Option<FeedPageRelease> {
+    fn release(&self, language: Language) -> Option<FeedPageRelease> {
         if self.kind != FeedPageKind::Release {
             return None;
         }
@@ -971,7 +971,7 @@ impl OpenPage {
             image_url: feed.image_url.clone(),
             release_kind: feed.release_kind.clone(),
             track_count: self.entries.len() as u64,
-            type_word: self.type_word(feed),
+            type_word: self.type_word(feed, language),
             release_artist: feed.release_artist.clone(),
             release_artist_source: feed.release_artist_source.clone(),
             publishers: release_publishers(feed),
@@ -990,6 +990,7 @@ impl OpenPage {
                 Some(self.medium()),
                 feed.release_artist.as_deref(),
                 feed.release_artist_source.as_deref(),
+                language,
             )
             .map(|line| PageSubtitle {
                 text: line.text.clone(),
@@ -1033,17 +1034,18 @@ impl OpenPage {
         Some(FeedPageHeader {
             kind,
             title: feed.title.clone(),
-            type_word: self.type_word(feed),
+            type_word: self.type_word(feed, language),
             metadata_line: match self.kind {
-                FeedPageKind::Release => {
-                    release_metadata_line(self.type_word(feed).as_deref(), feed.release_date)
-                }
+                FeedPageKind::Release => release_metadata_line(
+                    self.type_word(feed, language).as_deref(),
+                    feed.release_date,
+                ),
                 FeedPageKind::PublicPlaylist => Some(playlist_metadata_line(
                     feed.last_build_date.or(feed.newest_item_at),
                     language,
                 )),
                 FeedPageKind::ArtistPublisher => Some(artist_metadata_line(
-                    self.works()
+                    self.works(language)
                         .map(|works| i64::try_from(works.listed.len()).unwrap_or(i64::MAX)),
                     language,
                 )),
@@ -1215,11 +1217,11 @@ impl FeedPage {
                 works: None,
             };
         };
-        let rows = open.rows();
+        let rows = open.rows(language);
         let can_play = rows.iter().any(|row| row.item.is_some());
         let state = self.state().view(language);
-        let release = open.release();
-        let works = open.works();
+        let release = open.release(language);
+        let works = open.works(language);
         FeedPageView {
             group: open.route_group,
             kind: Some(open.kind),

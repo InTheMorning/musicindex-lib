@@ -1069,7 +1069,7 @@ private fun runPlaylists028(path: String) {
                 val state=when(c.getString("state")) { "off"->FilterState.Off;"full"->FilterState.Full;"partial"->FilterState.Partial(emptyList(),"note");"no_row"->FilterState.NoRow;else->FilterState.TooManyExclusions("note") }
                 val view=LibraryModel().view(language = "en").copy(publicFilter=state)
                 val sections=playlistsSections(model.snapshot(),view,ListSort.NEWEST).sections.map { when(it) { PlaylistsSection.YOURS->"Yours";PlaylistsSection.CURATORS->"Curators";PlaylistsSection.PUBLIC_LIST->"PublicList" } }
-                check(sections==c.getJSONArray("expect").strings());check(playlistsSectionTitle(PlaylistsSection.YOURS)=="Your playlists")
+                check(sections==c.getJSONArray("expect").strings());check(playlistsSectionTitle(PlaylistsSection.YOURS, language = "en")=="Your playlists")
             }
             "sort" -> {
                 for((id,name,ms) in listOf(Triple("a","Song 10",2000uL),Triple("b","Song 2",1000uL),Triple("c","Z",3000uL))) model.update(PlaylistsEvent.Create(id,name,emptyList(),ms))
@@ -1104,7 +1104,7 @@ private fun runPrivate028(path: String) {
                     }
                 }
                 val error=when(outcome.error) { null->null;PrivateFeedFetchError.UNREADABLE->"Unreadable";PrivateFeedFetchError.NO_MEDIUM->"NoMedium";PrivateFeedFetchError.NO_AUDIO_ENCLOSURE->"NoAudioEnclosure";PrivateFeedFetchError.NETWORK->"Network";PrivateFeedFetchError.STATUS->"Status" }
-                expected.optString("text").takeIf { it.isNotEmpty() }?.let { check(privateFeedErrorText(outcome.error!!)==it) { c.getString("name") } }
+                expected.optString("text").takeIf { it.isNotEmpty() }?.let { check(privateFeedErrorText(outcome.error!!, language = "en")==it) { c.getString("name") } }
                 check(error==if(expected.isNull("error")) null else expected.getString("error")) { c.getString("name") }
                 check(outcome.skipped==expected.getBoolean("skipped"))
                 val result=when(outcome.source.lastResult) { PrivateFeedFetchResult.ADDED->"added";PrivateFeedFetchResult.CHANGED->"changed";PrivateFeedFetchResult.NOT_MODIFIED->"notModified";PrivateFeedFetchResult.FAILED->"failed";null->null }
@@ -1134,13 +1134,13 @@ private fun runPrivate028(path: String) {
                 tracks.forEachIndexed { i, track ->
                     val row=expected.getJSONObject(i)
                     check(track.artist==row.getString("artist")) { c.getString("name") }
-                    check(privateTrackRow(track).secondLine==row.getString("second_line")) { c.getString("name") }
+                    check(privateTrackRow(track, language = "en").secondLine==row.getString("second_line")) { c.getString("name") }
                 }
             }
             "private_key" -> check(isPrivateKey(c.getString("key"))==c.getBoolean("expect")) { c.getString("name") }
             "value_rows" -> {
                 val view=library028("iphone-library-private.json").view(language = "en");var track=view.allTracks[0]
-                check(privateReleaseRow(view.releases[0]).secondLine=="");check(privateTrackRow(track).secondLine=="Example show")
+                check(privateReleaseRow(view.releases[0], language = "en").secondLine=="");check(privateTrackRow(track, language = "en").secondLine=="Example show")
                 val play=privateValuePlay(track,"play")!!
                 check(play.destinations.size==1 && play.feedGuid=="" && play.itemGuid=="example-item")
                 val payload=privateValuePayload(track,"play")!!;check(payload.feedGuid==null && payload.itemGuid=="example-item")
@@ -1150,7 +1150,9 @@ private fun runPrivate028(path: String) {
             else -> error("unknown private case")
         }
     }
-    check(privateFeedRowMark()=="Private" && privateFeedAlertTitle()=="Rainbrook cannot add this feed")
+    check(storedTypeWordText(typeWord = "Album", language = "en") == "Album")
+    check(storedTypeWordText(typeWord = "Custom", language = "en") == "Custom")
+    check(privateFeedRowMark(language = "en")=="Private" && privateFeedAlertTitle(language = "en")=="Rainbrook cannot add this feed")
     println("Kotlin binding: private feed cases pass.")
 }
 private fun libraryCase028(c: JSONObject) {

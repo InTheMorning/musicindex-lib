@@ -4,6 +4,7 @@
 //! Each binding runs the same file. A difference is a defect. Correct the crate,
 //! or change the case with the record that the case names in `owner`.
 
+use musicindex_language::Language;
 use std::fs;
 use std::path::Path;
 
@@ -194,7 +195,7 @@ fn curators_give_the_rows_of_each_case() {
             other => panic!("{owner}: the order {other:?} is not newest or title"),
         };
         let reversed = case["reversed"].as_bool().expect("reversed");
-        let actual: Vec<Value> = curator_rows(&route, &links, order, reversed)
+        let actual: Vec<Value> = curator_rows(&route, &links, order, reversed, Language::En)
             .into_iter()
             .map(|row| {
                 serde_json::json!({
@@ -237,7 +238,7 @@ fn role_labels_give_the_text_and_the_dot_of_each_case() {
     for case in section(&file, "role_labels") {
         let owner = owner(case);
         let words = texts(&case["roles"]).expect("roles is a list");
-        let label = agreed_values_label(&words);
+        let label = agreed_values_label(&words, Language::En);
         assert_eq!(
             Some(label.text),
             text(&case["text"]),
@@ -298,7 +299,11 @@ fn track_credit_lines_give_the_line_of_each_case() {
     let file = case_file();
     for case in section(&file, "track_credit_lines") {
         let owner = owner(case);
-        let line = track_credit_line(case["medium"].as_str(), case["track_artist"].as_str());
+        let line = track_credit_line(
+            case["medium"].as_str(),
+            case["track_artist"].as_str(),
+            Language::En,
+        );
         assert_eq!(
             &line.as_ref().map_or(Value::Null, credit_json),
             &case["expected"],
@@ -318,6 +323,7 @@ fn release_credit_lines_give_the_line_of_each_case() {
             case["medium"].as_str(),
             case["release_artist"].as_str(),
             case["release_artist_source"].as_str(),
+            Language::En,
         );
         assert_eq!(
             &line.as_ref().map_or(Value::Null, credit_json),
@@ -348,7 +354,7 @@ fn search_row_type_words_give_the_word_and_the_dot_of_each_case() {
             publisher: row_of(&case["row"]),
         };
         let playlist_links = case["playlist_links"].as_bool().expect("playlist_links");
-        let found = search_row_type_word(&row, playlist_links);
+        let found = search_row_type_word(&row, playlist_links, Language::En);
         let actual = serde_json::json!({
             "word": found.word,
             "dot": found.dot.token(),
@@ -369,6 +375,7 @@ fn release_type_words_give_the_word_of_each_case() {
             case["medium"].as_str(),
             case["release_kind"].as_str(),
             case["track_count"].as_i64(),
+            Language::En,
         );
         assert_eq!(
             &serde_json::json!(word),
@@ -385,7 +392,7 @@ fn item_type_words_give_the_word_of_each_case() {
     let file = case_file();
     for case in section(&file, "item_type_words") {
         let owner = owner(case);
-        let word = item_type_word(case["medium"].as_str());
+        let word = item_type_word(case["medium"].as_str(), Language::En);
         assert_eq!(
             &serde_json::json!(word),
             &case["expected"],
@@ -426,15 +433,15 @@ fn link_states_give_the_state_the_words_and_the_tap_of_each_case() {
             None => serde_json::json!({ "state": null, "tap": tap }),
             Some(state) => serde_json::json!({
                 "state": state_text(state),
-                "label": state.label(),
-                "help_text": state.help_text(),
+                "label": state.label(Language::En),
+                "help_text": state.help_text(Language::En),
                 "marker": match state.marker() {
                     LinkMarker::Filled => "filled",
                     LinkMarker::Hollow => "hollow",
                     LinkMarker::HollowWithClaim => "hollow_with_claim",
                     LinkMarker::None => "none",
                 },
-                "row_text": state.row_text(case["role_word"].as_str().expect("role_word")),
+                "row_text": state.row_text(case["role_word"].as_str().expect("role_word"), Language::En),
                 "on_entity_page": state.on_entity_page(),
                 "tap": tap,
             }),

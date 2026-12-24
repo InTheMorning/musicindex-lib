@@ -3,6 +3,7 @@
 //! The JavaScript module runs the same file. A case holds the raw text of a term
 //! and no offset, because the two languages have different offsets.
 
+use musicindex_language::Language;
 use std::fs;
 use std::path::Path;
 
@@ -305,9 +306,9 @@ fn adr_0049_r_query_6_the_crate_gives_each_label_of_the_case_file() {
             .as_u64()
             .expect("a case has a track count");
         let count = usize::try_from(count).expect("a track count fits");
-        let label = ReleaseKind::resolve(case["stated"].as_str(), count).label();
+        let label = ReleaseKind::resolve(case["stated"].as_str(), count).label(Language::En);
         assert_eq!(
-            Some(label),
+            Some(label.as_str()),
             case["label"].as_str(),
             "musicindex ADR 0020 R-WORD-1: {case}. Correct kind::ReleaseKind::resolve, or change \
              the case with the ADR that owns the rule."

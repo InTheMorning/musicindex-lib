@@ -2,7 +2,9 @@
 
 use super::remote::SavedRows;
 use super::{Follow, FollowKind, ListSort};
-use crate::RecentFeedRow;
+use crate::generated::FeedResponse;
+use crate::search_list::named_artist_line;
+use musicindex_language::{Language, Message};
 use musicindex_publisher::curators::{CuratorOrder, CuratorRouteRow, PlaylistLink, curator_rows};
 use musicindex_publisher::row_text::RowDot;
 use serde::Serialize;
@@ -98,7 +100,8 @@ pub(super) fn rows(
     follows: &[Follow],
     sort: ListSort,
     data: Option<&SavedRows>,
-    public_playlists: &[RecentFeedRow],
+    public_playlists: &[FeedResponse],
+    language: Language,
 ) -> Vec<LibraryFollowRow> {
     let curators: Vec<_> = follows
         .iter()
@@ -144,6 +147,7 @@ pub(super) fn rows(
             CuratorOrder::Newest
         },
         matches!(sort, ListSort::Oldest | ListSort::ZToA),
+        language,
     );
     let mut rows = Vec::new();
     for detail in details {
@@ -166,7 +170,7 @@ pub(super) fn rows(
         .map(|f| row(f))
         .collect();
     rows.extend(sorted(sort, plain));
-    let hidden = |p: &RecentFeedRow| {
+    let hidden = |p: &FeedResponse| {
         p.confirmed_publisher
             .as_ref()
             .is_some_and(|p| curators.iter().any(|f| f.key == p.feed_guid))
@@ -184,7 +188,7 @@ pub(super) fn rows(
                 if let Some(playlist) = playlist {
                     item.artwork_url.clone_from(&playlist.image_url);
                     if playlist.unconfirmed_publisher.is_some() {
-                        item.note = Some("unverified link".into());
+                        item.note = Some(language.text(Message::LibraryUnverifiedLink, &[]));
                     }
                 }
                 Some(item)
@@ -201,9 +205,9 @@ pub(super) fn rows(
 }
 
 fn public_playlist_rows(
-    rows: &[RecentFeedRow],
+    rows: &[FeedResponse],
     playlists: &[&Follow],
-    hidden: &impl Fn(&RecentFeedRow) -> bool,
+    hidden: &impl Fn(&FeedResponse) -> bool,
     sort: ListSort,
 ) -> Vec<LibraryFollowRow> {
     let mut seen = std::collections::HashSet::new();
@@ -224,7 +228,11 @@ fn public_playlist_rows(
                 item.is_followed = false;
                 // A playlist row gets no "Unknown artist" fallback (musicindex
                 // ADR 0122 R-CLIENT-3 item 2), and no empty note.
-                item.note = p.subtitle.clone().filter(|_| !p.subtitle_is_fallback);
+                item.note = named_artist_line(
+                    p.release_artist.as_deref(),
+                    p.release_artist_source.as_deref(),
+                )
+                .map(|line| line.text);
                 item.artwork_url.clone_from(&p.image_url);
                 item.sort_date = p.release_date;
                 item
@@ -263,6 +271,7 @@ mod tests {
             &[],
             CuratorOrder::Title,
             false,
+            Language::En,
         );
         let curator = LibraryCuratorData::from(rows.into_iter().next().unwrap());
         assert_eq!(curator.label, "Studio");

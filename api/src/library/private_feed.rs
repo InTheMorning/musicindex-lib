@@ -2,17 +2,24 @@
 use super::{APPLE_EPOCH_OFFSET, LibraryRelease, LibraryTrack};
 use crate::MediumGroup;
 use musicindex_feed::{PrivateFeed, PrivateFeedError, ValueBlock};
-use musicindex_publisher::row_text::{
-    item_type_word, release_credit_line, release_type_word, track_credit_line,
-};
+use musicindex_language::{Language, Message};
+use musicindex_publisher::row_text::{release_credit_line, track_credit_line, uses_music_words};
 use musicindex_relay_client::live_value::{
     LiveValueDestination, LiveValuePayload, on_demand_payload, payable_destination,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-pub const ROW_MARK: &str = "Private";
-pub const ALERT_TITLE: &str = "Rainbrook cannot add this feed";
+const UNTITLED_FEED: &str = "Untitled feed";
+
+#[must_use]
+pub fn private_feed_row_mark(language: Language) -> String {
+    language.text(Message::PrivateFeedMark, &[])
+}
+#[must_use]
+pub fn private_feed_alert_title(language: Language) -> String {
+    language.text(Message::PrivateFeedAlert, &[])
+}
 /// The stored result of the latest attempt
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -63,22 +70,15 @@ pub enum PrivateFeedFetchError {
 }
 impl PrivateFeedFetchError {
     #[must_use]
-    pub const fn text(self) -> &'static str {
-        match self {
-            Self::Unreadable => {
-                "This address does not give a feed that Rainbrook can read. Make sure that you copied the feed URL, not the web page."
-            }
-            Self::NoMedium => {
-                "This feed does not say what kind of feed it is. Ask its publisher to add a podcast:medium tag."
-            }
-            Self::NoAudioEnclosure => "This feed has no audio to play.",
-            Self::Network => {
-                "Rainbrook cannot reach this address. Check the network connection and try again."
-            }
-            Self::Status => {
-                "The server did not give this feed. Make sure that the feed URL is correct, or try again later."
-            }
-        }
+    pub fn text(self, language: Language) -> String {
+        let message = match self {
+            Self::Unreadable => Message::PrivateFeedErrorUnreadable,
+            Self::NoMedium => Message::PrivateFeedErrorNoMedium,
+            Self::NoAudioEnclosure => Message::PrivateFeedErrorNoAudioEnclosure,
+            Self::Network => Message::PrivateFeedErrorNetwork,
+            Self::Status => Message::PrivateFeedErrorStatus,
+        };
+        language.text(message, &[])
     }
 }
 #[derive(Clone, Debug, PartialEq)]
@@ -273,15 +273,18 @@ pub fn private_feed_release(
     if track_ids.len() < feed.items.len() {
         return None;
     }
-    let title = feed.title.as_deref().unwrap_or("Untitled feed").to_owned();
+    let title = feed.title.as_deref().unwrap_or(UNTITLED_FEED).to_owned();
     let count = i64::try_from(feed.items.len()).unwrap_or(i64::MAX);
-    let word = release_type_word(Some(&feed.medium), None, Some(count))
-        .unwrap_or_default()
-        .to_owned();
-    let track_word = if matches!(feed.medium.as_str(), "music" | "musicL") {
-        word.clone()
+    let group = if uses_music_words(Some(&feed.medium)) {
+        MediumGroup::Music
     } else {
-        item_type_word(Some(&feed.medium)).into()
+        MediumGroup::Podcast
+    };
+    let word = super::stored_release_type_word(group, None, Some(count));
+    let track_word = match feed.medium.as_str() {
+        "music" | "musicL" => word,
+        _ if group == MediumGroup::Music => "Track",
+        _ => "Episode",
     };
     let channel = blocks(&feed.value_blocks);
     let mut remaining = previous.to_vec();
@@ -317,7 +320,7 @@ pub fn private_feed_release(
                 .unwrap_or_default(),
             artist_inputs: None,
             release_title: title.clone(),
-            type_word: track_word.clone(),
+            type_word: track_word.into(),
             release_kind: None,
             track_count: Some(count),
             source: Some(source.write()),
@@ -352,7 +355,7 @@ pub fn private_feed_release(
         title,
         artist: feed.author.clone().unwrap_or_default(),
         artist_inputs: None,
-        type_word: word,
+        type_word: word.into(),
         release_kind: None,
         track_count: Some(count),
         source: Some(source.write()),
@@ -375,10 +378,19 @@ pub struct PrivateFeedRow {
     /// The private row mark, when applicable.
     pub mark: Option<String>,
 }
+/// Gives the title to show. The Library file keeps the English text of a feed
+/// with no title.
+fn shown_title(title: &str, language: Language) -> String {
+    if title == UNTITLED_FEED {
+        language.text(Message::PrivateFeedUntitled, &[])
+    } else {
+        title.to_owned()
+    }
+}
 fn nonempty(text: &str) -> Option<&str> {
     (!text.is_empty()).then_some(text)
 }
-fn row(title: &str, parts: &[&str], private: bool) -> PrivateFeedRow {
+fn row(title: &str, parts: &[&str], private: bool, language: Language) -> PrivateFeedRow {
     PrivateFeedRow {
         title: title.into(),
         second_line: parts
@@ -388,37 +400,39 @@ fn row(title: &str, parts: &[&str], private: bool) -> PrivateFeedRow {
             .collect::<Vec<_>>()
             .join(" · "),
         is_private: private,
-        mark: private.then(|| ROW_MARK.into()),
+        mark: private.then(|| private_feed_row_mark(language)),
     }
 }
 #[must_use]
-pub fn private_release_row(release: &LibraryRelease) -> PrivateFeedRow {
+pub fn private_release_row(release: &LibraryRelease, language: Language) -> PrivateFeedRow {
     let medium = match release.group {
         MediumGroup::Podcast => Some("podcast"),
         MediumGroup::Music => release.medium.as_deref(),
     };
-    let credit = release_credit_line(medium, nonempty(&release.artist), None)
+    let credit = release_credit_line(medium, nonempty(&release.artist), None, language)
         .map(|c| c.text)
         .unwrap_or_default();
     // The app shows the type word from its own field with the dot, so the
     // second line does not give it again.
-    row(&release.title, &[&credit], release.is_private())
+    let title = shown_title(&release.title, language);
+    row(&title, &[&credit], release.is_private(), language)
 }
 #[must_use]
-pub fn private_track_row(track: &LibraryTrack) -> PrivateFeedRow {
+pub fn private_track_row(track: &LibraryTrack, language: Language) -> PrivateFeedRow {
     // An episode with no author has no credit text. A track shows "Unknown artist"
     // (musicindex ADR 0122 R-CLIENT-3 item 1).
     let medium = match track.group {
         MediumGroup::Podcast => Some("podcast"),
         MediumGroup::Music => track.medium.as_deref(),
     };
-    let credit = track_credit_line(medium, nonempty(&track.artist))
+    let credit = track_credit_line(medium, nonempty(&track.artist), language)
         .map(|c| c.text)
         .unwrap_or_default();
     row(
         &track.title,
-        &[&credit, &track.release_title],
+        &[&credit, &shown_title(&track.release_title, language)],
         track.is_private(),
+        language,
     )
 }
 #[derive(Clone, Debug, PartialEq)]

@@ -8,6 +8,7 @@
 
 use crate::kind::{ArtistGroup, Kind, PublisherKind};
 use crate::release_artist::ReleasePublisherRow;
+use musicindex_language::{Language, Message};
 
 /// The state of a link (musicindex ADR 0143 R-LINKSTATE-1).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -40,27 +41,27 @@ impl LinkState {
     /// The label of the state in a list that shows more than one state
     /// (R-LINKSTATE-2 item 1).
     #[must_use]
-    pub const fn label(self) -> &'static str {
-        match self {
-            Self::Confirmed => "Confirmed",
-            Self::RoleFromRelease => "Role from the release",
-            Self::Claim => "Claim",
-            Self::Name => "Name",
-        }
+    pub fn label(self, language: Language) -> String {
+        let message = match self {
+            Self::Confirmed => Message::LinkLabelConfirmed,
+            Self::RoleFromRelease => Message::LinkLabelRoleFromRelease,
+            Self::Claim => Message::LinkLabelClaim,
+            Self::Name => Message::LinkLabelName,
+        };
+        language.text(message, &[])
     }
 
     /// The help text: the tooltip of the marker on a pointer device, and the
     /// accessibility hint on a phone (R-LINKSTATE-2 item 3).
     #[must_use]
-    pub const fn help_text(self) -> &'static str {
-        match self {
-            Self::Confirmed => "The two feeds name each other and give this role.",
-            Self::RoleFromRelease => {
-                "The two feeds name each other. The role comes from the release."
-            }
-            Self::Claim => "Only one feed names the other. The link waits for the other feed.",
-            Self::Name => "Only a name. No feed is linked.",
-        }
+    pub fn help_text(self, language: Language) -> String {
+        let message = match self {
+            Self::Confirmed => Message::LinkHelpConfirmed,
+            Self::RoleFromRelease => Message::LinkHelpRoleFromRelease,
+            Self::Claim => Message::LinkHelpClaim,
+            Self::Name => Message::LinkHelpName,
+        };
+        language.text(message, &[])
     }
 
     /// The marker of the state (R-LINKSTATE-3).
@@ -85,16 +86,18 @@ impl LinkState {
     /// word first, then the state in lower case when it is not `Confirmed`. Thus
     /// "Artist", "Artist · role from the release" and "Artist · claim".
     #[must_use]
-    pub fn row_text(self, role_word: &str) -> String {
-        if self == Self::Confirmed {
-            role_word.to_owned()
+    pub fn row_text(self, role_word: &str, language: Language) -> String {
+        let message = match self {
+            Self::RoleFromRelease => Message::LinkRowRoleFromRelease,
+            Self::Claim => Message::LinkRowClaim,
+            Self::Name => Message::LinkRowName,
+            Self::Confirmed => return role_word.to_owned(),
+        };
+        let state = language.text(message, &[]);
+        if role_word.is_empty() {
+            state
         } else {
-            let state = self.label().to_lowercase();
-            if role_word.is_empty() {
-                state
-            } else {
-                format!("{role_word} · {state}")
-            }
+            format!("{role_word} · {state}")
         }
     }
 }

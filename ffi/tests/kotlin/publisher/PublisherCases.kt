@@ -156,6 +156,7 @@ fun main(args: Array<String>) {
             },
             order = if (item.getString("order") == "title") CuratorOrder.TITLE else CuratorOrder.NEWEST,
             reversed = item.getBoolean("reversed"),
+            language = "en"
         )
         val actual = rows.map {
             CuratorExpected(it.feedGuid, it.label.text, it.label.role?.let { role -> word(role) }, word(it.label.dot), it.countText, it.roles.map { role -> word(role) })
@@ -172,7 +173,7 @@ fun main(args: Array<String>) {
     }
     for (item in file.getJSONArray("role_labels").objects()) {
         count += 1
-        val label = publisherRoleLabel(roles = item.getJSONArray("roles").strings())
+        val label = publisherRoleLabel(roles = item.getJSONArray("roles").strings(), language = "en")
         if (label.text != item.getString("text") || label.role?.let { word(it) } != item.stringOrNull("role")
             || word(label.dot) != item.getString("dot")
         ) {
@@ -211,7 +212,7 @@ fun main(args: Array<String>) {
     }
     for (item in file.getJSONArray("track_credit_lines").objects()) {
         count += 1
-        val line = trackCreditLine(medium = item.stringOrNull("medium"), trackArtist = item.stringOrNull("track_artist"))
+        val line = trackCreditLine(medium = item.stringOrNull("medium"), trackArtist = item.stringOrNull("track_artist"), language = "en")
         val actual = line?.let { CreditExpected(it.text, it.fallback) }
         val expected = item.optJSONObject("expected")?.let(::credit)
         if (actual != expected) {
@@ -224,6 +225,7 @@ fun main(args: Array<String>) {
             medium = item.stringOrNull("medium"),
             releaseArtist = item.stringOrNull("release_artist"),
             releaseArtistSource = item.stringOrNull("release_artist_source"),
+            language = "en"
         )
         val actual = line?.let { CreditExpected(it.text, it.fallback) }
         val expected = item.optJSONObject("expected")?.let(::credit)
@@ -244,6 +246,7 @@ fun main(args: Array<String>) {
                 episodeCount = item.longOrNull("episode_count"), publisher = facts(item.getJSONObject("row")),
             ),
             playlistLinks = item.getBoolean("playlist_links"),
+            language = "en"
         )
         val actual = TypeWordExpected(found.word, word(found.dot), found.hollow, found.state?.name?.lowercase())
         val json = item.getJSONObject("expected")
@@ -259,6 +262,7 @@ fun main(args: Array<String>) {
             medium = item.stringOrNull("medium"),
             releaseKind = item.stringOrNull("release_kind"),
             trackCount = item.longOrNull("track_count"),
+            language = "en"
         )
         val expected = item.stringOrNull("expected")
         if (actual != expected) {
@@ -267,7 +271,7 @@ fun main(args: Array<String>) {
     }
     for (item in file.getJSONArray("item_type_words").objects()) {
         count += 1
-        val actual = itemTypeWord(medium = item.stringOrNull("medium"))
+        val actual = itemTypeWord(medium = item.stringOrNull("medium"), language = "en")
         val expected = item.getString("expected")
         if (actual != expected) {
             differences += "${item.getString("owner")}: ${item.getString("name")}: $actual is not $expected"
@@ -278,7 +282,7 @@ fun main(args: Array<String>) {
         val row = item.optJSONObject("link")?.let(::link)
         val tap = linkTap(link = row, name = item.getString("link_name"))
         val state = linkState(link = row)
-        val view = state?.let { linkStateView(state = it) }
+        val view = state?.let { linkStateView(state = it, language = "en") }
         val actual = LinkStateExpected(
             state = when (state) {
                 LinkState.CONFIRMED -> "confirmed"
@@ -295,7 +299,7 @@ fun main(args: Array<String>) {
                 LinkMarker.NONE -> "none"
                 null -> null
             },
-            rowText = state?.let { linkRowText(state = it, roleWord = item.getString("role_word")) },
+            rowText = state?.let { linkRowText(state = it, roleWord = item.getString("role_word"), language = "en") },
             onEntityPage = view?.onEntityPage,
             entityPage = (tap as? LinkTap.EntityPage)?.feedGuid,
             search = (tap as? LinkTap.Search)?.name,

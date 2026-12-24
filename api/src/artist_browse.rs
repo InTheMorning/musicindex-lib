@@ -24,7 +24,9 @@
 use musicindex_language::Language;
 use std::collections::{HashMap, HashSet};
 
-use musicindex_publisher::kind::{ArtistRowKind, PublisherRow, artist_group, is_backstage};
+use musicindex_publisher::kind::{
+    ArtistGroup, ArtistRowKind, PublisherRow, artist_group, is_backstage,
+};
 use musicindex_publisher::link_state::LinkState;
 use musicindex_publisher::row_text::{
     RowDot, SearchEntity, SearchRow, artist_row_line, artist_row_type_word, search_row_type_word,
@@ -211,7 +213,7 @@ struct OpenBrowse {
     later: PagedRequest,
     /// The request for the rows before `start`, or `None` before its first page.
     earlier: Option<PagedRequest>,
-    rows: Vec<ArtistBrowseRow>,
+    rows: Vec<BrowseRow>,
     groups: Vec<ArtistBrowseGroup>,
     /// The number of groups that the list made for each letter.
     group_counts: HashMap<String, u32>,
@@ -264,7 +266,7 @@ impl OpenBrowse {
     }
 
     fn headings(&self) -> impl DoubleEndedIterator<Item = char> {
-        self.rows.iter().filter_map(ArtistBrowseRow::letter)
+        self.rows.iter().filter_map(BrowseRow::letter)
     }
 
     fn has_earlier(&self) -> bool {
@@ -374,7 +376,7 @@ impl OpenBrowse {
 
     /// Adds `row` to the group at `side`, or makes a new group. A list gives each ID
     /// only one time, because it removes no group.
-    fn add_group_row(&mut self, row: &ArtistBrowseRow, side: Side) {
+    fn add_group_row(&mut self, row: &BrowseRow, side: Side) {
         let Some(letter) = &row.heading else {
             return;
         };
@@ -430,7 +432,7 @@ impl OpenBrowse {
         let mut rows: Vec<_> = items
             .into_iter()
             .filter(|item| self.ids.insert(row_id(item)))
-            .filter_map(|item| browse_row(item, self.sort, self.group))
+            .filter_map(|item| BrowseRow::new(item, self.sort, self.group))
             .collect();
         let visible = !rows.is_empty();
         // An empty page can give the cursor of the next page.
@@ -483,7 +485,7 @@ impl OpenBrowse {
     }
 }
 
-impl ArtistBrowseRow {
+impl BrowseRow {
     fn letter(&self) -> Option<char> {
         self.heading.as_ref()?.chars().next()
     }
@@ -535,80 +537,112 @@ fn publisher_name_row(feed: FeedResponse) -> ArtistNameRow {
 }
 
 /// Gives the row if the browse group includes it.
-fn browse_row(
+#[derive(Debug)]
+struct BrowseRow {
     item: ArtistNameRow,
-    sort: ArtistBrowseSort,
-    group: PublisherBrowseGroup,
-) -> Option<ArtistBrowseRow> {
-    let id = row_id(&item);
-    let kind = match item.kind.as_str() {
-        "name" => ArtistRowKind::Name,
-        "publisher" => ArtistRowKind::Publisher,
-        _ => ArtistRowKind::Other,
-    };
-    let facts = PublisherRow {
-        title: item.name.clone(),
-        release_artist: item.release_artist,
-        release_artist_source: item.release_artist_source,
-        two_way_link_count: item.two_way_link_count,
-        two_way_playlist_link_count: item.two_way_playlist_link_count,
-        one_way_link_count: item.one_way_link_count,
-        agreed_roles: item.agreed_roles,
-        confirmed_release_artists: item.confirmed_release_artists,
-        first_named_count: item.first_named_count,
-    };
-    let publisher_releases = facts.two_way_link_count;
-    let word = match group {
-        PublisherBrowseGroup::Artists => artist_row_type_word(artist_group(kind, &facts, false)?),
-        PublisherBrowseGroup::Backstage => {
-            if kind != ArtistRowKind::Publisher || !is_backstage(&facts) {
-                return None;
+    id: String,
+    heading: Option<String>,
+    group: BrowseRowGroup,
+}
+
+#[derive(Debug)]
+enum BrowseRowGroup {
+    Artist(ArtistGroup),
+    Backstage(PublisherRow),
+}
+
+impl BrowseRow {
+    fn new(
+        item: ArtistNameRow,
+        sort: ArtistBrowseSort,
+        group: PublisherBrowseGroup,
+    ) -> Option<Self> {
+        let kind = match item.kind.as_str() {
+            "name" => ArtistRowKind::Name,
+            "publisher" => ArtistRowKind::Publisher,
+            _ => ArtistRowKind::Other,
+        };
+        let facts = PublisherRow {
+            title: item.name.clone(),
+            release_artist: item.release_artist.clone(),
+            release_artist_source: item.release_artist_source.clone(),
+            two_way_link_count: item.two_way_link_count,
+            two_way_playlist_link_count: item.two_way_playlist_link_count,
+            one_way_link_count: item.one_way_link_count,
+            agreed_roles: item.agreed_roles.clone(),
+            confirmed_release_artists: item.confirmed_release_artists.clone(),
+            first_named_count: item.first_named_count,
+        };
+        let group = match group {
+            PublisherBrowseGroup::Artists => {
+                BrowseRowGroup::Artist(artist_group(kind, &facts, false)?)
             }
-            // The node gives the playlist count only when it supports playlist links.
-            let playlist_links = facts.two_way_playlist_link_count.is_some();
-            search_row_type_word(
+            PublisherBrowseGroup::Backstage
+                if kind == ArtistRowKind::Publisher && is_backstage(&facts) =>
+            {
+                BrowseRowGroup::Backstage(facts)
+            }
+            PublisherBrowseGroup::Backstage => return None,
+        };
+        let id = row_id(&item);
+        let heading =
+            (sort == ArtistBrowseSort::AToZ).then(|| heading_letter(&item.sort_name).to_string());
+        Some(Self {
+            item,
+            id,
+            heading,
+            group,
+        })
+    }
+
+    fn view(&self, language: Language) -> ArtistBrowseRow {
+        let item = &self.item;
+        let word = match &self.group {
+            BrowseRowGroup::Artist(group) => artist_row_type_word(*group, language),
+            BrowseRowGroup::Backstage(facts) => search_row_type_word(
                 &SearchRow {
                     entity: SearchEntity::Publisher,
                     medium: None,
                     release_kind: None,
                     episode_count: None,
-                    publisher: facts,
+                    publisher: facts.clone(),
                 },
-                playlist_links,
-            )
-        }
-    };
-    let (releases, target) = if kind == ArtistRowKind::Name {
-        (
-            item.release_count,
-            RowTarget::ArtistName {
-                artist_key: item.key,
-                name: item.name.clone(),
-            },
-        )
-    } else {
-        (
-            publisher_releases,
-            publisher_target(
-                word.dot,
-                item.feed_guid.unwrap_or(item.key),
-                item.name.clone(),
+                facts.two_way_playlist_link_count.is_some(),
+                language,
             ),
-        )
-    };
-    Some(ArtistBrowseRow {
-        id,
-        name: item.name,
-        image_url: item.image_url,
-        cover_image_urls: item.cover_image_urls.unwrap_or_default(),
-        dot: word.dot,
-        hollow: word.hollow,
-        link_state: word.state,
-        subtitle: artist_row_line(word.word.as_deref().unwrap_or_default(), releases),
-        heading: (sort == ArtistBrowseSort::AToZ)
-            .then(|| heading_letter(&item.sort_name).to_string()),
-        target,
-    })
+        };
+        let (releases, target) = if matches!(self.group, BrowseRowGroup::Artist(ArtistGroup::Names))
+        {
+            (
+                item.release_count,
+                RowTarget::ArtistName {
+                    artist_key: item.key.clone(),
+                    name: item.name.clone(),
+                },
+            )
+        } else {
+            (
+                item.two_way_link_count,
+                publisher_target(
+                    word.dot,
+                    item.feed_guid.clone().unwrap_or_else(|| item.key.clone()),
+                    item.name.clone(),
+                ),
+            )
+        };
+        ArtistBrowseRow {
+            id: self.id.clone(),
+            name: item.name.clone(),
+            image_url: item.image_url.clone(),
+            cover_image_urls: item.cover_image_urls.clone().unwrap_or_default(),
+            dot: word.dot,
+            hollow: word.hollow,
+            link_state: word.state,
+            subtitle: artist_row_line(word.word.as_deref().unwrap_or_default(), releases, language),
+            heading: self.heading.clone(),
+            target,
+        }
+    }
 }
 
 /// One artist browse list with its own request state
@@ -859,7 +893,7 @@ impl ArtistBrowseList {
             return view;
         };
         view.filter = open.filter.clone();
-        view.rows.clone_from(&open.rows);
+        view.rows = open.rows.iter().map(|row| row.view(language)).collect();
         view.state = self.requests.state(&open.later).view(language);
         view.has_more = open.later.has_more;
         view.can_load_more = open.later.can_load_more();

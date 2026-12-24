@@ -1973,34 +1973,60 @@ pub fn private_feed_finish(
 }
 #[uniffi::export]
 #[must_use]
-pub fn private_feed_error_text(error: PrivateFeedFetchError) -> String {
-    core::PrivateFeedFetchError::from(error).text().into()
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI passes the language by value."
+)]
+pub fn private_feed_error_text(error: PrivateFeedFetchError, language: String) -> String {
+    core::PrivateFeedFetchError::from(error).text(Language::from_tag(&language))
 }
 #[uniffi::export]
 #[must_use]
-pub fn private_feed_alert_title() -> String {
-    core::ALERT_TITLE.into()
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI passes the language by value."
+)]
+pub fn private_feed_alert_title(language: String) -> String {
+    core::private_feed_alert_title(Language::from_tag(&language))
 }
 #[uniffi::export]
 #[must_use]
-pub fn private_feed_row_mark() -> String {
-    core::ROW_MARK.into()
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI passes the language by value."
+)]
+pub fn private_feed_row_mark(language: String) -> String {
+    core::private_feed_row_mark(Language::from_tag(&language))
 }
 /// Gives the crate result with binding types.
 ///
 /// # Errors
 /// Returns an error when an opaque JSON field cannot be read.
 #[uniffi::export]
-pub fn private_release_row(release: LibraryRelease) -> Result<PrivateFeedRow, LibraryBindingError> {
-    Ok(core::private_release_row(&release.try_into()?).into())
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI passes the language by value."
+)]
+pub fn private_release_row(
+    release: LibraryRelease,
+    language: String,
+) -> Result<PrivateFeedRow, LibraryBindingError> {
+    Ok(core::private_release_row(&release.try_into()?, Language::from_tag(&language)).into())
 }
 /// Gives the crate result with binding types.
 ///
 /// # Errors
 /// Returns an error when an opaque JSON field cannot be read.
 #[uniffi::export]
-pub fn private_track_row(track: LibraryTrack) -> Result<PrivateFeedRow, LibraryBindingError> {
-    Ok(core::private_track_row(&track.try_into()?).into())
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI passes the language by value."
+)]
+pub fn private_track_row(
+    track: LibraryTrack,
+    language: String,
+) -> Result<PrivateFeedRow, LibraryBindingError> {
+    Ok(core::private_track_row(&track.try_into()?, Language::from_tag(&language)).into())
 }
 /// Gives the crate result with binding types.
 ///
@@ -2076,4 +2102,15 @@ impl From<LibraryFollowRow> for core::LibraryFollowRow {
             route: value.route.into(),
         }
     }
+}
+
+/// Gives the display text of a stored Library type word
+#[uniffi::export]
+#[must_use]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI passes the language by value."
+)]
+pub fn stored_type_word_text(type_word: &str, language: String) -> String {
+    core::stored_type_word_text(type_word, Language::from_tag(&language))
 }

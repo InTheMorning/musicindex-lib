@@ -3,10 +3,11 @@
 use super::stored::same_key;
 use super::{FollowKind, LibraryArtistInputs, LibraryView, ListSort};
 use crate::MediumGroup;
+use musicindex_language::Language;
 use musicindex_publisher::kind::ArtistGroup;
 use musicindex_publisher::link_state::LinkState;
 use musicindex_publisher::release_artist::{ReleaseArtist, ReleasePublisherRow, release_artist};
-use musicindex_publisher::row_text::artist_row_type_word;
+use musicindex_publisher::row_text::{artist_row_type_word, unknown_artist};
 use serde::{Serialize, Serializer};
 
 /// The kind of a Library artist row
@@ -98,14 +99,14 @@ impl LibraryArtistRow {
     /// Sets the kind, and the type word, the dot and the link state of the kind.
     /// The values are those of an artist browse row of the same group
     /// (`artist_row_type_word`).
-    fn set_kind(&mut self, kind: LibraryArtistKind) {
+    fn set_kind(&mut self, kind: LibraryArtistKind, language: Language) {
         let group = match kind {
             LibraryArtistKind::Stated => Some(ArtistGroup::Stated),
             LibraryArtistKind::Inferred => Some(ArtistGroup::Inferred),
             LibraryArtistKind::Names => Some(ArtistGroup::Names),
             LibraryArtistKind::Other | LibraryArtistKind::NoArtist => None,
         };
-        let word = group.map(artist_row_type_word);
+        let word = group.map(|group| artist_row_type_word(group, language));
         self.kind = kind;
         self.hollow = word.as_ref().is_some_and(|word| word.hollow);
         self.link_state = word.as_ref().and_then(|word| word.state);
@@ -131,6 +132,7 @@ fn row(
     title: String,
     kind: LibraryArtistKind,
     route: Option<LibraryArtistRoute>,
+    language: Language,
 ) -> LibraryArtistRow {
     let mut row = LibraryArtistRow {
         id,
@@ -147,7 +149,7 @@ fn row(
         release_ids: vec![],
         single_track_ids: vec![],
     };
-    row.set_kind(kind);
+    row.set_kind(kind, language);
     row
 }
 fn add(
@@ -179,6 +181,7 @@ fn publisher_row(
     items: &[ArtistItem<'_>],
     follows: &[&super::Follow],
     data: Option<&super::remote::ArtistData>,
+    language: Language,
 ) -> LibraryArtistRow {
     let fact = data.and_then(|d| d.publishers.iter().find(|p| p.feed_guid == guid));
     let title = fact
@@ -208,6 +211,7 @@ fn publisher_row(
             feed_guid: guid.to_owned(),
             name: title,
         }),
+        language,
     );
     if let Some(fact) = fact {
         use musicindex_publisher::kind::{ArtistGroup, ArtistRowKind, PublisherRow, artist_group};
@@ -232,7 +236,7 @@ fn publisher_row(
             Some(ArtistGroup::Names) => LibraryArtistKind::Names,
             None => LibraryArtistKind::Other,
         };
-        row.set_kind(kind);
+        row.set_kind(kind, language);
         row.artwork_url.clone_from(&fact.image_url);
         row.cover_image_urls = fact.cover_image_urls.clone().unwrap_or_default();
     }
@@ -242,6 +246,7 @@ pub(super) fn rows(
     view: &LibraryView,
     sort: ListSort,
     data: Option<&super::remote::ArtistData>,
+    language: Language,
 ) -> (Vec<LibraryArtistRow>, bool, Vec<String>) {
     let items: Vec<_> = view
         .releases
@@ -260,7 +265,7 @@ pub(super) fn rows(
         .iter()
         .filter(|f| matches!(f.kind, FollowKind::ArtistName | FollowKind::ArtistPublisher))
         .collect();
-    let publisher = |guid: &str| publisher_row(guid, &items, &follows, data);
+    let publisher = |guid: &str| publisher_row(guid, &items, &follows, data, language);
     let mut feeds: Vec<(&str, Option<&LibraryArtistInputs>, Option<i64>)> = Vec::new();
     let mut missing = Vec::new();
     for (guid, inputs, date) in &items {
@@ -294,6 +299,7 @@ pub(super) fn rows(
                     text.clone(),
                     LibraryArtistKind::Names,
                     Some(LibraryArtistRoute::Name { key, name: text }),
+                    language,
                 ),
                 Some(guid),
                 date,
@@ -302,9 +308,10 @@ pub(super) fn rows(
                 &mut rows,
                 row(
                     "noArtist".into(),
-                    "Unknown artist".into(),
+                    unknown_artist(language),
                     LibraryArtistKind::NoArtist,
                     None,
+                    language,
                 ),
                 Some(guid),
                 date,
@@ -330,6 +337,7 @@ pub(super) fn rows(
                         key: follow.key.clone(),
                         name: follow.name.clone(),
                     }),
+                    language,
                 ),
                 None,
                 None,
@@ -384,7 +392,7 @@ mod tests {
             let id = format!("name:{key}");
             add(
                 &mut rows,
-                row(id, key.into(), LibraryArtistKind::Names, None),
+                row(id, key.into(), LibraryArtistKind::Names, None, Language::En),
                 Some(feed),
                 None,
             );

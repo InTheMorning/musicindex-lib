@@ -9,10 +9,10 @@ pub use playlists::{
     PlaylistsModel, PlaylistsSection, PlaylistsSectionsView, PlaylistsView, playlists_sections,
 };
 pub use private_feed::{
-    ALERT_TITLE, PrivateFeedFetch, PrivateFeedFetchError, PrivateFeedFetchResult,
-    PrivateFeedOutcome, PrivateFeedRequest, PrivateFeedResponse, PrivateFeedRow, PrivateFeedSource,
-    PrivateFeedStep, PrivateValuePlay, ROW_MARK, private_feed_release, private_release_row,
-    private_track_row, private_value_payload, private_value_play,
+    PrivateFeedFetch, PrivateFeedFetchError, PrivateFeedFetchResult, PrivateFeedOutcome,
+    PrivateFeedRequest, PrivateFeedResponse, PrivateFeedRow, PrivateFeedSource, PrivateFeedStep,
+    PrivateValuePlay, private_feed_alert_title, private_feed_release, private_feed_row_mark,
+    private_release_row, private_track_row, private_value_payload, private_value_play,
 };
 mod add;
 mod artists;
@@ -41,8 +41,8 @@ pub use stored::{
     LibraryPublisher, LibraryRelease, LibraryTrack,
 };
 
-use musicindex_language::Language;
-use musicindex_publisher::row_text::release_type_word;
+use musicindex_language::{Language, Message};
+use musicindex_search::kind::ReleaseKind;
 use serde_json::Number;
 use std::collections::{HashMap, HashSet};
 use stored::{same_key, stored_date, unix_date};
@@ -969,20 +969,50 @@ pub fn type_word(
     stored_track_count: i64,
 ) -> String {
     if kind.is_some() || count.is_some() {
-        release_type_word(Some(group.medium()), kind, count)
-            .unwrap_or_default()
-            .to_owned()
+        stored_release_type_word(group, kind, count).to_owned()
     } else if stored == "Release" {
-        release_type_word(
-            Some(group.medium()),
+        stored_release_type_word(
+            group,
             None,
             (stored_track_count > 0).then_some(stored_track_count),
         )
-        .unwrap_or_default()
         .to_owned()
     } else {
         stored.to_owned()
     }
+}
+
+fn stored_release_type_word(
+    group: crate::MediumGroup,
+    kind: Option<&str>,
+    count: Option<i64>,
+) -> &'static str {
+    if group == crate::MediumGroup::Podcast {
+        return "Show";
+    }
+    match ReleaseKind::resolve_with_count(kind, count) {
+        Some(ReleaseKind::Album) => "Album",
+        Some(ReleaseKind::Ep) => "EP",
+        Some(ReleaseKind::Single) => "Single",
+        None => "",
+    }
+}
+
+/// Gives the display text of a stored Library type word
+#[must_use]
+pub fn stored_type_word_text(type_word: &str, language: Language) -> String {
+    let message = match type_word {
+        "Album" => Message::KindAlbum,
+        "EP" => Message::KindEp,
+        "Single" => Message::KindSingle,
+        "Release" => Message::RowRelease,
+        "Show" => Message::RowShow,
+        "Episode" => Message::RowEpisode,
+        "Track" => Message::RowTrack,
+        "Playlist" => Message::RowPlaylist,
+        _ => return type_word.to_owned(),
+    };
+    language.text(message, &[])
 }
 
 /// The followed feed GUIDs of one follow, identified by its kind and key

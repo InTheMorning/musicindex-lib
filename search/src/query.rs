@@ -2120,7 +2120,12 @@ mod tests {
         for kind in [KindValue::Album, KindValue::Ep, KindValue::Single] {
             let word = kind.word();
             let resolved = ReleaseKind::resolve(Some(word), 2);
-            assert!(resolved.label().eq_ignore_ascii_case(word), "{word}");
+            assert!(
+                resolved
+                    .label(musicindex_language::Language::En)
+                    .eq_ignore_ascii_case(word),
+                "{word}"
+            );
         }
     }
 

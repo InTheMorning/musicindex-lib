@@ -538,3 +538,42 @@ fn filter_state(state: &musicindex_api::FilterState) -> Value {
         }
     }
 }
+
+#[test]
+fn from_page_stores_the_english_release_kind() {
+    use musicindex_api::library::{LibraryRelease, LibraryTrack};
+    use musicindex_api::{FeedPageEvent, FeedPageKind};
+
+    let file: Value =
+        serde_json::from_str(include_str!("../cases/library-read-add-cases.json")).unwrap();
+    let case = file["add_cases"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|case| case["name"] == "Release feed gives playable tracks")
+        .unwrap();
+    let script = &case["pages"][0];
+    let feed_guid = script["feed_guid"].as_str().unwrap();
+    let mut view = add_page(
+        case,
+        script,
+        FeedPageEvent::Open {
+            kind: FeedPageKind::Release,
+            feed_guid: feed_guid.into(),
+            track_guid: None,
+            group: group(script),
+        },
+    );
+    let release = view.release.as_mut().unwrap();
+    assert_eq!(release.type_word.as_deref(), Some("EP"));
+    release.type_word = Some("Display word".into());
+    let item = view.rows.iter().find_map(|row| row.item.as_ref()).unwrap();
+    assert_eq!(
+        LibraryTrack::from_page(item, release).unwrap().type_word,
+        "EP"
+    );
+
+    let stored = LibraryRelease::from_page(feed_guid, &view).unwrap();
+    assert_eq!(stored.type_word, "EP");
+    assert!(stored.tracks.iter().all(|track| track.type_word == "EP"));
+}

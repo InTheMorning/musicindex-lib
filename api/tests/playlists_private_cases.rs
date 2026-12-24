@@ -251,7 +251,7 @@ fn private_feed_cases() {
                         c["name"]
                     );
                     assert_eq!(
-                        private_track_row(track).second_line,
+                        private_track_row(track, Language::En).second_line,
                         expected["second_line"].as_str().unwrap(),
                         "{}",
                         c["name"]
@@ -291,7 +291,12 @@ fn fetch_case(c: &Value) {
     };
     assert_eq!(json!(outcome.error), e["error"], "{}", c["name"]);
     if let Some(text) = e.get("text") {
-        assert_eq!(json!(outcome.error.unwrap().text()), *text, "{}", c["name"]);
+        assert_eq!(
+            json!(outcome.error.unwrap().text(Language::En)),
+            *text,
+            "{}",
+            c["name"]
+        );
     }
     assert_eq!(json!(outcome.skipped), e["skipped"]);
     assert_eq!(
@@ -460,8 +465,11 @@ fn value_rows() {
     let release = contents.releases[0].clone();
     let mut track = contents.all_tracks()[0].clone();
     let release=serde_json::from_value::<LibraryRelease>(json!({"feedGuid":release.feed_guid,"title":release.title,"artist":release.artist,"typeWord":release.type_word,"source":release.source,"medium":release.medium,"tracks":[]})).unwrap();
-    assert_eq!(private_release_row(&release).second_line, "");
-    assert_eq!(private_track_row(&track).second_line, "Example show");
+    assert_eq!(private_release_row(&release, Language::En).second_line, "");
+    assert_eq!(
+        private_track_row(&track, Language::En).second_line,
+        "Example show"
+    );
     let play = private_value_play(&track, "play").unwrap();
     assert_eq!(play.destinations.len(), 1);
     assert_eq!(play.feed_guid, "");
@@ -473,7 +481,7 @@ fn value_rows() {
     assert!(private_value_payload(&track, "play").is_none());
     track.source = None;
     assert!(private_value_play(&track, "play").is_none());
-    assert!(!private_track_row(&track).is_private);
+    assert!(!private_track_row(&track, Language::En).is_private);
 }
 
 /// The second line of a release row gives no type word, because the app shows
@@ -507,7 +515,7 @@ fn release_row_second_line_has_no_type_word() {
         ),
     ] {
         let release = serde_json::from_value::<LibraryRelease>(json!({"feedGuid":"f","title":"The Heycitizen Experience","artist":artist,"typeWord":type_word,"source":source,"medium":medium,"tracks":[]})).unwrap();
-        let row = private_release_row(&release);
+        let row = private_release_row(&release, Language::En);
         assert!(
             !row.second_line.contains(type_word),
             "{medium} {type_word}: the second line {:?} repeats the type word. Remove type_word from the parts of private_release_row.",
@@ -531,5 +539,5 @@ fn a_podcast_release_with_no_author_has_no_credit() {
         "tracks": []
     }))
     .unwrap();
-    assert_eq!(private_release_row(&release).second_line, "");
+    assert_eq!(private_release_row(&release, Language::En).second_line, "");
 }

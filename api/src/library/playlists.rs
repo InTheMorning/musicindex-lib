@@ -1,6 +1,7 @@
 //! Personal playlists (Rainbrook ADR 0044 items 38 to 43).
 use super::stored::{APPLE_EPOCH_OFFSET, stored_date, unix_date};
 use super::{FollowKind, LibraryFollowRow, LibraryTrack, LibraryView, ListSort};
+use musicindex_language::{Language, Message};
 use serde::{Deserialize, Serialize};
 use serde_json::Number;
 use std::collections::BTreeSet;
@@ -267,12 +268,13 @@ pub enum PlaylistsSection {
 }
 impl PlaylistsSection {
     #[must_use]
-    pub const fn title(self) -> &'static str {
-        match self {
-            Self::Yours => "Your playlists",
-            Self::Curators => "Curators you follow",
-            Self::PublicList => "Public playlists",
-        }
+    pub fn title(self, language: Language) -> String {
+        let message = match self {
+            Self::Yours => Message::LibraryPlaylistSectionYours,
+            Self::Curators => Message::LibraryPlaylistSectionCurators,
+            Self::PublicList => Message::LibraryPlaylistSectionPublicList,
+        };
+        language.text(message, &[])
     }
 }
 /// The three playlist sections

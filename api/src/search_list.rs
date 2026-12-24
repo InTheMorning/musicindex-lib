@@ -390,7 +390,7 @@ struct EntityList {
     /// The request of the entity, or `None` when the plan sends it no request.
     request: Option<IndexSearchRequest>,
     page: PagedRequest,
-    rows: Vec<SearchListRow>,
+    rows: Vec<SearchResponseItem>,
     /// The scope membership of each row of a publisher request, by index in `rows`.
     publisher_scopes: Vec<PublisherScopes>,
     ids: HashSet<String>,
@@ -431,19 +431,21 @@ impl EntityList {
 
     fn add_page(&mut self, data: Vec<SearchResponseItem>, options: SearchListOptions) {
         for item in data {
-            let row = if self.entity == IndexEntity::Podcast {
-                podcast_row(&item)
-            } else {
-                list_row(&item, options)
-            };
-            let Some(row) = row else {
+            let Some(title) = item.title.as_deref() else {
                 continue;
             };
-            if self.ids.contains(&row.id) {
+            match item.entity_type.as_str() {
+                "feed" => {}
+                "track" if item.feed_guid.is_some() => {}
+                "publisher" if self.entity != IndexEntity::Podcast => {}
+                _ => continue,
+            }
+            let id = search_item_id(&item);
+            if self.ids.contains(&id) {
                 continue;
             }
             if self.entity == IndexEntity::Publisher {
-                let facts = publisher_facts(&item, &row.title);
+                let facts = publisher_facts(&item, title);
                 let backstage = is_backstage(&facts);
                 if self.backstage_only {
                     if !backstage {
@@ -457,8 +459,8 @@ impl EntityList {
                     });
                 }
             }
-            self.ids.insert(row.id.clone());
-            self.rows.push(row);
+            self.ids.insert(id);
+            self.rows.push(item);
         }
     }
 }
@@ -471,10 +473,6 @@ struct OpenSearch {
     text: String,
     /// The plan of the text. Two texts with one plan have the same requests.
     plan: IndexSearchPlan,
-    /// The note of the text.
-    note: Option<SearchNote>,
-    /// The note of each scope.
-    notes: Vec<(SearchScope, Option<SearchNote>)>,
     entities: [EntityList; 5],
 }
 
@@ -588,17 +586,27 @@ impl SearchList {
     /// Gives the view of the list.
     #[must_use]
     pub fn view(&self, language: Language) -> SearchListView {
+        let query = self
+            .search
+            .as_ref()
+            .map(|search| SearchQuery::parse(&search.text));
         let scopes: Vec<SearchScopeView> = SearchScope::ALL
             .into_iter()
             .filter(|scope| *scope != SearchScope::Podcasts || self.options.podcasts)
-            .map(|scope| self.scope_view(scope, language))
+            .map(|scope| self.scope_view(scope, query.as_ref(), language))
             .collect();
-        let publishers = self
+        let publishers: Vec<_> = self
             .search
             .as_ref()
-            .map(|search| search.entities[2].rows.clone())
+            .map(|search| {
+                search.entities[2]
+                    .rows
+                    .iter()
+                    .filter_map(|item| list_row(item, self.options, language))
+                    .collect()
+            })
             .unwrap_or_default();
-        let all = self.all_view(&scopes, &publishers);
+        let all = self.all_view(&scopes, &publishers, query.as_ref());
         SearchListView {
             filter: all.filter.clone(),
             scopes,
@@ -608,7 +616,12 @@ impl SearchList {
         }
     }
 
-    fn all_view(&self, scopes: &[SearchScopeView], publishers: &[SearchListRow]) -> SearchAllView {
+    fn all_view(
+        &self,
+        scopes: &[SearchScopeView],
+        publishers: &[SearchListRow],
+        query: Option<&SearchQuery>,
+    ) -> SearchAllView {
         let first = |rows: &[SearchListRow]| rows.iter().take(ALL_ROW_LIMIT).cloned().collect();
         let scope_rows = |scope: SearchScope| {
             scopes
@@ -634,14 +647,15 @@ impl SearchList {
             podcasts: self
                 .shows_podcasts()
                 .then(|| scope_rows(SearchScope::Podcasts)),
-            note: self.search.as_ref().and_then(|search| search.note.clone()),
+            note: self.search.as_ref().zip(query).and_then(|(search, query)| {
+                search_note_with(query, &search.plan, Library::Absent, self.options.plan)
+            }),
         }
     }
 
     fn open(&mut self, text: String) {
         let query = SearchQuery::parse(&text);
         let plan = IndexSearchPlan::for_query_with(&query, self.options.plan);
-        let note = search_note_with(&query, &plan, Library::Absent, self.options.plan);
         let request = |entity| match &plan {
             IndexSearchPlan::Send(request) => request.for_entity(entity),
             IndexSearchPlan::Skip(_) => None,
@@ -674,23 +688,6 @@ impl SearchList {
             ),
             backstage,
         ];
-        let notes = SearchScope::ALL
-            .into_iter()
-            .map(|scope| {
-                let entity = scope.entity();
-                let sends = entities
-                    [scope.entity_index(self.options.search_agreed_role_other_than)]
-                .request
-                .is_some();
-                let scope_note = match &plan {
-                    IndexSearchPlan::Send(_) if !sends => {
-                        note.clone().or_else(|| scope_note(&query, &plan, entity))
-                    }
-                    _ => note.clone(),
-                };
-                (scope, scope_note)
-            })
-            .collect();
         // A text with the same plan joins the open requests, for example after
         // a second space (musicindex ADR 0125 R-API-1 item 2).
         let entities = match self.search.take() {
@@ -705,8 +702,6 @@ impl SearchList {
         self.search = Some(OpenSearch {
             text,
             plan,
-            note,
-            notes,
             entities,
         });
     }
@@ -810,11 +805,16 @@ impl SearchList {
         }
         let shown = self.scope_rows(scope, entity);
         shown.is_empty()
-            || (shown.len() == rows as usize && shown.last().map(|row| row.id.as_str()) == last_row)
+            || (shown.len() == rows as usize
+                && shown.last().map(|row| search_item_id(row)).as_deref() == last_row)
     }
 
-    fn scope_rows(&self, scope: SearchScope, entity: &EntityList) -> Vec<SearchListRow> {
-        let rows: Vec<SearchListRow> = entity
+    fn scope_rows<'a>(
+        &self,
+        scope: SearchScope,
+        entity: &'a EntityList,
+    ) -> Vec<&'a SearchResponseItem> {
+        let rows = entity
             .rows
             .iter()
             .enumerate()
@@ -825,12 +825,21 @@ impl SearchList {
                 }
                 SearchScope::Releases | SearchScope::Tracks | SearchScope::Podcasts => true,
             })
-            .map(|(_, row)| row.clone())
+            .map(|(_, row)| row)
             .collect();
-        self.sort.sorted(rows)
+        self.sort.sorted_by(
+            rows,
+            |row| row.title.as_deref().unwrap_or_default(),
+            |row| row.pub_date,
+        )
     }
 
-    fn scope_view(&self, scope: SearchScope, language: Language) -> SearchScopeView {
+    fn scope_view(
+        &self,
+        scope: SearchScope,
+        query: Option<&SearchQuery>,
+        language: Language,
+    ) -> SearchScopeView {
         if scope == SearchScope::Podcasts && self.no_podcasts {
             return SearchScopeView {
                 filter: FilterState::unrequested(self.filter.as_ref()),
@@ -845,7 +854,7 @@ impl SearchList {
                 }),
             };
         }
-        let Some(search) = &self.search else {
+        let Some((search, query)) = self.search.as_ref().zip(query) else {
             return SearchScopeView {
                 filter: FilterState::unrequested(self.filter.as_ref()),
                 scope,
@@ -858,13 +867,24 @@ impl SearchList {
         };
         let entity =
             &search.entities[scope.entity_index(self.options.search_agreed_role_other_than)];
-        let rows = self.scope_rows(scope, entity);
+        let rows = self
+            .scope_rows(scope, entity)
+            .into_iter()
+            .filter_map(|item| {
+                if entity.entity == IndexEntity::Podcast {
+                    podcast_row(item, language)
+                } else {
+                    list_row(item, self.options, language)
+                }
+            })
+            .collect();
         let state = self.requests.state(&entity.page).view(language);
-        let note = search
-            .notes
-            .iter()
-            .find(|(value, _)| *value == scope)
-            .and_then(|(_, note)| note.clone());
+        let note = search_note_with(query, &search.plan, Library::Absent, self.options.plan)
+            .or_else(|| {
+                (matches!(search.plan, IndexSearchPlan::Send(_)) && entity.request.is_none())
+                    .then(|| scope_note(query, &search.plan, scope.entity()))
+                    .flatten()
+            });
         SearchScopeView {
             filter: entity.filter.clone(),
             scope,
@@ -941,6 +961,14 @@ fn row_id(entity_type: &str, feed_guid: &str, entity_id: &str) -> String {
     format!("{entity_type}:{feed_guid}:{entity_id}")
 }
 
+fn search_item_id(item: &SearchResponseItem) -> String {
+    row_id(
+        &item.entity_type,
+        item.feed_guid.as_deref().unwrap_or_default(),
+        &item.entity_id,
+    )
+}
+
 /// The ID of a track row. The same track has one ID in each list.
 pub(crate) fn track_row_id(feed_guid: &str, track_guid: &str) -> String {
     row_id("track", feed_guid, track_guid)
@@ -958,12 +986,19 @@ pub(crate) fn named_artist_line(
     release_artist
         .filter(|artist| !artist.is_empty())
         .filter(|_| release_artist_source != Some("placeholder"))
-        .and_then(|artist| release_credit_line(Some("music"), Some(artist), None))
+        .map(|artist| musicindex_publisher::row_text::CreditLine {
+            text: artist.to_owned(),
+            fallback: false,
+        })
 }
 
 /// The row of `item`, or `None` for a row with no title, an unknown entity type
 /// or a track with no feed. The source is `BrowserSearch.row` of Rainbrook.
-fn list_row(item: &SearchResponseItem, options: SearchListOptions) -> Option<SearchListRow> {
+fn list_row(
+    item: &SearchResponseItem,
+    options: SearchListOptions,
+    language: Language,
+) -> Option<SearchListRow> {
     let title = item.title.clone()?;
     let entity = match item.entity_type.as_str() {
         "feed" => SearchEntity::Feed,
@@ -978,7 +1013,7 @@ fn list_row(item: &SearchResponseItem, options: SearchListOptions) -> Option<Sea
         episode_count: item.episode_count,
         publisher: publisher_facts(item, &title),
     };
-    let word = search_row_type_word(&facts, options.playlist_links);
+    let word = search_row_type_word(&facts, options.playlist_links, language);
     let feed_guid = item.entity_id.clone();
     let (target, credit) = match entity {
         SearchEntity::Feed if word.dot == RowDot::Playlist => (
@@ -997,6 +1032,7 @@ fn list_row(item: &SearchResponseItem, options: SearchListOptions) -> Option<Sea
                 Some("music"),
                 item.release_artist.as_deref(),
                 item.release_artist_source.as_deref(),
+                language,
             ),
         ),
         SearchEntity::Track => (
@@ -1004,7 +1040,7 @@ fn list_row(item: &SearchResponseItem, options: SearchListOptions) -> Option<Sea
                 feed_guid: item.feed_guid.clone()?,
                 title: item.feed_title.clone().unwrap_or_else(|| title.clone()),
             },
-            track_credit_line(Some("music"), item.track_artist.as_deref()),
+            track_credit_line(Some("music"), item.track_artist.as_deref(), language),
         ),
         SearchEntity::Publisher => (publisher_target(word.dot, feed_guid, title.clone()), None),
     };
@@ -1021,11 +1057,7 @@ fn list_row(item: &SearchResponseItem, options: SearchListOptions) -> Option<Sea
     });
     let is_track = entity == SearchEntity::Track;
     Some(SearchListRow {
-        id: row_id(
-            &item.entity_type,
-            item.feed_guid.as_deref().unwrap_or_default(),
-            &item.entity_id,
-        ),
+        id: search_item_id(item),
         entity,
         entity_id: item.entity_id.clone(),
         feed_guid: item.feed_guid.clone(),
@@ -1065,13 +1097,13 @@ pub(crate) fn publisher_target(dot: RowDot, feed_guid: String, name: String) -> 
 /// a row that is not a feed or a track, or an episode with no feed. The rows use
 /// the words "Show" and "Episode" and the author line of a podcast (musicindex
 /// ADR 0124 R-PRIVATE-4).
-fn podcast_row(item: &SearchResponseItem) -> Option<SearchListRow> {
+fn podcast_row(item: &SearchResponseItem, language: Language) -> Option<SearchListRow> {
     let title = item.title.clone()?;
     let medium = Some(item.medium.as_deref().unwrap_or("podcast"));
     let (entity, word, dot, target, credit) = match item.entity_type.as_str() {
         "feed" => (
             SearchEntity::Feed,
-            release_type_word(medium, None, None),
+            release_type_word(medium, None, None, language),
             RowDot::Feed,
             RowTarget::Show {
                 feed_guid: item.entity_id.clone(),
@@ -1081,34 +1113,31 @@ fn podcast_row(item: &SearchResponseItem) -> Option<SearchListRow> {
                 medium,
                 item.release_artist.as_deref(),
                 item.release_artist_source.as_deref(),
+                language,
             ),
         ),
         "track" => (
             SearchEntity::Track,
-            Some(item_type_word(medium)),
+            Some(item_type_word(medium, language)),
             RowDot::Track,
             RowTarget::Episode {
                 feed_guid: item.feed_guid.clone()?,
                 track_guid: item.entity_id.clone(),
                 title: title.clone(),
             },
-            track_credit_line(medium, item.track_artist.as_deref()),
+            track_credit_line(medium, item.track_artist.as_deref(), language),
         ),
         _ => return None,
     };
     let is_track = entity == SearchEntity::Track;
     Some(SearchListRow {
-        id: row_id(
-            &item.entity_type,
-            item.feed_guid.as_deref().unwrap_or_default(),
-            &item.entity_id,
-        ),
+        id: search_item_id(item),
         entity,
         entity_id: item.entity_id.clone(),
         feed_guid: item.feed_guid.clone(),
         feed_title: item.feed_title.clone(),
         title,
-        type_word: word.map(str::to_owned),
+        type_word: word,
         dot,
         hollow: false,
         link_state: None,

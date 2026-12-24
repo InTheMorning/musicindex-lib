@@ -115,7 +115,7 @@ struct OpenTracks {
     filter: FilterState,
     filter_params: Vec<(&'static str, String)>,
     page: PagedRequest,
-    rows: Vec<RecentTrackRow>,
+    rows: Vec<ArtistTrackItem>,
     ids: HashSet<String>,
     /// Each cursor that the list read with no event from the app. The list reads
     /// each one only one time, so a node that repeats a page gives no loop.
@@ -168,8 +168,11 @@ impl OpenTracks {
             return;
         };
         let known = self.rows.len();
-        for row in items.into_iter().map(track_row) {
-            if self.ids.insert(row.id.clone()) {
+        for row in items {
+            if self
+                .ids
+                .insert(track_row_id(&row.feed_guid, &row.track_guid))
+            {
                 self.rows.push(row);
             }
         }
@@ -182,8 +185,8 @@ impl OpenTracks {
     }
 }
 
-fn track_row(item: ArtistTrackItem) -> RecentTrackRow {
-    let line = track_row_line(item.track_artist.as_deref());
+fn track_row(item: ArtistTrackItem, language: Language) -> RecentTrackRow {
+    let line = track_row_line(item.track_artist.as_deref(), language);
     // The node gives an empty text for a feed with no title. The search row of
     // the same track then uses the title of the track.
     let feed_title = if item.feed_title.is_empty() {
@@ -313,7 +316,13 @@ impl RecentTracksList {
     pub fn needs_more(&self, last_row: Option<&str>) -> bool {
         self.open.as_ref().is_some_and(|open| {
             open.page.can_continue()
-                && at_edge(open.rows.last().map(|row| row.id.as_str()), last_row)
+                && at_edge(
+                    open.rows
+                        .last()
+                        .map(|row| track_row_id(&row.feed_guid, &row.track_guid))
+                        .as_deref(),
+                    last_row,
+                )
         })
     }
 
@@ -330,7 +339,12 @@ impl RecentTracksList {
             },
             |open| RecentTracksView {
                 filter: open.filter.clone(),
-                rows: open.rows.clone(),
+                rows: open
+                    .rows
+                    .iter()
+                    .cloned()
+                    .map(|item| track_row(item, language))
+                    .collect(),
                 state: self.requests.state(&open.page).view(language),
                 has_more: open.page.has_more,
                 can_load_more: open.page.can_load_more(),

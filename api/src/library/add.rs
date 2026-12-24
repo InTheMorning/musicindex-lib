@@ -174,7 +174,13 @@ impl LibraryTrack {
             artist: track.artist.unwrap_or_default(),
             artist_inputs: Some(release.into()),
             release_title: release.title.clone(),
-            type_word: release.type_word.clone().unwrap_or_default(),
+            type_word: super::stored_release_type_word(
+                track.group,
+                release.release_kind.as_deref(),
+                (release.track_count > 0)
+                    .then(|| i64::try_from(release.track_count).unwrap_or(i64::MAX)),
+            )
+            .to_owned(),
             release_kind: release.release_kind.clone(),
             track_count: i64::try_from(release.track_count).ok(),
             release_date: release.release_date,
@@ -214,7 +220,13 @@ impl LibraryRelease {
             title: release.title.clone(),
             artist: release.release_artist.clone().unwrap_or_default(),
             artist_inputs: Some(release.into()),
-            type_word: release.type_word.clone().unwrap_or_default(),
+            type_word: super::stored_release_type_word(
+                view.group,
+                release.release_kind.as_deref(),
+                (release.track_count > 0)
+                    .then(|| i64::try_from(release.track_count).unwrap_or(i64::MAX)),
+            )
+            .to_owned(),
             release_kind: release.release_kind.clone(),
             track_count: i64::try_from(release.track_count).ok(),
             release_date: release.release_date,

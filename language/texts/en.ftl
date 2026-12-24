@@ -410,3 +410,66 @@ scope-tracks = Tracks
 scope-artists = Artists
 scope-backstage = Backstage
 scope-podcasts = Podcasts
+
+kind-album = Album
+kind-ep = EP
+kind-single = Single
+link-label-confirmed = Confirmed
+link-label-role-from-release = Role from the release
+link-label-claim = Claim
+link-label-name = Name
+link-help-confirmed = The two feeds name each other and give this role.
+link-help-role-from-release = The two feeds name each other. The role comes from the release.
+link-help-claim = Only one feed names the other. The link waits for the other feed.
+link-help-name = Only a name. No feed is linked.
+link-row-role-from-release = role from the release
+link-row-claim = claim
+link-row-name = name
+role-artist = Artist
+role-label = Label
+role-hosting = Publisher
+role-curator = Curator
+role-producer = Producer
+role-host = Host
+role-author = Author
+role-network = Network
+role-sponsor = Sponsor
+row-feed = Feed
+count-playlist = { PLURAL($count) ->
+    [one] { NUMBER($count) } playlist
+   *[other] { NUMBER($count) } playlists
+    }
+row-unknown-artist = Unknown artist
+row-playlist = Playlist
+row-track-not-indexed = Track not indexed
+row-track = Track
+row-artist-name = Artist name
+row-show = Show
+row-episode = Episode
+library-unverified-link = unverified link
+row-release = Release
+private-feed-error-unreadable = This address does not give a feed that Rainbrook can read. Make sure that you copied the feed URL, not the web page.
+private-feed-error-no-medium = This feed does not say what kind of feed it is. Ask its publisher to add a podcast:medium tag.
+private-feed-error-no-audio-enclosure = This feed has no audio to play.
+private-feed-error-network = Rainbrook cannot reach this address. Check the network connection and try again.
+private-feed-error-status = The server did not give this feed. Make sure that the feed URL is correct, or try again later.
+private-feed-mark = Private
+private-feed-alert = Rainbrook cannot add this feed
+private-feed-untitled = Untitled feed
+library-new-heading-today = Today
+library-new-heading-this-week = This Week
+library-new-heading-earlier = Earlier
+library-new-track-in = New track in { $release }
+library-new-playlist-from = New playlist from { $curator }
+library-new-accessibility = { $title }, { $subtitle }, New
+library-new-track-count = { PLURAL($count) ->
+    [one] { NUMBER($count) } new track
+   *[other] { NUMBER($count) } new tracks
+    }
+library-new-item-count = { PLURAL($count) ->
+    [one] { NUMBER($count) } new item
+   *[other] { NUMBER($count) } new items
+    }
+library-playlist-section-yours = Your playlists
+library-playlist-section-curators = Curators you follow
+library-playlist-section-public-list = Public playlists

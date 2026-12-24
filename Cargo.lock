@@ -1994,6 +1994,7 @@ dependencies = [
 name = "musicindex-publisher"
 version = "0.1.0"
 dependencies = [
+ "musicindex-language",
  "musicindex-search",
  "regex",
  "serde_json",
@@ -2024,6 +2025,7 @@ name = "musicindex-search"
 version = "0.1.0"
 dependencies = [
  "chrono",
+ "musicindex-language",
  "serde_json",
  "unicode-normalization",
 ]

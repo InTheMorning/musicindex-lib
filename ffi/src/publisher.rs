@@ -5,6 +5,7 @@
 //! Each type copies a crate type, because UniFFI cannot export a type of a
 //! different crate. Each function calls the crate, so the rules have one copy.
 
+use musicindex_language::Language;
 use musicindex_publisher::curators::{
     self, CuratorOrder as CrateOrder, CuratorRouteRow, PlaylistLink as CrateLink,
 };
@@ -217,8 +218,8 @@ impl From<roles::RoleLabel> for PublisherRoleLabel {
     clippy::needless_pass_by_value,
     reason = "UniFFI gives each argument that is not a text by value"
 )]
-pub fn publisher_role_label(roles: Vec<String>) -> PublisherRoleLabel {
-    roles::agreed_values_label(&roles).into()
+pub fn publisher_role_label(roles: Vec<String>, language: String) -> PublisherRoleLabel {
+    roles::agreed_values_label(&roles, Language::from_tag(&language)).into()
 }
 
 /// One row of the route `playlist-publishers`.
@@ -278,11 +279,16 @@ pub struct CuratorRow {
 /// Gives the curator rows of the route rows in the sequence of the sort.
 #[uniffi::export]
 #[must_use]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI passes the language by value."
+)]
 pub fn curator_rows(
     route: Vec<CuratorRouteItem>,
     links: Vec<CuratorPlaylistLink>,
     order: CuratorOrder,
     reversed: bool,
+    language: String,
 ) -> Vec<CuratorRow> {
     let route: Vec<CuratorRouteRow> = route
         .into_iter()
@@ -306,18 +312,24 @@ pub fn curator_rows(
         CuratorOrder::Newest => CrateOrder::Newest,
         CuratorOrder::Title => CrateOrder::Title,
     };
-    curators::curator_rows(&route, &links, order, reversed)
-        .into_iter()
-        .map(|row| CuratorRow {
-            feed_guid: row.feed_guid,
-            title: row.title,
-            roles: roles_of(&row.roles),
-            label: row.label.into(),
-            count: row.count,
-            count_text: row.count_text,
-            newest_playlist_at: row.newest_playlist_at,
-        })
-        .collect()
+    curators::curator_rows(
+        &route,
+        &links,
+        order,
+        reversed,
+        Language::from_tag(&language),
+    )
+    .into_iter()
+    .map(|row| CuratorRow {
+        feed_guid: row.feed_guid,
+        title: row.title,
+        roles: roles_of(&row.roles),
+        label: row.label.into(),
+        count: row.count,
+        count_text: row.count_text,
+        newest_playlist_at: row.newest_playlist_at,
+    })
+    .collect()
 }
 
 /// How a credit matches the names of a feed (musicindex ADR 0067 item 80).
@@ -492,11 +504,16 @@ pub struct LinkStateView {
 /// Gives the words and the marker of a link state.
 #[uniffi::export]
 #[must_use]
-pub fn link_state_view(state: LinkState) -> LinkStateView {
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI passes the language by value."
+)]
+pub fn link_state_view(state: LinkState, language: String) -> LinkStateView {
+    let language = Language::from_tag(&language);
     let state = links::LinkState::from(state);
     LinkStateView {
-        label: state.label().to_owned(),
-        help_text: state.help_text().to_owned(),
+        label: state.label(language),
+        help_text: state.help_text(language),
         marker: match state.marker() {
             links::LinkMarker::Filled => LinkMarker::Filled,
             links::LinkMarker::Hollow => LinkMarker::Hollow,
@@ -511,8 +528,12 @@ pub fn link_state_view(state: LinkState) -> LinkStateView {
 /// claim" (musicindex ADR 0143 R-LINKSTATE-2 item 2).
 #[uniffi::export]
 #[must_use]
-pub fn link_row_text(state: LinkState, role_word: &str) -> String {
-    links::LinkState::from(state).row_text(role_word)
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI passes the language by value."
+)]
+pub fn link_row_text(state: LinkState, role_word: &str, language: String) -> String {
+    links::LinkState::from(state).row_text(role_word, Language::from_tag(&language))
 }
 
 /// Gives the state of a link. `None` as the link is a name with no feed. The
@@ -617,8 +638,14 @@ impl From<row_text::CreditLine> for RowCreditLine {
 pub fn track_credit_line(
     medium: Option<String>,
     track_artist: Option<String>,
+    language: String,
 ) -> Option<RowCreditLine> {
-    row_text::track_credit_line(medium.as_deref(), track_artist.as_deref()).map(Into::into)
+    row_text::track_credit_line(
+        medium.as_deref(),
+        track_artist.as_deref(),
+        Language::from_tag(&language),
+    )
+    .map(Into::into)
 }
 
 /// Gives the credit line of a release row or a show row. `medium` is the medium
@@ -636,11 +663,13 @@ pub fn release_credit_line(
     medium: Option<String>,
     release_artist: Option<String>,
     release_artist_source: Option<String>,
+    language: String,
 ) -> Option<RowCreditLine> {
     row_text::release_credit_line(
         medium.as_deref(),
         release_artist.as_deref(),
         release_artist_source.as_deref(),
+        Language::from_tag(&language),
     )
     .map(Into::into)
 }
@@ -653,8 +682,8 @@ pub fn release_credit_line(
     clippy::needless_pass_by_value,
     reason = "UniFFI gives an optional text by value"
 )]
-pub fn item_type_word(medium: Option<String>) -> String {
-    row_text::item_type_word(medium.as_deref()).to_owned()
+pub fn item_type_word(medium: Option<String>, language: String) -> String {
+    row_text::item_type_word(medium.as_deref(), Language::from_tag(&language))
 }
 
 /// The entity type of a search row.
@@ -772,7 +801,15 @@ pub struct SearchRowTypeWord {
 /// states the capability `playlist_links`.
 #[uniffi::export]
 #[must_use]
-pub fn search_row_type_word(row: SearchRowFacts, playlist_links: bool) -> SearchRowTypeWord {
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI passes the language by value."
+)]
+pub fn search_row_type_word(
+    row: SearchRowFacts,
+    playlist_links: bool,
+    language: String,
+) -> SearchRowTypeWord {
     let entity = match row.entity {
         SearchRowEntity::Feed => SearchEntity::Feed,
         SearchRowEntity::Track => SearchEntity::Track,
@@ -787,6 +824,7 @@ pub fn search_row_type_word(row: SearchRowFacts, playlist_links: bool) -> Search
             publisher: row.publisher.into(),
         },
         playlist_links,
+        Language::from_tag(&language),
     );
     SearchRowTypeWord {
         word: found.word,
@@ -811,7 +849,12 @@ pub fn release_type_word(
     medium: Option<String>,
     release_kind: Option<String>,
     track_count: Option<i64>,
+    language: String,
 ) -> Option<String> {
-    row_text::release_type_word(medium.as_deref(), release_kind.as_deref(), track_count)
-        .map(str::to_owned)
+    row_text::release_type_word(
+        medium.as_deref(),
+        release_kind.as_deref(),
+        track_count,
+        Language::from_tag(&language),
+    )
 }
